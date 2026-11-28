@@ -516,6 +516,21 @@ public sealed partial class EditorScene
                 Ui.Caps(stats[i].Label, t.X + (t.Width - Ui.MeasureCaps(stats[i].Label, 9)) / 2, t.Y + 29, Theme.TextDim, 9);
             }
             cy += 58;
+
+            // The look of the whole level in one click
+            Ui.Text("Look", x, cy + 7, 14, Theme.TextDim);
+            string current = Looks.FirstOrDefault(lk => lk.Horizon == L.SkyColor && lk.Top == L.SkyTopColor && L.Lighting?.SunColor == lk.Sun)?.Name ?? "Custom";
+            var lookRect = new Rectangle(x + 132, cy, width - 132, 32);
+            Ui.Dropdown("level-look", lookRect, current, Looks.Select(lk => lk.Name).ToArray(), name =>
+            {
+                if (Looks.FirstOrDefault(lk => lk.Name == name) is LevelLook look)
+                {
+                    Change(() => look.ApplyTo(L));
+                    Say($"Look: {look.Name}. Change any color below to tweak it", Theme.Good);
+                }
+            }, "Sky, sunlight, fog and water colors for the whole level in one click",
+            n => Looks.FirstOrDefault(lk => lk.Name == n) is LevelLook lk ? $"{lk.Name}  —  {lk.Description}" : n);
+            cy += 44;
             inspector.Draw(L, "level", x, ref cy, width,
                 p => p.Name is not ("Boxes" or "Decor" or "Treasures" or "Glints" or "Targets" or "Guards" or "AmmoPickups"
                                    or "PlayerSpawn" or "PlayerSpawnYawDegrees"));

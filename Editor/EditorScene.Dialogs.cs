@@ -38,8 +38,8 @@ public sealed partial class EditorScene
     void DrawDialog(int w, int h)
     {
         DrawRectangle(0, 0, w, h, Theme.Hex(0x05060A, 170));
-        float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, _ => 460 };
-        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 600, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
+        float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, Dialog.New => 640, _ => 460 };
+        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 600, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
         var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
         Ui.Block(new Rectangle(0, 0, w, h));
         Ui.Shadow(box, 12f, 24);
@@ -80,6 +80,31 @@ public sealed partial class EditorScene
                 bool isNew = dialog == Dialog.New;
                 Ui.Text(isNew ? "New level" : "Save as", x, y, 20, Theme.Text, bold: true);
                 y += 34;
+                if (isNew)
+                {
+                    // Pick a world to start from
+                    Ui.Caps("Start from", x, y, Theme.TextDim);
+                    y += 20;
+                    float sw = (cw - 3 * 10) / 4;
+                    for (int i = 0; i < Starts.Length; i++)
+                    {
+                        var st = Starts[i];
+                        var card = new Rectangle(x + i * (sw + 10), y, sw, 168);
+                        bool sel = newStart == i, hov = Ui.Hover(card);
+                        if (sel) Ui.RoundFill(new Rectangle(card.X - 3, card.Y - 3, card.Width + 6, card.Height + 6), Theme.AccentSoft, 11f);
+                        Ui.RoundFill(card, hov || sel ? Theme.Raised : Theme.PanelAlt, 8f);
+                        var pic = new Rectangle(card.X + 5, card.Y + 5, card.Width - 10, 70);
+                        DrawLookSwatch(pic, st.Look, st.Name.Contains("sea"));
+                        Ui.RoundLine(new Rectangle(pic.X - 2, pic.Y - 2, pic.Width + 4, pic.Height + 4), hov || sel ? Theme.Raised : Theme.PanelAlt, 6f, 3f);
+                        Ui.Text(Ui.Fit(st.Name, card.Width - 16, 14), card.X + 9, card.Y + 82, 14, sel ? Theme.Accent : Theme.Text, bold: true);
+                        float ly = card.Y + 102;
+                        foreach (string line in Ui.Wrap(st.Description, card.Width - 18, 12).Take(4)) { Ui.Text(line, card.X + 9, ly, 12, Theme.TextDim); ly += 15; }
+                        Ui.RoundLine(card, sel ? Theme.Accent : hov ? Theme.BorderLight : Theme.Border, 8f, sel ? 2f : 1f);
+                        if (hov) Ui.Hint = st.Name + ": " + st.Description;
+                        if (hov && Ui.Pressed) newStart = i;
+                    }
+                    y += 186;
+                }
                 Ui.Text(isNew ? "Name:" : "File name:", x, y + 6, 15, Theme.TextDim);
                 if (Ui.TextField("dialog-name", new Rectangle(x + 90, y, cw - 90, 30), dialogText, out string typed)) dialogText = typed;
                 y += 50;
@@ -92,7 +117,9 @@ public sealed partial class EditorScene
                     {
                         if (EditorSession.Dirty) Autosave();
                         OpenLevel("");
-                        L.Name = dialogText.Trim();
+                        EditorSession.Level = MakeStart(newStart, dialogText.Trim());
+                        Rebuild();
+                        StartView(LevelLoader.ToVector3(L.PlayerSpawn));
                         EditorSession.FileName = Slug(dialogText) + ".json";
                         Save();
                     }

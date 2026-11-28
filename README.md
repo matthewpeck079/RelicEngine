@@ -163,6 +163,9 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
   there. Keep clicking to place more; right-click or Esc stops. Grass, bushes, big leaves, leaf litter and
   pebbles can be painted by dragging. Tabs: Build, Models (every .glb in Content/Models), Nature, Decor,
   Story (player start, event zone, enemy, treasure, ammo, targets, boats, plane) and Kits.
+- **New level:** pick a world to start from (Empty, Jungle clearing, Island at sea, Ancient ruins).
+- **Look** (level settings, top): the whole level's mood in one click: Jungle day, Sunny sea, Golden
+  evening, Misty morning, Stormy, Night. Tweak any color under it afterwards.
 - **Kits** are ready-made groups: climbing wall, stairs, rope bridge, ruin doorway, jungle corner, crate
   stack, treasure nook, checkpoint arch, level exit. After placing, each piece can be changed on its own.
 - **Tools:** Select (1), Place (2), Erase (3). Shift-click or drag a box to select several. Ctrl+C / Ctrl+V,

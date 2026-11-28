@@ -70,6 +70,24 @@ public sealed partial class EditorScene
 
     internal string[] TestLevelFiles() => LevelFiles();
 
+    /// <summary>Same as New level with a start world picked; returns the level check's problems.</summary>
+    internal List<string> NewFromStartForTest(int start)
+    {
+        OpenLevel("");
+        dialog = Dialog.None;
+        EditorSession.Level = MakeStart(start, Starts[start].Name);
+        Rebuild();
+        StartView(LevelLoader.ToVector3(L.PlayerSpawn));
+        return CheckLevel().Where(p => p.Serious).Select(p => p.Text).ToList();
+    }
+
+    /// <summary>Same as picking a look in the level settings.</summary>
+    internal bool ApplyLookForTest(int look)
+    {
+        Change(() => Looks[look].ApplyTo(L));
+        return L.SkyColor == Looks[look].Horizon && L.Lighting?.FogEnd == Looks[look].FogEnd;
+    }
+
     internal void OpenForTest(string file)
     {
         OpenLevel(file);

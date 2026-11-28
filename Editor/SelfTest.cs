@@ -243,6 +243,35 @@ public static class SelfTest
         foreach (int w in WaitFor(() => app.CurrentScene is LoadingScene, 20)) yield return w;
         Check("The rocket hit cuts to the cutscene", Logged("Rocket hit") && app.CurrentScene is LoadingScene, app.CurrentScene?.GetType().Name ?? "none");
 
+        // ================================================================ start worlds and looks
+        report.Add("");
+        report.Add("New level start worlds and one-click looks:");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        for (int i = 0; i < EditorScene.Starts.Length; i++)
+        {
+            var problems = editor.NewFromStartForTest(i);
+            yield return 30;
+            snap($"selftest_start_{i + 1}");
+            editor.PlaySelfTest();
+            yield return 90;
+            var g = app.CurrentScene as GameScene;
+            var gp = g?.TestPlayer;
+            Check($"Start world \"{EditorScene.Starts[i].Name}\": no problems, and it plays",
+                  problems.Count == 0 && g != null && g.LoadError == null && gp != null && gp.State == PlayerState.Grounded,
+                  problems.Count > 0 ? string.Join("; ", problems) : gp == null ? "no player" : $"{gp.State} at {Fmt(gp.Position)}");
+            app.ChangeScene(() => new EditorScene());
+            yield return 30;
+            editor = app.CurrentScene as EditorScene;
+            if (editor == null) yield break;
+        }
+        editor.NewFromStartForTest(1);
+        bool looksOk = true;
+        for (int i = 0; i < EditorScene.Looks.Length; i++) looksOk &= editor.ApplyLookForTest(i);
+        Check("Every look applies in one click", looksOk, string.Join(", ", EditorScene.Looks.Select(l => l.Name)));
+
         // ================================================================ the real levels
         report.Add("");
         report.Add("The game's own levels:");

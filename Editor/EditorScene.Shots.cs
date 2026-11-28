@@ -57,6 +57,21 @@ public sealed partial class EditorScene
                 OpenLevel("jungle_level.json");
                 EditorSession.PaletteTab = 2;
                 return "13_jungle";
+            case 14:
+                newStart = 2;
+                OpenDialog(Dialog.New, "my_level");
+                return "15_new_level";
+            case 15:
+                EditorSession.Level = MakeStart(1, "Jungle clearing");
+                Rebuild();
+                StartView(LevelLoader.ToVector3(L.PlayerSpawn));
+                EditorSession.Selected = null;
+                return "16_jungle_start";
+            case 16:
+                EditorSession.Level = MakeStart(2, "Island at sea");
+                Rebuild();
+                StartView(LevelLoader.ToVector3(L.PlayerSpawn));
+                return "17_island_start";
             case 13:
             {
                 int i = L.Boxes.FindIndex(b => b.Style == "ruin");
