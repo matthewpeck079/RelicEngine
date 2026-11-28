@@ -6,3 +6,5 @@ obj/
 *.suo
 build/
 LevelBackups/
+Art/build_log.txt
+*.blend1
