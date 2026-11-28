@@ -1,0 +1,62 @@
+using RelicEngine.Core;
+using RelicEngine.Game;
+using static Raylib_cs.Raylib;
+
+namespace RelicEngine.Editor;
+
+/// <summary>
+/// "--shots folder": runs the editor (or "--play level.json" for the game) in a hidden window,
+/// saves a set of pictures into the folder and quits. Nothing appears on screen.
+/// </summary>
+public static class ShotRunner
+{
+    const int SettleFrames = 30;   // frames to wait after each step (thumbnails, fades)
+
+    public static void Attach(EngineApp app, string folder, string? playLevel)
+    {
+        Directory.CreateDirectory(folder);
+        Input.Headless = true;
+        int step = 0, nextAt = SettleFrames;
+        string? pending = null;
+
+        app.AfterFrame = frame =>
+        {
+            if (app.Target is not Raylib_cs.RenderTexture2D target || frame < nextAt) return;
+
+            if (pending != null)
+            {
+                var image = LoadImageFromTexture(target.Texture);
+                ImageFlipVertical(ref image);
+                ImageFormat(ref image, Raylib_cs.PixelFormat.UncompressedR8G8B8);   // drop alpha: the window ignores it too
+                ExportImage(image, Path.Combine(folder, pending + ".png"));
+                UnloadImage(image);
+                pending = null;
+            }
+
+            if (playLevel != null)
+            {
+                // Game: three views round the player.
+                if (EngineAppScene(app) is GameScene game && step < 3)
+                {
+                    if (step > 0) game.ShotTurn(2.1f, 0.3f);
+                    pending = $"game_{Path.GetFileNameWithoutExtension(playLevel)}_{step + 1}";
+                    step++;
+                    nextAt = frame + SettleFrames;
+                    return;
+                }
+                app.Quit();
+                return;
+            }
+
+            if (EngineAppScene(app) is EditorScene editor && editor.ShotStep(step) is string name)
+            {
+                pending = name;
+                step++;
+                nextAt = frame + SettleFrames;
+            }
+            else app.Quit();
+        };
+    }
+
+    static Scene? EngineAppScene(EngineApp app) => app.CurrentScene;
+}

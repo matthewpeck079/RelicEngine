@@ -3,6 +3,9 @@ using RelicEngine.Game;
 
 namespace RelicEngine.Editor;
 
+/// <summary>What clicking in the 3D view does.</summary>
+public enum Tool { Select, Stamp, Erase }
+
 /// <summary>
 /// Everything the editor remembers while you test-play a level and come back: the level itself
 /// (unsaved changes and all), the camera, undo history, selection and view settings.
@@ -20,7 +23,26 @@ public static class EditorSession
     public static readonly List<string> Undo = new();
     public static readonly List<string> Redo = new();
 
-    public static Sel? Selected;
+    /// <summary>Everything selected; the last one is the "main" one the inspector shows.</summary>
+    public static readonly List<Sel> Selection = new();
+
+    /// <summary>The main selected thing (setting it replaces the whole selection).</summary>
+    public static Sel? Selected
+    {
+        get => Selection.Count > 0 ? Selection[^1] : null;
+        set
+        {
+            Selection.Clear();
+            if (value is Sel s) Selection.Add(s);
+        }
+    }
+
+    public static Tool Tool = Tool.Select;
+    public static string StampTitle = "";
+
+    /// <summary>Copied things (Ctrl+C), as a little level of their own.</summary>
+    public static LevelData? Clipboard;
+    public static Vector3 ClipboardAnchor;
 
     public static bool Snap = true;
     public static float SnapStep = 0.5f;

@@ -17,8 +17,11 @@ public sealed class LoadingScene : Scene
     float time;
     bool leaving;
 
-    public LoadingScene(string nextLevel, string text)
+    readonly Func<Scene>? backToEditor;
+
+    public LoadingScene(string nextLevel, string text, Func<Scene>? backToEditor = null)
     {
+        this.backToEditor = backToEditor;
         this.nextLevel = nextLevel;
         this.text = text;
         ClearColor = Color.Black;
@@ -39,7 +42,8 @@ public sealed class LoadingScene : Scene
         {
             leaving = true;
             string level = nextLevel;
-            EngineApp.Instance?.ChangeScene(() => new GameScene(level));
+            var back = backToEditor;
+            EngineApp.Instance?.ChangeScene(() => new GameScene(level, backToEditor: back));
         }
     }
 

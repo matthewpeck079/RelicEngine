@@ -57,11 +57,17 @@ public static class Ui
         mono = Load("consola.ttf", 15) ?? GetFontDefault();
     }
 
+    /// <summary>Letters and symbols the editor uses: plain text, accents, and · × — … • ↑ ↓ ← →.</summary>
+    static readonly int[] Codepoints = Enumerable.Range(32, 95)
+        .Concat(Enumerable.Range(0xA0, 0x60))
+        .Concat(new[] { 0x2014, 0x2013, 0x2026, 0x2022, 0x2190, 0x2191, 0x2192, 0x2193, 0x2018, 0x2019, 0x201C, 0x201D })
+        .ToArray();
+
     static Font? Load(string file, int size)
     {
         string path = Path.Combine(fontFolder, file);
         if (!File.Exists(path)) return null;
-        Font f = LoadFontEx(path, size, null, 0);
+        Font f = LoadFontEx(path, size, Codepoints, Codepoints.Length);
         if (f.Texture.Id == 0) return null;
         SetTextureFilter(f.Texture, TextureFilter.Bilinear);
         return f;

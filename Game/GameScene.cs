@@ -42,9 +42,15 @@ public sealed class GameScene : Scene
     readonly LevelData? preloaded;
     readonly Vector3? spawnOverride;
     readonly Func<Scene>? backToEditor;
+    readonly bool fromRestart;   // a restart (death, F5) keeps the checkpoint; arriving any other way clears it
 
-    public GameScene(string levelFile, LevelData? preloaded = null, Vector3? spawnOverride = null, Func<Scene>? backToEditor = null)
+    /// <summary>Boxes that aren't solid: drawn, but not part of the physics world.</summary>
+    readonly List<Collider> drawOnly = new();
+
+    public GameScene(string levelFile, LevelData? preloaded = null, Vector3? spawnOverride = null, Func<Scene>? backToEditor = null,
+                     bool fromRestart = false)
     {
+        this.fromRestart = fromRestart;
         this.levelFile = levelFile;
         this.preloaded = preloaded;
         this.spawnOverride = spawnOverride;
@@ -83,7 +89,8 @@ public sealed class GameScene : Scene
         StoryLog.Add($"Loaded \"{level.Name}\" ({levelFile})" + (loadError != null ? " FAILED: " + loadError : ""));
 
         ClearColor = MathUtil.ParseHexColor(level.SkyColor, Color.SkyBlue);
-        LevelLoader.BuildPhysics(level, world);
+        LevelLoader.BuildPhysics(level, world, drawOnly);
+        if (!fromRestart) StoryState.ClearCheckpoint(levelFile);
 
         horizon = ClearColor;
         skyTop = MathUtil.ParseHexColor(level.SkyTopColor, horizon);
@@ -104,7 +111,8 @@ public sealed class GameScene : Scene
         }
 
         float spawnYaw = level.PlayerSpawnYawDegrees * MathF.PI / 180f;
-        player = Add(new Player(world, camera, spawnOverride ?? LevelLoader.ToVector3(level.PlayerSpawn), spawnYaw));
+        Vector3 start = spawnOverride ?? StoryState.CheckpointFor(levelFile) ?? LevelLoader.ToVector3(level.PlayerSpawn);
+        player = Add(new Player(world, camera, start, spawnYaw));
         if (water != null) player.KillHeight = water.Level - GameSettings.OverboardDepth;
         camera.Yaw = spawnYaw + MathF.PI; // start behind the player
 
@@ -128,6 +136,14 @@ public sealed class GameScene : Scene
 
         var effects = Add(new ShotEffects());
         shooting = Add(new PlayerShooting(player, camera, world, effects));
+
+        // Placed enemies, ammo, and things that happen when the player touches something.
+        foreach (var g in level.Guards)
+            Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true));
+        foreach (var a in level.AmmoPickups)
+            Add(new AmmoPickup(LevelLoader.ToVector3(a), player, shooting));
+        Add(new StoryTriggers(level, levelFile, player, backToEditor));
+        if (!string.IsNullOrWhiteSpace(level.StartSubtitle)) Hud.Say(level.StartSubtitle);
 
         // Enemy boats (ocean levels only): they need water to sail on and a hull to board.
         if (level.EnemyWaves is { } waves && water != null)
@@ -183,10 +199,17 @@ public sealed class GameScene : Scene
         Input.LockCursor(true);
     }
 
+    /// <summary>Background screenshots: turn the camera round the player.</summary>
+    internal void ShotTurn(float radians, float pitch)
+    {
+        camera.Yaw += radians;
+        camera.Pitch = pitch;
+    }
+
     void Restart()
     {
         var (file, data, spawn, back) = (levelFile, preloaded, spawnOverride, backToEditor);
-        EngineApp.Instance?.ChangeScene(() => new GameScene(file, data, spawn, back));
+        EngineApp.Instance?.ChangeScene(() => new GameScene(file, data, spawn, back, fromRestart: true));
     }
 
     void OnTreasureCollected()
@@ -222,10 +245,11 @@ public sealed class GameScene : Scene
             Restart();
         if (backToEditor != null && Input.IsPressed(GameActions.BackToEditor))
             EngineApp.Instance?.ChangeScene(backToEditor);
-        if (Input.IsPressed(GameActions.NextLevel) && GameSettings.Levels.Length > 0)
+        var order = GameConfig.Current.Levels;
+        if (Input.IsPressed(GameActions.NextLevel) && order.Count > 0)
         {
-            int index = Array.IndexOf(GameSettings.Levels, levelFile);
-            string next = GameSettings.Levels[(index + 1) % GameSettings.Levels.Length];
+            int index = order.IndexOf(levelFile);
+            string next = order[(index + 1) % order.Count];
             EngineApp.Instance?.ChangeScene(() => new GameScene(next, backToEditor: backToEditor));
         }
 
@@ -270,7 +294,7 @@ public sealed class GameScene : Scene
         if (lighting != null) ModelShading.SetCamera(Camera.Position);
 
         float drawDistance = DrawDistance;
-        LevelDrawing.DrawColliders(world.Colliders, Camera, lighting, drawDistance);
+        LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), Camera, lighting, drawDistance);
 
         lighting?.SetSurface(Surface.None);
         decor?.Draw(Camera, drawDistance);
@@ -541,7 +565,7 @@ public sealed class GameScene : Scene
             yield return new DebugMenu.Button(f, () => EngineApp.Instance?.ChangeScene(() => new GameScene(f, backToEditor: backToEditor)),
                                               f == levelFile ? "this one" : "");
         }
-        yield return new DebugMenu.Info("Every .json in Content/Levels. F6 steps through the ones listed in GameSettings.Levels.");
+        yield return new DebugMenu.Info("Every .json in Content/Levels. F6 steps through the game's level order (set in the editor's Game panel).");
     }
 
     IEnumerable<DebugMenu.Item> LogTab()
@@ -569,7 +593,7 @@ public sealed class GameScene : Scene
         var files = Directory.Exists(folder)
             ? Directory.GetFiles(folder, "*.json").Select(f => Path.GetFileName(f))
             : Enumerable.Empty<string>();
-        return files.Concat(GameSettings.Levels).Distinct().OrderBy(f => f);
+        return files.Concat(GameConfig.Current.Levels).Distinct().OrderBy(f => f);
     }
 
     /// <summary>What's under the middle of the screen (level boxes only).</summary>

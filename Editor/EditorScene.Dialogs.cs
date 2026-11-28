@@ -1,0 +1,299 @@
+using System.Numerics;
+using Raylib_cs;
+using RelicEngine.Core;
+using RelicEngine.Game;
+using static Raylib_cs.Raylib;
+
+namespace RelicEngine.Editor;
+
+/// <summary>Pop-up windows: open, save as, new level, the whole game, level check, help.</summary>
+public sealed partial class EditorScene
+{
+    enum Dialog { None, Open, SaveAs, New, Help, Game, Check }
+    Dialog dialog;
+    string dialogText = "";
+    GameConfigData? gameDraft;
+    List<(string Text, Sel? Where, bool Serious)> problems = new();
+
+    void OpenDialog(Dialog d, string text)
+    {
+        dialog = d;
+        dialogText = text;
+        if (d is Dialog.SaveAs or Dialog.New) Ui.StartTyping("dialog-name", text);
+    }
+
+    void OpenGameDialog()
+    {
+        var c = GameConfig.Current;
+        gameDraft = new GameConfigData { Title = c.Title, StartLevel = c.StartLevel, Levels = c.Levels.ToList() };
+        dialog = Dialog.Game;
+    }
+
+    void OpenCheckDialog()
+    {
+        problems = CheckLevel();
+        dialog = Dialog.Check;
+    }
+
+    void DrawDialog(int w, int h)
+    {
+        DrawRectangle(0, 0, w, h, Theme.Fade(Theme.Hex(0x000000), 0.55f));
+        float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, _ => 460 };
+        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 600, Dialog.Game => 560, Dialog.Check => 520, _ => 190 };
+        var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
+        Ui.Block(new Rectangle(0, 0, w, h));
+        Ui.Fill(box, Theme.Panel);
+        DrawRectangleLinesEx(box, 1f, Theme.BorderLight);
+        DrawRectangle((int)box.X, (int)box.Y, (int)box.Width, 3, Theme.Accent);
+        float x = box.X + 22, y = box.Y + 20, cw = dw - 44;
+        bool close = Ui.Button(new Rectangle(box.X + dw - 36, box.Y + 12, 24, 24), "×", Ui.Style.Ghost)
+                     || (IsKeyPressed(KeyboardKey.Escape) && !Ui.Typing && !Ui.PopupOpen);
+
+        switch (dialog)
+        {
+            case Dialog.Open:
+            {
+                Ui.Text("Open a level", x, y, 20, Theme.Text, bold: true);
+                y += 34;
+                if (EditorSession.Dirty) { Ui.Text("Unsaved changes are kept in LevelBackups (autosave).", x, y, 13, Theme.Accent); y += 22; }
+                foreach (string file in LevelFiles())
+                {
+                    var r = new Rectangle(x, y, cw, 34);
+                    bool current = file == EditorSession.FileName;
+                    if (Ui.Button(r, "", current ? Ui.Style.Ghost : Ui.Style.Normal)) { OpenLevel(file); dialog = Dialog.None; return; }
+                    Ui.Text(file, r.X + 12, r.Y + 8, 15, current ? Theme.Accent : Theme.Text);
+                    if (file == GameConfig.Current.StartLevel) Ui.Text("first level", r.X + r.Width - 90, r.Y + 9, 13, Theme.TextDim);
+                    y += 38;
+                    if (y > box.Y + dh - 50) break;
+                }
+                break;
+            }
+            case Dialog.SaveAs:
+            case Dialog.New:
+            {
+                bool isNew = dialog == Dialog.New;
+                Ui.Text(isNew ? "New level" : "Save as", x, y, 20, Theme.Text, bold: true);
+                y += 34;
+                Ui.Text(isNew ? "Name:" : "File name:", x, y + 6, 15, Theme.TextDim);
+                if (Ui.TextField("dialog-name", new Rectangle(x + 90, y, cw - 90, 30), dialogText, out string typed)) dialogText = typed;
+                y += 50;
+                bool go = Ui.Button(new Rectangle(x + cw - 120, y, 120, 32), isNew ? "Create" : "Save", Ui.Style.Accent)
+                          || (IsKeyPressed(KeyboardKey.Enter) && !Ui.Typing);
+                if (Ui.Button(new Rectangle(x + cw - 250, y, 120, 32), "Cancel")) close = true;
+                if (go && dialogText.Trim().Length > 0)
+                {
+                    if (isNew)
+                    {
+                        if (EditorSession.Dirty) Autosave();
+                        OpenLevel("");
+                        L.Name = dialogText.Trim();
+                        EditorSession.FileName = Slug(dialogText) + ".json";
+                        Save();
+                    }
+                    else
+                    {
+                        string name = dialogText.Trim();
+                        if (name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) name = name[..^5];
+                        EditorSession.FileName = Slug(name) + ".json";
+                        Save();
+                    }
+                    dialog = Dialog.None;
+                    return;
+                }
+                break;
+            }
+            case Dialog.Game:
+                if (DrawGameDialog(box, x, y, cw)) close = true;
+                break;
+            case Dialog.Check:
+                if (DrawCheckDialog(box, x, y, cw)) close = true;
+                break;
+            case Dialog.Help:
+            {
+                Ui.Text("Welcome to the Relic level editor", x, y, 22, Theme.Text, bold: true);
+                y += 40;
+                (string, string)[] lines =
+                {
+                    ("Look around", "Hold the right mouse button and move the mouse. Fly with W A S D (Q down, E up, Shift faster)."),
+                    ("Add things", "Click a picture on the left, then click in the world to put it there. Keep clicking to place more. Right-click or Esc when you're done. Grass, bushes and leaves can be painted by dragging."),
+                    ("Kits", "The Kits tab has ready-made pieces: a climbing wall, stairs, a rope bridge, a doorway, a jungle corner, a checkpoint and a level exit."),
+                    ("Select", "Click something (or pick it in the list). Shift-click or drag a box to select several."),
+                    ("Move and resize", "Drag it (hold Shift to go up and down). Drag the colored cubes to resize. R turns it."),
+                    ("Properties", "Everything is a property: solid, climbable, invisible, its look, model, texture, color... and what happens when the player touches it: a subtitle, a checkpoint, or going to another level."),
+                    ("The whole game", "Game (top bar) sets the game's name, its first level and the level order. Check looks for problems."),
+                    ("Test and save", "Play (F5) to try it; F4 in the game comes back here. Ctrl+S saves, Ctrl+Z undoes. A backup is autosaved every minute."),
+                };
+                foreach (var (head, text) in lines)
+                {
+                    Ui.Text(head, x, y, 15, Theme.Accent, bold: true);
+                    float ly = y;
+                    foreach (string line in Ui.Wrap(text, cw - 150, 14))
+                    {
+                        Ui.Text(line, x + 150, ly, 14, Theme.Text);
+                        ly += 19;
+                    }
+                    y = MathF.Max(y + 26, ly) + 10;
+                }
+                if (Ui.Button(new Rectangle(x + cw - 140, box.Y + dh - 52, 140, 34), "Got it", Ui.Style.Accent)) close = true;
+                break;
+            }
+        }
+        if (close) { dialog = Dialog.None; Ui.StopTyping(); }
+    }
+
+    // ---------------------------------------------------------------- the whole game
+
+    /// <summary>The game's name, its first level and the order of levels (F6 and the menus use this order).</summary>
+    bool DrawGameDialog(Rectangle box, float x, float y, float cw)
+    {
+        var g = gameDraft ??= new GameConfigData();
+        Ui.Text("The game", x, y, 20, Theme.Text, bold: true);
+        y += 30;
+        Ui.Text("These settings are for the whole game, not just this level.", x, y, 13, Theme.TextDim);
+        y += 30;
+
+        Ui.Text("Name", x, y + 6, 15, Theme.TextDim);
+        if (Ui.TextField("game-title", new Rectangle(x + 130, y, cw - 130, 30), g.Title, out string title, "The window title")) g.Title = title;
+        y += 40;
+        Ui.Text("First level", x, y + 6, 15, Theme.TextDim);
+        Ui.Dropdown("game-start", new Rectangle(x + 130, y, cw - 130, 30), g.StartLevel, LevelFiles(), c => g.StartLevel = c,
+                    "The level the game starts on");
+        y += 48;
+
+        Ui.SectionHeader(new Rectangle(x - 6, y, cw + 6, 24), "Level order");
+        y += 30;
+        for (int i = 0; i < g.Levels.Count; i++)
+        {
+            int k = i;
+            var row = new Rectangle(x, y, cw, 30);
+            Ui.Fill(row, i % 2 == 0 ? Theme.PanelAlt : Theme.Panel);
+            Ui.Text($"{i + 1}.", x + 8, y + 6, 15, Theme.TextDim);
+            Ui.Text(g.Levels[i], x + 36, y + 6, 15, g.Levels[i] == g.StartLevel ? Theme.Accent : Theme.Text);
+            if (Ui.Button(new Rectangle(x + cw - 96, y + 3, 28, 24), "↑", Ui.Style.Ghost, "Earlier", k > 0))
+                (g.Levels[k - 1], g.Levels[k]) = (g.Levels[k], g.Levels[k - 1]);
+            if (Ui.Button(new Rectangle(x + cw - 64, y + 3, 28, 24), "↓", Ui.Style.Ghost, "Later", k < g.Levels.Count - 1))
+                (g.Levels[k + 1], g.Levels[k]) = (g.Levels[k], g.Levels[k + 1]);
+            if (Ui.Button(new Rectangle(x + cw - 32, y + 3, 28, 24), "×", Ui.Style.Ghost, "Take it out of the order"))
+            {
+                g.Levels.RemoveAt(k);
+                break;
+            }
+            y += 32;
+        }
+        var missing = LevelFiles().Where(f => !g.Levels.Contains(f)).ToArray();
+        if (missing.Length > 0)
+            Ui.Dropdown("game-add", new Rectangle(x, y + 4, 240, 30), "+ Add a level", missing, c => g.Levels.Add(c), "Put another level in the order");
+        y += 44;
+
+        bool done = false;
+        if (Ui.Button(new Rectangle(x + cw - 130, box.Y + box.Height - 52, 130, 34), "Save", Ui.Style.Accent))
+        {
+            try
+            {
+                GameConfig.Save(g);
+                Say("Saved the game settings (Content/game.json)", Theme.Good);
+            }
+            catch (Exception e)
+            {
+                Say("Couldn't save the game settings: " + e.Message, Theme.Danger);
+            }
+            done = true;
+        }
+        if (Ui.Button(new Rectangle(x + cw - 270, box.Y + box.Height - 52, 130, 34), "Cancel")) done = true;
+        return done;
+    }
+
+    // ---------------------------------------------------------------- level check
+
+    List<(string Text, Sel? Where, bool Serious)> CheckLevel()
+    {
+        var list = new List<(string, Sel?, bool)>();
+        var levelFiles = LevelFiles();
+        var models = ModelLibrary.Available();
+
+        // The player needs something to stand on.
+        Vector3 spawn = LevelLoader.ToVector3(L.PlayerSpawn);
+        bool ground = world.Raycast(spawn + new Vector3(0, 1f, 0), -Vector3.UnitY, 6f, out _, out _, c => c.Solid);
+        if (!ground) list.Add(("There's nothing solid under the player start: they'll fall.", new Sel(Kind.Spawn, 0), true));
+
+        for (int i = 0; i < L.Boxes.Count; i++)
+        {
+            var b = L.Boxes[i];
+            var s = new Sel(Kind.Box, i);
+            Vector3 size = LevelLoader.ToVector3(b.Size);
+            if (size.X <= 0.01f || size.Y <= 0.01f || size.Z <= 0.01f) list.Add(($"{LevelItems.Name(L, s)} has no size.", s, true));
+            if (!string.IsNullOrEmpty(b.Model) && !models.Contains(b.Model)) list.Add(($"{LevelItems.Name(L, s)} uses a model that isn't there ({b.Model}).", s, true));
+            if (!string.IsNullOrWhiteSpace(b.GoToLevel) && !levelFiles.Contains(b.GoToLevel)) list.Add(($"{LevelItems.Name(L, s)} goes to a level that doesn't exist ({b.GoToLevel}).", s, true));
+            if (b.Hidden && !b.Solid && !b.HasBehavior) list.Add(($"{LevelItems.Name(L, s)} is invisible, not solid and does nothing.", s, false));
+            if (b.Climbable && !b.Solid) list.Add(($"{LevelItems.Name(L, s)} is climbable but not solid, so it can't be grabbed.", s, false));
+            if (LevelLoader.ToVector3(b.Position).Y < -80f) list.Add(($"{LevelItems.Name(L, s)} is far below the world.", s, false));
+        }
+        for (int i = 0; i < L.Decor.Count; i++)
+        {
+            var d = L.Decor[i];
+            var s = new Sel(Kind.Decor, i);
+            if (d.Shape == "model" && !string.IsNullOrEmpty(d.Model) && !models.Contains(d.Model)) list.Add(($"{LevelItems.Name(L, s)} uses a model that isn't there ({d.Model}).", s, true));
+            if (LevelItems.UsesPoints(d.Shape) && d.Points.Count < 2) list.Add(($"{LevelItems.Name(L, s)} needs at least two points.", s, true));
+            if (!string.IsNullOrWhiteSpace(d.GoToLevel) && !levelFiles.Contains(d.GoToLevel)) list.Add(($"{LevelItems.Name(L, s)} goes to a level that doesn't exist ({d.GoToLevel}).", s, true));
+        }
+
+        bool hasWater = L.WaterLevel != null;
+        if (L.EnemyWaves != null)
+        {
+            if (!hasWater) list.Add(("Enemy boats need water (turn on Water in the level settings).", null, true));
+            if (L.EnemyWaves.Lanes.Count == 0) list.Add(("Enemy boats have no routes to sail.", null, true));
+            if (!L.Boxes.Any(b => b.Tag == L.EnemyWaves.BoardTag)) list.Add(($"Enemy boats board a box tagged \"{L.EnemyWaves.BoardTag}\", but there isn't one.", null, true));
+        }
+        if (L.RpgAmbush != null)
+        {
+            if (!hasWater) list.Add(("The RPG boat needs water.", new Sel(Kind.Rpg, 0), true));
+            if (!levelFiles.Contains(L.RpgAmbush.NextLevel)) list.Add(($"The RPG boat leads to a level that doesn't exist ({L.RpgAmbush.NextLevel}).", new Sel(Kind.Rpg, 0), true));
+        }
+        if (L.RescuePlane != null)
+        {
+            if (!hasWater) list.Add(("The rescue plane needs water to land on.", new Sel(Kind.Plane, 0), true));
+            if (L.RescuePlane.ApproachPath.Count < 2) list.Add(("The rescue plane's flight path needs at least two points.", new Sel(Kind.Plane, 0), true));
+        }
+        for (int i = 0; i < L.Guards.Count; i++)
+        {
+            var g = L.Guards[i];
+            if (!EnemyTypes.All.Any(e => e.Name == g.Type)) list.Add(($"Enemy {i + 1} has an unknown type ({g.Type}).", new Sel(Kind.Guard, i), true));
+        }
+        if (EditorSession.FileName.Length > 0 && !GameConfig.Current.Levels.Contains(EditorSession.FileName))
+            list.Add(("This level isn't in the game's level order (Game, top bar).", null, false));
+        return list;
+    }
+
+    bool DrawCheckDialog(Rectangle box, float x, float y, float cw)
+    {
+        Ui.Text("Level check", x, y, 20, Theme.Text, bold: true);
+        y += 34;
+        if (problems.Count == 0)
+        {
+            Ui.Text("No problems found. It's ready to play.", x, y, 15, Theme.Good);
+        }
+        else
+        {
+            int serious = problems.Count(p => p.Serious);
+            Ui.Text(serious > 0 ? $"{serious} problem{(serious == 1 ? "" : "s")} to fix" + (problems.Count > serious ? $", {problems.Count - serious} to look at" : "")
+                                : $"{problems.Count} thing{(problems.Count == 1 ? "" : "s")} to look at", x, y, 14, Theme.TextDim);
+            y += 28;
+            foreach (var (text, where, isSerious) in problems.Take(12))
+            {
+                DrawCircle((int)x + 6, (int)y + 12, 5, isSerious ? Theme.Danger : Theme.Accent);
+                float tw = cw - (where != null ? 90 : 20);
+                float ly = y;
+                foreach (string line in Ui.Wrap(text, tw, 14)) { Ui.Text(line, x + 18, ly + 2, 14, Theme.Text); ly += 18; }
+                if (where is Sel s && Ui.Button(new Rectangle(x + cw - 64, y, 64, 26), "Show", hint: "Select it and fly there"))
+                {
+                    EditorSession.Selected = s;
+                    FocusSelection();
+                    return true;
+                }
+                y = MathF.Max(y + 30, ly + 10);
+            }
+        }
+        if (Ui.Button(new Rectangle(x + cw - 250, box.Y + box.Height - 52, 120, 34), "Check again")) problems = CheckLevel();
+        return Ui.Button(new Rectangle(x + cw - 120, box.Y + box.Height - 52, 120, 34), "Close", Ui.Style.Accent);
+    }
+}

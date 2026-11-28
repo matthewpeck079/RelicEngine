@@ -35,7 +35,7 @@ public sealed class Inspector
         ["Color"] = ("Color", "Its color (photo textures add detail on top)"),
         ["Climbable"] = ("Climbable", "The player can grab its top edge and climb up"),
         ["BlocksCamera"] = ("Blocks camera", "The camera moves in front of it instead of seeing through it"),
-        ["Hidden"] = ("Collision only", "Invisible: you bump into it but don't see it (something else draws it)"),
+        ["Hidden"] = ("Invisible", "Can't be seen. Solid + invisible = invisible wall; not solid + invisible = an event zone"),
         ["Style"] = ("Look", "box: plain block · rock: mossy boulder · tree: tree as tall as the box · ruin: old stonework"),
         ["Tag"] = ("Name tag", "Optional name. Shows in the game's Teleport list; some story systems look for a tag (e.g. hull)"),
         ["Model"] = ("Model", "A Blender model drawn filling the box"),
@@ -53,6 +53,15 @@ public sealed class Inspector
         ["Barnacles"] = ("Barnacles", "How many barnacles cover it"),
         ["Count"] = ("Amount", "How many leaves / blades / stones"),
         ["Health"] = ("Health", "How many hits it takes"),
+        ["Solid"] = ("Solid", "You bump into it and can stand on it. Off: you walk right through it"),
+        ["Turn"] = ("Facing", "Which way it faces (models, rocks and trees). R turns it a quarter turn"),
+        ["Say"] = ("Show subtitle", "A line of subtitle shown when the player touches it"),
+        ["Checkpoint"] = ("Checkpoint", "Dying restarts the player here once they've touched it"),
+        ["GoToLevel"] = ("Go to level", "Touching it takes the player to this level"),
+        ["CutsceneText"] = ("Cutscene text", "Shown on a cutscene screen on the way (leave empty to go straight there)"),
+        ["Once"] = ("Only once", "Off: it happens every time the player touches it"),
+        ["Type"] = ("Enemy type", "Which kind of enemy (from EnemyTypes.cs)"),
+        ["StartSubtitle"] = ("Opening subtitle", "A line of subtitle when the level starts"),
         ["Name"] = ("Level name", "Shown in the dev menu and the level list"),
         ["PlayerSpawn"] = ("Player start", "Where the player starts"),
         ["PlayerSpawnYawDegrees"] = ("Start facing", "Which way the player faces at the start, in degrees"),
@@ -132,7 +141,11 @@ public sealed class Inspector
         ["flow"] = new[] { "Position", "Size" },
     };
 
-    static string StepHint(string name) => name;
+    /// <summary>Shared properties every piece of scenery can have, whatever its shape.</summary>
+    static readonly string[] ThingFields = { "Tag", "Solid", "Climbable", "BlocksCamera", "Say", "Checkpoint", "GoToLevel", "CutsceneText", "Once" };
+
+    /// <summary>What happens when the player touches it: drawn in its own section.</summary>
+    static readonly HashSet<string> BehaviorFields = new() { "Say", "Checkpoint", "GoToLevel", "CutsceneText", "Once" };
 
     static float StepFor(string name) => name switch
     {
@@ -150,16 +163,34 @@ public sealed class Inspector
     public void Draw(object obj, string path, float x, ref float y, float w, Func<PropertyInfo, bool>? show = null)
     {
         var props = obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                       .Where(p => p.CanRead && p.CanWrite).ToList();
+                       .Where(p => p.CanRead && p.CanWrite && p.Name != "Flip").ToList();
         if (obj is DecorData decor && DecorFields.TryGetValue(decor.Shape, out var wanted))
-            props = props.Where(p => p.Name == "Shape" || wanted.Contains(p.Name)).ToList();
-        if (obj is BoxData box && string.IsNullOrEmpty(box.Model))
-            props = props.Where(p => p.Name != "Flip").ToList();
-
-        foreach (var p in props)
+            props = props.Where(p => p.Name == "Shape" || wanted.Contains(p.Name) || ThingFields.Contains(p.Name)
+                                     || (p.Name == "Turn" && decor.Shape == "model")).ToList();
+        if (obj is ThingData thing)
         {
-            if (show != null && !show(p)) continue;
+            // Climbing and the camera only matter for solid things; cutscene text only with a level to go to.
+            if (!thing.Solid) props = props.Where(p => p.Name is not ("Climbable" or "BlocksCamera")).ToList();
+            if (string.IsNullOrWhiteSpace(thing.GoToLevel)) props = props.Where(p => p.Name != "CutsceneText").ToList();
+            if (!thing.HasBehavior) props = props.Where(p => p.Name != "Once").ToList();
+            if (obj is BoxData b && string.IsNullOrEmpty(b.Model) && b.Style is not ("rock" or "tree"))
+                props = props.Where(p => p.Name != "Turn").ToList();
+        }
+        if (show != null) props = props.Where(show).ToList();
+
+        foreach (var p in props.Where(p => !BehaviorFields.Contains(p.Name)))
             Row(obj, p, path + "." + p.Name, x, ref y, w);
+
+        var behaviors = props.Where(p => BehaviorFields.Contains(p.Name)).ToList();
+        if (behaviors.Count > 0)
+        {
+            y += 6;
+            Ui.SectionHeader(new Rectangle(x - 6, y, w + 6, 24), "When the player touches it");
+            y += 28;
+            Ui.Text(obj is ThingData { Solid: false } ? "Walking into it sets these off." : "Bumping into or standing on it sets these off.",
+                    x, y, 13, Theme.TextFaint);
+            y += 22;
+            foreach (var p in behaviors) Row(obj, p, path + "." + p.Name, x, ref y, w);
         }
     }
 
@@ -203,6 +234,15 @@ public sealed class Inspector
                 if (Ui.Number(id, field with { Y = y + 2 }, f, StepFor(p.Name), out float v, help)) Set((float?)v);
                 y += RowH + Gap;
             }
+        }
+        else if (t == typeof(int?) && p.Name == "Turn")
+        {
+            Label();
+            string current = value is int turn ? (((turn % 4) + 4) % 4).ToString() : "random";
+            Ui.Dropdown(id, field, current, new[] { "random", "0", "1", "2", "3" },
+                c => Set(c == "random" ? null : (int?)int.Parse(c)), help,
+                c => c switch { "0" => "Normal", "1" => "Turned 90°", "2" => "Turned around (180°)", "3" => "Turned 270°", _ => "Random (variety)" });
+            y += RowH + Gap;
         }
         else if (t == typeof(int?))
         {
@@ -353,6 +393,15 @@ public sealed class Inspector
                 return;
             case "NextLevel":
                 Ui.Dropdown(id, field, value ?? "", EditorScene.LevelFiles(), c => set(c), help);
+                return;
+            case "GoToLevel":
+            {
+                var levels = new[] { "" }.Concat(EditorScene.LevelFiles()).ToArray();
+                Ui.Dropdown(id, field, value ?? "", levels, c => set(c.Length == 0 ? null : c), help, c => c.Length == 0 ? "(nowhere)" : c);
+                return;
+            }
+            case "Type" when obj is GuardData:
+                Ui.Dropdown(id, field, value ?? "", EnemyTypes.All.Select(e => e.Name).ToArray(), c => set(c), help);
                 return;
             case "BoardTag":
             {

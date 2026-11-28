@@ -113,20 +113,27 @@ public static class ModelLibrary
             ? Directory.GetFiles(Folder, "*.glb").Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n).ToArray()
             : Array.Empty<string>();
 
-    /// <summary>Stretch the model to fill a box exactly (rocks, pillars, crates). flip turns it 180° for variety.</summary>
-    public static bool DrawFitted(string name, Aabb target, bool flip, bool doubleSided = false, Surface surface = Surface.None)
+    /// <summary>
+    /// Stretch the model to fill a box exactly (rocks, pillars, crates), turned by `turn` quarter turns.
+    /// Turned sideways (1 or 3), the model's width fills the box's depth and the other way round.
+    /// </summary>
+    public static bool DrawFitted(string name, Aabb target, int turn, bool doubleSided = false, Surface surface = Surface.None)
     {
         var e = Get(name);
         if (e == null) return false;
         Vector3 size = e.Box.Max - e.Box.Min;
         if (size.X < 1e-4f || size.Y < 1e-4f || size.Z < 1e-4f) return false;
 
-        Vector3 scale = target.Size / size;
-        // Where the model's lowest corner ends up after scaling (and turning, if flipped).
-        Vector3 corner = flip
-            ? new Vector3(-e.Box.Max.X * scale.X, e.Box.Min.Y * scale.Y, -e.Box.Max.Z * scale.Z)
-            : e.Box.Min * scale;
-        Draw(e, target.Min - corner, flip ? 180f : 0f, scale, doubleSided, surface);
+        turn = ((turn % 4) + 4) % 4;
+        bool sideways = (turn & 1) == 1;
+        Vector3 want = target.Size;
+        var scale = new Vector3(
+            (sideways ? want.Z : want.X) / size.X,
+            want.Y / size.Y,
+            (sideways ? want.X : want.Z) / size.Z);
+        // Centered on its own middle, turning can't push it out of the box whichever way it turns.
+        Vector3 pivot = (e.Box.Min + e.Box.Max) * 0.5f;
+        Draw(e, target.Center, turn * 90f, scale, doubleSided, surface, pivot);
         return true;
     }
 
@@ -165,12 +172,15 @@ public static class ModelLibrary
     }
 
     /// <summary>Same as raylib's DrawModelEx, but one part at a time so each part gets its own surface.</summary>
-    static unsafe void Draw(Entry e, Vector3 position, float yawDegrees, Vector3 scale, bool doubleSided, Surface surface)
+    static unsafe void Draw(Entry e, Vector3 position, float yawDegrees, Vector3 scale, bool doubleSided, Surface surface,
+                            Vector3 pivot = default)
     {
         Model model = e.Model;
         Matrix4x4 transform = Raymath.MatrixMultiply(
-            Raymath.MatrixMultiply(Raymath.MatrixScale(scale.X, scale.Y, scale.Z),
-                                   Raymath.MatrixRotate(Vector3.UnitY, yawDegrees * (MathF.PI / 180f))),
+            Raymath.MatrixMultiply(
+                Raymath.MatrixMultiply(Raymath.MatrixTranslate(-pivot.X, -pivot.Y, -pivot.Z),
+                                       Raymath.MatrixScale(scale.X, scale.Y, scale.Z)),
+                Raymath.MatrixRotate(Vector3.UnitY, yawDegrees * (MathF.PI / 180f))),
             Raymath.MatrixTranslate(position.X, position.Y, position.Z));
         transform = Raymath.MatrixMultiply(model.Transform, transform);
 

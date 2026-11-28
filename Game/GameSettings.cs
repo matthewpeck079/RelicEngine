@@ -158,6 +158,9 @@ public static class GameSettings
     public const float GlintRayWidth = 0.012f;
     public const float GlintSpinSpeed = 0.5f;      // radians per second
     public const float GlintInteractRadius = 1.2f; // how close (from the feet) to get the "Press E" prompt
+    public const float AmmoPickupRadius = 1.0f;     // walk this close to an ammo box to pick it up
+    public const int AmmoPickupAmount = 30;         // rounds added to every weapon
+    public const float TriggerPadding = 0.15f;      // touching a thing (not just overlapping it) sets off what it does
     public const float TreasureFoundMessageTime = 3f;
 
     // ---------- Debug ----------

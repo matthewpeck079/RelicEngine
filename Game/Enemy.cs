@@ -30,7 +30,8 @@ public sealed class Enemy : Entity, IDamageable
     readonly EnemyDefinition def;
     readonly PhysicsWorld world;
     readonly Player player;
-    readonly Water water;
+    readonly Water? water;
+    readonly bool guard;       // placed in the level: stands its ground and shoots (no boat, no boarding)
     readonly ShotEffects effects;
     readonly Aabb boardTarget;     // the hull they swim to and climb
     readonly Collider collider;
@@ -53,9 +54,10 @@ public sealed class Enemy : Entity, IDamageable
     Vector3 hullNormal;
     bool diedInWater;
 
-    public Enemy(EnemyDefinition def, PhysicsWorld world, Player player, Water water, ShotEffects effects,
-                 Aabb boardTarget, Vector3 feet)
+    public Enemy(EnemyDefinition def, PhysicsWorld world, Player player, Water? water, ShotEffects effects,
+                 Aabb boardTarget, Vector3 feet, bool guard = false)
     {
+        this.guard = guard;
         this.def = def;
         this.world = world;
         this.player = player;
@@ -100,7 +102,7 @@ public sealed class Enemy : Entity, IDamageable
 
         moveFrom = Position;
         moveTo = Position + dir * 2.5f;
-        moveTo.Y = water.Level - GameSettings.EnemySwimDepth;
+        moveTo.Y = (water?.Level ?? Position.Y) - GameSettings.EnemySwimDepth;
         facingYaw = MathF.Atan2(dir.X, dir.Z);
         SetState(EnemyState.Jumping);
     }
@@ -148,7 +150,7 @@ public sealed class Enemy : Entity, IDamageable
 
     void Die()
     {
-        diedInWater = State is EnemyState.OnBoat or EnemyState.Jumping or EnemyState.Swimming;
+        diedInWater = !guard && water != null && State is EnemyState.OnBoat or EnemyState.Jumping or EnemyState.Swimming;
         SetState(EnemyState.Dead);
         world.Remove(collider);
         OnKilled?.Invoke();
@@ -189,7 +191,7 @@ public sealed class Enemy : Entity, IDamageable
                 Vector3 dir = to / dist;
                 facingYaw = MathF.Atan2(dir.X, dir.Z);
                 Position += dir * MathF.Min(def.SwimSpeed * dt, dist);
-                Position.Y = water.HeightAt(Position.X, Position.Z) - GameSettings.EnemySwimDepth;
+                if (water != null) Position.Y = water.HeightAt(Position.X, Position.Z) - GameSettings.EnemySwimDepth;
                 break;
             }
 
@@ -318,7 +320,7 @@ public sealed class Enemy : Entity, IDamageable
         if (hit.Grounded) velocity.Y = GameSettings.GroundStickVelocity;
 
         // Knocked or fell overboard: swim back and climb up again.
-        if (Position.Y < water.Level - 0.5f)
+        if (water != null && Position.Y < water.Level - 0.5f)
         {
             Position.Y = water.HeightAt(Position.X, Position.Z) - GameSettings.EnemySwimDepth;
             PickSwimTarget();

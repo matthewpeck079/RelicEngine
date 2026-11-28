@@ -10,7 +10,8 @@ public sealed record EngineConfig(
     int TargetFps,
     float FixedTimestep,
     bool VSync,
-    bool Msaa);
+    bool Msaa,
+    bool Hidden = false);   // no visible window (used to render screenshots in the background)
 
 /// <summary>
 /// Owns the window and the main loop.
@@ -43,11 +44,26 @@ public sealed class EngineApp
     /// <summary>Swap to a new scene at the end of the current frame.</summary>
     public void ChangeScene(Func<Scene> factory) => pendingScene = factory;
 
+    /// <summary>When set, every frame is drawn into this texture instead of the window (background screenshots).</summary>
+    public RenderTexture2D? Target { get; set; }
+
+    /// <summary>Called after each frame is drawn, with the frame number.</summary>
+    public Action<int>? AfterFrame { get; set; }
+
+    bool quitRequested;
+
+    /// <summary>The scene that's running now.</summary>
+    public Scene? CurrentScene => scene;
+
+    /// <summary>Close the window at the end of this frame.</summary>
+    public void Quit() => quitRequested = true;
+
     public void Run(Func<Scene> firstScene)
     {
         ConfigFlags flags = ConfigFlags.ResizableWindow;
         if (config.Msaa) flags |= ConfigFlags.Msaa4xHint;
         if (config.VSync) flags |= ConfigFlags.VSyncHint;
+        if (config.Hidden) flags |= ConfigFlags.HiddenWindow;
         SetConfigFlags(flags);
 
         InitWindow(config.Width, config.Height, config.Title);
@@ -60,7 +76,8 @@ public sealed class EngineApp
         float accumulator = 0f;
         float step = config.FixedTimestep;
 
-        while (!WindowShouldClose())
+        int frame = 0;
+        while (!WindowShouldClose() && !quitRequested)
         {
             // Clamp huge frame spikes (window drag, breakpoints) so physics doesn't explode.
             float dt = MathF.Min(GetFrameTime(), 0.25f) * TimeScale;
@@ -81,10 +98,23 @@ public sealed class EngineApp
 
             float alpha = accumulator / step;
 
-            BeginDrawing();
-            ClearBackground(scene.ClearColor);
-            scene.Draw(alpha);
-            EndDrawing();
+            if (Target is RenderTexture2D target)
+            {
+                BeginTextureMode(target);
+                ClearBackground(scene.ClearColor);
+                scene.Draw(alpha);
+                EndTextureMode();
+                BeginDrawing();
+                EndDrawing();
+            }
+            else
+            {
+                BeginDrawing();
+                ClearBackground(scene.ClearColor);
+                scene.Draw(alpha);
+                EndDrawing();
+            }
+            AfterFrame?.Invoke(frame++);
 
             if (pendingScene != null)
             {

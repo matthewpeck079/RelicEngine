@@ -15,6 +15,9 @@ public static class Input
 
     public static bool CursorLocked { get; private set; }
 
+    /// <summary>Background (no window) runs: never grab the real mouse.</summary>
+    public static bool Headless;
+
     public static void Bind(string action, params KeyboardKey[] keys) => bindings[action] = keys;
 
     public static void BindMouse(string action, params MouseButton[] buttons) => mouseBindings[action] = buttons;
@@ -63,6 +66,7 @@ public static class Input
     public static void LockCursor(bool locked)
     {
         CursorLocked = locked;
+        if (Headless) return;
         if (locked) DisableCursor();
         else EnableCursor();
     }

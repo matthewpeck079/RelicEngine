@@ -35,7 +35,8 @@ public static class LevelDrawing
         int seed = NatureRenderer.SeedFrom(c.Bounds.Center);
 
         // A Blender model named in the level (pillar, carved block, crate...) fills the box.
-        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, c.ModelFlip ?? (seed & 1) == 1, surface: surface))
+        int turn = c.ModelTurn ?? ((seed & 1) == 1 ? 2 : 0);
+        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, turn, surface: surface))
             return;
 
         switch (c.Style)
@@ -43,7 +44,7 @@ public static class LevelDrawing
             case "rock":
             {
                 // Blender rock model stretched to the collision box; the old shapes if it's missing.
-                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), c.Bounds, (seed & 1) == 1, surface: surface))
+                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), c.Bounds, turn, surface: surface))
                 {
                     lighting?.SetSurface(surface);
                     NatureRenderer.DrawRock(c.Bounds, c.Color, c.Climbable, seed);
@@ -55,7 +56,7 @@ public static class LevelDrawing
                 // Blender tree standing on the trunk box, as tall as the box (bark textured, leaves not).
                 string model = ModelSets.Trees[(seed & 0x7fffffff) % ModelSets.Trees.Length];
                 var basePos = new Vector3(c.Bounds.Center.X, c.Bounds.Min.Y, c.Bounds.Center.Z);
-                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, seed % 360, doubleSided: true, surface: surface))
+                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, c.ModelTurn is int t ? t * 90 : seed % 360, doubleSided: true, surface: surface))
                 {
                     lighting?.SetSurface(Surface.None); // the old shape tree is mostly leaves
                     NatureRenderer.DrawTree(c.Bounds, c.Color, seed);

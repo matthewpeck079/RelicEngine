@@ -5,7 +5,7 @@ using RelicEngine.Game;
 namespace RelicEngine.Editor;
 
 /// <summary>Every kind of thing a level holds.</summary>
-public enum Kind { Box, Decor, Glint, Treasure, Target, Spawn, Lane, Rpg, Plane }
+public enum Kind { Box, Decor, Glint, Treasure, Target, Spawn, Lane, Rpg, Plane, Guard, Ammo }
 
 /// <summary>A reference to one thing in the level: its kind and its index in that list.</summary>
 public readonly record struct Sel(Kind Kind, int Index);
@@ -42,6 +42,8 @@ public static class LevelItems
         for (int i = 0; i < l.Glints.Count; i++) yield return new Sel(Kind.Glint, i);
         for (int i = 0; i < l.Treasures.Count; i++) yield return new Sel(Kind.Treasure, i);
         for (int i = 0; i < l.Targets.Count; i++) yield return new Sel(Kind.Target, i);
+        for (int i = 0; i < l.Guards.Count; i++) yield return new Sel(Kind.Guard, i);
+        for (int i = 0; i < l.AmmoPickups.Count; i++) yield return new Sel(Kind.Ammo, i);
         if (l.EnemyWaves != null)
             for (int i = 0; i < l.EnemyWaves.Lanes.Count; i++) yield return new Sel(Kind.Lane, i);
         if (l.RpgAmbush != null) yield return new Sel(Kind.Rpg, 0);
@@ -56,6 +58,8 @@ public static class LevelItems
         Kind.Treasure => s.Index < l.Treasures.Count,
         Kind.Target => s.Index < l.Targets.Count,
         Kind.Spawn => true,
+        Kind.Guard => s.Index < l.Guards.Count,
+        Kind.Ammo => s.Index < l.AmmoPickups.Count,
         Kind.Lane => l.EnemyWaves != null && s.Index < l.EnemyWaves.Lanes.Count,
         Kind.Rpg => l.RpgAmbush != null,
         Kind.Plane => l.RescuePlane != null,
@@ -71,7 +75,8 @@ public static class LevelItems
                 var b = l.Boxes[s.Index];
                 string what = !string.IsNullOrEmpty(b.Model) ? Pretty(b.Model) : b.Style switch
                 {
-                    "rock" => "Boulder", "tree" => "Tree", "ruin" => "Ruin", _ => b.Hidden ? "Collision box" : "Box",
+                    "rock" => "Boulder", "tree" => "Tree", "ruin" => "Ruin",
+                    _ => !b.Solid && b.Hidden ? "Event zone" : b.Hidden ? "Invisible wall" : "Box",
                 };
                 return b.Tag.Length > 0 ? $"{what}  ·  {b.Tag}" : what;
             }
@@ -83,6 +88,8 @@ public static class LevelItems
             case Kind.Glint: return $"Hidden treasure {s.Index + 1}";
             case Kind.Treasure: return $"Treasure {s.Index + 1}";
             case Kind.Target: return $"Shooting target {s.Index + 1}";
+            case Kind.Guard: return $"Enemy {s.Index + 1}  ·  {l.Guards[s.Index].Type}";
+            case Kind.Ammo: return $"Ammo {s.Index + 1}";
             case Kind.Spawn: return "Player start";
             case Kind.Lane: return $"Enemy boat route {s.Index + 1}";
             case Kind.Rpg: return "RPG boat";
@@ -100,7 +107,10 @@ public static class LevelItems
     /// <summary>A color per kind, used for the outliner dots and the 3D markers.</summary>
     public static Color KindColor(LevelData l, Sel s) => s.Kind switch
     {
-        Kind.Box => l.Boxes[s.Index].Hidden ? Theme.Hex(0x47B5C9) : Theme.Hex(0xA89F8A),
+        Kind.Box => l.Boxes[s.Index].HasBehavior ? Theme.Hex(0xB07CE8)
+                  : l.Boxes[s.Index].Hidden ? Theme.Hex(0x47B5C9) : Theme.Hex(0xA89F8A),
+        Kind.Guard => Theme.Hex(0xE5534B),
+        Kind.Ammo => Theme.Hex(0x9AAF5C),
         Kind.Decor => Theme.Hex(0x6FA35A),
         Kind.Glint or Kind.Treasure => Theme.Hex(0xF2C14E),
         Kind.Target => Theme.Hex(0xE5534B),
@@ -117,13 +127,18 @@ public static class LevelItems
     {
         switch (s.Kind)
         {
-            case Kind.Box:
-            {
-                var b = l.Boxes[s.Index];
-                Vector3 c = V(b.Position), size = V(b.Size);
-                return new BoundingBox(c - size * 0.5f, c + size * 0.5f);
-            }
+            case Kind.Box: return ToBox(l.Boxes[s.Index].Bounds());
             case Kind.Decor: return DecorBounds(l.Decor[s.Index]);
+            case Kind.Guard:
+            {
+                Vector3 p = V(l.Guards[s.Index].Position);
+                return new BoundingBox(p + new Vector3(-0.4f, 0, -0.4f), p + new Vector3(0.4f, 1.85f, 0.4f));
+            }
+            case Kind.Ammo:
+            {
+                Vector3 p = V(l.AmmoPickups[s.Index]);
+                return new BoundingBox(p + new Vector3(-0.3f, 0, -0.2f), p + new Vector3(0.3f, 0.35f, 0.2f));
+            }
             case Kind.Glint: return Around(V(l.Glints[s.Index]) + new Vector3(0, 0.15f, 0), 0.3f);
             case Kind.Treasure: return Around(V(l.Treasures[s.Index]) + new Vector3(0, 0.3f, 0), 0.35f);
             case Kind.Target:
@@ -174,34 +189,62 @@ public static class LevelItems
         _ => Anchor.Center,
     };
 
-    public static bool UsesSize(string shape) => shape is "box" or "coffin" or "glyphs" or "flow" or "waterfall" or "model";
-    public static bool UsesPoints(string shape) => shape is "rope" or "liana" or "lightshaft";
-    public static bool UsesRadius(string shape) => shape is "cylinder" or "cone" or "bush" or "fern" or "grass" or "groundcover" or "pebbles";
+    public static bool UsesSize(string shape) => DecorData.UsesSize(shape);
+    public static bool UsesPoints(string shape) => DecorData.UsesPoints(shape);
+    public static bool UsesRadius(string shape) => DecorData.UsesRadius(shape);
 
-    public static BoundingBox DecorBounds(DecorData d)
+    public static BoundingBox ToBox(RelicEngine.Core.Aabb a) => new(a.Min, a.Max);
+    public static BoundingBox DecorBounds(DecorData d) => ToBox(d.Bounds());
+
+    /// <summary>The thing's shared properties (solid, climbable, what happens on touch), if it has them.</summary>
+    public static ThingData? Thing(LevelData l, Sel s) => s.Kind switch
     {
-        Vector3 p = V(d.Position);
-        if (UsesSize(d.Shape))
+        Kind.Box => l.Boxes[s.Index],
+        Kind.Decor => l.Decor[s.Index],
+        _ => null,
+    };
+
+    /// <summary>
+    /// A quarter turn: models, rocks and trees turn; boxes swap width and depth so collision turns too;
+    /// paths turn round their middle. Returns false for things that don't turn.
+    /// </summary>
+    public static bool Rotate(LevelData l, Sel s)
+    {
+        switch (s.Kind)
         {
-            Vector3 s = V(d.Size);
-            Vector3 c = SizeAnchor(d.Shape) switch
+            case Kind.Box:
             {
-                Anchor.Base => p + new Vector3(0, s.Y * 0.5f, 0),
-                Anchor.Top => p - new Vector3(0, s.Y * 0.5f, 0),
-                _ => p,
-            };
-            return new BoundingBox(c - s * 0.5f, c + s * 0.5f);
+                var b = l.Boxes[s.Index];
+                b.Size = Fix3(b.Size);
+                (b.Size[0], b.Size[2]) = (b.Size[2], b.Size[0]);
+                b.Turn = ((b.Turn ?? (b.Flip == true ? 2 : 0)) + 1) % 4;
+                return true;
+            }
+            case Kind.Decor:
+            {
+                var d = l.Decor[s.Index];
+                if (UsesPoints(d.Shape) && d.Points.Count > 0)
+                {
+                    var box = DecorBounds(d);
+                    Vector3 c = (box.Min + box.Max) * 0.5f;
+                    for (int i = 0; i < d.Points.Count; i++)
+                    {
+                        var p = Fix3(d.Points[i]);
+                        float dx = p[0] - c.X, dz = p[2] - c.Z;
+                        d.Points[i] = new[] { c.X - dz, p[1], c.Z + dx };
+                    }
+                    return true;
+                }
+                if (UsesSize(d.Shape))
+                {
+                    d.Size = Fix3(d.Size);
+                    (d.Size[0], d.Size[2]) = (d.Size[2], d.Size[0]);
+                }
+                d.Turn = ((d.Turn ?? (d.Flip == true ? 2 : 0)) + 1) % 4;
+                return true;
+            }
         }
-        if (d.Shape is "cylinder" or "cone")
-        {
-            float r = MathF.Max(d.Radius, d.RadiusTop ?? 0f);
-            return new BoundingBox(p - new Vector3(r, 0, r), p + new Vector3(r, d.Height, r));
-        }
-        if (UsesRadius(d.Shape))
-            return new BoundingBox(p - new Vector3(d.Radius, 0, d.Radius), p + new Vector3(d.Radius, MathF.Max(0.3f, d.Radius * 0.8f), d.Radius));
-        if (UsesPoints(d.Shape) && d.Points.Count > 0)
-            return AroundPoints(d.Points.Select(V), d.Radius + 0.15f);
-        return Around(p, 0.5f);
+        return false;
     }
 
     // ---------------------------------------------------------------- editing
@@ -222,6 +265,8 @@ public static class LevelItems
             case Kind.Glint: l.Glints[s.Index] = Fix3(l.Glints[s.Index]); Add(l.Glints[s.Index], d); break;
             case Kind.Treasure: l.Treasures[s.Index] = Fix3(l.Treasures[s.Index]); Add(l.Treasures[s.Index], d); break;
             case Kind.Target: l.Targets[s.Index].Position = Fix3(l.Targets[s.Index].Position); Add(l.Targets[s.Index].Position, d); break;
+            case Kind.Guard: l.Guards[s.Index].Position = Fix3(l.Guards[s.Index].Position); Add(l.Guards[s.Index].Position, d); break;
+            case Kind.Ammo: l.AmmoPickups[s.Index] = Fix3(l.AmmoPickups[s.Index]); Add(l.AmmoPickups[s.Index], d); break;
             case Kind.Spawn: l.PlayerSpawn = Fix3(l.PlayerSpawn); Add(l.PlayerSpawn, d); break;
             case Kind.Lane:
             {
@@ -360,45 +405,39 @@ public static class LevelItems
     static float Comp(Vector3 v, int a) => a == 0 ? v.X : a == 1 ? v.Y : v.Z;
     static Vector3 With(Vector3 v, int a, float value) => a == 0 ? v with { X = value } : a == 1 ? v with { Y = value } : v with { Z = value };
 
-    /// <summary>A copy right next to the original. Returns the copy, or null for one-of-a-kind things.</summary>
+    /// <summary>
+    /// A copy, added at the end of its list (so other selected things keep their places), moved by offset.
+    /// Returns the copy, or null for one-of-a-kind things (player start, RPG boat, plane).
+    /// </summary>
     public static Sel? Duplicate(LevelData l, Sel s, Vector3 offset)
     {
-        switch (s.Kind)
+        Sel? copy = s.Kind switch
         {
-            case Kind.Box:
-            {
-                var copy = LevelLoader.CloneItem(l.Boxes[s.Index]);
-                l.Boxes.Insert(s.Index + 1, copy);
-                var sel = new Sel(Kind.Box, s.Index + 1);
-                Move(l, sel, offset);
-                return sel;
-            }
-            case Kind.Decor:
-            {
-                var copy = LevelLoader.CloneItem(l.Decor[s.Index]);
-                l.Decor.Insert(s.Index + 1, copy);
-                var sel = new Sel(Kind.Decor, s.Index + 1);
-                Move(l, sel, offset);
-                return sel;
-            }
-            case Kind.Glint:
-                l.Glints.Insert(s.Index + 1, (float[])Fix3(l.Glints[s.Index]).Clone());
-                Move(l, new Sel(Kind.Glint, s.Index + 1), offset);
-                return new Sel(Kind.Glint, s.Index + 1);
-            case Kind.Treasure:
-                l.Treasures.Insert(s.Index + 1, (float[])Fix3(l.Treasures[s.Index]).Clone());
-                Move(l, new Sel(Kind.Treasure, s.Index + 1), offset);
-                return new Sel(Kind.Treasure, s.Index + 1);
-            case Kind.Target:
-                l.Targets.Insert(s.Index + 1, LevelLoader.CloneItem(l.Targets[s.Index]));
-                Move(l, new Sel(Kind.Target, s.Index + 1), offset);
-                return new Sel(Kind.Target, s.Index + 1);
-            case Kind.Lane:
-                l.EnemyWaves!.Lanes.Insert(s.Index + 1, LevelLoader.CloneItem(l.EnemyWaves.Lanes[s.Index]));
-                Move(l, new Sel(Kind.Lane, s.Index + 1), offset * 4f);
-                return new Sel(Kind.Lane, s.Index + 1);
-        }
-        return null;
+            Kind.Box => AddTo(l.Boxes, LevelLoader.CloneItem(l.Boxes[s.Index]), Kind.Box),
+            Kind.Decor => AddTo(l.Decor, LevelLoader.CloneItem(l.Decor[s.Index]), Kind.Decor),
+            Kind.Glint => AddTo(l.Glints, (float[])Fix3(l.Glints[s.Index]).Clone(), Kind.Glint),
+            Kind.Treasure => AddTo(l.Treasures, (float[])Fix3(l.Treasures[s.Index]).Clone(), Kind.Treasure),
+            Kind.Target => AddTo(l.Targets, LevelLoader.CloneItem(l.Targets[s.Index]), Kind.Target),
+            Kind.Guard => AddTo(l.Guards, LevelLoader.CloneItem(l.Guards[s.Index]), Kind.Guard),
+            Kind.Ammo => AddTo(l.AmmoPickups, (float[])Fix3(l.AmmoPickups[s.Index]).Clone(), Kind.Ammo),
+            Kind.Lane => AddTo(l.EnemyWaves!.Lanes, LevelLoader.CloneItem(l.EnemyWaves.Lanes[s.Index]), Kind.Lane),
+            _ => null,
+        };
+        if (copy is Sel c) Move(l, c, s.Kind == Kind.Lane ? offset * 4f : offset);
+        return copy;
+    }
+
+    static Sel AddTo<T>(List<T> list, T item, Kind kind)
+    {
+        list.Add(item);
+        return new Sel(kind, list.Count - 1);
+    }
+
+    /// <summary>Delete several things at once (highest index first, so the rest stay valid).</summary>
+    public static void DeleteAll(LevelData l, IEnumerable<Sel> sels)
+    {
+        foreach (var s in sels.Where(CanDelete).Distinct().OrderByDescending(x => x.Index).ToList())
+            if (Exists(l, s)) Delete(l, s);
     }
 
     public static bool CanDelete(Sel s) => s.Kind != Kind.Spawn;
@@ -412,6 +451,8 @@ public static class LevelItems
             case Kind.Glint: l.Glints.RemoveAt(s.Index); break;
             case Kind.Treasure: l.Treasures.RemoveAt(s.Index); break;
             case Kind.Target: l.Targets.RemoveAt(s.Index); break;
+            case Kind.Guard: l.Guards.RemoveAt(s.Index); break;
+            case Kind.Ammo: l.AmmoPickups.RemoveAt(s.Index); break;
             case Kind.Lane: l.EnemyWaves!.Lanes.RemoveAt(s.Index); break;
             case Kind.Rpg: l.RpgAmbush = null; break;
             case Kind.Plane: l.RescuePlane = null; break;
@@ -424,6 +465,7 @@ public static class LevelItems
         Kind.Box => l.Boxes[s.Index],
         Kind.Decor => l.Decor[s.Index],
         Kind.Target => l.Targets[s.Index],
+        Kind.Guard => l.Guards[s.Index],
         Kind.Lane => l.EnemyWaves!.Lanes[s.Index],
         Kind.Rpg => l.RpgAmbush,
         Kind.Plane => l.RescuePlane,
