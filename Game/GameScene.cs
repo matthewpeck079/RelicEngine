@@ -205,6 +205,7 @@ public sealed class GameScene : Scene
     internal string LevelFile => levelFile;
     internal int TestEnemies => Entities.OfType<Enemy>().Count();
     internal string? LoadError => loadError;
+    internal ThirdPersonCamera TestCamera => camera;
 
     /// <summary>Background screenshots: turn the camera round the player.</summary>
     internal void ShotTurn(float radians, float pitch)

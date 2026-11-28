@@ -113,8 +113,9 @@ public sealed partial class EditorScene
             L.EnemyWaves!.FirstBoatDelay = 1f;
             L.EnemyWaves.MaxBoats = 1;
             L.EnemyWaves.CrewPerBoat = 2;
+            L.EnemyWaves.BoardingTime = 4f;  // the crew swims over and climbs onto the island soon
             L.RpgAmbush!.Delay = 0f;
-            L.RpgAmbush.FireDelay = 60f;     // the test fires it itself once the plane has landed
+            L.RpgAmbush.FireDelay = 40f;     // long enough for the plane to land before the rocket
             L.RescuePlane!.Delay = 0f;
         });
         EditorSession.Selection.Clear();

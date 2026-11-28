@@ -193,30 +193,55 @@ public static class SelfTest
                 yield return 10;
             }
         }
-        void Act(IStoryDebug system, string label)
-        {
-            var action = system.DebugActions.FirstOrDefault(a => a.Label.Contains(label));
-            report.Add(action.Run != null ? $"      (test presses \"{action.Label}\")" : $"      (no \"{label}\" action right now)");
-            action.Run?.Invoke();
-        }
 
         foreach (int w in WaitFor(() => Logged("Enemy boat 1 sent"), 15)) yield return w;
         Check("An enemy boat sets off", Logged("Enemy boat 1 sent"), director.DebugStatus.Split('\n')[0]);
         foreach (int w in WaitFor(() => Logged("Enemy boat 1 stopped"), 60)) yield return w;
         Check("...and stops by the island with its crew", Logged("Enemy boat 1 stopped"), director.DebugStatus.Split('\n')[0]);
         snap("selftest_9_enemy_boat");
-        Act(director, "Defeat every enemy");
-        foreach (int w in WaitFor(() => Logged("Boat fight over"), 20)) yield return w;
-        Check("Defeating the crew ends the boat fight", Logged("Boat fight over"));
+
+        // Fight them for real: aim the camera at the nearest enemy, hold Aim, press Fire.
+        var cam = sea.TestCamera;
+        int crew = 2;
+        Input.FakeDown.Add(GameActions.Aim);
+        double fightEnd = GetTime() + 120;
+        int shotsFired = 0, frame = 0;
+        while (!Logged("Boat fight over") && GetTime() < fightEnd)
+        {
+            sp.Heal();
+            if (gunFor(sea) is PlayerShooting sgun)
+            {
+                if (sgun.Reserve < 20) sgun.AddAmmo(60);
+                if (sgun.Magazine == 0) Input.FakePress(GameActions.Reload);
+            }
+            var target = sea.Entities.OfType<Enemy>().Where(e => !e.IsDefeated)
+                            .OrderBy(e => Vector3.Distance(e.Position, sp.Position)).FirstOrDefault();
+            if (target != null)
+            {
+                float error = AimAt(cam, target.Position + new Vector3(0f, 1.1f, 0f));
+                if (error < 0.03f && ++frame % 8 == 0)
+                {
+                    Input.FakePress(GameActions.Fire);
+                    shotsFired++;
+                }
+            }
+            yield return 1;
+        }
+        Input.FakeDown.Remove(GameActions.Aim);
+        Check("Shooting the crew (aim + fire) ends the boat fight", Logged("Boat fight over") && director.Kills >= crew,
+              $"{director.Kills} of {crew} killed with {shotsFired} shots");
+        snap("selftest_9b_fight_won");
+
         foreach (int w in WaitFor(() => Logged("RPG boat stopped"), 90)) yield return w;
         Check("Then the RPG boat comes in and stops", Logged("RPG boat stopped"), rpg.DebugStatus.Split('\n')[0]);
         snap("selftest_10_rpg_boat");
-        foreach (int w in WaitFor(() => Logged("Rescue plane landed"), 90)) yield return w;
+        foreach (int w in WaitFor(() => Logged("Rescue plane landed") || Logged("Rocket hit"), 90)) yield return w;
         Check("Then the rescue plane flies in and lands", Logged("Rescue plane landed"), plane.DebugStatus);
         snap("selftest_11_plane");
-        Act(rpg, "Rocket hits now");
-        foreach (int w in WaitFor(() => app.CurrentScene is LoadingScene, 10)) yield return w;
-        Check("The rocket hit cuts to the cutscene", app.CurrentScene is LoadingScene, app.CurrentScene?.GetType().Name ?? "none");
+        foreach (int w in WaitFor(() => Logged("Rocket fired"), 60)) yield return w;
+        Check("The RPG gunner fires his rocket by himself", Logged("Rocket fired"), rpg.DebugStatus.Split('\n')[0]);
+        foreach (int w in WaitFor(() => app.CurrentScene is LoadingScene, 20)) yield return w;
+        Check("The rocket hit cuts to the cutscene", Logged("Rocket hit") && app.CurrentScene is LoadingScene, app.CurrentScene?.GetType().Name ?? "none");
 
         // ================================================================ the real levels
         report.Add("");
@@ -252,6 +277,20 @@ public static class SelfTest
             editor = app.CurrentScene as EditorScene;
             if (editor == null) yield break;
         }
+    }
+
+    static PlayerShooting? gunFor(GameScene g) => g.TestShooting;
+
+    /// <summary>Turns the game camera a step toward a point; returns how far off it still is (radians).</summary>
+    static float AimAt(ThirdPersonCamera cam, Vector3 target)
+    {
+        Vector3 d = Vector3.Normalize(target - cam.Camera.Position);
+        Vector3 f = cam.Forward;
+        float yawError = MathF.IEEERemainder(MathF.Atan2(-d.X, -d.Z) - MathF.Atan2(-f.X, -f.Z), MathF.Tau);
+        float pitchError = MathF.Asin(Math.Clamp(d.Y, -1f, 1f)) - MathF.Asin(Math.Clamp(f.Y, -1f, 1f));
+        cam.Yaw += yawError * 0.6f;
+        cam.Pitch = Math.Clamp(cam.Pitch - pitchError * 0.6f, cam.MinPitch, cam.MaxPitch);
+        return MathF.Abs(yawError) + MathF.Abs(pitchError);
     }
 
     static string FirstDifference(string a, string b)
