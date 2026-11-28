@@ -182,6 +182,9 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
   once-a-minute autosave go to LevelBackups/. Ctrl+Z / Ctrl+Y undo and redo.
 - **Pictures without a window:** `RelicEditor.exe --shots <folder>` saves a set of editor screenshots and
   quits; `RelicEngine.exe --play jungle_level.json --shots <folder>` does the same for the game.
+- **Self-test:** `RelicEditor.exe --selftest <folder>` builds a level from a blank one using the Add panel
+  and property switches, plays it in a hidden window, walks into every story piece (ammo, event zone,
+  checkpoint, climbable block, climbing wall, level exit) and writes `selftest_report.txt` with pictures.
 
 ## The F3 dev menu
 
