@@ -19,6 +19,9 @@ public static class ModelSets
     public const string Bush = "plant_bush";
     public const string GrassClump = "plant_grass";
 
+    // Ruins and props are named straight from the level file with "model" (e.g. "pillar").
+    // Made by Art/build_assets.py: pillar, pillar_broken, carved_block, rubble, crate, barrel.
+
     /// <summary>Pick a rock that suits the box's proportions, so it isn't stretched out of shape.</summary>
     public static string RockFor(Vector3 size, int seed)
     {
@@ -31,12 +34,14 @@ public static class ModelSets
 
 /// <summary>
 /// Loads .glb models from Content/Models once and keeps them for the whole run (levels share them).
-/// Every model is drawn with ModelShading, so it gets the level's sun, shade and fog.
+/// Every model is drawn with ModelShading, so it gets the level's sun, shade and fog, plus the
+/// surface texture the caller asks for (rock, stone, bark...). Parts whose Blender material name
+/// contains "Leaf" never get a surface texture, so a tree's bark is textured but its leaves aren't.
 /// Missing files are remembered, and callers fall back to the old shape drawing.
 /// </summary>
 public static class ModelLibrary
 {
-    sealed record Entry(Model Model, BoundingBox Box);
+    sealed record Entry(Model Model, BoundingBox Box, bool[] LeafMaterial);
 
     static readonly Dictionary<string, Entry?> cache = new();
 
@@ -59,17 +64,48 @@ public static class ModelLibrary
                     for (int i = 0; i < model.MaterialCount; i++)
                         model.Materials[i].Shader = shader;
                 }
-                entry = new Entry(model, GetModelBoundingBox(model));
+                entry = new Entry(model, GetModelBoundingBox(model), LeafMaterials(path, model.MaterialCount));
             }
         }
         cache[name] = entry;
         return entry;
     }
 
+    /// <summary>
+    /// Reads the material names out of the .glb (raylib doesn't keep them) and marks the leafy ones.
+    /// raylib puts its own default material first, so the file's material j is raylib's j + 1.
+    /// </summary>
+    static bool[] LeafMaterials(string path, int materialCount)
+    {
+        var leaf = new bool[Math.Max(materialCount, 1)];
+        try
+        {
+            byte[] bytes = File.ReadAllBytes(path);
+            if (bytes.Length < 20 || BitConverter.ToUInt32(bytes, 0) != 0x46546C67) return leaf; // "glTF"
+            int jsonLength = BitConverter.ToInt32(bytes, 12);
+            if (jsonLength <= 0 || 20 + jsonLength > bytes.Length) return leaf;
+            using var doc = System.Text.Json.JsonDocument.Parse(new ReadOnlyMemory<byte>(bytes, 20, jsonLength));
+            if (!doc.RootElement.TryGetProperty("materials", out var materials)) return leaf;
+            int j = 0;
+            foreach (var m in materials.EnumerateArray())
+            {
+                if (j + 1 < leaf.Length && m.TryGetProperty("name", out var n)
+                    && (n.GetString() ?? "").Contains("leaf", StringComparison.OrdinalIgnoreCase))
+                    leaf[j + 1] = true;
+                j++;
+            }
+        }
+        catch (Exception)
+        {
+            // Unreadable names just mean no part is treated as leaves.
+        }
+        return leaf;
+    }
+
     public static bool Has(string name) => Get(name) != null;
 
-    /// <summary>Stretch the model to fill a box exactly (rocks). flip turns it 180° for variety.</summary>
-    public static bool DrawFitted(string name, Aabb target, bool flip, bool doubleSided = false)
+    /// <summary>Stretch the model to fill a box exactly (rocks, pillars, crates). flip turns it 180° for variety.</summary>
+    public static bool DrawFitted(string name, Aabb target, bool flip, bool doubleSided = false, Surface surface = Surface.None)
     {
         var e = Get(name);
         if (e == null) return false;
@@ -81,24 +117,24 @@ public static class ModelLibrary
         Vector3 corner = flip
             ? new Vector3(-e.Box.Max.X * scale.X, e.Box.Min.Y * scale.Y, -e.Box.Max.Z * scale.Z)
             : e.Box.Min * scale;
-        Draw(e.Model, target.Min - corner, flip ? 180f : 0f, scale, doubleSided);
+        Draw(e, target.Min - corner, flip ? 180f : 0f, scale, doubleSided, surface);
         return true;
     }
 
     /// <summary>Uniformly scale so the model is `height` tall, standing on `basePos` (trees).</summary>
-    public static bool DrawToHeight(string name, Vector3 basePos, float height, float yawDegrees, bool doubleSided = false)
+    public static bool DrawToHeight(string name, Vector3 basePos, float height, float yawDegrees, bool doubleSided = false, Surface surface = Surface.None)
     {
         var e = Get(name);
         if (e == null) return false;
         float modelHeight = e.Box.Max.Y - e.Box.Min.Y;
         if (modelHeight < 1e-4f) return false;
         float s = height / modelHeight;
-        Draw(e.Model, basePos - new Vector3(0f, e.Box.Min.Y * s, 0f), yawDegrees, new Vector3(s), doubleSided);
+        Draw(e, basePos - new Vector3(0f, e.Box.Min.Y * s, 0f), yawDegrees, new Vector3(s), doubleSided, surface);
         return true;
     }
 
     /// <summary>Uniformly scale so the model's footprint radius is `radius` (plants).</summary>
-    public static bool DrawToRadius(string name, Vector3 basePos, float radius, float yawDegrees, bool doubleSided = true)
+    public static bool DrawToRadius(string name, Vector3 basePos, float radius, float yawDegrees, bool doubleSided = true, Surface surface = Surface.None)
     {
         var e = Get(name);
         if (e == null) return false;
@@ -106,23 +142,38 @@ public static class ModelLibrary
         float modelRadius = MathF.Max(size.X, size.Z) * 0.5f;
         if (modelRadius < 1e-4f) return false;
         float s = radius / modelRadius;
-        Draw(e.Model, basePos - new Vector3(0f, e.Box.Min.Y * s, 0f), yawDegrees, new Vector3(s), doubleSided);
+        Draw(e, basePos - new Vector3(0f, e.Box.Min.Y * s, 0f), yawDegrees, new Vector3(s), doubleSided, surface);
         return true;
     }
 
     /// <summary>Draw at a fixed scale (grass clumps).</summary>
-    public static bool DrawAtScale(string name, Vector3 basePos, float scale, float yawDegrees, bool doubleSided = true)
+    public static bool DrawAtScale(string name, Vector3 basePos, float scale, float yawDegrees, bool doubleSided = true, Surface surface = Surface.None)
     {
         var e = Get(name);
         if (e == null) return false;
-        Draw(e.Model, basePos - new Vector3(0f, e.Box.Min.Y * scale, 0f), yawDegrees, new Vector3(scale), doubleSided);
+        Draw(e, basePos - new Vector3(0f, e.Box.Min.Y * scale, 0f), yawDegrees, new Vector3(scale), doubleSided, surface);
         return true;
     }
 
-    static void Draw(Model model, Vector3 position, float yawDegrees, Vector3 scale, bool doubleSided)
+    /// <summary>Same as raylib's DrawModelEx, but one part at a time so each part gets its own surface.</summary>
+    static unsafe void Draw(Entry e, Vector3 position, float yawDegrees, Vector3 scale, bool doubleSided, Surface surface)
     {
+        Model model = e.Model;
+        Matrix4x4 transform = Raymath.MatrixMultiply(
+            Raymath.MatrixMultiply(Raymath.MatrixScale(scale.X, scale.Y, scale.Z),
+                                   Raymath.MatrixRotate(Vector3.UnitY, yawDegrees * (MathF.PI / 180f))),
+            Raymath.MatrixTranslate(position.X, position.Y, position.Z));
+        transform = Raymath.MatrixMultiply(model.Transform, transform);
+
         if (doubleSided) Rlgl.DisableBackfaceCulling();
-        DrawModelEx(model, position, Vector3.UnitY, yawDegrees, scale, Color.White);
+        for (int i = 0; i < model.MeshCount; i++)
+        {
+            int material = model.MeshMaterial[i];
+            bool leafy = material >= 0 && material < e.LeafMaterial.Length && e.LeafMaterial[material];
+            ModelShading.SetSurface(leafy ? Surface.None : surface);
+            DrawMesh(model.Meshes[i], model.Materials[material], transform);
+        }
+        ModelShading.SetSurface(Surface.None);
         if (doubleSided) Rlgl.EnableBackfaceCulling();
     }
 }
@@ -172,15 +223,18 @@ uniform vec3 fogColor;
 uniform float fogStart;
 uniform float fogEnd;
 out vec4 finalColor;
+" + Surfaces.Glsl + @"
 void main()
 {
     // Blender exports vertex colors in linear space; bring them back to display colors.
     vec3 vcol = pow(max(fragColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
     vec4 base = texture(texture0, fragTexCoord) * colDiffuse * vec4(vcol, fragColor.a);
-    if (lit == 0) { finalColor = base; return; }
 
     vec3 n = normalize(fragNormal);
     if (!gl_FrontFacing) n = -n;                    // leaves are lit on whichever side you see
+    base.rgb *= surfaceDetail(fragPos, n);          // rock / stone / bark texture (never on leaves)
+    if (lit == 0) { finalColor = base; return; }
+
     float sun = max(dot(n, normalize(sunDir)), 0.0);
     float sky = 0.55 + 0.45 * n.y;
     vec3 col = base.rgb * (ambientColor * sky + sunColor * sun);
@@ -191,8 +245,12 @@ void main()
 ";
 
     static Shader? shader;
+    static SurfaceUniforms? surfaces;
 
     public static Shader Shader => shader ??= LoadShaderFromMemory(VertexShader, FragmentShader);
+
+    /// <summary>What the next model part is made of. Models draw one at a time, so no flush is needed.</summary>
+    public static void SetSurface(Surface s) => (surfaces ??= new SurfaceUniforms(Shader)).Set(s);
 
     /// <summary>Set the lighting for the current level (null = plain, unlit colors).</summary>
     public static void Configure(LightingData? data, Color fogColor)

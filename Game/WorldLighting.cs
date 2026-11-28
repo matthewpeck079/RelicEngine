@@ -10,6 +10,7 @@ namespace RelicEngine.Game;
 /// Begin and End). Works on any shape without needing normals: each pixel works out which way
 /// its surface faces from how its position changes across the screen, so surfaces get a slightly
 /// faceted, hand-built look. Turned on per level with a "lighting" block.
+/// Also lays the photo textures from Surfaces over boxes (see SetSurface).
 /// </summary>
 public sealed class WorldLighting
 {
@@ -44,6 +45,7 @@ uniform vec3 fogColor;
 uniform float fogStart;
 uniform float fogEnd;
 out vec4 finalColor;
+" + Surfaces.Glsl + @"
 void main()
 {
     vec4 base = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
@@ -53,6 +55,7 @@ void main()
     vec3 n = dot(c, c) > 1e-12 ? normalize(c) : vec3(0.0, 1.0, 0.0);
     vec3 toCam = cameraPos - fragPos;
     if (dot(n, toCam) < 0.0) n = -n;
+    base.rgb *= surfaceDetail(fragPos, n);   // ground / rock / stone texture, if this surface has one
 
     float sun = max(dot(n, normalize(sunDir)), 0.0);
     float sky = 0.55 + 0.45 * n.y;                 // faces looking up catch more skylight
@@ -67,6 +70,7 @@ void main()
 
     readonly Shader shader;
     readonly int cameraLoc;
+    readonly SurfaceUniforms surfaces;
     bool unloaded;
 
     /// <summary>Beyond this, everything is fully fogged (used to skip drawing far things).</summary>
@@ -76,6 +80,7 @@ void main()
     {
         shader = LoadShaderFromMemory(VertexShader, FragmentShader);
         cameraLoc = GetShaderLocation(shader, "cameraPos");
+        surfaces = new SurfaceUniforms(shader);
         FogEnd = data.FogEnd;
 
         Vector3 sunDir = LevelLoader.ToVector3(data.SunDirection);
@@ -98,7 +103,19 @@ void main()
     {
         if (unloaded) return;
         SetShaderValue(shader, cameraLoc, camera.Position, ShaderUniformDataType.Vec3);
+        surfaces.Set(Surface.None);
         BeginShaderMode(shader);
+    }
+
+    /// <summary>
+    /// What the next shapes are made of (ground, rock, stone...). Shapes are drawn in batches,
+    /// so whatever is already queued is drawn first with the old surface.
+    /// </summary>
+    public void SetSurface(Surface s)
+    {
+        if (unloaded || s == surfaces.Current) return;
+        Rlgl.DrawRenderBatchActive();
+        surfaces.Set(s);
     }
 
     public void End()

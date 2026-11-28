@@ -226,6 +226,7 @@ public sealed class GameScene : Scene
     protected override void DrawWorld3D(float alpha)
     {
         // Sun, shade and fog for everything solid (the level, characters, effects) until the transparent pass.
+        Surfaces.Bind();
         lighting?.Begin(Camera);
         if (lighting != null) ModelShading.SetCamera(Camera.Position);
 
@@ -237,6 +238,7 @@ public sealed class GameScene : Scene
             if (Culling.InView(Camera, c.Bounds.Center, radius, drawDistance)) DrawCollider(c);
         }
 
+        lighting?.SetSurface(Surface.None);
         decor?.Draw(Camera, drawDistance);
 
         if (showColliders)
@@ -259,32 +261,45 @@ public sealed class GameScene : Scene
     /// cubes so the top, X sides and Z sides each show a different shade.
     /// Climbable boxes get a painted rim on their top edge, Uncharted-style.
     /// </summary>
-    static void DrawCollider(Collider c)
+    void DrawCollider(Collider c)
     {
+        Surface surface = Surfaces.Parse(c.SurfaceName, c.Style);
+        int seed = NatureRenderer.SeedFrom(c.Bounds.Center);
+
+        // A Blender model named in the level (pillar, carved block, crate...) fills the box.
+        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, (seed & 1) == 1, surface: surface))
+            return;
+
         switch (c.Style)
         {
             case "rock":
             {
                 // Blender rock model stretched to the collision box; the old shapes if it's missing.
-                int seed = NatureRenderer.SeedFrom(c.Bounds.Center);
-                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), c.Bounds, (seed & 1) == 1))
+                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), c.Bounds, (seed & 1) == 1, surface: surface))
+                {
+                    lighting?.SetSurface(surface);
                     NatureRenderer.DrawRock(c.Bounds, c.Color, c.Climbable, seed);
+                }
                 break;
             }
             case "tree":
             {
-                // Blender tree standing on the trunk box, as tall as the box.
-                int seed = NatureRenderer.SeedFrom(c.Bounds.Center);
+                // Blender tree standing on the trunk box, as tall as the box (bark textured, leaves not).
                 string model = ModelSets.Trees[(seed & 0x7fffffff) % ModelSets.Trees.Length];
                 var basePos = new Vector3(c.Bounds.Center.X, c.Bounds.Min.Y, c.Bounds.Center.Z);
-                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, seed % 360, doubleSided: true))
+                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, seed % 360, doubleSided: true, surface: surface))
+                {
+                    lighting?.SetSurface(Surface.None); // the old shape tree is mostly leaves
                     NatureRenderer.DrawTree(c.Bounds, c.Color, seed);
+                }
                 break;
             }
             case "ruin":
-                NatureRenderer.DrawRuin(c.Bounds, c.Color, c.Climbable, NatureRenderer.SeedFrom(c.Bounds.Center));
+                lighting?.SetSurface(surface);
+                NatureRenderer.DrawRuin(c.Bounds, c.Color, c.Climbable, seed);
                 break;
             default:
+                lighting?.SetSurface(surface);
                 DrawShadedBox(c);
                 break;
         }

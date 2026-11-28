@@ -53,6 +53,8 @@ public sealed class DecorData
     public int? Seed { get; set; }                             // random layout (barnacles, leaves); default comes from position
     public int Barnacles { get; set; } = 320;                  // coffins: how many
     public int Count { get; set; }                             // ferns: leaves, grass: blades
+    public string? Model { get; set; }                         // "model" shape: which Blender model fills the size box (e.g. "barrel")
+    public string? Surface { get; set; }                       // "model" shape: photo texture, like boxes (default none)
 }
 
 /// <summary>
@@ -129,6 +131,8 @@ public sealed class BoxData
     public bool Hidden { get; set; }        // collision only; something else draws it (e.g. a coffin decor)
     public string Style { get; set; } = "box"; // how it's drawn: "box", "rock" (mossy boulder), "tree" (trunk + canopy) or "ruin" (old stonework)
     public string Tag { get; set; } = "";
+    public string? Model { get; set; }      // a Blender model (Content/Models/<name>.glb) stretched to fill the box, e.g. "pillar"
+    public string? Surface { get; set; }    // photo texture: "ground", "rock", "stone", "bark" or "none" (default comes from the style)
 }
 
 public static class LevelLoader
@@ -171,6 +175,8 @@ public static class LevelLoader
                 Visible = !box.Hidden,
                 Style = (box.Style ?? "box").ToLowerInvariant(),
                 Tag = box.Tag,
+                Model = box.Model ?? "",
+                SurfaceName = box.Surface ?? "",
             });
         }
     }

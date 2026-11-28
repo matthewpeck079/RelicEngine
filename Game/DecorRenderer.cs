@@ -22,6 +22,8 @@ namespace RelicEngine.Game;
 ///   pebbles   radius = patch size, count = number of stones
 ///   glyphs    size (thinnest axis = the wall it's on), seed; a carved relief panel; "color" = stone
 ///   flow      size = the stream surface area (it flows toward +x); moving streaks on the water
+///   model     model = a Blender model name, size = the box it fills, position = base center;
+///             optional "surface" (rock, stone, bark...) for a photo texture
 /// Colors may include alpha (#RRGGBBAA) for see-through things like wet patches.
 /// Anything expensive (barnacle placement, rope curves) is worked out once at load.
 /// </summary>
@@ -86,6 +88,8 @@ public sealed class DecorRenderer
                 return (pos, d.Radius * 1.6f + 1f);
             case "waterfall":
                 return (pos - new Vector3(0f, size.Y * 0.5f, 0f), size.Length() * 0.5f + 3f);
+            case "model":
+                return (pos + new Vector3(0f, size.Y * 0.5f, 0f), size.Length() * 0.5f + 0.5f);
             case "rope":
             case "liana":
             case "lightshaft":
@@ -232,6 +236,18 @@ public sealed class DecorRenderer
             case "waterfall":
                 NatureRenderer.DrawWaterfall(pos, LevelLoader.ToVector3(d.Size), (float)GetTime());
                 break;
+
+            case "model":
+            {
+                // A Blender model filling the size box, standing on position (barrels and other props).
+                Vector3 size = LevelLoader.ToVector3(d.Size);
+                var box = Aabb.FromCenter(pos + new Vector3(0f, size.Y * 0.5f, 0f), size);
+                int seed = d.Seed ?? NatureRenderer.SeedFrom(pos);
+                if (string.IsNullOrEmpty(d.Model)
+                    || !ModelLibrary.DrawFitted(d.Model, box, (seed & 1) == 1, surface: Surfaces.Parse(d.Surface, "")))
+                    NatureRenderer.ShadedBox(box, color);
+                break;
+            }
 
             case "lightshaft":
                 if (d.Points.Count >= 2)

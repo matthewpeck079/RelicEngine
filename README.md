@@ -76,9 +76,7 @@ Game/                   the game built on the engine
                         undergrowth, leaf litter, pebbles, sunbeams with dust, waterfalls, flowing water
   WorldLighting.cs      per-level sunlight, shade and distance fog; skips drawing what's behind you or in the fog
   ModelLibrary.cs       loads the Blender models (Content/Models/*.glb); ModelSets says which model is used for what
-Art/
-  build_assets.py       Blender script that builds every model and exports the .glb files
-  previews/             a rendered picture of each model
+  Surfaces.cs           photo textures (ground, rock, stone, bark) laid over boxes and models
   RpgAmbush.cs          story: the scripted RPG boat; its rocket hit cuts to the cutscene
   RescuePlane.cs        story: the pilot's seaplane flying in and landing
   LoadingScene.cs       stand-in cutscene: black "Temporary" screen with a spinning ring, then the next level
@@ -86,6 +84,13 @@ Art/
   DebugMenu.cs          F3 developer menu; GameScene.Load decides its buttons
   GameScene.cs          loads a level, draws the world and the HUD
 Content/Levels/         level files (copied next to the .exe on build)
+Content/Models/         Blender models (.glb)
+Content/Textures/       photo textures from Poly Haven (CC0, free for any use)
+Art/
+  build_assets.py       Blender script that builds every model and exports the .glb files
+  gen_jungle.py         writes jungle_level.json (python gen_jungle.py ../Content/Levels/jungle_level.json)
+  previews/             a rendered picture of each model
+  Textures/source/      the original Poly Haven downloads (the game uses the .png copies)
 ```
 
 ## Building on top of it
@@ -118,6 +123,13 @@ Content/Levels/         level files (copied next to the .exe on build)
   `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --factory-startup --python build_assets.py`
   Boxes with `"style": "rock"` get a rock model stretched to fit, `"style": "tree"` a tree as tall as the box, and the
   `bush`, `fern` and `grass` decor use the plant models. If a model file is missing, the old shapes are drawn instead.
+- **Ruins and props:** give any box `"model": "pillar"` (or `pillar_broken`, `carved_block`, `rubble`, `crate`,
+  `barrel`) and that model is stretched to fill the box instead. For a prop with no collision use decor
+  `{ "shape": "model", "model": "barrel", "position": [x, y, z], "size": [w, h, d] }` (position = bottom center).
+- **Textures:** boxes and models get a photo texture by what they're made of: `"surface": "ground"`, `"rock"`,
+  `"stone"`, `"bark"` or `"none"`. Without it, rocks get rock, ruins get stone and trees get bark. The texture adds
+  detail on top of the box's own `color`, so colors still decide the look. Strength: `SurfaceDetailStrength` in
+  GameSettings. To add a texture, save it as a .png in `Content/Textures` and list it in `Surfaces.cs`.
 - **Lighting:** add a `"lighting"` block to a level (sun direction/color/strength, ambient color, fog start/end)
   to get sun and shade on everything plus distance haze in the sky color. Levels without it stay flat-colored.
 - **More detail decor:** `glyphs` (carved relief panels on walls), `liana` (a vine sagging between two points),

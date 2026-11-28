@@ -30,6 +30,7 @@ public static class GameSettings
     public const float FogStart = 40f;
     public const float FogEnd = 320f;
     public static readonly System.Numerics.Vector3 SunDirection = new(0.45f, 0.75f, 0.35f);
+    public const float SurfaceDetailStrength = 0.85f; // how strongly photo textures show (0 = flat colors, 1 = full)
 
     // ---------- Player body ----------
     public const float PlayerRadius = 0.35f;

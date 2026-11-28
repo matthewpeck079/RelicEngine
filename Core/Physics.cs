@@ -95,6 +95,10 @@ public sealed class Collider
     public string Style = "box";
     public string Tag = "";
 
+    /// <summary>Optional: a model that fills the box instead of the style's drawing, and what it's made of.</summary>
+    public string Model = "";
+    public string SurfaceName = "";
+
     /// <summary>The entity this collider belongs to (e.g. a shootable target), or null for level geometry.</summary>
     public object? Owner;
 }

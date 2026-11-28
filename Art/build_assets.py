@@ -28,11 +28,13 @@ def hexc(h):
     h = h.lstrip('#'); c = tuple(int(h[i:i+2], 16) / 255.0 for i in (0, 2, 4))
     return tuple(x ** 2.2 for x in c)   # sRGB -> linear for vertex colors
 
-_material = None
-def vcol_material():
-    global _material
-    if _material: return _material
-    m = bpy.data.materials.new("VertexColor")
+# Two materials, both painted by vertex colors. The engine reads the names: parts whose material
+# name contains "Leaf" never get a photo texture, everything else can (bark, stone...).
+SOLID, LEAVES = 0, 1
+_materials = {}
+def vcol_material(name="VertexColor"):
+    if name in _materials: return _materials[name]
+    m = bpy.data.materials.new(name)
     try: m.use_nodes = True
     except Exception: pass
     nt = m.node_tree
@@ -40,19 +42,27 @@ def vcol_material():
     vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Col"
     nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.9
-    _material = m
+    _materials[name] = m
     return m
 
 class Builder:
-    """Collects verts/faces with a color per vertex, then makes one object."""
-    def __init__(self): self.verts, self.faces, self.cols = [], [], []
+    """Collects verts/faces with a color per vertex, then makes one object.
+    Set b.mat = LEAVES before adding leaves; everything else is SOLID."""
+    def __init__(self, mat=SOLID): self.verts, self.faces, self.cols, self.mats = [], [], [], []; self.mat = mat
     def v(self, co, col):
         self.verts.append(Vector(co)); self.cols.append(col); return len(self.verts) - 1
-    def f(self, *idx): self.faces.append(idx)
-    def build(self, name, smooth_shade=True):
+    def f(self, *idx): self.faces.append(idx); self.mats.append(self.mat)
+    def build(self, name, smooth_shade=True, recalc_normals=False):
         me = bpy.data.meshes.new(name)
         me.from_pydata([tuple(p) for p in self.verts], [], self.faces)
+        me.materials.append(vcol_material("VertexColor"))
+        me.materials.append(vcol_material("Leaves"))
+        me.polygons.foreach_set("material_index", self.mats)
         me.validate(); me.update()
+        if recalc_normals:          # closed shapes built by hand: make every face point outward
+            bm = bmesh.new(); bm.from_mesh(me)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            bm.to_mesh(me); bm.free(); me.update()
         attr = me.color_attributes.new(name="Col", type='BYTE_COLOR', domain='POINT')
         for i, c in enumerate(self.cols):
             attr.data[i].color = (c[0], c[1], c[2], 1.0)
@@ -61,7 +71,6 @@ class Builder:
             me.color_attributes.render_color_index = me.color_attributes.active_color_index
         except Exception: pass
         for p in me.polygons: p.use_smooth = smooth_shade
-        me.materials.append(vcol_material())
         ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(ob)
         return ob
@@ -196,6 +205,7 @@ def tree(name, seed, height, lean, crown):
         tube(b, [start, mid, end], [0.28, 0.17, 0.08], 7, bark)
         clusters.append(end)
         clusters.append(start.lerp(end, 0.55) + Vector((0, 0, 0.9)))
+    b.mat = LEAVES   # leaves and vines from here on
     for c in clusters:
         R = rng.uniform(2.4, 3.4) * crown
         for i in range(420):
@@ -220,7 +230,7 @@ def tree(name, seed, height, lean, crown):
 
 # ---------------------------------------------------------------- undergrowth
 def banana_plant(name, seed):
-    rng = random.Random(seed); b = Builder()
+    rng = random.Random(seed); b = Builder(LEAVES)
     up = Vector((0, 0, 1))
     for k in range(7):
         a = k / 7 * math.tau + rng.uniform(-0.25, 0.25)
@@ -246,7 +256,7 @@ def banana_plant(name, seed):
     return b.build(name)
 
 def fern(name, seed):
-    rng = random.Random(seed); b = Builder(); up = Vector((0, 0, 1))
+    rng = random.Random(seed); b = Builder(LEAVES); up = Vector((0, 0, 1))
     for k in range(10):
         a = k / 10 * math.tau + rng.uniform(-0.2, 0.2)
         d = Vector((math.cos(a), math.sin(a), 0)); side = d.cross(up).normalized()
@@ -262,7 +272,7 @@ def fern(name, seed):
     return b.build(name)
 
 def bush(name, seed):
-    rng = random.Random(seed); b = Builder()
+    rng = random.Random(seed); b = Builder(LEAVES)
     lumps = [Vector((rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), rng.uniform(0.45, 0.8))) for _ in range(5)]
     for c in lumps:
         R = rng.uniform(0.45, 0.7)
@@ -280,7 +290,7 @@ def bush(name, seed):
     return b.build(name)
 
 def grass(name, seed):
-    rng = random.Random(seed); b = Builder()
+    rng = random.Random(seed); b = Builder(LEAVES)
     for i in range(55):
         a = rng.uniform(0, math.tau); r = 0.45 * math.sqrt(rng.random())
         root = Vector((math.cos(a) * r, math.sin(a) * r, 0))
@@ -299,6 +309,164 @@ def grass(name, seed):
             prev = pair
     return b.build(name)
 
+# ---------------------------------------------------------------- ruins and props
+RUIN_A, RUIN_B, RUIN_DARK = hexc("#8F8A72"), hexc("#77725E"), hexc("#4F4B3C")
+
+def piece(b, center, half, radius, seed, colfn, chip=0.05, cuts=7, rot=None, break_top=0.0):
+    """A worn block: a rounded box (subdivided cube) with chipped edges, added to b.
+    half = half-size (x, y, z up), radius = edge rounding, chip = how deep the chips go,
+    rot = optional rotation matrix, break_top = how much of the top is broken off (jagged)."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2.0)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    off = Vector((seed * 5.3, seed * 2.9, seed * 7.1))
+    h = Vector(half)
+    inner = Vector((max(h.x - radius, 0.0), max(h.y - radius, 0.0), max(h.z - radius, 0.0)))
+    top = h.z
+    index = {}
+    for v in bm.verts:
+        p = Vector((v.co.x * h.x, v.co.y * h.y, v.co.z * h.z))
+        q = Vector((max(-inner.x, min(inner.x, p.x)), max(-inner.y, min(inner.y, p.y)), max(-inner.z, min(inner.z, p.z))))
+        d = p - q
+        n = d.normalized() if d.length > 1e-6 else Vector((0, 0, 1))
+        p = q + n * radius
+        # chips: deeper near edges and corners, always inward so the block stays inside its box
+        edge = sum(1.0 for k in range(3) if abs(v.co[k]) > 0.85) / 3.0
+        nz = noise.noise(p * 3.1 + off) * 0.5 + 0.5
+        dent = chip * smooth(0.45, 0.85, nz) * (0.35 + 0.65 * edge) + chip * 0.25 * (noise.noise(p * 9.0 + off) * 0.5 + 0.5)
+        p = p - n * dent
+        if break_top > 0.0:
+            cut = top - break_top * (0.35 + 0.65 * (noise.noise(Vector((p.x * 2.2, p.y * 2.2, 0)) + off) * 0.5 + 0.5))
+            if p.z > cut: p.z = cut; dent = max(dent, chip)
+        crevice = smooth(0.0, chip * 1.2 + 1e-4, dent)
+        wp = (rot @ p if rot else p) + Vector(center)
+        wn = (rot @ n if rot else n)
+        index[v.index] = b.v(wp, colfn(wp, wn, crevice))
+    for fce in bm.faces: b.f(*[index[v.index] for v in fce.verts])
+    bm.free()
+
+def stone_col(seed, base=None, moss=0.6):
+    off = Vector((seed * 3.7, seed * 1.3, seed * 4.1))
+    a, c = (base or RUIN_A), shade(base or RUIN_B, 0.95)
+    def col(p, n, crevice):
+        grain = noise.noise(p * 1.8 + off) * 0.5 + 0.5
+        k = lerpc(a, c, grain)
+        k = shade(k, 0.85 + 0.25 * (noise.noise(p * 7.0 + off) * 0.5 + 0.5))
+        k = lerpc(k, RUIN_DARK, crevice * 0.55)                      # dark in the chips and cracks
+        up = smooth(0.35, 0.85, n.z + 0.4 * noise.noise(p * 1.3 + off * 2))
+        k = lerpc(k, lerpc(MOSS_A, MOSS_B, grain), up * moss)       # moss on top
+        drip = smooth(0.55, 0.9, noise.noise(Vector((p.x * 3, p.y * 3, p.z * 0.4)) + off) * 0.5 + 0.5)
+        k = lerpc(k, shade(k, 0.7), drip * 0.5 * (1 - up))            # rain streaks down the sides
+        return k
+    return col
+
+def pillar(name, seed):
+    b = Builder(); col = stone_col(seed)
+    piece(b, (0, 0, 0.22), (0.5, 0.5, 0.22), 0.05, seed, col, chip=0.05)                 # base
+    z = 0.44
+    for i in range(3):                                                                     # drums
+        piece(b, (0, 0, z + 0.85), (0.485, 0.485, 0.85), 0.06, seed + 10 + i, col, chip=0.045)
+        z += 1.7
+    piece(b, (0, 0, z + 0.25), (0.5, 0.5, 0.25), 0.05, seed + 20, col, chip=0.06)        # capital
+    return b.build(name)
+
+def pillar_broken(name, seed):
+    b = Builder(); col = stone_col(seed, moss=0.75)
+    piece(b, (0, 0, 0.22), (0.5, 0.5, 0.22), 0.05, seed, col, chip=0.06)
+    piece(b, (0, 0, 0.44 + 0.85), (0.485, 0.485, 0.85), 0.06, seed + 1, col, chip=0.06)
+    piece(b, (0, 0, 0.44 + 1.7 + 0.85), (0.485, 0.485, 0.85), 0.06, seed + 2, col, chip=0.08, break_top=0.7)
+    return b.build(name)
+
+def carved_block(name, seed):
+    b = Builder()
+    piece(b, (0, 0, 0.9), (1.3, 0.8, 0.9), 0.09, seed, stone_col(seed, base=hexc("#958F76")), chip=0.1, cuts=10)
+    return b.build(name)
+
+def rubble(name, seed):
+    rng = random.Random(seed); b = Builder(); col = stone_col(seed, moss=0.7)
+    from mathutils import Euler
+    for i in range(7):
+        hx, hy, hz = rng.uniform(0.18, 0.42), rng.uniform(0.16, 0.36), rng.uniform(0.12, 0.28)
+        c = (rng.uniform(-0.55, 0.55), rng.uniform(-0.4, 0.4), hz * 0.8 + (0.25 if i >= 5 else 0.0))
+        rot = Euler((rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35), rng.uniform(0, math.tau))).to_matrix()
+        piece(b, c, (hx, hy, hz), 0.035, seed + i, col, chip=0.07, cuts=4, rot=rot)
+    return b.build(name)
+
+WOOD_A, WOOD_B, WOOD_DARK = hexc("#7A5E3A"), hexc("#5E4529"), hexc("#2E2216")
+
+def wood_col(seed, along):
+    """Old planks: grain runs along axis `along` (0 = x, 1 = y, 2 = z)."""
+    off = Vector((seed * 2.1, seed * 3.3, seed * 1.7))
+    def col(p, n, crevice):
+        s = [6.0, 6.0, 6.0]; s[along] = 0.35
+        grain = noise.noise(Vector((p.x * s[0], p.y * s[1], p.z * s[2])) + off) * 0.5 + 0.5
+        k = lerpc(WOOD_A, WOOD_B, grain)
+        k = lerpc(k, WOOD_DARK, crevice * 0.6)
+        rot = smooth(0.6, 0.9, noise.noise(p * 2.0 + off) * 0.5 + 0.5)          # damp, rotting patches
+        k = lerpc(k, lerpc(shade(WOOD_B, 0.6), MOSS_B, 0.35), rot * 0.6)
+        return k
+    return col
+
+def crate(name, seed):
+    rng = random.Random(seed); b = Builder()
+    piece(b, (0, 0, 0.5), (0.46, 0.46, 0.46), 0.01, seed, lambda p, n, c: WOOD_DARK, chip=0.0, cuts=1)   # dark inside, seen through the gaps
+    k = 0
+    for i in range(4):                       # side planks: 4 rows on each of the 4 sides
+        z = 0.06 + 0.22 * i + 0.11
+        for (axis, sgn) in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            k += 1
+            if axis == 0: c, h, along = (sgn * 0.48, 0, z), (0.02, 0.44, 0.1), 1
+            else: c, h, along = (0, sgn * 0.48, z), (0.44, 0.02, 0.1), 0
+            piece(b, c, h, 0.008, seed + k, wood_col(seed + k, along), chip=0.012, cuts=3)
+    for i in range(4):                       # lid planks
+        k += 1
+        piece(b, (-0.33 + 0.22 * i, 0, 0.98), (0.1, 0.46, 0.02), 0.008, seed + k, wood_col(seed + k, 1), chip=0.012, cuts=3)
+    for sx in (-1, 1):                       # corner posts
+        for sy in (-1, 1):
+            k += 1
+            piece(b, (sx * 0.46, sy * 0.46, 0.5), (0.045, 0.045, 0.5), 0.01, seed + k, wood_col(seed + k, 2), chip=0.015, cuts=3)
+    for zz in (0.04, 0.96):                  # rim battens
+        for (axis, sgn) in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            k += 1
+            if axis == 0: c, h, along = (sgn * 0.5, 0, zz), (0.02, 0.46, 0.035), 1
+            else: c, h, along = (0, sgn * 0.5, zz), (0.46, 0.02, 0.035), 0
+            piece(b, c, h, 0.008, seed + k, wood_col(seed + k, along), chip=0.01, cuts=3)
+    return b.build(name)
+
+def barrel(name, seed):
+    b = Builder(); off = Vector((seed * 1.1, seed * 2.7, 0))
+    staves, segs, rings = 16, 32, 41
+    hoops = ((0.08, 0.14), (0.27, 0.33), (0.67, 0.73), (0.86, 0.92))
+    def radius(t):
+        r = 0.42 + 0.06 * math.sin(math.pi * t)
+        if any(a <= t <= c for a, c in hoops): r += 0.012
+        return r
+    def col(p, t, ang):
+        if any(a <= t <= c for a, c in hoops):
+            rust = noise.noise(p * 8 + off) * 0.5 + 0.5
+            return lerpc(hexc("#3A3530"), hexc("#7A4A2A"), rust * 0.7)
+        seam = abs(math.sin(ang * staves / 2))
+        g = noise.noise(Vector((p.x * 7, p.y * 7, p.z * 0.5)) + off) * 0.5 + 0.5
+        k = lerpc(WOOD_A, WOOD_B, g)
+        k = lerpc(WOOD_DARK, k, smooth(0.0, 0.25, seam))                       # dark joins between staves
+        return lerpc(k, MOSS_B, smooth(0.3, 0.0, t) * 0.35)                       # damp near the floor
+    pts = [Vector((0, 0, i / (rings - 1))) for i in range(rings)]
+    first = len(b.verts)
+    tube(b, pts, [radius(i / (rings - 1)) for i in range(rings)], segs, col)
+    for end, z, inset in ((0, 0.0, 0.0), (rings - 1, 1.0, -0.025)):              # lids, the top one sunk in a little
+        rim = [first + end * segs + s for s in range(segs)]
+        k = (radius(z) - 0.03) / radius(z)
+        inner = []
+        for s in range(segs):              # follow the rim's own vertices so the lid lines up with it
+            rp = b.verts[rim[s]]
+            inner.append(b.v((rp.x * k, rp.y * k, z + inset), shade(WOOD_B, 0.85)))
+        center = b.v((0, 0, z + inset), shade(WOOD_B, 0.8))
+        for s in range(segs):
+            s2 = (s + 1) % segs
+            b.f(rim[s], rim[s2], inner[s2], inner[s])
+            b.f(inner[s], inner[s2], center)
+    return b.build(name, recalc_normals=True)
+
 # ---------------------------------------------------------------- build everything
 try:
     clear_scene()
@@ -312,6 +480,12 @@ try:
         fern("plant_fern", 9),
         bush("plant_bush", 12),
         grass("plant_grass", 4),
+        pillar("pillar", 41),
+        pillar_broken("pillar_broken", 47),
+        carved_block("carved_block", 52),
+        rubble("rubble", 58),
+        crate("crate", 63),
+        barrel("barrel", 70),
     ]
     for ob in made: export(ob)
 
