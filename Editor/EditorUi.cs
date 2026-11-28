@@ -54,13 +54,14 @@ public static class Icon
         Eye = 0xE890, Hidden = 0xED1A, Search = 0xE721, ChevronDown = 0xE70D, ChevronRight = 0xE76C, Warning = 0xE7BA,
         Error = 0xE783, Snap = 0xED5E, Build = 0xECA5, Models = 0xF158, Nature = 0xEC0A, Decor = 0xE790, Story = 0xE82D,
         Kits = 0xEA86, Here = 0xE81D, Info = 0xE946, Close = 0xE711, Up = 0xE70E, Layers = 0xE81E, Settings = 0xE713,
-        Flag = 0xE7C1, Box = 0xE7B8, Menu = 0xE700, List = 0xEA37, Expand = 0xE70E, Collapse = 0xE70D;
+        Flag = 0xE7C1, Box = 0xE7B8, Menu = 0xE700, List = 0xEA37, Expand = 0xE70E, Collapse = 0xE70D,
+        Message = 0xE8BD, Exit = 0xE72A, Left = 0xE76B, Minus = 0xE738, Home = 0xE80F, Bigger = 0xE740, Smaller = 0xE73F;
 
     public static readonly int[] All =
     {
         New, Open, Save, SaveAs, Undo, Redo, Play, Help, Game, Check, Tick, Select, Place, Erase, Copy, Turn, Drop, Focus,
         Delete, Grid, Eye, Hidden, Search, ChevronDown, ChevronRight, Warning, Error, Snap, Build, Models, Nature, Decor,
-        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box, Menu, List,
+        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box, Menu, List, Message, Exit, Left, Minus, Home, Bigger, Smaller,
     };
 }
 

@@ -160,11 +160,24 @@ public static class Palette
                 l.PlayerSpawn = At(p);
                 return new Sel(Kind.Spawn, 0);
             }),
-            E("Event zone", "An invisible area: choose what happens when the player walks in (subtitle, checkpoint, next level)", Story,
+            // Events: invisible boxes that do something when the player walks into them.
+            E("Message", "Words appear on screen when the player walks in here", Theme.Hex(0xB07CE8),
                 (l, p) => Box(l, new BoxData
                 {
                     Position = At(p, 1.5f), Size = new[] { 4f, 3f, 4f }, Solid = false, Hidden = true, Color = "#B07CE8",
-                    Tag = "event", Say = "Something happens here.",
+                    Say = "Type your message here",
+                })),
+            E("Checkpoint", "Saves the game when the player walks in here (they come back here if they die)", Theme.Hex(0x5CCB72),
+                (l, p) => Box(l, new BoxData
+                {
+                    Position = At(p, 1.5f), Size = new[] { 4f, 3f, 4f }, Solid = false, Hidden = true, Color = "#5CCB72",
+                    Checkpoint = true,
+                })),
+            E("Level end", "Walk in here to go to the next level", Theme.Hex(0xF0A73C),
+                (l, p) => Box(l, new BoxData
+                {
+                    Position = At(p, 1.5f), Size = new[] { 4f, 3f, 4f }, Solid = false, Hidden = true, Color = "#F0A73C",
+                    GoToLevel = GameConfig.Current.Levels.FirstOrDefault() ?? "", CutsceneText = "Later...",
                 })),
             E("Enemy", "An enemy who stands their ground and shoots", Theme.Danger, (l, p) =>
             {

@@ -48,7 +48,7 @@ public sealed partial class EditorScene
 
         Put("Player start", spawn);
         Put("Ammo", ammo);
-        if (Put("Event zone", zone)) SetOnSelection(t => t.Say = zoneText);
+        if (Put("Message", zone)) SetOnSelection(t => t.Say = zoneText);
         Put("Checkpoint arch", arch);
         // The property way: a plain block made climbable with the Climbable switch.
         if (Put("Block", climbBlock)) SetOnSelection(t => t.Climbable = true);

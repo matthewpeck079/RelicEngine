@@ -66,6 +66,41 @@ public static class LevelItems
         _ => false,
     } && s.Index >= 0;
 
+    // ---------------------------------------------------------------- events, in plain words
+
+    public enum EventKind { None, Message, Checkpoint, LevelEnd }
+
+    public static EventKind EventOf(ThingData t) =>
+        !string.IsNullOrWhiteSpace(t.GoToLevel) ? EventKind.LevelEnd
+        : t.Checkpoint ? EventKind.Checkpoint
+        : !string.IsNullOrWhiteSpace(t.Say) ? EventKind.Message
+        : EventKind.None;
+
+    public static string EventName(ThingData t) => EventOf(t) switch
+    {
+        EventKind.Message => "Message",
+        EventKind.Checkpoint => "Checkpoint",
+        EventKind.LevelEnd => "Level end",
+        _ => "Event zone",
+    };
+
+    public static Color EventColor(ThingData t) => EventOf(t) switch
+    {
+        EventKind.Checkpoint => Theme.Hex(0x5CCB72),
+        EventKind.LevelEnd => Theme.Hex(0xF0A73C),
+        _ => Theme.Hex(0xB07CE8),
+    };
+
+    /// <summary>What happens, as a sentence: "The words "Look out!" appear on screen."</summary>
+    public static string EventSentence(ThingData t) => EventOf(t) switch
+    {
+        EventKind.Message => $"The words \"{t.Say}\" appear on screen{(t.Once ? " (the first time only)" : "")}.",
+        EventKind.Checkpoint => "The game is saved here: if the player dies, they come back to this spot.",
+        EventKind.LevelEnd => $"The game goes to {Pretty(Path.GetFileNameWithoutExtension(t.GoToLevel ?? ""))}"
+                              + (string.IsNullOrWhiteSpace(t.CutsceneText) ? "." : $", showing \"{t.CutsceneText}\" while it loads."),
+        _ => "Nothing happens.",
+    };
+
     public static string Name(LevelData l, Sel s)
     {
         switch (s.Kind)
@@ -76,7 +111,7 @@ public static class LevelItems
                 string what = !string.IsNullOrEmpty(b.Model) ? Pretty(b.Model) : b.Style switch
                 {
                     "rock" => "Boulder", "tree" => "Tree", "ruin" => "Ruin",
-                    _ => !b.Solid && b.Hidden ? "Event zone" : b.Hidden ? "Invisible wall" : "Box",
+                    _ => !b.Solid && b.Hidden ? EventName(b) : b.Hidden ? "Invisible wall" : "Box",
                 };
                 return b.Tag.Length > 0 ? $"{what}  ·  {b.Tag}" : what;
             }
@@ -107,7 +142,7 @@ public static class LevelItems
     /// <summary>A color per kind, used for the outliner dots and the 3D markers.</summary>
     public static Color KindColor(LevelData l, Sel s) => s.Kind switch
     {
-        Kind.Box => l.Boxes[s.Index].HasBehavior ? Theme.Hex(0xB07CE8)
+        Kind.Box => l.Boxes[s.Index].HasBehavior ? EventColor(l.Boxes[s.Index])
                   : l.Boxes[s.Index].Hidden ? Theme.Hex(0x47B5C9) : Theme.Hex(0xA89F8A),
         Kind.Guard => Theme.Hex(0xE5534B),
         Kind.Ammo => Theme.Hex(0x9AAF5C),

@@ -38,11 +38,10 @@ public sealed partial class EditorScene : Scene
     Color statusColor = Theme.TextDim;
     float statusTimer;
     float autosaveTimer;
-    float flySpeed = 14f;
     bool looking;
 
     // Dragging in the 3D view
-    enum Drag { None, Pending, Move, Handle, Box, Paint, Erase }
+    enum Drag { None, Pending, Move, Handle, Box, Paint, Erase, Pan }
     Drag drag;
     Vector2 pressMouse;
     Vector3 dragStart, dragApplied, dragBase;
@@ -132,28 +131,31 @@ public sealed partial class EditorScene : Scene
     /// <summary>Puts the camera behind and above the player start, picking a side with a clear view.</summary>
     void StartView(Vector3 spawn)
     {
-        Vector3 eye = spawn + new Vector3(0f, 1.5f, 0f);
-        foreach (float dist in new[] { 16f, 10f, 6f })
+        Vector3 focus = spawn + new Vector3(0f, 1f, 0f);
+        const float pitch = -0.55f;
+        foreach (float dist in new[] { 18f, 12f, 8f })
             for (int k = 0; k < 8; k++)
             {
                 float yaw = k * MathF.PI / 4f;
-                var pos = spawn + new Vector3(-MathF.Sin(yaw) * dist, dist * 0.56f, -MathF.Cos(yaw) * dist);
-                Vector3 to = pos - eye;
-                Vector3 dir = Vector3.Normalize(to);
-                float len = to.Length() + 0.5f;
-                if (world.Raycast(eye, dir, len, out _, out _, c => c.Visible)) continue;
+                var fwd = Dir(yaw, pitch);
+                Vector3 pos = focus - fwd * dist;
+                if (world.Raycast(focus, -fwd, dist + 0.5f, out _, out _, c => c.Visible)) continue;
                 // Big scenery (trees, leaves, rocks) blocks the view too.
-                if (L.Decor.Any(d => d.Bounds() is var bb && (bb.Max - bb.Min).Length() > 1.2f && !bb.Contains(eye)
-                                     && bb.Raycast(eye, dir, out float t) && t < len)) continue;
-                EditorSession.Yaw = yaw;
-                EditorSession.Pitch = -MathF.Atan2(pos.Y - eye.Y, dist);
-                EditorSession.CameraPosition = pos;
+                if (L.Decor.Any(d => d.Bounds() is var bb && (bb.Max - bb.Min).Length() > 1.2f && !bb.Contains(focus)
+                                     && bb.Raycast(focus, -fwd, out float t) && t < dist)) continue;
+                LookAt(focus, dist, yaw, pitch);
                 return;
             }
-        // Boxed in everywhere: look down from straight above.
-        EditorSession.Yaw = 0f;
-        EditorSession.Pitch = -1.3f;
-        EditorSession.CameraPosition = spawn + new Vector3(0f, 14f, -3f);
+        LookAt(focus, 14f, 0f, -1.2f);   // boxed in everywhere: look down from above
+    }
+
+    void LookAt(Vector3 focus, float distance, float yaw, float pitch)
+    {
+        EditorSession.Focus = focus;
+        EditorSession.Distance = distance;
+        EditorSession.Yaw = yaw;
+        EditorSession.Pitch = pitch;
+        UpdateCamera();
     }
 
     static LevelData NewLevel(string name) => new()
@@ -287,6 +289,14 @@ public sealed partial class EditorScene : Scene
         statusTimer = 5f;
     }
 
+    /// <summary>Test play starting at a spot (the Test it button on events).</summary>
+    void PlayAt(Vector3 spot)
+    {
+        var data = LevelLoader.Clone(L);
+        string file = EditorSession.FileName.Length > 0 ? EditorSession.FileName : "untitled.json";
+        EngineApp.Instance?.ChangeScene(() => new GameScene(file, data, spot + new Vector3(0f, 0.1f, 0f), () => new EditorScene()));
+    }
+
     void Play(bool fromHere)
     {
         Vector3? spawn = null;
@@ -337,16 +347,29 @@ public sealed partial class EditorScene : Scene
 
     static string ThumbKey(PaletteEntry e) => EditorSession.PaletteTab + ":" + e.Title;
 
+    // ================================================================ camera (like a map: it always looks down at the level)
+
+    const float MinPitch = -1.45f, MaxPitch = -0.12f;   // never below the horizon, never upside down
+
     void UpdateCamera()
     {
-        cam = new Camera3D(EditorSession.CameraPosition, EditorSession.CameraPosition + Forward, Vector3.UnitY, 60f, CameraProjection.Perspective);
+        EditorSession.Pitch = Math.Clamp(EditorSession.Pitch, MinPitch, MaxPitch);
+        EditorSession.Distance = Math.Clamp(EditorSession.Distance, 2.5f, 300f);
+        EditorSession.CameraPosition = EditorSession.Focus - Forward * EditorSession.Distance;
+        cam = new Camera3D(EditorSession.CameraPosition, EditorSession.Focus, Vector3.UnitY, 60f, CameraProjection.Perspective);
     }
 
-    static Vector3 Forward => new(
-        MathF.Cos(EditorSession.Pitch) * MathF.Sin(EditorSession.Yaw),
-        MathF.Sin(EditorSession.Pitch),
-        MathF.Cos(EditorSession.Pitch) * MathF.Cos(EditorSession.Yaw));
+    static Vector3 Dir(float yaw, float pitch) => new(
+        MathF.Cos(pitch) * MathF.Sin(yaw),
+        MathF.Sin(pitch),
+        MathF.Cos(pitch) * MathF.Cos(yaw));
 
+    static Vector3 Forward => Dir(EditorSession.Yaw, EditorSession.Pitch);
+
+    /// <summary>
+    /// Right-drag turns around the point you're looking at. Drag empty ground (or middle-drag) slides the
+    /// view like a map. The wheel zooms toward the mouse. W A S D / arrows slide, Q / E turn.
+    /// </summary>
     void CameraControls(float dt, bool overUi)
     {
         if (IsMouseButtonPressed(MouseButton.Right) && !overUi)
@@ -354,45 +377,92 @@ public sealed partial class EditorScene : Scene
             looking = true;
             pressRight = Ui.Mouse;
             rightMoved = false;
-            if (!Input.Headless) DisableCursor();
         }
         if (looking && !IsMouseButtonDown(MouseButton.Right))
         {
             looking = false;
-            if (!Input.Headless) EnableCursor();
-            // A right-click without dragging puts the current tool away (back to selecting).
+            // A right-click without dragging puts the current tool away (back to the Hand).
             if (!rightMoved && EditorSession.Tool != Tool.Select) SetTool(Tool.Select);
         }
-
-        Vector3 fwd = Forward;
-        Vector3 right = Vector3.Normalize(Vector3.Cross(fwd, Vector3.UnitY));
         if (looking)
         {
             Vector2 d = GetMouseDelta();
-            if (d.LengthSquared() > 4f) rightMoved = true;
-            EditorSession.Yaw -= d.X * 0.0035f;
-            EditorSession.Pitch = Math.Clamp(EditorSession.Pitch - d.Y * 0.0035f, -1.55f, 1.55f);
-            if (Ui.Wheel != 0f) flySpeed = Math.Clamp(flySpeed * (Ui.Wheel > 0 ? 1.25f : 0.8f), 2f, 200f);
+            if (Vector2.Distance(Ui.Mouse, pressRight) > 3f) rightMoved = true;
+            EditorSession.Yaw -= d.X * 0.006f;
+            EditorSession.Pitch -= d.Y * 0.005f;
+        }
+
+        // Middle-drag slides the view, whatever the tool.
+        if (IsMouseButtonPressed(MouseButton.Middle) && !overUi) StartPan();
+        if (drag == Drag.Pan && !Ui.Down && !IsMouseButtonDown(MouseButton.Middle)) drag = Drag.None;
+        if (drag == Drag.Pan) PanUpdate();
+
+        // Wheel: zoom toward what's under the mouse.
+        if (!overUi && Ui.Wheel != 0f)
+        {
+            float old = EditorSession.Distance;
+            float next = Math.Clamp(old * MathF.Pow(0.82f, Ui.Wheel), 2.5f, 300f);
+            if (SurfaceUnder(Ui.Mouse, out Vector3 under))
+                EditorSession.Focus += (under - EditorSession.Focus) * (1f - next / old);
+            EditorSession.Distance = next;
         }
 
         bool ctrl = IsKeyDown(KeyboardKey.LeftControl) || IsKeyDown(KeyboardKey.RightControl);
-        if (!Ui.Typing && (looking || !overUi) && !ctrl)
+        if (!Ui.Typing && !ctrl && dialog == Dialog.None)
         {
+            var flatFwd = new Vector3(MathF.Sin(EditorSession.Yaw), 0f, MathF.Cos(EditorSession.Yaw));
+            var flatRight = Vector3.Normalize(Vector3.Cross(flatFwd, Vector3.UnitY));
             Vector3 move = Vector3.Zero;
-            if (IsKeyDown(KeyboardKey.W)) move += fwd;
-            if (IsKeyDown(KeyboardKey.S)) move -= fwd;
-            if (IsKeyDown(KeyboardKey.D)) move += right;
-            if (IsKeyDown(KeyboardKey.A)) move -= right;
-            if (IsKeyDown(KeyboardKey.E)) move += Vector3.UnitY;
-            if (IsKeyDown(KeyboardKey.Q)) move -= Vector3.UnitY;
-            if (move != Vector3.Zero)
-            {
-                float speed = flySpeed * (IsKeyDown(KeyboardKey.LeftShift) ? 3f : 1f);
-                EditorSession.CameraPosition += Vector3.Normalize(move) * speed * dt;
-            }
+            if (IsKeyDown(KeyboardKey.W) || IsKeyDown(KeyboardKey.Up)) move += flatFwd;
+            if (IsKeyDown(KeyboardKey.S) || IsKeyDown(KeyboardKey.Down)) move -= flatFwd;
+            if (IsKeyDown(KeyboardKey.D) || IsKeyDown(KeyboardKey.Right)) move += flatRight;
+            if (IsKeyDown(KeyboardKey.A) || IsKeyDown(KeyboardKey.Left)) move -= flatRight;
+            float fast = IsKeyDown(KeyboardKey.LeftShift) ? 2.5f : 1f;
+            if (move != Vector3.Zero) EditorSession.Focus += Vector3.Normalize(move) * MathF.Max(6f, EditorSession.Distance * 1.1f) * fast * dt;
+            if (IsKeyDown(KeyboardKey.Q)) EditorSession.Yaw += 1.8f * dt;
+            if (IsKeyDown(KeyboardKey.E)) EditorSession.Yaw -= 1.8f * dt;
         }
-        if (!looking && !overUi && Ui.Wheel != 0f)
-            EditorSession.CameraPosition += fwd * Ui.Wheel * MathF.Max(2f, flySpeed * 0.25f);
+        UpdateCamera();
+    }
+
+    float panPlaneY;
+    Vector3 panGrab;
+
+    void StartPan()
+    {
+        panPlaneY = SurfaceUnder(Ui.Mouse, out Vector3 p) ? p.Y : EditorSession.Focus.Y;
+        panGrab = GroundAt(Ui.Mouse, panPlaneY) ?? EditorSession.Focus;
+        drag = Drag.Pan;
+    }
+
+    /// <summary>Keeps the grabbed bit of ground under the mouse while you drag.</summary>
+    void PanUpdate()
+    {
+        if (GroundAt(Ui.Mouse, panPlaneY) is not Vector3 now) return;
+        Vector3 d = panGrab - now;
+        EditorSession.Focus += new Vector3(d.X, 0f, d.Z);
+        UpdateCamera();
+    }
+
+    Vector3? GroundAt(Vector2 screen, float y)
+    {
+        Ray ray = GetScreenToWorldRay(screen, cam);
+        if (MathF.Abs(ray.Direction.Y) < 1e-3f) return null;
+        float t = (y - ray.Position.Y) / ray.Direction.Y;
+        return t > 0f && t < 2000f ? ray.Position + ray.Direction * t : null;
+    }
+
+    /// <summary>The on-screen camera buttons.</summary>
+    void CameraButton(string what)
+    {
+        switch (what)
+        {
+            case "left": EditorSession.Yaw += MathF.PI / 4f; break;
+            case "right": EditorSession.Yaw -= MathF.PI / 4f; break;
+            case "in": EditorSession.Distance *= 0.7f; break;
+            case "out": EditorSession.Distance /= 0.7f; break;
+            case "home": StartView(LevelLoader.ToVector3(L.PlayerSpawn)); break;
+        }
         UpdateCamera();
     }
 
@@ -412,7 +482,11 @@ public sealed partial class EditorScene : Scene
         if (ctrl && IsKeyPressed(KeyboardKey.A)) { EditorSession.Selection.Clear(); EditorSession.Selection.AddRange(LevelItems.All(L).Where(s => s.Kind != Kind.Spawn)); }
         if (IsKeyPressed(KeyboardKey.Delete) || IsKeyPressed(KeyboardKey.Backspace)) DeleteSelection();
         if (!ctrl && IsKeyPressed(KeyboardKey.F)) FocusSelection();
-        if (!ctrl && IsKeyPressed(KeyboardKey.R)) TurnSelection();
+        if (!ctrl && IsKeyPressed(KeyboardKey.R))
+        {
+            if (EditorSession.Tool == Tool.Stamp) stampTurn = (stampTurn + 1) % 4;
+            else TurnSelection();
+        }
         if (IsKeyPressed(KeyboardKey.F5)) Play(fromHere: shift);
         if (IsKeyPressed(KeyboardKey.Escape) && !Ui.PopupOpen && !Ui.Typing)
         {
@@ -494,7 +568,8 @@ public sealed partial class EditorScene : Scene
         }
         Vector3 c = (mn + mx) * 0.5f;
         float r = MathF.Max(2f, (mx - mn).Length() * 0.6f);
-        EditorSession.CameraPosition = c - Forward * (r * 2.2f);
+        EditorSession.Focus = c;
+        EditorSession.Distance = Math.Clamp(r * 2.4f, 4f, 250f);
         UpdateCamera();
     }
 
@@ -620,13 +695,17 @@ public sealed partial class EditorScene : Scene
     }
 
     /// <summary>The surface point under a screen position: solid level boxes, else the water / ground plane.</summary>
-    bool SurfaceUnder(Vector2 screen, out Vector3 point)
+    bool SurfaceUnder(Vector2 screen, out Vector3 point) => SurfaceUnder(screen, out point, null);
+
+    /// <summary>Same, ignoring things with these bounds (the things being dragged).</summary>
+    bool SurfaceUnder(Vector2 screen, out Vector3 point, List<BoundingBox>? skip)
     {
         Ray ray = GetScreenToWorldRay(screen, cam);
         float best = float.MaxValue;
         point = Vector3.Zero;
         foreach (var c in world.Colliders)
         {
+            if (skip != null && skip.Any(b => Vector3.Distance(b.Min, c.Bounds.Min) < 0.01f && Vector3.Distance(b.Max, c.Bounds.Max) < 0.01f)) continue;
             var hit = GetRayCollisionBox(ray, new BoundingBox(c.Bounds.Min, c.Bounds.Max));
             if (hit.Hit && hit.Distance < best) { best = hit.Distance; point = hit.Point; }
         }
@@ -670,7 +749,7 @@ public sealed partial class EditorScene : Scene
         if (Ui.Pressed && !overUi)
         {
             // Grab a handle of the selected thing?
-            if (EditorSession.Selection.Count == 1 && EditorSession.Selected is Sel sel && LevelItems.Exists(L, sel))
+            if (EditorSession.Advanced && EditorSession.Selection.Count == 1 && EditorSession.Selected is Sel sel && LevelItems.Exists(L, sel))
                 foreach (var h in LevelItems.Handles(L, sel))
                 {
                     Vector2 sp = GetWorldToScreen(h.Position, cam);
@@ -716,12 +795,17 @@ public sealed partial class EditorScene : Scene
                 dragApplied = Vector3.Zero;
                 dragBase = Vector3.Zero;
             }
-            else
+            else if (shift)
             {
-                // Empty space: drag a box to select several things.
-                if (!shift) EditorSession.Selected = null;
+                // Shift + drag on empty space: a box to select several things.
                 drag = Drag.Box;
                 pressMouse = Ui.Mouse;
+            }
+            else
+            {
+                // Empty space: let go of the selection and slide the view like a map.
+                EditorSession.Selected = null;
+                StartPan();
             }
         }
 
@@ -730,6 +814,10 @@ public sealed partial class EditorScene : Scene
             drag = Drag.Move;
             dragVertical = shift;
             dragStart = PlaneHit(ray, dragPlanePoint, dragVertical);
+            // Simple mode: the thing slides over the ground and onto other things, like placing.
+            Vector3 baseCenter = SelectionBase();
+            dragGrab = new Vector3(dragPlanePoint.X - baseCenter.X, 0f, dragPlanePoint.Z - baseCenter.Z);
+            dragSkip = Selection.Select(s => LevelItems.Bounds(L, s)).ToList();
             PushUndo();
             lastEditId = "";
         }
@@ -754,11 +842,33 @@ public sealed partial class EditorScene : Scene
             }
         }
 
-        if (Ui.Released || !Ui.Down)
+        if ((Ui.Released || !Ui.Down) && !(drag == Drag.Pan && IsMouseButtonDown(MouseButton.Middle)))
         {
             drag = Drag.None;
             dragHandle = null;
         }
+    }
+
+    Vector3 dragGrab;
+    List<BoundingBox> dragSkip = new();
+
+    (Vector3 Min, Vector3 Max) SelectionBounds()
+    {
+        Vector3 mn = new(float.MaxValue), mx = new(float.MinValue);
+        foreach (var s in Selection)
+        {
+            var b = LevelItems.Bounds(L, s);
+            mn = Vector3.Min(mn, b.Min);
+            mx = Vector3.Max(mx, b.Max);
+        }
+        return (mn, mx);
+    }
+
+    /// <summary>The middle of the bottom of the selection (where it rests on things).</summary>
+    Vector3 SelectionBase()
+    {
+        var (mn, mx) = SelectionBounds();
+        return new Vector3((mn.X + mx.X) / 2, mn.Y, (mn.Z + mx.Z) / 2);
     }
 
     Rectangle BoxRect()
@@ -776,6 +886,20 @@ public sealed partial class EditorScene : Scene
             dragBase = dragApplied;
             dragPlanePoint += dragApplied;
             dragStart = PlaneHit(ray, dragPlanePoint, dragVertical);
+        }
+
+        if (drag == Drag.Move && !dragVertical && !EditorSession.Advanced)
+        {
+            if (!SurfaceUnder(Ui.Mouse, out Vector3 onto, dragSkip)) return;
+            Vector3 target = new(SnapValue(onto.X - dragGrab.X), onto.Y, SnapValue(onto.Z - dragGrab.Z));
+            Vector3 move = target - SelectionBase();
+            if (move.LengthSquared() < 1e-8f) return;
+            foreach (var s in Selection.ToList()) LevelItems.Move(L, s, move);
+            dragApplied += move;
+            EditorSession.Dirty = true;
+            Rebuild();
+            dragSkip = Selection.Select(s => LevelItems.Bounds(L, s)).ToList();
+            return;
         }
 
         Vector3 total;
@@ -806,9 +930,20 @@ public sealed partial class EditorScene : Scene
     {
         var entry = StampEntry;
         if (entry == null) { SetTool(Tool.Select); return; }
+        // Dragged straight out of the bar: drop it where the mouse is let go.
+        if (barDrag)
+        {
+            if (!Ui.Down)
+            {
+                barDrag = false;
+                if (!overUi && stampValid) PlaceStamp(entry);
+            }
+            return;
+        }
         if (Ui.Pressed && !overUi && stampValid)
         {
-            Place(entry, stampPoint, false);
+            PlaceStamp(entry);
+            if (EditorSession.Tool != Tool.Stamp) return;
             drag = entry.Paint ? Drag.Paint : Drag.None;
             lastPaint = stampPoint;
         }
@@ -823,6 +958,28 @@ public sealed partial class EditorScene : Scene
             }
         }
         if (!Ui.Down) drag = Drag.None;
+    }
+
+    bool barDrag;
+    int stampTurn;
+
+    void PlaceStamp(PaletteEntry entry)
+    {
+        Place(entry, stampPoint, false);
+        if (stampTurn > 0)
+        {
+            var placed = Selection.ToList();
+            Edit("place", () => { for (int i = 0; i < stampTurn; i++) foreach (var s in placed) LevelItems.Rotate(L, s); });
+            lastEditId = "";
+        }
+        // A Message: go straight to typing its words.
+        if (Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().FirstOrDefault() is { } t && !t.Solid
+            && !string.IsNullOrEmpty(t.Say))
+        {
+            SetTool(Tool.Select);
+            Ui.StartTyping("bubble-say", t.Say ?? "");
+            Say("Type the words the player will see, then press Enter", Theme.Accent);
+        }
     }
 
     static float StampSpacing(PaletteEntry entry)

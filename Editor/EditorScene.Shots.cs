@@ -59,6 +59,21 @@ public sealed partial class EditorScene
                 OpenLevel("jungle_level.json");
                 EditorSession.PaletteTab = 2;
                 return "13_jungle";
+            case 18:
+            {
+                var story = Palette.For(4, L);
+                Vector3 c = CenterPoint();
+                Place(story.First(e => e.Title == "Checkpoint"), c + new Vector3(-7, 0, 2), false);
+                Place(story.First(e => e.Title == "Level end"), c + new Vector3(7, 0, 2), false);
+                Place(story.First(e => e.Title == "Message"), c, false);
+                SetOnSelection(t => t.Say = "Watch out for the boats!");
+                EditorSession.Distance = 22f;
+                UpdateCamera();
+                return "19_message_event";
+            }
+            case 19:
+                EditorSession.Selected = null;
+                return "20_event_labels";
             case 17:
                 menuOpen = true;
                 menuLooks = true;

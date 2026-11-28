@@ -52,7 +52,7 @@ public sealed partial class EditorScene
             DrawBoundingBox(b, main ? Theme.Accent : Theme.Fade(Theme.Accent, 0.75f));
         }
 
-        if (EditorSession.Selection.Count == 1 && EditorSession.Selected is Sel one && LevelItems.Exists(L, one) && EditorSession.Tool == Tool.Select)
+        if (EditorSession.Advanced && EditorSession.Selection.Count == 1 && EditorSession.Selected is Sel one && LevelItems.Exists(L, one) && EditorSession.Tool == Tool.Select)
         {
             Rlgl.DrawRenderBatchActive();
             Rlgl.DisableDepthTest();
@@ -113,6 +113,7 @@ public sealed partial class EditorScene
         Rlgl.PushMatrix();
         Rlgl.Translatef(stampPoint.X, stampPoint.Y, stampPoint.Z);
         Rlgl.Rotatef(swayAngle, axis.X, 0f, axis.Z);
+        Rlgl.Rotatef(-90f * stampTurn, 0f, 1f, 0f);   // R turns it before you drop it
         Rlgl.Translatef(-stampPoint.X, -stampPoint.Y, -stampPoint.Z);
         foreach (var s in added)
         {
@@ -157,14 +158,15 @@ public sealed partial class EditorScene
             Vector3 c = LevelLoader.ToVector3(b.Position), s = LevelLoader.ToVector3(b.Size);
             if (b.HasBehavior && (b.Hidden || !b.Solid))
             {
-                // Event zones: a see-through violet block.
-                DrawCubeV(c, s, Theme.Fade(ZoneColor, 0.13f));
-                DrawCubeWiresV(c, s, Theme.Fade(ZoneColor, 0.9f));
+                // Event zones: a see-through block in the event's color (message, checkpoint, level end).
+                Color zc = LevelItems.EventColor(b);
+                DrawCubeV(c, s, Theme.Fade(zc, 0.16f));
+                DrawCubeWiresV(c, s, Theme.Fade(zc, 0.95f));
             }
             else if (b.Hidden && showCollision)
                 DrawCubeWiresV(c, s, Theme.Fade(CollisionColor, 0.5f));
             else if (b.HasBehavior)
-                DrawCubeWiresV(c, s + new Vector3(0.04f), Theme.Fade(ZoneColor, 0.7f));
+                DrawCubeWiresV(c, s + new Vector3(0.04f), Theme.Fade(LevelItems.EventColor(b), 0.8f));
         }
         foreach (var d in l.Decor.Where(d => d.HasBehavior || d.Solid))
         {

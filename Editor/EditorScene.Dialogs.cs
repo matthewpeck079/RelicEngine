@@ -39,7 +39,7 @@ public sealed partial class EditorScene
     {
         DrawRectangle(0, 0, w, h, Theme.Hex(0x05060A, 170));
         float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, Dialog.New => 640, _ => 460 };
-        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 600, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
+        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 660, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
         var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
         Ui.Block(new Rectangle(0, 0, w, h));
         Ui.Shadow(box, 12f, 24);
@@ -147,14 +147,14 @@ public sealed partial class EditorScene
                 y += 40;
                 (string, string)[] lines =
                 {
-                    ("1. Pick", "Click a picture in the bar at the bottom. The buttons above the pictures change what kind of things you see."),
-                    ("2. Place", "Click in your level to put it there. Keep clicking to place more. Right-click when you're done."),
-                    ("3. Change it", "Click a thing with the Hand. A bubble pops up: make it Climbable, Solid or Invisible, turn it, copy it, or say what happens when the player touches it."),
-                    ("4. Move it", "Drag it. Hold Shift to lift it up or down. Drag the little cubes to make it bigger or smaller."),
-                    ("5. Play", "Press Play (top right). Press F4 in the game to come back here."),
-                    ("Look around", "Hold the right mouse button and move the mouse. Fly with W A S D."),
-                    ("Oops?", "Undo is at the top right (or Ctrl+Z). The Eraser deletes things."),
-                    ("Menu", "New, open and save levels, change the level's look, set up the whole game. Advanced mode shows every setting with numbers."),
+                    ("1. Pick", "Find a picture in the bar at the bottom (the buttons above it change what kind of things you see)."),
+                    ("2. Place", "Drag the picture into your level, or click it and then click in your level. It lands on top of whatever is under the mouse. R turns it. Right-click when you're done."),
+                    ("3. Change it", "Click a thing. A bubble pops up: Climb, Solid, Invisible, Bigger, Smaller, Turn, Copy, Delete."),
+                    ("4. Events", "The Story tab has Message, Checkpoint and Level end: see-through boxes that do something when the player walks in. A label above each one says what it does. Click it to change the words or the level, and press Test it to try it straight away."),
+                    ("5. Move it", "Drag it: it slides over the ground and onto other things. Shift + drag lifts it up and down."),
+                    ("6. Play", "Press Play (top right). Press F4 in the game to come back here."),
+                    ("Looking around", "Drag empty ground to slide the view. Right-drag to turn it. Scroll to zoom. Or use the buttons bottom right (the house goes back to the start)."),
+                    ("Menu", "New, open and save, the level's look, the whole game. Advanced mode shows every setting with numbers."),
                 };
                 foreach (var (head, text) in lines)
                 {

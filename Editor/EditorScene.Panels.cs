@@ -33,6 +33,7 @@ public sealed partial class EditorScene
             DrawInspectorPanel(new Rectangle(w - M - 384, top, 384, bottom - top));
         }
         else DrawBubble(w, dock);
+        DrawCameraPad(w, dock);
         DrawDock(dock);
         DrawTopLeft();
         DrawTitle(w);
@@ -244,9 +245,10 @@ public sealed partial class EditorScene
         // What to do next, in words
         string tip = EditorSession.Tool switch
         {
-            Tool.Stamp => $"Click in your level to place {EditorSession.StampTitle.ToLowerInvariant()}. Right-click to stop.",
-            Tool.Erase => "Click things to delete them. Right-click to stop.",
-            _ => EditorSession.Selection.Count > 0 ? "Drag it to move it. Hold Shift to lift it." : "Pick something below, then click in your level.",
+            Tool.Stamp => "Click in your level to place it   ·   R turns it   ·   Right-click to stop",
+            Tool.Erase => "Click things to delete them   ·   Right-click to stop",
+            _ => EditorSession.Selection.Count > 0 ? "Drag it to move it   ·   Shift + drag lifts it"
+                                                   : "Drag a picture into your level   ·   Drag the ground to move around   ·   Right-drag to turn",
         };
         float tw = Ui.Measure(tip, 13);
         if (x + tw + 24 < dock.X + dock.Width) Ui.Text(tip, dock.X + dock.Width - tw - 18, dock.Y + 21, 13, Theme.TextDim);
@@ -289,6 +291,8 @@ public sealed partial class EditorScene
                     EditorSession.StampTitle = e.Title;
                     SetTool(Tool.Stamp);
                     armTime = GetTime();
+                    stampTurn = 0;
+                    barDrag = true;   // let go over the level to drop it there; let go here to just pick it
                 }
             }
         }
@@ -317,35 +321,27 @@ public sealed partial class EditorScene
 
     // ================================================================ the bubble on a clicked thing
 
-    enum Touch { Nothing, Words, Checkpoint, Exit }
-
     void DrawBubble(int w, Rectangle dock)
     {
         var sel = Selection.ToList();
-        if (sel.Count == 0 || EditorSession.Tool != Tool.Select || looking || drag is Drag.Move or Drag.Handle or Drag.Box) return;
+        if (sel.Count == 0 || EditorSession.Tool != Tool.Select || looking || drag is Drag.Move or Drag.Handle or Drag.Box or Drag.Pan) return;
 
         // Where: just above the thing on screen
-        Vector3 min = new(float.MaxValue), max = new(float.MinValue);
-        foreach (var s in sel)
-        {
-            var b = LevelItems.Bounds(L, s);
-            min = Vector3.Min(min, b.Min);
-            max = Vector3.Max(max, b.Max);
-        }
+        var (min, max) = SelectionBounds();
         var top = new Vector3((min.X + max.X) / 2, max.Y + 0.2f, (min.Z + max.Z) / 2);
         Vector2 anchor = InFront(top) ? GetWorldToScreen(top, cam) : new Vector2(w / 2f, 150);
 
         var things = sel.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().ToList();
         bool isThing = things.Count == sel.Count;
         var boxes = sel.Where(s => s.Kind == Kind.Box).Select(s => L.Boxes[s.Index]).ToList();
-        Touch touch = !isThing ? Touch.Nothing
-            : things.All(t => !string.IsNullOrWhiteSpace(t.GoToLevel)) ? Touch.Exit
-            : things.All(t => t.Checkpoint) ? Touch.Checkpoint
-            : things.All(t => !string.IsNullOrWhiteSpace(t.Say)) ? Touch.Words : Touch.Nothing;
+        bool isZone = isThing && boxes.Count == sel.Count && boxes.All(b => b.Hidden && !b.Solid);
+        bool resizable = sel.All(s => s.Kind is Kind.Box or Kind.Decor);
+        var ev = isThing ? LevelItems.EventOf(things[0]) : LevelItems.EventKind.None;
+        if (isThing && things.Any(t => LevelItems.EventOf(t) != ev)) ev = LevelItems.EventKind.None;
 
-        // Buttons: the switches, then the actions
+        // Buttons: the switches (not for event zones, which are always invisible walk-through boxes), then the actions
         var buttons = new List<(int Icon, string Label, bool On, bool Danger, string Hint, bool Enabled, Action Act)>();
-        if (isThing)
+        if (isThing && !isZone)
         {
             bool climb = things.All(t => t.Climbable && t.Solid);
             bool solid = things.All(t => t.Solid);
@@ -358,6 +354,11 @@ public sealed partial class EditorScene
                          () => SetOnSelection(t => { if (t is BoxData b) b.Hidden = !hidden; })));
             buttons.Add((0, "", false, false, "", true, () => { }));
         }
+        if (resizable)
+        {
+            buttons.Add((Icon.Bigger, "Bigger", false, false, "Make it bigger", true, () => ResizeSelection(1.25f)));
+            buttons.Add((Icon.Smaller, "Smaller", false, false, "Make it smaller", true, () => ResizeSelection(0.8f)));
+        }
         buttons.Add((Icon.Turn, "Turn", false, false, "A quarter turn (R)", true, TurnSelection));
         buttons.Add((Icon.Copy, "Copy", false, false, "Make a copy right next to it (Ctrl+D)", true, DuplicateSelection));
         buttons.Add((Icon.Delete, "Delete", false, true, "Delete it (Delete key)", sel.Any(LevelItems.CanDelete), DeleteSelection));
@@ -367,17 +368,19 @@ public sealed partial class EditorScene
             Say("Advanced mode: every setting. Menu > Advanced mode switches back", Theme.Accent);
         }));
 
-        const float bw = 66, bh = 58;
+        const float bw = 64, bh = 58;
         float rowW = buttons.Sum(b => b.Label.Length == 0 ? 13f : bw) + 16;
-        float width = MathF.Max(rowW, isThing ? 430 : 0);
-        float height = 16 + bh + (isThing ? 52 + (touch is Touch.Words or Touch.Exit ? 42 : 0) : 0);
+        float width = MathF.Max(rowW, isThing ? 520 : 0);
+        string sentence = isThing ? LevelItems.EventSentence(things[0]) : "";
+        var sentenceLines = isThing ? Ui.Wrap(sentence, width - 28, 14).Take(3).ToList() : new List<string>();
+        float extra = ev switch { LevelItems.EventKind.Message => 84, LevelItems.EventKind.LevelEnd => 84, _ => 0 };
+        float height = 34 + bh + 10 + (isThing ? 30 + 40 + sentenceLines.Count * 19 + 8 + extra + (ev != LevelItems.EventKind.None ? 46 : 0) : 0);
         string title = sel.Count == 1 ? DetailOf(LevelItems.Name(L, sel[0])) : $"{sel.Count} things";
-        height += 26;
 
         float bx = Math.Clamp(anchor.X - width / 2, M, w - M - width);
         float by = anchor.Y - height - 22;
         if (by < M + 60) by = MathF.Min(anchor.Y + 40, dock.Y - 12 - height);
-        by = MathF.Min(by, dock.Y - 12 - height);
+        by = Math.Clamp(by, M + 60, dock.Y - 12 - height);
         var box = new Rectangle(bx, by, width, height);
         Ui.Block(box);
         Ui.Glass(box, 16f);
@@ -388,8 +391,8 @@ public sealed partial class EditorScene
         }
 
         Color kind = LevelItems.KindColor(L, sel[0]);
-        DrawCircle((int)box.X + 18, (int)box.Y + 18, 4.5f, kind);
-        Ui.Text(Ui.Fit(title, width - 70, 14), box.X + 30, box.Y + 9, 14, Theme.Text, bold: true);
+        DrawCircle((int)box.X + 18, (int)box.Y + 18, 5f, kind);
+        Ui.Text(Ui.Fit(title, width - 70, 15), box.X + 31, box.Y + 8, 15, Theme.Text, bold: true);
         if (Ui.IconButton(new Rectangle(box.X + width - 34, box.Y + 5, 28, 26), Icon.Close, "", Ui.Style.Ghost, "Done (Esc)"))
             EditorSession.Selected = null;
 
@@ -418,61 +421,212 @@ public sealed partial class EditorScene
         y += bh + 10;
         if (!isThing) return;
 
-        // When the player touches it
+        // What happens when the player touches it, as four big choices and a plain sentence.
         DrawRectangle((int)box.X + 12, (int)y - 4, (int)width - 24, 1, Theme.Border);
-        Ui.Caps("When touched", box.X + 14, y + 12, Theme.TextDim, 10);
-        (Touch T, string Label, string Hint)[] opts =
+        Ui.Text(isZone ? "When the player walks into this box:" : "When the player touches this:", box.X + 14, y + 6, 14, Theme.Text, bold: true);
+        y += 30;
+        (LevelItems.EventKind K, int Icon, string Label, string Hint)[] opts =
         {
-            (Touch.Nothing, "Nothing", "Nothing happens when the player touches it"),
-            (Touch.Words, "Words", "Show words on screen (a subtitle) when the player touches it"),
-            (Touch.Checkpoint, "Checkpoint", "Save the player's progress here"),
-            (Touch.Exit, "Next level", "Go to another level"),
+            (LevelItems.EventKind.None, Icon.Close, "Nothing", "Nothing happens"),
+            (LevelItems.EventKind.Message, Icon.Message, "Message", "Words appear on screen"),
+            (LevelItems.EventKind.Checkpoint, Icon.Flag, "Checkpoint", "The game is saved here: the player comes back here if they die"),
+            (LevelItems.EventKind.LevelEnd, Icon.Exit, "Level end", "The game goes to another level"),
         };
-        float ox = box.X + 112, ow = (width - 112 - 12) / opts.Length;
+        float ow = (width - 24) / opts.Length;
         for (int i = 0; i < opts.Length; i++)
         {
             var o = opts[i];
-            var r = new Rectangle(ox + i * ow, y + 4, ow - 4, 30);
-            bool on = touch == o.T, hover = Ui.Hover(r);
+            var r = new Rectangle(box.X + 12 + i * ow, y, ow - 6, 34);
+            bool on = ev == o.K, hover = Ui.Hover(r);
             if (hover) Ui.Hint = o.Hint;
+            Color oc = o.K == LevelItems.EventKind.None ? Theme.TextDim : LevelItems.EventColor(o.K switch
+            {
+                LevelItems.EventKind.Message => new BoxData { Say = "x" },
+                LevelItems.EventKind.Checkpoint => new BoxData { Checkpoint = true },
+                _ => new BoxData { GoToLevel = "x" },
+            });
             var pr = Ui.Pop("touch" + o.Label, r, hover && !on, hover && Ui.Down);
-            Ui.RoundFill(pr, on ? Theme.AccentSoft : hover ? Theme.ButtonHover : Theme.PanelAlt, 15f);
-            if (on) Ui.RoundLine(pr, Theme.Fade(Theme.Accent, 0.7f), 15f);
-            float lw = Ui.Measure(o.Label, 12, on);
-            Ui.Text(o.Label, pr.X + (pr.Width - lw) / 2, pr.Y + 8, 12, on ? Theme.Accent : Theme.Text, bold: on);
-            if (hover && Ui.Pressed && !on) SetTouch(o.T);
+            Ui.RoundFill(pr, on ? Theme.Fade(oc, 0.2f) : hover ? Theme.ButtonHover : Theme.PanelAlt, 17f);
+            if (on) Ui.RoundLine(pr, oc, 17f, 1.5f);
+            float lw = Ui.Measure(o.Label, 13, on) + 22;
+            Ui.DrawIcon(o.Icon, pr.X + (pr.Width - lw) / 2 + 7, pr.Y + pr.Height / 2, 13, on ? oc : Theme.TextDim);
+            Ui.Text(o.Label, pr.X + (pr.Width - lw) / 2 + 22, pr.Y + 9, 13, on ? Theme.Text : Theme.TextDim, bold: on);
+            if (hover && Ui.Pressed && !on) SetEvent(o.K);
         }
-        y += 42;
-
-        if (touch == Touch.Words)
+        y += 44;
+        foreach (string line in sentenceLines)
         {
-            string say = things[0].Say ?? "";
-            if (Ui.TextField("bubble-say", new Rectangle(box.X + 12, y, width - 24, 32), say, out string typed, "What the player sees on screen"))
+            Ui.Text(line, box.X + 14, y, 14, ev == LevelItems.EventKind.None ? Theme.TextDim : Theme.Fade(Theme.Text, 0.9f));
+            y += 19;
+        }
+        y += 8;
+
+        var first = things[0];
+        if (ev == LevelItems.EventKind.Message)
+        {
+            Ui.Text("Words", box.X + 14, y + 8, 14, Theme.TextDim);
+            if (Ui.TextField("bubble-say", new Rectangle(box.X + 92, y, width - 106, 34), first.Say ?? "", out string typed, "What the player sees on screen"))
             {
                 var targets = Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().ToList();
                 Edit("bubble-say", () => { foreach (var t in targets) t.Say = typed; });
             }
+            y += 42;
+            if (Ui.Toggle(new Rectangle(box.X + 14, y, width - 28, 32), "Only the first time", first.Once, out bool once,
+                          "On: the message shows once. Off: every time the player walks in"))
+                SetOnSelection(t => t.Once = once);
+            y += 42;
         }
-        else if (touch == Touch.Exit)
+        else if (ev == LevelItems.EventKind.LevelEnd)
         {
-            Ui.Text("Go to", box.X + 14, y + 8, 13, Theme.TextDim);
+            Ui.Text("Go to", box.X + 14, y + 8, 14, Theme.TextDim);
             var files = LevelFiles().Where(f => f != EditorSession.FileName).ToArray();
-            Ui.Dropdown("bubble-exit", new Rectangle(box.X + 70, y, width - 82, 32), things[0].GoToLevel ?? "", files,
+            Ui.Dropdown("bubble-exit", new Rectangle(box.X + 92, y, width - 106, 34), first.GoToLevel ?? "", files,
                         f => SetOnSelection(t => t.GoToLevel = f), "Which level the player goes to");
+            y += 42;
+            Ui.Text("Loading", box.X + 14, y + 8, 14, Theme.TextDim);
+            if (Ui.TextField("bubble-cut", new Rectangle(box.X + 92, y, width - 106, 34), first.CutsceneText ?? "", out string cut,
+                             "Words on the loading screen (leave empty to go straight there)"))
+            {
+                var targets = Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().ToList();
+                Edit("bubble-cut", () => { foreach (var t in targets) t.CutsceneText = cut.Length > 0 ? cut : null; });
+            }
+            y += 42;
+        }
+        if (ev != LevelItems.EventKind.None)
+        {
+            if (Ui.IconButton(new Rectangle(box.X + 12, y + 2, width - 24, 36), Icon.Play, "Test it: play from right here", Ui.Style.Normal,
+                              "Starts the game just in front of this, so you can walk in and see what happens. F4 comes back"))
+                PlayAt(TestSpot(min, max));
         }
     }
 
-    void SetTouch(Touch t)
+    /// <summary>A spot on the ground just in front of a box, on the camera's side (where Test it starts the player).</summary>
+    Vector3 TestSpot(Vector3 min, Vector3 max)
+    {
+        Vector3 c = (min + max) / 2;
+        Vector3 toCam = cam.Position - c;
+        toCam.Y = 0f;
+        toCam = toCam.LengthSquared() > 1e-4f ? Vector3.Normalize(toCam) : -Vector3.UnitZ;
+        float reach = MathF.Max(max.X - min.X, max.Z - min.Z) / 2 + 2.5f;
+        Vector3 spot = new(c.X + toCam.X * reach, max.Y + 4f, c.Z + toCam.Z * reach);
+        if (world.Raycast(spot, -Vector3.UnitY, 40f, out float down, out _, cl => cl.Solid)) return spot - new Vector3(0f, down, 0f);
+        return LevelLoader.ToVector3(L.PlayerSpawn);
+    }
+
+    void SetEvent(LevelItems.EventKind k)
     {
         string next = GameConfig.Current.Levels.SkipWhile(f => f != EditorSession.FileName).Skip(1).FirstOrDefault()
                       ?? LevelFiles().FirstOrDefault(f => f != EditorSession.FileName) ?? "";
-        SetOnSelection(th =>
+        SetOnSelection(t =>
         {
-            th.Say = t == Touch.Words ? (string.IsNullOrWhiteSpace(th.Say) ? "Write something here" : th.Say) : null;
-            th.Checkpoint = t == Touch.Checkpoint;
-            th.GoToLevel = t == Touch.Exit ? (string.IsNullOrWhiteSpace(th.GoToLevel) ? next : th.GoToLevel) : null;
+            t.Say = k == LevelItems.EventKind.Message ? (string.IsNullOrWhiteSpace(t.Say) ? "Type your message here" : t.Say) : null;
+            t.Checkpoint = k == LevelItems.EventKind.Checkpoint;
+            t.GoToLevel = k == LevelItems.EventKind.LevelEnd ? (string.IsNullOrWhiteSpace(t.GoToLevel) ? next : t.GoToLevel) : null;
+            if (k == LevelItems.EventKind.LevelEnd && t.CutsceneText == null) t.CutsceneText = "Later...";
+            if (t is BoxData b && b.Hidden && !b.Solid) b.Color = k switch
+            {
+                LevelItems.EventKind.Checkpoint => "#5CCB72", LevelItems.EventKind.LevelEnd => "#F0A73C", _ => "#B07CE8",
+            };
         });
-        if (t == Touch.Words) Ui.StartTyping("bubble-say", Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().FirstOrDefault()?.Say ?? "");
+        if (k == LevelItems.EventKind.Message)
+            Ui.StartTyping("bubble-say", Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().FirstOrDefault()?.Say ?? "");
+    }
+
+    void ResizeSelection(float f)
+    {
+        var sel = Selection.ToList();
+        Change(() =>
+        {
+            foreach (var s in sel)
+            {
+                if (s.Kind == Kind.Box)
+                {
+                    var b = L.Boxes[s.Index];
+                    float baseY = b.Position[1] - b.Size[1] / 2;
+                    b.Size = b.Size.Select(v => v * f).ToArray();
+                    b.Position = new[] { b.Position[0], baseY + b.Size[1] / 2, b.Position[2] };
+                }
+                else if (s.Kind == Kind.Decor)
+                {
+                    var d = L.Decor[s.Index];
+                    d.Size = d.Size.Select(v => v * f).ToArray();
+                    d.Radius *= f;
+                    if (d.RadiusTop is float rt) d.RadiusTop = rt * f;
+                    d.Height *= f;
+                }
+            }
+        });
+    }
+
+    // ================================================================ labels over events, so you can see what each one does
+
+    void DrawEventLabels()
+    {
+        var labels = new List<(float Dist, Vector2 At, int Icon, string Text, Color Color)>();
+        void Add(ThingData t, Vector3 top)
+        {
+            if (!InFront(top)) return;
+            float dist = Vector3.Distance(cam.Position, top);
+            if (dist > 120f) return;
+            var ev = LevelItems.EventOf(t);
+            if (ev == LevelItems.EventKind.None) return;
+            string text = ev switch
+            {
+                LevelItems.EventKind.Message => $"\u201C{t.Say}\u201D",
+                LevelItems.EventKind.Checkpoint => "Checkpoint",
+                _ => "Goes to " + LevelItems.Pretty(Path.GetFileNameWithoutExtension(t.GoToLevel ?? "")),
+            };
+            int icon = ev switch { LevelItems.EventKind.Message => Icon.Message, LevelItems.EventKind.Checkpoint => Icon.Flag, _ => Icon.Exit };
+            labels.Add((dist, GetWorldToScreen(top, cam), icon, text, LevelItems.EventColor(t)));
+        }
+        var selected = EditorSession.Advanced ? new HashSet<Sel>() : Selection.ToHashSet();
+        for (int i = 0; i < L.Boxes.Count; i++)
+        {
+            var b = L.Boxes[i];
+            if (!b.HasBehavior || selected.Contains(new Sel(Kind.Box, i))) continue;
+            var bb = b.Bounds();
+            Add(b, new Vector3(bb.Center.X, bb.Max.Y + 0.3f, bb.Center.Z));
+        }
+        for (int i = 0; i < L.Decor.Count; i++)
+        {
+            var d = L.Decor[i];
+            if (!d.HasBehavior || selected.Contains(new Sel(Kind.Decor, i))) continue;
+            var bb = d.Bounds();
+            Add(d, new Vector3(bb.Center.X, bb.Max.Y + 0.3f, bb.Center.Z));
+        }
+        foreach (var lb in labels.OrderByDescending(l => l.Dist).Take(40))
+        {
+            string text = Ui.Fit(lb.Text, 240, 13);
+            float tw = Ui.Measure(text, 13) + 38;
+            var r = new Rectangle(lb.At.X - tw / 2, lb.At.Y - 30, tw, 26);
+            Ui.RoundFill(r, Theme.Hex(0x101216, 225), 13f);
+            Ui.RoundLine(r, Theme.Fade(lb.Color, 0.8f), 13f);
+            DrawTriangle(new Vector2(lb.At.X - 5, r.Y + r.Height - 1), new Vector2(lb.At.X, r.Y + r.Height + 5), new Vector2(lb.At.X + 5, r.Y + r.Height - 1), Theme.Hex(0x101216, 225));
+            Ui.DrawIcon(lb.Icon, r.X + 16, r.Y + 13, 12, lb.Color);
+            Ui.Text(text, r.X + 28, r.Y + 5, 13, Theme.Text);
+        }
+    }
+
+    // ================================================================ camera buttons
+
+    void DrawCameraPad(int w, Rectangle dock)
+    {
+        const float pw = 5 * 42 + 10, ph = 50;
+        float right = EditorSession.Advanced ? w - M - 384 - 12 : w - M;
+        var r = new Rectangle(right - pw, dock.Y - 12 - ph, pw, ph);
+        Ui.Block(r);
+        Ui.Glass(r, 14f);
+        (int Icon, string What, string Hint)[] buttons =
+        {
+            (Icon.Left, "left", "Turn the view left (Q)"),
+            (Icon.ChevronRight, "right", "Turn the view right (E)"),
+            (Icon.Place, "in", "Zoom in (scroll up)"),
+            (Icon.Minus, "out", "Zoom out (scroll down)"),
+            (Icon.Home, "home", "Back to the player start"),
+        };
+        for (int i = 0; i < buttons.Length; i++)
+            if (Ui.IconButton(new Rectangle(r.X + 5 + i * 42, r.Y + 5, 40, 40), buttons[i].Icon, "", Ui.Style.Ghost, buttons[i].Hint))
+                CameraButton(buttons[i].What);
     }
 
     // ================================================================ advanced mode: the list of everything
@@ -847,6 +1001,8 @@ public sealed partial class EditorScene
 
     void DrawViewOverlay(Rectangle dock)
     {
+        DrawEventLabels();
+
         // Name of what's under the mouse
         if (hovered is Sel hv && LevelItems.Exists(L, hv) && drag is Drag.None or Drag.Pending && !Ui.MouseOverUi && !looking
             && EditorSession.Tool != Tool.Stamp && !menuOpen)
@@ -882,7 +1038,7 @@ public sealed partial class EditorScene
 
         if (!EditorSession.Advanced) return;
         // Axis gizmo (advanced mode), just left of the inspector
-        Vector2 o = new(GetScreenWidth() - M - 384 - 56, dock.Y - 56);
+        Vector2 o = new(GetScreenWidth() - M - 384 - 56, dock.Y - 120);
         Vector3 f = Vector3.Normalize(cam.Target - cam.Position);
         Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
         Vector3 up = Vector3.Cross(right, f);

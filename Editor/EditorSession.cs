@@ -16,7 +16,9 @@ public static class EditorSession
     public static string FileName = "";
     public static bool Dirty;
 
-    public static Vector3 CameraPosition = new(0f, 14f, -32f);
+    public static Vector3 CameraPosition = new(0f, 14f, -32f);   // worked out from the three below
+    public static Vector3 Focus;            // the point the camera looks at and turns around
+    public static float Distance = 18f;     // how far the camera is from it
     public static float Yaw;
     public static float Pitch = -0.38f;
 
