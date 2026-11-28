@@ -430,6 +430,47 @@ public static class SelfTest
               tp == null ? app.CurrentScene?.GetType().Name ?? "none" : $"player at {Fmt(tp.Position)}, event at {Fmt(zoneC)}");
         snap("selftest_mouse_4_test_it");
 
+        // ---- Draw the map with the mouse
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        int drawStart = Array.FindIndex(EditorScene.Starts, st => st.Name == "Draw your own");
+        editor.NewFromStartForTest(drawStart);
+        yield return 30;
+        lv = editor.TestLevel;
+        Ui.FakeMouse = view;
+        yield return 3;
+        Check("\"Draw your own\" starts as drawn grass", lv.TileMap != null && lv.TileMap.Cells.Count > 100 && lv.Boxes.Count == 0,
+              $"{lv.TileMap?.Cells.Count ?? 0} squares");
+        if (lv.TileMap == null) yield break;
+        if (Has("tool:Draw", out var drawTool)) foreach (int f in Click(drawTool)) yield return f;
+        Check("The Draw tool is picked", editor.TestTool == Tool.Draw);
+        if (Has("brush:Higher", out var higher)) foreach (int f in Click(higher)) yield return f;
+        if (Has("size:2", out var size2)) foreach (int f in Click(size2)) yield return f;
+        foreach (int f in Drag(view + new Vector2(-160, -130), view + new Vector2(160, -130))) yield return f;
+        int raised = lv.TileMap.Cells.Count(c => c[2] >= 1);
+        Check("Dragging with Higher raises the ground into a ledge", raised >= 6, $"{raised} squares raised one step");
+        var ledgeBlocks = lv.TileMap.ToBoxes().Where(bx => bx.Position[1] + bx.Size[1] / 2 > lv.TileMap.BaseY + 0.9f).ToList();
+        Check("Raised ground is solid and its edge climbable", ledgeBlocks.Count > 0 && ledgeBlocks.All(bx => bx.Climbable),
+              $"{ledgeBlocks.Count} raised blocks");
+        Check("Drawn ground looks natural: a smooth terrain mesh with grass and stones, not boxes",
+              editor.TerrainTriangles > 2000 && lv.TileMap.Dressing().Count > 30,
+              $"{editor.TerrainTriangles} triangles, {lv.TileMap.Dressing().Count} grass / stone pieces");
+        int cellsBefore = lv.TileMap.Cells.Count;
+        if (Has("brush:Remove", out var remove)) foreach (int f in Click(remove)) yield return f;
+        foreach (int f in Drag(view + new Vector2(-60, -230), view + new Vector2(60, -230))) yield return f;
+        Check("Dragging with Remove takes ground away", lv.TileMap.Cells.Count < cellsBefore, $"{cellsBefore} -> {lv.TileMap.Cells.Count} squares");
+        snap("selftest_draw_1_editor");
+        Ui.FakeMouse = null;
+        editor.PlaySelfTest();
+        yield return 90;
+        var dg = app.CurrentScene as GameScene;
+        var dp = dg?.TestPlayer;
+        Check("The drawn map plays: the player stands on it", dp != null && dp.State == PlayerState.Grounded && MathF.Abs(dp.Position.Y - lv.TileMap.BaseY) < 0.1f,
+              dp == null ? "no player" : $"{dp.State} at {Fmt(dp.Position)}");
+        snap("selftest_draw_2_game");
+
         // ================================================================ the real levels
         report.Add("");
         report.Add("The game's own levels:");

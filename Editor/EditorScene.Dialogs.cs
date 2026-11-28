@@ -85,7 +85,7 @@ public sealed partial class EditorScene
                     // Pick a world to start from
                     Ui.Caps("Start from", x, y, Theme.TextDim);
                     y += 20;
-                    float sw = (cw - 3 * 10) / 4;
+                    float sw = (cw - (Starts.Length - 1) * 10) / Starts.Length;
                     for (int i = 0; i < Starts.Length; i++)
                     {
                         var st = Starts[i];

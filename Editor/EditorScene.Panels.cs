@@ -217,15 +217,22 @@ public sealed partial class EditorScene
         Ui.Block(dock);
         Ui.Glass(dock, 18f);
 
-        // The two tools: the Hand (pick up, move, change) and the Eraser
-        BigTool(new Rectangle(dock.X + 12, dock.Y + 12, 96, 72), Icon.Select, "Hand", Tool.Select,
+        // The tools: the Hand (pick up, move, change), Draw (paint the map) and the Eraser
+        BigTool(new Rectangle(dock.X + 12, dock.Y + 12, 104, 46), Icon.Select, "Hand", Tool.Select,
                 "Hand: click a thing to change it, drag it to move it");
-        BigTool(new Rectangle(dock.X + 12, dock.Y + 90, 96, 70), Icon.Erase, "Eraser", Tool.Erase,
+        BigTool(new Rectangle(dock.X + 12, dock.Y + 63, 104, 46), Icon.Pencil, "Draw", Tool.Draw,
+                "Draw: paint the ground itself (hills, walls, holes) like drawing on paper");
+        BigTool(new Rectangle(dock.X + 12, dock.Y + 114, 104, 46), Icon.Erase, "Eraser", Tool.Erase,
                 "Eraser: click things to delete them, or drag over several");
-        DrawRectangle((int)dock.X + 120, (int)dock.Y + 16, 1, (int)dock.Height - 32, Theme.Border);
+        DrawRectangle((int)dock.X + 128, (int)dock.Y + 16, 1, (int)dock.Height - 32, Theme.Border);
+        if (EditorSession.Tool == Tool.Draw)
+        {
+            DrawBrushBar(dock);
+            return;
+        }
 
         // Kinds of things
-        float x = dock.X + 134;
+        float x = dock.X + 142;
         for (int i = 0; i < Palette.Tabs.Length; i++)
         {
             string label = Palette.Tabs[i];
@@ -252,6 +259,7 @@ public sealed partial class EditorScene
         {
             Tool.Stamp => "Click in your level to place it   ·   R turns it   ·   Right-click to stop",
             Tool.Erase => "Click things to delete them   ·   Right-click to stop",
+            Tool.Draw => "",
             _ => EditorSession.Selection.Count > 0 ? "Drag it to move it   ·   Shift + drag lifts it"
                                                    : "Drag a picture into your level   ·   Drag the ground to move around   ·   Right-drag to turn",
         };
@@ -259,7 +267,7 @@ public sealed partial class EditorScene
         if (x + tw + 24 < dock.X + dock.Width) Ui.Text(tip, dock.X + dock.Width - tw - 18, dock.Y + 21, 13, Theme.TextDim);
 
         // The pictures
-        var strip = new Rectangle(dock.X + 130, dock.Y + 52, dock.Width - 140, dock.Height - 58);
+        var strip = new Rectangle(dock.X + 138, dock.Y + 52, dock.Width - 148, dock.Height - 58);
         var entries = Palette.For(EditorSession.PaletteTab, L);
         const float cardW = 112, gap = 10;
         float content = entries.Count * (cardW + gap);
@@ -311,17 +319,126 @@ public sealed partial class EditorScene
         }
     }
 
+    /// <summary>Draw tool: brushes, materials and brush size instead of the pictures.</summary>
+    void DrawBrushBar(Rectangle dock)
+    {
+        float x = dock.X + 142, y = dock.Y + 12;
+        Ui.Text("Draw your map", x, y + 7, 15, Theme.Text, bold: true);
+        Ui.Text("Pick a brush, then drag in your level.   Space + drag moves the view.", x + 132, y + 9, 13, Theme.TextDim);
+
+        // Brush size, top right
+        float sx = dock.X + dock.Width - 14 - 3 * 44;
+        Ui.Caps("Size", sx - 44, y + 12, Theme.TextDim, 10);
+        for (int n = 1; n <= 3; n++)
+        {
+            var r = new Rectangle(sx + (n - 1) * 44, y, 40, 34);
+            Clickable["size:" + n] = r;
+            bool on = EditorSession.BrushSize == n, hover = Ui.Hover(r);
+            if (hover) Ui.Hint = n == 1 ? "Small brush (one square)" : n == 2 ? "Medium brush" : "Big brush";
+            var pr = Ui.Pop("size" + n, r, hover && !on, hover && Ui.Down);
+            Ui.RoundFill(pr, on ? Theme.Fade(Theme.Good, 0.2f) : hover ? Theme.ButtonHover : Theme.PanelAlt, 8f);
+            if (on) Ui.RoundLine(pr, Theme.Good, 8f);
+            float d = 4 + n * 4;
+            DrawRectangleRec(new Rectangle(pr.X + pr.Width / 2 - d, pr.Y + pr.Height / 2 - d, d * 2, d * 2), on ? Theme.Good : Theme.TextDim);
+            if (hover && Ui.Pressed) EditorSession.BrushSize = n;
+        }
+
+        // Brushes, then materials
+        var strip = new Rectangle(dock.X + 138, dock.Y + 52, dock.Width - 148, dock.Height - 58);
+        (Brush B, string Name, string Hint)[] brushes =
+        {
+            (Brush.Ground, "Ground", "Paint flat ground (or change what the ground is made of)"),
+            (Brush.Higher, "Higher", "Raise the ground one step (1 m) each time you drag over it. Edges can be climbed"),
+            (Brush.Lower, "Lower", "Lower it one step each time you drag over it"),
+            (Brush.Wall, "Wall", "A tall wall (4 m)"),
+            (Brush.Remove, "Remove", "Take ground away: holes, gaps, water"),
+        };
+        const float cw = 104, gap = 8;
+        float cx = strip.X + 4;
+        foreach (var b in brushes)
+        {
+            var r = new Rectangle(cx, strip.Y + 2, cw, strip.Height - 12);
+            Clickable["brush:" + b.Name] = r;
+            bool on = EditorSession.Brush == b.B, hover = Ui.Hover(r);
+            if (hover) Ui.Hint = b.Name + ": " + b.Hint;
+            var pr = Ui.Pop("brush" + b.Name, r, hover, hover && Ui.Down, 1.06f);
+            if (on) Ui.RoundFill(new Rectangle(pr.X - 4, pr.Y - 4, pr.Width + 8, pr.Height + 8), Theme.Fade(Theme.Good, 0.15f), 14f);
+            Ui.RoundFill(pr, on || hover ? Theme.Raised : Theme.PanelAlt, 11f);
+            Ui.RoundLine(pr, on ? Theme.Good : hover ? Theme.BorderLight : Theme.Fade(Theme.Border, 0.6f), 11f, on ? 2f : 1f);
+            DrawBrushPicture(b.B, new Rectangle(pr.X + 10, pr.Y + 10, pr.Width - 20, pr.Height - 40));
+            float lw = Ui.Measure(b.Name, 13, on);
+            Ui.Text(b.Name, pr.X + (pr.Width - lw) / 2, pr.Y + pr.Height - 24, 13, on ? Theme.Good : Theme.Text, bold: on);
+            if (hover && Ui.Pressed) EditorSession.Brush = b.B;
+            cx += cw + gap;
+        }
+        DrawRectangle((int)cx + 4, (int)strip.Y + 10, 1, (int)strip.Height - 30, Theme.Border);
+        cx += 16;
+        Ui.Caps("Made of", cx, strip.Y + 4, Theme.TextDim, 10);
+        for (int m = 0; m < TileMapData.MaterialNames.Length; m++)
+        {
+            var r = new Rectangle(cx, strip.Y + 22, 78, strip.Height - 32);
+            string name = TileMapData.MaterialNames[m];
+            Clickable["material:" + name] = r;
+            bool on = EditorSession.BrushMaterial == m, hover = Ui.Hover(r);
+            if (hover) Ui.Hint = $"Paint with {name.ToLowerInvariant()} (the Ground brush repaints what's there)";
+            var pr = Ui.Pop("mat" + m, r, hover, hover && Ui.Down, 1.06f);
+            Ui.RoundFill(pr, on || hover ? Theme.Raised : Theme.PanelAlt, 10f);
+            Ui.RoundLine(pr, on ? Theme.Good : Theme.Fade(Theme.Border, 0.6f), 10f, on ? 2f : 1f);
+            var sw = new Rectangle(pr.X + 10, pr.Y + 8, pr.Width - 20, pr.Height - 38);
+            Ui.RoundFill(sw, RelicEngine.Core.MathUtil.ParseHexColor(TileMapData.MaterialColor(m), Color.Gray), 6f);
+            float lw = Ui.Measure(name, 13, on);
+            Ui.Text(name, pr.X + (pr.Width - lw) / 2, pr.Y + pr.Height - 24, 13, on ? Theme.Good : Theme.Text, bold: on);
+            if (hover && Ui.Pressed) EditorSession.BrushMaterial = m;
+            cx += 86;
+        }
+    }
+
+    /// <summary>A little side view of what each brush does.</summary>
+    void DrawBrushPicture(Brush b, Rectangle r)
+    {
+        Color ground = RelicEngine.Core.MathUtil.ParseHexColor(TileMapData.MaterialColor(EditorSession.BrushMaterial), Color.Gray);
+        Color dark = Theme.Hex(0x3A3F48);
+        float baseY = r.Y + r.Height * 0.72f, w = r.Width;
+        void Slab(float x0, float x1, float top, Color c) => DrawRectangleRec(new Rectangle(r.X + x0 * w, top, (x1 - x0) * w, r.Y + r.Height - top), c);
+        switch (b)
+        {
+            case Brush.Ground:
+                Slab(0f, 1f, baseY, ground);
+                break;
+            case Brush.Higher:
+                Slab(0f, 1f, baseY, dark);
+                Slab(0.3f, 0.7f, baseY - r.Height * 0.32f, ground);
+                Ui.DrawIcon(Icon.Up, r.X + w / 2, r.Y + 8, 14, Theme.Good);
+                break;
+            case Brush.Lower:
+                Slab(0f, 0.3f, baseY - r.Height * 0.2f, dark);
+                Slab(0.7f, 1f, baseY - r.Height * 0.2f, dark);
+                Slab(0.3f, 0.7f, baseY + r.Height * 0.08f, ground);
+                Ui.DrawIcon(Icon.ChevronDown, r.X + w / 2, r.Y + 8, 14, Theme.Hex(0x5AA0F0));
+                break;
+            case Brush.Wall:
+                Slab(0f, 1f, baseY, dark);
+                Slab(0.4f, 0.6f, r.Y + 2, ground);
+                break;
+            case Brush.Remove:
+                Slab(0f, 0.3f, baseY, dark);
+                Slab(0.7f, 1f, baseY, dark);
+                Ui.DrawIcon(Icon.Close, r.X + w / 2, baseY + 6, 16, Theme.Danger);
+                break;
+        }
+    }
+
     void BigTool(Rectangle r, int icon, string label, Tool tool, string hint)
     {
         bool active = EditorSession.Tool == tool, hover = Ui.Hover(r);
         if (hover) Ui.Hint = hint;
         var pr = Ui.Pop("tool" + label, r, hover, hover && Ui.Down, 1.06f);
-        Color c = tool == Tool.Erase ? Theme.Danger : Theme.Accent;
+        Color c = tool == Tool.Erase ? Theme.Danger : tool == Tool.Draw ? Theme.Good : Theme.Accent;
         Ui.RoundFill(pr, active ? Theme.Fade(c, 0.16f) : hover ? Theme.ButtonHover : Theme.PanelAlt, 12f);
         Ui.RoundLine(pr, active ? c : Theme.Fade(Theme.Border, 0.7f), 12f, active ? 2f : 1f);
-        Ui.DrawIcon(icon, pr.X + pr.Width / 2, pr.Y + pr.Height / 2 - 9, 22, active ? c : hover ? Theme.Text : Theme.TextDim);
-        float lw = Ui.Measure(label, 13, true);
-        Ui.Text(label, pr.X + (pr.Width - lw) / 2, pr.Y + pr.Height - 24, 13, active ? c : Theme.Text, bold: true);
+        Ui.DrawIcon(icon, pr.X + 26, pr.Y + pr.Height / 2, 19, active ? c : hover ? Theme.Text : Theme.TextDim);
+        Ui.Text(label, pr.X + 46, pr.Y + (pr.Height - 15) / 2 - 1, 15, active ? c : Theme.Text, bold: true);
+        Clickable["tool:" + label] = r;
         if (hover && Ui.Pressed) SetTool(active && tool != Tool.Select ? Tool.Select : tool);
     }
 

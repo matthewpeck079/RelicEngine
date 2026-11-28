@@ -27,6 +27,8 @@ public sealed partial class EditorScene : Scene
     readonly PhysicsWorld world = new();
     readonly List<Collider> drawOnly = new();
     DecorRenderer? decor;
+    TerrainRenderer? terrain;
+    internal int TerrainTriangles => terrain?.Triangles ?? 0;
     WorldLighting? lighting;
     string lightingKey = "-";
     Water? water;
@@ -177,7 +179,8 @@ public sealed partial class EditorScene : Scene
         horizon = MathUtil.ParseHexColor(L.SkyColor, Color.SkyBlue);
         skyTop = MathUtil.ParseHexColor(L.SkyTopColor ?? L.SkyColor, horizon);
         LevelLoader.BuildPhysics(L, world, drawOnly);
-        decor = new DecorRenderer(L.Decor, horizon);
+        decor = new DecorRenderer(L.TileMap == null ? L.Decor : L.Decor.Concat(L.TileMap.Dressing()).ToList(), horizon);
+        terrain = L.TileMap != null ? new TerrainRenderer(L.TileMap) : null;
 
         string lk = L.Lighting == null ? "" : JsonSerializer.Serialize(L.Lighting) + L.SkyColor;
         if (lk != lightingKey)
@@ -392,8 +395,8 @@ public sealed partial class EditorScene : Scene
             EditorSession.Pitch -= d.Y * 0.005f;
         }
 
-        // Middle-drag slides the view, whatever the tool.
-        if (IsMouseButtonPressed(MouseButton.Middle) && !overUi) StartPan();
+        // Middle-drag (or Space + drag) slides the view, whatever the tool.
+        if ((IsMouseButtonPressed(MouseButton.Middle) || (Ui.Pressed && IsKeyDown(KeyboardKey.Space) && !Ui.Typing)) && !overUi) StartPan();
         if (drag == Drag.Pan && !Ui.Down && !IsMouseButtonDown(MouseButton.Middle)) drag = Drag.None;
         if (drag == Drag.Pan) PanUpdate();
 
@@ -505,6 +508,12 @@ public sealed partial class EditorScene : Scene
         EditorSession.Tool = tool;
         drag = Drag.None;
         if (tool == Tool.Stamp) armTime = GetTime();
+        if (tool == Tool.Draw)
+        {
+            // Look down at the level, like a map on a table.
+            if (EditorSession.Pitch > -1.0f) EditorSession.Pitch = -1.2f;
+            UpdateCamera();
+        }
     }
 
     PaletteEntry? StampEntry => EditorSession.Tool == Tool.Stamp
@@ -703,7 +712,7 @@ public sealed partial class EditorScene : Scene
     bool SurfaceUnder(Vector2 screen, out Vector3 point) => SurfaceUnder(screen, out point, null);
 
     /// <summary>Same, ignoring things with these bounds (the things being dragged).</summary>
-    bool SurfaceUnder(Vector2 screen, out Vector3 point, List<BoundingBox>? skip)
+    bool SurfaceUnder(Vector2 screen, out Vector3 point, List<BoundingBox>? skip, bool snap = true)
     {
         Ray ray = GetScreenToWorldRay(screen, cam);
         float best = float.MaxValue;
@@ -721,7 +730,7 @@ public sealed partial class EditorScene : Scene
             if (t > 0f && t < best && t < 600f) { best = t; point = ray.Position + ray.Direction * t; }
         }
         if (best == float.MaxValue) return false;
-        if (EditorSession.Snap) { point.X = SnapValue(point.X); point.Z = SnapValue(point.Z); }
+        if (snap && EditorSession.Snap) { point.X = SnapValue(point.X); point.Z = SnapValue(point.Z); }
         return true;
     }
 
@@ -741,6 +750,7 @@ public sealed partial class EditorScene : Scene
         bool shift = IsKeyDown(KeyboardKey.LeftShift);
         stampValid = !overUi && SurfaceUnder(Ui.Mouse, out stampPoint);
 
+        if (drag == Drag.Pan) return;   // sliding the view, not editing
         switch (EditorSession.Tool)
         {
             case Tool.Stamp:
@@ -748,6 +758,9 @@ public sealed partial class EditorScene : Scene
                 return;
             case Tool.Erase:
                 EraseMouse(overUi);
+                return;
+            case Tool.Draw:
+                DrawMouse(overUi);
                 return;
         }
 
@@ -967,6 +980,74 @@ public sealed partial class EditorScene : Scene
 
     bool barDrag;
     int stampTurn;
+
+    // ================================================================ the Draw tool: paint the map
+
+    readonly HashSet<(int, int)> strokeDone = new();
+    bool painting;
+    (int X, int Z)? brushCell;
+
+    TileMapData Map => L.TileMap ??= new TileMapData { BaseY = L.WaterLevel is float w ? w + 0.4f : 0f };
+
+    /// <summary>The map cell under the mouse (the block you're pointing at, or the ground where there's none).</summary>
+    bool CellUnder(Vector2 screen, out (int X, int Z) cell)
+    {
+        cell = default;
+        if (!SurfaceUnder(screen, out Vector3 p, null, snap: false)) return false;
+        Vector3 dir = GetScreenToWorldRay(screen, cam).Direction;
+        p += dir * 0.05f;   // a hair into what was hit, so a wall's side picks the wall
+        cell = Map.CellAt(p.X, p.Z);
+        return true;
+    }
+
+    IEnumerable<(int X, int Z)> BrushCells((int X, int Z) c)
+    {
+        int n = EditorSession.BrushSize, lo = -(n - 1) / 2;
+        for (int dz = lo; dz < lo + n; dz++)
+            for (int dx = lo; dx < lo + n; dx++)
+                yield return (c.X + dx, c.Z + dz);
+    }
+
+    void DrawMouse(bool overUi)
+    {
+        brushCell = !overUi && CellUnder(Ui.Mouse, out var c) ? c : null;
+        if (Ui.Pressed && brushCell != null)
+        {
+            PushUndo();
+            lastEditId = "";
+            strokeDone.Clear();
+            painting = true;
+        }
+        if (painting && Ui.Down && brushCell is (int, int) cell) Paint(cell);
+        if (!Ui.Down) painting = false;
+    }
+
+    /// <summary>One brush dab. Each cell changes at most once per stroke (so Higher raises by one step per drag).</summary>
+    void Paint((int X, int Z) center)
+    {
+        var map = Map;
+        var grid = map.ToGrid();
+        bool changed = false;
+        int mat = EditorSession.BrushMaterial;
+        foreach (var cell in BrushCells(center))
+        {
+            if (!strokeDone.Add(cell)) continue;
+            bool has = grid.TryGetValue(cell, out var v);
+            switch (EditorSession.Brush)
+            {
+                case Brush.Ground: grid[cell] = has ? (v.H, mat) : (0, mat); break;
+                case Brush.Higher: grid[cell] = has ? (Math.Min(v.H + 1, 12), mat) : (1, mat); break;
+                case Brush.Lower: if (has && v.H > 0) grid[cell] = (v.H - 1, v.M); else continue; break;
+                case Brush.Wall: grid[cell] = (4, mat); break;
+                case Brush.Remove: if (!grid.Remove(cell)) continue; break;
+            }
+            changed = true;
+        }
+        if (!changed) return;
+        map.FromGrid(grid);
+        EditorSession.Dirty = true;
+        Rebuild();
+    }
 
     void PlaceStamp(PaletteEntry entry)
     {

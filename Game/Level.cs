@@ -34,6 +34,7 @@ public sealed class LevelData
     public RpgAmbushData? RpgAmbush { get; set; }            // scripted RPG boat that ends the level (needs waterLevel)
     public string? StartSubtitle { get; set; }               // a line of subtitle shown when the level starts
     public List<GuardData> Guards { get; set; } = new();     // enemies placed in the level: they stand their ground and shoot
+    public TileMapData? TileMap { get; set; }                // ground, hills, walls and holes drawn with the editor's Draw tool
     public List<float[]> AmmoPickups { get; set; } = new();  // ammo lying around: walk over it to pick it up
 }
 
@@ -61,6 +62,130 @@ public abstract class ThingData
 }
 
 /// <summary>An enemy placed in a level: stands where it's put and shoots at the player.</summary>
+/// <summary>
+/// A map drawn on a grid, like drawing on squared paper: each cell has a height (in whole meters above
+/// the base) and a material. Becomes solid blocks; next-door cells with the same height and material
+/// merge into one block. Raised edges are climbable.
+/// </summary>
+public sealed class TileMapData
+{
+    public float CellSize { get; set; } = 2f;
+    public float BaseY { get; set; }                       // the top of a height-0 cell
+    public List<int[]> Cells { get; set; } = new();        // [x, z, height, material]
+
+    public static readonly string[] MaterialNames = { "Grass", "Rock", "Stone", "Sand", "Wood" };
+    static readonly (string Color, string? Surface)[] Materials =
+    {
+        ("#566E37", "ground"), ("#7A766C", "rock"), ("#8A8670", "stone"), ("#C9B27A", null), ("#8B6A43", "bark"),
+    };
+    public static string MaterialColor(int m) => Materials[Math.Clamp(m, 0, Materials.Length - 1)].Color;
+
+    public Dictionary<(int X, int Z), (int H, int M)> ToGrid()
+    {
+        var g = new Dictionary<(int, int), (int, int)>();
+        foreach (var c in Cells)
+            if (c.Length >= 4) g[(c[0], c[1])] = (c[2], c[3]);
+        return g;
+    }
+
+    public void FromGrid(Dictionary<(int X, int Z), (int H, int M)> g)
+    {
+        Cells = g.OrderBy(kv => kv.Key.Z).ThenBy(kv => kv.Key.X)
+                 .Select(kv => new[] { kv.Key.X, kv.Key.Z, kv.Value.H, kv.Value.M }).ToList();
+    }
+
+    /// <summary>The cell a world point falls in.</summary>
+    public (int X, int Z) CellAt(float x, float z) => ((int)MathF.Floor(x / CellSize), (int)MathF.Floor(z / CellSize));
+
+    /// <summary>The solid blocks (greedy merge of same height and material into rectangles).</summary>
+    public List<BoxData> ToBoxes()
+    {
+        var grid = ToGrid();
+        var done = new HashSet<(int, int)>();
+        var boxes = new List<BoxData>();
+        foreach (var key in grid.Keys.OrderBy(k => k.Z).ThenBy(k => k.X))
+        {
+            if (done.Contains(key)) continue;
+            var v = grid[key];
+            int x1 = key.X;
+            while (grid.TryGetValue((x1 + 1, key.Z), out var n) && n == v && !done.Contains((x1 + 1, key.Z))) x1++;
+            int z1 = key.Z;
+            while (true)
+            {
+                int zz = z1 + 1;
+                bool full = true;
+                for (int x = key.X; x <= x1 && full; x++)
+                    full = grid.TryGetValue((x, zz), out var n) && n == v && !done.Contains((x, zz));
+                if (!full) break;
+                z1 = zz;
+            }
+            for (int z = key.Z; z <= z1; z++)
+                for (int x = key.X; x <= x1; x++)
+                    done.Add((x, z));
+            float bottom = BaseY - 1f, top = BaseY + v.H + 0.02f;   // a hair above the base so it never flickers against old ground
+            var (color, surface) = Materials[Math.Clamp(v.M, 0, Materials.Length - 1)];
+            boxes.Add(new BoxData
+            {
+                Position = new[] { (key.X + x1 + 1) * CellSize / 2f, (bottom + top) / 2f, (key.Z + z1 + 1) * CellSize / 2f },
+                Size = new[] { (x1 - key.X + 1) * CellSize, top - bottom, (z1 - key.Z + 1) * CellSize },
+                Color = color,
+                Surface = surface,
+                Climbable = v.H > 0,
+                Tag = "map",
+            });
+        }
+        return boxes;
+    }
+
+    /// <summary>
+    /// Scenery that makes drawn ground look lived-in: grass, fallen leaves and ferns on grass,
+    /// stones at the foot of cliffs and scattered on rock and sand. Made fresh each time (not saved),
+    /// always the same for the same map.
+    /// </summary>
+    public List<DecorData> Dressing()
+    {
+        var grid = ToGrid();
+        var list = new List<DecorData>();
+        float cs = CellSize;
+        foreach (var ((x, z), (h, m)) in grid)
+        {
+            if (list.Count > 1200) break;
+            float r = TerrainRenderer.Noise(x, z, 11);
+            float ox = (TerrainRenderer.Noise(x, z, 12) * 0.6f + 0.2f) * cs, oz = (TerrainRenderer.Noise(x, z, 13) * 0.6f + 0.2f) * cs;
+            var at = new[] { x * cs + ox, BaseY + h, z * cs + oz };
+            int seed = x * 7919 + z * 104729;
+            if (m == 0)
+            {
+                if (r < 0.55f) list.Add(new DecorData { Shape = "grass", Position = at, Radius = cs * 0.45f, Count = 26, Seed = seed });
+                else if (r < 0.68f) list.Add(new DecorData { Shape = "groundcover", Position = at, Radius = cs * 0.5f, Count = 8, Seed = seed });
+                else if (r < 0.75f) list.Add(new DecorData { Shape = "fern", Position = at, Radius = 0.9f, Count = 6, Seed = seed });
+            }
+            else if ((m == 1 && r < 0.3f) || (m == 3 && r < 0.12f))
+                list.Add(new DecorData { Shape = "pebbles", Position = at, Radius = cs * 0.35f, Count = 7, Seed = seed });
+
+            // Stones gather at the foot of a cliff.
+            foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if (grid.TryGetValue((x + dx, z + dz), out var n) && n.H >= h + 1 && TerrainRenderer.Noise(x, z, 20 + dx * 3 + dz) < 0.45f)
+                {
+                    var foot = new[] { (x + 0.5f + dx * 0.33f) * cs, BaseY + h, (z + 0.5f + dz * 0.33f) * cs };
+                    list.Add(new DecorData { Shape = "pebbles", Position = foot, Radius = 0.6f, Count = 6, Seed = seed + dx * 31 + dz * 17 });
+                }
+        }
+        return list;
+    }
+
+    /// <summary>A square of grass to start drawing on.</summary>
+    public static TileMapData Square(int cells, float baseY = 0f)
+    {
+        var t = new TileMapData { BaseY = baseY };
+        int half = cells / 2;
+        for (int z = -half; z < cells - half; z++)
+            for (int x = -half; x < cells - half; x++)
+                t.Cells.Add(new[] { x, z, 0, 0 });
+        return t;
+    }
+}
+
 public sealed class GuardData
 {
     public float[] Position { get; set; } = new float[3];
@@ -425,6 +550,19 @@ public static class LevelLoader
             if (box.Solid) world.Add(c);
             else drawOnly?.Add(c);
         }
+        if (level.TileMap != null)
+            foreach (var b in level.TileMap.ToBoxes())
+                world.Add(new Collider
+                {
+                    Bounds = b.Bounds(),
+                    Color = MathUtil.ParseHexColor(b.Color, Color.Gray),
+                    Climbable = b.Climbable,
+                    BlocksCamera = true,
+                    Visible = false,                  // TerrainRenderer draws the natural-looking ground
+                    Style = (b.Style ?? "box").ToLowerInvariant(),
+                    Tag = "map",
+                    SurfaceName = b.Surface ?? "",
+                });
         foreach (var d in level.Decor)
         {
             if (!d.Solid) continue;

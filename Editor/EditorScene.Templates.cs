@@ -84,6 +84,11 @@ public sealed partial class EditorScene
             AddPiece(l, "Pebbles", p + new Vector3(4, 0, 4));
             AddPiece(l, "Distant island", new Vector3(0, 0, 0));
         }),
+        new("Draw your own", "Grass you can reshape with the Draw tool: raise hills, dig holes, draw walls", Looks[0], l =>
+        {
+            l.Boxes.Clear();
+            l.TileMap = TileMapData.Square(16);
+        }),
         new("Ancient ruins", "A stone courtyard with walls and columns", Looks[2], l =>
         {
             l.Boxes[0].Color = "#7F7B66";

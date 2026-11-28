@@ -4,7 +4,10 @@ using RelicEngine.Game;
 namespace RelicEngine.Editor;
 
 /// <summary>What clicking in the 3D view does.</summary>
-public enum Tool { Select, Stamp, Erase }
+public enum Tool { Select, Stamp, Erase, Draw }
+
+/// <summary>Draw tool brushes: paint the map like drawing on squared paper.</summary>
+public enum Brush { Ground, Higher, Lower, Wall, Remove }
 
 /// <summary>
 /// Everything the editor remembers while you test-play a level and come back: the level itself
@@ -53,6 +56,10 @@ public static class EditorSession
 
     /// <summary>Off (simple mode): just the bar of pictures and the bubble. On: every setting with numbers, and the list.</summary>
     public static bool Advanced;
+
+    public static Brush Brush = Brush.Ground;
+    public static int BrushSize = 1;       // 1, 2 or 3 cells across
+    public static int BrushMaterial;       // TileMapData.MaterialNames
     public static bool AddSolid = true;
     public static int PaletteTab;
     public static bool FirstRun = true;

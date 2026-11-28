@@ -22,6 +22,7 @@ public sealed partial class EditorScene
         lighting?.Begin(cam);
         if (lighting != null) ModelShading.SetCamera(cam.Position);
         LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), cam, lighting, DrawDistance);
+        terrain?.Draw(lighting);
         lighting?.SetSurface(Surface.None);
         decor?.Draw(cam, DrawDistance);
         water?.Draw3D(1f);
@@ -35,6 +36,7 @@ public sealed partial class EditorScene
         if (EditorSession.ShowGrid) DrawEditorGrid();
         DrawMarkers(L, EditorSession.ShowCollision, thumbnail: false);
         DrawStampGhost();
+        DrawBrush();
 
         // Hover and selection outlines, then handles on top of everything.
         if (EditorSession.Tool != Tool.Stamp && hovered is Sel h && !EditorSession.Selection.Contains(h) && LevelItems.Exists(L, h))
@@ -73,6 +75,38 @@ public sealed partial class EditorScene
     }
 
     /// <summary>Stamp tool: an outline of what will be placed, sitting on the surface under the mouse.</summary>
+    /// <summary>Draw tool: the squares the brush will paint, and a little grid around them.</summary>
+    void DrawBrush()
+    {
+        if (EditorSession.Tool != Tool.Draw || brushCell is not (int, int) center) return;
+        var map = Map;
+        var grid = map.ToGrid();
+        float cs = map.CellSize;
+        Color col = EditorSession.Brush switch
+        {
+            Brush.Remove => Theme.Danger,
+            Brush.Lower => Theme.Hex(0x5AA0F0),
+            Brush.Higher => Theme.Good,
+            Brush.Wall => Theme.Hex(0xD8D8D8),
+            _ => Theme.Accent,
+        };
+        // Faint squared paper around the brush
+        float gy = map.BaseY + 0.04f;
+        for (int i = -6; i <= 7; i++)
+        {
+            var a = Theme.Fade(Theme.Hex(0xFFFFFF), 0.10f);
+            DrawLine3D(new Vector3((center.X + i) * cs, gy, (center.Z - 6) * cs), new Vector3((center.X + i) * cs, gy, (center.Z + 7) * cs), a);
+            DrawLine3D(new Vector3((center.X - 6) * cs, gy, (center.Z + i) * cs), new Vector3((center.X + 7) * cs, gy, (center.Z + i) * cs), a);
+        }
+        foreach (var c in BrushCells(center))
+        {
+            float top = map.BaseY + (grid.TryGetValue(c, out var v) ? v.H : 0) + 0.06f;
+            var p = new Vector3((c.X + 0.5f) * cs, top, (c.Z + 0.5f) * cs);
+            DrawCubeV(p, new Vector3(cs * 0.96f, 0.06f, cs * 0.96f), Theme.Fade(col, 0.35f));
+            DrawCubeWiresV(p, new Vector3(cs, 0.08f, cs), col);
+        }
+    }
+
     float swayAngle;
     Vector2 lastStampMouse;
 

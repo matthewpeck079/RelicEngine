@@ -26,6 +26,7 @@ public sealed class GameScene : Scene
     EnemyWaveDirector? director;
     DebugMenu? debugMenu;
     DecorRenderer? decor;
+    TerrainRenderer? terrain;
     WorldLighting? lighting;
     float deathTimer;
     int targetTotal;
@@ -94,7 +95,8 @@ public sealed class GameScene : Scene
 
         horizon = ClearColor;
         skyTop = MathUtil.ParseHexColor(level.SkyTopColor, horizon);
-        decor = new DecorRenderer(level.Decor, horizon);
+        decor = new DecorRenderer(level.TileMap == null ? level.Decor : level.Decor.Concat(level.TileMap.Dressing()).ToList(), horizon);
+        terrain = level.TileMap != null ? new TerrainRenderer(level.TileMap) : null;
         if (level.Lighting is { } lightingData)
             lighting = new WorldLighting(lightingData, horizon);
         ModelShading.Configure(level.Lighting, horizon); // Blender models share the level's lighting
@@ -309,6 +311,8 @@ public sealed class GameScene : Scene
         float drawDistance = DrawDistance;
         LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), Camera, lighting, drawDistance);
 
+        lighting?.SetSurface(Surface.None);
+        terrain?.Draw(lighting);
         lighting?.SetSurface(Surface.None);
         decor?.Draw(Camera, drawDistance);
 
