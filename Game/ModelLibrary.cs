@@ -104,6 +104,15 @@ public static class ModelLibrary
 
     public static bool Has(string name) => Get(name) != null;
 
+    /// <summary>The model's own size in meters (null if the file is missing).</summary>
+    public static Vector3? Size(string name) => Get(name) is { } e ? e.Box.Max - e.Box.Min : null;
+
+    /// <summary>Every model in Content/Models, by name.</summary>
+    public static string[] Available()
+        => Directory.Exists(Folder)
+            ? Directory.GetFiles(Folder, "*.glb").Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n).ToArray()
+            : Array.Empty<string>();
+
     /// <summary>Stretch the model to fill a box exactly (rocks, pillars, crates). flip turns it 180° for variety.</summary>
     public static bool DrawFitted(string name, Aabb target, bool flip, bool doubleSided = false, Surface surface = Surface.None)
     {

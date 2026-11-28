@@ -1,5 +1,8 @@
 using System.Numerics;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Raylib_cs;
 using RelicEngine.Core;
 
@@ -158,6 +161,162 @@ public static class LevelLoader
         string json = File.ReadAllText(path);
         return JsonSerializer.Deserialize<LevelData>(json, Options)
                ?? throw new InvalidDataException($"Level file is empty or invalid: {path}");
+    }
+
+    // ---------------------------------------------------------------- saving (used by the level editor)
+
+    static readonly JsonSerializerOptions WriteOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    /// <summary>The whole level as one string (undo history).</summary>
+    public static string Snapshot(LevelData level) => JsonSerializer.Serialize(level, WriteOptions);
+
+    public static LevelData FromSnapshot(string json) => JsonSerializer.Deserialize<LevelData>(json, Options) ?? new LevelData();
+
+    /// <summary>A deep copy of any piece of a level (a box, a decor item...).</summary>
+    public static T CloneItem<T>(T item) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(item, WriteOptions), Options)!;
+
+    /// <summary>A full, independent copy of a level.</summary>
+    public static LevelData Clone(LevelData level)
+        => JsonSerializer.Deserialize<LevelData>(JsonSerializer.Serialize(level, WriteOptions), Options) ?? new LevelData();
+
+    /// <summary>
+    /// The level as a tidy file: settings first, then one line per box / decor item, leaving out
+    /// anything that's just the default value (so files stay short and readable).
+    /// </summary>
+    public static string ToJson(LevelData level)
+    {
+        var root = (JsonObject)JsonSerializer.SerializeToNode(level, WriteOptions)!;
+        var sb = new StringBuilder();
+        sb.Append("// Made with the Relic level editor (RelicEditor.exe).\n{\n");
+        var entries = root.ToList();
+        for (int i = 0; i < entries.Count; i++)
+        {
+            var (key, value) = (entries[i].Key, entries[i].Value);
+            if (value == null) continue;
+            if (value is JsonArray arr && arr.Count == 0) continue;
+            string comma = ",";
+            if (value is JsonArray list && list.Count > 0 && list[0] is JsonObject)
+            {
+                Type? itemType = typeof(LevelData).GetProperties()
+                    .FirstOrDefault(p => string.Equals(p.Name, key, StringComparison.OrdinalIgnoreCase))?.PropertyType
+                    .GetGenericArguments().FirstOrDefault();
+                sb.Append($"  \"{key}\": [\n");
+                foreach (var item in list)
+                    sb.Append("    ").Append(Compact(item!.DeepClone(), itemType)).Append(",\n");
+                sb.Append("  ]").Append(comma).Append('\n');
+            }
+            else if (value is JsonArray points && points.Count > 0 && points[0] is JsonArray)
+            {
+                sb.Append($"  \"{key}\": [\n");
+                foreach (var p in points) sb.Append("    ").Append(p!.ToJsonString()).Append(",\n");
+                sb.Append("  ]").Append(comma).Append('\n');
+            }
+            else
+            {
+                Type? type = typeof(LevelData).GetProperties()
+                    .FirstOrDefault(p => string.Equals(p.Name, key, StringComparison.OrdinalIgnoreCase))?.PropertyType;
+                string text = value is JsonObject obj ? Compact(obj.DeepClone(), type) : value.ToJsonString();
+                sb.Append($"  \"{key}\": ").Append(text).Append(comma).Append('\n');
+            }
+        }
+        sb.Append("}\n");
+        return sb.ToString();
+    }
+
+    /// <summary>One line of JSON without the properties that equal a fresh object's defaults.</summary>
+    static string Compact(JsonNode node, Type? type)
+    {
+        if (node is JsonObject obj && type != null && type.GetConstructor(Type.EmptyTypes) != null)
+        {
+            var defaults = JsonSerializer.SerializeToNode(Activator.CreateInstance(type), type, WriteOptions) as JsonObject;
+            if (defaults != null)
+                foreach (var key in obj.Select(kv => kv.Key).ToList())
+                    if (key != "position" && defaults[key] is { } d && obj[key] is { } v && d.ToJsonString() == v.ToJsonString())
+                        obj.Remove(key);
+        }
+        return Spaced(node.ToJsonString());
+    }
+
+    /// <summary>Adds a space after ':' and ',' (outside of text values) so one-line JSON is easier to read.</summary>
+    static string Spaced(string json)
+    {
+        var sb = new StringBuilder(json.Length + json.Length / 4);
+        bool inString = false, escaped = false;
+        foreach (char ch in json)
+        {
+            sb.Append(ch);
+            if (inString)
+            {
+                if (escaped) escaped = false;
+                else if (ch == '\\') escaped = true;
+                else if (ch == '"') inString = false;
+            }
+            else if (ch == '"') inString = true;
+            else if (ch == ':' || ch == ',') sb.Append(' ');
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>The project's own Content/Levels folder (where levels are kept), if the exe is inside the project.</summary>
+    public static string? ProjectLevelFolder()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 5 && dir != null; i++, dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "RelicEngine.csproj")))
+                return Path.Combine(dir.FullName, GameSettings.LevelFolder);
+        return null;
+    }
+
+    /// <summary>
+    /// Save a level next to the exe (so the game sees it straight away) and into the project's
+    /// Content/Levels (so the next build keeps it). The old file is backed up first.
+    /// Returns where it was written.
+    /// </summary>
+    public static List<string> Save(LevelData level, string fileName)
+    {
+        string json = ToJson(level);
+        var folders = new List<string> { Path.Combine(AppContext.BaseDirectory, GameSettings.LevelFolder) };
+        if (ProjectLevelFolder() is { } project && !folders.Any(f => Path.GetFullPath(f) == Path.GetFullPath(project)))
+            folders.Add(project);
+
+        var written = new List<string>();
+        foreach (string folder in folders)
+        {
+            Directory.CreateDirectory(folder);
+            string path = Path.Combine(folder, fileName);
+            if (File.Exists(path) && File.ReadAllText(path) != json) Backup(path);
+            File.WriteAllText(path, json);
+            written.Add(path);
+        }
+        return written;
+    }
+
+    /// <summary>Copies a file into LevelBackups (next to the levels folder's parent) with a timestamp.</summary>
+    public static void Backup(string path, string suffix = "")
+    {
+        try
+        {
+            string root = Directory.GetParent(Path.GetDirectoryName(path)!)!.Parent!.FullName;
+            string folder = Path.Combine(root, "LevelBackups");
+            Directory.CreateDirectory(folder);
+            string name = Path.GetFileNameWithoutExtension(path) + suffix + "_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".json";
+            File.Copy(path, Path.Combine(folder, name), true);
+        }
+        catch (Exception)
+        {
+            // A failed backup never stops a save.
+        }
+    }
+
+    /// <summary>Write a level straight to a path (autosaves).</summary>
+    public static void WriteTo(LevelData level, string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, ToJson(level));
     }
 
     public static Vector3 ToVector3(float[]? a)

@@ -1,0 +1,152 @@
+00:00.032  color_management | Using OCIO=C:\Program Files\Blender Foundation\Blender 5.2\5.2\datafiles\colormanagement\config.ocio
+C:\Users\mpeck\Downloads\RelicEngine\Art\build_assets.py:38: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  try: m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+23:28:12 | INFO: Starting glTF 2.0 export
+23:28:12 | INFO: Extracting primitive: rock_a
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.03803229331970215 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\rock_a.glb 2562 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: rock_b
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.006747007369995117 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\rock_b.glb 2562 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: rock_c
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.006877899169921875 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\rock_c.glb 2562 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: tree_a
+23:28:13 | INFO: Primitives created: 2
+23:28:13 | INFO: Finished glTF 2.0 export in 0.021956682205200195 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\tree_a.glb 28228 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: tree_b
+23:28:13 | INFO: Primitives created: 2
+23:28:13 | INFO: Finished glTF 2.0 export in 0.02573251724243164 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\tree_b.glb 32541 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: plant_banana
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0030062198638916016 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\plant_banana.glb 336 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: plant_fern
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0050411224365234375 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\plant_fern.glb 2740 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: plant_bush
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.006096601486206055 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\plant_bush.glb 4250 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: plant_grass
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0025281906127929688 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\plant_grass.glb 550 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: pillar
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.006017923355102539 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\pillar.glb 1930 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: pillar_broken
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0046923160552978516 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\pillar_broken.glb 1158 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: carved_block
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.004771709442138672 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\carved_block.glb 728 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: rubble
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.004273653030395508 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\rubble.glb 1064 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: crate
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.00693964958190918 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\crate.glb 3162 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: barrel
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0054814815521240234 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\barrel.glb 1378 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: boat_hull
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.020983219146728516 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\boat_hull.glb 15933 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: boat_wheelhouse
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.007592678070068359 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\boat_wheelhouse.glb 2303 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: boat_mast
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0041849613189697266 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\boat_mast.glb 531 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: boat_crane
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.004816770553588867 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\boat_crane.glb 1228 verts
+23:28:13 | INFO: Starting glTF 2.0 export
+23:28:13 | INFO: Extracting primitive: gas_tank
+23:28:13 | INFO: Primitives created: 1
+23:28:13 | INFO: Finished glTF 2.0 export in 0.0026121139526367188 s
+
+[relic] exported C:\Users\mpeck\Downloads\RelicEngine\Content\Models\gas_tank.glb 242 verts
+00:03.688  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\rock_a.png'
+00:03.922  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\rock_b.png'
+00:04.141  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\rock_c.png'
+00:04.375  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\tree_a.png'
+00:04.625  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\tree_b.png'
+00:04.813  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\plant_banana.png'
+00:05.032  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\plant_fern.png'
+00:05.235  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\plant_bush.png'
+00:05.438  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\plant_grass.png'
+00:05.641  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\pillar.png'
+00:05.829  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\pillar_broken.png'
+00:06.016  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\carved_block.png'
+00:06.204  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\rubble.png'
+00:06.407  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\crate.png'
+00:06.594  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\barrel.png'
+00:06.797  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\boat_hull.png'
+00:06.985  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\boat_wheelhouse.png'
+00:07.172  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\boat_mast.png'
+00:07.360  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\boat_crane.png'
+00:07.563  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\gas_tank.png'
+00:07.860  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\boat_assembled.png'
+00:08.125  render           | Saved: 'C:\Users\mpeck\Downloads\RelicEngine\Art\previews\boat_assembled_stern.png'
+Info: Saved as "relic_assets.blend"
+[relic] DONE
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

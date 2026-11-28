@@ -26,6 +26,7 @@ public static class GameActions
     public const string ToggleDebugMenu = "ToggleDebugMenu";
     public const string ReloadLevel = "ReloadLevel";
     public const string NextLevel = "NextLevel";
+    public const string BackToEditor = "BackToEditor";
     public const string Interact = "Interact";
 
     public static void RegisterDefaultBindings()
@@ -50,6 +51,7 @@ public static class GameActions
         Input.Bind(ToggleDebugMenu, KeyboardKey.F3);
         Input.Bind(ReloadLevel, KeyboardKey.F5);
         Input.Bind(NextLevel, KeyboardKey.F6);
+        Input.Bind(BackToEditor, KeyboardKey.F4);
         Input.Bind(Interact, KeyboardKey.E);
     }
 }

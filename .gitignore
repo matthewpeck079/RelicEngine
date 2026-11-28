@@ -5,5 +5,4 @@ obj/
 *.user
 *.suo
 build/
-Art/build_log.txt
-*.blend1
+LevelBackups/

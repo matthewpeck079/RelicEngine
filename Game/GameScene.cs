@@ -9,7 +9,6 @@ namespace RelicEngine.Game;
 /// <summary>Loads a level file, spawns the player and treasure, draws world + HUD.</summary>
 public sealed class GameScene : Scene
 {
-    static readonly Color LedgeRim = new((byte)235, (byte)200, (byte)70, (byte)255);
 
     readonly string levelFile;
     readonly PhysicsWorld world = new();
@@ -38,9 +37,18 @@ public sealed class GameScene : Scene
     readonly List<(string Label, Action Run)> storyShortcuts = new();
     readonly List<(string Tag, List<Collider> Colliders)> places = new();
 
-    public GameScene(string levelFile)
+    // Test play from the level editor: the level as it is in the editor (unsaved changes and all),
+    // optionally starting somewhere else, and F4 goes back to the editor.
+    readonly LevelData? preloaded;
+    readonly Vector3? spawnOverride;
+    readonly Func<Scene>? backToEditor;
+
+    public GameScene(string levelFile, LevelData? preloaded = null, Vector3? spawnOverride = null, Func<Scene>? backToEditor = null)
     {
         this.levelFile = levelFile;
+        this.preloaded = preloaded;
+        this.spawnOverride = spawnOverride;
+        this.backToEditor = backToEditor;
         camera = new ThirdPersonCamera(GameSettings.CameraFov)
         {
             Distance = GameSettings.CameraDistance,
@@ -64,7 +72,7 @@ public sealed class GameScene : Scene
         Hud.Clear();
         try
         {
-            level = LevelLoader.Load(levelFile);
+            level = preloaded != null ? LevelLoader.Clone(preloaded) : LevelLoader.Load(levelFile);
         }
         catch (Exception ex)
         {
@@ -96,7 +104,7 @@ public sealed class GameScene : Scene
         }
 
         float spawnYaw = level.PlayerSpawnYawDegrees * MathF.PI / 180f;
-        player = Add(new Player(world, camera, LevelLoader.ToVector3(level.PlayerSpawn), spawnYaw));
+        player = Add(new Player(world, camera, spawnOverride ?? LevelLoader.ToVector3(level.PlayerSpawn), spawnYaw));
         if (water != null) player.KillHeight = water.Level - GameSettings.OverboardDepth;
         camera.Yaw = spawnYaw + MathF.PI; // start behind the player
 
@@ -175,6 +183,12 @@ public sealed class GameScene : Scene
         Input.LockCursor(true);
     }
 
+    void Restart()
+    {
+        var (file, data, spawn, back) = (levelFile, preloaded, spawnOverride, backToEditor);
+        EngineApp.Instance?.ChangeScene(() => new GameScene(file, data, spawn, back));
+    }
+
     void OnTreasureCollected()
     {
         treasureCollected++;
@@ -192,7 +206,7 @@ public sealed class GameScene : Scene
             deathLogged = true;
             deathTimer += dt;
             if (deathTimer > GameSettings.DeathRestartTime)
-                EngineApp.Instance?.ChangeScene(() => new GameScene(levelFile));
+                Restart();
         }
 
         // Read the click now but capture the mouse after entities update,
@@ -205,12 +219,14 @@ public sealed class GameScene : Scene
         if (EngineApp.Instance is { } app) app.TimeScale = DevTools.Speeds[DevTools.SpeedIndex].Scale;
         HideEntityUi = DevTools.HideHud;
         if (Input.IsPressed(GameActions.ReloadLevel))
-            EngineApp.Instance?.ChangeScene(() => new GameScene(levelFile));
+            Restart();
+        if (backToEditor != null && Input.IsPressed(GameActions.BackToEditor))
+            EngineApp.Instance?.ChangeScene(backToEditor);
         if (Input.IsPressed(GameActions.NextLevel) && GameSettings.Levels.Length > 0)
         {
             int index = Array.IndexOf(GameSettings.Levels, levelFile);
             string next = GameSettings.Levels[(index + 1) % GameSettings.Levels.Length];
-            EngineApp.Instance?.ChangeScene(() => new GameScene(next));
+            EngineApp.Instance?.ChangeScene(() => new GameScene(next, backToEditor: backToEditor));
         }
 
         camera.HandleInput();
@@ -254,12 +270,7 @@ public sealed class GameScene : Scene
         if (lighting != null) ModelShading.SetCamera(Camera.Position);
 
         float drawDistance = DrawDistance;
-        foreach (var c in world.Colliders)
-        {
-            if (c.Owner != null || !c.Visible) continue; // entities with colliders draw themselves
-            float radius = c.Bounds.Size.Length() * 0.5f + (c.Style == "tree" ? 7f : 0f); // canopies spread past the trunk
-            if (Culling.InView(Camera, c.Bounds.Center, radius, drawDistance)) DrawCollider(c);
-        }
+        LevelDrawing.DrawColliders(world.Colliders, Camera, lighting, drawDistance);
 
         lighting?.SetSurface(Surface.None);
         decor?.Draw(Camera, drawDistance);
@@ -279,77 +290,16 @@ public sealed class GameScene : Scene
         }
     }
 
-    /// <summary>
-    /// raylib's DrawCube is unlit, so fake simple lighting: three slightly different-sized
-    /// cubes so the top, X sides and Z sides each show a different shade.
-    /// Climbable boxes get a painted rim on their top edge, Uncharted-style.
-    /// </summary>
-    void DrawCollider(Collider c)
-    {
-        Surface surface = Surfaces.Parse(c.SurfaceName, c.Style);
-        int seed = NatureRenderer.SeedFrom(c.Bounds.Center);
-
-        // A Blender model named in the level (pillar, carved block, crate...) fills the box.
-        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, c.ModelFlip ?? (seed & 1) == 1, surface: surface))
-            return;
-
-        switch (c.Style)
-        {
-            case "rock":
-            {
-                // Blender rock model stretched to the collision box; the old shapes if it's missing.
-                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), c.Bounds, (seed & 1) == 1, surface: surface))
-                {
-                    lighting?.SetSurface(surface);
-                    NatureRenderer.DrawRock(c.Bounds, c.Color, c.Climbable, seed);
-                }
-                break;
-            }
-            case "tree":
-            {
-                // Blender tree standing on the trunk box, as tall as the box (bark textured, leaves not).
-                string model = ModelSets.Trees[(seed & 0x7fffffff) % ModelSets.Trees.Length];
-                var basePos = new Vector3(c.Bounds.Center.X, c.Bounds.Min.Y, c.Bounds.Center.Z);
-                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, seed % 360, doubleSided: true, surface: surface))
-                {
-                    lighting?.SetSurface(Surface.None); // the old shape tree is mostly leaves
-                    NatureRenderer.DrawTree(c.Bounds, c.Color, seed);
-                }
-                break;
-            }
-            case "ruin":
-                lighting?.SetSurface(surface);
-                NatureRenderer.DrawRuin(c.Bounds, c.Color, c.Climbable, seed);
-                break;
-            default:
-                lighting?.SetSurface(surface);
-                DrawShadedBox(c);
-                break;
-        }
-    }
-
     protected override void DrawTransparent3D(float alpha)
     {
         lighting?.End();
         decor?.DrawTransparent(Camera, DrawDistance);
     }
 
-    static void DrawShadedBox(Collider c)
-    {
-        Vector3 center = c.Bounds.Center;
-        Vector3 s = c.Bounds.Size;
-        NatureRenderer.ShadedBox(c.Bounds, c.Color);
-
-        if (c.Climbable)
-        {
-            var rimCenter = new Vector3(center.X, c.Bounds.Max.Y - 0.04f, center.Z);
-            DrawCube(rimCenter, s.X + 0.02f, 0.08f, s.Z + 0.02f, LedgeRim);
-        }
-    }
-
     protected override void DrawHud()
     {
         if (!DevTools.HideHud) DrawGameHud();
+        if (backToEditor != null) CenteredText("TEST PLAY   F4: back to the editor", GetScreenHeight() - 60, 18, new Color((byte)235, (byte)200, (byte)70, (byte)255));
         DrawSpeedBadge();
         if (DevTools.ShowInfo) DrawDebugInfo();
         debugMenu?.DrawPanel(); // last, so it's on top of everything
@@ -581,13 +531,14 @@ public sealed class GameScene : Scene
         yield return new DebugMenu.Info($"{level.Name}\n{levelFile}: {world.Colliders.Count} boxes, {level.Decor.Count} decor, {Entities.Count} entities",
                                         InfoBright);
         if (loadError != null) yield return new DebugMenu.Info("Load error: " + loadError, Color.Red);
-        yield return new DebugMenu.Button("Restart this level", () => EngineApp.Instance?.ChangeScene(() => new GameScene(levelFile)), "F5");
+        yield return new DebugMenu.Button("Restart this level", Restart, "F5");
+        if (backToEditor != null) yield return new DebugMenu.Button("Back to the level editor", () => EngineApp.Instance?.ChangeScene(backToEditor), "F4");
 
         yield return new DebugMenu.Header("Load a level");
         foreach (string file in LevelFiles())
         {
             string f = file;
-            yield return new DebugMenu.Button(f, () => EngineApp.Instance?.ChangeScene(() => new GameScene(f)),
+            yield return new DebugMenu.Button(f, () => EngineApp.Instance?.ChangeScene(() => new GameScene(f, backToEditor: backToEditor)),
                                               f == levelFile ? "this one" : "");
         }
         yield return new DebugMenu.Info("Every .json in Content/Levels. F6 steps through the ones listed in GameSettings.Levels.");
