@@ -575,6 +575,7 @@ public static class LevelLoader
                 Tag = d.Tag,
             });
         }
+        LedgeLips.Add(world);   // climbable things grow the stone lips you hang from
     }
 
     /// <summary>The boxes and scenery that do something when the player touches them.</summary>

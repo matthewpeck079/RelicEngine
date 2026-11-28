@@ -81,6 +81,14 @@ public static class GameSettings
     public const float LedgeJumpUpVelocity = 8f;       // hop straight up from a hang to the ledge above
     public const float LedgeHopRegrabDelay = 0.1f;
 
+    // ---------- Ledge lips (the stone edge sticking out of a climbable wall that you hang from) ----------
+    public const float LipDepth = 0.3f;        // how far a lip sticks out of its wall
+    public const float LipHeight = 0.25f;
+    public const float LipSpacing = 1.5f;      // tall climbable walls get a row of lips this far apart (one hop)
+    public const float LipClearBelow = 2.0f;   // a lip needs this much open air under it, so it's never at chest height
+    public const float LipMinLength = 0.9f;    // shorter bits of open face don't get a lip
+    public const float LipPreference = 0.3f;   // a lip wins over the bare wall top when both are in reach
+
     // ---------- Camera ----------
     public const float CameraFov = 60f;
     public const float CameraDistance = 5f;

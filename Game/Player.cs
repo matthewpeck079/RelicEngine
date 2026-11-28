@@ -491,18 +491,19 @@ public sealed class Player : Entity
             float rel = top - Position.Y;
             if (rel < GameSettings.LedgeGrabMinHeight || rel > GameSettings.LedgeGrabMaxHeight) continue;
 
-            // Probe a few points in front of the body, just under the ledge top.
+            // Probe from the middle of the body forward, just under the ledge top
+            // (a lip sticks out of its wall, so it can be right above us).
             bool touching = false;
-            for (int i = 0; i < 3 && !touching; i++)
+            for (int i = 0; i < 6 && !touching; i++)
             {
-                float d = R + 0.05f + GameSettings.LedgeGrabReach * (i / 2f);
+                float d = (R + 0.05f + GameSettings.LedgeGrabReach) * (i / 5f);
                 Vector3 probe = Position + facing * d;
                 probe.Y = top - 0.05f;
                 touching = c.Bounds.Contains(probe);
             }
             if (!touching) continue;
 
-            Vector3 normal = c.Bounds.SideFaceNormal(Position);
+            Vector3 normal = c.LedgeNormal != Vector3.Zero ? c.LedgeNormal : c.Bounds.SideFaceNormal(Position);
             if (normal == Vector3.Zero) continue;
             if (Vector3.Dot(facing, -normal) < 0.5f) continue; // must be facing the wall
 
@@ -510,6 +511,7 @@ public sealed class Player : Entity
             if (!world.IsBoxFree(hang, R, H)) continue;
 
             float score = MathF.Abs(rel - GameSettings.HangHandHeight);
+            if (c.LedgeNormal != Vector3.Zero) score -= GameSettings.LipPreference;   // hands on the stone lip, not the bare wall
             if (score < bestScore)
             {
                 bestScore = score;
@@ -588,7 +590,8 @@ public sealed class Player : Entity
     {
         if (Ledge == null) return false;
 
-        Vector3 end = Position - ledgeNormal * (2f * R + PhysicsWorld.Skin * 2f + GameSettings.ClimbUpInset);
+        float lip = Ledge.LedgeNormal != Vector3.Zero ? GameSettings.LipDepth : 0f;   // reach over the lip onto the wall
+        Vector3 end = Position - ledgeNormal * (2f * R + PhysicsWorld.Skin * 2f + GameSettings.ClimbUpInset + lip);
         end.Y = Ledge.Bounds.Max.Y + PhysicsWorld.Skin;
         if (!world.IsBoxFree(end, R, H)) return false;
 

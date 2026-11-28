@@ -719,6 +719,7 @@ public sealed partial class EditorScene : Scene
         point = Vector3.Zero;
         foreach (var c in world.Colliders)
         {
+            if (c.Style == LedgeLips.Style) continue;   // lips are a look, not something to place things on
             if (skip != null && skip.Any(b => Vector3.Distance(b.Min, c.Bounds.Min) < 0.01f && Vector3.Distance(b.Max, c.Bounds.Max) < 0.01f)) continue;
             var hit = GetRayCollisionBox(ray, new BoundingBox(c.Bounds.Min, c.Bounds.Max));
             if (hit.Hit && hit.Distance < best) { best = hit.Distance; point = hit.Point; }

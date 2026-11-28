@@ -133,6 +133,10 @@ public static class SelfTest
         p.FaceDirection(Vector3.UnitZ);
         yield return 10;
         Check("A block with Climbable on can be grabbed", p.State == PlayerState.Hanging, p.State.ToString());
+        bool onLip = p.Ledge?.Style == LedgeLips.Style;
+        float clear = (t.ClimbBlock.Z - 1f) - p.Position.Z;
+        Check("...by the stone lip sticking out of it, body clear of the wall",
+              onLip && clear >= GameSettings.LipDepth + GameSettings.PlayerRadius - 0.01f, $"{(onLip ? "lip" : "no lip")}, {clear:0.00} m out");
         snap("selftest_4_hanging");
         Input.FakePress(GameActions.Jump);
         yield return 90;

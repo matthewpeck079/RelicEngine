@@ -80,6 +80,9 @@ public sealed class Collider
     public Aabb Bounds;
     public Color Color = Color.Gray;
     public bool Climbable;
+
+    /// <summary>For a ledge lip: which way it faces, out from its wall. Zero = work it out from where the player is.</summary>
+    public Vector3 LedgeNormal;
     public bool BlocksCamera = true;   // false for thin things (railings) so the camera doesn't snap in
 
     /// <summary>

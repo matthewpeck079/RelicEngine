@@ -63,6 +63,10 @@ public static class LevelDrawing
                 }
                 break;
             }
+            case LedgeLips.Style:
+                lighting?.SetSurface(surface);
+                LedgeLips.Draw(c, seed);
+                break;
             case "ruin":
                 lighting?.SetSurface(surface);
                 NatureRenderer.DrawRuin(c.Bounds, c.Color, c.Climbable, seed);
