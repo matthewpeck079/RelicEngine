@@ -100,6 +100,23 @@ public sealed class Player : Entity
 
     public Vector3 RenderPosition(float alpha) => Vector3.Lerp(PreviousPosition, Position, alpha);
 
+    /// <summary>Testing: put the player's feet somewhere, standing still.</summary>
+    public void TeleportTo(Vector3 feet)
+    {
+        Position = PreviousPosition = feet;
+        Velocity = Vector3.Zero;
+        State = PlayerState.Airborne;
+        Ledge = null;
+    }
+
+    /// <summary>Testing: back to full health (after testing damage).</summary>
+    public void Heal()
+    {
+        if (IsDead) return;
+        Health = GameSettings.PlayerMaxHealth;
+        DamageFlash = 0f;
+    }
+
     public void Respawn()
     {
         Position = PreviousPosition = SpawnPoint;
@@ -125,6 +142,14 @@ public sealed class Player : Entity
 
         if (timeSinceDamage > GameSettings.PlayerRegenDelay)
             Health = MathF.Min(GameSettings.PlayerMaxHealth, Health + GameSettings.PlayerRegenRate * dt);
+
+        // The F3 menu uses the arrow keys and Enter, so the player stands still while it's open.
+        if (DevTools.MenuOpen)
+        {
+            moveInput = Vector2.Zero;
+            runHeld = false;
+            return;
+        }
 
         moveInput = Input.Vector(GameActions.MoveLeft, GameActions.MoveRight, GameActions.MoveBack, GameActions.MoveForward);
         runHeld = Input.IsDown(GameActions.Run);

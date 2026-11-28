@@ -227,7 +227,8 @@ void applySurface(vec3 p, inout vec3 n, out vec3 detail)
 public sealed class SurfaceUniforms
 {
     readonly Shader shader;
-    readonly int surfaceLoc, scaleLoc, meanLoc;
+    readonly int surfaceLoc, scaleLoc, meanLoc, strengthLoc, bumpLoc;
+    float sentStrength = -1f, sentBump = -1f;
 
     public Surface Current { get; private set; } = (Surface)(-1);
 
@@ -237,12 +238,32 @@ public sealed class SurfaceUniforms
         surfaceLoc = GetShaderLocation(shader, "surface");
         scaleLoc = GetShaderLocation(shader, "surfaceScale");
         meanLoc = GetShaderLocation(shader, "surfaceMean");
+        strengthLoc = GetShaderLocation(shader, "surfaceStrength");
+        bumpLoc = GetShaderLocation(shader, "surfaceBump");
         Surfaces.SetupShader(shader);
+    }
+
+    /// <summary>Picks up the F3 menu's Textures / Bumps switches.</summary>
+    void SyncStrength()
+    {
+        float strength = DevTools.Textures ? GameSettings.SurfaceDetailStrength : 0f;
+        float bump = DevTools.Bumps ? GameSettings.SurfaceBumpStrength : 0f;
+        if (strength != sentStrength)
+        {
+            sentStrength = strength;
+            SetShaderValue(shader, strengthLoc, strength, ShaderUniformDataType.Float);
+        }
+        if (bump != sentBump)
+        {
+            sentBump = bump;
+            SetShaderValue(shader, bumpLoc, bump, ShaderUniformDataType.Float);
+        }
     }
 
     /// <summary>Switch surface. Batched drawing (DrawCube etc.) must be flushed first; see WorldLighting.SetSurface.</summary>
     public void Set(Surface s)
     {
+        SyncStrength();
         if (s == Current) return;
         Current = s;
         SetShaderValue(shader, surfaceLoc, (int)s, ShaderUniformDataType.Int);

@@ -33,6 +33,9 @@ public abstract class Scene
     public IReadOnlyList<Entity> Entities => entities;
     public Color ClearColor { get; protected set; } = Color.SkyBlue;
 
+    /// <summary>Skip every entity's DrawUi (for clean screenshots / testing without HUD).</summary>
+    public bool HideEntityUi { get; set; }
+
     /// <summary>The camera the 3D pass renders with.</summary>
     public abstract Camera3D Camera { get; }
 
@@ -70,7 +73,8 @@ public abstract class Scene
         DrawTransparent3D(alpha);
         EndMode3D();
 
-        foreach (var e in entities) e.DrawUi();
+        if (!HideEntityUi)
+            foreach (var e in entities) e.DrawUi();
         DrawHud();
     }
 

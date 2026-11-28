@@ -26,7 +26,11 @@ public sealed class LoadingScene : Scene
 
     public override Camera3D Camera => camera;
 
-    public override void Load() => Hud.Clear();
+    public override void Load()
+    {
+        Hud.Clear();
+        StoryLog.Add($"Cutscene screen: \"{text}\" (then {nextLevel})");
+    }
 
     public override void Update(float dt)
     {

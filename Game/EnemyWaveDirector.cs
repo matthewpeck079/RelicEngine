@@ -10,7 +10,7 @@ namespace RelicEngine.Game;
 /// BoatInterval, up to MaxBoats), cycling through the level's lanes. Shows only story-style cues
 /// on screen (boat incoming, they're swimming over, they're aboard): no counters or timers.
 /// </summary>
-public sealed class EnemyWaveDirector : Entity
+public sealed class EnemyWaveDirector : Entity, IStoryDebug
 {
     static readonly Color Warning = new((byte)255, (byte)120, (byte)90, (byte)255);
 
@@ -29,6 +29,7 @@ public sealed class EnemyWaveDirector : Entity
     float bannerTimer;
     string banner = "";
     bool skipped;
+    bool loggedDone;
 
     public int Kills { get; private set; }
 
@@ -68,6 +69,55 @@ public sealed class EnemyWaveDirector : Entity
     }
     float NextBoatTime => data.FirstBoatDelay + boatsSent * data.BoatInterval;
 
+    // ---------------------------------------------------------------- F3 menu (testing)
+
+    public string DebugTitle => "Enemy boats";
+
+    public string DebugStatus
+    {
+        get
+        {
+            if (skipped) return "Skipped: no more boats.";
+            int alive = enemies.Count(e => !e.IsDefeated);
+            int onBoat = enemies.Count(e => e.State == EnemyState.OnBoat);
+            int swimming = enemies.Count(e => e.State is EnemyState.Jumping or EnemyState.Swimming);
+            int aboard = enemies.Count(e => e.State is EnemyState.Climbing or EnemyState.OnDeck);
+            string max = data.MaxBoats > 0 ? data.MaxBoats.ToString() : "endless";
+            string next = MoreBoatsComing ? $"next boat in {MathF.Max(0f, NextBoatTime - clock):0}s" : "no more boats coming";
+            string boarding = currentBoat != null && currentBoat.HasArrived && !currentBoat.IsLeaving && onBoat > 0
+                ? $", boarding in {currentBoat.TimeUntilBoarding:0}s" : "";
+            string done = AllBoatsDone ? "\nFight over: the next story beat can start." : "";
+            return $"Boat {boatsSent} of {max} sent, {next}{boarding}.\n" +
+                   $"Enemies left: {alive} ({onBoat} on boat, {swimming} swimming, {aboard} aboard). Killed: {Kills}.{done}";
+        }
+    }
+
+    public IEnumerable<(string Label, Action Run)> DebugActions
+    {
+        get
+        {
+            if (MoreBoatsComing) yield return ("Send the next boat now", () => clock = MathF.Max(clock, NextBoatTime));
+            if (enemies.Any(e => e.State == EnemyState.OnBoat))
+                yield return ("Make them board now", () =>
+                {
+                    StoryLog.Add("[test] Crew told to board now");
+                    foreach (var e in enemies.ToList()) e.StartBoarding();
+                });
+            if (enemies.Any(e => !e.IsDefeated))
+                yield return ("Defeat every enemy", () =>
+                {
+                    StoryLog.Add("[test] Every enemy defeated");
+                    foreach (var e in enemies.ToList())
+                        if (!e.IsDefeated) e.TakeDamage(1e6f, e.Position);
+                });
+            if (!skipped) yield return ("End the boat fight", () =>
+            {
+                StoryLog.Add("[test] Boat fight skipped");
+                SkipToEnd();
+            });
+        }
+    }
+
     public override void Update(float dt)
     {
         clock += dt;
@@ -78,6 +128,12 @@ public sealed class EnemyWaveDirector : Entity
 
         enemies.RemoveAll(e => !e.IsAlive);
         if (currentBoat != null && !currentBoat.IsAlive) currentBoat = null;
+
+        if (!loggedDone && AllBoatsDone)
+        {
+            loggedDone = true;
+            StoryLog.Add("Boat fight over");
+        }
     }
 
     void SendBoat()
@@ -93,12 +149,22 @@ public sealed class EnemyWaveDirector : Entity
         boat.SpawnCrew(data.CrewPerBoat, feet =>
         {
             var e = new Enemy(enemyType, world, player, water, effects, boardTarget, feet);
-            e.OnKilled = () => Kills++;
+            e.OnKilled = () =>
+            {
+                Kills++;
+                StoryLog.Add($"Enemy killed ({Kills} so far)");
+            };
             enemies.Add(e);
             return e;
         });
-        boat.OnArrived = () => ShowBanner("They've stopped. Take them out!");
+        int number = boatsSent;
+        boat.OnArrived = () =>
+        {
+            StoryLog.Add($"Enemy boat {number} stopped near the boat");
+            ShowBanner("They've stopped. Take them out!");
+        };
         currentBoat = boat;
+        StoryLog.Add($"Enemy boat {number} sent ({data.CrewPerBoat} crew)");
         ShowBanner("Enemy boat incoming!");
     }
 

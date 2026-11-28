@@ -19,6 +19,7 @@ public static class Hud
     /// <summary>Show a subtitle line (replaces whatever is showing).</summary>
     public static void Say(string text, float seconds = GameSettings.SubtitleTime)
     {
+        StoryLog.Add($"Subtitle: \"{text}\"");
         subtitle = text;
         subtitleTimer = seconds;
     }

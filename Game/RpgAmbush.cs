@@ -11,7 +11,7 @@ namespace RelicEngine.Game;
 /// cutscene (for now a loading screen) and then loads the next level.
 /// He's part of the script, so he can't be shot down first.
 /// </summary>
-public sealed class RpgAmbush : Entity
+public sealed class RpgAmbush : Entity, IStoryDebug
 {
     enum AmbushState { NotYet, Approaching, Aiming, RocketInFlight, Done }
 
@@ -59,8 +59,41 @@ public sealed class RpgAmbush : Entity
     public void StartNow()
     {
         if (state != AmbushState.NotYet) return;
+        if (!triggered) StoryLog.Add("[test] RPG boat called in");
         triggered = true;
         readyTimer = data.Delay;
+    }
+
+    // ---------------------------------------------------------------- F3 menu (testing)
+
+    public string DebugTitle => "RPG boat";
+
+    public string DebugStatus => (state switch
+    {
+        AmbushState.NotYet when !triggered => "Waiting for the boat fight to end.",
+        AmbushState.NotYet => $"Triggered: comes in {MathF.Max(0f, data.Delay - readyTimer):0.0}s.",
+        AmbushState.Approaching => "Sailing in.",
+        AmbushState.Aiming => $"Stopped and aiming: fires in {MathF.Max(0f, data.FireDelay - timer):0.0}s.",
+        AmbushState.RocketInFlight => "Rocket in the air.",
+        _ => "Done: cut to the cutscene.",
+    }) + $"\nNext: \"{data.LoadingText}\" screen, then {data.NextLevel}.";
+
+    public IEnumerable<(string Label, Action Run)> DebugActions
+    {
+        get
+        {
+            if (state == AmbushState.NotYet) yield return ("Bring the RPG boat now", StartNow);
+            if (state is AmbushState.Approaching or AmbushState.Aiming) yield return ("Fire the rocket now", () =>
+            {
+                StoryLog.Add("[test] Rocket fired early");
+                Fire();
+            });
+            if (state != AmbushState.Done) yield return ("Rocket hits now (go to the cutscene)", () =>
+            {
+                StoryLog.Add("[test] Rocket hit forced");
+                CutToCutscene();
+            });
+        }
     }
 
     Vector3 Facing => new(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
@@ -80,7 +113,11 @@ public sealed class RpgAmbush : Entity
         {
             case AmbushState.NotYet:
                 // Nothing happens until the trigger fires; only then does the delay count.
-                if (!triggered && trigger()) triggered = true;
+                if (!triggered && trigger())
+                {
+                    triggered = true;
+                    StoryLog.Add($"RPG boat triggered (comes in {data.Delay:0.#}s)");
+                }
                 if (triggered) readyTimer += dt;
                 if (triggered && readyTimer >= data.Delay && Scene != null)
                 {
@@ -88,6 +125,7 @@ public sealed class RpgAmbush : Entity
                     Vector3 to = new(data.To.ElementAtOrDefault(0), water.Level, data.To.ElementAtOrDefault(1));
                     boat = Scene.Add(new EnemyBoat(water, world, from, to, float.MaxValue, holdPosition: true));
                     state = AmbushState.Approaching;
+                    StoryLog.Add("RPG boat coming");
                     timer = 0f;
                 }
                 break;
@@ -98,6 +136,7 @@ public sealed class RpgAmbush : Entity
                 {
                     state = AmbushState.Aiming;
                     timer = 0f;
+                    StoryLog.Add("RPG boat stopped, gunner aiming");
                 }
                 break;
 
@@ -136,6 +175,7 @@ public sealed class RpgAmbush : Entity
         rocketVelocity = dir.LengthSquared() > 1e-6f ? Vector3.Normalize(dir) * GameSettings.RocketSpeed : Vector3.UnitZ;
         state = AmbushState.RocketInFlight;
         timer = 0f;
+        StoryLog.Add("Rocket fired");
     }
 
     void UpdateRocket(float dt)
@@ -157,14 +197,17 @@ public sealed class RpgAmbush : Entity
             smokeTimer = 0.025f;
         }
 
-        if (hit)
-        {
-            state = AmbushState.Done;
-            // The moment it hits: straight to the cutscene, then the next level.
-            string next = data.NextLevel;
-            string text = data.LoadingText;
-            EngineApp.Instance?.ChangeScene(() => new LoadingScene(next, text));
-        }
+        if (hit) CutToCutscene();
+    }
+
+    /// <summary>The moment the rocket hits: straight to the cutscene, then the next level.</summary>
+    void CutToCutscene()
+    {
+        state = AmbushState.Done;
+        StoryLog.Add($"Rocket hit: cutscene, then {data.NextLevel}");
+        string next = data.NextLevel;
+        string text = data.LoadingText;
+        EngineApp.Instance?.ChangeScene(() => new LoadingScene(next, text));
     }
 
     public override void Draw3D(float alpha)

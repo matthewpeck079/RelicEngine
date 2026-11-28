@@ -27,6 +27,13 @@ public sealed class EngineApp
 
     public EngineConfig Config => config;
 
+    /// <summary>Game speed: 1 = normal, 0.5 = slow motion, 0 = paused. Applies to Update and physics.</summary>
+    public float TimeScale { get; set; } = 1f;
+    bool stepRequested;
+
+    /// <summary>Advance exactly one physics step on the next frame (for stepping while paused).</summary>
+    public void StepOneFrame() => stepRequested = true;
+
     public EngineApp(EngineConfig config)
     {
         this.config = config;
@@ -56,7 +63,12 @@ public sealed class EngineApp
         while (!WindowShouldClose())
         {
             // Clamp huge frame spikes (window drag, breakpoints) so physics doesn't explode.
-            float dt = MathF.Min(GetFrameTime(), 0.25f);
+            float dt = MathF.Min(GetFrameTime(), 0.25f) * TimeScale;
+            if (stepRequested)
+            {
+                stepRequested = false;
+                dt = step - accumulator + 1e-6f; // just enough for one physics step
+            }
 
             scene.Update(dt);
 

@@ -38,7 +38,7 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 | E | Pick up a hidden collectible (when the prompt shows) |
 | Backspace | Respawn |
 | F1 / F2 | Debug info / show colliders |
-| F3 | Debug menu (e.g. skip to the RPG boat) |
+| F3 | Dev menu: story testing, teleports, debugging (see below) |
 | F5 | Reload the level file (edit the JSON while the game runs) |
 | F6 | Next level (boat at sea / jungle / test ruins) |
 | Esc | Free the mouse (click to recapture) |
@@ -81,7 +81,8 @@ Game/                   the game built on the engine
   RescuePlane.cs        story: the pilot's seaplane flying in and landing
   LoadingScene.cs       stand-in cutscene: black "Temporary" screen with a spinning ring, then the next level
   Hud.cs                shared subtitles and "Press E" prompts
-  DebugMenu.cs          F3 developer menu; GameScene.Load decides its buttons
+  DebugMenu.cs          F3 dev menu panel (tabs, buttons, toggles, choices); GameScene builds its tabs
+  DevTools.cs           dev settings that last across levels, the story event log, IStoryDebug
   GameScene.cs          loads a level, draws the world and the HUD
 Content/Levels/         level files (copied next to the .exe on build)
 Content/Models/         Blender models (.glb)
@@ -148,6 +149,25 @@ Art/
   It shows as a tiny golden glow with glowing rays. Walk up to it and press E to pick it up.
 - **Place targets:** add `{ "position": [x, y, z], "health": 100 }` to a level's `targets` list.
 - **Make something shootable:** implement `IDamageable` and set `Owner = this` on its collider (see `ShootingTarget`).
+
+## The F3 dev menu
+
+A panel down the left side (the game keeps running next to it). Mouse or keyboard: Up/Down, Left/Right,
+Enter, Tab for the next tab, F3 or Esc to close.
+
+- **Story:** every story system shows where it's at (boat 3 of 6, next boat in 42s, RPG boat aiming...)
+  with buttons to jump its beats: send the next boat, make them board, defeat every enemy, bring in /
+  fire the RPG, cut to the cutscene, bring in / land the plane. Plus a test subtitle.
+  A new story system shows up here by implementing `IStoryDebug` (title, status line, buttons).
+- **Teleport:** level start, wherever the camera is looking, a saved spot, and every tagged place in the
+  level (press a place again to go to the next box with that tag).
+- **Debug:** info overlay (F1: FPS, player state, what's under the screen center: tag, style, model, surface,
+  size), colliders (F2), hide HUD, game speed (paused / slow motion / fast) and step one frame, texture
+  switches, copy your position or the looked-at point as `[x, y, z]` for level files, damage / death tests.
+- **Level:** restart, or load any .json in Content/Levels.
+- **Log:** timestamped story events and subtitles (copyable), including everything the menu itself did.
+
+Dev settings (colliders, game speed, saved spots...) stay on across level loads.
 
 ## How the frame works
 

@@ -10,7 +10,7 @@ namespace RelicEngine.Game;
 /// level's approach path, lands on the water and pulls up near your boat, with the pilot standing
 /// on the float waving. The last point of the path is where it stops.
 /// </summary>
-public sealed class RescuePlane : Entity
+public sealed class RescuePlane : Entity, IStoryDebug
 {
     enum PlaneState { NotYet, Approaching, Waiting }
 
@@ -54,10 +54,17 @@ public sealed class RescuePlane : Entity
         {
             case PlaneState.NotYet:
                 // Nothing happens until the trigger fires; only then does the delay count.
-                if (!triggered && trigger()) triggered = true;
+                if (!triggered && trigger())
+                {
+                    triggered = true;
+                    StoryLog.Add("Rescue plane triggered");
+                }
                 if (triggered) readyTimer += dt;
                 if (triggered && readyTimer >= data.Delay && approach.Length > 0f)
+                {
                     state = PlaneState.Approaching;
+                    StoryLog.Add("Rescue plane flying in");
+                }
                 break;
 
             case PlaneState.Approaching:
@@ -71,6 +78,7 @@ public sealed class RescuePlane : Entity
                 {
                     state = PlaneState.Waiting;
                     speed = 0f;
+                    StoryLog.Add("Rescue plane landed by the boat");
                 }
                 break;
             }
@@ -78,6 +86,40 @@ public sealed class RescuePlane : Entity
             case PlaneState.Waiting:
                 FollowPath(dt);
                 break;
+        }
+    }
+
+    // ---------------------------------------------------------------- F3 menu (testing)
+
+    public string DebugTitle => "Rescue plane";
+
+    public string DebugStatus => state switch
+    {
+        PlaneState.NotYet when !triggered => "Waiting for the RPG boat to stop.",
+        PlaneState.NotYet => $"Triggered: comes in {MathF.Max(0f, data.Delay - readyTimer):0.0}s.",
+        PlaneState.Approaching => $"Flying in: {MathF.Max(0f, approach.Length - distance):0}m to go.",
+        _ => "Landed, pilot waiting on the float.",
+    };
+
+    public IEnumerable<(string Label, Action Run)> DebugActions
+    {
+        get
+        {
+            if (state == PlaneState.NotYet && approach.Length > 0f) yield return ("Bring the plane now", () =>
+            {
+                StoryLog.Add("[test] Rescue plane called in");
+                triggered = true;
+                readyTimer = data.Delay;
+            });
+            if (state != PlaneState.Waiting && approach.Length > 0f) yield return ("Land the plane now", () =>
+            {
+                StoryLog.Add("[test] Rescue plane landed instantly");
+                triggered = true;
+                distance = approach.Length;
+                state = PlaneState.Waiting;
+                speed = 0f;
+                FollowPath(1f);
+            });
         }
     }
 
