@@ -21,7 +21,6 @@ namespace RelicEngine.Editor;
 /// </summary>
 public sealed partial class EditorScene : Scene
 {
-    const int TopH = 52, StatusH = 30, LeftW = 340, RightW = 392;
 
     Camera3D cam;
     static LevelData L => EditorSession.Level!;
@@ -299,7 +298,7 @@ public sealed partial class EditorScene : Scene
 
     // ================================================================ per frame
 
-    Rectangle Viewport => new(LeftW, TopH, GetScreenWidth() - LeftW - RightW, GetScreenHeight() - TopH - StatusH);
+    Rectangle Viewport => new(0, 0, GetScreenWidth(), GetScreenHeight());
 
     public override void Update(float dt)
     {
@@ -415,9 +414,10 @@ public sealed partial class EditorScene : Scene
         if (!ctrl && IsKeyPressed(KeyboardKey.F)) FocusSelection();
         if (!ctrl && IsKeyPressed(KeyboardKey.R)) TurnSelection();
         if (IsKeyPressed(KeyboardKey.F5)) Play(fromHere: shift);
-        if (IsKeyPressed(KeyboardKey.Escape) && !Ui.PopupOpen)
+        if (IsKeyPressed(KeyboardKey.Escape) && !Ui.PopupOpen && !Ui.Typing)
         {
-            if (EditorSession.Tool != Tool.Select) SetTool(Tool.Select);
+            if (menuOpen) menuOpen = false;
+            else if (EditorSession.Tool != Tool.Select) SetTool(Tool.Select);
             else EditorSession.Selected = null;
         }
         if (!ctrl && IsKeyPressed(KeyboardKey.G)) EditorSession.ShowGrid = !EditorSession.ShowGrid;
@@ -430,8 +430,7 @@ public sealed partial class EditorScene : Scene
     {
         EditorSession.Tool = tool;
         drag = Drag.None;
-        if (tool == Tool.Erase) Say("Eraser: click things to delete them (drag to erase several). Esc to stop", Theme.Accent);
-        if (tool == Tool.Select) Say("Select: click to pick things, drag to move them", Theme.TextDim);
+        if (tool == Tool.Stamp) armTime = GetTime();
     }
 
     PaletteEntry? StampEntry => EditorSession.Tool == Tool.Stamp

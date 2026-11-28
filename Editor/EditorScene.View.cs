@@ -73,6 +73,9 @@ public sealed partial class EditorScene
     }
 
     /// <summary>Stamp tool: an outline of what will be placed, sitting on the surface under the mouse.</summary>
+    float swayAngle;
+    Vector2 lastStampMouse;
+
     void DrawStampGhost()
     {
         if (EditorSession.Tool != Tool.Stamp || !stampValid || StampEntry is not PaletteEntry entry) return;
@@ -80,6 +83,37 @@ public sealed partial class EditorScene
         List<Sel> added;
         try { added = entry.Add(scratch, stampPoint); }
         catch (Exception) { return; }
+
+        // A ripple of dots spreading out from it when it's picked: where things can go.
+        float now = (float)(GetTime() - armTime);
+        if (now < 1.6f)
+        {
+            float step = EditorSession.Snap ? MathF.Max(EditorSession.SnapStep, 1f) : 1f;
+            float fade = now > 1.1f ? 1f - (now - 1.1f) / 0.5f : 1f;
+            for (int gx = -7; gx <= 7; gx++)
+                for (int gz = -7; gz <= 7; gz++)
+                {
+                    float dist = MathF.Sqrt(gx * gx + gz * gz);
+                    if (dist > 7f) continue;
+                    float a = Math.Clamp((now - dist * 0.04f) / 0.12f, 0f, 1f) * (1f - dist / 7.5f) * 0.7f * fade;
+                    if (a <= 0.01f) continue;
+                    var p = new Vector3(MathF.Round(stampPoint.X / step + gx) * step, stampPoint.Y + 0.03f, MathF.Round(stampPoint.Z / step + gz) * step);
+                    DrawCubeV(p, new Vector3(0.14f, 0.02f, 0.14f), Theme.Fade(Theme.Accent, a));
+                }
+        }
+
+        // It sways a little with the mouse, like you're carrying it.
+        float dt = MathF.Max(GetFrameTime(), 0.001f);
+        float vx = (Ui.Mouse.X - lastStampMouse.X) / dt;
+        lastStampMouse = Ui.Mouse;
+        float target = Math.Clamp(-vx * 0.012f, -12f, 12f);
+        swayAngle += (target - swayAngle) * (1f - MathF.Exp(-12f * dt));
+        Vector3 axis = Vector3.Normalize(new Vector3(cam.Target.X - cam.Position.X, 0f, cam.Target.Z - cam.Position.Z));
+        DrawCircle3D(stampPoint + new Vector3(0, 0.02f, 0), 0.6f, Vector3.UnitX, 90f, Theme.Fade(Theme.Hex(0x000000), 0.5f));
+        Rlgl.PushMatrix();
+        Rlgl.Translatef(stampPoint.X, stampPoint.Y, stampPoint.Z);
+        Rlgl.Rotatef(swayAngle, axis.X, 0f, axis.Z);
+        Rlgl.Translatef(-stampPoint.X, -stampPoint.Y, -stampPoint.Z);
         foreach (var s in added)
         {
             var b = LevelItems.Bounds(scratch, s);
@@ -89,6 +123,7 @@ public sealed partial class EditorScene
             DrawBoundingBox(b, Theme.Accent);
         }
         DrawMarkers(scratch, true, thumbnail: true);
+        Rlgl.PopMatrix();
         // A little cross on the surface so it's clear exactly where it lands.
         DrawLine3D(stampPoint - Vector3.UnitX * 0.4f, stampPoint + Vector3.UnitX * 0.4f, Theme.Accent);
         DrawLine3D(stampPoint - Vector3.UnitZ * 0.4f, stampPoint + Vector3.UnitZ * 0.4f, Theme.Accent);

@@ -5,236 +5,483 @@ using static Raylib_cs.Raylib;
 
 namespace RelicEngine.Editor;
 
-/// <summary>The 2D parts of the editor: toolbar, Add palette, outliner, inspector, status bar, view overlay.</summary>
+/// <summary>
+/// The 2D parts of the editor, built to be as simple as Mario Maker: the level fills the screen; the bar
+/// at the bottom holds big pictures of things to add (plus the Hand and the Eraser); clicking a thing in
+/// the level pops up a small bubble of big buttons. Menu (top left), Undo / Redo / Play (top right).
+/// Everything with numbers (the inspector and the list of things) is behind Menu > Advanced mode.
+/// </summary>
 public sealed partial class EditorScene
 {
     float paletteScroll, outlinerScroll, inspectorScroll;
     string outlinerFilter = "";
+    bool menuOpen, menuLooks;
+    double armTime;
+    const float M = 14f, DockH = 172f;
+
+    Rectangle DockRect => new(M, GetScreenHeight() - M - DockH, GetScreenWidth() - 2 * M, DockH);
 
     protected override void DrawHud()
     {
         int w = GetScreenWidth(), h = GetScreenHeight();
-        DrawViewportOverlay();
-        DrawTopBar(w);
-        DrawLeftPanel(h);
-        DrawRightPanel(w, h);
-        DrawStatusBar(w, h);
+        var dock = DockRect;
+        DrawViewOverlay(dock);
+        if (EditorSession.Advanced)
+        {
+            float top = M + 62, bottom = dock.Y - 12;
+            DrawOutlinerPanel(new Rectangle(M, top, 300, bottom - top));
+            DrawInspectorPanel(new Rectangle(w - M - 384, top, 384, bottom - top));
+        }
+        else DrawBubble(w, dock);
+        DrawDock(dock);
+        DrawTopLeft();
+        DrawTitle(w);
+        DrawTopRight(w);
+        DrawToast(w);
+        if (menuOpen && dialog == Dialog.None) DrawMenu();
         if (dialog != Dialog.None) DrawDialog(w, h);
+        Ui.DrawTooltip();
         Ui.EndFrame();
     }
 
-    // ================================================================ toolbar
+    // ================================================================ top: menu, title, undo / redo / play
 
-    void DrawTopBar(int w)
+    Rectangle MenuButtonRect => new(M, M, 118, 48);
+
+    void DrawTopLeft()
     {
-        var bar = new Rectangle(0, 0, w, TopH);
-        Ui.Block(bar);
-        DrawRectangleGradientV(0, 0, w, TopH, Theme.Hex(0x15171C), Theme.Chrome);
-        DrawRectangle(0, TopH - 1, w, 1, Theme.Hex(0x000000));
-
-        // Logo: an amber tile with a carved diamond
-        var logo = new Rectangle(14, 13, 26, 26);
-        Ui.RoundFill(logo, Theme.Accent, 6f);
-        Vector2 c = new(logo.X + 13, logo.Y + 13);
-        DrawTriangle(c + new Vector2(0, -7), c + new Vector2(-7, 0), c + new Vector2(7, 0), Theme.AccentInk);
-        DrawTriangle(c + new Vector2(-7, 0), c + new Vector2(0, 7), c + new Vector2(7, 0), Theme.AccentInk);
-        DrawTriangle(c + new Vector2(0, -3), c + new Vector2(-3, 0), c + new Vector2(3, 0), Theme.Accent);
-        DrawTriangle(c + new Vector2(-3, 0), c + new Vector2(0, 3), c + new Vector2(3, 0), Theme.Accent);
-        Ui.Text("Relic", 50, 10, 17, Theme.Text, bold: true);
-        Ui.Caps("Level editor", 50, 31, Theme.TextDim, 10);
-
-        float x = 176;
-        const float bh = 34, by = 9;
-        // A group of buttons sitting in one rounded tray.
-        void Group(float width) => Ui.RoundFill(new Rectangle(x - 3, by - 3, width + 6, bh + 6), Theme.Hex(0xFFFFFF, 8), 8f);
-        Rectangle Btn(float width) { var r = new Rectangle(x, by, width, bh); x += width + 2; return r; }
-
-        Group(78 + 80 + 76 + 36 + 6);
-        if (Ui.IconButton(Btn(78), Icon.New, "New", Ui.Style.Ghost, "Start a new level")) OpenDialog(Dialog.New, "my_level");
-        if (Ui.IconButton(Btn(80), Icon.Open, "Open", Ui.Style.Ghost, "Open a level")) OpenDialog(Dialog.Open, "");
-        if (Ui.IconButton(Btn(76), Icon.Save, "Save", Ui.Style.Ghost, "Save (Ctrl+S): into the game's levels and the project")) Save();
-        if (Ui.IconButton(Btn(36), Icon.SaveAs, "", Ui.Style.Ghost, "Save as: save under a new file name"))
-            OpenDialog(Dialog.SaveAs, EditorSession.FileName.Length > 0 ? EditorSession.FileName : Slug(L.Name) + ".json");
-        x += 14;
-        Group(36 + 36 + 2);
-        if (Ui.IconButton(Btn(36), Icon.Undo, "", Ui.Style.Ghost, "Undo (Ctrl+Z)", EditorSession.Undo.Count > 0)) UndoStep(false);
-        if (Ui.IconButton(Btn(36), Icon.Redo, "", Ui.Style.Ghost, "Redo (Ctrl+Y)", EditorSession.Redo.Count > 0)) UndoStep(true);
-        x += 14;
-        var snap = Btn(118);
-        Ui.Dropdown("snap", snap, EditorSession.Snap ? Ui.Format(EditorSession.SnapStep) : "off",
-            new[] { "off", "0.1", "0.25", "0.5", "1", "2" }, ch =>
-            {
-                if (ch == "off") EditorSession.Snap = false;
-                else { EditorSession.Snap = true; Ui.TryParse(ch, out EditorSession.SnapStep); }
-            }, "Moving and resizing jump in steps this size", ch => ch == "off" ? "       Snap off" : $"       Snap {ch} m");
-        Ui.DrawIcon(Icon.Snap, snap.X + 16, snap.Y + bh / 2, 14, Theme.TextDim);
-        x += 12;
-        Group(84 + 84 + 2);
-        if (Ui.IconButton(Btn(84), Icon.Game, "Game", Ui.Style.Ghost, "The whole game: its name, first level and the order of the levels")) OpenGameDialog();
-        if (Ui.IconButton(Btn(84), Icon.Check, "Check", Ui.Style.Ghost, "Look for problems in this level")) OpenCheckDialog();
-
-        float px = w - 12;
-        Rectangle Right(float width) { px -= width; var r = new Rectangle(px, by, width, bh); px -= 8; return r; }
-        if (Ui.IconButton(Right(36), Icon.Help, "", Ui.Style.Ghost, "How to use the editor")) dialog = Dialog.Help;
-        if (Ui.IconButton(Right(138), Icon.Here, "Play from here", Ui.Style.Normal, "Test play from the spot in the middle of the view (Shift+F5). F4 comes back")) Play(true);
-        if (Ui.IconButton(Right(96), Icon.Play, "Play", Ui.Style.Accent, "Test play from the player start (F5). F4 comes back here")) Play(false);
-
-        // The level's name and file, in the middle
-        float midStart = x + 16, midEnd = px - 16;
-        if (midEnd - midStart > 120)
+        var r = MenuButtonRect;
+        Ui.Block(r);
+        Ui.Glass(r, 12f);
+        if (Ui.IconButton(new Rectangle(r.X + 4, r.Y + 4, r.Width - 8, r.Height - 8), Icon.Menu, "Menu", Ui.Style.Ghost,
+                          "New, open and save levels, the level's look, the whole game, and more", active: menuOpen))
         {
-            string name = Ui.Fit(L.Name.Length > 0 ? L.Name : "Untitled level", midEnd - midStart, 16);
-            string file = EditorSession.FileName.Length > 0 ? EditorSession.FileName : "not saved yet";
-            float nw = Ui.Measure(name, 16, true), fw = Ui.Measure(file, 12) + (EditorSession.Dirty ? 16 : 0);
-            float cx = midStart + (midEnd - midStart) / 2;
-            Ui.Text(name, cx - nw / 2, 8, 16, Theme.Text, bold: true);
-            float fx = cx - fw / 2;
-            if (EditorSession.Dirty)
-            {
-                DrawCircle((int)fx + 4, 36, 3.5f, Theme.Accent);
-                fx += 14;
-            }
-            Ui.Text(file, fx, 28, 12, EditorSession.Dirty ? Theme.Accent : Theme.TextDim);
-            if (EditorSession.Dirty && Ui.Hover(new Rectangle(cx - fw / 2, 26, fw, 18))) Ui.Hint = "Not saved yet: Ctrl+S saves";
+            menuOpen = !menuOpen;
+            menuLooks = false;
         }
     }
 
-    // ================================================================ left: tools, palette, outliner
+    void DrawTitle(int w)
+    {
+        string name = L.Name.Length > 0 ? L.Name : "Untitled level";
+        string sub = EditorSession.Dirty ? "not saved" : EditorSession.FileName.Length > 0 ? "saved" : "not saved";
+        float nw = Ui.Measure(name, 15, true), sw = Ui.Measure(sub, 12) + 14;
+        float pw = MathF.Max(nw, sw) + 36;
+        var r = new Rectangle((w - pw) / 2, M, pw, 48);
+        Ui.Block(r);
+        Ui.Glass(r, 12f);
+        Ui.Text(name, r.X + (pw - nw) / 2, r.Y + 7, 15, Theme.Text, bold: true);
+        float sx = r.X + (pw - sw) / 2;
+        DrawCircle((int)sx + 4, (int)r.Y + 34, 3.5f, EditorSession.Dirty ? Theme.Accent : Theme.Good);
+        Ui.Text(sub, sx + 12, r.Y + 26, 12, EditorSession.Dirty ? Theme.Accent : Theme.TextDim);
+        if (Ui.Hover(r)) Ui.Hint = EditorSession.Dirty ? "Ctrl+S saves (or Menu > Save)" : "Everything is saved";
+    }
+
+    void DrawTopRight(int w)
+    {
+        var r = new Rectangle(w - M - 300, M, 300, 48);
+        Ui.Block(r);
+        Ui.Glass(r, 12f);
+        float x = r.X + 4;
+        if (Ui.IconButton(new Rectangle(x, r.Y + 4, 44, 40), Icon.Undo, "", Ui.Style.Ghost, "Undo (Ctrl+Z)", EditorSession.Undo.Count > 0)) UndoStep(false);
+        if (Ui.IconButton(new Rectangle(x + 46, r.Y + 4, 44, 40), Icon.Redo, "", Ui.Style.Ghost, "Redo (Ctrl+Y)", EditorSession.Redo.Count > 0)) UndoStep(true);
+        if (Ui.IconButton(new Rectangle(x + 98, r.Y + 4, 44, 40), Icon.Here, "", Ui.Style.Ghost,
+                          "Play from here: start the game at the middle of the view (Shift+F5)")) Play(true);
+        if (Ui.IconButton(new Rectangle(x + 148, r.Y + 4, r.Width - 156, 40), Icon.Play, "Play", Ui.Style.Accent,
+                          "Try your level (F5). F4 in the game comes back here")) Play(false);
+    }
+
+    void DrawToast(int w)
+    {
+        if (statusTimer <= 0f) return;
+        float a = Math.Clamp(statusTimer / 0.4f, 0f, 1f);
+        string text = Ui.Fit(status, w - 200, 14);
+        float tw = Ui.Measure(text, 14) + 52;
+        var r = new Rectangle((w - tw) / 2, M + 58 - (1f - a) * 8f, tw, 36);
+        Ui.Shadow(r, 18f, 8);
+        Ui.RoundFill(r, Theme.Fade(Theme.Hex(0x1B1E25), a), 18f);
+        Ui.RoundLine(r, Theme.Fade(statusColor, 0.6f * a), 18f);
+        Ui.DrawIcon(Icon.Info, r.X + 20, r.Y + 18, 14, Theme.Fade(statusColor, a));
+        Ui.Text(text, r.X + 36, r.Y + 9, 14, Theme.Fade(Theme.Text, a));
+    }
+
+    // ================================================================ the menu
+
+    void DrawMenu()
+    {
+        var items = new List<(int Icon, string Label, string Right, bool? Check, Action Act)>
+        {
+            (Icon.New, "New level", "", null, () => OpenDialog(Dialog.New, "my_level")),
+            (Icon.Open, "Open a level", "", null, () => OpenDialog(Dialog.Open, "")),
+            (Icon.Save, "Save", "Ctrl+S", null, Save),
+            (Icon.SaveAs, "Save as…", "", null, () => OpenDialog(Dialog.SaveAs, EditorSession.FileName.Length > 0 ? EditorSession.FileName : Slug(L.Name) + ".json")),
+            (0, "", "", null, () => { }),
+            (Icon.Decor, "Change the look", "", null, () => menuLooks = !menuLooks),
+        };
+        if (menuLooks)
+            foreach (var look in Looks)
+                items.Add((-1, look.Name, "", look.Horizon == L.SkyColor && look.Top == L.SkyTopColor, () =>
+                {
+                    Change(() => look.ApplyTo(L));
+                    Say($"Look: {look.Name}", Theme.Good);
+                }));
+        items.AddRange(new (int, string, string, bool?, Action)[]
+        {
+            (Icon.Game, "The whole game", "", null, OpenGameDialog),
+            (Icon.Check, "Check this level", "", null, OpenCheckDialog),
+            (0, "", "", null, () => { }),
+            (Icon.Grid, "Show the grid", "G", EditorSession.ShowGrid, () => EditorSession.ShowGrid = !EditorSession.ShowGrid),
+            (Icon.Eye, "Show invisible things", "", EditorSession.ShowCollision, () => EditorSession.ShowCollision = !EditorSession.ShowCollision),
+            (Icon.Snap, "Snap", EditorSession.Snap ? Ui.Format(EditorSession.SnapStep) + " m" : "off", null, CycleSnap),
+            (Icon.Settings, "Advanced mode", "", EditorSession.Advanced, () =>
+            {
+                EditorSession.Advanced = !EditorSession.Advanced;
+                Say(EditorSession.Advanced ? "Advanced mode: every setting with numbers, and a list of everything" : "Simple mode", Theme.Accent);
+            }),
+            (0, "", "", null, () => { }),
+            (Icon.Help, "How to use the editor", "", null, () => dialog = Dialog.Help),
+        });
+
+        const float rowH = 34f;
+        float height = items.Sum(i => i.Label.Length == 0 ? 11f : i.Icon == -1 ? 30f : rowH) + 12;
+        var box = new Rectangle(M, M + 56, 290, height);
+        Ui.Block(box);
+        Ui.Glass(box, 12f);
+        float y = box.Y + 6;
+        Action? chosen = null;
+        bool keepOpen = false;
+        foreach (var it in items)
+        {
+            if (it.Label.Length == 0)
+            {
+                DrawRectangle((int)box.X + 14, (int)y + 5, (int)box.Width - 28, 1, Theme.Border);
+                y += 11;
+                continue;
+            }
+            bool sub = it.Icon == -1;
+            var r = new Rectangle(box.X + 6, y, box.Width - 12, sub ? 30 : rowH);
+            bool hover = Ui.Hover(r);
+            if (hover) Ui.RoundFill(r, Theme.ButtonHover, 8f);
+            float tx = r.X + 40;
+            if (sub)
+            {
+                if (Looks.FirstOrDefault(l => l.Name == it.Label) is LevelLook look)
+                    DrawLookSwatch(new Rectangle(r.X + 40, r.Y + 6, 26, 18), look, false);
+                tx = r.X + 76;
+            }
+            else Ui.DrawIcon(it.Icon, r.X + 20, r.Y + r.Height / 2, 15, hover ? Theme.Text : Theme.TextDim);
+            Ui.Text(it.Label, tx, r.Y + (r.Height - 15) / 2 - 1, sub ? 14 : 15, Theme.Text);
+            if (it.Check is bool on)
+            {
+                if (on) Ui.DrawIcon(Icon.Tick, r.X + r.Width - 20, r.Y + r.Height / 2, 13, Theme.Accent);
+            }
+            else if (it.Label == "Change the look")
+                Ui.DrawIcon(menuLooks ? Icon.ChevronDown : Icon.ChevronRight, r.X + r.Width - 18, r.Y + r.Height / 2, 10, Theme.TextDim);
+            else if (it.Right.Length > 0)
+                Ui.Text(it.Right, r.X + r.Width - 14 - Ui.Measure(it.Right, 13), r.Y + (r.Height - 13) / 2 - 1, 13, Theme.TextDim);
+            if (hover && Ui.Pressed)
+            {
+                chosen = it.Act;
+                keepOpen = it.Label == "Change the look" || sub || it.Check != null || it.Label == "Snap";
+            }
+            y += r.Height;
+        }
+        if (chosen != null)
+        {
+            chosen();
+            if (!keepOpen) menuOpen = false;
+        }
+        else if (Ui.Pressed && !Ui.Hover(box) && !Ui.Hover(MenuButtonRect)) menuOpen = false;
+    }
+
+    void CycleSnap()
+    {
+        float[] steps = { 0.25f, 0.5f, 1f, 2f };
+        if (!EditorSession.Snap) { EditorSession.Snap = true; EditorSession.SnapStep = steps[0]; return; }
+        int i = Array.IndexOf(steps, EditorSession.SnapStep);
+        if (i < 0 || i == steps.Length - 1) EditorSession.Snap = false;
+        else EditorSession.SnapStep = steps[i + 1];
+    }
+
+    // ================================================================ the bar at the bottom
 
     static readonly int[] TabIcons = { Icon.Build, Icon.Models, Icon.Nature, Icon.Decor, Icon.Story, Icon.Kits };
 
-    void DrawLeftPanel(int h)
+    void DrawDock(Rectangle dock)
     {
-        var panel = new Rectangle(0, TopH, LeftW, h - TopH - StatusH);
-        Ui.Block(panel);
-        Ui.Fill(panel, Theme.Panel);
-        DrawRectangle(LeftW - 1, TopH, 1, h - TopH - StatusH, Theme.Hex(0x000000));
+        Ui.Block(dock);
+        Ui.Glass(dock, 18f);
 
-        // Tools: one segmented control
-        float y = panel.Y + 12;
-        var tray = new Rectangle(10, y, LeftW - 21, 36);
-        Ui.RoundFill(tray, Theme.Field, 8f);
-        Ui.RoundLine(tray, Theme.Border, 8f);
-        float tw = (tray.Width - 6) / 3;
-        ToolButton(new Rectangle(tray.X + 3, y + 3, tw, 30), Icon.Select, "Select", Tool.Select, "1 · Click to pick things, drag to move them");
-        ToolButton(new Rectangle(tray.X + 3 + tw, y + 3, tw, 30), Icon.Place, "Place", Tool.Stamp, "2 · Click a picture below, then click in the world to place it");
-        ToolButton(new Rectangle(tray.X + 3 + tw * 2, y + 3, tw, 30), Icon.Erase, "Erase", Tool.Erase, "3 · Click things to delete them");
-        y += 50;
+        // The two tools: the Hand (pick up, move, change) and the Eraser
+        BigTool(new Rectangle(dock.X + 12, dock.Y + 12, 96, 72), Icon.Select, "Hand", Tool.Select,
+                "Hand: click a thing to change it, drag it to move it");
+        BigTool(new Rectangle(dock.X + 12, dock.Y + 90, 96, 70), Icon.Erase, "Eraser", Tool.Erase,
+                "Eraser: click things to delete them, or drag over several");
+        DrawRectangle((int)dock.X + 120, (int)dock.Y + 16, 1, (int)dock.Height - 32, Theme.Border);
 
-        float paletteH = MathF.Floor(panel.Height * 0.62f);
-        Ui.SectionHeader(new Rectangle(0, y, LeftW - 1, 18), "Add to the level");
-        y += 26;
-
-        // Tabs: icon over label, with an underline on the open one
-        float tabW = (LeftW - 20f) / Palette.Tabs.Length;
-        DrawRectangle(10, (int)y + 46, LeftW - 21, 1, Theme.Border);
+        // Kinds of things
+        float x = dock.X + 134;
         for (int i = 0; i < Palette.Tabs.Length; i++)
         {
-            var r = new Rectangle(10 + i * tabW, y, tabW, 46);
-            bool active = EditorSession.PaletteTab == i;
-            bool hover = Ui.Hover(r);
-            if (hover && !active) Ui.RoundFill(new Rectangle(r.X + 2, r.Y, r.Width - 4, r.Height - 2), Theme.Hex(0xFFFFFF, 8), 6f);
-            Color fg = active ? Theme.Text : hover ? Theme.Text : Theme.TextDim;
-            Ui.DrawIcon(TabIcons[i], r.X + r.Width / 2, r.Y + 15, 16, active ? Theme.Accent : fg);
-            float lw = Ui.Measure(Palette.Tabs[i], 12, active);
-            Ui.Text(Palette.Tabs[i], r.X + (r.Width - lw) / 2, r.Y + 27, 12, fg, bold: active);
-            if (active) DrawRectangleRounded(new Rectangle(r.X + 10, r.Y + 44, r.Width - 20, 3), 1f, 4, Theme.Accent);
-            if (hover) Ui.Hint = $"{Palette.Tabs[i]}: things you can add";
+            string label = Palette.Tabs[i];
+            float cw = Ui.Measure(label, 14, true) + 46;
+            var r = new Rectangle(x, dock.Y + 12, cw, 34);
+            bool active = EditorSession.PaletteTab == i, hover = Ui.Hover(r);
+            var pr = Ui.Pop($"tab{i}", r, hover && !active, hover && Ui.Down);
+            Ui.RoundFill(pr, active ? Theme.AccentSoft : hover ? Theme.ButtonHover : Theme.Fade(Theme.Button, 0f), 17f);
+            if (active) Ui.RoundLine(pr, Theme.Fade(Theme.Accent, 0.6f), 17f);
+            Ui.DrawIcon(TabIcons[i], pr.X + 20, pr.Y + pr.Height / 2, 14, active ? Theme.Accent : hover ? Theme.Text : Theme.TextDim);
+            Ui.Text(label, pr.X + 34, pr.Y + 8, 14, active ? Theme.Accent : hover ? Theme.Text : Theme.TextDim, bold: true);
             if (hover && Ui.Pressed && !active)
             {
                 EditorSession.PaletteTab = i;
                 paletteScroll = 0f;
                 if (EditorSession.Tool == Tool.Stamp) SetTool(Tool.Select);
             }
+            x += cw + 6;
         }
-        y += 56;
 
-        if (EditorSession.PaletteTab == 1)
+        // What to do next, in words
+        string tip = EditorSession.Tool switch
         {
-            if (Ui.Toggle(new Rectangle(14, y, LeftW - 30, 24), "Add as solid", EditorSession.AddSolid, out bool solid,
-                          "On: models you add are solid (you bump into them). You can change it per thing later"))
-                EditorSession.AddSolid = solid;
-            y += 30;
-        }
+            Tool.Stamp => $"Click in your level to place {EditorSession.StampTitle.ToLowerInvariant()}. Right-click to stop.",
+            Tool.Erase => "Click things to delete them. Right-click to stop.",
+            _ => EditorSession.Selection.Count > 0 ? "Drag it to move it. Hold Shift to lift it." : "Pick something below, then click in your level.",
+        };
+        float tw = Ui.Measure(tip, 13);
+        if (x + tw + 24 < dock.X + dock.Width) Ui.Text(tip, dock.X + dock.Width - tw - 18, dock.Y + 21, 13, Theme.TextDim);
 
-        // Picture cards
-        var listRect = new Rectangle(0, y, LeftW - 1, panel.Y + paletteH - y);
+        // The pictures
+        var strip = new Rectangle(dock.X + 130, dock.Y + 52, dock.Width - 140, dock.Height - 58);
         var entries = Palette.For(EditorSession.PaletteTab, L);
-        const int cols = 2;
-        const float gap = 8f;
-        float tileW = (LeftW - 20f - gap * (cols - 1) - 6f) / cols;
-        float picH = tileW * Thumbnails.Height / Thumbnails.Width;
-        float tileH = picH + 28;
-        int rows = (entries.Count + cols - 1) / cols;
-        float content = rows * (tileH + gap) + 4;
-        if (Ui.Hover(listRect)) paletteScroll = Math.Clamp(paletteScroll - Ui.Wheel * 60f, 0f, MathF.Max(0f, content - listRect.Height));
-        paletteScroll = Math.Clamp(paletteScroll, 0f, MathF.Max(0f, content - listRect.Height));
-        BeginScissorMode((int)listRect.X, (int)listRect.Y, (int)listRect.Width, (int)listRect.Height);
+        const float cardW = 112, gap = 10;
+        float content = entries.Count * (cardW + gap);
+        if (Ui.Hover(strip)) paletteScroll -= Ui.Wheel * 120f;
+        paletteScroll = Math.Clamp(paletteScroll, 0f, MathF.Max(0f, content - strip.Width));
+        BeginScissorMode((int)strip.X, (int)strip.Y - 6, (int)strip.Width, (int)strip.Height + 6);
         for (int i = 0; i < entries.Count; i++)
         {
-            var r = new Rectangle(10 + (i % cols) * (tileW + gap), listRect.Y + 2 + (i / cols) * (tileH + gap) - paletteScroll, tileW, tileH);
-            if (r.Y + r.Height < listRect.Y || r.Y > listRect.Y + listRect.Height) continue;
+            var r = new Rectangle(strip.X + 4 + i * (cardW + gap) - paletteScroll, strip.Y + 2, cardW, strip.Height - 12);
+            if (r.X + r.Width < strip.X || r.X > strip.X + strip.Width) continue;
             var e = entries[i];
             bool armed = EditorSession.Tool == Tool.Stamp && EditorSession.StampTitle == e.Title;
-            bool hover = Ui.Hover(r) && Ui.Hover(listRect);
-            if (armed) Ui.RoundFill(new Rectangle(r.X - 3, r.Y - 3, r.Width + 6, r.Height + 6), Theme.AccentSoft, 10f);
-            Ui.RoundFill(r, hover || armed ? Theme.Raised : Theme.PanelAlt, 8f);
-            var pic = new Rectangle(r.X + 4, r.Y + 4, r.Width - 8, picH - 4);
+            bool hover = Ui.Hover(r) && Ui.Hover(strip);
+            var pr = Ui.Pop("card" + e.Title, r, hover, hover && Ui.Down, 1.07f);
+            if (armed) Ui.RoundFill(new Rectangle(pr.X - 4, pr.Y - 4, pr.Width + 8, pr.Height + 8), Theme.AccentSoft, 14f);
+            Ui.RoundFill(pr, hover || armed ? Theme.Raised : Theme.PanelAlt, 11f);
+            var pic = new Rectangle(pr.X + 5, pr.Y + 5, pr.Width - 10, (pr.Width - 10) * Thumbnails.Height / Thumbnails.Width);
             if (Thumbnails.TryGet(ThumbKey(e), out var tex)) Thumbnails.Draw(tex, pic);
             else
             {
-                Ui.RoundFill(pic, Theme.Header, 6f);
+                Ui.RoundFill(pic, Theme.Header, 7f);
                 Ui.DrawIcon(TabIcons[EditorSession.PaletteTab], pic.X + pic.Width / 2, pic.Y + pic.Height / 2, 18, Theme.TextFaint);
             }
-            // round off the picture's corners by painting the card colour over them
-            Ui.RoundLine(new Rectangle(pic.X - 2, pic.Y - 2, pic.Width + 4, pic.Height + 4), hover || armed ? Theme.Raised : Theme.PanelAlt, 7f, 3f);
-            if (e.Paint)
-            {
-                var badge = new Rectangle(pic.X + pic.Width - 44, pic.Y + 5, 40, 16);
-                Ui.RoundFill(badge, Theme.Hex(0x000000, 150), 8f);
-                Ui.Caps("paint", badge.X + 7, badge.Y + 3, Theme.Text, 9);
-            }
-            DrawCircle((int)r.X + 13, (int)(r.Y + r.Height - 13), 3.5f, e.Swatch);
-            Ui.Text(Ui.Fit(e.Title, r.Width - 30, 13), r.X + 23, r.Y + r.Height - 21, 13, armed ? Theme.Accent : hover ? Theme.Text : Theme.Fade(Theme.Text, 0.9f), bold: armed);
-            Ui.RoundLine(r, armed ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border, 8f, armed ? 2f : 1f);
+            Ui.RoundLine(new Rectangle(pic.X - 2, pic.Y - 2, pic.Width + 4, pic.Height + 4), hover || armed ? Theme.Raised : Theme.PanelAlt, 8f, 3f);
+            string title = Ui.Fit(e.Title, pr.Width - 10, 13);
+            Ui.Text(title, pr.X + (pr.Width - Ui.Measure(title, 13, armed)) / 2, pic.Y + pic.Height + 5, 13,
+                    armed ? Theme.Accent : Theme.Text, bold: armed);
+            Ui.RoundLine(pr, armed ? Theme.Accent : hover ? Theme.BorderLight : Theme.Fade(Theme.Border, 0.6f), 11f, armed ? 2f : 1f);
             if (hover)
             {
-                Ui.Hint = e.Title + ": " + e.Description + (e.Paint ? "  (click and drag to paint several)" : "");
+                Ui.Hint = e.Title + ": " + e.Description + (e.Paint ? " (drag to paint several)" : "");
                 if (Ui.Pressed)
                 {
                     EditorSession.StampTitle = e.Title;
                     SetTool(Tool.Stamp);
-                    Say($"{e.Title}: click in the world to place it. Right-click or Esc when you're done", Theme.Accent);
+                    armTime = GetTime();
                 }
             }
         }
         EndScissorMode();
-        Ui.ScrollBar(listRect, paletteScroll, content);
-        if (entries.Count == 0) Ui.Text("Nothing here yet.", 14, listRect.Y + 8, 15, Theme.TextDim);
-
-        DrawRectangle(0, (int)(panel.Y + paletteH), LeftW - 1, 1, Theme.Hex(0x000000));
-        DrawOutliner(new Rectangle(0, panel.Y + paletteH + 1, LeftW - 1, panel.Height - paletteH - 1));
+        if (content > strip.Width)
+        {
+            float bw = strip.Width * strip.Width / content;
+            float bx = strip.X + (strip.Width - bw) * (paletteScroll / (content - strip.Width));
+            Ui.RoundFill(new Rectangle(bx, dock.Y + dock.Height - 6, bw, 3), Theme.BorderLight, 2f);
+        }
     }
 
-    void ToolButton(Rectangle r, int icon, string label, Tool tool, string hint)
+    void BigTool(Rectangle r, int icon, string label, Tool tool, string hint)
     {
-        bool active = EditorSession.Tool == tool;
-        bool enabled = tool != Tool.Stamp || EditorSession.StampTitle.Length > 0;
-        bool hover = Ui.Hover(r) && enabled;
-        if (Ui.Hover(r)) Ui.Hint = enabled ? hint : "Place: pick something in the pictures below first";
-        if (active)
-        {
-            Ui.RoundFill(new Rectangle(r.X, r.Y + 1, r.Width, r.Height), Theme.Hex(0x000000, 90), 6f);
-            Ui.RoundFill(r, Theme.Raised, 6f);
-            Ui.RoundLine(r, Theme.BorderLight, 6f);
-        }
-        else if (hover) Ui.RoundFill(r, Theme.Hex(0xFFFFFF, 8), 6f);
-        Color fg = active ? Theme.Text : enabled ? (hover ? Theme.Text : Theme.TextDim) : Theme.TextFaint;
+        bool active = EditorSession.Tool == tool, hover = Ui.Hover(r);
+        if (hover) Ui.Hint = hint;
+        var pr = Ui.Pop("tool" + label, r, hover, hover && Ui.Down, 1.06f);
+        Color c = tool == Tool.Erase ? Theme.Danger : Theme.Accent;
+        Ui.RoundFill(pr, active ? Theme.Fade(c, 0.16f) : hover ? Theme.ButtonHover : Theme.PanelAlt, 12f);
+        Ui.RoundLine(pr, active ? c : Theme.Fade(Theme.Border, 0.7f), 12f, active ? 2f : 1f);
+        Ui.DrawIcon(icon, pr.X + pr.Width / 2, pr.Y + pr.Height / 2 - 9, 22, active ? c : hover ? Theme.Text : Theme.TextDim);
         float lw = Ui.Measure(label, 13, true);
-        float sx = r.X + (r.Width - lw - 22) / 2;
-        Ui.DrawIcon(icon, sx + 7, r.Y + r.Height / 2, 14, active ? (tool == Tool.Erase ? Theme.Danger : Theme.Accent) : fg);
-        Ui.Text(label, sx + 22, r.Y + (r.Height - 13) / 2 - 1, 13, fg, bold: true);
-        if (hover && Ui.Pressed) SetTool(tool);
+        Ui.Text(label, pr.X + (pr.Width - lw) / 2, pr.Y + pr.Height - 24, 13, active ? c : Theme.Text, bold: true);
+        if (hover && Ui.Pressed) SetTool(active && tool != Tool.Select ? Tool.Select : tool);
+    }
+
+    // ================================================================ the bubble on a clicked thing
+
+    enum Touch { Nothing, Words, Checkpoint, Exit }
+
+    void DrawBubble(int w, Rectangle dock)
+    {
+        var sel = Selection.ToList();
+        if (sel.Count == 0 || EditorSession.Tool != Tool.Select || looking || drag is Drag.Move or Drag.Handle or Drag.Box) return;
+
+        // Where: just above the thing on screen
+        Vector3 min = new(float.MaxValue), max = new(float.MinValue);
+        foreach (var s in sel)
+        {
+            var b = LevelItems.Bounds(L, s);
+            min = Vector3.Min(min, b.Min);
+            max = Vector3.Max(max, b.Max);
+        }
+        var top = new Vector3((min.X + max.X) / 2, max.Y + 0.2f, (min.Z + max.Z) / 2);
+        Vector2 anchor = InFront(top) ? GetWorldToScreen(top, cam) : new Vector2(w / 2f, 150);
+
+        var things = sel.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().ToList();
+        bool isThing = things.Count == sel.Count;
+        var boxes = sel.Where(s => s.Kind == Kind.Box).Select(s => L.Boxes[s.Index]).ToList();
+        Touch touch = !isThing ? Touch.Nothing
+            : things.All(t => !string.IsNullOrWhiteSpace(t.GoToLevel)) ? Touch.Exit
+            : things.All(t => t.Checkpoint) ? Touch.Checkpoint
+            : things.All(t => !string.IsNullOrWhiteSpace(t.Say)) ? Touch.Words : Touch.Nothing;
+
+        // Buttons: the switches, then the actions
+        var buttons = new List<(int Icon, string Label, bool On, bool Danger, string Hint, bool Enabled, Action Act)>();
+        if (isThing)
+        {
+            bool climb = things.All(t => t.Climbable && t.Solid);
+            bool solid = things.All(t => t.Solid);
+            bool hidden = boxes.Count == sel.Count && boxes.All(b => b.Hidden);
+            buttons.Add((Icon.Up, "Climb", climb, false, "Climbable: the player can grab its top edge and climb up", true,
+                         () => SetOnSelection(t => { t.Climbable = !climb; if (!climb) t.Solid = true; })));
+            buttons.Add((Icon.Box, "Solid", solid, false, "Solid: bump into it and stand on it. Off: walk through it", true,
+                         () => SetOnSelection(t => t.Solid = !solid)));
+            buttons.Add((Icon.Hidden, "Invisible", hidden, false, "Invisible: the player can't see it (an invisible wall)", boxes.Count == sel.Count,
+                         () => SetOnSelection(t => { if (t is BoxData b) b.Hidden = !hidden; })));
+            buttons.Add((0, "", false, false, "", true, () => { }));
+        }
+        buttons.Add((Icon.Turn, "Turn", false, false, "A quarter turn (R)", true, TurnSelection));
+        buttons.Add((Icon.Copy, "Copy", false, false, "Make a copy right next to it (Ctrl+D)", true, DuplicateSelection));
+        buttons.Add((Icon.Delete, "Delete", false, true, "Delete it (Delete key)", sel.Any(LevelItems.CanDelete), DeleteSelection));
+        buttons.Add((Icon.Settings, "More", false, false, "Every setting, with numbers (Advanced mode)", true, () =>
+        {
+            EditorSession.Advanced = true;
+            Say("Advanced mode: every setting. Menu > Advanced mode switches back", Theme.Accent);
+        }));
+
+        const float bw = 66, bh = 58;
+        float rowW = buttons.Sum(b => b.Label.Length == 0 ? 13f : bw) + 16;
+        float width = MathF.Max(rowW, isThing ? 430 : 0);
+        float height = 16 + bh + (isThing ? 52 + (touch is Touch.Words or Touch.Exit ? 42 : 0) : 0);
+        string title = sel.Count == 1 ? DetailOf(LevelItems.Name(L, sel[0])) : $"{sel.Count} things";
+        height += 26;
+
+        float bx = Math.Clamp(anchor.X - width / 2, M, w - M - width);
+        float by = anchor.Y - height - 22;
+        if (by < M + 60) by = MathF.Min(anchor.Y + 40, dock.Y - 12 - height);
+        by = MathF.Min(by, dock.Y - 12 - height);
+        var box = new Rectangle(bx, by, width, height);
+        Ui.Block(box);
+        Ui.Glass(box, 16f);
+        if (anchor.Y > box.Y + box.Height && anchor.X > box.X + 20 && anchor.X < box.X + box.Width - 20)
+        {
+            float px = anchor.X, py = box.Y + box.Height;
+            DrawTriangle(new Vector2(px - 9, py - 1), new Vector2(px, py + 10), new Vector2(px + 9, py - 1), Theme.Glass);
+        }
+
+        Color kind = LevelItems.KindColor(L, sel[0]);
+        DrawCircle((int)box.X + 18, (int)box.Y + 18, 4.5f, kind);
+        Ui.Text(Ui.Fit(title, width - 70, 14), box.X + 30, box.Y + 9, 14, Theme.Text, bold: true);
+        if (Ui.IconButton(new Rectangle(box.X + width - 34, box.Y + 5, 28, 26), Icon.Close, "", Ui.Style.Ghost, "Done (Esc)"))
+            EditorSession.Selected = null;
+
+        float x = box.X + 8, y = box.Y + 34;
+        foreach (var b in buttons)
+        {
+            if (b.Label.Length == 0)
+            {
+                DrawRectangle((int)x + 6, (int)y + 10, 1, (int)bh - 20, Theme.Border);
+                x += 13;
+                continue;
+            }
+            var r = new Rectangle(x, y, bw - 4, bh);
+            bool hover = b.Enabled && Ui.Hover(r);
+            if (Ui.Hover(r)) Ui.Hint = b.Hint;
+            var pr = Ui.Pop("bub" + b.Label, r, hover, hover && Ui.Down, 1.08f);
+            Color c = !b.Enabled ? Theme.TextFaint : b.Danger ? Theme.Danger : b.On ? Theme.Accent : hover ? Theme.Text : Theme.Fade(Theme.Text, 0.85f);
+            Ui.RoundFill(pr, b.On ? Theme.AccentSoft : hover ? (b.Danger ? Theme.Hex(0x4A2224) : Theme.ButtonHover) : Theme.Fade(Theme.Button, 0f), 10f);
+            if (b.On) Ui.RoundLine(pr, Theme.Fade(Theme.Accent, 0.7f), 10f);
+            Ui.DrawIcon(b.Icon, pr.X + pr.Width / 2, pr.Y + 21, 18, c);
+            float lw = Ui.Measure(b.Label, 13, b.On);
+            Ui.Text(b.Label, pr.X + (pr.Width - lw) / 2, pr.Y + 37, 13, c, bold: b.On);
+            if (hover && Ui.Pressed) b.Act();
+            x += bw;
+        }
+        y += bh + 10;
+        if (!isThing) return;
+
+        // When the player touches it
+        DrawRectangle((int)box.X + 12, (int)y - 4, (int)width - 24, 1, Theme.Border);
+        Ui.Caps("When touched", box.X + 14, y + 12, Theme.TextDim, 10);
+        (Touch T, string Label, string Hint)[] opts =
+        {
+            (Touch.Nothing, "Nothing", "Nothing happens when the player touches it"),
+            (Touch.Words, "Words", "Show words on screen (a subtitle) when the player touches it"),
+            (Touch.Checkpoint, "Checkpoint", "Save the player's progress here"),
+            (Touch.Exit, "Next level", "Go to another level"),
+        };
+        float ox = box.X + 112, ow = (width - 112 - 12) / opts.Length;
+        for (int i = 0; i < opts.Length; i++)
+        {
+            var o = opts[i];
+            var r = new Rectangle(ox + i * ow, y + 4, ow - 4, 30);
+            bool on = touch == o.T, hover = Ui.Hover(r);
+            if (hover) Ui.Hint = o.Hint;
+            var pr = Ui.Pop("touch" + o.Label, r, hover && !on, hover && Ui.Down);
+            Ui.RoundFill(pr, on ? Theme.AccentSoft : hover ? Theme.ButtonHover : Theme.PanelAlt, 15f);
+            if (on) Ui.RoundLine(pr, Theme.Fade(Theme.Accent, 0.7f), 15f);
+            float lw = Ui.Measure(o.Label, 12, on);
+            Ui.Text(o.Label, pr.X + (pr.Width - lw) / 2, pr.Y + 8, 12, on ? Theme.Accent : Theme.Text, bold: on);
+            if (hover && Ui.Pressed && !on) SetTouch(o.T);
+        }
+        y += 42;
+
+        if (touch == Touch.Words)
+        {
+            string say = things[0].Say ?? "";
+            if (Ui.TextField("bubble-say", new Rectangle(box.X + 12, y, width - 24, 32), say, out string typed, "What the player sees on screen"))
+            {
+                var targets = Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().ToList();
+                Edit("bubble-say", () => { foreach (var t in targets) t.Say = typed; });
+            }
+        }
+        else if (touch == Touch.Exit)
+        {
+            Ui.Text("Go to", box.X + 14, y + 8, 13, Theme.TextDim);
+            var files = LevelFiles().Where(f => f != EditorSession.FileName).ToArray();
+            Ui.Dropdown("bubble-exit", new Rectangle(box.X + 70, y, width - 82, 32), things[0].GoToLevel ?? "", files,
+                        f => SetOnSelection(t => t.GoToLevel = f), "Which level the player goes to");
+        }
+    }
+
+    void SetTouch(Touch t)
+    {
+        string next = GameConfig.Current.Levels.SkipWhile(f => f != EditorSession.FileName).Skip(1).FirstOrDefault()
+                      ?? LevelFiles().FirstOrDefault(f => f != EditorSession.FileName) ?? "";
+        SetOnSelection(th =>
+        {
+            th.Say = t == Touch.Words ? (string.IsNullOrWhiteSpace(th.Say) ? "Write something here" : th.Say) : null;
+            th.Checkpoint = t == Touch.Checkpoint;
+            th.GoToLevel = t == Touch.Exit ? (string.IsNullOrWhiteSpace(th.GoToLevel) ? next : th.GoToLevel) : null;
+        });
+        if (t == Touch.Words) Ui.StartTyping("bubble-say", Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().FirstOrDefault()?.Say ?? "");
+    }
+
+    // ================================================================ advanced mode: the list of everything
+
+    void DrawOutlinerPanel(Rectangle area)
+    {
+        Ui.Block(area);
+        Ui.Glass(area);
+        DrawOutliner(new Rectangle(area.X + 4, area.Y + 4, area.Width - 8, area.Height - 8));
     }
 
     readonly HashSet<string> openGroups = new();
@@ -269,7 +516,7 @@ public sealed partial class EditorScene
         Ui.Text(count, pill.X + 7, pill.Y + 1, 12, Theme.TextDim, bold: true);
         y += 26;
 
-        var search = new Rectangle(10, y, area.Width - 20, 30);
+        var search = new Rectangle(area.X + 10, y, area.Width - 20, 30);
         if (Ui.TextField("outliner-filter", search, outlinerFilter, out string f, "Type to find things by name", "      Search…"))
             outlinerFilter = f;
         if (Ui.Focus != "outliner-filter" && outlinerFilter.Length == 0) Ui.DrawIcon(Icon.Search, search.X + 15, search.Y + 15, 13, Theme.TextFaint);
@@ -366,17 +613,18 @@ public sealed partial class EditorScene
         }
         EndScissorMode();
         Ui.ScrollBar(listRect, outlinerScroll, content);
-        if (rows.Count == 0) Ui.Text(outlinerFilter.Length > 0 ? "Nothing with that name." : "Empty. Add something from above!", 16, listRect.Y + 6, 14, Theme.TextDim);
+        if (rows.Count == 0) Ui.Text(outlinerFilter.Length > 0 ? "Nothing with that name." : "Empty. Add something from the bar below!", area.X + 16, listRect.Y + 6, 14, Theme.TextDim);
     }
 
-    // ================================================================ right: inspector
 
-    void DrawRightPanel(int w, int h)
+    // ================================================================ advanced mode: every setting
+
+    /// <summary>Advanced mode: every property of the selected thing (or of the level), with numbers.</summary>
+    void DrawInspectorPanel(Rectangle panel)
     {
-        var panel = new Rectangle(w - RightW, TopH, RightW, h - TopH - StatusH);
         Ui.Block(panel);
-        Ui.Fill(panel, Theme.Panel);
-        DrawRectangle((int)panel.X, TopH, 1, h - TopH - StatusH, Theme.Hex(0x000000));
+        Ui.Glass(panel);
+        float RightW = panel.Width;
 
         float x = panel.X + 16, width = RightW - 32;
         var sel = Selection.ToList();
@@ -441,9 +689,9 @@ public sealed partial class EditorScene
             }
         }
 
-        DrawRectangle((int)panel.X + 10, (int)y - 4, RightW - 20, 1, Theme.Border);
+        DrawRectangle((int)panel.X + 10, (int)y - 4, (int)RightW - 20, 1, Theme.Border);
         y += 6;
-        var body = new Rectangle(panel.X, y, RightW, panel.Y + panel.Height - y);
+        var body = new Rectangle(panel.X, y, RightW, panel.Y + panel.Height - y - 8);
         if (Ui.Hover(body) && !Ui.PopupOpen) inspectorScroll = MathF.Max(0f, inspectorScroll - Ui.Wheel * 50f);
         BeginScissorMode((int)body.X, (int)body.Y, (int)body.Width, (int)body.Height);
         float cy = y - inspectorScroll;
@@ -594,104 +842,25 @@ public sealed partial class EditorScene
         y += 34;
     }
 
-    // ================================================================ status bar and view overlay
 
-    void DrawStatusBar(int w, int h)
+    // ================================================================ on top of the 3D view
+
+    void DrawViewOverlay(Rectangle dock)
     {
-        var bar = new Rectangle(0, h - StatusH, w, StatusH);
-        Ui.Block(bar);
-        Ui.Fill(bar, Theme.Chrome);
-        DrawRectangle(0, h - StatusH, w, 1, Theme.Hex(0x000000));
-        float ty = h - StatusH + (StatusH - 13) / 2 - 1;
-
-        if (statusTimer > 0f || Ui.Hint.Length > 0)
-        {
-            string text = statusTimer > 0f ? status : Ui.Hint;
-            Color color = statusTimer > 0f ? statusColor : Theme.Text;
-            Ui.DrawIcon(statusTimer > 0f ? Icon.Info : Icon.Help, 20, h - StatusH / 2f, 12, statusTimer > 0f ? statusColor : Theme.TextDim);
-            Ui.Text(Ui.Fit(text, w - 360, 13), 34, ty, 13, color);
-        }
-        else
-        {
-            // Key hints drawn as key caps: "Key: what it does"
-            string[] hints = EditorSession.Tool switch
-            {
-                Tool.Stamp => new[] { "Click: place", "Right-click: stop placing", "Right-drag: look", "WASD: fly" },
-                Tool.Erase => new[] { "Click: delete", "Drag: delete several", "Esc: stop erasing" },
-                _ => new[] { "Right-drag: look", "WASD: fly", "Click: select", "Shift: add", "Drag: move", "R: turn", "Ctrl+D: copy", "Del: delete", "F5: play" },
-            };
-            float hx = 12;
-            foreach (string hint in hints)
-            {
-                int k = hint.IndexOf(':');
-                string key = hint[..k], what = hint[(k + 1)..].Trim();
-                float kw = Ui.Measure(key, 11, true) + 12;
-                float ww = Ui.Measure(what, 12);
-                if (hx + kw + ww + 20 > w - 330) break;
-                var cap = new Rectangle(hx, h - StatusH + 6, kw, StatusH - 12);
-                Ui.RoundFill(new Rectangle(cap.X, cap.Y + 1, cap.Width, cap.Height), Theme.Hex(0x000000), 4f);
-                Ui.RoundFill(cap, Theme.Raised, 4f);
-                Ui.Text(key, cap.X + 6, cap.Y + 2, 11, Theme.Text, bold: true);
-                Ui.Text(what, cap.X + kw + 6, ty + 1, 12, Theme.TextDim);
-                hx += kw + ww + 20;
-            }
-        }
-
-        string right = $"{GetFPS()} fps     {(EditorSession.Snap ? "snap " + Ui.Format(EditorSession.SnapStep) + " m" : "no snap")}     fly {flySpeed:0} m/s";
-        float rw = Ui.Measure(right, 12);
-        Ui.Text(right, w - rw - 14, ty + 1, 12, Theme.TextFaint);
-    }
-
-    void DrawViewportOverlay()
-    {
-        var vp = Viewport;
-        // A soft inner shadow round the edge of the view
-        for (int i = 0; i < 6; i++)
-            DrawRectangleLinesEx(new Rectangle(vp.X + i, vp.Y + i, vp.Width - i * 2, vp.Height - i * 2), 1f, Theme.Hex(0x000000, (byte)(60 - i * 10)));
-
-        // View switches in the top-left corner of the view
-        float x = vp.X + 12, y = vp.Y + 12;
-        var tray = new Rectangle(x, y, 236, 32);
-        Ui.Block(tray);
-        Ui.RoundFill(tray, Theme.Hex(0x101216, 215), 8f);
-        Ui.RoundLine(tray, Theme.Hex(0xFFFFFF, 18), 8f);
-        if (OverlayToggle(new Rectangle(x + 3, y + 3, 82, 26), Icon.Grid, "Grid", EditorSession.ShowGrid, "Show the ground grid (G)")) EditorSession.ShowGrid = !EditorSession.ShowGrid;
-        if (OverlayToggle(new Rectangle(x + 87, y + 3, 146, 26), EditorSession.ShowCollision ? Icon.Eye : Icon.Hidden, "Invisible things", EditorSession.ShowCollision,
-                          "Show invisible walls and event zones as outlines"))
-            EditorSession.ShowCollision = !EditorSession.ShowCollision;
-
-        // Tool badge in the top-right corner of the view
-        if (EditorSession.Tool != Tool.Select)
-        {
-            bool erase = EditorSession.Tool == Tool.Erase;
-            string badge = erase ? "Erasing: click things to delete them" : "Placing " + EditorSession.StampTitle;
-            float bw = Ui.Measure(badge, 13, true) + 64;
-            var br = new Rectangle(vp.X + vp.Width - bw - 12, vp.Y + 12, bw, 32);
-            Ui.Shadow(br, 8f, 8);
-            Ui.RoundFill(br, Theme.Hex(0x101216, 230), 8f);
-            Ui.RoundLine(br, erase ? Theme.Danger : Theme.Accent, 8f);
-            Ui.DrawIcon(erase ? Icon.Erase : Icon.Place, br.X + 18, br.Y + 16, 14, erase ? Theme.Danger : Theme.Accent);
-            Ui.Text(badge, br.X + 34, br.Y + 8, 13, Theme.Text, bold: true);
-            var esc = new Rectangle(br.X + br.Width - 30, br.Y + 8, 22, 16);
-            Ui.RoundFill(esc, Theme.Raised, 3f);
-            Ui.Text("Esc", esc.X + 2, esc.Y + 1, 10, Theme.TextDim, bold: true);
-        }
-
         // Name of what's under the mouse
         if (hovered is Sel hv && LevelItems.Exists(L, hv) && drag is Drag.None or Drag.Pending && !Ui.MouseOverUi && !looking
-            && EditorSession.Tool != Tool.Stamp)
+            && EditorSession.Tool != Tool.Stamp && !menuOpen)
         {
             bool erase = EditorSession.Tool == Tool.Erase;
             string name = (erase ? "Delete " : "") + LevelItems.Name(L, hv);
             float tw = Ui.Measure(name, 13) + 30;
             var tip = new Rectangle(Ui.Mouse.X + 18, Ui.Mouse.Y + 14, tw, 26);
-            Ui.Shadow(tip, 6f, 6);
-            Ui.RoundFill(tip, Theme.Hex(0x101216, 235), 6f);
+            Ui.Shadow(tip, 13f, 6);
+            Ui.RoundFill(tip, Theme.Hex(0x101216, 235), 13f);
             DrawCircle((int)tip.X + 12, (int)tip.Y + 13, 4, erase ? Theme.Danger : LevelItems.KindColor(L, hv));
             Ui.Text(name, tip.X + 22, tip.Y + 5, 13, erase ? Theme.Danger : Theme.Text);
         }
 
-        // Box selection
         if (drag == Drag.Box)
         {
             var r = BoxRect();
@@ -699,15 +868,27 @@ public sealed partial class EditorScene
             DrawRectangleLinesEx(r, 1f, Theme.Accent);
         }
 
-        // Axis gizmo in the bottom-left of the view
-        Vector2 o = new(vp.X + 50, vp.Y + vp.Height - 50);
+        if (drag == Drag.Move || drag == Drag.Handle)
+        {
+            string text = dragVertical ? "Up and down" : drag == Drag.Handle ? "Resizing" : "Moving";
+            if (EditorSession.Advanced) text += $"    {Ui.Format(dragApplied.X)}, {Ui.Format(dragApplied.Y)}, {Ui.Format(dragApplied.Z)}";
+            float tw = Ui.Measure(text, 14, true) + 32;
+            var r = new Rectangle((GetScreenWidth() - tw) / 2, M + 58, tw, 34);
+            Ui.Shadow(r, 17f, 8);
+            Ui.RoundFill(r, Theme.Hex(0x101216, 230), 17f);
+            Ui.RoundLine(r, Theme.Accent, 17f);
+            Ui.Text(text, r.X + 16, r.Y + 8, 14, Theme.Accent, bold: true);
+        }
+
+        if (!EditorSession.Advanced) return;
+        // Axis gizmo (advanced mode), just left of the inspector
+        Vector2 o = new(GetScreenWidth() - M - 384 - 56, dock.Y - 56);
         Vector3 f = Vector3.Normalize(cam.Target - cam.Position);
         Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
         Vector3 up = Vector3.Cross(right, f);
         DrawCircle((int)o.X, (int)o.Y, 38, Theme.Hex(0x101216, 190));
-        DrawCircleLines((int)o.X, (int)o.Y, 38, Theme.Hex(0xFFFFFF, 18));
         var axes = new[] { (Vector3.UnitX, Theme.AxisX, "X"), (Vector3.UnitY, Theme.AxisY, "Y"), (Vector3.UnitZ, Theme.AxisZ, "Z") }
-            .OrderBy(a => Vector3.Dot(a.Item1, f)).Reverse();   // far ones first
+            .OrderBy(a => Vector3.Dot(a.Item1, f)).Reverse();
         foreach (var (axis, color, label) in axes)
         {
             Vector2 d = new(Vector3.Dot(axis, right), -Vector3.Dot(axis, up));
@@ -715,32 +896,6 @@ public sealed partial class EditorScene
             DrawLineEx(o, end, 2f, color);
             DrawCircle((int)end.X, (int)end.Y, 8, color);
             Ui.Text(label, end.X - 4, end.Y - 8, 12, Theme.Hex(0x101010), bold: true);
-            Vector2 back = o - d * 22f;
-            DrawCircle((int)back.X, (int)back.Y, 4, Theme.Fade(color, 0.45f));
         }
-
-        if (drag == Drag.Move || drag == Drag.Handle)
-        {
-            string text = $"{(dragVertical ? "Up / down" : "Moving")}    {Ui.Format(dragApplied.X)}, {Ui.Format(dragApplied.Y)}, {Ui.Format(dragApplied.Z)}";
-            float tw = Ui.Measure(text, 14) + 24;
-            var r = new Rectangle(vp.X + (vp.Width - tw) / 2, vp.Y + 12, tw, 30);
-            Ui.Shadow(r, 8f, 8);
-            Ui.RoundFill(r, Theme.Hex(0x101216, 230), 8f);
-            Ui.RoundLine(r, Theme.Accent, 8f);
-            Ui.Text(text, r.X + 12, r.Y + 6, 14, Theme.Accent);
-        }
-    }
-
-    static bool OverlayToggle(Rectangle r, int icon, string label, bool on, string hint)
-    {
-        bool hover = Ui.Hover(r);
-        if (hover) Ui.Hint = hint;
-        if (on) Ui.RoundFill(r, Theme.AccentSoft, 6f);
-        else if (hover) Ui.RoundFill(r, Theme.Hex(0xFFFFFF, 12), 6f);
-        float tw = Ui.Measure(label, 13, true);
-        float sx = r.X + (r.Width - tw - 22) / 2;
-        Ui.DrawIcon(icon, sx + 7, r.Y + r.Height / 2, 13, on ? Theme.Accent : Theme.TextDim);
-        Ui.Text(label, sx + 22, r.Y + (r.Height - 13) / 2 - 1, 13, on ? Theme.Accent : hover ? Theme.Text : Theme.TextDim, bold: true);
-        return hover && Ui.Pressed;
     }
 }

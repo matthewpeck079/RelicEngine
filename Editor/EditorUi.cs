@@ -12,6 +12,8 @@ namespace RelicEngine.Editor;
 public static class Theme
 {
     public static readonly Color Chrome = Hex(0x101216);       // top and bottom bars
+    public static readonly Color Glass = Hex(0x111318, 236);   // floating panels over the 3D view
+    public static readonly Color GlassEdge = Hex(0xFFFFFF, 20);
     public static readonly Color Viewport = Hex(0x14161A);
     public static readonly Color Panel = Hex(0x17191E);        // side panels
     public static readonly Color PanelAlt = Hex(0x1E2127);     // cards, rows
@@ -52,13 +54,13 @@ public static class Icon
         Eye = 0xE890, Hidden = 0xED1A, Search = 0xE721, ChevronDown = 0xE70D, ChevronRight = 0xE76C, Warning = 0xE7BA,
         Error = 0xE783, Snap = 0xED5E, Build = 0xECA5, Models = 0xF158, Nature = 0xEC0A, Decor = 0xE790, Story = 0xE82D,
         Kits = 0xEA86, Here = 0xE81D, Info = 0xE946, Close = 0xE711, Up = 0xE70E, Layers = 0xE81E, Settings = 0xE713,
-        Flag = 0xE7C1, Box = 0xE7B8;
+        Flag = 0xE7C1, Box = 0xE7B8, Menu = 0xE700, List = 0xEA37, Expand = 0xE70E, Collapse = 0xE70D;
 
     public static readonly int[] All =
     {
         New, Open, Save, SaveAs, Undo, Redo, Play, Help, Game, Check, Tick, Select, Place, Erase, Copy, Turn, Drop, Focus,
         Delete, Grid, Eye, Hidden, Search, ChevronDown, ChevronRight, Warning, Error, Snap, Build, Models, Nature, Decor,
-        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box,
+        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box, Menu, List,
     };
 }
 
@@ -279,6 +281,8 @@ public static class Ui
         bool hover = enabled && Hover(r);
         if (Hover(r) && hint.Length > 0) Hint = hint;
         bool down = hover && Down;
+        bool pressed = hover && Pressed;
+        r = Pop($"b{icon}{label}{(int)r.X},{(int)r.Y}", r, hover, down, style == Style.Accent ? 1.04f : 1.06f);
         Color bg = style switch
         {
             Style.Accent => !enabled ? Theme.Fade(Theme.Accent, 0.35f) : down ? Theme.Hex(0xD8902C) : hover ? Theme.Hex(0xF7B858) : Theme.Accent,
@@ -303,7 +307,7 @@ public static class Ui
         if (icons) DrawIcon(icon, x + 8, r.Y + r.Height / 2, 15, style == Style.Accent || !enabled ? fg : active ? Theme.Accent : hover ? Theme.Text : Theme.TextDim);
         if (label.Length > 0) Text(label, x + iw + gap, r.Y + (r.Height - 14) / 2 - 1, 14, fg, bold: style == Style.Accent);
         if (active && style == Style.Ghost) DrawRectangleRounded(new Rectangle(r.X + 8, r.Y + r.Height - 3, r.Width - 16, 2), 1f, 4, Theme.Accent);
-        return hover && Pressed;
+        return pressed;
     }
 
     /// <summary>A left-aligned button with a title and a dim description line (the Add palette).</summary>
@@ -527,9 +531,64 @@ public static class Ui
     };
 
     /// <summary>Draws the open popup on top of everything. Call once at the very end of the frame.</summary>
+    // ---------------------------------------------------------------- springy feedback and tool tips
+
+    static readonly Dictionary<string, (float Scale, float Speed)> pops = new();
+    static readonly HashSet<string> popSeen = new();
+
+    /// <summary>
+    /// Every action gets a reaction: returns the rectangle grown a little while hovered, squashed while
+    /// pressed, and springing back (with a small overshoot) when let go.
+    /// </summary>
+    public static Rectangle Pop(string key, Rectangle r, bool hover, bool down, float hoverScale = 1.05f)
+    {
+        popSeen.Add(key);
+        float target = down ? 0.94f : hover ? hoverScale : 1f;
+        var (scale, speed) = pops.TryGetValue(key, out var v) ? v : (1f, 0f);
+        float dt = MathF.Min(GetFrameTime(), 1f / 30f);
+        speed += (target - scale) * 700f * dt;
+        speed *= MathF.Exp(-22f * dt);
+        scale += speed * dt;
+        pops[key] = (scale, speed);
+        float w = r.Width * scale, h = r.Height * scale;
+        return new Rectangle(r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
+    }
+
+    /// <summary>A rounded floating panel: dark glass, a faint edge and a soft shadow.</summary>
+    public static void Glass(Rectangle r, float radius = 14f)
+    {
+        Shadow(r, radius, 14);
+        RoundFill(r, Theme.Glass, radius);
+        RoundLine(r, Theme.GlassEdge, radius);
+    }
+
+    static string tipText = "";
+    static float tipTimer;
+
+    /// <summary>The hint for whatever is under the mouse, shown as a bubble by the mouse after a moment.</summary>
+    public static void DrawTooltip()
+    {
+        if (Hint != tipText) { tipText = Hint; tipTimer = 0f; }
+        tipTimer += GetFrameTime();
+        if (tipText.Length == 0 || tipTimer < 0.45f || PopupOpen || Down) return;
+        float a = Math.Clamp((tipTimer - 0.45f) / 0.12f, 0f, 1f);
+        var lines = Wrap(tipText, 300, 13).Take(5).ToList();
+        float w = lines.Max(l => Measure(l, 13)) + 24, h = lines.Count * 18 + 14;
+        float x = Mouse.X + 16, y = Mouse.Y + 22;
+        if (x + w > GetScreenWidth() - 8) x = Mouse.X - w - 8;
+        if (y + h > GetScreenHeight() - 8) y = Mouse.Y - h - 10;
+        var r = new Rectangle(x, y + (1f - a) * 6f, w, h);
+        Shadow(r, 8f, 8);
+        RoundFill(r, Theme.Fade(Theme.Hex(0x23262E), a), 8f);
+        RoundLine(r, Theme.Fade(Theme.BorderLight, a), 8f);
+        for (int i = 0; i < lines.Count; i++) Text(lines[i], r.X + 12, r.Y + 7 + i * 18, 13, Theme.Fade(Theme.Text, a));
+    }
+
     public static void EndFrame()
     {
         frameCounter++;
+        foreach (string k in pops.Keys.Where(k => !popSeen.Contains(k)).ToList()) pops.Remove(k);
+        popSeen.Clear();
         if (popup == null) return;
         var p = popup;
         inPopup = true;

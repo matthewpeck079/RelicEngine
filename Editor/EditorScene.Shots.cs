@@ -13,6 +13,8 @@ public sealed partial class EditorScene
     internal string? ShotStep(int n)
     {
         dialog = Dialog.None;
+        menuOpen = false;
+        EditorSession.Advanced = false;
         SetTool(Tool.Select);
         statusTimer = 0f;
         switch (n)
@@ -57,6 +59,10 @@ public sealed partial class EditorScene
                 OpenLevel("jungle_level.json");
                 EditorSession.PaletteTab = 2;
                 return "13_jungle";
+            case 17:
+                menuOpen = true;
+                menuLooks = true;
+                return "18_menu";
             case 14:
                 newStart = 2;
                 OpenDialog(Dialog.New, "my_level");
@@ -77,7 +83,8 @@ public sealed partial class EditorScene
                 int i = L.Boxes.FindIndex(b => b.Style == "ruin");
                 EditorSession.Selected = new Sel(Kind.Box, Math.Max(0, i));
                 FocusSelection();
-                return "14_jungle_ruin";
+                EditorSession.Advanced = true;
+                return "14_jungle_ruin_advanced";
             }
         }
         return null;

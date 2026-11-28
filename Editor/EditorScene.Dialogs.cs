@@ -147,14 +147,14 @@ public sealed partial class EditorScene
                 y += 40;
                 (string, string)[] lines =
                 {
-                    ("Look around", "Hold the right mouse button and move the mouse. Fly with W A S D (Q down, E up, Shift faster)."),
-                    ("Add things", "Click a picture on the left, then click in the world to put it there. Keep clicking to place more. Right-click or Esc when you're done. Grass, bushes and leaves can be painted by dragging."),
-                    ("Kits", "The Kits tab has ready-made pieces: a climbing wall, stairs, a rope bridge, a doorway, a jungle corner, a checkpoint and a level exit."),
-                    ("Select", "Click something (or pick it in the list). Shift-click or drag a box to select several."),
-                    ("Move and resize", "Drag it (hold Shift to go up and down). Drag the colored cubes to resize. R turns it."),
-                    ("Properties", "Everything is a property: solid, climbable, invisible, its look, model, texture, color... and what happens when the player touches it: a subtitle, a checkpoint, or going to another level."),
-                    ("The whole game", "Game (top bar) sets the game's name, its first level and the level order. Check looks for problems."),
-                    ("Test and save", "Play (F5) to try it; F4 in the game comes back here. Ctrl+S saves, Ctrl+Z undoes. A backup is autosaved every minute."),
+                    ("1. Pick", "Click a picture in the bar at the bottom. The buttons above the pictures change what kind of things you see."),
+                    ("2. Place", "Click in your level to put it there. Keep clicking to place more. Right-click when you're done."),
+                    ("3. Change it", "Click a thing with the Hand. A bubble pops up: make it Climbable, Solid or Invisible, turn it, copy it, or say what happens when the player touches it."),
+                    ("4. Move it", "Drag it. Hold Shift to lift it up or down. Drag the little cubes to make it bigger or smaller."),
+                    ("5. Play", "Press Play (top right). Press F4 in the game to come back here."),
+                    ("Look around", "Hold the right mouse button and move the mouse. Fly with W A S D."),
+                    ("Oops?", "Undo is at the top right (or Ctrl+Z). The Eraser deletes things."),
+                    ("Menu", "New, open and save levels, change the level's look, set up the whole game. Advanced mode shows every setting with numbers."),
                 };
                 foreach (var (head, text) in lines)
                 {

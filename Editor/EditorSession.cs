@@ -48,6 +48,9 @@ public static class EditorSession
     public static float SnapStep = 0.5f;
     public static bool ShowGrid = true;
     public static bool ShowCollision = true;
+
+    /// <summary>Off (simple mode): just the bar of pictures and the bubble. On: every setting with numbers, and the list.</summary>
+    public static bool Advanced;
     public static bool AddSolid = true;
     public static int PaletteTab;
     public static bool FirstRun = true;
