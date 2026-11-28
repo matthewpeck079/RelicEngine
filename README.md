@@ -124,7 +124,10 @@ Art/
   Boxes with `"style": "rock"` get a rock model stretched to fit, `"style": "tree"` a tree as tall as the box, and the
   `bush`, `fern` and `grass` decor use the plant models. If a model file is missing, the old shapes are drawn instead.
 - **Ruins and props:** give any box `"model": "pillar"` (or `pillar_broken`, `carved_block`, `rubble`, `crate`,
-  `barrel`) and that model is stretched to fill the box instead. For a prop with no collision use decor
+  `barrel`, `gas_tank`, `boat_wheelhouse`) and that model is stretched to fill the box instead. Models are turned
+  around at random for variety; `"flip": false` (or `true`) fixes which way they face.
+- **The salvage boat** is Blender models too (`boat_hull`, `boat_wheelhouse`, `boat_mast`, `boat_crane`), built in
+  the game's own coordinates so they sit exactly on the boat level's boxes, which are now hidden collision. For a prop with no collision use decor
   `{ "shape": "model", "model": "barrel", "position": [x, y, z], "size": [w, h, d] }` (position = bottom center).
 - **Textures:** boxes and models get a photo texture by what they're made of: `"surface": "ground"`, `"rock"`,
   `"stone"`, `"bark"` or `"none"`. Without it, rocks get rock, ruins get stone and trees get bark. The texture adds

@@ -55,6 +55,7 @@ public sealed class DecorData
     public int Count { get; set; }                             // ferns: leaves, grass: blades
     public string? Model { get; set; }                         // "model" shape: which Blender model fills the size box (e.g. "barrel")
     public string? Surface { get; set; }                       // "model" shape: photo texture, like boxes (default none)
+    public bool? Flip { get; set; }                            // "model" shape: turned 180°; left out = random
 }
 
 /// <summary>
@@ -133,6 +134,7 @@ public sealed class BoxData
     public string Tag { get; set; } = "";
     public string? Model { get; set; }      // a Blender model (Content/Models/<name>.glb) stretched to fill the box, e.g. "pillar"
     public string? Surface { get; set; }    // photo texture: "ground", "rock", "stone", "bark" or "none" (default comes from the style)
+    public bool? Flip { get; set; }         // model turned 180°: true / false; left out = random (for variety)
 }
 
 public static class LevelLoader
@@ -177,6 +179,7 @@ public static class LevelLoader
                 Tag = box.Tag,
                 Model = box.Model ?? "",
                 SurfaceName = box.Surface ?? "",
+                ModelFlip = box.Flip,
             });
         }
     }

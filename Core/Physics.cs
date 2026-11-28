@@ -98,6 +98,7 @@ public sealed class Collider
     /// <summary>Optional: a model that fills the box instead of the style's drawing, and what it's made of.</summary>
     public string Model = "";
     public string SurfaceName = "";
+    public bool? ModelFlip;            // null = pick from the position (variety)
 
     /// <summary>The entity this collider belongs to (e.g. a shootable target), or null for level geometry.</summary>
     public object? Owner;

@@ -52,6 +52,15 @@ class Builder:
     def v(self, co, col):
         self.verts.append(Vector(co)); self.cols.append(col); return len(self.verts) - 1
     def f(self, *idx): self.faces.append(idx); self.mats.append(self.mat)
+    def face_toward(self, idx, out):
+        """Add a face, wound so its front side faces `out` (so it shows with backface culling)."""
+        pts = [self.verts[i] for i in idx]
+        n = Vector((0.0, 0.0, 0.0))
+        for k in range(len(pts)):
+            a, c = pts[k], pts[(k + 1) % len(pts)]
+            n.x += (a.y - c.y) * (a.z + c.z); n.y += (a.z - c.z) * (a.x + c.x); n.z += (a.x - c.x) * (a.y + c.y)
+        if n.dot(out) < 0: idx = list(reversed(idx))
+        self.f(*idx)
     def build(self, name, smooth_shade=True, recalc_normals=False):
         me = bpy.data.meshes.new(name)
         me.from_pydata([tuple(p) for p in self.verts], [], self.faces)
@@ -144,12 +153,15 @@ def random_dir(rng):
         v = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))
         if 0.05 < v.length <= 1: return v.normalized()
 
-def tube(b, points, radii, segs, colfn):
-    """A tapered tube through points (list of Vectors)."""
+def tube(b, points, radii, segs, colfn, up=None):
+    """A tapered tube through points (list of Vectors). Pass `up` for long bendy paths (rails)
+    so the tube doesn't twist."""
     rings = []
     for i, p in enumerate(points):
         d = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
-        a = d.orthogonal().normalized(); c = d.cross(a).normalized()
+        a = up.cross(d) if up is not None else Vector((0, 0, 0))
+        a = a.normalized() if a.length > 1e-5 else d.orthogonal().normalized()
+        c = d.cross(a).normalized()
         ring = []
         for s in range(segs):
             ang = s / segs * math.tau
@@ -467,6 +479,352 @@ def barrel(name, seed):
             b.f(inner[s], inner[s2], center)
     return b.build(name, recalc_normals=True)
 
+# ---------------------------------------------------------------- the salvage boat
+# Built in the game's own coordinates (x right, y up, z toward the bow) so every part lines up
+# with the level's collision boxes. E() turns game coordinates into Blender ones (z up).
+def E(x, y, z): return Vector((x, -z, y))
+
+def epiece(b, c, h, seed, colfn, radius=0.03, **kw):
+    """piece() with center and half-size given in game coordinates."""
+    piece(b, E(*c), (h[0], h[2], h[1]), radius, seed, colfn, **kw)
+
+def ecol(fn):
+    """Color function written in game coordinates (x, y, z)."""
+    return lambda p, n, crevice: fn(p.x, p.z, -p.y, crevice)
+
+def torus(b, center, axis, R, r, col, segs=20, tsegs=8):
+    """A ring around `axis` (Blender coords): tires, life rings, porthole rims."""
+    axis = axis.normalized(); e1 = axis.orthogonal().normalized(); e2 = axis.cross(e1).normalized()
+    grid = []
+    for i in range(segs):
+        u = i / segs * math.tau
+        ring_dir = e1 * math.cos(u) + e2 * math.sin(u)
+        row = []
+        for j in range(tsegs):
+            v = j / tsegs * math.tau
+            p = center + ring_dir * (R + r * math.cos(v)) + axis * (r * math.sin(v))
+            row.append(b.v(p, col(u, v)))
+        grid.append(row)
+    for i in range(segs):
+        for j in range(tsegs):
+            i2, j2 = (i + 1) % segs, (j + 1) % tsegs
+            idx = [grid[i][j], grid[i2][j], grid[i2][j2], grid[i][j2]]
+            u = (i + 0.5) / segs * math.tau
+            mid = center + (e1 * math.cos(u) + e2 * math.sin(u)) * R
+            face_c = sum((b.verts[k] for k in idx), Vector()) / 4
+            b.face_toward(idx, face_c - mid)
+
+def disk(b, center, normal, radius, col, segs=18):
+    normal = normal.normalized(); e1 = normal.orthogonal().normalized(); e2 = normal.cross(e1)
+    c = b.v(center, col)
+    ring = [b.v(center + (e1 * math.cos(i / segs * math.tau) + e2 * math.sin(i / segs * math.tau)) * radius, col) for i in range(segs)]
+    for i in range(segs): b.face_toward([c, ring[i], ring[(i + 1) % segs]], normal)
+
+def boat_w(z):
+    """Half-width of the deck at z: full beam aft, a curved bow from z = 10 to the stem at z = 18."""
+    if z >= 18.0: return 0.0
+    if z > 10.0:
+        u = (z - 10.0) / 8.0
+        return 5.0 * max(0.0, 1.0 - u ** 2.2) ** 0.6
+    if z < -13.4:
+        t = 1.0 - (z + 14.0) / 0.6
+        return 5.0 - 0.5 * t * t
+    return 5.0
+
+def boat_keel(z):
+    return -1.5 + (1.3 * ((z - 8.0) / 10.0) ** 2 if z > 8.0 else 0.0)
+
+HULL_TOP, HULL_STRIPE, HULL_BOOT = hexc("#6E3B2C"), hexc("#D8D2C4"), hexc("#1E1F1E")
+ANTIFOUL, ALGAE, RUST, RUST_DARK = hexc("#5C2A22"), hexc("#4A5236"), hexc("#8A4A22"), hexc("#4A2A18")
+DECK, DECK_WORN, DECK_GAP = hexc("#8C979C"), hexc("#A9B0B2"), hexc("#2A2E30")
+RAIL_POST, RAIL = hexc("#E0DCD0"), hexc("#B5523F")
+WHITE_PAINT, GLASS, FRAME = hexc("#E6E2D8"), hexc("#1C262C"), hexc("#3A4248")
+HULL_LEVELS = [(-1.50, "bottom"), (-1.42, "bottom"), (-1.30, "bottom"), (-1.10, "bottom"), (-0.85, "bottom"),
+               (-0.55, "bottom"), (-0.20, "bottom"), (0.10, "bottom"), (0.102, "boot"), (0.35, "boot"),
+               (0.352, "top"), (0.40, "top"), (0.90, "weld"), (1.30, "top"), (1.62, "top"), (1.622, "stripe"),
+               (1.78, "stripe"), (1.782, "top"), (2.0, "top"), (2.2, "top")]
+SCUPPERS = [-12.5 + 3.0 * i for i in range(9)]
+
+def hull_col(band, x, y, z):
+    off = Vector((3.1, 7.7, 1.3))
+    n1 = noise.noise(Vector((x * 0.6, y * 0.8, z * 0.6)) + off) * 0.5 + 0.5
+    if band == "bottom":
+        c = lerpc(ANTIFOUL, ALGAE, smooth(-0.7, 0.05, y) * (0.4 + 0.4 * n1))
+    elif band == "boot": c = HULL_BOOT
+    elif band == "stripe": c = HULL_STRIPE
+    else:
+        panel = math.floor((z + 14.0) / 2.4)
+        c = shade(HULL_TOP, 0.93 + 0.1 * ((panel * 7919) % 13) / 13.0)
+        if band == "weld": c = shade(c, 0.8)
+    if band in ("top", "weld", "stripe"):
+        streak = 0.0
+        for zs in SCUPPERS:
+            streak = max(streak, math.exp(-((z - zs) / 0.22) ** 2))
+        streak *= smooth(0.2, 2.1, y) * (0.55 + 0.45 * (noise.noise(Vector((z * 5.0, y * 0.6, x)) + off) * 0.5 + 0.5))
+        c = lerpc(c, RUST, min(1.0, streak) * 0.75)
+        c = lerpc(c, RUST_DARK, smooth(0.62, 0.85, noise.noise(Vector((x, y * 2.0, z)) * 1.6 + off)) * 0.4)
+    return shade(c, 0.86 + 0.22 * n1)
+
+def boat_hull(name, seed=1):
+    b = Builder()
+    zs = [-14.0 + 0.25 * i for i in range(129)]          # -14 .. 18
+    inside = Vector((0.0, 0.9, 4.0))                     # a point inside the hull, for facing faces outward
+    sections = []
+    for z in zs:
+        w, yk = boat_w(z), boat_keel(z)
+        right, left = [], []
+        for (ym, band) in HULL_LEVELS:
+            y = yk + (ym + 1.5) / 1.6 * (0.1 - yk) if ym <= 0.1 else ym
+            h = max(0.0, min(1.0, (y - yk) / max(0.4 - yk, 1e-3)))
+            x = w * (1.0 - (1.0 - h) ** 2.2)
+            right.append(b.v(E(x, y, z), hull_col(band, x, y, z)))
+            left.append(b.v(E(-x, y, z), hull_col(band, -x, y, z)))
+        sections.append((z, w, right, left))
+    for i in range(len(sections) - 1):
+        for side in (2, 3):
+            ra, rb = sections[i][side], sections[i + 1][side]
+            for j in range(len(HULL_LEVELS) - 1):
+                idx = [ra[j], ra[j + 1], rb[j + 1], rb[j]]
+                fc = sum((b.verts[k] for k in idx), Vector()) / 4
+                b.face_toward(idx, fc - E(*inside))
+    # transom (flat stern)
+    z0, w0, r0, l0 = sections[0]
+    ctr = b.v(E(0.0, 0.4, z0), shade(HULL_TOP, 0.9))
+    ring = r0 + list(reversed(l0))
+    for k in range(len(ring)):
+        b.face_toward([ctr, ring[k], ring[(k + 1) % len(ring)]], E(0, 0, -1))
+    # gunwale cap (white top) and its inner face down to the deck
+    cap_prev = None
+    for (z, w, right, left) in sections:
+        wi = max(w - 0.12, 0.0)
+        row = {}
+        for sgn in (1, -1):
+            row[sgn] = (b.v(E(sgn * w, 2.2, z), shade(HULL_STRIPE, 0.92)), b.v(E(sgn * wi, 2.2, z), shade(HULL_STRIPE, 0.85)),
+                        b.v(E(sgn * wi, 2.2, z), shade(HULL_TOP, 0.8)), b.v(E(sgn * wi, 2.1, z), shade(HULL_TOP, 0.7)))
+        if cap_prev:
+            for sgn in (1, -1):
+                a, c = cap_prev[sgn], row[sgn]
+                b.face_toward([a[0], a[1], c[1], c[0]], E(0, 1, 0))
+                b.face_toward([a[2], a[3], c[3], c[2]], E(-sgn, 0, 0))
+        cap_prev = row
+    # deck: steel plates following the hull lines, with dark gaps between them
+    under = []
+    for z in zs:
+        hw = max(boat_w(z) - 0.12, 0.0)
+        under.append((b.v(E(-hw, 2.095, z), DECK_GAP), b.v(E(hw, 2.095, z), DECK_GAP)))
+    for i in range(len(under) - 1):
+        b.face_toward([under[i][0], under[i][1], under[i + 1][1], under[i + 1][0]], E(0, 1, 0))
+    rows = [-13.95 + 1.2 * i for i in range(27)]
+    cols = 8
+    off = Vector((5.5, 2.2, 9.1))
+    for r in range(len(rows) - 1):
+        z0, z1 = rows[r], rows[r + 1]
+        if boat_w(z1) - 0.12 < 0.25: break
+        for cidx in range(cols):
+            u0, u1 = -1 + 2 * cidx / cols, -1 + 2 * (cidx + 1) / cols
+            plate_shade = 0.9 + 0.16 * (((r * 31 + cidx * 17) * 7919) % 11) / 11.0
+            n = 3
+            grid = []
+            for a in range(n + 1):
+                zz = lerp(z0 + 0.012, z1 - 0.012, a / n)
+                hw = max(boat_w(zz) - 0.12, 0.0)
+                row = []
+                for c2 in range(n + 1):
+                    uu = lerp(u0, u1, c2 / n)
+                    xx = uu * hw + (0.012 if c2 == 0 else -0.012 if c2 == n else 0.0)
+                    col = shade(DECK, plate_shade)
+                    col = lerpc(col, DECK_WORN, smooth(1.4, 0.2, abs(xx)) * 0.35)                    # worn walkway
+                    spot = noise.noise(Vector((xx, zz, 0)) * 0.9 + off) * 0.5 + 0.5
+                    col = lerpc(col, RUST, smooth(0.62, 0.82, spot) * 0.55)                            # rust patches
+                    col = lerpc(col, RUST_DARK, smooth(4.0, 4.7, abs(xx)) * 0.5)                          # grime by the gunwale
+                    if a in (0, n) or c2 in (0, n): col = shade(col, 0.82)
+                    row.append(b.v(E(xx, 2.1, zz), col))
+                grid.append(row)
+            for a in range(n):
+                for c2 in range(n):
+                    b.face_toward([grid[a][c2], grid[a][c2 + 1], grid[a + 1][c2 + 1], grid[a + 1][c2]], E(0, 1, 0))
+    # railings: posts plus a top and middle rail following the deck edge round the bow
+    up = E(0, 1, 0)
+    path = []
+    z = -13.6
+    while boat_w(z) - 0.35 > 0.35:
+        path.append((boat_w(z) - 0.35, z)); z += 0.5 if z < 9.5 else 0.2
+    zend = path[-1][1]
+    right_side = [E(x, 0, zz) for (x, zz) in path]
+    rail_xz = [Vector((v.x, v.y, 0)) for v in right_side] + [Vector((-v.x, v.y, 0)) for v in reversed(right_side)]
+    for (h, r, colr) in ((3.1, 0.05, RAIL), (2.65, 0.03, RAIL)):
+        pts = [Vector((v.x, v.y, h)) for v in rail_xz]
+        tube(b, pts, [r] * len(pts), 8, lambda p, t, a, c=colr: shade(c, 0.85 + 0.2 * (noise.noise(p * 3.0) * 0.5 + 0.5)), up=up)
+    posts = [-13.6 + 2.72 * k for k in range(9)]                # same spacing as the old rail posts
+    zz = posts[-1] + 1.3
+    while zz < zend: posts.append(zz); zz += 1.3
+    post_points = []
+    for zp in posts:
+        hw = boat_w(zp) - 0.35
+        for sgn in (1, -1): post_points.append(E(sgn * hw, 0, zp))
+    post_points.append(E(0, 0, zend + 0.05))
+    for pp in post_points:
+        tube(b, [Vector((pp.x, pp.y, 2.1)), Vector((pp.x, pp.y, 3.15))], [0.05, 0.045], 8, lambda p, t, a: RAIL_POST)
+    # tyre fenders hanging over the side on short ropes
+    tyre = lambda u, v: shade(hexc("#1B1B1B"), 0.8 + 0.4 * (0.5 + 0.5 * math.cos(v * 2)))
+    for zf in (-9.5, -4.0, 4.2, 7.5):
+        for sgn in (1, -1):
+            torus(b, E(sgn * 5.13, 1.2, zf), E(1, 0, 0), 0.32, 0.12, tyre)
+            tube(b, [E(sgn * 5.1, 1.5, zf), E(sgn * 5.06, 2.0, zf), E(sgn * 4.95, 2.22, zf)], [0.022] * 3, 5,
+                 lambda p, t, a: hexc("#A88A58"))
+    # portholes under the wheelhouse
+    rim = lambda u, v: hexc("#C9B27A")
+    for zp in (-12.8, -11.4, -10.0):
+        for sgn in (1, -1):
+            torus(b, E(sgn * 5.03, 1.15, zp), E(1, 0, 0), 0.17, 0.035, rim, segs=16, tsegs=6)
+            disk(b, E(sgn * 5.012, 1.15, zp), E(sgn, 0, 0), 0.17, GLASS)
+    # anchors at the bow
+    for sgn in (1, -1):
+        zc = 15.0
+        x = boat_w(zc) + 0.07
+        dark = lambda p, n, c: lerpc(hexc("#2E2E30"), RUST, 0.25 + 0.4 * (noise.noise(p * 4.0) * 0.5 + 0.5))
+        torus(b, E(sgn * (boat_w(zc) + 0.02), 1.85, zc), E(1, 0, 0), 0.22, 0.05, lambda u, v: hexc("#3A3A3C"), segs=16, tsegs=6)
+        epiece(b, (sgn * x, 1.25, zc), (0.06, 0.45, 0.06), 3, dark, chip=0.0, cuts=2)              # shank
+        epiece(b, (sgn * x, 1.62, zc), (0.06, 0.05, 0.32), 4, dark, chip=0.0, cuts=2)              # stock
+        epiece(b, (sgn * x, 0.82, zc), (0.06, 0.06, 0.42), 5, dark, chip=0.0, cuts=2)              # crown
+        epiece(b, (sgn * x, 0.95, zc - 0.42), (0.06, 0.16, 0.07), 6, dark, chip=0.0, cuts=2)       # flukes
+        epiece(b, (sgn * x, 0.95, zc + 0.42), (0.06, 0.16, 0.07), 7, dark, chip=0.0, cuts=2)
+    return b.build(name)
+
+def wall_col(x, y, z, crevice):
+    """White superstructure paint with rust drips and grime."""
+    off = Vector((1.7, 4.4, 2.9))
+    n1 = noise.noise(Vector((x, y, z)) * 1.5 + off) * 0.5 + 0.5
+    c = shade(WHITE_PAINT, 0.88 + 0.14 * n1)
+    drip = smooth(0.55, 0.85, noise.noise(Vector((x * 4.0, y * 0.35, z * 4.0)) + off) * 0.5 + 0.5)
+    c = lerpc(c, RUST, drip * 0.55 * smooth(4.9, 3.0, y))
+    c = lerpc(c, shade(WHITE_PAINT, 0.55), smooth(2.6, 2.1, y) * 0.5)          # dirty along the deck
+    return lerpc(c, RUST_DARK, crevice * 0.5)
+
+def boat_wheelhouse(name, seed=2):
+    """Fills the wheelhouse box exactly: x -4..4, y 2.1..5.1, z -13.8..-8.2."""
+    b = Builder(); wc = ecol(wall_col)
+    piece(b, E(0, 3.525, -11.0), (3.85, 2.65, 1.425), 0.06, seed, wc, chip=0.02, cuts=8)                 # walls
+    piece(b, E(0, 5.025, -11.0), (4.0, 2.8, 0.075), 0.03, seed + 1, wc, chip=0.01, cuts=6)               # roof
+    piece(b, E(0, 4.9, -11.0), (3.92, 2.72, 0.04), 0.01, seed + 2, ecol(lambda x, y, z, c: shade(RAIL, 0.9)), chip=0.0, cuts=4)  # trim
+    glass = ecol(lambda x, y, z, c: lerpc(GLASS, hexc("#5E7480"), smooth(3.9, 4.8, y) * 0.5))
+    frame = ecol(lambda x, y, z, c: FRAME)
+    for xw in (-2.2, 0.0, 2.2):                                                   # front windows
+        piece(b, E(xw, 4.3, -8.33), (0.82, 0.025, 0.47), 0.02, 9, frame, chip=0.0, cuts=2)
+        piece(b, E(xw, 4.3, -8.30), (0.74, 0.02, 0.4), 0.01, 10, glass, chip=0.0, cuts=2)
+    for sgn in (1, -1):                                                           # side windows
+        for zw in (-9.3, -10.7):
+            piece(b, E(sgn * 3.87, 4.25, zw), (0.025, 0.6, 0.42), 0.02, 11, frame, chip=0.0, cuts=2)
+            piece(b, E(sgn * 3.9, 4.25, zw), (0.02, 0.52, 0.35), 0.01, 12, glass, chip=0.0, cuts=2)
+    # port-side door with a round window and a handle
+    door = ecol(lambda x, y, z, c: lerpc(shade(WHITE_PAINT, 0.8), RUST, smooth(2.6, 2.15, y) * 0.5))
+    piece(b, E(-3.88, 3.1, -12.4), (0.03, 0.48, 0.98), 0.03, 13, door, chip=0.01, cuts=3)
+    disk(b, E(-3.92, 3.6, -12.4), E(-1, 0, 0), 0.15, GLASS)
+    torus(b, E(-3.915, 3.6, -12.4), E(1, 0, 0), 0.15, 0.025, lambda u, v: FRAME, segs=14, tsegs=5)
+    piece(b, E(-3.93, 3.05, -12.05), (0.03, 0.1, 0.025), 0.01, 14, frame, chip=0.0, cuts=1)
+    # life ring on the starboard wall
+    ring_col = lambda u, v: hexc("#E2531E") if int(u / (math.tau / 8)) % 2 == 0 else hexc("#EEEAE0")
+    torus(b, E(3.97, 3.5, -12.4), E(1, 0, 0), 0.28, 0.07, ring_col, segs=24, tsegs=8)
+    # portholes at the back
+    for xp in (-1.6, 1.6):
+        disk(b, E(xp, 4.1, -13.67), E(0, 0, -1), 0.2, GLASS)
+        torus(b, E(xp, 4.1, -13.66), E(0, 0, 1), 0.2, 0.03, lambda u, v: FRAME, segs=14, tsegs=5)
+    return b.build(name)
+
+def boat_mast(name, seed=3):
+    """Mast, lights, radar, aerials, searchlight and exhaust stack on the wheelhouse roof."""
+    b = Builder(); up = E(0, 1, 0)
+    white = lambda p, t, a: shade(WHITE_PAINT, 0.85 + 0.15 * (noise.noise(p * 2.0) * 0.5 + 0.5))
+    tube(b, [E(0, 5.1, -11.5), E(0, 9.1, -11.5)], [0.13, 0.08], 12, white)                       # mast
+    tube(b, [E(-1.2, 8.4, -11.5), E(1.2, 8.4, -11.5)], [0.05, 0.05], 8, white, up=up)             # crossbar
+    lamp = lambda col: ecol(lambda x, y, z, c: col)
+    piece(b, E(-1.22, 8.5, -11.5), (0.07, 0.07, 0.09), 0.02, 1, lamp(hexc("#C42A20")), chip=0.0, cuts=1)   # port light
+    piece(b, E(1.22, 8.5, -11.5), (0.07, 0.07, 0.09), 0.02, 2, lamp(hexc("#2DA04A")), chip=0.0, cuts=1)    # starboard light
+    piece(b, E(0, 9.2, -11.5), (0.07, 0.07, 0.1), 0.02, 3, lamp(hexc("#F2EEDC")), chip=0.0, cuts=1)       # masthead light
+    piece(b, E(0, 7.35, -11.5), (0.35, 0.35, 0.04), 0.01, 4, ecol(wall_col), chip=0.0, cuts=2)              # radar platform
+    piece(b, E(0, 7.52, -11.5), (0.06, 0.06, 0.13), 0.01, 5, lamp(FRAME), chip=0.0, cuts=1)                 # radar pivot
+    piece(b, E(0, 7.7, -11.5), (0.85, 0.09, 0.07), 0.04, 6, ecol(lambda x, y, z, c: shade(WHITE_PAINT, 0.95)), chip=0.0, cuts=3)  # radar bar
+    for xa in (-2.6, 2.6):                                                                          # whip aerials
+        tube(b, [E(xa, 5.1, -13.2), E(xa, 7.2, -13.2)], [0.025, 0.008], 5, lambda p, t, a: hexc("#D8D8D2"))
+        piece(b, E(xa, 5.15, -13.2), (0.06, 0.06, 0.05), 0.01, 7, lamp(FRAME), chip=0.0, cuts=1)
+    # searchlight on a stand at the front of the roof
+    tube(b, [E(0, 5.1, -8.8), E(0, 5.4, -8.8)], [0.05, 0.05], 8, lambda p, t, a: FRAME)
+    tube(b, [E(0, 5.55, -9.05), E(0, 5.55, -8.6)], [0.17, 0.19], 14, lambda p, t, a: shade(WHITE_PAINT, 0.8), up=up)
+    disk(b, E(0, 5.55, -8.6), E(0, 0, 1), 0.18, hexc("#FFF4C8"))
+    disk(b, E(0, 5.55, -9.05), E(0, 0, -1), 0.17, shade(WHITE_PAINT, 0.7))
+    # exhaust stack with soot at the top
+    soot = lambda p, t, a: lerpc(hexc("#2A2A2A"), hexc("#0E0E0E"), t)
+    tube(b, [E(2.8, 5.1, -13.1), E(2.8, 6.3, -13.1)], [0.2, 0.18], 14, soot)
+    disk(b, E(2.8, 6.3, -13.1), E(0, 1, 0), 0.18, hexc("#050505"))
+    # horn
+    tube(b, [E(-0.6, 5.35, -9.0), E(-0.6, 5.35, -8.55)], [0.04, 0.12], 10, lambda p, t, a: hexc("#B8B8B0"), up=up)
+    tube(b, [E(-0.6, 5.1, -9.0), E(-0.6, 5.32, -9.0)], [0.03, 0.03], 6, lambda p, t, a: FRAME)
+    return b.build(name)
+
+CRANE_PAINT = hexc("#E2E0D8")
+def crane_col(x, y, z, crevice):
+    off = Vector((2.2, 1.1, 6.6))
+    n1 = noise.noise(Vector((x, y, z)) * 2.0 + off) * 0.5 + 0.5
+    c = shade(CRANE_PAINT, 0.85 + 0.15 * n1)
+    c = lerpc(c, RUST, smooth(0.6, 0.85, noise.noise(Vector((x * 3, y * 0.6, z * 3)) + off) * 0.5 + 0.5) * 0.6)
+    return lerpc(c, RUST_DARK, crevice * 0.5)
+
+def boat_crane(name, seed=4):
+    b = Builder(); up = E(0, 1, 0); cc = ecol(crane_col)
+    X, Z = 3.2, 4.0
+    epiece(b, (X, 2.3, Z), (0.7, 0.2, 0.7), seed, ecol(lambda x, y, z, c: lerpc(hexc("#9AA0A3"), RUST_DARK, c * 0.6)), chip=0.03, cuts=4)
+    # hazard stripes round the bottom of the column
+    def col_col(p, t, a):
+        y = p.z
+        if y < 3.0:
+            band = int((y * 6.0 + a / math.tau * 2.0)) % 2
+            return hexc("#E0B020") if band == 0 else hexc("#1E1E1E")
+        return crane_col(p.x, p.z, -p.y, 0.0)
+    tube(b, [E(X, 2.5, Z), E(X, 3.0, Z), E(X, 6.6, Z)], [0.38, 0.37, 0.32], 18, col_col)
+    epiece(b, (X, 6.85, Z), (0.45, 0.3, 0.55), seed + 1, cc, chip=0.03, cuts=4)                           # slewing housing
+    tube(b, [E(X - 0.35, 6.95, Z + 0.6), E(X + 0.35, 6.95, Z + 0.6)], [0.17, 0.17], 14,
+         lambda p, t, a: hexc("#3A3A38"), up=up)                                                         # winch drum
+    epiece(b, (X, 7.35, 1.8), (0.25, 0.25, 2.6), seed + 2, cc, chip=0.03, cuts=8)                         # boom
+    for zz in (0.2, 1.4, 2.6):                                                                            # lightening holes
+        disk(b, E(X + 0.255, 7.35, zz), E(1, 0, 0), 0.12, hexc("#2A2A2A"))
+        disk(b, E(X - 0.255, 7.35, zz), E(-1, 0, 0), 0.12, hexc("#2A2A2A"))
+    torus(b, E(X, 7.2, -0.6), E(1, 0, 0), 0.16, 0.05, lambda u, v: hexc("#3A3A38"), segs=16, tsegs=6)     # sheave
+    tube(b, [E(X, 5.7, Z - 0.2), E(X, 6.5, 3.2)], [0.11, 0.11], 10, lambda p, t, a: hexc("#4A4A48"), up=up)   # ram body
+    tube(b, [E(X, 6.5, 3.2), E(X, 7.12, 2.5)], [0.06, 0.06], 8, lambda p, t, a: hexc("#C8CCD0"), up=up)    # ram rod
+    tube(b, [E(X, 7.05, -0.6), E(X, 4.6, -0.6)], [0.025, 0.025], 6, lambda p, t, a: hexc("#2A2A2A"))     # cable
+    epiece(b, (X, 4.45, -0.6), (0.15, 0.13, 0.15), seed + 3, ecol(lambda x, y, z, c: hexc("#E0B020")), chip=0.01, cuts=2)  # hook block
+    hook = [E(X, 4.3, -0.6), E(X, 4.05, -0.6), E(X, 3.92, -0.5), E(X, 3.95, -0.38), E(X, 4.08, -0.36)]
+    tube(b, hook, [0.045, 0.045, 0.042, 0.035, 0.03], 8, lambda p, t, a: hexc("#3A3A3C"), up=E(1, 0, 0))
+    return b.build(name)
+
+def gas_tank(name, seed=5):
+    b = Builder(); off = Vector((seed * 2.3, 1.0, 0.0))
+    yellow = hexc("#D9A520")
+    def tank_col(p, t, a):
+        k = shade(yellow, 0.85 + 0.2 * (noise.noise(p * 3.0 + off) * 0.5 + 0.5))
+        chip = smooth(0.65, 0.8, noise.noise(p * 9.0 + off) * 0.5 + 0.5)
+        k = lerpc(k, hexc("#6A6A66"), chip * 0.8)                                  # paint chipped to bare metal
+        return lerpc(k, RUST_DARK, smooth(0.15, 0.0, p.z) * 0.6)                   # grime at the foot
+    prof = [(0.0, 0.26), (0.03, 0.27), (0.05, 0.28), (0.78, 0.28), (0.84, 0.26), (0.89, 0.21), (0.92, 0.14), (0.935, 0.08)]
+    first = len(b.verts)
+    tube(b, [Vector((0, 0, y)) for y, _ in prof], [r for _, r in prof], 20, tank_col)
+    rings = len(prof)
+    bottom = [first + s for s in range(20)]
+    top = [first + (rings - 1) * 20 + s for s in range(20)]
+    cb = b.v(Vector((0, 0, 0)), shade(yellow, 0.5)); ct = b.v(Vector((0, 0, 0.935)), shade(yellow, 0.8))
+    for s in range(20):
+        b.f(cb, bottom[(s + 1) % 20], bottom[s]); b.f(ct, top[s], top[(s + 1) % 20])
+    tube(b, [Vector((0, 0, 0.93)), Vector((0, 0, 1.0))], [0.05, 0.05], 10, lambda p, t, a: hexc("#7A7A74"))
+    torus(b, Vector((0, 0, 0.99)), Vector((0, 0, 1)), 0.06, 0.012, lambda u, v: hexc("#2E6E3A"), segs=12, tsegs=5)
+    return b.build(name, recalc_normals=True)
+
+def bounds_game(ob):
+    """The model's box in game coordinates (min, max)."""
+    vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    g = [(v.x, v.z, -v.y) for v in vs]
+    mn = [min(p[i] for p in g) for i in range(3)]; mx = [max(p[i] for p in g) for i in range(3)]
+    return mn, mx
+
 # ---------------------------------------------------------------- build everything
 try:
     clear_scene()
@@ -487,7 +845,15 @@ try:
         crate("crate", 63),
         barrel("barrel", 70),
     ]
+    boat = [boat_hull("boat_hull"), boat_wheelhouse("boat_wheelhouse"), boat_mast("boat_mast"),
+            boat_crane("boat_crane"), gas_tank("gas_tank", 5)]
+    made += boat
     for ob in made: export(ob)
+
+    # Where each boat part sits, in game coordinates (the level file places them with this).
+    import json
+    with open(os.path.join(ART, "boat_parts.json"), "w") as fh:
+        json.dump({ob.name: bounds_game(ob) for ob in boat}, fh, indent=1)
 
     # Previews: each model on its own, framed to fit, rendered to Art/previews/<name>.png
     scene = bpy.context.scene
@@ -504,15 +870,25 @@ try:
     scene.render.resolution_x = scene.render.resolution_y = 420
     try: scene.render.engine = 'BLENDER_EEVEE'
     except Exception: scene.render.engine = 'BLENDER_WORKBENCH'
+    def frame(objs, direction):
+        pts = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
+        mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+        mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+        center = (mn + mx) * 0.5
+        r = (mx - mn).length * 0.5
+        cam.location = center + direction.normalized() * r * 2.6
+        cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
     for ob in made:
         for other in made: other.hide_render = other is not ob
-        ob.location = (0, 0, 0)
-        dims = ob.dimensions
-        r = max(dims.x, dims.y, dims.z) * 0.5
-        center = Vector((0, 0, dims.z * 0.45))
-        cam.location = center + Vector((r * 1.6, -r * 2.4, r * 1.2))
-        cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        frame([ob], Vector((1.6, -2.4, 1.2)))
         scene.render.filepath = os.path.join(prev_dir, ob.name + ".png")
+        bpy.ops.render.render(write_still=True)
+    # The whole boat, put together the way the level places it
+    for other in made: other.hide_render = other not in boat[:4]
+    scene.render.resolution_x, scene.render.resolution_y = 900, 560
+    for label, d in (("boat_assembled", Vector((2.0, -1.4, 0.9))), ("boat_assembled_stern", Vector((-1.8, 2.2, 1.1)))):
+        frame(boat[:4], d)
+        scene.render.filepath = os.path.join(prev_dir, label + ".png")
         bpy.ops.render.render(write_still=True)
     for other in made: other.hide_render = False
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "relic_assets.blend"))

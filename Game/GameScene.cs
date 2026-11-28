@@ -290,7 +290,7 @@ public sealed class GameScene : Scene
         int seed = NatureRenderer.SeedFrom(c.Bounds.Center);
 
         // A Blender model named in the level (pillar, carved block, crate...) fills the box.
-        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, (seed & 1) == 1, surface: surface))
+        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, c.ModelFlip ?? (seed & 1) == 1, surface: surface))
             return;
 
         switch (c.Style)
