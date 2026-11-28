@@ -60,6 +60,15 @@ public sealed class Player : Entity
 
     float facingYaw;
     Vector2 moveInput;
+
+    // Feel: landing stagger, smooth ledge snap, shimmy easing, and the lean/squash used for drawing.
+    float landingTimer;
+    float landSquash;
+    Vector3 snapOffset;
+    float snapTimer;
+    float shimmyVelocity;
+    Vector3 lastPlanarVelocity;
+    Vector3 lean;
     bool runHeld;
     bool jumpRequested;
     bool dropRequested;
@@ -98,11 +107,22 @@ public sealed class Player : Entity
            + Facing * GameSettings.MuzzleForward
            + Right * GameSettings.MuzzleRight;
 
-    public Vector3 RenderPosition(float alpha) => Vector3.Lerp(PreviousPosition, Position, alpha);
+    public Vector3 RenderPosition(float alpha)
+    {
+        Vector3 p = Vector3.Lerp(PreviousPosition, Position, alpha);
+        if (snapTimer > 0f)
+        {
+            float t = snapTimer / GameSettings.GrabSnapTime;
+            p += snapOffset * (t * t);       // glide the last few centimeters into a ledge grab
+        }
+        return p;
+    }
 
     /// <summary>Testing: put the player's feet somewhere, standing still.</summary>
     public void TeleportTo(Vector3 feet)
     {
+        snapTimer = 0f;
+        landingTimer = 0f;
         Position = PreviousPosition = feet;
         Velocity = Vector3.Zero;
         State = PlayerState.Airborne;
@@ -119,6 +139,8 @@ public sealed class Player : Entity
 
     public void Respawn()
     {
+        snapTimer = 0f;
+        landingTimer = 0f;
         Position = PreviousPosition = SpawnPoint;
         Velocity = Vector3.Zero;
         facingYaw = SpawnYaw;
@@ -168,6 +190,9 @@ public sealed class Player : Entity
     public override void FixedUpdate(float dt)
     {
         PreviousPosition = Position;
+        snapTimer = MathF.Max(0f, snapTimer - dt);
+        landingTimer = MathF.Max(0f, landingTimer - dt);
+        landSquash = MathF.Max(0f, landSquash - dt * 4f);
         jumpBufferTimer -= dt;
         coyoteTimer -= dt;
         regrabCooldown -= dt;
@@ -190,6 +215,14 @@ public sealed class Player : Entity
         jumpRequested = false;
         dropRequested = false;
 
+        // Lean into speeding up and slowing down (only used for drawing).
+        var planar = new Vector3(Velocity.X, 0f, Velocity.Z);
+        Vector3 accel = State is PlayerState.Grounded ? (planar - lastPlanarVelocity) / MathF.Max(dt, 1e-4f) : Vector3.Zero;
+        lastPlanarVelocity = planar;
+        Vector3 targetLean = accel / GameSettings.GroundAcceleration * GameSettings.LeanAmount;
+        if (targetLean.Length() > GameSettings.LeanAmount) targetLean = Vector3.Normalize(targetLean) * GameSettings.LeanAmount;
+        lean = Vector3.Lerp(lean, targetLean, MathUtil.Damp(10f, dt));
+
         if (Position.Y < KillHeight) Respawn();
     }
 
@@ -204,49 +237,127 @@ public sealed class Player : Entity
     {
         bool grounded = State == PlayerState.Grounded;
         Vector3 wish = WishDirection();
+        float wishAmount = MathF.Min(1f, wish.Length());
+        Vector3 wishDir = wishAmount > 0.01f ? wish / wish.Length() : Vector3.Zero;
 
-        // Horizontal velocity eases toward the wish velocity.
-        float speed = IsAiming ? GameSettings.AimMoveSpeed
-                    : runHeld ? GameSettings.RunSpeed
-                    : GameSettings.WalkSpeed;
-        float accel = GameSettings.GroundAcceleration * (grounded ? 1f : GameSettings.AirControl);
-        var horizontal = new Vector3(Velocity.X, 0f, Velocity.Z);
-        horizontal = MathUtil.MoveTowards(horizontal, wish * speed, accel * dt);
-        Velocity.X = horizontal.X;
-        Velocity.Z = horizontal.Z;
+        float topSpeed = IsAiming ? GameSettings.AimMoveSpeed
+                       : runHeld ? GameSettings.RunSpeed
+                       : GameSettings.WalkSpeed;
+        if (landingTimer > 0f) topSpeed *= GameSettings.LandingSpeedFactor;
+        float targetSpeed = topSpeed * wishAmount;
 
+        var planar = new Vector3(Velocity.X, 0f, Velocity.Z);
+        float speed = planar.Length();
+        bool pivoting = false;
+
+        if (grounded)
+        {
+            if (wishAmount <= 0.01f)
+            {
+                planar = MathUtil.MoveTowards(planar, Vector3.Zero, GameSettings.GroundDeceleration * dt);
+            }
+            else if (speed < 0.3f || IsAiming)
+            {
+                // From a standstill (or strafing while aiming) just head where the stick says.
+                planar = MathUtil.MoveTowards(planar, wishDir * targetSpeed, GameSettings.GroundAcceleration * dt);
+            }
+            else
+            {
+                Vector3 dir = planar / speed;
+                float angle = MathF.Acos(Math.Clamp(Vector3.Dot(dir, wishDir), -1f, 1f)) * 180f / MathF.PI;
+                if (angle > GameSettings.PivotAngle && speed > GameSettings.WalkSpeed * 0.6f)
+                {
+                    // Sharp reversal at speed: skid to a stop, then go the other way.
+                    pivoting = true;
+                    speed = MathF.Max(0f, speed - GameSettings.PivotDeceleration * dt);
+                    planar = dir * speed;
+                }
+                else
+                {
+                    // Momentum: the run direction swings round (fast when slow, in arcs when running).
+                    float turnRate = MathUtil.Lerp(GameSettings.TurnSpeedSlow, GameSettings.TurnSpeedFast,
+                                                   Math.Clamp(speed / GameSettings.RunSpeed, 0f, 1f)) * MathF.PI / 180f;
+                    dir = RotateTowards(dir, wishDir, turnRate * dt);
+                    float rate = targetSpeed > speed ? GameSettings.GroundAcceleration : GameSettings.GroundDeceleration;
+                    speed = MathUtil.MoveTowardsF(speed, targetSpeed, rate * dt);
+                    planar = dir * speed;
+                }
+            }
+        }
+        else if (wishAmount > 0.01f)
+        {
+            // In the air you can steer a little, but you keep the speed you jumped with.
+            planar = MathUtil.MoveTowards(planar, wishDir * MathF.Max(speed, targetSpeed),
+                                          GameSettings.GroundAcceleration * GameSettings.AirControl * dt);
+        }
+        else
+        {
+            planar = MathUtil.MoveTowards(planar, Vector3.Zero, GameSettings.AirDrag * dt);
+        }
+        Velocity.X = planar.X;
+        Velocity.Z = planar.Z;
+
+        // Facing: toward the crosshair when aiming, else where you're going (or about to go, mid-pivot).
         if (IsAiming)
         {
-            // Strafe while aiming: body follows the camera, not the movement direction.
             var (camForward, _) = camera.FlatBasis();
             float targetYaw = MathF.Atan2(camForward.X, camForward.Z);
             facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(GameSettings.AimTurnSharpness, dt));
         }
-        else if (wish.LengthSquared() > 0.001f)
+        else
         {
-            float targetYaw = MathF.Atan2(wish.X, wish.Z);
-            facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(GameSettings.TurnSharpness, dt));
+            Vector3 look = pivoting || planar.LengthSquared() < 0.25f ? wishDir : Vector3.Normalize(planar);
+            if (look.LengthSquared() > 0.001f)
+            {
+                float targetYaw = MathF.Atan2(look.X, look.Z);
+                facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(GameSettings.TurnSharpness, dt));
+            }
         }
 
-        // Jump (with coyote time and jump buffering for forgiving controls).
-        if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f))
+        // Jump (with coyote time and jump buffering for forgiving controls). Same height as always,
+        // so every ledge that was reachable still is.
+        if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f) && landingTimer <= 0f)
         {
             Velocity.Y = GameSettings.JumpVelocity;
+            if (runHeld && speed > GameSettings.WalkSpeed)
+            {
+                Velocity.X *= GameSettings.RunJumpBoost;
+                Velocity.Z *= GameSettings.RunJumpBoost;
+            }
             jumpBufferTimer = 0f;
             coyoteTimer = 0f;
             grounded = false;
             State = PlayerState.Airborne;
         }
 
-        Velocity.Y = MathF.Max(Velocity.Y + GameSettings.Gravity * dt, GameSettings.MaxFallSpeed);
+        float gravity = GameSettings.Gravity * (Velocity.Y < 0f && !grounded ? GameSettings.FallGravityMultiplier : 1f);
+        Velocity.Y = MathF.Max(Velocity.Y + gravity * dt, GameSettings.MaxFallSpeed);
+        float fallSpeed = -Velocity.Y;
 
-        MoveResult hit = world.MoveBody(ref Position, Velocity * dt, R, H);
+        Vector3 before = Position;
+        Vector3 delta = Velocity * dt;
+        MoveResult hit = world.MoveBody(ref Position, delta, R, H);
+
+        // Walk up low steps instead of stopping dead against them.
+        if (grounded && (hit.HitX || hit.HitZ) && TryStepUp(before, delta, out Vector3 stepped))
+        {
+            Position = stepped;
+            hit = new MoveResult { Grounded = true };
+        }
         if (hit.HitX) Velocity.X = 0f;
         if (hit.HitZ) Velocity.Z = 0f;
         if (hit.HitCeiling && Velocity.Y > 0f) Velocity.Y = 0f;
 
         if (hit.Grounded)
         {
+            if (State == PlayerState.Airborne && fallSpeed > GameSettings.LandingSoftSpeed)
+            {
+                // Big drop: a short stagger, longer the harder you land.
+                float t = Math.Clamp((fallSpeed - GameSettings.LandingSoftSpeed) /
+                                     (GameSettings.LandingHardSpeed - GameSettings.LandingSoftSpeed), 0f, 1f);
+                landingTimer = MathUtil.Lerp(GameSettings.LandingMinTime, GameSettings.LandingMaxTime, t);
+                landSquash = 0.4f + 0.6f * t;
+            }
             State = PlayerState.Grounded;
             Velocity.Y = GameSettings.GroundStickVelocity;
             coyoteTimer = GameSettings.CoyoteTime;
@@ -264,6 +375,38 @@ public sealed class Player : Entity
         }
     }
 
+    /// <summary>Try the same move again from StepHeight higher, then settle back down onto the step.</summary>
+    bool TryStepUp(Vector3 from, Vector3 delta, out Vector3 result)
+    {
+        result = from;
+        var horizontal = new Vector3(delta.X, 0f, delta.Z);
+        if (horizontal.LengthSquared() < 1e-8f) return false;
+
+        Vector3 up = from + new Vector3(0f, GameSettings.StepHeight, 0f);
+        if (!world.IsBoxFree(up, R, H)) return false;
+        Vector3 p = up;
+        world.MoveBody(ref p, horizontal, R, H);
+        var down = world.MoveBody(ref p, new Vector3(0f, -GameSettings.StepHeight - 0.05f, 0f), R, H);
+        if (!down.Grounded || p.Y <= from.Y + 0.01f) return false;
+
+        // Only worth it if it actually got further than walking into the step did.
+        float normal = new Vector2(Position.X - from.X, Position.Z - from.Z).Length();
+        float stepped = new Vector2(p.X - from.X, p.Z - from.Z).Length();
+        if (stepped <= normal + 0.005f) return false;
+        result = p;
+        return true;
+    }
+
+    /// <summary>Turn a flat direction toward another by at most maxRadians.</summary>
+    static Vector3 RotateTowards(Vector3 from, Vector3 to, float maxRadians)
+    {
+        float a = MathF.Atan2(from.X, from.Z);
+        float b = MathF.Atan2(to.X, to.Z);
+        float diff = MathF.IEEERemainder(b - a, MathF.Tau);
+        a += Math.Clamp(diff, -maxRadians, maxRadians);
+        return new Vector3(MathF.Sin(a), 0f, MathF.Cos(a));
+    }
+
     // ---------------------------------------------------------------- ledges
 
     void TryGrabLedge()
@@ -272,6 +415,9 @@ public sealed class Player : Entity
 
         Ledge = found;
         ledgeNormal = normal;
+        snapOffset = Position - hangPos;   // drawn from where we were, gliding into the hang
+        snapTimer = snapOffset.LengthSquared() < 1.5f ? GameSettings.GrabSnapTime : 0f;
+        shimmyVelocity = 0f;
         Position = hangPos;
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(-normal.X, -normal.Z);
@@ -369,10 +515,13 @@ public sealed class Player : Entity
         // Shimmy sideways along the edge (camera-relative, so A/D feel right from any angle).
         Vector3 right = Vector3.Cross(-ledgeNormal, Vector3.UnitY);
         float side = Vector3.Dot(WishDirection(), right);
-        if (MathF.Abs(side) > 0.1f)
+        float targetShimmy = MathF.Abs(side) > 0.1f ? MathF.Sign(side) * MathF.Min(1f, MathF.Abs(side)) * GameSettings.ShimmySpeed : 0f;
+        shimmyVelocity = MathUtil.MoveTowardsF(shimmyVelocity, targetShimmy, GameSettings.ShimmyAcceleration * dt);
+        if (MathF.Abs(shimmyVelocity) > 0.001f)
         {
-            Vector3 next = HangPosition(Ledge, ledgeNormal, Position + right * side * GameSettings.ShimmySpeed * dt);
-            if (world.IsBoxFree(next, R, H)) Position = next;
+            Vector3 next = HangPosition(Ledge, ledgeNormal, Position + right * shimmyVelocity * dt);
+            if (world.IsBoxFree(next, R, H) && Vector3.DistanceSquared(next, Position) > 1e-8f) Position = next;
+            else shimmyVelocity = 0f;   // reached the end of the ledge
         }
     }
 
@@ -454,10 +603,13 @@ public sealed class Player : Entity
             _ => new Color((byte)60, (byte)110, (byte)200, (byte)255),
         };
 
-        DrawCapsule(feet + new Vector3(0f, R, 0f), feet + new Vector3(0f, H - R, 0f), R, 12, 6, body);
+        // Squash a little on hard landings, and tip into speeding up / slowing down.
+        float height = H * (1f - 0.14f * landSquash);
+        Vector3 tip = State is PlayerState.Grounded ? lean : Vector3.Zero;
+        DrawCapsule(feet + new Vector3(0f, R, 0f), feet + new Vector3(0f, height - R, 0f) + tip, R, 12, 6, body);
 
         // "Nose" so you can see which way the character faces.
-        Vector3 nose = feet + new Vector3(0f, H * 0.8f, 0f) + Facing * (R + 0.05f);
+        Vector3 nose = feet + new Vector3(0f, height * 0.8f, 0f) + tip * 0.8f + Facing * (R + 0.05f);
         DrawSphere(nose, 0.09f, Color.RayWhite);
     }
 }

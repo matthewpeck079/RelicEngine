@@ -40,9 +40,24 @@ public static class GameSettings
     // ---------- Movement ----------
     public const float WalkSpeed = 4.5f;
     public const float RunSpeed = 8f;
-    public const float GroundAcceleration = 45f;
-    public const float AirControl = 0.35f;       // fraction of ground acceleration while airborne
-    public const float TurnSharpness = 12f;
+    public const float GroundAcceleration = 30f;      // speeding up
+    public const float GroundDeceleration = 40f;      // slowing down / stopping (a bit quicker than speeding up)
+    public const float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
+    public const float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
+    public const float PivotAngle = 130f;             // reversing more sharply than this at speed skids to a stop first
+    public const float PivotDeceleration = 55f;
+    public const float AirControl = 0.35f;            // fraction of ground acceleration while airborne
+    public const float AirDrag = 0.6f;                // m/s² of horizontal speed lost in the air with no input
+    public const float RunJumpBoost = 1.08f;          // running jumps carry a little extra speed
+    public const float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height
+    public const float StepHeight = 0.4f;             // low steps are walked up without jumping
+    public const float LandingSoftSpeed = 9f;         // landing faster than this (m/s down) staggers you...
+    public const float LandingHardSpeed = 18f;        // ...the most at this speed
+    public const float LandingMinTime = 0.12f;
+    public const float LandingMaxTime = 0.45f;
+    public const float LandingSpeedFactor = 0.35f;    // move speed while staggering
+    public const float TurnSharpness = 16f;           // how quickly the body turns to face where it's going
+    public const float LeanAmount = 0.16f;            // how far the body tips into speeding up / slowing down (meters at the head)
     public const float JumpVelocity = 7.5f;      // ~1.3 m jump height with the gravity below
     public const float Gravity = -22f;
     public const float MaxFallSpeed = -40f;
@@ -53,11 +68,13 @@ public static class GameSettings
     // ---------- Climbing (ledges) ----------
     public const float LedgeGrabMinHeight = 1.0f;      // ledge top relative to feet
     public const float LedgeGrabMaxHeight = 2.3f;
-    public const float LedgeGrabReach = 0.5f;          // how far in front of the body we probe
+    public const float LedgeGrabReach = 0.65f;         // how far in front of the body we probe
     public const float LedgeGrabMaxUpwardSpeed = 2.5f; // only grab near the top of a jump or when falling
     public const float HangHandHeight = 1.7f;          // hands above feet while hanging
     public const float LedgeEdgeMargin = 0.25f;        // how close to a ledge's end you can shimmy
     public const float ShimmySpeed = 2.2f;
+    public const float ShimmyAcceleration = 12f;       // shimmying eases in and out
+    public const float GrabSnapTime = 0.12f;           // the body glides into the hang instead of teleporting
     public const float ClimbUpTime = 0.45f;
     public const float ClimbUpInset = 0.15f;           // how far onto the ledge you end up
     public const float LedgeRegrabCooldown = 0.35f;

@@ -28,6 +28,9 @@ public static class MathUtil
         return current + diff / dist * maxDelta;
     }
 
+    public static float MoveTowardsF(float current, float target, float maxDelta)
+        => MathF.Abs(target - current) <= maxDelta ? target : current + MathF.Sign(target - current) * maxDelta;
+
     public static float LerpAngle(float a, float b, float t)
     {
         float diff = b - a;
