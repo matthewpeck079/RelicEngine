@@ -9,3 +9,6 @@ LevelBackups/
 Art/build_log.txt
 *.blend1
 Art/shots/
+selftest/
+publish_log.txt
+Art/explorer_log.txt

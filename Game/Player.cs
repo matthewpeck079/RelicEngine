@@ -640,28 +640,63 @@ public sealed class Player : Entity
             DrawCylinder(shadowPos, R, R, 0.01f, 16, new Color((byte)0, (byte)0, (byte)0, (byte)90));
         }
 
-        if (IsDead)
-        {
-            // Lying on the deck.
-            Vector3 lieStart = feet + new Vector3(0f, R, 0f);
-            DrawCapsule(lieStart, lieStart + Facing * (H - 2f * R), R, 12, 6, new Color((byte)45, (byte)80, (byte)150, (byte)255));
-            return;
-        }
+        rig.Animate(BodyInput(feet), GetFrameTime() * Juice.TimeScale);
+        if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(rig);
+        else rig.Draw(CharacterLook.Explorer);       // the simple body if the model is missing
+    }
 
-        Color body = State switch
+    // ---------------------------------------------------------------- the body (brain -> body)
+
+    readonly CharacterRig rig = new(H);
+
+    /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>
+    public bool GunOut;
+    public float GunLength = 0.3f;
+
+    /// <summary>What the body should do this frame. The rig works out the pose from this.</summary>
+    CharacterInput BodyInput(Vector3 feet)
+    {
+        var c = new CharacterInput
         {
-            PlayerState.Hanging => new Color((byte)230, (byte)160, (byte)60, (byte)255),
-            PlayerState.ClimbingUp => new Color((byte)240, (byte)200, (byte)90, (byte)255),
-            _ => new Color((byte)60, (byte)110, (byte)200, (byte)255),
+            Feet = feet,
+            Facing = Facing,
+            Velocity = Velocity,
+            WalkSpeed = GameSettings.WalkSpeed,
+            RunSpeed = GameSettings.RunSpeed,
+            Lean = State == PlayerState.Grounded ? lean : Vector3.Zero,
+            Crouch = landSquash,
+            Motion = IsDead ? CharacterMotion.Dead : State switch
+            {
+                PlayerState.Hanging => CharacterMotion.Hang,
+                PlayerState.ClimbingUp => CharacterMotion.ClimbUp,
+                PlayerState.Airborne => CharacterMotion.Air,
+                _ => CharacterMotion.Stand,
+            },
         };
 
-        // Squash a little on hard landings, and tip into speeding up / slowing down.
-        float height = H * (1f - 0.14f * landSquash);
-        Vector3 tip = State is PlayerState.Grounded ? lean : Vector3.Zero;
-        DrawCapsule(feet + new Vector3(0f, R, 0f), feet + new Vector3(0f, height - R, 0f) + tip, R, 12, 6, body);
+        if (State is PlayerState.Hanging or PlayerState.ClimbingUp)
+        {
+            // The hands go on the top of the edge, straight in from where the body hangs.
+            Vector3 hang = State == PlayerState.Hanging ? feet : climbStart;
+            Vector3 grip = hang - ledgeNormal * (R + PhysicsWorld.Skin * 2f);
+            grip.Y = hang.Y + GameSettings.HangHandHeight;
+            c.Grip = grip;
+            c.WallNormal = ledgeNormal;
+            c.OnLip = Ledge?.LedgeNormal != Vector3.Zero;
+            c.Shimmy = shimmyVelocity;
+            c.ClimbT = Math.Clamp(climbTimer / GameSettings.ClimbUpTime, 0f, 1f);
+            c.ClimbEnd = climbEnd;
+        }
 
-        // "Nose" so you can see which way the character faces.
-        Vector3 nose = feet + new Vector3(0f, height * 0.8f, 0f) + tip * 0.8f + Facing * (R + 0.05f);
-        DrawSphere(nose, 0.09f, Color.RayWhite);
+        if (GunOut && CanUseWeapons)
+        {
+            // Hands on the gun: the shooting hand on the grip, the other one supporting it.
+            Vector3 muzzle = MuzzlePosition(feet);
+            Vector3 grip = muzzle - Facing * GunLength;
+            c.RightHand = grip + Facing * 0.04f;
+            c.LeftHand = GunLength > 0.45f ? grip + Facing * (GunLength * 0.62f) - Right * 0.03f
+                                           : grip + Facing * 0.02f - Right * 0.06f - new Vector3(0f, 0.02f, 0f);
+        }
+        return c;
     }
 }

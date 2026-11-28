@@ -74,6 +74,8 @@ public sealed class PlayerShooting : Entity
         cooldown = MathF.Max(0f, cooldown - dt);
         HitMarkerTimer -= dt;
         gunVisibleTimer -= dt;
+        player.GunOut = aimBlend >= 0.3f || gunVisibleTimer > 0f;
+        player.GunLength = CurrentWeapon.Automatic ? 0.6f : 0.3f;
 
         if (slots.Count == 0) return;
 

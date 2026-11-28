@@ -13,8 +13,10 @@ string? Arg(string name) => Array.IndexOf(args, name) is int i && i >= 0 && i + 
 string? shots = Arg("--shots");
 string? play = Arg("--play");
 string? selftest = Arg("--selftest");
+string? poses = Arg("--poses");          // "--poses <folder>": a picture of every character pose
+if (poses != null) shots ??= poses;
 if (selftest != null) shots ??= selftest;
-bool editor = selftest != null || play == null && (args.Contains("--editor") || exeName.Contains("Editor", StringComparison.OrdinalIgnoreCase));
+bool editor = selftest != null || play == null && poses == null && (args.Contains("--editor") || exeName.Contains("Editor", StringComparison.OrdinalIgnoreCase));
 
 var config = new EngineConfig(
     Width: editor ? 1600 : GameSettings.WindowWidth,
@@ -36,5 +38,6 @@ else if (shots != null) ShotRunner.Attach(app, shots, play);
 app.Run(() =>
 {
     if (shots != null) app.Target = LoadRenderTexture(config.Width, config.Height);
+    if (poses != null) return new PoseSheetScene();
     return editor ? new EditorScene() : new GameScene(play ?? GameConfig.Current.StartLevel);
 });

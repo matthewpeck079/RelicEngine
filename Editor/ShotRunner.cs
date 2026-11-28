@@ -33,6 +33,23 @@ public static class ShotRunner
                 pending = null;
             }
 
+            if (EngineAppScene(app) is PoseSheetScene sheet)
+            {
+                // The whole line-up, then a close-up of each pose from the front and from the side.
+                int shots = 1 + sheet.Count * 2;
+                if (step < shots)
+                {
+                    sheet.Focus = step == 0 ? -1 : (step - 1) / 2;
+                    sheet.Yaw = step == 0 ? 0.55f : (step % 2 == 1 ? 0.45f : 1.5f);
+                    pending = step == 0 ? "poses_all" : $"pose_{sheet.Focus + 1:00}_{(step % 2 == 1 ? "front" : "side")}";
+                    step++;
+                    nextAt = frame + 23;
+                    return;
+                }
+                app.Quit();
+                return;
+            }
+
             if (playLevel != null)
             {
                 // Game: three views round the player.

@@ -361,29 +361,40 @@ public sealed class Enemy : Entity, IDamageable
 
     public override void Draw3D(float alpha)
     {
-        Vector3 feet = Position;
-
-        if (State == EnemyState.Dead)
+        // Same body as the player, in crew clothes. A hit flashes them white and squashes them.
+        var c = new CharacterInput
         {
-            Vector3 lieStart = feet + new Vector3(0f, R, 0f);
-            DrawCapsule(lieStart, lieStart + Facing * (H - 2f * R), R, 10, 5, MathUtil.Shade(outfit, 0.7f));
-            return;
+            Feet = Position,
+            Facing = Facing,
+            Velocity = State == EnemyState.OnDeck ? velocity : Vector3.Zero,
+            WalkSpeed = 2.5f,
+            RunSpeed = 6f,
+            Squash = squash,
+            Motion = State switch
+            {
+                EnemyState.Dead => CharacterMotion.Dead,
+                EnemyState.Jumping => CharacterMotion.Air,
+                EnemyState.Swimming => CharacterMotion.Swim,
+                EnemyState.Climbing => CharacterMotion.WallClimb,
+                _ => CharacterMotion.Stand,
+            },
+        };
+
+        bool armed = State is EnemyState.OnBoat or EnemyState.OnDeck;
+        Vector3 right = Vector3.Cross(Facing, Vector3.UnitY);
+        Vector3 grip = Position + new Vector3(0f, 1.3f, 0f) + right * 0.2f;
+        if (armed)
+        {
+            c.RightHand = grip + Facing * 0.08f;
+            c.LeftHand = grip + Facing * 0.42f - right * 0.04f;
         }
 
-        bool flashing = hitFlash > 0f;
-        Color body = flashing ? Color.White : outfit;
-
-        // A hit squashes them for a moment (shorter and wider), then they spring back.
-        float sy = 1f - squash, sw = 1f + squash * 0.6f;
-        DrawCapsule(feet + new Vector3(0f, R, 0f), feet + new Vector3(0f, 1.32f * sy, 0f), 0.33f * sw, 10, 5, body);
-        DrawSphere(feet + new Vector3(0f, 1.6f * sy, 0f), 0.2f, flashing ? Color.White : SkinColor);
-        DrawCylinder(feet + new Vector3(0f, 1.62f * sy, 0f), 0.205f, 0.205f, 0.08f, 10, accent); // bandana
-
-        if (State is EnemyState.OnBoat or EnemyState.OnDeck)
-        {
-            Vector3 right = Vector3.Cross(Facing, Vector3.UnitY);
-            Vector3 grip = feet + new Vector3(0f, 1.3f, 0f) + right * 0.2f;
-            DrawCylinderEx(grip, grip + Facing * 0.65f, 0.045f, 0.035f, 6, Color.DarkGray);
-        }
+        rig.Animate(c, GetFrameTime() * Juice.TimeScale);
+        rig.Draw(hitFlash > 0f ? CharacterLook.Flash : look);
+        if (armed) DrawCylinderEx(grip, grip + Facing * 0.65f, 0.045f, 0.035f, 6, Color.DarkGray);
     }
+
+    readonly CharacterRig rig = new(H);
+    CharacterLook? lookCache;
+    CharacterLook look => lookCache ??= CharacterLook.Crew(outfit, accent);
 }
