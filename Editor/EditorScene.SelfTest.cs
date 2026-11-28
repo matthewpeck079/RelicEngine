@@ -67,4 +67,59 @@ public sealed partial class EditorScene
 
     /// <summary>Same as pressing Play.</summary>
     internal void PlaySelfTest() => Play(false);
+
+    internal string[] TestLevelFiles() => LevelFiles();
+
+    internal void OpenForTest(string file)
+    {
+        OpenLevel(file);
+        dialog = Dialog.None;
+    }
+
+    /// <summary>
+    /// A sea level from nothing: an island to fight on, then (from the Story tab) enemy boats, the RPG boat
+    /// and the rescue plane. Times are shortened in the inspector's numbers so the test doesn't wait long.
+    /// </summary>
+    internal List<string> BuildSeaTestLevel(List<string> log)
+    {
+        OpenLevel("");
+        dialog = Dialog.None;
+        L.Name = "Self-test sea";
+        PaletteEntry? Find(string title)
+        {
+            for (int t = 0; t < Palette.Tabs.Length; t++)
+                if (Palette.For(t, L).FirstOrDefault(e => e.Title == title) is PaletteEntry e) return e;
+            return null;
+        }
+        void Put(string title, Vector3 at)
+        {
+            if (Find(title) is not PaletteEntry e) { log.Add($"FAIL  Add panel has \"{title}\""); return; }
+            Place(e, at, false);
+            log.Add($"      placed {title}");
+        }
+
+        // The new level's ground becomes an island: raised out of the water and named "hull" (what boarders climb).
+        Change(() =>
+        {
+            L.Boxes[0].Position = new[] { 0f, 0.5f, 0f };
+            L.Boxes[0].Tag = "hull";
+        });
+        Put("Player start", new Vector3(0, 1, -6));
+        Put("Enemy boats", new Vector3(0, 0, 0));
+        Put("RPG boat", new Vector3(0, 0, 0));
+        Put("Rescue plane", new Vector3(0, 0, 32));
+        Change(() =>
+        {
+            L.EnemyWaves!.FirstBoatDelay = 1f;
+            L.EnemyWaves.MaxBoats = 1;
+            L.EnemyWaves.CrewPerBoat = 2;
+            L.RpgAmbush!.Delay = 0f;
+            L.RpgAmbush.FireDelay = 60f;     // the test fires it itself once the plane has landed
+            L.RescuePlane!.Delay = 0f;
+        });
+        EditorSession.Selection.Clear();
+        Rebuild();
+        log.Add($"      water: {(L.WaterLevel is float w ? $"on at {w}" : "off")}");
+        return CheckLevel().Where(p => p.Serious).Select(p => p.Text).ToList();
+    }
 }

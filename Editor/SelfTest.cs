@@ -158,6 +158,108 @@ public static class SelfTest
         var next = app.CurrentScene as GameScene;
         Check("...then loads the next level", next?.LevelFile == t.ExitLevel, next?.LevelFile ?? app.CurrentScene?.GetType().Name ?? "none");
         snap("selftest_7_next_level");
+
+        // ================================================================ a sea level from nothing
+        report.Add("");
+        report.Add("Building a sea level from nothing (enemy boats, RPG boat, rescue plane):");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) { Check("Back in the editor", false); yield break; }
+        var seaProblems = editor.BuildSeaTestLevel(report);
+        Check("Sea level: level check finds no problems", seaProblems.Count == 0, string.Join("; ", seaProblems));
+        yield return 30;
+        snap("selftest_8_sea_editor");
+        editor.PlaySelfTest();
+        yield return 60;
+        var sea = app.CurrentScene as GameScene;
+        Check("Sea level plays", sea != null && sea.LoadError == null, sea?.LoadError ?? "");
+        if (sea?.TestPlayer is not Player sp) yield break;
+        var director = sea.Entities.OfType<EnemyWaveDirector>().FirstOrDefault();
+        var rpg = sea.Entities.OfType<RpgAmbush>().FirstOrDefault();
+        var plane = sea.Entities.OfType<RescuePlane>().FirstOrDefault();
+        Check("Sea level has water, enemy boats, the RPG boat and the plane", director != null && rpg != null && plane != null,
+              $"boats {director != null}, rpg {rpg != null}, plane {plane != null}");
+        if (director == null || rpg == null || plane == null) yield break;
+
+        double since = GetTime() - 5;
+        bool Logged(string text) => StoryLog.Entries.Any(e => e.Time >= since && e.Text.Contains(text));
+        IEnumerable<int> WaitFor(Func<bool> done, double seconds)
+        {
+            double end = GetTime() + seconds;
+            while (!done() && GetTime() < end)
+            {
+                sp.Heal();   // the test is about the story pieces, not surviving the fight
+                yield return 10;
+            }
+        }
+        void Act(IStoryDebug system, string label)
+        {
+            var action = system.DebugActions.FirstOrDefault(a => a.Label.Contains(label));
+            report.Add(action.Run != null ? $"      (test presses \"{action.Label}\")" : $"      (no \"{label}\" action right now)");
+            action.Run?.Invoke();
+        }
+
+        foreach (int w in WaitFor(() => Logged("Enemy boat 1 sent"), 15)) yield return w;
+        Check("An enemy boat sets off", Logged("Enemy boat 1 sent"), director.DebugStatus.Split('\n')[0]);
+        foreach (int w in WaitFor(() => Logged("Enemy boat 1 stopped"), 60)) yield return w;
+        Check("...and stops by the island with its crew", Logged("Enemy boat 1 stopped"), director.DebugStatus.Split('\n')[0]);
+        snap("selftest_9_enemy_boat");
+        Act(director, "Defeat every enemy");
+        foreach (int w in WaitFor(() => Logged("Boat fight over"), 20)) yield return w;
+        Check("Defeating the crew ends the boat fight", Logged("Boat fight over"));
+        foreach (int w in WaitFor(() => Logged("RPG boat stopped"), 90)) yield return w;
+        Check("Then the RPG boat comes in and stops", Logged("RPG boat stopped"), rpg.DebugStatus.Split('\n')[0]);
+        snap("selftest_10_rpg_boat");
+        foreach (int w in WaitFor(() => Logged("Rescue plane landed"), 90)) yield return w;
+        Check("Then the rescue plane flies in and lands", Logged("Rescue plane landed"), plane.DebugStatus);
+        snap("selftest_11_plane");
+        Act(rpg, "Rocket hits now");
+        foreach (int w in WaitFor(() => app.CurrentScene is LoadingScene, 10)) yield return w;
+        Check("The rocket hit cuts to the cutscene", app.CurrentScene is LoadingScene, app.CurrentScene?.GetType().Name ?? "none");
+
+        // ================================================================ the real levels
+        report.Add("");
+        report.Add("The game's own levels:");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        foreach (string file in editor.TestLevelFiles())
+        {
+            // Saving in the editor must keep everything: load, write the file text, read it back, compare.
+            LevelData original;
+            try { original = LevelLoader.Load(file); }
+            catch (Exception e) { Check($"{file}: loads", false, e.Message); continue; }
+            string before2 = LevelLoader.Snapshot(original);
+            string after = LevelLoader.Snapshot(LevelLoader.FromSnapshot(LevelLoader.ToJson(original)));
+            Check($"{file}: saving from the editor keeps everything", before2 == after,
+                  before2 == after ? $"{original.Boxes.Count} boxes, {original.Decor.Count} scenery" : FirstDifference(before2, after));
+
+            // Open it in the editor and press Play.
+            editor.OpenForTest(file);
+            yield return 20;
+            editor.PlaySelfTest();
+            yield return 90;
+            var g = app.CurrentScene as GameScene;
+            var gp = g?.TestPlayer;
+            Check($"{file}: opens in the editor and plays", g != null && g.LoadError == null && gp != null && !gp.IsDead
+                                                          && gp.State is PlayerState.Grounded or PlayerState.Hanging,
+                  g?.LoadError ?? (gp == null ? "no player" : $"{gp.State} at {Fmt(gp.Position)}"));
+            snap("selftest_level_" + Path.GetFileNameWithoutExtension(file));
+            app.ChangeScene(() => new EditorScene());
+            yield return 30;
+            editor = app.CurrentScene as EditorScene;
+            if (editor == null) yield break;
+        }
+    }
+
+    static string FirstDifference(string a, string b)
+    {
+        int i = 0;
+        while (i < a.Length && i < b.Length && a[i] == b[i]) i++;
+        int from = Math.Max(0, i - 40);
+        return $"differs at {i}: ...{a.Substring(from, Math.Min(80, a.Length - from))} vs ...{b.Substring(from, Math.Min(80, b.Length - from))}";
     }
 
     static string Fmt(Vector3 v) => $"{v.X:0.0}, {v.Y:0.0}, {v.Z:0.0}";
