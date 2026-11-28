@@ -29,8 +29,6 @@ public sealed class GameScene : Scene
     TerrainRenderer? terrain;
     WorldLighting? lighting;
     float deathTimer;
-    int targetTotal;
-    int targetsDestroyed;
     bool deathLogged;
     string? loadError;
 
@@ -128,12 +126,6 @@ public sealed class GameScene : Scene
         {
             Add(new TreasureGlint(LevelLoader.ToVector3(g), player, OnTreasureCollected));
             treasureTotal++;
-        }
-
-        foreach (var t in level.Targets)
-        {
-            Add(new ShootingTarget(world, LevelLoader.ToVector3(t.Position), t.Health, () => targetsDestroyed++));
-            targetTotal++;
         }
 
         var effects = Add(new ShotEffects());
@@ -354,14 +346,9 @@ public sealed class GameScene : Scene
         DrawDamageOverlay(w, h);
 
         ShadowText($"Treasure  {treasureCollected} / {treasureTotal}", 20, 20, 28, Color.Gold);
-        if (targetTotal > 0)
-            ShadowText($"Targets   {targetsDestroyed} / {targetTotal}", 20, 54, 24, new Color((byte)255, (byte)140, (byte)120, (byte)255));
-
         if (treasureFoundTimer > 0f)
             CenteredText(treasureCollected >= treasureTotal ? "All treasure found!" : "Treasure found!",
                          h / 2 - 110, 48, Color.Gold);
-        if (targetTotal > 0 && targetsDestroyed >= targetTotal)
-            CenteredText("All targets down!", h / 2 - 160, 40, new Color((byte)255, (byte)140, (byte)120, (byte)255));
 
         if (!Input.CursorLocked)
             CenteredText("Click to play", h / 2 + 40, 32, Color.RayWhite);

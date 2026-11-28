@@ -1117,7 +1117,7 @@ public sealed partial class EditorScene
             n => Looks.FirstOrDefault(lk => lk.Name == n) is LevelLook lk ? $"{lk.Name}  —  {lk.Description}" : n);
             cy += 44;
             inspector.Draw(L, "level", x, ref cy, width,
-                p => p.Name is not ("Boxes" or "Decor" or "Treasures" or "Glints" or "Targets" or "Guards" or "AmmoPickups"
+                p => p.Name is not ("Boxes" or "Decor" or "Treasures" or "Glints" or "Guards" or "AmmoPickups"
                                    or "PlayerSpawn" or "PlayerSpawnYawDegrees"));
         }
 

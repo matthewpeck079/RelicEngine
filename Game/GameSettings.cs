@@ -152,10 +152,6 @@ public static class GameSettings
     public const float RocketSpeed = 30f;
     public const float LoadingScreenTime = 4f;        // the stand-in cutscene before the next level
 
-    // ---------- Targets ----------
-    public const float TargetDefaultHealth = 100f;
-    public const float TargetRadius = 0.35f;
-    public const float TargetHeight = 1.9f;
 
     // ---------- Pickups ----------
     public const float TreasurePickupRadius = 0.9f;

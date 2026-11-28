@@ -626,7 +626,6 @@ public sealed partial class EditorScene : Scene
                 case Kind.Decor: clip.Decor.Add(LevelLoader.CloneItem(L.Decor[s.Index])); break;
                 case Kind.Glint: clip.Glints.Add((float[])L.Glints[s.Index].Clone()); break;
                 case Kind.Treasure: clip.Treasures.Add((float[])L.Treasures[s.Index].Clone()); break;
-                case Kind.Target: clip.Targets.Add(LevelLoader.CloneItem(L.Targets[s.Index])); break;
                 case Kind.Guard: clip.Guards.Add(LevelLoader.CloneItem(L.Guards[s.Index])); break;
                 case Kind.Ammo: clip.AmmoPickups.Add((float[])L.AmmoPickups[s.Index].Clone()); break;
             }
@@ -650,7 +649,6 @@ public sealed partial class EditorScene : Scene
             foreach (var d in copy.Decor) { L.Decor.Add(d); pasted.Add(new Sel(Kind.Decor, L.Decor.Count - 1)); }
             foreach (var g in copy.Glints) { L.Glints.Add(g); pasted.Add(new Sel(Kind.Glint, L.Glints.Count - 1)); }
             foreach (var t in copy.Treasures) { L.Treasures.Add(t); pasted.Add(new Sel(Kind.Treasure, L.Treasures.Count - 1)); }
-            foreach (var t in copy.Targets) { L.Targets.Add(t); pasted.Add(new Sel(Kind.Target, L.Targets.Count - 1)); }
             foreach (var g in copy.Guards) { L.Guards.Add(g); pasted.Add(new Sel(Kind.Guard, L.Guards.Count - 1)); }
             foreach (var a in copy.AmmoPickups) { L.AmmoPickups.Add(a); pasted.Add(new Sel(Kind.Ammo, L.AmmoPickups.Count - 1)); }
             foreach (var s in pasted) LevelItems.Move(L, s, offset);

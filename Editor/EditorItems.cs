@@ -5,7 +5,7 @@ using RelicEngine.Game;
 namespace RelicEngine.Editor;
 
 /// <summary>Every kind of thing a level holds.</summary>
-public enum Kind { Box, Decor, Glint, Treasure, Target, Spawn, Lane, Rpg, Plane, Guard, Ammo }
+public enum Kind { Box, Decor, Glint, Treasure, Spawn, Lane, Rpg, Plane, Guard, Ammo }
 
 /// <summary>A reference to one thing in the level: its kind and its index in that list.</summary>
 public readonly record struct Sel(Kind Kind, int Index);
@@ -41,7 +41,6 @@ public static class LevelItems
         for (int i = 0; i < l.Decor.Count; i++) yield return new Sel(Kind.Decor, i);
         for (int i = 0; i < l.Glints.Count; i++) yield return new Sel(Kind.Glint, i);
         for (int i = 0; i < l.Treasures.Count; i++) yield return new Sel(Kind.Treasure, i);
-        for (int i = 0; i < l.Targets.Count; i++) yield return new Sel(Kind.Target, i);
         for (int i = 0; i < l.Guards.Count; i++) yield return new Sel(Kind.Guard, i);
         for (int i = 0; i < l.AmmoPickups.Count; i++) yield return new Sel(Kind.Ammo, i);
         if (l.EnemyWaves != null)
@@ -56,7 +55,6 @@ public static class LevelItems
         Kind.Decor => s.Index < l.Decor.Count,
         Kind.Glint => s.Index < l.Glints.Count,
         Kind.Treasure => s.Index < l.Treasures.Count,
-        Kind.Target => s.Index < l.Targets.Count,
         Kind.Spawn => true,
         Kind.Guard => s.Index < l.Guards.Count,
         Kind.Ammo => s.Index < l.AmmoPickups.Count,
@@ -122,7 +120,6 @@ public static class LevelItems
             }
             case Kind.Glint: return $"Hidden treasure {s.Index + 1}";
             case Kind.Treasure: return $"Treasure {s.Index + 1}";
-            case Kind.Target: return $"Shooting target {s.Index + 1}";
             case Kind.Guard: return $"Enemy {s.Index + 1}  ·  {l.Guards[s.Index].Type}";
             case Kind.Ammo: return $"Ammo {s.Index + 1}";
             case Kind.Spawn: return "Player start";
@@ -148,7 +145,6 @@ public static class LevelItems
         Kind.Ammo => Theme.Hex(0x9AAF5C),
         Kind.Decor => Theme.Hex(0x6FA35A),
         Kind.Glint or Kind.Treasure => Theme.Hex(0xF2C14E),
-        Kind.Target => Theme.Hex(0xE5534B),
         Kind.Spawn => Theme.Hex(0x5DBB63),
         Kind.Lane => Theme.Hex(0xE88B3D),
         Kind.Rpg => Theme.Hex(0xD9534F),
@@ -176,11 +172,6 @@ public static class LevelItems
             }
             case Kind.Glint: return Around(V(l.Glints[s.Index]) + new Vector3(0, 0.15f, 0), 0.3f);
             case Kind.Treasure: return Around(V(l.Treasures[s.Index]) + new Vector3(0, 0.3f, 0), 0.35f);
-            case Kind.Target:
-            {
-                Vector3 p = V(l.Targets[s.Index].Position);
-                return new BoundingBox(p + new Vector3(-0.45f, 0, -0.45f), p + new Vector3(0.45f, 2f, 0.45f));
-            }
             case Kind.Spawn:
             {
                 Vector3 p = V(l.PlayerSpawn);
@@ -299,7 +290,6 @@ public static class LevelItems
             }
             case Kind.Glint: l.Glints[s.Index] = Fix3(l.Glints[s.Index]); Add(l.Glints[s.Index], d); break;
             case Kind.Treasure: l.Treasures[s.Index] = Fix3(l.Treasures[s.Index]); Add(l.Treasures[s.Index], d); break;
-            case Kind.Target: l.Targets[s.Index].Position = Fix3(l.Targets[s.Index].Position); Add(l.Targets[s.Index].Position, d); break;
             case Kind.Guard: l.Guards[s.Index].Position = Fix3(l.Guards[s.Index].Position); Add(l.Guards[s.Index].Position, d); break;
             case Kind.Ammo: l.AmmoPickups[s.Index] = Fix3(l.AmmoPickups[s.Index]); Add(l.AmmoPickups[s.Index], d); break;
             case Kind.Spawn: l.PlayerSpawn = Fix3(l.PlayerSpawn); Add(l.PlayerSpawn, d); break;
@@ -452,7 +442,6 @@ public static class LevelItems
             Kind.Decor => AddTo(l.Decor, LevelLoader.CloneItem(l.Decor[s.Index]), Kind.Decor),
             Kind.Glint => AddTo(l.Glints, (float[])Fix3(l.Glints[s.Index]).Clone(), Kind.Glint),
             Kind.Treasure => AddTo(l.Treasures, (float[])Fix3(l.Treasures[s.Index]).Clone(), Kind.Treasure),
-            Kind.Target => AddTo(l.Targets, LevelLoader.CloneItem(l.Targets[s.Index]), Kind.Target),
             Kind.Guard => AddTo(l.Guards, LevelLoader.CloneItem(l.Guards[s.Index]), Kind.Guard),
             Kind.Ammo => AddTo(l.AmmoPickups, (float[])Fix3(l.AmmoPickups[s.Index]).Clone(), Kind.Ammo),
             Kind.Lane => AddTo(l.EnemyWaves!.Lanes, LevelLoader.CloneItem(l.EnemyWaves.Lanes[s.Index]), Kind.Lane),
@@ -485,7 +474,6 @@ public static class LevelItems
             case Kind.Decor: l.Decor.RemoveAt(s.Index); break;
             case Kind.Glint: l.Glints.RemoveAt(s.Index); break;
             case Kind.Treasure: l.Treasures.RemoveAt(s.Index); break;
-            case Kind.Target: l.Targets.RemoveAt(s.Index); break;
             case Kind.Guard: l.Guards.RemoveAt(s.Index); break;
             case Kind.Ammo: l.AmmoPickups.RemoveAt(s.Index); break;
             case Kind.Lane: l.EnemyWaves!.Lanes.RemoveAt(s.Index); break;
@@ -499,7 +487,6 @@ public static class LevelItems
     {
         Kind.Box => l.Boxes[s.Index],
         Kind.Decor => l.Decor[s.Index],
-        Kind.Target => l.Targets[s.Index],
         Kind.Guard => l.Guards[s.Index],
         Kind.Lane => l.EnemyWaves!.Lanes[s.Index],
         Kind.Rpg => l.RpgAmbush,

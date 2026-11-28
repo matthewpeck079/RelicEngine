@@ -28,7 +28,6 @@ public sealed class LevelData
     public LightingData? Lighting { get; set; }              // sunlight, shade and fog (off when left out)
     public List<float[]> Treasures { get; set; } = new();
     public List<float[]> Glints { get; set; } = new();    // hidden collectibles: tiny golden glows on the ground
-    public List<TargetData> Targets { get; set; } = new();
     public EnemyWaveData? EnemyWaves { get; set; }          // ocean levels only (needs waterLevel)
     public RescuePlaneData? RescuePlane { get; set; }        // story ending (needs waterLevel)
     public RpgAmbushData? RpgAmbush { get; set; }            // scripted RPG boat that ends the level (needs waterLevel)
@@ -320,12 +319,6 @@ public sealed class LightingData
     public string AmbientColor { get; set; } = "#8A9298";      // light in the shade
     public float FogStart { get; set; } = 30f;
     public float FogEnd { get; set; } = 140f;                   // the fog color is the level's skyColor
-}
-
-public sealed class TargetData
-{
-    public float[] Position { get; set; } = new float[3]; // feet position
-    public float Health { get; set; } = GameSettings.TargetDefaultHealth;
 }
 
 public sealed class BoxData : ThingData

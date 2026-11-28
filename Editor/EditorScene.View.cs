@@ -183,7 +183,7 @@ public sealed partial class EditorScene
 
     /// <summary>
     /// Things the game shows differently (or not at all) get a marker: the player start, invisible walls,
-    /// event zones, enemies, treasure, ammo, targets, boat routes and the plane's flight path.
+    /// event zones, enemies, treasure, ammo, boat routes and the plane's flight path.
     /// </summary>
     public static void DrawMarkers(LevelData l, bool showCollision, bool thumbnail)
     {
@@ -243,12 +243,6 @@ public sealed partial class EditorScene
             Vector3 p = LevelLoader.ToVector3(t);
             DrawCube(p + new Vector3(0, 0.3f, 0), 0.5f, 0.4f, 0.35f, Theme.Hex(0xD9A520));
             DrawCubeWires(p + new Vector3(0, 0.3f, 0), 0.5f, 0.4f, 0.35f, Theme.Hex(0xF2C14E));
-        }
-        foreach (var t in l.Targets)
-        {
-            Vector3 p = LevelLoader.ToVector3(t.Position);
-            DrawCylinder(p, 0.05f, 0.05f, 1.2f, 6, Theme.Hex(0x8A8A8A));
-            DrawCylinder(p + new Vector3(0, 1.2f, 0), 0.45f, 0.45f, 0.08f, 20, Theme.Hex(0xE5534B));
         }
 
         // Boat routes: a line from where the boat starts to where it stops

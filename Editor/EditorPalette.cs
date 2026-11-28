@@ -199,11 +199,6 @@ public static class Palette
                 l.AmmoPickups.Add(At(p));
                 return new Sel(Kind.Ammo, l.AmmoPickups.Count - 1);
             }),
-            E("Shooting target", "Something to shoot at", Theme.Danger, (l, p) =>
-            {
-                l.Targets.Add(new TargetData { Position = At(p) });
-                return new Sel(Kind.Target, l.Targets.Count - 1);
-            }),
             E(level.EnemyWaves == null ? "Enemy boats" : "Boat route",
                 level.EnemyWaves == null ? "Boats of enemies that come one by one (adds water)" : "Another route for the enemy boats",
                 Theme.Hex(0xE88B3D), (l, p) =>
