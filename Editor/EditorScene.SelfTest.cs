@@ -74,6 +74,8 @@ public sealed partial class EditorScene
     internal LevelData TestLevel => L;
     internal Tool TestTool => EditorSession.Tool;
     internal List<Sel> TestSelection => EditorSession.Selection;
+    internal string TestDialog => dialog.ToString();
+    internal void TestCloseDialog() => dialog = Dialog.None;
     internal Vector2 ScreenOf(Vector3 p) => Raylib_cs.Raylib.GetWorldToScreen(p, cam);
     internal bool TestGroundUnder(Vector2 screen, out Vector3 p) => SurfaceUnder(screen, out p);
 

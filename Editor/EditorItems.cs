@@ -269,6 +269,10 @@ public static class LevelItems
                 d.Turn = ((d.Turn ?? (d.Flip == true ? 2 : 0)) + 1) % 4;
                 return true;
             }
+            case Kind.Spawn:
+                // A quarter turn of which way the player faces when the level starts.
+                l.PlayerSpawnYawDegrees = ((MathF.Round(l.PlayerSpawnYawDegrees / 90f) * 90f + 90f) % 360f + 360f) % 360f;
+                return true;
         }
         return false;
     }

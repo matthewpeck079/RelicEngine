@@ -407,6 +407,34 @@ public static class SelfTest
               Vector3.Distance(moved, blockPos) > 1f && MathF.Abs(moved.Y - block.Size[1] / 2 - dropPoint.Y) < 0.05f,
               $"{Fmt(blockPos)} -> {Fmt(moved)}");
 
+        // The overview map: clicking it moves the view there
+        if (Has("map", out var mapMid))
+        {
+            var fBefore = EditorSession.Focus;
+            var mr = editor.Clickable["map"];
+            foreach (int f in Click(new Vector2(mr.X + 12, mr.Y + 12))) yield return f;
+            Check("Clicking the overview map moves the view there", Vector3.Distance(fBefore, EditorSession.Focus) > 2f,
+                  $"{Fmt(fBefore)} -> {Fmt(EditorSession.Focus)}");
+            foreach (int f in Click(mapMid)) yield return f;
+        }
+        else Check("The overview map is on screen", false);
+
+        // The title opens this level's settings
+        if (Has("title", out var titleAt)) foreach (int f in Click(titleAt)) yield return f;
+        Check("Clicking the level's name opens its settings", editor.TestDialog == "Level", editor.TestDialog);
+        editor.TestCloseDialog();
+        yield return 3;
+
+        // The player start turns with the bubble's Turn button
+        EditorSession.Selected = new Sel(Kind.Spawn, 0);
+        yield return 4;
+        float startYaw0 = lv.PlayerSpawnYawDegrees;
+        if (Has("bubble:Turn", out var turnBtn)) foreach (int f in Click(turnBtn)) yield return f;
+        Check("Turn turns the player start a quarter turn", MathF.Abs(((lv.PlayerSpawnYawDegrees - startYaw0) % 360 + 360) % 360 - 90f) < 0.5f,
+              $"{startYaw0:0} -> {lv.PlayerSpawnYawDegrees:0} degrees");
+        EditorSession.Selected = null;
+        yield return 3;
+
         // An event: drag a Message in; it goes straight to typing; switch it to a checkpoint; Test it
         if (Has("tab:Story", out var storyTab)) foreach (int f in Click(storyTab)) yield return f;
         yield return 3;

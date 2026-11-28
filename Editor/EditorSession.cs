@@ -53,6 +53,7 @@ public static class EditorSession
     public static float SnapStep = 0.5f;
     public static bool ShowGrid = true;
     public static bool ShowCollision = true;
+    public static bool ShowMap = true;            // the overview map in the corner
 
     /// <summary>Off (simple mode): just the bar of pictures and the bubble. On: every setting with numbers, and the list.</summary>
     public static bool Advanced;

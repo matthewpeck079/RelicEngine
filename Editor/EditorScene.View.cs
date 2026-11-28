@@ -1,5 +1,6 @@
 using System.Numerics;
 using Raylib_cs;
+using RelicEngine.Core;
 using RelicEngine.Game;
 using static Raylib_cs.Raylib;
 
@@ -8,6 +9,9 @@ namespace RelicEngine.Editor;
 /// <summary>The 3D view: the level as the game draws it, plus markers, the stamp ghost and handles.</summary>
 public sealed partial class EditorScene
 {
+    static readonly CharacterRig spawnRig = new(GameSettings.PlayerHeight);
+    static readonly List<CharacterRig> guardRigs = new();
+
     static readonly Color ZoneColor = Theme.Hex(0xB07CE8);
     static readonly Color CollisionColor = Theme.Hex(0x47B5C9);
 
@@ -214,17 +218,37 @@ public sealed partial class EditorScene
         {
             float yaw = l.PlayerSpawnYawDegrees * MathF.PI / 180f;
             Vector3 face = new(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
-            DrawCapsule(spawn + new Vector3(0, 0.35f, 0), spawn + new Vector3(0, 1.45f, 0), 0.35f, 10, 4, Theme.Fade(Theme.Good, 0.85f));
+            // The explorer himself, breathing, facing the way the level starts.
+            spawnRig.Animate(new CharacterInput
+            {
+                Motion = CharacterMotion.Stand, Feet = spawn, Facing = face,
+                WalkSpeed = GameSettings.WalkSpeed, RunSpeed = GameSettings.RunSpeed,
+            }, GetFrameTime());
+            if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(spawnRig);
+            else spawnRig.Draw(CharacterLook.Explorer);
             DrawLine3D(spawn + new Vector3(0, 0.05f, 0), spawn + new Vector3(0, 0.05f, 0) + face * 1.4f, Theme.Good);
             DrawSphere(spawn + new Vector3(0, 0.05f, 0) + face * 1.4f, 0.09f, Theme.Good);
         }
 
-        foreach (var g in l.Guards)
+        // Enemies: the crew member in their own clothes, rifle up, facing the player start (they turn to you in the game).
+        while (guardRigs.Count < l.Guards.Count) guardRigs.Add(new CharacterRig(GameSettings.EnemyHeight));
+        for (int i = 0; i < l.Guards.Count; i++)
         {
+            var g = l.Guards[i];
             Vector3 p = LevelLoader.ToVector3(g.Position);
-            DrawCapsule(p + new Vector3(0, 0.38f, 0), p + new Vector3(0, 1.47f, 0), 0.38f, 10, 4, Theme.Hex(0x8E3A33));
-            DrawSphere(p + new Vector3(0, 1.62f, 0), 0.2f, Theme.Hex(0xC9A27E));
-            DrawCube(p + new Vector3(0.3f, 1.2f, 0.25f), 0.08f, 0.08f, 0.6f, Theme.Hex(0x2A2A2A));
+            var def = EnemyTypes.Find(g.Type);
+            Vector3 toStart = spawn - p; toStart.Y = 0f;
+            Vector3 f = toStart.LengthSquared() > 0.01f ? Vector3.Normalize(toStart) : Vector3.UnitZ;
+            Vector3 right = Vector3.Cross(f, Vector3.UnitY);
+            Vector3 grip = p + new Vector3(0f, 1.3f, 0f) + right * 0.2f;
+            guardRigs[i].Animate(new CharacterInput
+            {
+                Motion = CharacterMotion.Stand, Feet = p, Facing = f, WalkSpeed = 2.5f, RunSpeed = 6f,
+                RightHand = grip + f * 0.08f, LeftHand = grip + f * 0.42f - right * 0.04f,
+            }, GetFrameTime());
+            guardRigs[i].Draw(CharacterLook.Crew(MathUtil.ParseHexColor(def.OutfitColor, Color.DarkGreen),
+                                                 MathUtil.ParseHexColor(def.AccentColor, Color.Maroon)));
+            DrawCylinderEx(grip, grip + f * 0.65f, 0.045f, 0.035f, 6, Theme.Hex(0x2A2A2A));
         }
         foreach (var a in l.AmmoPickups)
         {

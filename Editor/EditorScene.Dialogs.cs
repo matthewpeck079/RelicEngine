@@ -9,7 +9,7 @@ namespace RelicEngine.Editor;
 /// <summary>Pop-up windows: open, save as, new level, the whole game, level check, help.</summary>
 public sealed partial class EditorScene
 {
-    enum Dialog { None, Open, SaveAs, New, Help, Game, Check }
+    enum Dialog { None, Open, SaveAs, New, Help, Game, Check, Level }
     Dialog dialog;
     string dialogText = "";
     GameConfigData? gameDraft;
@@ -38,8 +38,8 @@ public sealed partial class EditorScene
     void DrawDialog(int w, int h)
     {
         DrawRectangle(0, 0, w, h, Theme.Hex(0x1A120A, 140));
-        float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, Dialog.New => 640, _ => 460 };
-        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 660, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
+        float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check or Dialog.Level => 600, Dialog.New => 640, _ => 460 };
+        float dh = dialog switch { Dialog.Level => L.WaterLevel != null ? 560 : 480, Dialog.Open => 500, Dialog.Help => 740, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
         var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
         Ui.Block(new Rectangle(0, 0, w, h));
         Ui.Paper(box);
@@ -136,6 +136,9 @@ public sealed partial class EditorScene
             case Dialog.Game:
                 if (DrawGameDialog(box, x, y, cw)) close = true;
                 break;
+            case Dialog.Level:
+                if (DrawLevelDialog(box, x, y, cw)) close = true;
+                break;
             case Dialog.Check:
                 if (DrawCheckDialog(box, x, y, cw)) close = true;
                 break;
@@ -152,6 +155,8 @@ public sealed partial class EditorScene
                     ("5. Move it", "Drag it: it slides over the ground and onto other things. Shift + drag lifts it up and down."),
                     ("6. Play", "Press Play (top right). Press F4 in the game to come back here."),
                     ("Looking around", "Drag empty ground to slide the view. Right-drag to turn it. Scroll to zoom. Or use the buttons bottom right (the house goes back to the start)."),
+                    ("The map", "Bottom left: the whole level from above, north up. Click or drag on it to look there. M hides it."),
+                    ("This level", "Click the level's name at the top: its name, opening line, water, and which way the player starts."),
                     ("Menu", "New, open and save, the level's look, the whole game. Advanced mode shows every setting with numbers."),
                 };
                 foreach (var (head, text) in lines)

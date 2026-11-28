@@ -72,10 +72,11 @@ public sealed class TileMapData
     public float BaseY { get; set; }                       // the top of a height-0 cell
     public List<int[]> Cells { get; set; } = new();        // [x, z, height, material]
 
-    public static readonly string[] MaterialNames = { "Grass", "Rock", "Stone", "Sand", "Wood" };
+    public static readonly string[] MaterialNames = { "Grass", "Rock", "Stone", "Sand", "Wood", "Dirt path" };
     static readonly (string Color, string? Surface)[] Materials =
     {
         ("#566E37", "ground"), ("#7A766C", "rock"), ("#8A8670", "stone"), ("#C9B27A", null), ("#8B6A43", "bark"),
+        ("#6E5232", "ground"),
     };
     public static string MaterialColor(int m) => Materials[Math.Clamp(m, 0, Materials.Length - 1)].Color;
 

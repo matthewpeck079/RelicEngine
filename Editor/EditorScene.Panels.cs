@@ -38,6 +38,7 @@ public sealed partial class EditorScene
         }
         else DrawBubble(w, dock);
         DrawCameraPad(w, dock);
+        DrawMiniMap(dock);
         DrawDock(dock);
         DrawTopLeft();
         DrawTitle(w);
@@ -87,7 +88,13 @@ public sealed partial class EditorScene
         float sx = r.X + (pw - sw) / 2;
         DrawCircle((int)sx + 4, (int)r.Y + 39, 3.5f, EditorSession.Dirty ? Theme.Accent : Theme.Good);
         Ui.Text(sub, sx + 12, r.Y + 31, 12, EditorSession.Dirty ? Theme.Accent : Theme.TextDim);
-        if (Ui.Hover(r)) Ui.Hint = EditorSession.Dirty ? "Ctrl+S saves (or Menu > Save)" : "Everything is saved";
+        if (Ui.Hover(r))
+        {
+            Ui.Hint = "Click for this level's settings: name, opening line, water, which way you start. "
+                      + (EditorSession.Dirty ? "Ctrl+S saves" : "Everything is saved");
+            if (Ui.Pressed && dialog == Dialog.None) dialog = Dialog.Level;
+        }
+        Clickable["title"] = r;
     }
 
     void DrawTopRight(int w)
@@ -140,11 +147,13 @@ public sealed partial class EditorScene
                 }));
         items.AddRange(new (int, string, string, bool?, Action)[]
         {
+            (Icon.Pencil, "This level", "", null, () => dialog = Dialog.Level),
             (Icon.Game, "The whole game", "", null, OpenGameDialog),
             (Icon.Check, "Check this level", "", null, OpenCheckDialog),
             (0, "", "", null, () => { }),
             (Icon.Grid, "Show the grid", "G", EditorSession.ShowGrid, () => EditorSession.ShowGrid = !EditorSession.ShowGrid),
             (Icon.Eye, "Show invisible things", "", EditorSession.ShowCollision, () => EditorSession.ShowCollision = !EditorSession.ShowCollision),
+            (Icon.Map, "Show the map", "M", EditorSession.ShowMap, () => EditorSession.ShowMap = !EditorSession.ShowMap),
             (Icon.Snap, "Snap", EditorSession.Snap ? Ui.Format(EditorSession.SnapStep) + " m" : "off", null, CycleSnap),
             (Icon.Settings, "Advanced mode", "", EditorSession.Advanced, () =>
             {

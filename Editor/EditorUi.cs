@@ -62,13 +62,13 @@ public static class Icon
         Kits = 0xEA86, Here = 0xE81D, Info = 0xE946, Close = 0xE711, Up = 0xE70E, Layers = 0xE81E, Settings = 0xE713,
         Flag = 0xE7C1, Box = 0xE7B8, Menu = 0xE700, List = 0xEA37, Expand = 0xE70E, Collapse = 0xE70D,
         Message = 0xE8BD, Exit = 0xE72A, Left = 0xE76B, Minus = 0xE738, Home = 0xE80F, Bigger = 0xE740, Smaller = 0xE73F,
-        Pencil = 0xE70F;
+        Pencil = 0xE70F, Map = 0xE707;
 
     public static readonly int[] All =
     {
         New, Open, Save, SaveAs, Undo, Redo, Play, Help, Game, Check, Tick, Select, Place, Erase, Copy, Turn, Drop, Focus,
         Delete, Grid, Eye, Hidden, Search, ChevronDown, ChevronRight, Warning, Error, Snap, Build, Models, Nature, Decor,
-        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box, Menu, List, Message, Exit, Left, Minus, Home, Bigger, Smaller, Pencil,
+        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box, Menu, List, Message, Exit, Left, Minus, Home, Bigger, Smaller, Pencil, Map,
     };
 }
 

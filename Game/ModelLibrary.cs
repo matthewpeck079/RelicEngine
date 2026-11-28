@@ -108,9 +108,13 @@ public static class ModelLibrary
     public static Vector3? Size(string name) => Get(name) is { } e ? e.Box.Max - e.Box.Min : null;
 
     /// <summary>Every model in Content/Models, by name.</summary>
+    /// <summary>Animated characters (skinned, posed by CharacterRig): not props to place.</summary>
+    public static readonly string[] CharacterModels = { "explorer" };
+
     public static string[] Available()
         => Directory.Exists(Folder)
-            ? Directory.GetFiles(Folder, "*.glb").Select(f => Path.GetFileNameWithoutExtension(f)).OrderBy(n => n).ToArray()
+            ? Directory.GetFiles(Folder, "*.glb").Select(f => Path.GetFileNameWithoutExtension(f))
+                       .Where(n => !CharacterModels.Contains(n)).OrderBy(n => n).ToArray()
             : Array.Empty<string>();
 
     /// <summary>

@@ -74,6 +74,15 @@ public sealed partial class EditorScene
             case 19:
                 EditorSession.Selected = null;
                 return "20_event_labels";
+            case 20:
+                L.StartSubtitle = "The island. Finally.";
+                dialog = Dialog.Level;
+                return "21_this_level";
+            case 21:
+                dialog = Dialog.None;
+                menuOpen = false;
+                EditorSession.Selected = new Sel(Kind.Spawn, 0);
+                return "22_player_start_selected";
             case 17:
                 menuOpen = true;
                 menuLooks = true;

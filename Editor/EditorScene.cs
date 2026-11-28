@@ -498,6 +498,7 @@ public sealed partial class EditorScene : Scene
             else EditorSession.Selected = null;
         }
         if (!ctrl && IsKeyPressed(KeyboardKey.G)) EditorSession.ShowGrid = !EditorSession.ShowGrid;
+        if (!ctrl && IsKeyPressed(KeyboardKey.M)) EditorSession.ShowMap = !EditorSession.ShowMap;
         if (!ctrl && IsKeyPressed(KeyboardKey.One)) SetTool(Tool.Select);
         if (!ctrl && IsKeyPressed(KeyboardKey.Two) && EditorSession.StampTitle.Length > 0) SetTool(Tool.Stamp);
         if (!ctrl && IsKeyPressed(KeyboardKey.Three)) SetTool(Tool.Erase);
