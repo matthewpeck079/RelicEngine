@@ -19,11 +19,15 @@ public sealed partial class EditorScene
     double armTime;
     const float M = 14f, DockH = 172f;
 
+    // Where things were drawn last frame (the self-test clicks them like a person would).
+    internal readonly Dictionary<string, Rectangle> Clickable = new();
+
     Rectangle DockRect => new(M, GetScreenHeight() - M - DockH, GetScreenWidth() - 2 * M, DockH);
 
     protected override void DrawHud()
     {
         int w = GetScreenWidth(), h = GetScreenHeight();
+        Clickable.Clear();
         var dock = DockRect;
         DrawViewOverlay(dock);
         if (EditorSession.Advanced)
@@ -227,6 +231,7 @@ public sealed partial class EditorScene
             string label = Palette.Tabs[i];
             float cw = Ui.Measure(label, 14, true) + 46;
             var r = new Rectangle(x, dock.Y + 12, cw, 34);
+            Clickable["tab:" + label] = r;
             bool active = EditorSession.PaletteTab == i, hover = Ui.Hover(r);
             var pr = Ui.Pop($"tab{i}", r, hover && !active, hover && Ui.Down);
             Ui.RoundFill(pr, active ? Theme.AccentSoft : hover ? Theme.ButtonHover : Theme.Fade(Theme.Button, 0f), 17f);
@@ -266,6 +271,7 @@ public sealed partial class EditorScene
             var r = new Rectangle(strip.X + 4 + i * (cardW + gap) - paletteScroll, strip.Y + 2, cardW, strip.Height - 12);
             if (r.X + r.Width < strip.X || r.X > strip.X + strip.Width) continue;
             var e = entries[i];
+            Clickable["card:" + e.Title] = r;
             bool armed = EditorSession.Tool == Tool.Stamp && EditorSession.StampTitle == e.Title;
             bool hover = Ui.Hover(r) && Ui.Hover(strip);
             var pr = Ui.Pop("card" + e.Title, r, hover, hover && Ui.Down, 1.07f);
@@ -406,6 +412,7 @@ public sealed partial class EditorScene
                 continue;
             }
             var r = new Rectangle(x, y, bw - 4, bh);
+            Clickable["bubble:" + b.Label] = r;
             bool hover = b.Enabled && Ui.Hover(r);
             if (Ui.Hover(r)) Ui.Hint = b.Hint;
             var pr = Ui.Pop("bub" + b.Label, r, hover, hover && Ui.Down, 1.08f);
@@ -437,6 +444,7 @@ public sealed partial class EditorScene
         {
             var o = opts[i];
             var r = new Rectangle(box.X + 12 + i * ow, y, ow - 6, 34);
+            Clickable["event:" + o.Label] = r;
             bool on = ev == o.K, hover = Ui.Hover(r);
             if (hover) Ui.Hint = o.Hint;
             Color oc = o.K == LevelItems.EventKind.None ? Theme.TextDim : LevelItems.EventColor(o.K switch
@@ -465,7 +473,8 @@ public sealed partial class EditorScene
         if (ev == LevelItems.EventKind.Message)
         {
             Ui.Text("Words", box.X + 14, y + 8, 14, Theme.TextDim);
-            if (Ui.TextField("bubble-say", new Rectangle(box.X + 92, y, width - 106, 34), first.Say ?? "", out string typed, "What the player sees on screen"))
+            if (Ui.TextField("bubble-say", new Rectangle(box.X + 92, y, width - 106, 34), first.Say ?? "", out string typed, "What the player sees on screen")
+                && typed.Trim().Length > 0)   // left empty: keep the old words (pick Nothing to remove the message)
             {
                 var targets = Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().ToList();
                 Edit("bubble-say", () => { foreach (var t in targets) t.Say = typed; });
@@ -494,6 +503,7 @@ public sealed partial class EditorScene
         }
         if (ev != LevelItems.EventKind.None)
         {
+            Clickable["event:Test it"] = new Rectangle(box.X + 12, y + 2, width - 24, 36);
             if (Ui.IconButton(new Rectangle(box.X + 12, y + 2, width - 24, 36), Icon.Play, "Test it: play from right here", Ui.Style.Normal,
                               "Starts the game just in front of this, so you can walk in and see what happens. F4 comes back"))
                 PlayAt(TestSpot(min, max));
@@ -529,7 +539,10 @@ public sealed partial class EditorScene
             };
         });
         if (k == LevelItems.EventKind.Message)
-            Ui.StartTyping("bubble-say", Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().FirstOrDefault()?.Say ?? "");
+        {
+            string say = Selection.Select(s => LevelItems.Thing(L, s)).OfType<ThingData>().FirstOrDefault()?.Say ?? "";
+            Ui.StartTyping("bubble-say", say == "Type your message here" ? "" : say);
+        }
     }
 
     void ResizeSelection(float f)
@@ -625,8 +638,12 @@ public sealed partial class EditorScene
             (Icon.Home, "home", "Back to the player start"),
         };
         for (int i = 0; i < buttons.Length; i++)
-            if (Ui.IconButton(new Rectangle(r.X + 5 + i * 42, r.Y + 5, 40, 40), buttons[i].Icon, "", Ui.Style.Ghost, buttons[i].Hint))
+        {
+            var br = new Rectangle(r.X + 5 + i * 42, r.Y + 5, 40, 40);
+            Clickable["camera:" + buttons[i].What] = br;
+            if (Ui.IconButton(br, buttons[i].Icon, "", Ui.Style.Ghost, buttons[i].Hint))
                 CameraButton(buttons[i].What);
+        }
     }
 
     // ================================================================ advanced mode: the list of everything

@@ -51,6 +51,7 @@ public static class SelfTest
             if (more) { waitUntil = frame + script.Current; return; }
             finished = true;
             Input.FakeDown.Clear();
+            Ui.FakeMouse = null;
             report.Add("");
             report.Add($"{passed} passed, {failed} failed");
             File.WriteAllLines(Path.Combine(folder, "selftest_report.txt"), report);
@@ -286,6 +287,148 @@ public static class SelfTest
         bool looksOk = true;
         for (int i = 0; i < EditorScene.Looks.Length; i++) looksOk &= editor.ApplyLookForTest(i);
         Check("Every look applies in one click", looksOk, string.Join(", ", EditorScene.Looks.Select(l => l.Name)));
+
+        // ================================================================ the editor, used with a mouse
+        report.Add("");
+        report.Add("Using the editor with the mouse (a pretend mouse: drag, click, scroll, right-drag):");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        editor.NewFromStartForTest(0);
+        yield return 30;
+        var lv = editor.TestLevel;
+        var view = new Vector2(GetScreenWidth() / 2f, GetScreenHeight() * 0.45f);
+        Ui.FakeMouse = view;
+        yield return 3;
+
+        IEnumerable<int> Drag(Vector2 from, Vector2 to, bool right = false)
+        {
+            Ui.FakeMouse = from;
+            yield return 2;
+            if (right) Ui.FakeRight = true; else Ui.FakeLeft = true;
+            yield return 2;
+            for (int k = 1; k <= 12; k++)
+            {
+                Ui.FakeMouse = Vector2.Lerp(from, to, k / 12f);
+                yield return 1;
+            }
+            yield return 2;
+            Ui.FakeLeft = false;
+            Ui.FakeRight = false;
+            yield return 3;
+        }
+        IEnumerable<int> Click(Vector2 at, bool right = false)
+        {
+            Ui.FakeMouse = at;
+            yield return 2;
+            if (right) Ui.FakeRight = true; else Ui.FakeLeft = true;
+            yield return 2;
+            Ui.FakeLeft = false;
+            Ui.FakeRight = false;
+            yield return 4;
+        }
+        Vector2 Mid(Raylib_cs.Rectangle r) => new(r.X + r.Width / 2, r.Y + r.Height / 2);
+        bool Has(string key, out Vector2 at)
+        {
+            bool ok = editor!.Clickable.TryGetValue(key, out var r);
+            at = ok ? Mid(r) : default;
+            return ok;
+        }
+
+        // Slide the view by dragging the ground
+        Vector3 groundPos = LevelLoader.ToVector3(lv.Boxes[0].Position);
+        Vector3 focus0 = EditorSession.Focus;
+        foreach (int f in Drag(view, view + new Vector2(240, 60))) yield return f;
+        Check("Dragging the ground slides the view (and leaves the ground where it is)",
+              Vector3.Distance(EditorSession.Focus, focus0) > 1f && LevelLoader.ToVector3(lv.Boxes[0].Position) == groundPos,
+              $"view moved {Vector3.Distance(EditorSession.Focus, focus0):0.0} m");
+
+        float dist0 = EditorSession.Distance;
+        Ui.FakeMouse = view;
+        Ui.FakeWheel = 2f;
+        yield return 4;
+        Check("Scrolling zooms in", EditorSession.Distance < dist0 * 0.8f, $"{dist0:0.0} -> {EditorSession.Distance:0.0} m");
+
+        float yaw0 = EditorSession.Yaw;
+        foreach (int f in Drag(view, view + new Vector2(180, 0), right: true)) yield return f;
+        Check("Right-drag turns the view", MathF.Abs(EditorSession.Yaw - yaw0) > 0.3f, $"turned {MathF.Abs(EditorSession.Yaw - yaw0) * 57.3f:0} degrees");
+
+        if (Has("camera:home", out var home)) foreach (int f in Click(home)) yield return f;
+        Vector3 spawnPt = LevelLoader.ToVector3(lv.PlayerSpawn);
+        Check("The house button goes back to the player start", Vector3.Distance(EditorSession.Focus, spawnPt + Vector3.UnitY) < 0.5f,
+              $"looking at {Fmt(EditorSession.Focus)}");
+        yield return 5;
+
+        // Drag a Block from the bar into the level
+        if (Has("tab:Build", out var buildTab)) foreach (int f in Click(buildTab)) yield return f;
+        yield return 3;
+        int boxes0 = lv.Boxes.Count;
+        Vector2 drop = view + new Vector2(-120, 40);
+        editor.TestGroundUnder(drop, out Vector3 dropPoint);
+        if (Has("card:Block", out var blockCard)) foreach (int f in Drag(blockCard, drop)) yield return f;
+        var block = lv.Boxes.Count > boxes0 ? lv.Boxes[^1] : null;
+        Vector3 blockPos = block != null ? LevelLoader.ToVector3(block.Position) : Vector3.Zero;
+        Check("Dragging a picture from the bar into the level places it there",
+              block != null && Vector2.Distance(new(blockPos.X, blockPos.Z), new(dropPoint.X, dropPoint.Z)) < 1f
+              && MathF.Abs(blockPos.Y - block.Size[1] / 2 - dropPoint.Y) < 0.05f,
+              block == null ? "nothing placed" : $"at {Fmt(blockPos)}, mouse over {Fmt(dropPoint)}");
+        snap("selftest_mouse_1_placed");
+
+        foreach (int f in Click(view, right: true)) yield return f;
+        Check("Right-click stops placing (back to the Hand)", editor.TestTool == Tool.Select, editor.TestTool.ToString());
+        if (block == null) yield break;
+        int blockIndex = lv.Boxes.Count - 1;
+
+        // Click it: the bubble
+        foreach (int f in Click(editor.ScreenOf(blockPos))) yield return f;
+        yield return 3;
+        bool bubble = Has("bubble:Climb", out var climbBtn);
+        Check("Clicking a thing selects it and shows its bubble",
+              editor.TestSelection.Contains(new Sel(Kind.Box, blockIndex)) && bubble);
+        if (bubble) foreach (int f in Click(climbBtn)) yield return f;
+        Check("The Climb button makes it climbable", block.Climbable);
+        float size0 = block.Size[0];
+        if (Has("bubble:Bigger", out var bigger)) foreach (int f in Click(bigger)) yield return f;
+        Check("The Bigger button makes it bigger (and it stays on the ground)",
+              block.Size[0] > size0 * 1.2f && MathF.Abs(block.Position[1] - block.Size[1] / 2 - dropPoint.Y) < 0.05f,
+              $"{size0:0.0} -> {block.Size[0]:0.0} m");
+        snap("selftest_mouse_2_bubble");
+
+        // Drag it somewhere else: it slides over the ground
+        Vector2 at = editor.ScreenOf(LevelLoader.ToVector3(block.Position));
+        foreach (int f in Drag(at, at + new Vector2(200, 0))) yield return f;
+        Vector3 moved = LevelLoader.ToVector3(block.Position);
+        Check("Dragging a thing moves it along the ground",
+              Vector3.Distance(moved, blockPos) > 1f && MathF.Abs(moved.Y - block.Size[1] / 2 - dropPoint.Y) < 0.05f,
+              $"{Fmt(blockPos)} -> {Fmt(moved)}");
+
+        // An event: drag a Message in; it goes straight to typing; switch it to a checkpoint; Test it
+        if (Has("tab:Story", out var storyTab)) foreach (int f in Click(storyTab)) yield return f;
+        yield return 3;
+        int boxes1 = lv.Boxes.Count;
+        if (Has("card:Message", out var msgCard)) foreach (int f in Drag(msgCard, view + new Vector2(150, -20))) yield return f;
+        yield return 3;
+        var zone = lv.Boxes.Count > boxes1 ? lv.Boxes[^1] : null;
+        Check("A Message dragged in goes straight to typing its words",
+              zone != null && zone.Say != null && Ui.Focus == "bubble-say", zone == null ? "nothing placed" : $"typing: {Ui.Focus ?? "no"}");
+        snap("selftest_mouse_3_message");
+        Ui.StopTyping();
+        yield return 3;
+        if (zone == null) yield break;
+        if (Has("event:Checkpoint", out var cpChip)) foreach (int f in Click(cpChip)) yield return f;
+        Check("Clicking Checkpoint turns the Message into a checkpoint", zone.Checkpoint && zone.Say == null,
+              LevelItems.EventSentence(zone));
+        Vector3 zoneC = LevelLoader.ToVector3(zone.Position);
+        if (Has("event:Test it", out var testIt)) foreach (int f in Click(testIt)) yield return f;
+        yield return 60;
+        Ui.FakeMouse = null;
+        var tg = app.CurrentScene as GameScene;
+        var tp = tg?.TestPlayer;
+        Check("Test it starts the game right in front of the event",
+              tp != null && Vector2.Distance(new(tp.Position.X, tp.Position.Z), new(zoneC.X, zoneC.Z)) < 6f,
+              tp == null ? app.CurrentScene?.GetType().Name ?? "none" : $"player at {Fmt(tp.Position)}, event at {Fmt(zoneC)}");
+        snap("selftest_mouse_4_test_it");
 
         // ================================================================ the real levels
         report.Add("");

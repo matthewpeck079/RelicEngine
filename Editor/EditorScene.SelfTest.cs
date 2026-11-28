@@ -70,6 +70,13 @@ public sealed partial class EditorScene
 
     internal string[] TestLevelFiles() => LevelFiles();
 
+    // For the mouse part of the self-test.
+    internal LevelData TestLevel => L;
+    internal Tool TestTool => EditorSession.Tool;
+    internal List<Sel> TestSelection => EditorSession.Selection;
+    internal Vector2 ScreenOf(Vector3 p) => Raylib_cs.Raylib.GetWorldToScreen(p, cam);
+    internal bool TestGroundUnder(Vector2 screen, out Vector3 p) => SurfaceUnder(screen, out p);
+
     /// <summary>Same as New level with a start world picked; returns the level check's problems.</summary>
     internal List<string> NewFromStartForTest(int start)
     {

@@ -181,8 +181,16 @@ public static class Ui
     // ---------------------------------------------------------------- per-frame state
 
     public static Vector2 Mouse;
-    public static bool Pressed, Down, Released, RightPressed;
+    public static bool Pressed, Down, Released, RightPressed, RightDown;
     public static float Wheel;
+    public static Vector2 MouseDelta;
+
+    // Self-test: a pretend mouse (when FakeMouse is set, the real one is ignored).
+    public static Vector2? FakeMouse;
+    public static bool FakeLeft, FakeRight;
+    public static float FakeWheel;
+    static bool prevFakeLeft, prevFakeRight;
+    static Vector2 prevMouse;
     static readonly List<Rectangle> blockers = new();
     static readonly List<Rectangle> lastBlockers = new();
 
@@ -202,12 +210,32 @@ public static class Ui
 
     public static void BeginFrame()
     {
-        Mouse = GetMousePosition();
-        Pressed = IsMouseButtonPressed(MouseButton.Left);
-        Down = IsMouseButtonDown(MouseButton.Left);
-        Released = IsMouseButtonReleased(MouseButton.Left);
-        RightPressed = IsMouseButtonPressed(MouseButton.Right);
-        Wheel = GetMouseWheelMove();
+        if (FakeMouse is Vector2 fake)
+        {
+            Mouse = fake;
+            Pressed = FakeLeft && !prevFakeLeft;
+            Down = FakeLeft;
+            Released = !FakeLeft && prevFakeLeft;
+            RightPressed = FakeRight && !prevFakeRight;
+            RightDown = FakeRight;
+            Wheel = FakeWheel;
+            FakeWheel = 0f;
+            MouseDelta = Mouse - prevMouse;
+            prevFakeLeft = FakeLeft;
+            prevFakeRight = FakeRight;
+        }
+        else
+        {
+            Mouse = GetMousePosition();
+            Pressed = IsMouseButtonPressed(MouseButton.Left);
+            Down = IsMouseButtonDown(MouseButton.Left);
+            Released = IsMouseButtonReleased(MouseButton.Left);
+            RightPressed = IsMouseButtonPressed(MouseButton.Right);
+            RightDown = IsMouseButtonDown(MouseButton.Right);
+            Wheel = GetMouseWheelMove();
+            MouseDelta = GetMouseDelta();
+        }
+        prevMouse = Mouse;
         lastBlockers.Clear();
         lastBlockers.AddRange(blockers);
         blockers.Clear();

@@ -372,13 +372,13 @@ public sealed partial class EditorScene : Scene
     /// </summary>
     void CameraControls(float dt, bool overUi)
     {
-        if (IsMouseButtonPressed(MouseButton.Right) && !overUi)
+        if (Ui.RightPressed && !overUi)
         {
             looking = true;
             pressRight = Ui.Mouse;
             rightMoved = false;
         }
-        if (looking && !IsMouseButtonDown(MouseButton.Right))
+        if (looking && !Ui.RightDown)
         {
             looking = false;
             // A right-click without dragging puts the current tool away (back to the Hand).
@@ -386,7 +386,7 @@ public sealed partial class EditorScene : Scene
         }
         if (looking)
         {
-            Vector2 d = GetMouseDelta();
+            Vector2 d = Ui.MouseDelta;
             if (Vector2.Distance(Ui.Mouse, pressRight) > 3f) rightMoved = true;
             EditorSession.Yaw -= d.X * 0.006f;
             EditorSession.Pitch -= d.Y * 0.005f;
@@ -670,6 +670,9 @@ public sealed partial class EditorScene : Scene
 
     // ================================================================ picking and dragging
 
+    /// <summary>A big, low, flat box: the level's ground (it can still be changed in Advanced mode).</summary>
+    static bool IsGround(BoxData b) => b.Size[0] * b.Size[2] >= 900f && b.Size[1] <= 2f;
+
     (Sel? Sel, float Distance, Vector3 Point) Pick(Ray ray)
     {
         Sel? best = null;
@@ -678,6 +681,8 @@ public sealed partial class EditorScene : Scene
         foreach (var s in LevelItems.All(L))
         {
             if (s.Kind == Kind.Box && L.Boxes[s.Index].Hidden && !EditorSession.ShowCollision) continue;
+            // Simple mode: the ground is the floor, not a thing; clicking it slides the view instead of grabbing it.
+            if (!EditorSession.Advanced && s.Kind == Kind.Box && IsGround(L.Boxes[s.Index])) continue;
             var b = LevelItems.Bounds(L, s);
             var hit = GetRayCollisionBox(ray, b);
             if (!hit.Hit) continue;
@@ -977,7 +982,7 @@ public sealed partial class EditorScene : Scene
             && !string.IsNullOrEmpty(t.Say))
         {
             SetTool(Tool.Select);
-            Ui.StartTyping("bubble-say", t.Say ?? "");
+            Ui.StartTyping("bubble-say", t.Say == "Type your message here" ? "" : t.Say ?? "");
             Say("Type the words the player will see, then press Enter", Theme.Accent);
         }
     }
