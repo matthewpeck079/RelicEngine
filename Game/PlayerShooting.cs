@@ -185,6 +185,25 @@ public sealed class PlayerShooting : Entity
             hit = h;
         }
 
+        // Generous hitboxes (Inbound Shovel): a shot that just grazes an enemy still counts,
+        // as long as it passes within ShotForgiveness of them before hitting anything else.
+        if (hit?.Owner is not IDamageable)
+        {
+            float best = Vector3.Distance(muzzle, end);
+            Vector3 e = new(GameSettings.ShotForgiveness);
+            foreach (var c in world.Colliders)
+            {
+                if (c.Owner is not IDamageable) continue;
+                var grown = new Aabb(c.Bounds.Min - e, c.Bounds.Max + e);
+                if (grown.Raycast(muzzle, shotDir, out float t) && t < best)
+                {
+                    best = t;
+                    hit = c;
+                    end = muzzle + shotDir * t;
+                }
+            }
+        }
+
         bool hitTarget = hit?.Owner is IDamageable;
         effects.Shot(muzzle, end, slot.TracerColor, hit != null, -shotDir, hitTarget);
 

@@ -33,6 +33,22 @@ public sealed class ShotEffects : Entity
     Vector3 flashPosition;
     float flashLife;
 
+    /// <summary>A burst of sparks flying out (an enemy going down).</summary>
+    public void Burst(Vector3 at, Vector3 direction, int count, Color color)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 random = new(Random.Shared.NextSingle() * 2f - 1f, Random.Shared.NextSingle() * 1.5f, Random.Shared.NextSingle() * 2f - 1f);
+            sparks.Add(new Spark
+            {
+                Position = at,
+                Velocity = (direction * 2.5f + random * 3f) * (0.6f + Random.Shared.NextSingle()),
+                Life = 0.3f + Random.Shared.NextSingle() * 0.3f,
+                Color = color,
+            });
+        }
+    }
+
     public void Shot(Vector3 muzzle, Vector3 end, Color tracerColor, bool hitSomething, Vector3 surfaceFacing, bool hitTarget)
     {
         tracers.Add(new Tracer { From = muzzle, To = end, Life = GameSettings.TracerLifetime, Color = tracerColor });

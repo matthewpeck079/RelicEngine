@@ -113,4 +113,11 @@ public sealed class ThirdPersonCamera
         camera.Position = position;
         camera.Target = focus;
     }
+
+    /// <summary>Moves the view without changing where it orbits (screen shake). Call after Follow.</summary>
+    public void Offset(Vector3 offset)
+    {
+        camera.Position += offset;
+        camera.Target += offset;
+    }
 }

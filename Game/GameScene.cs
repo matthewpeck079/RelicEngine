@@ -247,7 +247,9 @@ public sealed class GameScene : Scene
         if (Input.IsPressed(GameActions.ReleaseMouse)) Input.LockCursor(false);
         if (Input.IsPressed(GameActions.ToggleDebug)) DevTools.ShowInfo = !DevTools.ShowInfo;
         if (Input.IsPressed(GameActions.ToggleColliders)) DevTools.ShowColliders = !DevTools.ShowColliders;
-        if (EngineApp.Instance is { } app) app.TimeScale = DevTools.Speeds[DevTools.SpeedIndex].Scale;
+        // Juice: hit-stop freezes the game for a moment (on real time, so the freeze can end).
+        Juice.Update(GetFrameTime());
+        if (EngineApp.Instance is { } app) app.TimeScale = DevTools.Speeds[DevTools.SpeedIndex].Scale * Juice.TimeScale;
         HideEntityUi = DevTools.HideHud;
         if (Input.IsPressed(GameActions.ReloadLevel))
             Restart();
@@ -274,6 +276,9 @@ public sealed class GameScene : Scene
         {
             Vector3 focus = player.RenderPosition(alpha) + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
             camera.Follow(focus, world, GetFrameTime());
+            Vector3 f = camera.Forward;
+            Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
+            camera.Offset(Juice.ShakeOffset(right, Vector3.Cross(right, f)));
         }
         base.Draw(alpha);
     }
@@ -372,6 +377,10 @@ public sealed class GameScene : Scene
     void DrawDamageOverlay(int w, int h)
     {
         if (player == null) return;
+
+        // Put back on safe ground after a fall: a quick fade from black.
+        if (player.FallBackFade > 0f)
+            DrawRectangle(0, 0, w, h, new Color((byte)0, (byte)0, (byte)0, (byte)(255 * Math.Clamp(player.FallBackFade, 0f, 1f))));
 
         float hurt = 1f - player.Health / GameSettings.PlayerMaxHealth;
         float flash = player.DamageFlash / GameSettings.DamageFlashTime;

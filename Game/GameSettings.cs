@@ -163,6 +163,22 @@ public static class GameSettings
     public const float TriggerPadding = 0.15f;      // touching a thing (not just overlapping it) sets off what it does
     public const float TreasureFoundMessageTime = 3f;
 
+    // ---------- Juice (how hits and big moments feel; see Juice.cs) ----------
+    public static float ScreenShake = 1f;              // 0 turns screen shake off, 1 = normal
+    public const float ShakeMaxOffset = 0.28f;         // meters the camera moves at full shake
+    public const float ShakeRecovery = 1.6f;           // how fast the shake dies down (trauma per second)
+    public const float HitStopHit = 2f / 60f;          // the game freezes this long when your shot lands...
+    public const float HitStopKill = 5f / 60f;         // ...and this long when it takes an enemy down
+    public const float KnockbackSpeed = 3.5f;          // a hit pushes an enemy on deck back this fast
+    public const int KillBurstSparks = 22;             // sparks when an enemy goes down
+
+    // ---------- Forgiveness (games cheat in the player's favour) ----------
+    public const float ShotForgiveness = 0.18f;        // your shots count if they pass this close to an enemy
+    public const float PlayerHurtboxShrink = 0.15f;    // enemy punches must come this much closer than they "should"
+    public const float FallBackDamage = 10f;           // falling off / into the sea costs this much health...
+    public const float FallBackFreeze = 0.35f;         // ...and you're put back on the last safe ground, frozen this long
+    public const float SafeGroundTime = 0.25f;         // stand this long on solid, flat ground for it to count as safe
+
     // ---------- Debug ----------
     public const bool ShowDebugOnStart = false;
 }

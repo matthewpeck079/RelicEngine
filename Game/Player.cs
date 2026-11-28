@@ -51,6 +51,7 @@ public sealed class Player : Entity
         Health = MathF.Max(0f, Health - amount);
         timeSinceDamage = 0f;
         DamageFlash = GameSettings.DamageFlashTime;
+        Juice.PlayerHurt(amount);
         if (IsDead && State is PlayerState.Hanging or PlayerState.ClimbingUp)
             LetGo(Vector3.Zero, 999f);
     }
@@ -139,6 +140,8 @@ public sealed class Player : Entity
 
     public void Respawn()
     {
+        LastSafe = null;
+        safeTimer = 0f;
         snapTimer = 0f;
         landingTimer = 0f;
         Position = PreviousPosition = SpawnPoint;
@@ -173,7 +176,8 @@ public sealed class Player : Entity
             return;
         }
 
-        moveInput = Input.Vector(GameActions.MoveLeft, GameActions.MoveRight, GameActions.MoveBack, GameActions.MoveForward);
+        moveInput = fallBackFreeze > 0f ? Vector2.Zero
+            : Input.Vector(GameActions.MoveLeft, GameActions.MoveRight, GameActions.MoveBack, GameActions.MoveForward);
         runHeld = Input.IsDown(GameActions.Run);
 
         if (Input.IsPressed(GameActions.Jump))
@@ -223,7 +227,50 @@ public sealed class Player : Entity
         if (targetLean.Length() > GameSettings.LeanAmount) targetLean = Vector3.Normalize(targetLean) * GameSettings.LeanAmount;
         lean = Vector3.Lerp(lean, targetLean, MathUtil.Damp(10f, dt));
 
-        if (Position.Y < KillHeight) Respawn();
+        FallBackFade = MathF.Max(0f, FallBackFade - dt * 2.5f);
+        fallBackFreeze -= dt;
+        if (Position.Y < KillHeight) FallBack();
+    }
+
+    // ---------------------------------------------------------------- safe ground (Inbound Shovel: hazards send you back, not to the start)
+
+    /// <summary>The last spot the player stood on solid, level ground (not near an edge, not on anything that moves).</summary>
+    public Vector3? LastSafe { get; private set; }
+
+    /// <summary>1 right after being put back on safe ground, fading to 0 (the screen fades in from black).</summary>
+    public float FallBackFade { get; private set; }
+
+    float safeTimer, fallBackFreeze;
+
+    void RememberSafeGround(float dt)
+    {
+        // All four sides of the feet must have ground under them, so the spot isn't right at an edge.
+        float r = R + 0.25f;
+        Vector3 up = new(0f, 0.3f, 0f);
+        foreach (var o in new[] { new Vector3(r, 0, 0), new Vector3(-r, 0, 0), new Vector3(0, 0, r), new Vector3(0, 0, -r) })
+            if (!world.Raycast(Position + o + up, -Vector3.UnitY, 0.6f, out _, out _, static c => c.Solid && c.Owner == null))
+            {
+                safeTimer = 0f;
+                return;
+            }
+        safeTimer += dt;
+        if (safeTimer >= GameSettings.SafeGroundTime) LastSafe = Position;
+    }
+
+    /// <summary>Fell off (into the sea or a pit): a little damage, then back on the last safe ground.</summary>
+    public void FallBack()
+    {
+        if (LastSafe is not Vector3 safe) { Respawn(); return; }
+        TakeDamage(GameSettings.FallBackDamage);
+        snapTimer = 0f;
+        landingTimer = 0f;
+        Position = PreviousPosition = safe;
+        Velocity = Vector3.Zero;
+        State = PlayerState.Airborne;
+        Ledge = null;
+        FallBackFade = 1f;
+        fallBackFreeze = GameSettings.FallBackFreeze;
+        StoryLog.Add("Fell off: back on safe ground");
     }
 
     Vector3 WishDirection()
@@ -357,10 +404,12 @@ public sealed class Player : Entity
                                      (GameSettings.LandingHardSpeed - GameSettings.LandingSoftSpeed), 0f, 1f);
                 landingTimer = MathUtil.Lerp(GameSettings.LandingMinTime, GameSettings.LandingMaxTime, t);
                 landSquash = 0.4f + 0.6f * t;
+                Juice.HardLanding(t);
             }
             State = PlayerState.Grounded;
             Velocity.Y = GameSettings.GroundStickVelocity;
             coyoteTimer = GameSettings.CoyoteTime;
+            RememberSafeGround(dt);
         }
         else
         {

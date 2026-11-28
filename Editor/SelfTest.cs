@@ -97,6 +97,17 @@ public static class SelfTest
         float walked = Vector2.Distance(new(before.X, before.Z), new(p.Position.X, p.Position.Z));
         Check("The player can walk", walked > 1.5f, $"walked {walked:0.0} m");
 
+        // Falling off sends you back to the last safe ground, not the start (Inbound Shovel)
+        yield return 30;
+        Vector3? safe = p.LastSafe;
+        p.TeleportTo(new Vector3(p.Position.X, GameSettings.KillPlaneY - 5f, p.Position.Z));
+        yield return 10;
+        Check("Falling off puts you back on the last safe ground (with a little damage)",
+              safe is Vector3 sv && Vector3.Distance(p.Position, sv) < 0.6f && p.Health < GameSettings.PlayerMaxHealth,
+              safe is Vector3 sv2 ? $"back at {Fmt(p.Position)} (safe {Fmt(sv2)}), health {p.Health:0}" : "no safe ground remembered");
+        p.Heal();
+        yield return 30;
+
         // Ammo
         int reserve = gun.Reserve;
         p.TeleportTo(t.Ammo + new Vector3(0, 0.05f, 0));
@@ -203,6 +214,7 @@ public static class SelfTest
         // Fight them for real: aim the camera at the nearest enemy, hold Aim, press Fire.
         var cam = sea.TestCamera;
         int crew = 2;
+        int stopsBefore = Juice.HitStops, shakesBefore = Juice.Shakes;
         Input.FakeDown.Add(GameActions.Aim);
         double fightEnd = GetTime() + 120;
         int shotsFired = 0, frame = 0;
@@ -231,6 +243,9 @@ public static class SelfTest
         Check("Shooting the crew (aim + fire) ends the boat fight", Logged("Boat fight over") && director.Kills >= crew,
               $"{director.Kills} of {crew} killed with {shotsFired} shots");
         snap("selftest_9b_fight_won");
+        Check("Hits freeze the game for a moment and takedowns shake the camera (juice)",
+              Juice.HitStops > stopsBefore && Juice.Shakes > shakesBefore,
+              $"{Juice.HitStops - stopsBefore} hit-stops, {Juice.Shakes - shakesBefore} shakes");
 
         foreach (int w in WaitFor(() => Logged("RPG boat stopped"), 90)) yield return w;
         Check("Then the RPG boat comes in and stops", Logged("RPG boat stopped"), rpg.DebugStatus.Split('\n')[0]);

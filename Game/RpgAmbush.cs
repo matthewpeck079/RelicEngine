@@ -176,6 +176,7 @@ public sealed class RpgAmbush : Entity, IStoryDebug
         state = AmbushState.RocketInFlight;
         timer = 0f;
         StoryLog.Add("Rocket fired");
+        Juice.Boom(0.35f);
     }
 
     void UpdateRocket(float dt)

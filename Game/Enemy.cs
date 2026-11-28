@@ -144,9 +144,28 @@ public sealed class Enemy : Entity, IDamageable
     {
         if (State == EnemyState.Dead) return;
         health -= amount;
-        hitFlash = 0.08f;
-        if (health <= 0f) Die();
+        bool kill = health <= 0f;
+
+        // Juice: flash, knockback and a squash, sized to the hit (Juice adds hit-stop and shake).
+        float size = Juice.EnemyHit(amount, kill);
+        hitFlash = 0.05f + 0.05f * size;
+        squash = 0.25f * size;
+        Vector3 away = Position - player.Position;
+        away.Y = 0f;
+        if (away.LengthSquared() > 1e-4f)
+        {
+            away = Vector3.Normalize(away);
+            knockback = away * GameSettings.KnockbackSpeed * (0.5f + size);
+        }
+        if (kill)
+        {
+            effects.Burst(Position + new Vector3(0f, 1.0f, 0f), away, GameSettings.KillBurstSparks, new Color((byte)255, (byte)90, (byte)70, (byte)255));
+            Die();
+        }
     }
+
+    float squash;
+    Vector3 knockback;
 
     void Die()
     {
@@ -162,6 +181,7 @@ public sealed class Enemy : Entity, IDamageable
     {
         stateTimer += dt;
         hitFlash -= dt;
+        squash = MathF.Max(0f, squash - dt * 2.5f);
 
         switch (State)
         {
@@ -295,7 +315,7 @@ public sealed class Enemy : Entity, IDamageable
 
         Vector3 d = player.Position - Position;
         float flat = MathF.Sqrt(d.X * d.X + d.Z * d.Z);
-        if (flat <= def.MeleeRange && MathF.Abs(d.Y) < 1.5f && meleeTimer <= 0f)
+        if (flat <= def.MeleeRange - GameSettings.PlayerHurtboxShrink && MathF.Abs(d.Y) < 1.5f && meleeTimer <= 0f)
         {
             player.TakeDamage(def.MeleeDamage);
             meleeTimer = def.MeleeInterval;
@@ -312,8 +332,17 @@ public sealed class Enemy : Entity, IDamageable
         to.Y = 0f;
         float dist = to.Length();
         Vector3 wish = dist > def.MeleeRange * 0.8f && !player.IsDead ? to / dist * def.RunSpeed : Vector3.Zero;
-        velocity.X = wish.X;
-        velocity.Z = wish.Z;
+
+        // Look before walking (Inbound Shovel: raycasts so enemies don't walk off ledges):
+        // no ground just ahead of the feet means stop, rather than stroll off the deck.
+        if (wish.LengthSquared() > 0f)
+        {
+            Vector3 ahead = Position + Vector3.Normalize(wish) * (R + 0.35f) + new Vector3(0f, 0.4f, 0f);
+            if (!world.Raycast(ahead, -Vector3.UnitY, 1.4f, out _, out _, static c => c.Solid)) wish = Vector3.Zero;
+        }
+        velocity.X = wish.X + knockback.X;
+        velocity.Z = wish.Z + knockback.Z;
+        knockback *= MathF.Exp(-8f * dt);
         velocity.Y = MathF.Max(velocity.Y + GameSettings.Gravity * dt, GameSettings.MaxFallSpeed);
 
         MoveResult hit = world.MoveBody(ref Position, velocity * dt, R, H);
@@ -344,9 +373,11 @@ public sealed class Enemy : Entity, IDamageable
         bool flashing = hitFlash > 0f;
         Color body = flashing ? Color.White : outfit;
 
-        DrawCapsule(feet + new Vector3(0f, R, 0f), feet + new Vector3(0f, 1.32f, 0f), 0.33f, 10, 5, body);
-        DrawSphere(feet + new Vector3(0f, 1.6f, 0f), 0.2f, flashing ? Color.White : SkinColor);
-        DrawCylinder(feet + new Vector3(0f, 1.62f, 0f), 0.205f, 0.205f, 0.08f, 10, accent); // bandana
+        // A hit squashes them for a moment (shorter and wider), then they spring back.
+        float sy = 1f - squash, sw = 1f + squash * 0.6f;
+        DrawCapsule(feet + new Vector3(0f, R, 0f), feet + new Vector3(0f, 1.32f * sy, 0f), 0.33f * sw, 10, 5, body);
+        DrawSphere(feet + new Vector3(0f, 1.6f * sy, 0f), 0.2f, flashing ? Color.White : SkinColor);
+        DrawCylinder(feet + new Vector3(0f, 1.62f * sy, 0f), 0.205f, 0.205f, 0.08f, 10, accent); // bandana
 
         if (State is EnemyState.OnBoat or EnemyState.OnDeck)
         {
