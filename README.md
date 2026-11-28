@@ -85,12 +85,11 @@ Game/                   the game built on the engine
   GameScene.cs          loads a level, draws the world and the HUD
 Content/Levels/         level files (copied next to the .exe on build)
 Content/Models/         Blender models (.glb)
-Content/Textures/       photo textures from Poly Haven (CC0, free for any use)
+Content/Textures/       photo textures from Poly Haven (CC0, free for any use), 2048x2048: <name>.jpg + <name>_normal.jpg
 Art/
   build_assets.py       Blender script that builds every model and exports the .glb files
   gen_jungle.py         writes jungle_level.json (python gen_jungle.py ../Content/Levels/jungle_level.json)
   previews/             a rendered picture of each model
-  Textures/source/      the original Poly Haven downloads (the game uses the .png copies)
 ```
 
 ## Building on top of it
@@ -129,7 +128,8 @@ Art/
 - **Textures:** boxes and models get a photo texture by what they're made of: `"surface": "ground"`, `"rock"`,
   `"stone"`, `"bark"` or `"none"`. Without it, rocks get rock, ruins get stone and trees get bark. The texture adds
   detail on top of the box's own `color`, so colors still decide the look. Strength: `SurfaceDetailStrength` in
-  GameSettings. To add a texture, save it as a .png in `Content/Textures` and list it in `Surfaces.cs`.
+  GameSettings, bump depth: `SurfaceBumpStrength`. Each texture has a color picture and a bump map
+  (`rock.jpg` + `rock_normal.jpg`, Poly Haven's "nor_gl"). To add one, put both in `Content/Textures` and list it in `Surfaces.cs`.
 - **Lighting:** add a `"lighting"` block to a level (sun direction/color/strength, ambient color, fog start/end)
   to get sun and shade on everything plus distance haze in the sky color. Levels without it stay flat-colored.
 - **More detail decor:** `glyphs` (carved relief panels on walls), `liana` (a vine sagging between two points),

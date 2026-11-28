@@ -55,7 +55,9 @@ void main()
     vec3 n = dot(c, c) > 1e-12 ? normalize(c) : vec3(0.0, 1.0, 0.0);
     vec3 toCam = cameraPos - fragPos;
     if (dot(n, toCam) < 0.0) n = -n;
-    base.rgb *= surfaceDetail(fragPos, n);   // ground / rock / stone texture, if this surface has one
+    vec3 detail;
+    applySurface(fragPos, n, detail);        // ground / rock / stone texture and its bumps, if it has one
+    base.rgb *= detail;
 
     float sun = max(dot(n, normalize(sunDir)), 0.0);
     float sky = 0.55 + 0.45 * n.y;                 // faces looking up catch more skylight

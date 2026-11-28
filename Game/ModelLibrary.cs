@@ -232,7 +232,9 @@ void main()
 
     vec3 n = normalize(fragNormal);
     if (!gl_FrontFacing) n = -n;                    // leaves are lit on whichever side you see
-    base.rgb *= surfaceDetail(fragPos, n);          // rock / stone / bark texture (never on leaves)
+    vec3 detail;
+    applySurface(fragPos, n, detail);               // rock / stone / bark texture and bumps (never on leaves)
+    base.rgb *= detail;
     if (lit == 0) { finalColor = base; return; }
 
     float sun = max(dot(n, normalize(sunDir)), 0.0);
