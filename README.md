@@ -156,18 +156,32 @@ Art/
 ## The level editor (RelicEditor.exe)
 
 `build-exe.bat` makes `build\RelicEditor.exe` next to the game. It's the same engine, so what you see is
-exactly what you'll play.
+exactly what you'll play. Press Help in the editor for a one-page guide.
 
 - **Look around:** hold the right mouse button and move the mouse; fly with WASD (Q down, E up, Shift faster).
-- **Add:** point the middle of the view at a spot and click anything in the Add panel (Build, Models, Nature,
-  Decor, Story). Every Blender model in Content/Models shows up there by itself.
-- **Select / move / resize:** click it (or pick it in the list under Add), drag it (Shift: up/down), drag the
-  colored cubes to resize, drag the white balls to move rope points, boat routes and flight paths.
-- **Change anything:** every setting is in the inspector on the right; with nothing selected it shows the
-  level's own settings (sky, water, sunlight, enemy waves, RPG boat, rescue plane).
+- **Add things (like Mario Maker):** click a picture in the Add panel, then click in the world to put it
+  there. Keep clicking to place more; right-click or Esc stops. Grass, bushes, big leaves, leaf litter and
+  pebbles can be painted by dragging. Tabs: Build, Models (every .glb in Content/Models), Nature, Decor,
+  Story (player start, event zone, enemy, treasure, ammo, targets, boats, plane) and Kits.
+- **Kits** are ready-made groups: climbing wall, stairs, rope bridge, ruin doorway, jungle corner, crate
+  stack, treasure nook, checkpoint arch, level exit. After placing, each piece can be changed on its own.
+- **Tools:** Select (1), Place (2), Erase (3). Shift-click or drag a box to select several. Ctrl+C / Ctrl+V,
+  Ctrl+D copies in place, R turns, F flies to it, Delete removes.
+- **Properties instead of special pieces:** anything can be made Solid, Climbable or Invisible (the three
+  quick switches on the right), turned, recoloured, given a model or texture. Under "When the player touches
+  it" anything can show a subtitle, set a checkpoint or go to another level, once or every time.
+  An Event zone is just an invisible, non-solid box with one of those set.
+- **Level settings** (nothing selected): sky, water, sunlight and fog, opening subtitle, enemy boat waves,
+  RPG boat, rescue plane.
+- **Game** (top bar): the game's name, first level and level order (saved in `Content/game.json`; without
+  that file the game uses its defaults).
+- **Check** (top bar): lists problems (nothing under the player start, missing models or levels, boats with
+  no water...) with a Show button that flies to each one.
 - **Test:** Play (F5) or Play from here (Shift+F5); in the game F4 comes back to the editor.
 - **Save:** Ctrl+S saves into the game's levels and the project's Content/Levels. Old versions and a
   once-a-minute autosave go to LevelBackups/. Ctrl+Z / Ctrl+Y undo and redo.
+- **Pictures without a window:** `RelicEditor.exe --shots <folder>` saves a set of editor screenshots and
+  quits; `RelicEngine.exe --play jungle_level.json --shots <folder>` does the same for the game.
 
 ## The F3 dev menu
 
