@@ -199,6 +199,12 @@ public sealed class GameScene : Scene
         Input.LockCursor(true);
     }
 
+    // Self-test access (RelicEditor.exe --selftest).
+    internal Player? TestPlayer => player;
+    internal PlayerShooting? TestShooting => shooting;
+    internal string LevelFile => levelFile;
+    internal int TestEnemies => Entities.OfType<Enemy>().Count();
+
     /// <summary>Background screenshots: turn the camera round the player.</summary>
     internal void ShotTurn(float radians, float pitch)
     {

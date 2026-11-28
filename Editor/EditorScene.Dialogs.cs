@@ -37,16 +37,16 @@ public sealed partial class EditorScene
 
     void DrawDialog(int w, int h)
     {
-        DrawRectangle(0, 0, w, h, Theme.Fade(Theme.Hex(0x000000), 0.55f));
+        DrawRectangle(0, 0, w, h, Theme.Hex(0x05060A, 170));
         float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, _ => 460 };
-        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 600, Dialog.Game => 560, Dialog.Check => 520, _ => 190 };
+        float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 600, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
         var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
         Ui.Block(new Rectangle(0, 0, w, h));
-        Ui.Fill(box, Theme.Panel);
-        DrawRectangleLinesEx(box, 1f, Theme.BorderLight);
-        DrawRectangle((int)box.X, (int)box.Y, (int)box.Width, 3, Theme.Accent);
-        float x = box.X + 22, y = box.Y + 20, cw = dw - 44;
-        bool close = Ui.Button(new Rectangle(box.X + dw - 36, box.Y + 12, 24, 24), "×", Ui.Style.Ghost)
+        Ui.Shadow(box, 12f, 24);
+        Ui.RoundFill(box, Theme.Panel, 12f);
+        Ui.RoundLine(box, Theme.BorderLight, 12f);
+        float x = box.X + 26, y = box.Y + 24, cw = dw - 52;
+        bool close = Ui.IconButton(new Rectangle(box.X + dw - 44, box.Y + 14, 30, 30), Icon.Close, Ui.HasIcons ? "" : "×", Ui.Style.Ghost, "Close (Esc)")
                      || (IsKeyPressed(KeyboardKey.Escape) && !Ui.Typing && !Ui.PopupOpen);
 
         switch (dialog)
@@ -60,9 +60,15 @@ public sealed partial class EditorScene
                 {
                     var r = new Rectangle(x, y, cw, 34);
                     bool current = file == EditorSession.FileName;
-                    if (Ui.Button(r, "", current ? Ui.Style.Ghost : Ui.Style.Normal)) { OpenLevel(file); dialog = Dialog.None; return; }
-                    Ui.Text(file, r.X + 12, r.Y + 8, 15, current ? Theme.Accent : Theme.Text);
-                    if (file == GameConfig.Current.StartLevel) Ui.Text("first level", r.X + r.Width - 90, r.Y + 9, 13, Theme.TextDim);
+                    if (Ui.Button(r, "", Ui.Style.Normal)) { OpenLevel(file); dialog = Dialog.None; return; }
+                    Ui.DrawIcon(Icon.New, r.X + 18, r.Y + 17, 14, current ? Theme.Accent : Theme.TextDim);
+                    Ui.Text(file, r.X + 36, r.Y + 8, 15, current ? Theme.Accent : Theme.Text, bold: current);
+                    if (file == GameConfig.Current.StartLevel)
+                    {
+                        var tag = new Rectangle(r.X + r.Width - 92, r.Y + 8, 82, 18);
+                        Ui.RoundFill(tag, Theme.AccentSoft, 9f);
+                        Ui.Caps("first level", tag.X + 9, tag.Y + 4, Theme.Accent, 9);
+                    }
                     y += 38;
                     if (y > box.Y + dh - 50) break;
                 }
@@ -166,14 +172,14 @@ public sealed partial class EditorScene
         {
             int k = i;
             var row = new Rectangle(x, y, cw, 30);
-            Ui.Fill(row, i % 2 == 0 ? Theme.PanelAlt : Theme.Panel);
+            Ui.RoundFill(row, Theme.PanelAlt, 6f);
             Ui.Text($"{i + 1}.", x + 8, y + 6, 15, Theme.TextDim);
             Ui.Text(g.Levels[i], x + 36, y + 6, 15, g.Levels[i] == g.StartLevel ? Theme.Accent : Theme.Text);
-            if (Ui.Button(new Rectangle(x + cw - 96, y + 3, 28, 24), "↑", Ui.Style.Ghost, "Earlier", k > 0))
+            if (Ui.IconButton(new Rectangle(x + cw - 96, y + 3, 28, 24), Icon.Up, "", Ui.Style.Ghost, "Earlier", k > 0))
                 (g.Levels[k - 1], g.Levels[k]) = (g.Levels[k], g.Levels[k - 1]);
-            if (Ui.Button(new Rectangle(x + cw - 64, y + 3, 28, 24), "↓", Ui.Style.Ghost, "Later", k < g.Levels.Count - 1))
+            if (Ui.IconButton(new Rectangle(x + cw - 64, y + 3, 28, 24), Icon.ChevronDown, "", Ui.Style.Ghost, "Later", k < g.Levels.Count - 1))
                 (g.Levels[k + 1], g.Levels[k]) = (g.Levels[k], g.Levels[k + 1]);
-            if (Ui.Button(new Rectangle(x + cw - 32, y + 3, 28, 24), "×", Ui.Style.Ghost, "Take it out of the order"))
+            if (Ui.IconButton(new Rectangle(x + cw - 32, y + 3, 28, 24), Icon.Close, "", Ui.Style.Ghost, "Take it out of the order"))
             {
                 g.Levels.RemoveAt(k);
                 break;
@@ -270,7 +276,8 @@ public sealed partial class EditorScene
         y += 34;
         if (problems.Count == 0)
         {
-            Ui.Text("No problems found. It's ready to play.", x, y, 15, Theme.Good);
+            Ui.DrawIcon(Icon.Tick, x + 8, y + 9, 16, Theme.Good);
+            Ui.Text("No problems found. It's ready to play.", x + 26, y, 15, Theme.Good);
         }
         else
         {
@@ -280,7 +287,7 @@ public sealed partial class EditorScene
             y += 28;
             foreach (var (text, where, isSerious) in problems.Take(12))
             {
-                DrawCircle((int)x + 6, (int)y + 12, 5, isSerious ? Theme.Danger : Theme.Accent);
+                Ui.DrawIcon(isSerious ? Icon.Error : Icon.Warning, x + 7, y + 11, 14, isSerious ? Theme.Danger : Theme.Accent);
                 float tw = cw - (where != null ? 90 : 20);
                 float ly = y;
                 foreach (string line in Ui.Wrap(text, tw, 14)) { Ui.Text(line, x + 18, ly + 2, 14, Theme.Text); ly += 18; }

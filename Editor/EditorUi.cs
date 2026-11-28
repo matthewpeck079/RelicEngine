@@ -5,35 +5,61 @@ using static Raylib_cs.Raylib;
 
 namespace RelicEngine.Editor;
 
-/// <summary>Colors and sizes for the editor: a dark, high-contrast tool look with one warm accent.</summary>
+/// <summary>
+/// Colors for the editor: layered dark greys (chrome, panels, raised cards, sunken fields) with one warm
+/// amber accent used only for what matters (Play, the active tool, selection, things that are on).
+/// </summary>
 public static class Theme
 {
-    public static readonly Color Viewport = Hex(0x16171A);
-    public static readonly Color Panel = Hex(0x1E2024);
-    public static readonly Color PanelAlt = Hex(0x24272C);
-    public static readonly Color Header = Hex(0x2A2D33);
-    public static readonly Color Field = Hex(0x141518);
-    public static readonly Color FieldHover = Hex(0x1A1C20);
-    public static readonly Color Border = Hex(0x33363D);
-    public static readonly Color BorderLight = Hex(0x454952);
-    public static readonly Color Text = Hex(0xDADDE3);
-    public static readonly Color TextDim = Hex(0x8C919B);
-    public static readonly Color TextFaint = Hex(0x5E636C);
-    public static readonly Color Accent = Hex(0xE8A33D);
+    public static readonly Color Chrome = Hex(0x101216);       // top and bottom bars
+    public static readonly Color Viewport = Hex(0x14161A);
+    public static readonly Color Panel = Hex(0x17191E);        // side panels
+    public static readonly Color PanelAlt = Hex(0x1E2127);     // cards, rows
+    public static readonly Color Raised = Hex(0x252930);       // buttons, active segments
+    public static readonly Color Header = Hex(0x22252B);
+    public static readonly Color Field = Hex(0x0E0F12);        // text boxes, numbers
+    public static readonly Color FieldHover = Hex(0x131519);
+    public static readonly Color Border = Hex(0x2A2E35);
+    public static readonly Color BorderLight = Hex(0x3B4049);
+    public static readonly Color Text = Hex(0xE9EBEE);
+    public static readonly Color TextDim = Hex(0x949BA5);
+    public static readonly Color TextFaint = Hex(0x5D636D);
+    public static readonly Color Accent = Hex(0xF0A73C);
     public static readonly Color AccentDark = Hex(0x8A5F22);
-    public static readonly Color Selection = Hex(0x2F4566);
-    public static readonly Color SelectionText = Hex(0xEAF1FF);
-    public static readonly Color Button = Hex(0x2C2F35);
-    public static readonly Color ButtonHover = Hex(0x373B42);
-    public static readonly Color ButtonDown = Hex(0x23262B);
-    public static readonly Color Good = Hex(0x5DBB63);
-    public static readonly Color Danger = Hex(0xD9534F);
+    public static readonly Color AccentInk = Hex(0x1C1407);    // text on the accent
+    public static readonly Color AccentSoft = Hex(0xF0A73C, 34);
+    public static readonly Color Selection = Hex(0x2A4566);
+    public static readonly Color SelectionText = Hex(0xEEF4FF);
+    public static readonly Color Button = Hex(0x23262D);
+    public static readonly Color ButtonHover = Hex(0x2D3139);
+    public static readonly Color ButtonDown = Hex(0x1C1F24);
+    public static readonly Color Good = Hex(0x62C46A);
+    public static readonly Color Danger = Hex(0xE0605A);
     public static readonly Color AxisX = Hex(0xE5534B);
     public static readonly Color AxisY = Hex(0x6CC24A);
     public static readonly Color AxisZ = Hex(0x4C8DF6);
 
     public static Color Hex(int rgb, byte a = 255) => new((byte)(rgb >> 16), (byte)((rgb >> 8) & 0xFF), (byte)(rgb & 0xFF), a);
     public static Color Fade(Color c, float alpha) => new(c.R, c.G, c.B, (byte)(c.A * Math.Clamp(alpha, 0f, 1f)));
+}
+
+/// <summary>Icons from Windows' built-in icon font (Segoe MDL2 Assets).</summary>
+public static class Icon
+{
+    public const int New = 0xE8A5, Open = 0xE838, Save = 0xE74E, SaveAs = 0xE792, Undo = 0xE7A7, Redo = 0xE7A6,
+        Play = 0xE768, Help = 0xE897, Game = 0xE7FC, Check = 0xE9D5, Tick = 0xE73E, Select = 0xE7C9, Place = 0xE710,
+        Erase = 0xE75C, Copy = 0xE8C8, Turn = 0xE7AD, Drop = 0xE896, Focus = 0xE71E, Delete = 0xE74D, Grid = 0xE80A,
+        Eye = 0xE890, Hidden = 0xED1A, Search = 0xE721, ChevronDown = 0xE70D, ChevronRight = 0xE76C, Warning = 0xE7BA,
+        Error = 0xE783, Snap = 0xED5E, Build = 0xECA5, Models = 0xF158, Nature = 0xEC0A, Decor = 0xE790, Story = 0xE82D,
+        Kits = 0xEA86, Here = 0xE81D, Info = 0xE946, Close = 0xE711, Up = 0xE70E, Layers = 0xE81E, Settings = 0xE713,
+        Flag = 0xE7C1, Box = 0xE7B8;
+
+    public static readonly int[] All =
+    {
+        New, Open, Save, SaveAs, Undo, Redo, Play, Help, Game, Check, Tick, Select, Place, Erase, Copy, Turn, Drop, Focus,
+        Delete, Grid, Eye, Hidden, Search, ChevronDown, ChevronRight, Warning, Error, Snap, Build, Models, Nature, Decor,
+        Story, Kits, Here, Info, Close, Up, Layers, Settings, Flag, Box,
+    };
 }
 
 /// <summary>
@@ -45,6 +71,7 @@ public static class Ui
     // ---------------------------------------------------------------- fonts
 
     static readonly Dictionary<(int, bool), Font> fonts = new();
+    static readonly Dictionary<int, Font?> iconFonts = new();
     static Font mono;
     static bool fontsLoaded;
     static string fontFolder = "";
@@ -80,6 +107,41 @@ public static class Ui
         fonts[(size, bold)] = f;
         return f;
     }
+
+    static Font? IconFont(int size)
+    {
+        if (iconFonts.TryGetValue(size, out var f)) return f;
+        f = null;
+        string path = Path.Combine(fontFolder, "segmdl2.ttf");
+        if (File.Exists(path))
+        {
+            Font loaded = LoadFontEx(path, size, Icon.All, Icon.All.Length);
+            if (loaded.Texture.Id != 0)
+            {
+                SetTextureFilter(loaded.Texture, TextureFilter.Bilinear);
+                f = loaded;
+            }
+        }
+        iconFonts[size] = f;
+        return f;
+    }
+
+    /// <summary>Draws an icon centred on a point (nothing if Windows' icon font isn't there).</summary>
+    public static void DrawIcon(int icon, float cx, float cy, int size, Color color)
+    {
+        if (IconFont(size) is not Font f) return;
+        string s = char.ConvertFromUtf32(icon);
+        Vector2 m = MeasureTextEx(f, s, size, 0f);
+        DrawTextEx(f, s, new Vector2(MathF.Round(cx - m.X / 2), MathF.Round(cy - m.Y / 2)), size, 0f, color);
+    }
+
+    public static bool HasIcons => IconFont(16) != null;
+
+    /// <summary>Small spaced-out capitals for section titles.</summary>
+    public static void Caps(string text, float x, float y, Color color, int size = 11)
+        => DrawTextEx(FontFor(size, true), text.ToUpperInvariant(), new Vector2(MathF.Round(x), MathF.Round(y)), size, 1.2f, color);
+
+    public static float MeasureCaps(string text, int size = 11) => MeasureTextEx(FontFor(size, true), text.ToUpperInvariant(), size, 1.2f).X;
 
     public static void Text(string text, float x, float y, int size, Color color, bool bold = false)
         => DrawTextEx(FontFor(size, bold), text, new Vector2(MathF.Round(x), MathF.Round(y)), size, 0f, color);
@@ -167,17 +229,40 @@ public static class Ui
 
     public static void Outline(Rectangle r, Color c, float thick = 1f) => DrawRectangleLinesEx(r, thick, c);
 
-    public static void RoundFill(Rectangle r, Color c, float radius = 4f)
+    static float Roundness(Rectangle r, float radius) => Math.Clamp(radius * 2f / MathF.Max(MathF.Min(r.Width, r.Height), 1f), 0f, 1f);
+
+    public static void RoundFill(Rectangle r, Color c, float radius = 5f) => DrawRectangleRounded(r, Roundness(r, radius), 8, c);
+
+    public static void RoundLine(Rectangle r, Color c, float radius = 5f, float thick = 1f)
+        => DrawRectangleRoundedLinesEx(r, Roundness(r, radius), 8, thick, c);
+
+    /// <summary>A soft drop shadow under floating things (pop-ups, dialogs, tool tips).</summary>
+    public static void Shadow(Rectangle r, float radius = 8f, int spread = 14)
     {
-        float roundness = Math.Clamp(radius * 2f / MathF.Max(MathF.Min(r.Width, r.Height), 1f), 0f, 1f);
-        DrawRectangleRounded(r, roundness, 6, c);
+        for (int i = spread; i > 0; i -= 2)
+        {
+            var g = new Rectangle(r.X - i, r.Y - i + spread * 0.4f, r.Width + i * 2, r.Height + i * 2);
+            DrawRectangleRounded(g, Roundness(g, radius + i), 8, new Color((byte)0, (byte)0, (byte)0, (byte)(10 + (spread - i) * 2)));
+        }
     }
 
+    /// <summary>A slim scroll bar on the right edge of a list.</summary>
+    public static void ScrollBar(Rectangle area, float scroll, float content)
+    {
+        if (content <= area.Height + 1f) return;
+        float h = MathF.Max(28f, area.Height * area.Height / content);
+        float y = area.Y + (area.Height - h) * (scroll / (content - area.Height));
+        var bar = new Rectangle(area.X + area.Width - 6, y + 2, 3, h - 4);
+        RoundFill(bar, CheckCollisionPointRec(Mouse, area) ? Theme.BorderLight : Theme.Border, 2f);
+    }
+
+    /// <summary>A section title: small capitals with a thin line running to the right.</summary>
     public static void SectionHeader(Rectangle r, string text, bool open = true)
     {
-        Fill(r, Theme.Header);
-        DrawRectangle((int)r.X, (int)r.Y, 3, (int)r.Height, Theme.Accent);
-        Text(text.ToUpperInvariant(), r.X + 12, r.Y + (r.Height - 14) / 2 - 1, 13, Theme.TextDim, bold: true);
+        float ty = r.Y + (r.Height - 11) / 2;
+        Caps(text, r.X + 12, ty, Theme.TextDim);
+        float lx = r.X + 12 + MeasureCaps(text) + 10;
+        DrawRectangle((int)lx, (int)(r.Y + r.Height / 2), (int)MathF.Max(0, r.X + r.Width - lx - 12), 1, Theme.Border);
     }
 
     // ---------------------------------------------------------------- widgets
@@ -185,21 +270,39 @@ public static class Ui
     public enum Style { Normal, Accent, Danger, Ghost }
 
     public static bool Button(Rectangle r, string label, Style style = Style.Normal, string hint = "", bool enabled = true)
+        => IconButton(r, 0, label, style, hint, enabled);
+
+    /// <summary>A button with an icon, a label, or both. Active draws it pressed in (a chosen tool, an on switch).</summary>
+    public static bool IconButton(Rectangle r, int icon, string label, Style style = Style.Normal, string hint = "",
+                                  bool enabled = true, bool active = false)
     {
         bool hover = enabled && Hover(r);
-        if (hover && hint.Length > 0) Hint = hint;
+        if (Hover(r) && hint.Length > 0) Hint = hint;
+        bool down = hover && Down;
         Color bg = style switch
         {
-            Style.Accent => hover ? Theme.Hex(0xF2B457) : Theme.Accent,
-            Style.Danger => hover ? Theme.Hex(0xE36763) : Theme.Hex(0x9C3A37),
-            Style.Ghost => hover ? Theme.ButtonHover : Theme.Fade(Theme.Button, 0f),
-            _ => hover ? (Down ? Theme.ButtonDown : Theme.ButtonHover) : Theme.Button,
+            Style.Accent => !enabled ? Theme.Fade(Theme.Accent, 0.35f) : down ? Theme.Hex(0xD8902C) : hover ? Theme.Hex(0xF7B858) : Theme.Accent,
+            Style.Danger => hover ? Theme.Hex(0x4A2224) : Theme.Fade(Theme.Button, 0f),
+            Style.Ghost => active ? Theme.Raised : hover ? Theme.Fade(Theme.ButtonHover, down ? 0.7f : 1f) : Theme.Fade(Theme.Button, 0f),
+            _ => active ? Theme.Raised : down ? Theme.ButtonDown : hover ? Theme.ButtonHover : Theme.Button,
         };
-        RoundFill(r, bg, 3f);
-        if (style == Style.Normal) DrawRectangleLinesEx(r, 1f, hover ? Theme.BorderLight : Theme.Border);
-        Color fg = !enabled ? Theme.TextFaint : style == Style.Accent ? Theme.Hex(0x1A1308) : Theme.Text;
-        float w = Measure(label, 15);
-        Text(label, r.X + (r.Width - w) / 2, r.Y + (r.Height - 15) / 2 - 1, 15, fg, bold: style == Style.Accent);
+        if (style == Style.Accent && enabled) RoundFill(new Rectangle(r.X, r.Y + 2, r.Width, r.Height), Theme.Hex(0x000000, 70), 6f);
+        RoundFill(r, bg, 6f);
+        if (style == Style.Normal) RoundLine(r, hover ? Theme.BorderLight : Theme.Border, 6f);
+        if (style == Style.Danger) RoundLine(r, hover ? Theme.Danger : Theme.Border, 6f);
+
+        Color fg = !enabled ? Theme.TextFaint
+            : style == Style.Accent ? Theme.AccentInk
+            : style == Style.Danger ? Theme.Danger
+            : active ? Theme.Accent : hover ? Theme.Text : Theme.Fade(Theme.Text, 0.88f);
+        bool icons = icon != 0 && HasIcons;
+        float lw = label.Length > 0 ? Measure(label, 14, style == Style.Accent) : 0f;
+        float iw = icons ? 16f : 0f;
+        float gap = icons && label.Length > 0 ? 8f : 0f;
+        float x = r.X + (r.Width - lw - iw - gap) / 2;
+        if (icons) DrawIcon(icon, x + 8, r.Y + r.Height / 2, 15, style == Style.Accent || !enabled ? fg : active ? Theme.Accent : hover ? Theme.Text : Theme.TextDim);
+        if (label.Length > 0) Text(label, x + iw + gap, r.Y + (r.Height - 14) / 2 - 1, 14, fg, bold: style == Style.Accent);
+        if (active && style == Style.Ghost) DrawRectangleRounded(new Rectangle(r.X + 8, r.Y + r.Height - 3, r.Width - 16, 2), 1f, 4, Theme.Accent);
         return hover && Pressed;
     }
 
@@ -222,10 +325,11 @@ public static class Ui
         bool hover = Hover(r);
         if (hover && hint.Length > 0) Hint = hint;
         Text(label, r.X, r.Y + (r.Height - 15) / 2 - 1, 15, Theme.Text);
-        var pill = new Rectangle(r.X + r.Width - 40, r.Y + (r.Height - 18) / 2, 36, 18);
-        DrawRectangleRounded(pill, 1f, 8, value ? Theme.Accent : Theme.Hex(0x3A3D44));
-        float knob = value ? pill.X + pill.Width - 9 : pill.X + 9;
-        DrawCircle((int)knob, (int)(pill.Y + 9), 6.5f, value ? Theme.Hex(0x1A1308) : Theme.Text);
+        var pill = new Rectangle(r.X + r.Width - 38, r.Y + (r.Height - 20) / 2, 34, 20);
+        DrawRectangleRounded(pill, 1f, 12, value ? Theme.Accent : hover ? Theme.Hex(0x3A3F48) : Theme.Hex(0x30343C));
+        float knob = value ? pill.X + pill.Width - 10 : pill.X + 10;
+        DrawCircle((int)knob, (int)(pill.Y + 10) + 1, 7.5f, Theme.Hex(0x000000, 60));
+        DrawCircle((int)knob, (int)(pill.Y + 10), 7f, value ? Theme.Hex(0xFFF6E8) : Theme.Hex(0xC9CDD3));
         if (hover && Pressed)
         {
             result = !value;
@@ -247,9 +351,9 @@ public static class Ui
 
         var left = new Rectangle(r.X, r.Y, 16, r.Height);
         var right = new Rectangle(r.X + r.Width - 16, r.Y, 16, r.Height);
-        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 3f);
-        DrawRectangleLinesEx(r, 1f, dragId == id ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border);
-        if (tag is Color t) DrawRectangle((int)r.X + 1, (int)r.Y + 1, 3, (int)r.Height - 2, t);
+        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 5f);
+        RoundLine(r, dragId == id ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border, 5f);
+        if (tag is Color t) DrawRectangleRounded(new Rectangle(r.X + 3, r.Y + 5, 3, r.Height - 10), 1f, 4, t);
         string text = Format(value);
         MonoText(text, r.X + (r.Width - MeasureMono(text)) / 2, r.Y + (r.Height - 15) / 2, Theme.Text);
         if (hover)
@@ -294,8 +398,8 @@ public static class Ui
         bool hover = Hover(r);
         if (hover) Hint = hint.Length > 0 ? hint : "Click to type";
         if (Focus == id) return TextEditor(id, r, out result);
-        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 3f);
-        DrawRectangleLinesEx(r, 1f, hover ? Theme.BorderLight : Theme.Border);
+        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 5f);
+        RoundLine(r, hover ? Theme.BorderLight : Theme.Border, 5f);
         if (value.Length > 0) Text(Fit(value, r.Width - 16, 15), r.X + 8, r.Y + (r.Height - 15) / 2 - 1, 15, Theme.Text);
         else if (placeholder.Length > 0) Text(placeholder, r.X + 8, r.Y + (r.Height - 15) / 2 - 1, 15, Theme.TextFaint);
         if (hover && Pressed) StartTyping(id, value);
@@ -321,8 +425,9 @@ public static class Ui
         if ((IsKeyPressed(KeyboardKey.Backspace) || IsKeyPressedRepeat(KeyboardKey.Backspace)) && buffer.Length > 0)
             buffer = buffer[..^1];
 
-        RoundFill(r, Theme.Field, 3f);
-        DrawRectangleLinesEx(r, 1f, Theme.Accent);
+        RoundFill(new Rectangle(r.X - 2, r.Y - 2, r.Width + 4, r.Height + 4), Theme.AccentSoft, 7f);
+        RoundFill(r, Theme.Field, 5f);
+        RoundLine(r, Theme.Accent, 5f);
         string shown = buffer;
         while (shown.Length > 0 && Measure(shown, 15) > r.Width - 18) shown = shown[1..];
         Text(shown, r.X + 8, r.Y + (r.Height - 15) / 2 - 1, 15, Theme.Text);
@@ -370,12 +475,13 @@ public static class Ui
     {
         bool hover = Hover(r);
         if (hover) Hint = hint.Length > 0 ? hint : "Click to choose";
-        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 3f);
-        DrawRectangleLinesEx(r, 1f, popup?.Id == id ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border);
+        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 5f);
+        RoundLine(r, popup?.Id == id ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border, 5f);
         string shown = label != null ? label(current) : current;
         Text(Fit(shown, r.Width - 30, 15), r.X + 8, r.Y + (r.Height - 15) / 2 - 1, 15, Theme.Text);
         float ax = r.X + r.Width - 16, ay = r.Y + r.Height / 2;
-        DrawTriangle(new Vector2(ax - 4, ay - 2), new Vector2(ax, ay + 3), new Vector2(ax + 4, ay - 2), Theme.TextDim);
+        if (HasIcons) DrawIcon(Icon.ChevronDown, ax, ay + 1, 11, hover ? Theme.Text : Theme.TextDim);
+        else DrawTriangle(new Vector2(ax - 4, ay - 2), new Vector2(ax, ay + 3), new Vector2(ax + 4, ay - 2), Theme.TextDim);
         if (hover && Pressed && popup == null)
             popup = new Popup
             {
@@ -389,12 +495,13 @@ public static class Ui
     {
         bool hover = Hover(r);
         if (hover) Hint = "Click to pick a color";
-        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 3f);
-        DrawRectangleLinesEx(r, 1f, popup?.Id == id ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border);
+        RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 5f);
+        RoundLine(r, popup?.Id == id ? Theme.Accent : hover ? Theme.BorderLight : Theme.Border, 5f);
         Color c = RelicEngine.Core.MathUtil.ParseHexColor(hex, Color.Magenta);
-        var sw = new Rectangle(r.X + 4, r.Y + 4, 34, r.Height - 8);
+        var sw = new Rectangle(r.X + 5, r.Y + 5, 30, r.Height - 10);
         DrawChecker(sw);
-        DrawRectangleRec(sw, c);
+        RoundFill(sw, c, 3f);
+        RoundLine(sw, Theme.Hex(0xFFFFFF, 30), 3f);
         MonoText(hex.ToUpperInvariant(), r.X + 46, r.Y + (r.Height - 15) / 2, Theme.Text);
         if (hover && Pressed && popup == null)
             popup = new Popup { Id = id, Anchor = r, Current = hex, Chosen = chosen, Colors = true, Frame = frameCounter };
@@ -435,8 +542,9 @@ public static class Ui
             int rows = (Palette.Length + cols - 1) / cols;
             box = new Rectangle(p.Anchor.X, p.Anchor.Y + p.Anchor.Height + 2, cols * cell + 12, rows * cell + 52);
             box = KeepOnScreen(box);
-            Fill(box, Theme.PanelAlt);
-            DrawRectangleLinesEx(box, 1f, Theme.Accent);
+            Shadow(box);
+            RoundFill(box, Theme.Header, 8f);
+            RoundLine(box, Theme.BorderLight, 8f);
             for (int i = 0; i < Palette.Length; i++)
             {
                 var cellRect = new Rectangle(box.X + 6 + (i % cols) * cell, box.Y + 6 + (i / cols) * cell, cell - 3, cell - 3);
@@ -462,8 +570,9 @@ public static class Ui
             int visible = Math.Min(p.Options.Length, 14);
             box = new Rectangle(p.Anchor.X, p.Anchor.Y + p.Anchor.Height + 2, MathF.Max(p.Anchor.Width, 180), visible * row + 6);
             box = KeepOnScreen(box);
-            Fill(box, Theme.PanelAlt);
-            DrawRectangleLinesEx(box, 1f, Theme.Accent);
+            Shadow(box);
+            RoundFill(box, Theme.Header, 8f);
+            RoundLine(box, Theme.BorderLight, 8f);
             float maxScroll = MathF.Max(0, p.Options.Length - visible) * row;
             if (CheckCollisionPointRec(Mouse, box)) p.Scroll = Math.Clamp(p.Scroll - Wheel * row * 2, 0, maxScroll);
             BeginScissorMode((int)box.X, (int)box.Y + 3, (int)box.Width, (int)box.Height - 6);
@@ -473,8 +582,9 @@ public static class Ui
                 if (rr.Y + rr.Height < box.Y || rr.Y > box.Y + box.Height) continue;
                 bool hover = CheckCollisionPointRec(Mouse, rr) && CheckCollisionPointRec(Mouse, box);
                 bool current = p.Options[i] == p.Current;
-                if (hover || current) Fill(rr, hover ? Theme.Selection : Theme.Header);
-                Text(Fit(p.Labels[i], rr.Width - 16, 15), rr.X + 8, rr.Y + 4, 15, current ? Theme.Accent : Theme.Text);
+                if (hover) RoundFill(rr, Theme.Selection, 5f);
+                if (current && HasIcons) DrawIcon(Icon.Tick, rr.X + rr.Width - 16, rr.Y + row / 2, 11, Theme.Accent);
+                Text(Fit(p.Labels[i], rr.Width - 34, 15), rr.X + 10, rr.Y + 4, 15, current ? Theme.Accent : Theme.Text);
                 if (hover && Pressed && !fresh)
                 {
                     EndScissorMode();

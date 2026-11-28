@@ -18,12 +18,19 @@ public static class Input
     /// <summary>Background (no window) runs: never grab the real mouse.</summary>
     public static bool Headless;
 
+    /// <summary>Self-test: actions held down / pressed this frame by a test script instead of the keyboard.</summary>
+    public static readonly HashSet<string> FakeDown = new();
+    static readonly HashSet<string> fakePressed = new();
+    public static void FakePress(string action) => fakePressed.Add(action);
+    public static void EndFakeFrame() => fakePressed.Clear();
+
     public static void Bind(string action, params KeyboardKey[] keys) => bindings[action] = keys;
 
     public static void BindMouse(string action, params MouseButton[] buttons) => mouseBindings[action] = buttons;
 
     public static bool IsDown(string action)
     {
+        if (FakeDown.Contains(action)) return true;
         if (bindings.TryGetValue(action, out var keys))
             foreach (var k in keys)
                 if (IsKeyDown(k)) return true;
@@ -37,6 +44,7 @@ public static class Input
 
     public static bool IsPressed(string action)
     {
+        if (fakePressed.Contains(action)) return true;
         if (bindings.TryGetValue(action, out var keys))
             foreach (var k in keys)
                 if (IsKeyPressed(k)) return true;

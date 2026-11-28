@@ -32,6 +32,9 @@ public static class Hud
 
     public static void Update(float dt) => subtitleTimer -= dt;
 
+    /// <summary>The current (or last) subtitle line.</summary>
+    public static string Subtitle => subtitle;
+
     public static bool SubtitleShowing => subtitleTimer > 0f && subtitle.Length > 0;
 
     /// <summary>Seconds since the last subtitle disappeared (0 while one is showing).</summary>

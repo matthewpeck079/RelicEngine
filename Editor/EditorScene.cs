@@ -21,7 +21,7 @@ namespace RelicEngine.Editor;
 /// </summary>
 public sealed partial class EditorScene : Scene
 {
-    const int TopH = 44, StatusH = 28, LeftW = 330, RightW = 390;
+    const int TopH = 52, StatusH = 30, LeftW = 340, RightW = 392;
 
     Camera3D cam;
     static LevelData L => EditorSession.Level!;
@@ -124,6 +124,8 @@ public sealed partial class EditorScene : Scene
         EditorSession.Redo.Clear();
         EditorSession.Selected = null;
         EditorSession.Dirty = false;
+        openGroups.Clear();
+        seenGroups.Clear();
         Rebuild();
         StartView(LevelLoader.ToVector3(EditorSession.Level.PlayerSpawn));
     }

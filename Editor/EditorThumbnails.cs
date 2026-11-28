@@ -65,7 +65,7 @@ public static class Thumbnails
         var rt = LoadRenderTexture(Width, Height);
         BeginTextureMode(rt);
         ClearBackground(Background);
-        DrawRectangleGradientV(0, 0, Width, Height, Theme.Hex(0x343943), Theme.Hex(0x23262B));
+        DrawRectangleGradientV(0, 0, Width, Height, Theme.Hex(0x30343D), Theme.Hex(0x1C1F25));
         BeginMode3D(cam);
         Surfaces.Bind();
         lighting.Begin(cam);
