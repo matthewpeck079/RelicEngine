@@ -37,14 +37,12 @@ public sealed partial class EditorScene
 
     void DrawDialog(int w, int h)
     {
-        DrawRectangle(0, 0, w, h, Theme.Hex(0x05060A, 170));
+        DrawRectangle(0, 0, w, h, Theme.Hex(0x1A120A, 140));
         float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check => 600, Dialog.New => 640, _ => 460 };
         float dh = dialog switch { Dialog.Open => 500, Dialog.Help => 660, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
         var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
         Ui.Block(new Rectangle(0, 0, w, h));
-        Ui.Shadow(box, 12f, 24);
-        Ui.RoundFill(box, Theme.Panel, 12f);
-        Ui.RoundLine(box, Theme.BorderLight, 12f);
+        Ui.Paper(box);
         float x = box.X + 26, y = box.Y + 24, cw = dw - 52;
         bool close = Ui.IconButton(new Rectangle(box.X + dw - 44, box.Y + 14, 30, 30), Icon.Close, Ui.HasIcons ? "" : "×", Ui.Style.Ghost, "Close (Esc)")
                      || (IsKeyPressed(KeyboardKey.Escape) && !Ui.Typing && !Ui.PopupOpen);
@@ -53,7 +51,7 @@ public sealed partial class EditorScene
         {
             case Dialog.Open:
             {
-                Ui.Text("Open a level", x, y, 20, Theme.Text, bold: true);
+                Ui.Title("Open a level", x, y - 8, 36, Theme.Text);
                 y += 34;
                 if (EditorSession.Dirty) { Ui.Text("Unsaved changes are kept in LevelBackups (autosave).", x, y, 13, Theme.Accent); y += 22; }
                 foreach (string file in LevelFiles())
@@ -78,7 +76,7 @@ public sealed partial class EditorScene
             case Dialog.New:
             {
                 bool isNew = dialog == Dialog.New;
-                Ui.Text(isNew ? "New level" : "Save as", x, y, 20, Theme.Text, bold: true);
+                Ui.Title(isNew ? "New level" : "Save as", x, y - 8, 36, Theme.Text);
                 y += 34;
                 if (isNew)
                 {
@@ -143,7 +141,7 @@ public sealed partial class EditorScene
                 break;
             case Dialog.Help:
             {
-                Ui.Text("Welcome to the Relic level editor", x, y, 22, Theme.Text, bold: true);
+                Ui.Title("Welcome to the Relic level editor", x, y - 8, 36, Theme.Text);
                 y += 40;
                 (string, string)[] lines =
                 {
@@ -180,7 +178,7 @@ public sealed partial class EditorScene
     bool DrawGameDialog(Rectangle box, float x, float y, float cw)
     {
         var g = gameDraft ??= new GameConfigData();
-        Ui.Text("The game", x, y, 20, Theme.Text, bold: true);
+        Ui.Title("The game", x, y - 8, 36, Theme.Text);
         y += 30;
         Ui.Text("These settings are for the whole game, not just this level.", x, y, 13, Theme.TextDim);
         y += 30;
@@ -299,7 +297,7 @@ public sealed partial class EditorScene
 
     bool DrawCheckDialog(Rectangle box, float x, float y, float cw)
     {
-        Ui.Text("Level check", x, y, 20, Theme.Text, bold: true);
+        Ui.Title("Level check", x, y - 8, 36, Theme.Text);
         y += 34;
         if (problems.Count == 0)
         {

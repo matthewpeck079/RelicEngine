@@ -70,15 +70,23 @@ public sealed partial class EditorScene
     {
         string name = L.Name.Length > 0 ? L.Name : "Untitled level";
         string sub = EditorSession.Dirty ? "not saved" : EditorSession.FileName.Length > 0 ? "saved" : "not saved";
-        float nw = Ui.Measure(name, 15, true), sw = Ui.Measure(sub, 12) + 14;
-        float pw = MathF.Max(nw, sw) + 36;
-        var r = new Rectangle((w - pw) / 2, M, pw, 48);
+        float nw = Ui.MeasureTitle(name, 30), sw = Ui.Measure(sub, 12) + 14;
+        float pw = MathF.Max(nw, sw) + 60;
+        var r = new Rectangle((w - pw) / 2, M, pw, 52);
         Ui.Block(r);
-        Ui.Glass(r, 12f);
-        Ui.Text(name, r.X + (pw - nw) / 2, r.Y + 7, 15, Theme.Text, bold: true);
+        // A banner: folded ribbon ends either side of the sheet
+        Color fold = Theme.Hex(0xC9AD78);
+        DrawTriangle(new Vector2(r.X - 16, r.Y + 8), new Vector2(r.X, r.Y + 26), new Vector2(r.X, r.Y + 8), fold);
+        DrawTriangle(new Vector2(r.X - 16, r.Y + 8), new Vector2(r.X - 6, r.Y + 26), new Vector2(r.X, r.Y + 44), fold);
+        DrawTriangle(new Vector2(r.X - 6, r.Y + 26), new Vector2(r.X - 16, r.Y + 44), new Vector2(r.X, r.Y + 44), fold);
+        DrawTriangle(new Vector2(r.X + pw, r.Y + 8), new Vector2(r.X + pw, r.Y + 44), new Vector2(r.X + pw + 16, r.Y + 8), fold);
+        DrawTriangle(new Vector2(r.X + pw + 16, r.Y + 8), new Vector2(r.X + pw, r.Y + 44), new Vector2(r.X + pw + 6, r.Y + 26), fold);
+        DrawTriangle(new Vector2(r.X + pw + 6, r.Y + 26), new Vector2(r.X + pw, r.Y + 44), new Vector2(r.X + pw + 16, r.Y + 44), fold);
+        Ui.Paper(r, ornaments: false);
+        Ui.Title(name, r.X + (pw - nw) / 2, r.Y - 1, 30, Theme.Text);
         float sx = r.X + (pw - sw) / 2;
-        DrawCircle((int)sx + 4, (int)r.Y + 34, 3.5f, EditorSession.Dirty ? Theme.Accent : Theme.Good);
-        Ui.Text(sub, sx + 12, r.Y + 26, 12, EditorSession.Dirty ? Theme.Accent : Theme.TextDim);
+        DrawCircle((int)sx + 4, (int)r.Y + 39, 3.5f, EditorSession.Dirty ? Theme.Accent : Theme.Good);
+        Ui.Text(sub, sx + 12, r.Y + 31, 12, EditorSession.Dirty ? Theme.Accent : Theme.TextDim);
         if (Ui.Hover(r)) Ui.Hint = EditorSession.Dirty ? "Ctrl+S saves (or Menu > Save)" : "Everything is saved";
     }
 
@@ -104,7 +112,7 @@ public sealed partial class EditorScene
         float tw = Ui.Measure(text, 14) + 52;
         var r = new Rectangle((w - tw) / 2, M + 58 - (1f - a) * 8f, tw, 36);
         Ui.Shadow(r, 18f, 8);
-        Ui.RoundFill(r, Theme.Fade(Theme.Hex(0x1B1E25), a), 18f);
+        Ui.RoundFill(r, Theme.Fade(Theme.Note, a), 18f);
         Ui.RoundLine(r, Theme.Fade(statusColor, 0.6f * a), 18f);
         Ui.DrawIcon(Icon.Info, r.X + 20, r.Y + 18, 14, Theme.Fade(statusColor, a));
         Ui.Text(text, r.X + 36, r.Y + 9, 14, Theme.Fade(Theme.Text, a));
@@ -323,7 +331,7 @@ public sealed partial class EditorScene
     void DrawBrushBar(Rectangle dock)
     {
         float x = dock.X + 142, y = dock.Y + 12;
-        Ui.Text("Draw your map", x, y + 7, 15, Theme.Text, bold: true);
+        Ui.Title("Draw your map", x, y - 2, 28, Theme.Text);
         Ui.Text("Pick a brush, then drag in your level.   Space + drag moves the view.", x + 132, y + 9, 13, Theme.TextDim);
 
         // Brush size, top right
@@ -397,7 +405,7 @@ public sealed partial class EditorScene
     void DrawBrushPicture(Brush b, Rectangle r)
     {
         Color ground = RelicEngine.Core.MathUtil.ParseHexColor(TileMapData.MaterialColor(EditorSession.BrushMaterial), Color.Gray);
-        Color dark = Theme.Hex(0x3A3F48);
+        Color dark = Theme.Hex(0x8A7350);
         float baseY = r.Y + r.Height * 0.72f, w = r.Width;
         void Slab(float x0, float x1, float top, Color c) => DrawRectangleRec(new Rectangle(r.X + x0 * w, top, (x1 - x0) * w, r.Y + r.Height - top), c);
         switch (b)
@@ -515,7 +523,7 @@ public sealed partial class EditorScene
 
         Color kind = LevelItems.KindColor(L, sel[0]);
         DrawCircle((int)box.X + 18, (int)box.Y + 18, 5f, kind);
-        Ui.Text(Ui.Fit(title, width - 70, 15), box.X + 31, box.Y + 8, 15, Theme.Text, bold: true);
+        Ui.Title(Ui.Fit(title, width - 70, 15), box.X + 31, box.Y + 2, 26, Theme.Text);
         if (Ui.IconButton(new Rectangle(box.X + width - 34, box.Y + 5, 28, 26), Icon.Close, "", Ui.Style.Ghost, "Done (Esc)"))
             EditorSession.Selected = null;
 
@@ -534,7 +542,7 @@ public sealed partial class EditorScene
             if (Ui.Hover(r)) Ui.Hint = b.Hint;
             var pr = Ui.Pop("bub" + b.Label, r, hover, hover && Ui.Down, 1.08f);
             Color c = !b.Enabled ? Theme.TextFaint : b.Danger ? Theme.Danger : b.On ? Theme.Accent : hover ? Theme.Text : Theme.Fade(Theme.Text, 0.85f);
-            Ui.RoundFill(pr, b.On ? Theme.AccentSoft : hover ? (b.Danger ? Theme.Hex(0x4A2224) : Theme.ButtonHover) : Theme.Fade(Theme.Button, 0f), 10f);
+            Ui.RoundFill(pr, b.On ? Theme.AccentSoft : hover ? (b.Danger ? Theme.DangerWash : Theme.ButtonHover) : Theme.Fade(Theme.Button, 0f), 10f);
             if (b.On) Ui.RoundLine(pr, Theme.Fade(Theme.Accent, 0.7f), 10f);
             Ui.DrawIcon(b.Icon, pr.X + pr.Width / 2, pr.Y + 21, 18, c);
             float lw = Ui.Measure(b.Label, 13, b.On);
@@ -729,15 +737,55 @@ public sealed partial class EditorScene
             string text = Ui.Fit(lb.Text, 240, 13);
             float tw = Ui.Measure(text, 13) + 38;
             var r = new Rectangle(lb.At.X - tw / 2, lb.At.Y - 30, tw, 26);
-            Ui.RoundFill(r, Theme.Hex(0x101216, 225), 13f);
+            Ui.RoundFill(r, Theme.Fade(Theme.Note, 225 / 255f), 13f);
             Ui.RoundLine(r, Theme.Fade(lb.Color, 0.8f), 13f);
-            DrawTriangle(new Vector2(lb.At.X - 5, r.Y + r.Height - 1), new Vector2(lb.At.X, r.Y + r.Height + 5), new Vector2(lb.At.X + 5, r.Y + r.Height - 1), Theme.Hex(0x101216, 225));
+            DrawTriangle(new Vector2(lb.At.X - 5, r.Y + r.Height - 1), new Vector2(lb.At.X, r.Y + r.Height + 5), new Vector2(lb.At.X + 5, r.Y + r.Height - 1), Theme.Fade(Theme.Note, 225 / 255f));
             Ui.DrawIcon(lb.Icon, r.X + 16, r.Y + 13, 12, lb.Color);
             Ui.Text(text, r.X + 28, r.Y + 5, 13, Theme.Text);
         }
     }
 
     // ================================================================ camera buttons
+
+    /// <summary>A compass rose that turns with the view (north is the level's +Z). Click it to go back to the start.</summary>
+    void DrawCompass(Vector2 c, float radius)
+    {
+        var hit = new Rectangle(c.X - radius, c.Y - radius, radius * 2, radius * 2);
+        Ui.Block(hit);
+        bool hover = Ui.Hover(hit) && Vector2.Distance(Ui.Mouse, c) < radius;
+        if (hover) Ui.Hint = "Compass: N points north in your level. Click it to go back to the player start";
+        DrawCircle((int)c.X + 2, (int)c.Y + 3, radius + 2, Theme.Hex(0x000000, 50));
+        DrawCircle((int)c.X, (int)c.Y, radius, hover ? Theme.Raised : Theme.Glass);
+        DrawCircleLines((int)c.X, (int)c.Y, radius, Theme.GlassEdge);
+        DrawCircleLines((int)c.X, (int)c.Y, radius - 5, Theme.Fade(Theme.GlassEdge, 0.6f));
+        for (int k = 0; k < 32; k++)
+        {
+            float a = k * MathF.Tau / 32;
+            var d = new Vector2(MathF.Cos(a), MathF.Sin(a));
+            DrawLineEx(c + d * (radius - 5), c + d * (radius - (k % 4 == 0 ? 10 : 7)), 1f, Theme.Fade(Theme.GlassEdge, 0.7f));
+        }
+        float yaw = EditorSession.Yaw;
+        var north = new Vector2(MathF.Sin(yaw), -MathF.Cos(yaw));
+        var east = new Vector2(-north.Y, north.X);
+        void Point(Vector2 dir, float len, float wide, Color left, Color right)
+        {
+            Vector2 side = new(-dir.Y, dir.X);
+            Vector2 tip = c + dir * len, a = c + side * wide, b = c - side * wide;
+            DrawTriangle(tip, b, c, left);
+            DrawTriangle(tip, c, a, right);
+        }
+        Color ink = Theme.GlassEdge, pale = Theme.Hex(0xC9AD78);
+        foreach (var d in new[] { (north + east) / MathF.Sqrt(2), (east - north) / MathF.Sqrt(2), -(north + east) / MathF.Sqrt(2), (north - east) / MathF.Sqrt(2) })
+            Point(d, radius * 0.55f, 4f, ink, pale);
+        Point(east, radius - 12, 6f, ink, pale);
+        Point(-north, radius - 12, 6f, ink, pale);
+        Point(-east, radius - 12, 6f, ink, pale);
+        Point(north, radius - 10, 6f, Theme.Accent, Theme.AccentDark);
+        DrawCircle((int)c.X, (int)c.Y, 3f, Theme.Brass);
+        var nPos = c + north * (radius + 9);
+        Ui.Title("N", nPos.X - 6, nPos.Y - 13, 24, Theme.Accent);
+        if (hover && Ui.Pressed) CameraButton("home");
+    }
 
     void DrawCameraPad(int w, Rectangle dock)
     {
@@ -746,6 +794,7 @@ public sealed partial class EditorScene
         var r = new Rectangle(right - pw, dock.Y - 12 - ph, pw, ph);
         Ui.Block(r);
         Ui.Glass(r, 14f);
+        DrawCompass(new Vector2(r.X + pw / 2, r.Y - 52), 44f);
         (int Icon, string What, string Hint)[] buttons =
         {
             (Icon.Left, "left", "Turn the view left (Q)"),
@@ -850,7 +899,7 @@ public sealed partial class EditorScene
             if (row.Heading)
             {
                 bool open = openGroups.Contains(row.Group);
-                if (hover) Ui.RoundFill(r, Theme.Hex(0xFFFFFF, 8), 5f);
+                if (hover) Ui.RoundFill(r, Theme.InkWash, 5f);
                 Ui.DrawIcon(open ? Icon.ChevronDown : Icon.ChevronRight, r.X + 11, r.Y + rowH / 2 - 1, 9, Theme.TextDim);
                 DrawCircle((int)r.X + 27, (int)(r.Y + rowH / 2 - 1), 4, LevelItems.KindColor(L, row.Item));
                 Ui.Text(Ui.Fit(row.Group, r.Width - 80, 14), r.X + 38, r.Y + 4, 14, Theme.Text, bold: true);
@@ -881,7 +930,7 @@ public sealed partial class EditorScene
                 Ui.RoundFill(r, Theme.Selection, 5f);
                 DrawRectangleRounded(new Rectangle(r.X, r.Y + 5, 3, r.Height - 10), 1f, 4, Theme.Accent);
             }
-            else if (hover) Ui.RoundFill(r, Theme.Hex(0xFFFFFF, 8), 5f);
+            else if (hover) Ui.RoundFill(r, Theme.InkWash, 5f);
             string name = LevelItems.Name(L, s);
             string shown = child ? DetailOf(name) : name;
             float ix = r.X + (child ? 38 : 0);
@@ -1083,7 +1132,7 @@ public sealed partial class EditorScene
     {
         bool hover = enabled && Ui.Hover(r);
         if (Ui.Hover(r)) Ui.Hint = hint;
-        if (hover) Ui.RoundFill(r, danger ? Theme.Hex(0x4A2224) : Theme.ButtonHover, 6f);
+        if (hover) Ui.RoundFill(r, danger ? Theme.DangerWash : Theme.ButtonHover, 6f);
         Color fg = !enabled ? Theme.TextFaint : danger ? Theme.Danger : hover ? Theme.Text : Theme.Fade(Theme.Text, 0.85f);
         Ui.DrawIcon(icon, r.X + r.Width / 2, r.Y + 16, 16, fg);
         float lw = Ui.Measure(label, 12);
@@ -1135,6 +1184,13 @@ public sealed partial class EditorScene
 
     void DrawViewOverlay(Rectangle dock)
     {
+        // The view is framed like an old map: the edges darken a little, toward sepia.
+        int sw2 = GetScreenWidth(), sh = GetScreenHeight(), e = 110;
+        Color burn = Theme.Fade(Theme.Burn, 0.35f), none = Theme.Fade(Theme.Burn, 0f);
+        DrawRectangleGradientH(0, 0, e, sh, burn, none);
+        DrawRectangleGradientH(sw2 - e, 0, e, sh, none, burn);
+        DrawRectangleGradientV(0, 0, sw2, e, burn, none);
+        DrawRectangleGradientV(0, sh - e, sw2, e, none, burn);
         DrawEventLabels();
 
         // Name of what's under the mouse
@@ -1146,7 +1202,7 @@ public sealed partial class EditorScene
             float tw = Ui.Measure(name, 13) + 30;
             var tip = new Rectangle(Ui.Mouse.X + 18, Ui.Mouse.Y + 14, tw, 26);
             Ui.Shadow(tip, 13f, 6);
-            Ui.RoundFill(tip, Theme.Hex(0x101216, 235), 13f);
+            Ui.RoundFill(tip, Theme.Fade(Theme.Note, 235 / 255f), 13f);
             DrawCircle((int)tip.X + 12, (int)tip.Y + 13, 4, erase ? Theme.Danger : LevelItems.KindColor(L, hv));
             Ui.Text(name, tip.X + 22, tip.Y + 5, 13, erase ? Theme.Danger : Theme.Text);
         }
@@ -1165,27 +1221,11 @@ public sealed partial class EditorScene
             float tw = Ui.Measure(text, 14, true) + 32;
             var r = new Rectangle((GetScreenWidth() - tw) / 2, M + 58, tw, 34);
             Ui.Shadow(r, 17f, 8);
-            Ui.RoundFill(r, Theme.Hex(0x101216, 230), 17f);
+            Ui.RoundFill(r, Theme.Fade(Theme.Note, 230 / 255f), 17f);
             Ui.RoundLine(r, Theme.Accent, 17f);
             Ui.Text(text, r.X + 16, r.Y + 8, 14, Theme.Accent, bold: true);
         }
 
-        if (!EditorSession.Advanced) return;
-        // Axis gizmo (advanced mode), just left of the inspector
-        Vector2 o = new(GetScreenWidth() - M - 384 - 56, dock.Y - 120);
-        Vector3 f = Vector3.Normalize(cam.Target - cam.Position);
-        Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
-        Vector3 up = Vector3.Cross(right, f);
-        DrawCircle((int)o.X, (int)o.Y, 38, Theme.Hex(0x101216, 190));
-        var axes = new[] { (Vector3.UnitX, Theme.AxisX, "X"), (Vector3.UnitY, Theme.AxisY, "Y"), (Vector3.UnitZ, Theme.AxisZ, "Z") }
-            .OrderBy(a => Vector3.Dot(a.Item1, f)).Reverse();
-        foreach (var (axis, color, label) in axes)
-        {
-            Vector2 d = new(Vector3.Dot(axis, right), -Vector3.Dot(axis, up));
-            Vector2 end = o + d * 26f;
-            DrawLineEx(o, end, 2f, color);
-            DrawCircle((int)end.X, (int)end.Y, 8, color);
-            Ui.Text(label, end.X - 4, end.Y - 8, 12, Theme.Hex(0x101010), bold: true);
-        }
+        // (The compass by the camera buttons shows which way the view faces.)
     }
 }

@@ -6,40 +6,46 @@ using static Raylib_cs.Raylib;
 namespace RelicEngine.Editor;
 
 /// <summary>
-/// Colors for the editor: layered dark greys (chrome, panels, raised cards, sunken fields) with one warm
-/// amber accent used only for what matters (Play, the active tool, selection, things that are on).
+/// Colors for the editor, themed like an old explorer's map: aged parchment panels, brown ink for text
+/// and lines, a wax-seal red for what matters (Play, the tool in use, what's selected), forest-green ink
+/// for drawing the map, and brass for small details.
 /// </summary>
 public static class Theme
 {
-    public static readonly Color Chrome = Hex(0x101216);       // top and bottom bars
-    public static readonly Color Glass = Hex(0x111318, 236);   // floating panels over the 3D view
-    public static readonly Color GlassEdge = Hex(0xFFFFFF, 20);
+    public static readonly Color Chrome = Hex(0x2B2116);       // dark leather
     public static readonly Color Viewport = Hex(0x14161A);
-    public static readonly Color Panel = Hex(0x17191E);        // side panels
-    public static readonly Color PanelAlt = Hex(0x1E2127);     // cards, rows
-    public static readonly Color Raised = Hex(0x252930);       // buttons, active segments
-    public static readonly Color Header = Hex(0x22252B);
-    public static readonly Color Field = Hex(0x0E0F12);        // text boxes, numbers
-    public static readonly Color FieldHover = Hex(0x131519);
-    public static readonly Color Border = Hex(0x2A2E35);
-    public static readonly Color BorderLight = Hex(0x3B4049);
-    public static readonly Color Text = Hex(0xE9EBEE);
-    public static readonly Color TextDim = Hex(0x949BA5);
-    public static readonly Color TextFaint = Hex(0x5D636D);
-    public static readonly Color Accent = Hex(0xF0A73C);
-    public static readonly Color AccentDark = Hex(0x8A5F22);
-    public static readonly Color AccentInk = Hex(0x1C1407);    // text on the accent
-    public static readonly Color AccentSoft = Hex(0xF0A73C, 34);
-    public static readonly Color Selection = Hex(0x2A4566);
-    public static readonly Color SelectionText = Hex(0xEEF4FF);
-    public static readonly Color Button = Hex(0x23262D);
-    public static readonly Color ButtonHover = Hex(0x2D3139);
-    public static readonly Color ButtonDown = Hex(0x1C1F24);
-    public static readonly Color Good = Hex(0x62C46A);
-    public static readonly Color Danger = Hex(0xE0605A);
-    public static readonly Color AxisX = Hex(0xE5534B);
-    public static readonly Color AxisY = Hex(0x6CC24A);
-    public static readonly Color AxisZ = Hex(0x4C8DF6);
+    public static readonly Color Glass = Hex(0xE8D6AE);        // parchment (floating panels)
+    public static readonly Color GlassEdge = Hex(0x4A3420);    // their inked border
+    public static readonly Color Panel = Hex(0xE8D6AE);
+    public static readonly Color PanelAlt = Hex(0xDDC79B);     // cards on the parchment
+    public static readonly Color Raised = Hex(0xF1E3C2);       // a card under the mouse / chosen
+    public static readonly Color Header = Hex(0xE4D0A4);
+    public static readonly Color Field = Hex(0xF5EBD3);        // a space to write in
+    public static readonly Color FieldHover = Hex(0xF9F1DF);
+    public static readonly Color Border = Hex(0xAE9064);
+    public static readonly Color BorderLight = Hex(0x6E5233);
+    public static readonly Color Text = Hex(0x2E2014);         // brown-black ink
+    public static readonly Color TextDim = Hex(0x6A5237);
+    public static readonly Color TextFaint = Hex(0x9E8661);
+    public static readonly Color Accent = Hex(0x9E2B25);       // wax-seal red
+    public static readonly Color AccentDark = Hex(0x6E1C18);
+    public static readonly Color AccentInk = Hex(0xF5EBD3);    // writing on the seal
+    public static readonly Color AccentSoft = Hex(0x9E2B25, 38);
+    public static readonly Color Selection = Hex(0xD2B47C);
+    public static readonly Color SelectionText = Hex(0x2E2014);
+    public static readonly Color Button = Hex(0xDDC79B);
+    public static readonly Color ButtonHover = Hex(0xEEDDB6);
+    public static readonly Color ButtonDown = Hex(0xCFB585);
+    public static readonly Color Good = Hex(0x3F6B2E);         // forest-green ink
+    public static readonly Color Danger = Hex(0xA3271F);
+    public static readonly Color InkWash = Hex(0x3B2A1A, 24);  // a light ink shading (hover)
+    public static readonly Color DangerWash = Hex(0xA3271F, 40);
+    public static readonly Color Brass = Hex(0xB8893A);
+    public static readonly Color Burn = Hex(0x6B4A26);         // the darkened edges of old paper
+    public static readonly Color Note = Hex(0xF2E4C4);         // small paper notes (tool tips, labels)
+    public static readonly Color AxisX = Hex(0xC0392B);
+    public static readonly Color AxisY = Hex(0x4E8B2E);
+    public static readonly Color AxisZ = Hex(0x2F64B0);
 
     public static Color Hex(int rgb, byte a = 255) => new((byte)(rgb >> 16), (byte)((rgb >> 8) & 0xFF), (byte)(rgb & 0xFF), a);
     public static Color Fade(Color c, float alpha) => new(c.R, c.G, c.B, (byte)(c.A * Math.Clamp(alpha, 0f, 1f)));
@@ -107,10 +113,27 @@ public static class Ui
     static Font FontFor(int size, bool bold)
     {
         if (fonts.TryGetValue((size, bold), out var f)) return f;
-        f = Load(bold ? "seguisb.ttf" : "segoeui.ttf", size) ?? Load("segoeui.ttf", size) ?? GetFontDefault();
+        f = Load(bold ? "palab.ttf" : "pala.ttf", size) ?? Load(bold ? "georgiab.ttf" : "georgia.ttf", size)
+            ?? Load(bold ? "seguisb.ttf" : "segoeui.ttf", size) ?? GetFontDefault();
         fonts[(size, bold)] = f;
         return f;
     }
+
+    static readonly Dictionary<int, Font> titleFonts = new();
+
+    static Font TitleFont(int size)
+    {
+        if (titleFonts.TryGetValue(size, out var f)) return f;
+        f = Load("Gabriola.ttf", size) ?? FontFor(size, true);
+        titleFonts[size] = f;
+        return f;
+    }
+
+    /// <summary>A hand-written-looking title (Gabriola), like the lettering on an old map.</summary>
+    public static void Title(string text, float x, float y, int size, Color color)
+        => DrawTextEx(TitleFont(size), text, new Vector2(MathF.Round(x), MathF.Round(y)), size, 0f, color);
+
+    public static float MeasureTitle(string text, int size) => MeasureTextEx(TitleFont(size), text, size, 0f).X;
 
     static Font? IconFont(int size)
     {
@@ -315,8 +338,8 @@ public static class Ui
         r = Pop($"b{icon}{label}{(int)r.X},{(int)r.Y}", r, hover, down, style == Style.Accent ? 1.04f : 1.06f);
         Color bg = style switch
         {
-            Style.Accent => !enabled ? Theme.Fade(Theme.Accent, 0.35f) : down ? Theme.Hex(0xD8902C) : hover ? Theme.Hex(0xF7B858) : Theme.Accent,
-            Style.Danger => hover ? Theme.Hex(0x4A2224) : Theme.Fade(Theme.Button, 0f),
+            Style.Accent => !enabled ? Theme.Fade(Theme.Accent, 0.35f) : down ? Theme.AccentDark : hover ? Theme.Hex(0xB8372E) : Theme.Accent,
+            Style.Danger => hover ? Theme.DangerWash : Theme.Fade(Theme.Button, 0f),
             Style.Ghost => active ? Theme.Raised : hover ? Theme.Fade(Theme.ButtonHover, down ? 0.7f : 1f) : Theme.Fade(Theme.Button, 0f),
             _ => active ? Theme.Raised : down ? Theme.ButtonDown : hover ? Theme.ButtonHover : Theme.Button,
         };
@@ -360,10 +383,10 @@ public static class Ui
         if (hover && hint.Length > 0) Hint = hint;
         Text(label, r.X, r.Y + (r.Height - 15) / 2 - 1, 15, Theme.Text);
         var pill = new Rectangle(r.X + r.Width - 38, r.Y + (r.Height - 20) / 2, 34, 20);
-        DrawRectangleRounded(pill, 1f, 12, value ? Theme.Accent : hover ? Theme.Hex(0x3A3F48) : Theme.Hex(0x30343C));
+        DrawRectangleRounded(pill, 1f, 12, value ? Theme.Accent : hover ? Theme.Hex(0xB89D6E) : Theme.Hex(0xC6AC7D));
         float knob = value ? pill.X + pill.Width - 10 : pill.X + 10;
         DrawCircle((int)knob, (int)(pill.Y + 10) + 1, 7.5f, Theme.Hex(0x000000, 60));
-        DrawCircle((int)knob, (int)(pill.Y + 10), 7f, value ? Theme.Hex(0xFFF6E8) : Theme.Hex(0xC9CDD3));
+        DrawCircle((int)knob, (int)(pill.Y + 10), 7f, value ? Theme.Field : Theme.Field);
         if (hover && Pressed)
         {
             result = !value;
@@ -535,7 +558,7 @@ public static class Ui
         var sw = new Rectangle(r.X + 5, r.Y + 5, 30, r.Height - 10);
         DrawChecker(sw);
         RoundFill(sw, c, 3f);
-        RoundLine(sw, Theme.Hex(0xFFFFFF, 30), 3f);
+        RoundLine(sw, Theme.Fade(Theme.Text, 0.5f), 3f);
         MonoText(hex.ToUpperInvariant(), r.X + 46, r.Y + (r.Height - 15) / 2, Theme.Text);
         if (hover && Pressed && popup == null)
             popup = new Popup { Id = id, Anchor = r, Current = hex, Chosen = chosen, Colors = true, Frame = frameCounter };
@@ -584,12 +607,90 @@ public static class Ui
         return new Rectangle(r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
     }
 
-    /// <summary>A rounded floating panel: dark glass, a faint edge and a soft shadow.</summary>
-    public static void Glass(Rectangle r, float radius = 14f)
+    /// <summary>A floating panel: a sheet of old parchment with an inked border (radius is ignored: maps have corners).</summary>
+    public static void Glass(Rectangle r, float radius = 14f) => Paper(r);
+
+    static Texture2D? paperTexture;
+
+    /// <summary>
+    /// Aged parchment: fibrous blotches and specks in warm paper colors, darker (burnt) toward the edges,
+    /// a double inked border and little diamonds in the corners, like the frame of an old map.
+    /// </summary>
+    public static void Paper(Rectangle r, bool ornaments = true)
     {
-        Shadow(r, radius, 14);
-        RoundFill(r, Theme.Glass, radius);
-        RoundLine(r, Theme.GlassEdge, radius);
+        Shadow(r, 4f, 12);
+        var tex = paperTexture ??= MakePaper();
+        DrawTexturePro(tex, new Rectangle(r.X * 0.9f, r.Y * 0.9f, r.Width, r.Height), r, Vector2.Zero, 0f, Color.White);
+
+        // Burnt edges
+        float e = MathF.Min(18f, MathF.Min(r.Width, r.Height) * 0.25f);
+        Color burn = Theme.Fade(Theme.Burn, 0.38f), none = Theme.Fade(Theme.Burn, 0f);
+        DrawRectangleGradientH((int)r.X, (int)r.Y, (int)e, (int)r.Height, burn, none);
+        DrawRectangleGradientH((int)(r.X + r.Width - e), (int)r.Y, (int)e, (int)r.Height, none, burn);
+        DrawRectangleGradientV((int)r.X, (int)r.Y, (int)r.Width, (int)e, burn, none);
+        DrawRectangleGradientV((int)r.X, (int)(r.Y + r.Height - e), (int)r.Width, (int)e, none, burn);
+
+        // Inked double border
+        DrawRectangleLinesEx(r, 2f, Theme.GlassEdge);
+        if (r.Width > 60 && r.Height > 40)
+        {
+            var inner = new Rectangle(r.X + 5, r.Y + 5, r.Width - 10, r.Height - 10);
+            DrawRectangleLinesEx(inner, 1f, Theme.Fade(Theme.GlassEdge, 0.55f));
+            if (ornaments)
+                foreach (var c in new[] { new Vector2(inner.X, inner.Y), new Vector2(inner.X + inner.Width, inner.Y),
+                                          new Vector2(inner.X, inner.Y + inner.Height), new Vector2(inner.X + inner.Width, inner.Y + inner.Height) })
+                {
+                    DrawTriangle(c + new Vector2(0, -4), c + new Vector2(-4, 0), c + new Vector2(4, 0), Theme.GlassEdge);
+                    DrawTriangle(c + new Vector2(-4, 0), c + new Vector2(0, 4), c + new Vector2(4, 0), Theme.GlassEdge);
+                }
+        }
+    }
+
+    static Texture2D MakePaper()
+    {
+        const int N = 512;
+        var img = GenImageColor(N, N, Color.White);
+        var light = new Vector3(0xEF, 0xDF, 0xB9);
+        var dark = new Vector3(0xD6, 0xBC, 0x8B);
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                // Tiling fractal noise: big blotches, then fibers
+                float n = 0.55f * Value(x, y, 64) + 0.28f * Value(x, y, 24) + 0.12f * Value(x, y, 8) + 0.05f * Value(x, y, 3);
+                float fiber = Value(x * 3, y, 6) * 0.06f;
+                float t = Math.Clamp((n - 0.25f) * 1.4f + fiber, 0f, 1f);
+                Vector3 c = Vector3.Lerp(light, dark, t);
+                if (Hash(x, y, 77) > 0.9965f) c *= 0.72f;   // specks
+                ImageDrawPixel(ref img, x, y, new Color((byte)c.X, (byte)c.Y, (byte)c.Z, (byte)255));
+            }
+        var tex = LoadTextureFromImage(img);
+        UnloadImage(img);
+        SetTextureWrap(tex, TextureWrap.Repeat);
+        SetTextureFilter(tex, TextureFilter.Bilinear);
+        return tex;
+
+        static float Hash(int x, int y, int salt)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393) + (uint)(y * 668265263) + (uint)(salt * 1442695041);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return ((h ^ (h >> 16)) & 0xFFFFFF) / (float)0xFFFFFF;
+            }
+        }
+        // Smooth noise that wraps at the texture edge, so panels tile without seams.
+        static float Value(int x, int y, int cell)
+        {
+            int cells = N / cell;
+            float fx = x / (float)cell, fy = y / (float)cell;
+            int x0 = (int)fx, y0 = (int)fy;
+            float tx = fx - x0, ty = fy - y0;
+            tx = tx * tx * (3 - 2 * tx);
+            ty = ty * ty * (3 - 2 * ty);
+            float a = Hash(x0 % cells, y0 % cells, cell), b = Hash((x0 + 1) % cells, y0 % cells, cell);
+            float c = Hash(x0 % cells, (y0 + 1) % cells, cell), d = Hash((x0 + 1) % cells, (y0 + 1) % cells, cell);
+            return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+        }
     }
 
     static string tipText = "";
@@ -609,7 +710,7 @@ public static class Ui
         if (y + h > GetScreenHeight() - 8) y = Mouse.Y - h - 10;
         var r = new Rectangle(x, y + (1f - a) * 6f, w, h);
         Shadow(r, 8f, 8);
-        RoundFill(r, Theme.Fade(Theme.Hex(0x23262E), a), 8f);
+        RoundFill(r, Theme.Fade(Theme.Note, a), 4f);
         RoundLine(r, Theme.Fade(Theme.BorderLight, a), 8f);
         for (int i = 0; i < lines.Count; i++) Text(lines[i], r.X + 12, r.Y + 7 + i * 18, 13, Theme.Fade(Theme.Text, a));
     }
