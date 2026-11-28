@@ -153,6 +153,22 @@ Art/
 - **Place targets:** add `{ "position": [x, y, z], "health": 100 }` to a level's `targets` list.
 - **Make something shootable:** implement `IDamageable` and set `Owner = this` on its collider (see `ShootingTarget`).
 
+## The level editor (RelicEditor.exe)
+
+`build-exe.bat` makes `build\RelicEditor.exe` next to the game. It's the same engine, so what you see is
+exactly what you'll play.
+
+- **Look around:** hold the right mouse button and move the mouse; fly with WASD (Q down, E up, Shift faster).
+- **Add:** point the middle of the view at a spot and click anything in the Add panel (Build, Models, Nature,
+  Decor, Story). Every Blender model in Content/Models shows up there by itself.
+- **Select / move / resize:** click it (or pick it in the list under Add), drag it (Shift: up/down), drag the
+  colored cubes to resize, drag the white balls to move rope points, boat routes and flight paths.
+- **Change anything:** every setting is in the inspector on the right; with nothing selected it shows the
+  level's own settings (sky, water, sunlight, enemy waves, RPG boat, rescue plane).
+- **Test:** Play (F5) or Play from here (Shift+F5); in the game F4 comes back to the editor.
+- **Save:** Ctrl+S saves into the game's levels and the project's Content/Levels. Old versions and a
+  once-a-minute autosave go to LevelBackups/. Ctrl+Z / Ctrl+Y undo and redo.
+
 ## The F3 dev menu
 
 A panel down the left side (the game keeps running next to it). Mouse or keyboard: Up/Down, Left/Right,
