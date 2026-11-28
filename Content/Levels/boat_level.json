@@ -1,0 +1,171 @@
+// Salvage boat at sea: a fighting area. Water is visual only: fall overboard and you respawn on deck.
+{
+  "name": "Salvage Boat",
+  "skyColor": "#B8CADB",
+  "skyTopColor": "#4F86C0",
+  "waterLevel": 0,
+  "waterDeepColor": "#1F4F6E",
+  "waterShallowColor": "#3E87A0",
+  "playerSpawn": [0, 2.1, -5],
+  "playerSpawnYawDegrees": 0,
+
+  "boxes": [
+    // Hull and deck (deck surface is at y = 2.1)
+    {"position": [0, 0.2, 0], "size": [10, 3.4, 28], "color": "#6E3B2C", "tag": "hull"},
+    {"position": [0, 2.0, 0], "size": [9.6, 0.2, 27.6], "color": "#8C979C", "tag": "deck"},
+    {"position": [0, 0.4, 15.5], "size": [6, 3.0, 3], "color": "#6E3B2C", "tag": "bow-hull"},
+    {"position": [0, 2.0, 15.4], "size": [5.6, 0.2, 2.8], "color": "#8C979C", "tag": "bow-deck"},
+    {"position": [0, 0.6, 17.5], "size": [3, 2.6, 1], "color": "#6E3B2C", "tag": "bow-tip"},
+
+    // Railings
+    {"position": [-4.65, 2.6, -13.6], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, -10.88], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, -8.16], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, -5.44], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, -2.72], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, 0.0], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, 2.72], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, 5.44], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, 8.16], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, 10.88], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 2.6, 13.6], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-4.65, 3.1, 0], "size": [0.1, 0.1, 27.6], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [-4.65, 2.65, 0], "size": [0.06, 0.06, 27.6], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [4.65, 2.6, -13.6], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, -10.88], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, -8.16], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, -5.44], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, -2.72], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, 0.0], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, 2.72], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, 5.44], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, 8.16], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, 10.88], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 2.6, 13.6], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [4.65, 3.1, 0], "size": [0.1, 0.1, 27.6], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [4.65, 2.65, 0], "size": [0.06, 0.06, 27.6], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [-3.7, 3.1, 13.75], "size": [1.9, 0.1, 0.1], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [3.7, 3.1, 13.75], "size": [1.9, 0.1, 0.1], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [-2.75, 2.6, 16.7], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [-2.75, 3.1, 15.4], "size": [0.1, 0.1, 2.8], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [2.75, 2.6, 16.7], "size": [0.12, 1.0, 0.12], "color": "#E0DCD0", "tag": "rail-post", "blocksCamera": false},
+    {"position": [2.75, 3.1, 15.4], "size": [0.1, 0.1, 2.8], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+    {"position": [0, 3.1, 16.75], "size": [5.6, 0.1, 0.1], "color": "#B5523F", "tag": "rail", "blocksCamera": false},
+
+    // Wheelhouse at the stern
+    {"position": [0, 3.6, -11], "size": [8, 3, 5.6], "color": "#7A4234", "tag": "wheelhouse"},
+    {"position": [0, 7.1, -11.5], "size": [0.3, 4, 0.3], "color": "#E2E0D8", "tag": "mast"},
+    {"position": [-2.8, 2.65, -7.3], "size": [1.4, 1.1, 1.4], "color": "#A87A4E", "tag": "cabin-crate"},
+
+    // Crane
+    {"position": [3.2, 4.6, 4], "size": [0.8, 5, 0.8], "color": "#E2E0D8", "tag": "crane"},
+
+    // Crates: cover for fights
+    {"position": [2.6, 2.6, 7.0], "size": [1.4, 1.0, 1.4], "color": "#A87A4E", "tag": "crate"},
+    {"position": [2.2, 2.85, 9.2], "size": [3.2, 1.5, 2.4], "color": "#9C6B3F", "tag": "big-crate"},
+    {"position": [-2.6, 2.55, 6.5], "size": [1.6, 0.9, 1.4], "color": "#9C6B3F", "tag": "small-crate"},
+    {"position": [-1.9, 2.5, -3], "size": [0.8, 0.8, 0.8], "color": "#A87A4E", "tag": "crate"},
+    {"position": [-3.2, 2.85, -3], "size": [1.8, 1.5, 1.8], "color": "#9C6B3F", "tag": "stack-low"},
+    {"position": [-3.2, 4.1, -3], "size": [1.2, 1.0, 1.2], "color": "#A87A4E", "tag": "stack-top"},
+
+    // The coffin's collision (it's drawn by the "coffin" decor below)
+    {"position": [-0.4, 2.45, 2], "size": [1.0, 0.7, 2.4], "color": "#2E3335", "tag": "coffin", "hidden": true},
+  ],
+
+  "decor": [
+    // Hull stripe
+    {"shape": "box", "position": [0, 1.7, 0], "size": [10.04, 0.12, 28.04], "color": "#D8D2C4"},
+    {"shape": "box", "position": [0, 1.7, 15.5], "size": [6.04, 0.12, 3.04], "color": "#D8D2C4"},
+    // Wheelhouse windows, roof trim, mast crossbar
+    {"shape": "box", "position": [-2.2, 4.3, -8.17], "size": [1.6, 0.9, 0.08], "color": "#1C262C"},
+    {"shape": "box", "position": [0, 4.3, -8.17], "size": [1.6, 0.9, 0.08], "color": "#1C262C"},
+    {"shape": "box", "position": [2.2, 4.3, -8.17], "size": [1.6, 0.9, 0.08], "color": "#1C262C"},
+    {"shape": "box", "position": [0, 5.15, -11], "size": [8.2, 0.1, 5.8], "color": "#5A3027"},
+    {"shape": "box", "position": [0, 8.4, -11.5], "size": [2.4, 0.12, 0.12], "color": "#E2E0D8"},
+    // Crane arm, cable and hook, base, gas tanks
+    {"shape": "box", "position": [3.2, 7.35, 1.8], "size": [0.5, 0.5, 5.2], "color": "#DAD7CC"},
+    {"shape": "cylinder", "position": [3.2, 4.55, -0.6], "radius": 0.03, "height": 2.55, "color": "#2A2A2A"},
+    {"shape": "box", "position": [3.2, 4.45, -0.6], "size": [0.3, 0.25, 0.3], "color": "#E0B020"},
+    {"shape": "box", "position": [3.2, 2.3, 4], "size": [1.4, 0.4, 1.4], "color": "#9AA0A3"},
+    {"shape": "cylinder", "position": [4.0, 2.1, 5.6], "radius": 0.28, "height": 1.0, "color": "#D9A520"},
+    {"shape": "cylinder", "position": [3.4, 2.1, 5.9], "radius": 0.28, "height": 1.0, "color": "#D9A520"},
+    // Crate straps
+    {"shape": "box", "position": [1.2, 2.85, 9.2], "size": [0.18, 1.52, 2.42], "color": "#7D7F80"},
+    {"shape": "box", "position": [3.2, 2.85, 9.2], "size": [0.18, 1.52, 2.42], "color": "#7D7F80"},
+    {"shape": "box", "position": [-2.6, 2.55, 6.5], "size": [1.62, 0.92, 0.16], "color": "#7D7F80"},
+    {"shape": "box", "position": [-3.2, 2.85, -3], "size": [1.82, 0.16, 1.82], "color": "#7D7F80"},
+    // The coffin, hauled up from the seabed and still crusted in barnacles
+    {"shape": "coffin", "position": [-0.4, 2.45, 2], "size": [1.0, 0.7, 2.4], "color": "#3B4245", "seed": 7, "barnacles": 340},
+    // Rope tied around it, running across the deck, over the port railing and down into the sea
+    {"shape": "rope", "points": [[-0.94, 2.12, 1.25], [-0.94, 2.7, 1.25], [-0.83, 2.83, 1.25], [0.03, 2.83, 1.25], [0.14, 2.7, 1.25], [0.14, 2.12, 1.25]], "radius": 0.03, "color": "#8F7448", "closed": true},
+    {"shape": "rope", "points": [[-0.94, 2.12, 2.75], [-0.94, 2.7, 2.75], [-0.83, 2.83, 2.75], [0.03, 2.83, 2.75], [0.14, 2.7, 2.75], [0.14, 2.12, 2.75]], "radius": 0.03, "color": "#8F7448", "closed": true},
+    {"shape": "rope", "points": [[-0.94, 2.16, 1.25], [-1.4, 2.135, 1.0], [-2.1, 2.135, 0.72], [-2.9, 2.135, 0.95], [-3.7, 2.135, 1.3], [-4.3, 2.135, 1.42], [-4.56, 2.65, 1.42], [-4.66, 3.19, 1.42], [-4.86, 3.06, 1.42], [-5.06, 2.35, 1.44], [-5.1, 0.9, 1.48], [-5.18, -0.8, 1.52]], "radius": 0.035, "color": "#A88A58"},
+    // Spare coil of rope by the railing
+    {"shape": "rope", "points": [[-3.55, 2.135, 2.6], [-3.25, 2.135, 2.3], [-2.95, 2.135, 2.6], [-3.25, 2.135, 2.9]], "radius": 0.035, "color": "#A88A58", "closed": true},
+    {"shape": "rope", "points": [[-3.5, 2.195, 2.6], [-3.25, 2.195, 2.35], [-3.0, 2.195, 2.6], [-3.25, 2.195, 2.85]], "radius": 0.035, "color": "#9A7D4F", "closed": true},
+    // Crowbar left lying next to it
+    {"shape": "rope", "points": [[0.35, 2.12, 0.55], [0.95, 2.12, 1.25], [1.02, 2.16, 1.33]], "radius": 0.018, "color": "#E0B020"},
+    // Seawater: a puddle under the coffin, the wet drag trail from the railing, and runoff down the hull
+    {"shape": "cylinder", "position": [-0.4, 2.101, 2], "radius": 1.45, "height": 0.003, "color": "#16222A70", "outline": false},
+    {"shape": "box", "position": [-2.75, 2.102, 1.55], "size": [3.6, 0.003, 1.0], "color": "#16222A55"},
+    {"shape": "cylinder", "position": [-4.15, 2.101, 1.45], "radius": 0.6, "height": 0.003, "color": "#16222A60", "outline": false},
+    {"shape": "box", "position": [-5.015, 1.15, 1.45], "size": [0.02, 1.5, 0.7], "color": "#1E140F90"},
+    // Deck clutter: grate, hatch, hose coil, bollards
+    {"shape": "box", "position": [1.6, 2.115, -1], "size": [1.6, 0.02, 1.2], "color": "#4A3426"},
+    {"shape": "box", "position": [-1.5, 2.13, -5.5], "size": [2, 0.06, 2], "color": "#6C767B"},
+    {"shape": "cylinder", "position": [0.8, 2.1, 4.6], "radius": 0.6, "height": 0.12, "color": "#2A2A2A"},
+    {"shape": "cylinder", "position": [3.8, 2.1, 12.8], "radius": 0.15, "height": 0.5, "color": "#333333"},
+    {"shape": "cylinder", "position": [-3.8, 2.1, 12.8], "radius": 0.15, "height": 0.5, "color": "#333333"},
+    {"shape": "cylinder", "position": [3.8, 2.1, -7.0], "radius": 0.15, "height": 0.5, "color": "#333333"},
+    // Buoys out on the water
+    {"shape": "cylinder", "position": [12, -0.4, 8], "radius": 0.8, "height": 1.3, "color": "#C0392B", "radiusTop": 0.6},
+    {"shape": "cylinder", "position": [-14, -0.4, -4], "radius": 0.8, "height": 1.3, "color": "#C0392B", "radiusTop": 0.6},
+    // Islands on the horizon (hazy = fades into the distance)
+    {"shape": "cone", "position": [-140, -3, 280], "radius": 90, "height": 38, "color": "#4F5E52", "hazy": true},
+    {"shape": "cone", "position": [-60, -3, 300], "radius": 50, "height": 22, "color": "#56665A", "hazy": true},
+    {"shape": "cone", "position": [230, -3, -170], "radius": 70, "height": 30, "color": "#4F5E52", "hazy": true},
+    {"shape": "cone", "position": [280, -3, 90], "radius": 45, "height": 18, "color": "#56665A", "hazy": true},
+  ],
+
+  // Story: 6 enemy boats come, one every minute. Kill each crew within 2 minutes of their
+  // arrival or they dive in and swim over to board. Lanes are routes: from (x, z) far out -> to (x, z).
+  "enemyWaves": {
+    "firstBoatDelay": 10,
+    "boatInterval": 60,
+    "boardingTime": 120,
+    "crewPerBoat": 3,
+    "maxBoats": 6,
+    "enemyType": "Mercenary",
+    "boardTag": "hull",
+    "lanes": [
+      { "from": [170, 25],   "to": [28, 4] },
+      { "from": [-170, -20], "to": [-28, -2] },
+      { "from": [25, 190],   "to": [7, 42] },
+      { "from": [-30, -190], "to": [-9, -40] },
+    ],
+  },
+
+  // Then a 7th, scripted boat: a man with an RPG. When his rocket hits, cut to the cutscene
+  // (a loading screen for now) and on to the jungle.
+  "rpgAmbush": {
+    "delay": 5,
+    "from": [190, -60],
+    "to": [30, -6],
+    "fireDelay": 3,
+    "nextLevel": "jungle_level.json",
+    "loadingText": "Temporary",
+  },
+
+  // The pilot's plane. It flies in the moment the RPG boat stops, lands, and pulls up on the
+  // port side (the last point of approachPath) with the pilot standing on the float.
+  "rescuePlane": {
+    "delay": 0,
+    "approachPath": [[-150, 40, -140], [-60, 20, -110], [-11.5, 4, -70], [-11.5, 0, -45], [-11.5, 0, 6]],
+  },
+
+  // The one collectible: a tiny golden glow on the deck, tucked in the corner between
+  // the big crate and the starboard railing. You can't see it from where you start.
+  "glints": [
+    [4.2, 2.1, 10.1],
+  ]
+}
