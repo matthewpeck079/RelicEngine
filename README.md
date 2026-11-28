@@ -184,7 +184,9 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
   quits; `RelicEngine.exe --play jungle_level.json --shots <folder>` does the same for the game.
 - **Self-test:** `RelicEditor.exe --selftest <folder>` builds a level from a blank one using the Add panel
   and property switches, plays it in a hidden window, walks into every story piece (ammo, event zone,
-  checkpoint, climbable block, climbing wall, level exit) and writes `selftest_report.txt` with pictures.
+  checkpoint, climbable block, climbing wall, level exit). Then it builds a sea level (enemy boats, RPG
+  boat, rescue plane) and plays it through to the cutscene, and checks that every level in the game
+  survives being saved by the editor and still plays. Results go in `selftest_report.txt` with pictures.
 
 ## The F3 dev menu
 
