@@ -191,6 +191,42 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
   boat, rescue plane) and plays it through to the cutscene, and checks that every level in the game
   survives being saved by the editor and still plays. Results go in `selftest_report.txt` with pictures.
 
+## The MCP server (Tools/relic-mcp) and the sound lab (Tools/SoundLab)
+
+`Tools/relic-mcp/server.mjs` is an MCP server (Node, no packages) that gives Claude Code tools made for this game;
+`.mcp.json` registers it as `relic`. Its tools read and change the project's own files directly, and start the game
+only to test something:
+
+- **Code:** `code_search`, `code_read`, `code_outline`, `code_symbol`, `code_edit`, `code_write`, `code_map`.
+- **Levels:** `level_list`, `level_read`, `level_query`, `level_edit` (old version saved to LevelBackups/ first; every `//` comment stays where it was),
+  `level_map` (a top-down map as text with coordinates, and as a picture coloured by height).
+- **What happens:** `events_read`, `trace_read` (scenario CSVs), `story_events` (everything a level triggers),
+  `ai_read` (enemy table, states, transitions), `player_states`.
+- **Tuning and tips:** `settings_list`, `settings_set` (GameSettings.cs), `tips_search`, `tips_list` (docs/).
+- **Models and animation:** `model_list`, `model_inspect` (reads .glb files: meshes, triangles, bones, animations),
+  `model_build` (the Art/build_*.py scripts), `model_render` (Blender pictures from any side), `blender_run` (any bpy
+  script, headless), `anim_rig` (the procedural rig: motions, bones, posing code), `anim_poses`, `anim_watch` (a move such as a run or a running jump, played by the game and filmed from the side as a motion strip with a state timeline; GameSettings numbers can be changed for the run to compare).
+- **The game, for testing:** `check`, `unit_tests`, `scenario` (inline or saved, with baselines), `scenarios_all`,
+  `bot`, `profile`, `replay`, `shots`, `sounds_dump`, `wiring`, `probe_names`.
+- **Sound lab:** `sound_game` (every game sound and where it's played), `sound_synth` (a sound from nothing: oscillators,
+  noise, FM, plucks, samples, sweeps, envelopes, filters, effects; seeded), `sound_vsts`, `sound_vst_params`,
+  `sound_render` (through your own VST3 plugins), `sound_analyze` (numbers + waveform/spectrogram picture),
+  `sound_install` / `sound_uninstall`.
+
+Every tool can attach up to 6 of its pictures (`attach`). `node Tools/relic-mcp/test.mjs` tests the server end to end
+through JSON-RPC (`--quick` for the file tools only).
+
+**Game sounds from files:** `Content/Sounds/<name>_0.wav, <name>_1.wav, ...` (or `<name>.wav`) replace the sound
+`Game/GameAudio.cs` makes in code for that name (step, jump, land, shot, pickup, bed_jungle...), one file per variant.
+`sound_install` writes them and copies the recipe that made them to `Art/sound_recipes/`.
+
+**The VST3 host** (`Tools/SoundLab/Vst3.cs`) is our own: it loads a plugin, sets parameters by name (as the plugin
+shows them, e.g. `"4.0 s"`), automates them, plays notes into instruments, loads and saves .vstpresets, and processes
+offline. It never opens an audio device, so nothing is ever heard, and it runs on a private Windows desktop that is
+never shown (`Tools/relic-mcp/hidden-run.ps1`), so plugin windows and dialogs never appear. **It only opens plugins
+listed in `Tools/SoundLab/licensed.txt`**: put in the ones you own. Finding plugins never loads any (it reads
+`moduleinfo.json` or REAPER's plugin list).
+
 ## The F3 dev menu
 
 A panel down the left side (the game keeps running next to it). Mouse or keyboard: Up/Down, Left/Right,

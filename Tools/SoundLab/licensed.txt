@@ -1,0 +1,78 @@
+# VST3 plugins the sound lab may open: the ones you own a licence for.
+# One per line, the plugin's file name without ".vst3", as `SoundLab list` (or the MCP's sound_vsts) shows it.
+# A shell that holds many plugins, each licensed on its own (Waves' WaveShell), needs one line per plugin:
+#   File / Class      e.g.  WaveShell1-VST3 16.0_x64 / CLA-76 Stereo
+#   File / *          every plugin in that shell (only when you own all of them)
+# Nothing that isn't here is ever loaded. The lab never adds to this list; only you do.
+# Format example (not entries):
+#   ValhallaRoom
+#   FabFilter Pro-Q 3
+
+# Universal Audio UADx (owned, per the user, 2026-11-28)
+uaudio_610_a
+uaudio_610_b
+uaudio_ampex_atr-102_tape
+uaudio_century_channel_strip
+uaudio_emt_250
+uaudio_fairchild_660
+uaudio_fairchild_670
+uaudio_galaxy_tape_echo
+uaudio_hemisphere
+uaudio_la_6176
+uaudio_la3a
+uaudio_manley_massive_passive
+uaudio_manley_massive_passive_m
+uaudio_manley_variable_mu
+uaudio_opal
+uaudio_oxide_tape
+uaudio_polymax
+uaudio_pultec_eqp-1a
+uaudio_pultec_hlf-3c
+uaudio_pultec_meq-5
+uaudio_pure_plate
+uaudio_ruby_amp
+uaudio_showtime_amp
+uaudio_ssl_e_channel_strip
+uaudio_ssl_g_bus_compressor
+uaudio_studio_d_chorus
+uaudio_teletronix_la-2
+uaudio_teletronix_la-2a_gray
+uaudio_teletronix_la-2a_silver
+uaudio_teletronix_la-2a_tc
+uaudio_ua_1176
+uaudio_ua_1176_rev_a
+uaudio_ua_1176ae
+uaudio_ua_1176ln_rev_e
+uaudio_verve
+uaudio_verve_essentials
+
+# FabFilter (owned)
+FabFilter Micro
+FabFilter One
+FabFilter Pro-C
+FabFilter Pro-C 2
+FabFilter Pro-DS
+FabFilter Pro-G
+FabFilter Pro-L
+FabFilter Pro-L 2
+FabFilter Pro-MB
+FabFilter Pro-Q
+FabFilter Pro-Q 2
+FabFilter Pro-Q 3
+FabFilter Pro-Q 4
+FabFilter Pro-R
+FabFilter Pro-R 2
+FabFilter Saturn
+FabFilter Saturn 2
+FabFilter Simplon
+FabFilter Timeless 2
+FabFilter Timeless 3
+FabFilter Twin 2
+FabFilter Twin 3
+FabFilter Volcano 2
+FabFilter Volcano 3
+
+# Waves (owned: every plugin in the shells)
+WaveShell1-VST3 16.0_x64 / *
+WaveShell1-VST3 16.1_x64 / *
+WaveShell1-VST3-ARA 16.0_x64 / *

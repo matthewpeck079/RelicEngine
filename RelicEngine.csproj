@@ -21,4 +21,10 @@
     <None Update="Content\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Tools/ holds the MCP server and the sound lab (Tools/SoundLab is its own project) -->
+    <Compile Remove="Tools\**" />
+    <None Remove="Tools\**" />
+  </ItemGroup>
+
 </Project>
