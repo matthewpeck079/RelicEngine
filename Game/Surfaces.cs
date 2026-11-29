@@ -1,5 +1,6 @@
 using System.Numerics;
 using Raylib_cs;
+using RelicEngine.Core;
 using static Raylib_cs.Raylib;
 
 namespace RelicEngine.Game;
@@ -28,7 +29,7 @@ public static class Surfaces
     static readonly Dictionary<Surface, Info> Table = new()
     {
         [Surface.Ground] = new("ground", 3.0f),
-        [Surface.Rock] = new("rock", 3.5f),
+        [Surface.Rock] = new("rock", 4.5f),   // Poly Haven "rock_face_03": cracked natural rock
         [Surface.Stone] = new("stone", 2.5f),
         [Surface.Bark] = new("bark", 1.6f),
     };
@@ -83,22 +84,30 @@ public static class Surfaces
 
     static Texture2D LoadTiling(string file, Color missing, out Vector3 mean, bool measure)
     {
+        // PS1 look: the 64 px textures painted by Art/build_ps1.py (Textures/ps1), left blocky.
+        bool ps1 = GameSettings.Ps1Look;
         Image image = default;
-        foreach (string ext in new[] { ".png", ".jpg" })
-        {
-            string path = Path.Combine(Folder, file + ext);
-            if (!File.Exists(path)) continue;
-            image = LoadImage(path);
-            if (image.Width > 0) break;
-        }
+        foreach (string folder in ps1 ? new[] { Path.Combine(Folder, "ps1"), Folder } : new[] { Folder })
+            foreach (string ext in new[] { ".png", ".jpg" })
+            {
+                string path = Path.Combine(folder, file + ext);
+                if (image.Width > 0 || !File.Exists(path)) continue;
+                image = LoadImage(path);
+            }
         if (image.Width <= 0) image = GenImageColor(1, 1, missing);
 
+        if (ps1 && image.Width > 64) ImageResize(ref image, 64, 64);   // no painted one: shrink the photo instead
         mean = measure ? MeanColor(image) : Vector3.One;
         Texture2D texture = LoadTextureFromImage(image);
         UnloadImage(image);
         GenTextureMipmaps(ref texture);
         SetTextureFilter(texture, TextureFilter.Trilinear);
-        Rlgl.TextureParameters(texture.Id, 0x3000, 8); // RL_TEXTURE_FILTER_ANISOTROPIC: stays sharp on ground seen at a low angle
+        if (ps1)
+        {
+            Rlgl.TextureParameters(texture.Id, 0x2800, 0x2600); // MAG_FILTER = NEAREST: square texels up close
+            Rlgl.TextureParameters(texture.Id, 0x2801, 0x2700); // MIN_FILTER = NEAREST_MIPMAP_NEAREST: blocky, but calm far away
+        }
+        else Rlgl.TextureParameters(texture.Id, 0x3000, 8); // RL_TEXTURE_FILTER_ANISOTROPIC: stays sharp on ground seen at a low angle
         SetTextureWrap(texture, TextureWrap.Repeat);
         return texture;
     }
@@ -145,6 +154,19 @@ public static class Surfaces
         SetShaderValue(shader, GetShaderLocation(shader, "surfaceBump"), GameSettings.SurfaceBumpStrength, ShaderUniformDataType.Float);
     }
 
+    /// <summary>The level's atmosphere (calm ground, moss, mist) on a shader; null turns it all off.</summary>
+    public static void SetAtmosphere(Shader shader, LightingData? data)
+    {
+        float calm = data?.GroundCalm ?? 0f, moss = data?.Moss ?? 0f, mist = data?.Mist ?? 0f;
+        Color mc = MathUtil.ParseHexColor(data?.MistColor, new Color((byte)214, (byte)221, (byte)200, (byte)255));
+        SetShaderValue(shader, GetShaderLocation(shader, "groundCalm"), Math.Clamp(calm, 0f, 1f), ShaderUniformDataType.Float);
+        SetShaderValue(shader, GetShaderLocation(shader, "groundMoss"), Math.Clamp(moss, 0f, 1f), ShaderUniformDataType.Float);
+        SetShaderValue(shader, GetShaderLocation(shader, "mistColor"),
+            new Vector4(mc.R / 255f, mc.G / 255f, mc.B / 255f, Math.Clamp(mist, 0f, 1f)), ShaderUniformDataType.Vec4);
+        SetShaderValue(shader, GetShaderLocation(shader, "mistShape"),
+            new Vector2(data?.MistFloor ?? 0f, data?.MistHeight ?? 1.6f), ShaderUniformDataType.Vec2);
+    }
+
     /// <summary>
     /// GLSL shared by every shader that shows surfaces. Paste in after the uniforms, then:
     ///   vec3 detail; applySurface(worldPos, n, detail);   // n becomes the bumpy normal
@@ -165,6 +187,40 @@ uniform float surfaceScale;
 uniform vec3 surfaceMean;
 uniform float surfaceStrength;
 uniform float surfaceBump;
+uniform float groundCalm;   // 0-1: flatten the ground picture's busy detail
+uniform float groundMoss;   // 0-1: big soft moss / damp earth patches over the ground
+uniform vec4 mistColor;     // rgb, a = how thick the ground mist is (0 = none)
+uniform vec2 mistShape;     // x = height the mist lies on, y = how tall it is
+uniform float worldTime;
+
+float hash12(vec2 p)
+{
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+// Smooth value noise, 0-1.
+float vnoise(vec2 p)
+{
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+               mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// Low mist lying on the ground: thickest at the floor, thinning with height, drifting slowly,
+// and only noticeable a few meters away (so it never fogs the player's feet).
+vec3 applyMist(vec3 col, vec3 p, vec3 cam)
+{
+    if (mistColor.a <= 0.0) return col;
+    float dist = length(cam - p);
+    float h = exp(-max(p.y - mistShape.x, 0.0) / max(mistShape.y, 0.05));
+    vec2 drift = vec2(worldTime * 0.045, worldTime * 0.017);
+    float wisps = 0.45 + 0.55 * (vnoise(p.xz * 0.09 + drift) * 0.65 + vnoise(p.xz * 0.27 - drift * 1.7) * 0.35);
+    float m = mistColor.a * h * wisps * (1.0 - exp(-dist * 0.055));
+    return mix(col, mistColor.rgb, clamp(m, 0.0, 0.8));
+}
 
 vec3 surfColor(vec2 uv)
 {
@@ -206,6 +262,19 @@ void applySurface(vec3 p, inout vec3 n, out vec3 detail)
 
     vec3 mean = max(surfaceMean, vec3(0.02));
     vec3 near = (surfColor(uvX) * w.x + surfColor(uvY) * w.y + surfColor(uvZ) * w.z) / mean;
+    if (surface == 1)
+    {
+        // Ground: calm the leaf litter down, then lay big soft patches over it (moss, damp dark earth,
+        // dry leaves) so a wide floor reads as forest floor instead of one picture repeating.
+        near = mix(vec3(1.0), near, 1.0 - groundCalm);
+        near = mix(vec3(dot(near, vec3(0.3, 0.55, 0.15))), near, 0.35);   // the photo's autumn orange turned yellow under the green
+        float m = vnoise(p.xz * 0.075) * 0.6 + vnoise(p.xz * 0.21 + 7.3) * 0.4;
+        // dark damp earth, brown litter, deep moss: three calm tones instead of yellow-green blotches
+        vec3 tint = mix(vec3(0.62, 0.52, 0.42), vec3(0.95, 0.84, 0.66), smoothstep(0.25, 0.5, m));
+        tint = mix(tint, vec3(0.55, 0.78, 0.45), smoothstep(0.55, 0.8, m));
+        tint *= 0.9 + 0.2 * vnoise(p.xz * 0.55 + 3.1);
+        near *= mix(vec3(1.0), tint, groundMoss);
+    }
     // A big, faint copy of the same picture breaks up the repeats on large surfaces.
     vec2 o = vec2(0.37, 0.71);
     vec3 broad = (surfColor(uvX * 0.23 + o) * w.x + surfColor(uvY * 0.23 + o) * w.y + surfColor(uvZ * 0.23 + o) * w.z) / mean;

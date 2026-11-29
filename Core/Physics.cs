@@ -105,6 +105,12 @@ public sealed class Collider
 
     /// <summary>The entity this collider belongs to (e.g. a shootable target), or null for level geometry.</summary>
     public object? Owner;
+
+    /// <summary>What it was made from (the game's level data for this box), for systems that change it while playing.</summary>
+    public object? Data;
+
+    /// <summary>It crumbled and fell (it's not there to stand on, hang from or climb any more).</summary>
+    public bool Fallen;
 }
 
 public struct MoveResult
@@ -144,6 +150,21 @@ public sealed class PhysicsWorld
     }
 
     public MoveResult MoveBody(ref Vector3 feet, Vector3 delta, float radius, float height)
+    {
+        // A long move (a frame hitch, a fast fall) goes in pieces no longer than the body is thick,
+        // so it can't jump clean over a thin wall or floor. Ordinary frames are one piece, as before.
+        float need = MathF.Max(MathF.Max(MathF.Abs(delta.X), MathF.Abs(delta.Z)) / radius, MathF.Abs(delta.Y) / (height * 0.5f));
+        int steps = Math.Clamp((int)MathF.Ceiling(need), 1, 64);
+        var result = new MoveResult();
+        for (int i = 0; i < steps; i++)
+        {
+            var r = MoveStep(ref feet, delta / steps, radius, height);
+            result.HitX |= r.HitX; result.HitZ |= r.HitZ; result.Grounded |= r.Grounded; result.HitCeiling |= r.HitCeiling;
+        }
+        return result;
+    }
+
+    MoveResult MoveStep(ref Vector3 feet, Vector3 delta, float radius, float height)
     {
         var result = new MoveResult();
 

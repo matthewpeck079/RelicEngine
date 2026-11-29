@@ -1,0 +1,18 @@
+Scenario river_falls_not_lethal.txt
+
+    31    0.517s  line 3   level jungle_level.json (already open) player at 0.00 0.00 -76.00, Grounded
+    31    0.517s  line 4   at -21.3 0.06 -41.6                player at -21.30 0.06 -41.60, Airborne
+    32    0.533s  line 5   face 0 1                           player at -21.30 0.06 -41.60, Airborne
+    32    0.533s  line 6   camera 0 0.3 5                     player at -21.30 0.06 -41.60, Airborne
+    52    0.867s  line 7   PASS waituntil player.State == Grounded: 0 frames player at -21.30 0.00 -41.60, Grounded
+    52    0.867s  line 8   hold forward                       player at -21.30 0.00 -41.60, Grounded
+    53    0.883s  line 9   wait 30                            player at -21.30 0.00 -41.59, Grounded
+  1853   30.883s  line 10  release all                        player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 11  get player.Health = 1              player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 12  get player.Position = (-21.3 0.001 -41.6) player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 13  PASS player.Position.Z > -45       player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 14  PASS player.Health > 0             player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 15  events river_falls: 122 (72 state, 35 log, 15 hurt) player at -21.30 0.00 -41.60, Grounded
+
+Expectations: 3 passed, 0 failed.
+Done.

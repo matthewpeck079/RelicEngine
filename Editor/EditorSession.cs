@@ -4,10 +4,10 @@ using RelicEngine.Game;
 namespace RelicEngine.Editor;
 
 /// <summary>What clicking in the 3D view does.</summary>
-public enum Tool { Select, Stamp, Erase, Draw }
+public enum Tool { Select, Stamp, Erase, Draw, Foliage }
 
 /// <summary>Draw tool brushes: paint the map like drawing on squared paper.</summary>
-public enum Brush { Ground, Higher, Lower, Wall, Remove }
+public enum Brush { Ground, Higher, Lower, Level, Smooth, Wall, Remove }
 
 /// <summary>
 /// Everything the editor remembers while you test-play a level and come back: the level itself
@@ -43,6 +43,12 @@ public static class EditorSession
     }
 
     public static Tool Tool = Tool.Select;
+
+    // The Foliage tool's brush (EditorScene.Foliage.cs)
+    public static readonly HashSet<string> FoliageKinds = new() { "bush", "fern" };
+    public static float FoliageRadius = 3f;
+    public static int FoliageDensity = 1;          // 0 sparse, 1 normal, 2 thick
+    public static bool FoliageErase;
     public static string StampTitle = "";
 
     /// <summary>Copied things (Ctrl+C), as a little level of their own.</summary>
@@ -54,14 +60,18 @@ public static class EditorSession
     public static bool ShowGrid = true;
     public static bool ShowCollision = true;
     public static bool ShowMap = true;            // the overview map in the corner
+    public static bool FinalLook;                 // L: the game's post-processing (AO, bloom, sun shafts, tone mapping) in the editor
 
     /// <summary>Off (simple mode): just the bar of pictures and the bubble. On: every setting with numbers, and the list.</summary>
     public static bool Advanced;
 
     public static Brush Brush = Brush.Ground;
-    public static int BrushSize = 1;       // 1, 2 or 3 cells across
+    public static int BrushSize = 1;       // squares across: one of EditorScene.BrushSizes (1, 2, 3, 5, 7)
     public static int BrushMaterial;       // TileMapData.MaterialNames
     public static bool AddSolid = true;
     public static int PaletteTab;
     public static bool FirstRun = true;
+
+    /// <summary>Unsaved-changes copies the user chose not to bring back (so they aren't offered again).</summary>
+    public static readonly HashSet<string> Declined = new();
 }

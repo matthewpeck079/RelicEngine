@@ -91,8 +91,10 @@ function modelFile(ctx, name) {
 
 async function blender(ctx, script, args = [], { only, timeoutSec = 900, cwd } = {}) {
   if (!fs.existsSync(BLENDER)) throw new Error(`Blender not found at ${BLENDER}`);
+  let n = 0;   // progress: each line the build scripts log ("[assets] ...") is a step
+  const onLine = (l) => { if (/^\[\w+\]/.test(l)) ctx.progress?.(++n, undefined, l); };
   return ctx.run(BLENDER, ["--background", "--factory-startup", "--python", script, ...(args.length ? ["--", ...args] : [])],
-    { cwd: cwd ?? path.join(ctx.root, "Art"), timeoutSec, env: only ? { RELIC_ONLY: only } : {} });
+    { cwd: cwd ?? path.join(ctx.root, "Art"), timeoutSec, env: only ? { RELIC_ONLY: only } : {}, onLine });
 }
 
 const tail = (r, n = 80) => (r.stdout + (r.stderr ? "\n[stderr]\n" + r.stderr : "")).split(/\r?\n/).filter((l) => l.trim()).slice(-n).join("\n");

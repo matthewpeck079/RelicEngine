@@ -1,7 +1,9 @@
 # Relic Engine
 
 A small custom 3D engine in C# for Uncharted-style climbing and exploring.
-raylib (through the Raylib-cs package) handles the window, input and OpenGL drawing.
+raylib (through the Raylib-cs package) handles the window, input and OpenGL drawing. The game ships its own
+`Native/raylib.dll` (the same raylib 5.5, built for an OpenGL 4.6 context, falling back to 3.3 on older drivers) in
+place of the package's 3.3-only one; rebuild it with `pwsh Native\build_raylib.ps1` (needs git and the VS C++ tools).
 The game loop, scenes, physics, camera, character controller and level loading are all code in this project.
 
 ## Run it
@@ -25,12 +27,16 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 
 | Key | Action |
 |---|---|
-| WASD / arrows | Move (relative to the camera) |
-| Mouse | Look around · wheel to zoom |
-| Shift | Run |
+| WASD / arrows | Move (relative to the camera): a jog, like Uncharted |
+| Mouse | Look around · wheel to zoom (the camera swings in behind you as you run) |
+| Shift | Sprint |
 | Space | Jump · while hanging: climb up, or hop to the ledge above |
 | A / D while hanging | Shimmy along the ledge |
-| C / Ctrl | Let go of a ledge |
+| Space + A / D while hanging | Leap sideways to the next ledge or handhold |
+| Space + S while hanging | Leap back off the wall (to a pipe, ledge or bar behind you) |
+| W / S on a pipe or ladder | Climb up / slide down (Space + a direction jumps off; Space alone hops up a pipe) |
+| W / S on a swing bar or rope | Build up the swing · Space lets go and flies |
+| C / Ctrl | Let go (of a ledge, pipe, ladder, bar or rope) |
 | Right mouse (hold) | Aim over the shoulder |
 | Left mouse | Shoot (hold for the rifle) |
 | R | Reload |
@@ -41,9 +47,18 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 | F3 | Dev menu: story testing, teleports, debugging (see below) |
 | F5 | Reload the level file (edit the JSON while the game runs) |
 | F6 | Next level (boat at sea / jungle / test ruins) |
-| Esc | Free the mouse (click to recapture) |
+| Esc | Pause menu |
 
-Climbable edges have a **yellow rim**. Jump at one while facing it and you grab it automatically.
+**How it looks:** each level opens with a fade from black and a chapter title card. A light film look (vignette,
+warm grade, faint grain) sits over the picture, and cinema bars come in while a conversation plays. The HUD only
+shows what matters right now: the crosshair while aiming, ammo while the gun is in use, a card when you find
+treasure, key hints the first time you play. **Esc** opens the pause menu (resume, restart from checkpoint,
+controls, back to the editor, quit). Sprinting, landings and grabs kick up dust. All of it can be tuned in
+`GameSettings.cs` under Presentation; the HUD's look is in `Game/HudStyle.cs`.
+
+Climbable edges have a **yellow rim**. Jump at one while facing it and you grab it automatically; a jump that's
+nearly there is drawn onto the ledge (jump assist). Running jumps are long and floaty, and a hard landing at speed
+rolls out instead of stumbling. All of it is tuned in `GameSettings.cs` (Movement, Traversal and Camera).
 
 ## Project layout
 
@@ -60,6 +75,8 @@ Game/                   the game built on the engine
   GameActions.cs        every input action name and its keys
   Level.cs              JSON level format + loader
   Player.cs             run / jump / grab / shimmy / climb / hop / drop
+  PlayerTraversal.cs    leaps off ledges, pipes and ladders, swing bars and ropes
+  Crumbling.cs          crumbling ledges and collapse groups (scripted climbing moments)
   PlayerShooting.cs     aim, fire (hitscan), reload, switch weapons
   Weapons.cs            the weapon table: add a gun by adding an entry
   ShootingTarget.cs     shootable practice targets
@@ -74,8 +91,13 @@ Game/                   the game built on the engine
   DecorRenderer.cs      scenery: boxes, cylinders, cones, ropes, the coffin, bushes, ferns, grass, sunbeams
   NatureRenderer.cs     jungle look: mossy boulders, trees (roots, moss, canopies, vines), ruins, carvings,
                         undergrowth, leaf litter, pebbles, sunbeams with dust, waterfalls, flowing water
-  WorldLighting.cs      per-level sunlight, shade and distance fog; skips drawing what's behind you or in the fog
-  ModelLibrary.cs       loads the Blender models (Content/Models/*.glb); ModelSets says which model is used for what
+  Ambience.cs           life around the camera: falling leaves, butterflies, birds overhead, mist wisps, pollen
+  LightEngine.cs        the lighting engine: sun shadow map, sky + bounce, placed lights, highlights (shared GLSL)
+  PostProcess.cs        ambient occlusion, sun shafts, bloom, filmic tone mapping, FXAA
+  Foliage.cs            the foliage system: kinds, the level's layer, instanced drawing, plant physics
+  WorldLighting.cs      per-level sunlight, shade, distance fog and ground mist; skips drawing what's behind you or in the fog
+  ModelLibrary.cs       loads the Blender models (Content/Models/*.glb); ModelSets says which model is used for what;
+                        plants sway in the wind and leaves quiver (in the model shader)
   Surfaces.cs           photo textures (ground, rock, stone, bark) laid over boxes and models
   RpgAmbush.cs          story: the scripted RPG boat; its rocket hit cuts to the cutscene
   RescuePlane.cs        story: the pilot's seaplane flying in and landing
@@ -89,7 +111,31 @@ Content/Models/         Blender models (.glb)
 Content/Textures/       photo textures from Poly Haven (CC0, free for any use), 2048x2048: <name>.jpg + <name>_normal.jpg
 Art/
   build_assets.py       Blender script that builds every model and exports the .glb files
+  build_ps1.py          Blender script for the PS1 look: low-poly copies of every model (Content/Models/ps1)
+                        and 64x64 painted textures (Content/Textures/ps1); the player comes from
+                        `build_explorer.py -- --ps1`. Run it again after rebuilding the models above.
+  scenarios/            scripts for `dotnet run -- --scenario Art\scenarios\<name>.txt`: put the player somewhere,
+                        hold the camera, press keys, and save pictures and motion strips (frames in a grid, with
+                        times) into Art/shots/<name>. Commands are listed at the top of Editor/ScenarioRunner.cs.
+                        Background runs (scenarios, --shots, --selftest) are replays: fixed 1/60 s frames and seeded
+                        chance (Core/Clock.cs), so the same script gives the same pictures every time.
+  fuzz.ps1              `pwsh Art\fuzz.ps1` lets a bot play every level with random inputs (fast, in the background),
+                        checking every frame that the player never gets inside walls, flies off, falls forever or
+                        hits an error. A broken rule saves the run: `dotnet run -- --replay <file>` replays it exactly.
+                        One level: `dotnet run -- --fuzz jungle_level.json --seed 4 --seconds 300`.
+  scenarios.ps1         `pwsh Art\scenarios.ps1` runs every scenario and compares its pictures, traces and reports
+                        with Art/baselines (differences drawn in red in Art/shots/<name>/diff); `-Accept` makes
+                        this run the new baselines. `dotnet run -- --diff <before> <after>` compares any two folders.
+  (map)                 `dotnet run -- --map jungle_level.json` saves Art/shots/map_jungle_level: a plan from above
+                        with coordinates, heights, events and where the player can get to (standing on the rim of a top counts, as in the game: the body is held up while any of it is over it) (walk / jump / ledge grab
+                        / can't), plus a report: the editor's level check, which exits, checkpoints and treasure
+                        can be reached, unreachable areas with coordinates, and the jump distances. See Editor/MapTool.cs.
+  (models)              `dotnet run -- --models Art\shots\models` saves every model lit from four sides on a 1 m
+                        grid, with its size and triangle count (models.txt lists them all).
+  look.ps1              `pwsh Art\look.ps1` builds the game and takes pictures of every level, a 3x close-up
+                        of the player and the pose sheet into Art/shots/latest (`-Art` rebuilds the PS1 art first)
   gen_jungle.py         writes jungle_level.json (python gen_jungle.py ../Content/Levels/jungle_level.json)
+  expand_jungle.py      adds the hidden hollow, atmosphere and treasures (gen_jungle.py runs it for you)
   previews/             a rendered picture of each model
 ```
 
@@ -111,7 +157,11 @@ Art/
   (from far out at sea to a stop near your boat). Enemy stats (health, damage, accuracy, speed) are in
   `EnemyTypes.cs`. Their shots can be blocked by cover. You have no health bar: the screen edges go red as you
   get hurt, and health comes back if you stay out of fire for a few seconds.
-- **The boat level's story:** 6 enemy boats (`enemyWaves`, `maxBoats`), then the scripted RPG boat
+- **The boat level's story:** the opening line on deck, then about 35 s (`firstBoatDelay`) to look round the
+  salvage boat before anything happens: the barnacled coffin (it has a line), and a first climb up to the wheelhouse
+  roof, by the ladder beside the door or by jumping at the red roof ledge (a line and a treasure glint up there;
+  `Art/scenarios/boat_climb.txt` plays it). Then the enemy boats (`enemyWaves`, `maxBoats`), fought from the crates
+  and barrels along both rails and at the bow, then the scripted RPG boat
   (`rpgAmbush`). The pilot's seaplane (`rescuePlane`) flies in as soon as the RPG boat stops. When the
   rocket hits, the stand-in cutscene plays and the jungle (`nextLevel`) loads. `fireDelay` sets how long
   the RPG man waits before firing (raise it to let the plane get closer first).
@@ -123,6 +173,52 @@ Art/
   `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --factory-startup --python build_assets.py`
   Boxes with `"style": "rock"` get a rock model stretched to fit, `"style": "tree"` a tree as tall as the box, and the
   `bush`, `fern` and `grass` decor use the plant models. If a model file is missing, the old shapes are drawn instead.
+  Set `RELIC_ONLY=tree_a,tree_b` (comma-separated model names) before running it to rebuild just those models.
+- **Lighting engine** (`Game/LightEngine.cs`, `Game/PostProcess.cs`): every lit shader (level boxes and terrain,
+  Blender models, instanced foliage) shares one lighting function, so everything is lit the same way:
+  - *Sun shadows*: a 2048² shadow map drawn from the sun every frame over 80 m round the player, moved in whole
+    texels (no crawling edges), soft (rotated Poisson-disc filtering), normal-offset (no self-shadowing acne).
+    Trees, rocks, ruins, foliage, the player: everything casts and receives. Bending plants bend their shadows.
+  - *Sky and bounce*: hemisphere ambient, sky light from above and warmer light bounced up off the ground
+    (`bounceColor`), so undersides aren't flat black.
+  - *Leaves* let sunlight through from behind; *highlights* glint on stone, rock and glossy leaves (`specular`).
+  - *Placed lights*: Torch (flickering firelight with a flame), Lantern (steady glow) and Fill light (invisible, any
+    color) in the Nature tab. Each has a reach, color, brightness and flicker. The 16 nearest the camera light the
+    scene, fading smoothly to nothing at their reach. The jungle's temple chamber is lit by torches.
+  - *Post-processing* (the game; L in the editor shows it too): ambient occlusion from the depth (corners, the ground
+    under rocks, between plants), sun shafts streaming past trees when you look toward the sun, bloom, filmic ACES
+    tone mapping with exposure, saturation, contrast and a cool-shadow / warm-light split tone, then FXAA.
+  - The level's `lighting` block sets it per level: `shadows`, `bounceColor`, `specular`, `exposure`, `bloom`,
+    `sunShafts`, `ambientOcclusion`, `saturation`, `contrast` (all in the editor's level settings).
+    Quality: the Lighting numbers in `GameSettings`. Every part can be switched off in the F3 menu.
+- **Foliage system** (`Game/Foliage.cs`, editor: `Editor/EditorScene.Foliage.cs`): bushes, ferns, broad leaves and
+  grass are a painted layer, the way open-world games do it, not one-by-one scenery.
+  - *Kinds* are a table, `FoliageTypes.All`: models to pick from, size range, spacing, wind sway, draw distance,
+    how far it bends when the player pushes through. Add a kind by adding a row.
+  - *In the level* it's `"foliage": { "bush": [[x, y, z, size, yaw], ...], "grass": [...] }`.
+  - *Drawing* is instanced: every model is drawn once a frame for all its plants (the jungle's ~650 plants take
+    about 7 draw calls), in 16 m cells skipped when out of view, dissolving away with distance instead of popping,
+    swaying from the root, and parting round the player as they walk through.
+  - *Physics*: every plant is a damped spring. The player and enemies bend plants aside as they walk through
+    (harder the faster they go), gusts of wind sweep across the level in waves, shots rustle the bushes they fly
+    through and kick the ones next to where they hit, heavy landings shake everything round you; then each plant
+    wobbles back upright and goes to sleep. The bend is a shear in the plant's instance matrix, so its shadow bends
+    too. Tuning: the Foliage physics numbers in `GameSettings`; `FoliageRenderer.Impulse` for your own blasts.
+  - *The Foliage tool* (4): pick kinds (several = a mix), a brush size (`[` `]`), how thick (sparse / normal / thick),
+    then drag. Plants land on top of whatever is there (never in water or on thin ledges) and keep their spacing.
+    Erase (X, or hold Ctrl) takes them away. "Make N plants foliage" turns an old level's bush, fern and grass
+    scenery into foliage. Ctrl+Z undoes a stroke. The F3 menu can switch foliage off.
+- **Bushes and plants** (`Art/build_foliage.py`, run it like `build_assets.py`): made the way games make foliage.
+  Real plant scans from Poly Haven (CC0) are rendered into "foliage cards" (`Art/cards/foliage_atlas.png`: leaves on a
+  see-through background), and each bush (`bush_a`, `bush_b`, `bush_c`) is ~50 of those cards arranged in a dome:
+  a skirt of upright cards round the foot, rosettes over the top. Its normals point out from the bush's middle, so
+  the clump is lit as one soft rounded mass, and it's darker low down and inside. A few hundred triangles each.
+  The `fern` decor uses the scans themselves (`plant_fern_real`, `plant_fern_real_b`, `plant_anthurium`).
+  In the model shader, see-through parts of a picture are cut out, leaves glow when the sun is behind them, and
+  card normals are kept as built (`Leaves...Card` material names).
+- **Trees:** four rainforest trees (`tree_a`/`tree_d` tall kapoks with buttress roots, `tree_b` a strangler fig with
+  aerial roots, `tree_c` a slender leaning tree with two tiers of leaves); a tree box picks one at random. Each model's
+  origin is the ground: its buttresses and roots run on into the ground instead of ending in the air.
 - **Ruins and props:** give any box `"model": "pillar"` (or `pillar_broken`, `carved_block`, `rubble`, `crate`,
   `barrel`, `gas_tank`, `boat_wheelhouse`) and that model is stretched to fill the box instead. Models are turned
   around at random for variety; `"flip": false` (or `true`) fixes which way they face.
@@ -134,6 +230,9 @@ Art/
   detail on top of the box's own `color`, so colors still decide the look. Strength: `SurfaceDetailStrength` in
   GameSettings, bump depth: `SurfaceBumpStrength`. Each texture has a color picture and a bump map
   (`rock.jpg` + `rock_normal.jpg`, Poly Haven's "nor_gl"). To add one, put both in `Content/Textures` and list it in `Surfaces.cs`.
+  The rock texture is Poly Haven's "rock_face_03" (cracked natural rock).
+- **Rocks** (`"style": "rock"`) are drawn sunk into what they sit on (`RockSink`, they're round underneath) and a bit
+  wider than their box (`RockWiden`), so they sit solidly and the box's corners never stick out. Collision is still the box.
 - **Lighting:** add a `"lighting"` block to a level (sun direction/color/strength, ambient color, fog start/end)
   to get sun and shade on everything plus distance haze in the sky color. Levels without it stay flat-colored.
 - **More detail decor:** `glyphs` (carved relief panels on walls), `liana` (a vine sagging between two points),
@@ -141,7 +240,20 @@ Art/
 - **Streams and rivers:** give the level a `waterLevel` a little below the ground, leave a gap in the ground boxes
   with a stream-bed box underneath, and set `"waveScale"` small (e.g. 0.06) so the water lies calm.
 - **The jungle level** (`jungle_level.json`) follows Uncharted's "Searching for El Dorado": clearing, waterfall and
-  stream, rock slabs, the overgrown wall and terrace, and the temple chamber.
+  stream, rock slabs, the overgrown wall and terrace, and the temple chamber. Off the path, a squeeze through the
+  rocks right of the clearing leads to a hidden hollow: an old shrine lit by a sunbeam, a second waterfall, and a cliff
+  with carved handholds up to a lookout over the canopy. Eight treasure glints are tucked away round the level.
+  `Art/gen_jungle.py` writes the level and then runs `Art/expand_jungle.py` (the hollow, atmosphere and treasures).
+- **Atmosphere** (in a level's `lighting` block, all off when left out): `groundCalm` (0-1, tones down busy ground
+  textures), `moss` (0-1, big soft moss and damp-earth patches over the ground), `mist` (0-1, low mist lying on the
+  ground, drifting), `mistHeight`, `mistFloor`, `mistColor`. All of them are in the editor's level settings too.
+- **Ambience:** `"ambience": "jungle"` on a level adds life around the camera: leaves spinning down out of the canopy,
+  butterflies over the plants, a flock of birds crossing the sky now and then, wisps of mist and pollen in the air.
+  Counts and timings are in `GameSettings` (Ambience section); the F3 menu can turn it off.
+- **Wind:** grass, ferns and bushes sway (rooted at the ground, gusting), leaves on every tree and plant quiver, and
+  vines (`liana`) swing gently, with leaves along them and strands hanging off. Strengths are in `GameSettings` (Wind).
+- **Ground patches:** a flat `cylinder` with `"outline": false` (paths, wet patches, foam) is drawn with a soft, uneven
+  edge, and opaque ones take the ground texture, so a row of them reads as one winding dirt path.
 - **Ropes and set dressing:** `"shape": "rope"` with a list of `points` draws a smooth rope through them
   (`"closed": true` for a loop tied around something). `"shape": "coffin"` draws the barnacle-crusted coffin.
   A box with `"hidden": true` is collision only, for things whose look comes from decor.
@@ -162,17 +274,51 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
 - **Add things (like Mario Maker):** click a picture in the Add panel, then click in the world to put it
   there. Keep clicking to place more; right-click or Esc stops. Grass, bushes, big leaves, leaf litter and
   pebbles can be painted by dragging. Tabs: Build, Models (every .glb in Content/Models), Nature, Decor,
-  Story (player start, event zone, enemy, treasure, ammo, targets, boats, plane) and Kits.
+  Story (player start, event zone, enemy, treasure, ammo, targets, boats, plane, collapse), Kits and Climb.
 - **New level:** pick a world to start from (Empty, Jungle clearing, Island at sea, Ancient ruins).
 - **Look** (level settings, top): the whole level's mood in one click: Jungle day, Sunny sea, Golden
   evening, Misty morning, Stormy, Night. Tweak any color under it afterwards.
 - **Kits** are ready-made groups: climbing wall, stairs, rope bridge, ruin doorway, jungle corner, crate
   stack, treasure nook, checkpoint arch, level exit. After placing, each piece can be changed on its own.
+- **Polish:** the view glides when you zoom, turn it with the buttons or fly to something; the selected thing has
+  pulsing corner brackets; placing pops and deleting puffs; pop-ups and dialogs grow in; the red tab pill slides
+  and a new tab's pictures rise into place; the mouse cursor shows what a click will do; the window title shows
+  the level's name with a * while there are unsaved changes. It's all in `Editor/EditorScene.Polish.cs` and the
+  "polish" part of `EditorUi.cs`.
+- **Find:** type in the Find box at the right of the bar (or press Ctrl+F or /) to search every tab at once
+  ("rock", "ledge", "crate"...). Drag a result in like any picture; Enter picks the best match.
 - **Tools:** Select (1), Place (2), Erase (3). Shift-click or drag a box to select several. Ctrl+C / Ctrl+V,
-  Ctrl+D copies in place, R turns, F flies to it, Delete removes.
+  Ctrl+D copies in place, Alt + drag drags off a copy, R turns, F flies to it, Delete removes.
+- **Reach ruler:** while you place, move or pick a solid thing, a measuring stick beside it shows how high its top
+  is above the ground next to it, and whether the player can walk up (green), jump up (green), jump-grab-and-climb
+  (orange) or can't get up at all (red, e.g. "too high to jump: turn on Climb"). It uses the jump and climbing
+  numbers in `GameSettings.cs`, so it stays right if you change them.
+- **Draw (the map):** brushes Ground, Higher, Lower, Level (flattens everything to the height where the stroke
+  started), Smooth (softens lumps and pits), Wall and Remove; sizes 1, 2, 3, 5 and 7 squares (the big ones are
+  round; `[` and `]` change the size). Quick strokes leave no gaps. The drawn ground is only rebuilt when the map
+  itself changes, so moving things around on a big drawn map stays smooth.
+- **Climb tab (Uncharted-style climbing):** Ledge, Handhold, Crumbling ledge, Giving-way ledge, Drainpipe, Ladder,
+  Swing bar and Rope swing. They're ordinary blocks with a look (`"style": "pipe"`, `"ladder"`, `"bar"`, `"rope"`),
+  so they can be moved, sized, turned and copied like anything else. Build routes by mixing them: leap sideways
+  between handholds, leap back off a wall onto a pipe, swing from a bar to a ledge.
+- **Crumbling and collapses (scripted climbing moments):** click any solid block and pick, under "When the player
+  climbs on it": *Crumbles after* (it holds you, creaking, then falls just after you jump off or climb past it),
+  or *Gives way* (it shakes as soon as you're on it and falls a moment later, taking you with it if you're still
+  hanging there). *In a collapse* puts it in a named group (e.g. "tower"): everything in the group shakes, then
+  falls apart top first, when something with the **Collapse** event (Story tab, or the event on any ledge) is
+  touched. Falling pieces leave the world (you drop if you're hanging on one), tumble, break up in dust and leave
+  rubble. In level files: `"crumble": "after" | "hold"`, `"crumbleDelay"`, `"group"` and `"collapse"`.
+  The **Crumbling climb** kit is a ready-made set piece. In the game, the F3 menu's Story tab can set off any
+  collapse and put everything back to try the climb again. Timings are in `GameSettings.cs` (Crumbling).
+- **Conversations:** a Message can have several lines (Add a line in its bubble, or Shift+Enter while typing).
+  They play one after another; a line that starts with a name and a colon (`Sully: Look at this!`) shows who's
+  talking. In the level file they're one `say` string with a line break between lines. The level's opening
+  subtitle works the same way.
 - **Properties instead of special pieces:** anything can be made Solid, Climbable or Invisible (the three
   quick switches on the right), turned, recoloured, given a model or texture. Under "When the player touches
-  it" anything can show a subtitle, set a checkpoint or go to another level, once or every time.
+  it" anything can show a subtitle, set a checkpoint or go to another level, once or every time. A touched
+  thing's subtitle never cuts off one still being read: it waits until the line on screen has been up long
+  enough to read (and any conversation is over).
   An Event zone is just an invisible, non-solid box with one of those set.
 - **Level settings** (nothing selected): sky, water, sunlight and fog, opening subtitle, enemy boat waves,
   RPG boat, rescue plane.
@@ -183,8 +329,47 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
 - **Test:** Play (F5) or Play from here (Shift+F5); in the game F4 comes back to the editor.
 - **Save:** Ctrl+S saves into the game's levels and the project's Content/Levels. Old versions and a
   once-a-minute autosave go to LevelBackups/. Ctrl+Z / Ctrl+Y undo and redo.
+- **Bringing back unsaved work:** if the editor closes (or crashes) before you save, the next time that level
+  is opened the editor offers the unsaved changes back. Undo returns to the saved level; saying no keeps the
+  copy in LevelBackups as `unsaved_<level>_<time>.json`.
 - **Pictures without a window:** `RelicEditor.exe --shots <folder>` saves a set of editor screenshots and
   quits; `RelicEngine.exe --play jungle_level.json --shots <folder>` does the same for the game.
+  `RELIC_SHOT_SPOTS="x,y,z,yaw,pitch;..."` takes the game pictures from those spots instead (yaw 0 = north, 90 = east).
+- **Replays (bug reports):** every play session is recorded. Press **F9** in the game to save it to `Recordings/`
+  (next to the .exe); a crash saves one too. `dotnet run -- --replay Recordings\<file>.relicrec` plays it back
+  exactly, frame for frame, and saves the last picture, the last 3 s as a strip and a trace, and a report;
+  add `--show` to watch it in a window instead. Recordings carry the level they started in, so unsaved editor
+  work replays too. Same build, same machine: same result.
+- **Check everything:** `pwsh Art\check.ps1 -Fast` (build + unit tests, ~15 s), `pwsh Art\check.ps1` (+ scenarios
+  against baselines, a fuzz of every level, the map check, ~1 min), `pwsh Art\check.ps1 -Full` (+ the self-test,
+  build-exe's release exes, and every level played in build\RelicEngine.exe, ~2 min). Exit code 1 if anything failed.
+- **Tuning without rebuilding:** every number in GameSettings can be changed by name: `--set JumpVelocity=8.2` on any
+  run, or `set JumpVelocity 8.2` in a scenario. `pwsh Art\sweep.ps1 -Scenario jump -Name JumpVelocity -Values 7,7.5,8`
+  runs a scenario at each value and lists what happened side by side. Put the value you like into GameSettings.cs.
+- **Scenarios as tests:** `expect player.State == Hanging`, `expect player.Position.Y ~ 2.3 0.1`, `expect count.Enemy == 0`,
+  `waituntil ...`, `get ...` (any value by name: see Editor/Probe.cs). A failed expect fails the scenario. Example:
+  Art/scenarios/movement_checks.txt.
+- **Seeing inside:** `--debugdraw` (or `debugdraw on` in a scenario, or the F3 menu) draws rays, boxes, states and
+  reasons over the picture: the player's body and state, ledges in reach and why one wasn't grabbed, enemies' lines of
+  fire, shots, story zones. Any system can add its own with `DebugDraw.Line/Ray/Box/Text` (Core/DebugDraw.cs).
+  The event log (Core/EventLog.cs) records arrivals, state changes, damage, shots, zones and story lines for every
+  entity: `events name` in a scenario writes it out; replays and the fuzz bot put it in their reports.
+- **Jump to a moment:** `dotnet run -- --replay <file> --scenario <script> --until <frame>` plays a recording up to
+  that frame exactly, then runs the script from there (example: Art/scenarios/moment/look_around.txt).
+- **Finding your way round the code:** CODEMAP.md (regenerated by check.ps1) lists every file, its types, what it
+  reads and what uses it. `dotnet run -- --wiring Glints` shows every place a kind of thing is wired in, by layer,
+  and which usual layers it's missing from: the checklist for adding a new kind of thing.
+- **Flow-field bot:** `dotnet run -- --fuzz jungle_level.json --flowbot` plays a level purposefully, the way the rats
+  find the player in docs/pragmatic-game-developer-tips.md: one flow field from all the targets (treasure, glints,
+  ammo, then unexplored ground, then the exits) over the map tool's places to stand and the moves the player can
+  make; the bot follows the arrows, jumping and grabbing ledges, and steers round enemies. Its report lists the goals
+  it reached and the moves the map allows that it couldn't make. `pwsh Art\fuzz.ps1 -FlowBot` does every level.
+- **Profiler:** `dotnet run -- --profile jungle_level.json` lets the flow-field bot play with every look on and times
+  every part of a frame (Core/Profiler.cs): Art/shots/profile_<level>/profile.txt, worst parts and worst frames.
+- **Coverage:** `pwsh Art\coverage.ps1` runs every check under coverage and lists the code nothing ever runs
+  (Art/shots/coverage/coverage.txt). It uses dotnet-coverage, a local tool (dotnet-tools.json).
+- **Tests:** `dotnet test Tests` runs the fast tests (physics, the player's moves, every level file, recordings)
+  in a few seconds, with no window.
 - **Self-test:** `RelicEditor.exe --selftest <folder>` builds a level from a blank one using the Add panel
   and property switches, plays it in a hidden window, walks into every story piece (ammo, event zone,
   checkpoint, climbable block, climbing wall, level exit). Then it builds a sea level (enemy boats, RPG
@@ -198,6 +383,12 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
 only to test something:
 
 - **Code:** `code_search`, `code_read`, `code_outline`, `code_symbol`, `code_edit`, `code_write`, `code_map`.
+- **C#, compiler-accurate** (`Tools/RelicRoslyn`: the code loaded into Roslyn exactly as `RelicEngine.csproj` and
+  `Tests/` build it, kept loaded and refreshed from disk before each call): `cs_definition`, `cs_references` (writes
+  marked), `cs_callers` (and callees), `cs_implementations`, `cs_rename` (preview, or apply; refuses renames that would
+  break the build), `cs_diagnostics` (the same errors and warnings as `dotnet build`, without building),
+  `cs_stacktrace` (a crash's frames to file:line, lambdas and iterators included), `cs_unused`, `cs_symbols`. Exact
+  where text search guesses: partial classes (`EditorScene.*.cs`), overloads, same names in different types.
 - **Levels:** `level_list`, `level_read`, `level_query`, `level_edit` (old version saved to LevelBackups/ first; every `//` comment stays where it was),
   `level_map` (a top-down map as text with coordinates, and as a picture coloured by height).
 - **What happens:** `events_read`, `trace_read` (scenario CSVs), `story_events` (everything a level triggers),
@@ -206,6 +397,7 @@ only to test something:
 - **Models and animation:** `model_list`, `model_inspect` (reads .glb files: meshes, triangles, bones, animations),
   `model_build` (the Art/build_*.py scripts), `model_render` (Blender pictures from any side), `blender_run` (any bpy
   script, headless), `anim_rig` (the procedural rig: motions, bones, posing code), `anim_poses`, `anim_watch` (a move such as a run or a running jump, played by the game and filmed from the side as a motion strip with a state timeline; GameSettings numbers can be changed for the run to compare).
+- **Claude plays the game:** `play_start`, `play_turn`, `play_end`: a live session of a level, a turn at a time (the game waits between turns). Each turn returns the player's state, what happened, a picture and what's around (ledges with their heights, story zones, treasure, enemies, each with its distance and direction from the camera). Every session is recorded and replays exactly (`dotnet run -- --replay <file> --show` to watch it). Play mode allows only what a player can do; test mode also allows teleports and settings. To shoot: `hold aim`, then `look at x y z` puts the crosshair on a point (each enemy in the list gives its own), then `press fire`; the player line shows the gun and its ammo. See `Editor/PlaySession.cs`.
 - **The game, for testing:** `check`, `unit_tests`, `scenario` (inline or saved, with baselines), `scenarios_all`,
   `bot`, `profile`, `replay`, `shots`, `sounds_dump`, `wiring`, `probe_names`.
 - **Sound lab:** `sound_game` (every game sound and where it's played), `sound_synth` (a sound from nothing: oscillators,
@@ -213,8 +405,40 @@ only to test something:
   `sound_render` (through your own VST3 plugins), `sound_analyze` (numbers + waveform/spectrogram picture),
   `sound_install` / `sound_uninstall`.
 
+- **Feel tuning:** `feel_measure` (what a scenario with a trace measures: peak height, airtime, distance, top speed,
+  any `get` value) and `feel_tune` (targets such as `{airtime: 0.75}` and setting ranges such as
+  `{JumpVelocity: [6, 10]}`: a coarse sweep, then a narrowing search, several runs at once; runs are deterministic, so
+  the winner repeats). It never edits GameSettings.cs: apply the winner with `settings_set`.
+- **Level mistakes:** `level_lint` reads a level file and finds boxes hanging in the air (nothing they touch leads to
+  the ground), zero sizes, duplicates, faces in the same place (flicker), models swallowed by boxes, treasure and glints
+  buried or floating, the start inside or above something, and exit/checkpoint zones nobody can stand in. `level_sweep`
+  takes the game's own pictures from spots spread over the level's floor, each looking toward the middle.
+- **Pacing:** `pacing` turns a played run (the flow-field bot by default, or a play session, F9 save or bot run with
+  `from`) into a picture of what each second is (dying, combat, climbing, dialogue, running, quiet), an intensity line
+  and beats, plus the longest calm stretch and subtitles that go before they can be read (~15 characters a second, with
+  the HUD's own timings).
+- **Protocol:** long tools (check, scenarios_all, bot, profile, feel_tune, model_build, pacing) send progress
+  notifications when the client asks; the project's files are readable as resources (`relic://levels/...`,
+  `relic://docs/CLAUDE.md`, `relic://tips/...`, `relic://scenarios/...`, `relic://play-notes/...`); and four prompts
+  set out this project's workflows: `new-feature`, `tune-move`, `playtest-level`, `new-level`.
+- **Learning bots:** `rl_train`, `rl_status`, `rl_report`, `rl_replay`, `rl_stop`, `rl_runs` (see below).
+- **Replays you can trust:** recordings keep the game's state twice a frame (after the update and after physics: the player, others, the event log, the camera; `Scene.StateHash`, `Core/Recorder.cs` format version 2), so every replay checks itself and `replay_report.txt` says "Replay check: EXACT" or names the FIRST frame, step and part where play went differently, and whether a changed setting, a different build, or a real determinism bug did it. `replay_verify` runs that check (`twice: true` also compares two runs; `set` tries a setting against a recorded run). Old recordings still play, unchecked.
+- **The story:** `story_lint` checks the story across every level as one thing (how levels lead into each other, every line, speakers that look misspelt, overlapping story zones, cutscene text that never shows or is the engine's "Temporary" placeholder, story zones the map says players can't reach, line ids). `lines_export` writes `Art/story/lines.csv`: every line with a stable id (`sayId` / `cutsceneTextId` / `startSubtitleId` / the RPG ambush's `loadingTextId` in the level files; `assign_ids` gives them, one level at a time with `level`), speaker, text and reading time: the voice script and the source for translation.
 Every tool can attach up to 6 of its pictures (`attach`). `node Tools/relic-mcp/test.mjs` tests the server end to end
 through JSON-RPC (`--quick` for the file tools only).
+
+**Learning bots** (`Tools/relic-rl`, the way EA SEED's playtesting agents work): PPO agents (stable-baselines3) with a
+count-based curiosity reward, so reaching a 1 m spot pays 1/√(times it's been reached) and they push into every corner.
+`dotnet run -- --gym <level.json>` (`Editor/GymSession.cs`) is the game as their environment: driven a step at a time,
+with the camera still following but nothing drawn (`GameScene.DrawWorld`; about 120 steps a second per game, even in
+the jungle), sensing walls, ledges above, drops ahead, the nearest ledge and whether the map tool says the spot can be
+reached. Half the episodes start from somewhere a bot has already stood, mostly rarely reached places (Go-Explore
+style), so they push outward instead of re-walking the start; the start is in the recording. Every episode is a
+recording; episodes with a finding (standing where the map says nobody can get, stuck, an exit) are saved and replay
+exactly (`rl_replay`). Training runs in the background on the AI drive (`RELIC_AI_HOME`, default `H:\RelicEngineAI`:
+the Python environment with PyTorch, the runs and a copy of the game for each, so the build is never locked) and
+writes `status.json`, `heatmap.png`, `findings.md` and `recordings/` there. `Tools/relic-rl/verify_replay.py` checks
+a saved episode replays to the same spot.
 
 **Game sounds from files:** `Content/Sounds/<name>_0.wav, <name>_1.wav, ...` (or `<name>.wav`) replace the sound
 `Game/GameAudio.cs` makes in code for that name (step, jump, land, shot, pickup, bed_jungle...), one file per variant.

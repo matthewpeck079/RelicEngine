@@ -1,0 +1,16 @@
+# The camera leads the way you run (GameSettings.CameraLookAhead): up to about a metre ahead while running,
+# easing back to the player when you stop. On the test level (it doesn't change under us).
+level test_level.json
+
+at -10 0.05 20
+face 1 0
+camera 0 0.3 6          # behind: forward = +x
+waituntil player.State == Grounded 2
+expect camera.leadNow.hlength < 0.05      # standing: no lead
+hold forward run
+wait 1.5
+expect camera.leadNow.hlength > 0.9       # sprinting: the view is out ahead
+expect camera.leadNow.X > 0.9             # ...the way you're running
+release all
+wait 2.5
+expect camera.leadNow.hlength < 0.1       # stopped: eased back

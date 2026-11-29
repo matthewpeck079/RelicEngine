@@ -1,0 +1,15 @@
+# The boat's opening line isn't cut off: walking straight from the spawn into the coffin's story zone used to
+# replace "Four hundred years on the sea floor..." after 0.7 s. Now the coffin line waits for it to finish.
+level boat_level.json
+camera 0
+wait 0.2
+expect hud.Subtitle.Length == 79
+hold forward
+wait 1.5
+release all
+wait 1
+# in the coffin zone by now; the opening line is still up
+expect hud.Subtitle.Length == 79
+expect hud.SubtitleShowing == true
+waituntil hud.Subtitle.Length == 71 6
+shot coffin_line

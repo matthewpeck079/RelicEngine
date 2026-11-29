@@ -1,0 +1,3 @@
+frame,time,source,kind,detail
+375,6.250,zone,triggered,"inner-door-say, say 'Sealed. There has to be ...'"
+375,6.250,story,log,"Subtitle: 'Sealed. There has to be a way through... (To be continued: the temple's insides come next.)'"

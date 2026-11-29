@@ -1,0 +1,66 @@
+Scenario movement_feel.txt
+
+    31    0.517s  line 6   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 9   at -10 0.05 24                     player at -10.00 0.05 24.00, Airborne
+    32    0.533s  line 10  face 1 0                           player at -10.00 0.05 24.00, Airborne
+    32    0.533s  line 11  camera 90 0.1 5                    player at -10.00 0.05 24.00, Airborne
+    52    0.867s  line 12  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 24.00, Grounded
+    52    0.867s  line 13  trace stand_jump                   player at -10.00 0.00 24.00, Grounded
+    52    0.867s  line 14  record stand_jump every 2: cropped round the player (253x316 px) player at -10.00 0.00 24.00, Grounded
+    52    0.867s  line 15  press jump                         player at -10.00 0.00 24.00, Grounded
+    53    0.883s  line 16  wait 0.1                           player at -10.00 0.12 24.00, Airborne
+    92    1.533s  line 17  PASS waituntil player.State == Grounded: 33 frames player at -10.00 0.00 24.00, Grounded
+    92    1.533s  line 18  stop stand_jump, stand_jump        player at -10.00 0.00 24.00, Grounded
+       strip stand_jump.png: 3 rows x 8
+       trace stand_jump.csv: 40 frames. Airborne 0.65s -> Grounded 0.02s
+       peak 1.16 m above the start, airborne 0.65s, moved 0.00 m across, top speed 0.00 m/s, ended -0.12 m up
+    92    1.533s  line 21  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+    93    1.550s  line 22  face 1 0                           player at -10.00 0.05 20.00, Airborne
+    93    1.550s  line 23  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   113    1.883s  line 24  wait 0.3                           player at -10.00 0.00 20.00, Grounded
+   131    2.183s  line 25  trace reversal                     player at -10.00 0.00 20.00, Grounded
+   131    2.183s  line 26  hold forward run                   player at -10.00 0.00 20.00, Grounded
+   132    2.200s  line 27  wait 1.0                           player at -9.99 0.00 20.00, Grounded
+   192    3.200s  line 28  release forward                    player at -3.05 0.00 20.00, Grounded
+   192    3.200s  line 29  hold back                          player at -3.05 0.00 20.00, Grounded
+   193    3.217s  line 30  wait 0.15                          player at -2.93 0.00 20.00, Grounded
+   202    3.367s  line 31  PASS player.Velocity.hlength < 2   player at -2.54 0.00 20.00, Grounded
+   202    3.367s  line 32  wait 0.6                           player at -2.54 0.00 20.00, Grounded
+   238    3.967s  line 33  PASS player.Position.Z ~ 20        player at -6.42 0.00 20.00, Grounded
+   238    3.967s  line 34  PASS player.Velocity.X ~ -7.8      player at -6.42 0.00 20.00, Grounded
+   238    3.967s  line 35  release all                        player at -6.42 0.00 20.00, Grounded
+   238    3.967s  line 36  stop reversal                      player at -6.42 0.00 20.00, Grounded
+       trace reversal.csv: 107 frames. Grounded 1.78s
+       peak 0.00 m above the start, airborne 0.00s, moved 3.57 m across, top speed 7.80 m/s, ended 0 m up
+   238    3.967s  line 39  at -6 1.05 2.6                     player at -6.00 1.05 2.60, Airborne
+   239    3.983s  line 40  face 0 1                           player at -6.00 1.05 2.60, Airborne
+   239    3.983s  line 41  camera 0 0.2 5                     player at -6.00 1.05 2.60, Airborne
+   259    4.317s  line 42  PASS waituntil player.State == Grounded: 0 frames player at -6.00 1.00 2.60, Grounded
+   259    4.317s  line 43  trace hop_off                      player at -6.00 1.00 2.60, Grounded
+   259    4.317s  line 44  hold forward                       player at -6.00 1.00 2.60, Grounded
+   260    4.333s  line 45  press jump                         player at -6.00 1.00 2.61, Grounded
+   261    4.350s  line 46  wait 0.1                           player at -6.00 1.12 2.62, Airborne
+   306    5.100s  line 47  waitfor Grounded: 39 frames        player at -6.00 0.00 5.10, Grounded
+   306    5.100s  line 48  PASS player.Rolls == 0             player at -6.00 0.00 5.10, Grounded
+   306    5.100s  line 49  PASS player.landingTimer == 0      player at -6.00 0.00 5.10, Grounded
+   306    5.100s  line 50  release all                        player at -6.00 0.00 5.10, Grounded
+   306    5.100s  line 51  stop hop_off                       player at -6.00 0.00 5.10, Grounded
+       trace hop_off.csv: 47 frames. Grounded 0.02s -> Airborne 0.75s -> Grounded 0.02s
+       peak 1.28 m above the start, airborne 0.75s, moved 2.49 m across, top speed 5.60 m/s, ended -1.00 m up
+   306    5.100s  line 54  at 0 0.05 -1.4                     player at 0.00 0.05 -1.40, Airborne
+   307    5.117s  line 55  face 0 -1                          player at 0.00 0.05 -1.40, Airborne
+   307    5.117s  line 56  camera 0 0.2 5                     player at 0.00 0.05 -1.40, Airborne
+   327    5.450s  line 57  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -1.41, Grounded
+   327    5.450s  line 58  record climb every 2: cropped round the player (252x315 px) player at 0.00 0.00 -1.41, Grounded
+   327    5.450s  line 59  hold forward                       player at 0.00 0.00 -1.41, Grounded
+   328    5.467s  line 60  press jump                         player at -0.00 0.00 -1.42, Grounded
+   342    5.700s  line 61  PASS waituntil player.State == Hanging: 13 frames player at -0.00 0.80 -2.35, Hanging
+   342    5.700s  line 62  wait 0.6                           player at -0.00 0.80 -2.35, Hanging
+   389    6.483s  line 63  PASS waituntil player.State == Grounded: 11 frames player at -0.00 2.50 -3.50, Grounded
+   389    6.483s  line 64  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.50, Grounded
+   389    6.483s  line 65  release all                        player at -0.00 2.50 -3.50, Grounded
+   389    6.483s  line 66  stop climb                         player at -0.00 2.50 -3.50, Grounded
+       strip climb.png: 4 rows x 8
+
+Expectations: 12 passed, 0 failed.
+Done.

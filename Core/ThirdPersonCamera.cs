@@ -57,6 +57,7 @@ public sealed class ThirdPersonCamera
     public void HandleInput()
     {
         Vector2 d = Input.MouseDelta;
+        if (d.LengthSquared() > 0.25f) sinceMouse = 0f;
         Yaw -= d.X * MouseSensitivity;
         Pitch = Math.Clamp(Pitch + d.Y * MouseSensitivity, MinPitch, MaxPitch);
 
@@ -81,8 +82,67 @@ public sealed class ThirdPersonCamera
 
     static bool BlocksCamera(Collider c) => c.BlocksCamera;
 
+    // Smooth following: the view trails the player a little (more up and down, so jumps don't bounce it).
+    Vector3? smoothFocus;
+    public float FollowSharpness = 12f, FollowSharpnessUp = 4.5f;
+    public float ExtraDistance;     // pulled back (sprinting)
+    float extraNow;
+    float sinceMouse = 99f;
+
+    /// <summary>Swings the view in behind something moving this way (call each frame; does nothing for a while after the mouse moves).</summary>
+    public void AutoTurn(Vector3 velocity, float rate, float delay, float dt)
+    {
+        sinceMouse += dt;
+        var flat = new Vector3(velocity.X, 0f, velocity.Z);
+        if (sinceMouse < delay || AimBlend > 0.01f || flat.LengthSquared() < 9f) return;
+        float target = MathF.Atan2(-flat.X, -flat.Z);   // the yaw that looks the way it's going
+        float diff = MathF.IEEERemainder(target - Yaw, MathF.Tau);
+        if (MathF.Abs(diff) > 2.2f) return;   // running toward the camera: leave it be
+        float speed01 = Math.Clamp((flat.Length() - 3f) / 4f, 0f, 1f);
+        Yaw += Math.Clamp(diff, -rate * dt * speed01, rate * dt * speed01);
+    }
+
+    // Look-ahead: the view leads a little the way the player is going, so you see more of where you're heading.
+    Vector3 leadNow;
+
+    // Climb lift: while hanging or climbing, the view rises so the next ledge is in frame, not the back of your head.
+    float liftNow;
+
+    /// <summary>Raise the view by `lift` m (0 = not), easing toward it this quickly.</summary>
+    public void ClimbLift(float lift, float sharpness, float dt) => liftNow = MathUtil.Lerp(liftNow, lift, MathUtil.Damp(sharpness, dt));
+
+    /// <summary>Lead the view along this (flat) velocity: `seconds` of it, at most `max` m, eased in and out.</summary>
+    public void LookAhead(Vector3 velocity, float seconds, float max, float sharpness, float dt)
+    {
+        var flat = new Vector3(velocity.X, 0f, velocity.Z) * seconds;
+        if (flat.Length() > max) flat = Vector3.Normalize(flat) * max;
+        if (AimBlend > 0.01f) flat = Vector3.Zero;   // aiming frames over the shoulder instead
+        leadNow = Vector3.Lerp(leadNow, flat, MathUtil.Damp(sharpness, dt));
+    }
+
     public void Follow(Vector3 focus, PhysicsWorld world, float dt)
     {
+        if (liftNow > 1e-3f)
+        {
+            // Never lift into an overhang: stop short of whatever is above.
+            float lift = liftNow;
+            if (world.Raycast(focus, Vector3.UnitY, lift, out float upHit, out _, BlocksCamera)) lift = MathF.Max(0f, upHit - 0.25f);
+            focus.Y += lift;
+        }
+        if (leadNow.LengthSquared() > 1e-6f)
+        {
+            // Never lead into a wall: stop short of whatever is in the way.
+            float len = leadNow.Length();
+            Vector3 d = leadNow / len;
+            if (world.Raycast(focus, d, len, out float leadHit, out _, BlocksCamera)) len = MathF.Max(0f, leadHit - 0.3f);
+            focus += d * len;
+        }
+        if (smoothFocus is not Vector3 sf || Vector3.Distance(sf, focus) > 4f) sf = focus;   // a teleport: snap
+        float kx = MathUtil.Damp(FollowSharpness, dt), ky = MathUtil.Damp(FollowSharpnessUp, dt);
+        sf = new Vector3(MathUtil.Lerp(sf.X, focus.X, kx), MathUtil.Lerp(sf.Y, focus.Y, ky), MathUtil.Lerp(sf.Z, focus.Z, kx));
+        smoothFocus = sf;
+        focus = sf;
+        extraNow = MathUtil.Lerp(extraNow, ExtraDistance, MathUtil.Damp(2.5f, dt));
         Vector3 dir = OrbitDirection;
 
         // Slide the focus over the right shoulder while aiming (but never into a wall).
@@ -95,7 +155,7 @@ public sealed class ThirdPersonCamera
             focus += right * offset;
         }
 
-        float baseDistance = MathUtil.Lerp(Distance, AimDistance, AimBlend);
+        float baseDistance = MathUtil.Lerp(Distance + extraNow, AimDistance, AimBlend);
         camera.FovY = MathUtil.Lerp(BaseFov, AimFov, AimBlend);
 
         float wanted = baseDistance;

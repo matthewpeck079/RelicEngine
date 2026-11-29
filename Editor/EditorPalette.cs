@@ -16,10 +16,19 @@ public sealed record PaletteEntry(string Title, string Description, Color Swatch
 /// </summary>
 public static class Palette
 {
-    public static readonly string[] Tabs = { "Build", "Models", "Nature", "Decor", "Story", "Kits" };
+    public static readonly string[] Tabs = { "Build", "Models", "Nature", "Decor", "Story", "Kits", "Climb" };
 
     static readonly Color Stone = Theme.Hex(0xA89F8A), Green = Theme.Hex(0x6FA35A), Gold = Theme.Hex(0xF2C14E),
-                          Wood = Theme.Hex(0x9C6B3F), Water = Theme.Hex(0x9CC7D9), Story = Theme.Hex(0xB07CE8);
+                          Wood = Theme.Hex(0x9C6B3F), Water = Theme.Hex(0x9CC7D9), Story = Theme.Hex(0xB07CE8),
+                          CrumbleColor = Theme.Hex(0xD9653B);
+
+    /// <summary>A collapse group name that isn't used yet in this level ("tower", "tower 2", ...).</summary>
+    static string NewGroup(LevelData l, string name)
+    {
+        var used = LevelItems.Groups(l).ToHashSet();
+        if (!used.Contains(name)) return name;
+        for (int i = 2; ; i++) if (!used.Contains($"{name} {i}")) return $"{name} {i}";
+    }
 
     static float[] At(Vector3 p, float up = 0f) => new[] { p.X, p.Y + up, p.Z };
     static float[] At(Vector3 p, float x, float y, float z) => new[] { p.X + x, p.Y + y, p.Z + z };
@@ -38,7 +47,30 @@ public static class Palette
         2 => Nature(),
         3 => Decorations(),
         4 => StoryItems(level),
-        _ => Kits(),
+        5 => Kits(),
+        _ => Climb(),
+    };
+
+    // ---------------------------------------------------------------- Climb: Uncharted-style climbing pieces
+
+    static List<PaletteEntry> Climb() => new()
+    {
+        E("Ledge", "A stone ledge to hang from. Stick it on a wall; from it you can shimmy, hop up, leap sideways or leap back", Stone,
+            (l, p) => Box(l, new BoxData { Position = At(p, 0.15f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" })),
+        E("Handhold", "A short handhold: leap to it from the side (hang + jump + A / D)", Stone,
+            (l, p) => Box(l, new BoxData { Position = At(p, 0.15f), Size = new[] { 0.9f, 0.3f, 0.5f }, Style = "ruin", Color = "#7F7B66", Climbable = true, Tag = "handhold" })),
+        E("Crumbling ledge", "A ledge that holds you, creaking, then falls just after you jump off it", CrumbleColor,
+            (l, p) => Box(l, new BoxData { Position = At(p, 0.15f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "crumbling ledge" })),
+        E("Giving-way ledge", "A ledge that starts shaking when you grab it and falls a moment later: keep moving!", CrumbleColor,
+            (l, p) => Box(l, new BoxData { Position = At(p, 0.15f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#6F6A58", Climbable = true, Crumble = "hold", Tag = "giving-way ledge" })),
+        E("Drainpipe", "Jump onto it, climb up and down (W / S), jump off sideways or backwards. Jump alone hops up it", Theme.Hex(0x6E7378),
+            (l, p) => Box(l, new BoxData { Position = At(p, 3f), Size = new[] { 0.18f, 6f, 0.18f }, Style = "pipe", Color = "#5E6B6E", Solid = false, BlocksCamera = false, Tag = "drainpipe" })),
+        E("Ladder", "Walk into it to climb (W / S); at the top, keep going up to step off onto what's there", Wood,
+            (l, p) => Box(l, new BoxData { Position = At(p, 2.5f), Size = new[] { 0.9f, 5f, 0.12f }, Style = "ladder", Color = "#7A5E3A", Solid = false, BlocksCamera = false, Tag = "ladder" })),
+        E("Swing bar", "Jump to it and swing (W / S builds the swing), jump to let go and fly", Theme.Hex(0x8A7A5A),
+            (l, p) => Box(l, new BoxData { Position = At(p, 3.6f), Size = new[] { 3f, 0.12f, 0.12f }, Style = "bar", Color = "#6B5A40", Solid = false, BlocksCamera = false, Tag = "swing bar" })),
+        E("Rope swing", "A hanging rope: jump to it, swing (W / S), jump off at the front of the swing", Theme.Hex(0xA88A58),
+            (l, p) => Box(l, new BoxData { Position = At(p, 5f), Size = new[] { 0.12f, 6f, 0.12f }, Style = "rope", Color = "#A88A58", Solid = false, BlocksCamera = false, Tag = "rope" })),
     };
 
     // ---------------------------------------------------------------- Build
@@ -117,6 +149,12 @@ public static class Palette
             (l, p) => Decor(l, new DecorData { Shape = "waterfall", Position = At(p, 10f), Size = new[] { 0.6f, 10f, 4f } })),
         E("Stream flow", "Moving streaks on water", Water,
             (l, p) => Decor(l, new DecorData { Shape = "flow", Position = At(p, 0.04f), Size = new[] { 16f, 0.01f, 4f } })),
+        E("Torch", "A burning torch: flickering firelight that lights up everything round it", Theme.Hex(0xFF9A40),
+            (l, p) => Decor(l, new DecorData { Shape = "torch", Position = At(p), Radius = 9f, Color = "#FFA050", Intensity = 1.6f })),
+        E("Lantern", "An old lantern: a steady warm glow", Theme.Hex(0xFFD080),
+            (l, p) => Decor(l, new DecorData { Shape = "lantern", Position = At(p), Radius = 7f, Color = "#FFC878", Intensity = 1.2f })),
+        E("Fill light", "Invisible light to brighten a dark corner (any color)", Theme.Hex(0xA0C0FF),
+            (l, p) => Decor(l, new DecorData { Shape = "light", Position = At(p, 2f), Radius = 8f, Color = "#B0C8FF", Intensity = 0.8f })),
         E("Sunbeam", "A soft shaft of light", Theme.Hex(0xFFF0C0), (l, p) => Decor(l, new DecorData
         {
             Shape = "lightshaft", Radius = 2f, Color = "#FFF0C01C", Position = At(p),
@@ -166,6 +204,12 @@ public static class Palette
                 {
                     Position = At(p, 1.5f), Size = new[] { 4f, 3f, 4f }, Solid = false, Hidden = true, Color = "#B07CE8",
                     Say = "Type your message here",
+                })),
+            E("Collapse", "Walk in here and a collapse group falls apart (pick the group in its bubble)", CrumbleColor,
+                (l, p) => Box(l, new BoxData
+                {
+                    Position = At(p, 1.5f), Size = new[] { 4f, 3f, 4f }, Solid = false, Hidden = true, Color = "#D9653B",
+                    Collapse = LevelItems.Groups(l).FirstOrDefault() ?? "collapse 1", Tag = "collapse trigger",
                 })),
             E("Checkpoint", "Saves the game when the player walks in here (they come back here if they die)", Theme.Hex(0x5CCB72),
                 (l, p) => Box(l, new BoxData
@@ -243,6 +287,25 @@ public static class Palette
                 Box(l, new BoxData { Position = At(p, 0, 1.85f, -0.75f), Size = new[] { 6f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" }),
                 Box(l, new BoxData { Position = At(p, 0, 3.65f, -0.75f), Size = new[] { 6f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" }),
             };
+            return s;
+        }),
+        new("Crumbling climb", "A set piece: ledges that crumble behind you, one that gives way under you, and a tower that collapses as you climb past", CrumbleColor, (l, p) =>
+        {
+            string tower = NewGroup(l, "tower");
+            var s = new List<Sel>
+            {
+                // The wall itself can't be climbed: only its ledges can (so the route is the ledges).
+                Box(l, new BoxData { Position = At(p, 0, 3.55f, 0), Size = new[] { 6f, 7.1f, 1f }, Style = "ruin", Color = "#8A8670", Tag = "crumbling wall" }),
+                Box(l, new BoxData { Position = At(p, 0, 7.25f, -0.25f), Size = new[] { 6f, 0.3f, 1.5f }, Style = "ruin", Color = "#918C75", Climbable = true, Tag = "wall top" }),
+                // Jump, grab: it holds, then crumbles behind you.
+                Box(l, new BoxData { Position = At(p, -1f, 1.85f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "ledge 1" }),
+                // Gives way while you hang there; grabbing it also sets the tower off.
+                Box(l, new BoxData { Position = At(p, -1f, 3.65f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#6F6A58", Climbable = true, Crumble = "hold", CrumbleDelay = 1.4f, Collapse = tower, Tag = "ledge 2" }),
+                Box(l, new BoxData { Position = At(p, -1f, 5.45f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "ledge 3" }),
+            };
+            // The tower next to the wall: three blocks that fall, top first.
+            for (int k = 0; k < 3; k++)
+                s.Add(Box(l, new BoxData { Position = At(p, 4.2f, 1.6f + k * 3.2f, 0.2f), Size = new[] { 2f, 3.2f, 2f }, Style = "ruin", Color = k == 2 ? "#918C75" : "#8A8670", Group = tower, Tag = "tower" }));
             return s;
         }),
         new("Stairs", "Six stone steps (walk straight up)", Stone, (l, p) =>

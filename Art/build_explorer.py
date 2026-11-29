@@ -14,6 +14,8 @@ from mathutils import Vector, Matrix, noise
 ART = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(ART, "..", "Content", "Models"))
 PREV = os.path.join(ART, "previews")
+PS1 = "--ps1" in sys.argv                # the low-poly, stiff-limbed copy for the PS1 look (see build_ps1.py)
+if PS1: OUT = os.path.join(OUT, "ps1")
 os.makedirs(OUT, exist_ok=True); os.makedirs(PREV, exist_ok=True)
 random.seed(7)
 
@@ -71,6 +73,7 @@ EYE_WHITE = hexc("#E2DCD0"); IRIS = hexc("#3A2A1E")
 class Builder:
     def __init__(self):
         self.verts, self.cols, self.wts, self.faces, self.smooth = [], [], [], [], []
+        self.uv = {}       # PS1 only: where a corner sits on the painted face picture (the rest use a white pixel)
     def v(self, p, col, w):
         self.verts.append(Vector(p)); self.cols.append(col); self.wts.append(w); return len(self.verts) - 1
     def f(self, idx, smooth=True):
@@ -99,7 +102,12 @@ def loft(rings, segs, color_fn, weight_fn, ref=Vector((0, -1, 0)), caps=(True, T
     color_fn(i, k, pos, theta) and weight_fn(i, pos) -> dict."""
     n = len(rings)
     idx = []
-    for i, ring in enumerate(rings):
+    keep = range(n)
+    if PS1:      # a few sides and a few rings: PS1 limbs are five- or six-sided tubes
+        segs = max(4, round(segs / 3))
+        keep = list(range(0, n, max(1, n // 8))) if closed else sorted({round(j * (n - 1) / (min(n, 6) - 1)) for j in range(min(n, 6))})
+    for i in keep:
+        ring = rings[i]
         c = Vector(ring[0]); rb, ra = ring[1], ring[2]
         shape = ring[3] if len(ring) > 3 and ring[3] else None
         rref = ring[4] if len(ring) > 4 else ref
@@ -116,16 +124,16 @@ def loft(rings, segs, color_fn, weight_fn, ref=Vector((0, -1, 0)), caps=(True, T
             p = c + b * (math.cos(th) * rb * s) + a * (math.sin(th) * ra * s)
             row.append(B.v(p, color_fn(i, k, p, th), weight_fn(i, p)))
         idx.append(row)
-    last = n if closed else n - 1
-    for i in range(last):
-        r0, r1 = idx[i], idx[(i + 1) % n]
+    rows = len(idx)
+    for i in range(rows if closed else rows - 1):
+        r0, r1 = idx[i], idx[(i + 1) % rows]
         for k in range(segs):
             k1 = (k + 1) % segs
             B.f((r0[k], r0[k1], r1[k1], r1[k]), smooth)
     if not closed:
         for end, flip in ((0, True), (n - 1, False)):
             if not caps[0 if end == 0 else 1]: continue
-            c = Vector(rings[end][0]); ring = idx[end]
+            c = Vector(rings[end][0]); ring = idx[0 if end == 0 else -1]
             ci = B.v(c, B.cols[ring[0]], B.wts[ring[0]])
             for k in range(segs):
                 k1 = (k + 1) % segs
@@ -136,6 +144,10 @@ def blob(center, radii, color_fn, weight, u=16, v=10, deform=None, rot=None, pow
     """An ellipsoid (power < 1 makes it a rounded box). deform(unit) -> unit; rot: Matrix(3x3)."""
     center = Vector(center)
     rows = []
+    if PS1:      # chunky: the head gets 8 sides, small things 4, and buttons aren't there at all
+        big = max(radii)
+        if big < 0.006: return rows
+        u, v = (4, 2) if u <= 8 else (8, 6) if big > 0.09 else (6, 4) if big > 0.035 else (4, 2)   # u <= 8: asked for as a small detail (hair locks)
     for j in range(v + 1):
         phi = math.pi * j / v - math.pi / 2
         row = []
@@ -156,6 +168,7 @@ def blob(center, radii, color_fn, weight, u=16, v=10, deform=None, rot=None, pow
     return rows
 
 def box(center, size, color, weight, rot=None, smooth=False):
+    if PS1 and sorted(size)[1] < 0.011: return      # laces, stitching: too thin to see
     c = Vector(center); hx, hy, hz = (s / 2 for s in size)
     corners = [Vector((x, y, z)) for z in (-hz, hz) for y in (-hy, hy) for x in (-hx, hx)]
     ids = []
@@ -227,7 +240,7 @@ loft([(Vector((0, 0.014, z)), r, r * 0.95) for z, r in ((1.47, 0.07), (1.51, 0.0
 
 # Collar: a standing band with an open front, and two collar points.
 def collar():
-    segs = 22
+    segs = 8 if PS1 else 22
     rows = []
     for j, (z, r) in enumerate(((1.47, 0.078), (1.51, 0.083), (1.535, 0.09))):
         row = []
@@ -248,7 +261,7 @@ collar()
 
 # Placket, buttons and the two flap chest pockets.
 def chest_details():
-    zs = [1.05 + 0.01 * i for i in range(36)]
+    zs = [] if PS1 else [1.05 + 0.01 * i for i in range(36)]
     left, right = [], []
     for z in zs:
         left.append(B.v((-0.012, front_y(0.012, z, 0.003), z), SHIRT_DARK, torso_weight(0, Vector((0, 0, z)))))
@@ -309,7 +322,8 @@ def arm(sx):
         return 1.0 + (0.03 * math.sin(th * 4 + i) if s_el - 0.015 < s < s_el + 0.05 else 0.0)
     loft([(sh + d * s, rb, ra, cuff_shape) for s, rb, ra in prof], 16, col, wt, ref=Vector((0, -1, 0)))
     # deltoid: rounds the shoulder into the arm
-    blob(sh + d * 0.01 + Vector((sx * 0.006, 0, 0.004)), (0.07, 0.072, 0.066), lambda p, u: vary(SHIRT, p),
+    k = 0.86 if PS1 else 1.0      # low-poly, a full-size ball reads as a shoulder pad
+    blob(sh + d * 0.01 + Vector((sx * 0.006, 0, 0.004 - (0.012 if PS1 else 0.0))), (0.07 * k, 0.072 * k, 0.066 * k), lambda p, u: vary(SHIRT, p),
          {up: 0.75, "spine": 0.25}, 16, 10)
 
     # Hand: palm and fingers slightly curled toward the thigh, thumb forward.
@@ -380,7 +394,7 @@ def leg(sx):
          lambda i, p: blend(sh_b, fb, 0.8 if i == 0 else 1.0), ref=Vector((0, 0, 1)))
     # sole (welt sticks out a little) and heel
     for y0, y1, w, hz in ((0.064, -0.18, 0.05, 0.02),):
-        n = 9; top, bot = [], []
+        n = 3 if PS1 else 9; top, bot = [], []
         for q in range(n):
             y = y0 + (y1 - y0) * q / (n - 1)
             wq = w * (0.9 if q in (0, n - 1) else 1.0)
@@ -424,13 +438,24 @@ def head():
         if abs(u.x) < 0.25 and -0.62 < u.z < -0.4 and u.y < -0.6: cc = mix(SKIN, STUBBLE, 0.22)
         if abs(u.x) > 0.45 and u.y < -0.3 and -0.2 < u.z < 0.15: cc = mix(cc, SKIN_RED, 0.25)  # sun on the cheeks
         return vary(cc, p, 0.03, 40)
-    blob(c, (0.081, 0.097, 0.111), col, {"head": 1.0}, 32, 22, deform=shape)
+    skull = blob(c, (0.081, 0.097, 0.111), col, {"head": 1.0}, 32, 22, deform=shape)
     hw = {"head": 1.0}
+    if PS1:
+        # The face is a painted picture (see face_image) laid flat on the front of the head, the PS1 way,
+        # instead of modelled eyes and lips. Corners that aren't on the front sit in the picture's blank margin.
+        for row in skull:
+            for vi in row:
+                p = B.verts[vi]
+                if p.y < c.y - 0.03: B.uv[vi] = (0.5 + (p.x - c.x) / 0.25, 0.5 + (p.z - c.z) / 0.24)
+                else: B.uv[vi] = (0.02 if p.x < c.x else 0.98, 0.02)
     # nose: bridge, tip and the wings
     loft([(c + Vector((0, -0.093, 0.022)), 0.008, 0.006), (c + Vector((0, -0.101, -0.002)), 0.009, 0.008),
           (c + Vector((0, -0.109, -0.022)), 0.012, 0.01), (c + Vector((0, -0.102, -0.033)), 0.01, 0.006)],
          10, lambda i, k, p, th: vary(mix(SKIN, SKIN_RED, 0.2), p, 0.03), lambda i, p: hw, ref=Vector((0, -1, 0)))
     for sx in (-1, 1):
+        # ears
+        blob(c + Vector((sx * 0.082, 0.008, 0.0)), (0.009, 0.019, 0.029), const(mix(SKIN, SKIN_RED, 0.2)), hw, 10, 6)
+        if PS1: continue
         blob(c + Vector((sx * 0.011, -0.1, -0.029)), (0.0075, 0.007, 0.006), const(mix(SKIN, SKIN_RED, 0.25)), hw, 8, 5)
         # eyes, lids and brows
         e = c + Vector((sx * 0.029, -0.084, 0.012))
@@ -439,11 +464,10 @@ def head():
         box(e + Vector((0, -0.006, 0.008)), (0.026, 0.008, 0.004), mix(SKIN, STUBBLE, 0.25), hw)
         blob(c + Vector((sx * 0.034, -0.093, 0.031)), (0.019, 0.006, 0.0045), const(BROW), hw, 10, 5,
              rot=Matrix.Rotation(sx * -0.12, 3, 'Y'))
-        # ears
-        blob(c + Vector((sx * 0.082, 0.008, 0.0)), (0.009, 0.019, 0.029), const(mix(SKIN, SKIN_RED, 0.2)), hw, 10, 6)
     # mouth
-    blob(c + Vector((0, -0.093, -0.058)), (0.022, 0.006, 0.005), const(LIPS), hw, 10, 5)
-    box(c + Vector((0, -0.099, -0.058)), (0.036, 0.003, 0.002), shade(LIPS, 0.55), hw)
+    if not PS1:
+        blob(c + Vector((0, -0.093, -0.058)), (0.022, 0.006, 0.005), const(LIPS), hw, 10, 5)
+        box(c + Vector((0, -0.099, -0.058)), (0.036, 0.003, 0.002), shade(LIPS, 0.55), hw)
 
     # Hair: a tousled cap following the skull, plus clumps on top swept back and to one side.
     def hairline(u):
@@ -452,7 +476,7 @@ def head():
         if abs(u.x) > 0.6 and u.y < 0.35: return u.z > -0.12          # temples, sideburns to the ear tops
         return u.z > -0.48                                            # back of the head
     rows = []
-    u_, v_ = 48, 30
+    u_, v_ = (12, 8) if PS1 else (48, 30)
     hc = c + Vector((0, 0.006, 0.006))
     for jj in range(v_ + 1):
         phi = math.pi * jj / v_ - math.pi / 2
@@ -472,7 +496,9 @@ def head():
             if all(x[1] for x in q): B.f([x[0] for x in q])
     rnd = random.Random(3)
     # fringe: short locks over the hairline, falling forward and to the side
+    tuft = 2.6 if PS1 else 1.0      # PS1: a few of the locks, each much bigger
     for n in range(26):
+        if PS1: continue            # no fringe: big locks over the forehead hide the painted eyes
         th = math.radians(-90) + rnd.uniform(-1.0, 1.0)
         phi = rnd.uniform(0.42, 0.62)
         un = Vector((math.cos(phi) * math.cos(th), math.cos(phi) * math.sin(th), math.sin(phi)))
@@ -480,9 +506,10 @@ def head():
         tang = Vector((0.35 * (1 if un.x > 0 else -1) * rnd.uniform(0.2, 1.0), -0.5, -0.8)).normalized()
         tang = (tang - un * tang.dot(un)).normalized()
         r = Matrix((tang.cross(un).normalized(), tang, un)).transposed()
-        blob(base, (0.012, 0.024 + rnd.uniform(0, 0.012), 0.005), lambda p, u: vary(shade(HAIR, rnd.uniform(0.85, 1.15)), p, 0.12, 80),
+        blob(base, (0.012 * tuft, (0.024 + rnd.uniform(0, 0.012)) * tuft, 0.005 * tuft), lambda p, u: vary(shade(HAIR, rnd.uniform(0.85, 1.15)), p, 0.12, 80),
              {"head": 1.0}, 8, 5, rot=r)
     for n in range(110):
+        if PS1 and n % 8: continue
         phi = rnd.uniform(0.35, 1.45); th = rnd.uniform(0, 2 * math.pi)
         un = Vector((math.cos(phi) * math.cos(th), math.cos(phi) * math.sin(th), math.sin(phi)))
         if not hairline(un) or (un.y < -0.6 and phi < 0.7): continue
@@ -490,7 +517,7 @@ def head():
         sweep = Vector((0.25, 0.9, 0.35)) + Vector((rnd.uniform(-0.3, 0.3), rnd.uniform(-0.2, 0.2), 0))
         tang = (sweep - un * sweep.dot(un)).normalized()
         r = Matrix((tang.cross(un).normalized(), tang, un)).transposed()
-        blob(base, (0.011, 0.03 + rnd.uniform(0, 0.014), 0.0055), lambda p, u: vary(shade(HAIR, rnd.uniform(0.85, 1.2)), p, 0.12, 80),
+        blob(base, (0.011 * tuft, (0.03 + rnd.uniform(0, 0.014)) * tuft, 0.0055 * tuft), lambda p, u: vary(shade(HAIR, rnd.uniform(0.85, 1.2)), p, 0.12, 80),
              {"head": 1.0}, 8, 5, rot=r)
 head()
 
@@ -528,24 +555,73 @@ def gear():
          rot=Matrix.Rotation(-0.3, 3, 'X'))
 gear()
 
+if PS1:      # cartoon proportions: a head a fifth bigger, which also lets the face read at 240 lines
+    for i, w in enumerate(B.wts):
+        if w.get("head", 0.0) >= 0.99: B.verts[i] = NECK_P + (B.verts[i] - NECK_P) * 1.2
+
+def face_image():
+    """The PS1 face: dot eyes, brows and a mouth on white (the skin colour comes from the vertex colours it multiplies).
+    64x64 covers 25 cm across and 24 cm up, centred on the head."""
+    import numpy as np
+    px = np.ones((64, 64, 4), np.float32)      # row 0 = top
+    eye, brow, mouth = (0.10, 0.07, 0.06), (0.24, 0.16, 0.12), (0.66, 0.38, 0.34)
+    for r0, r1, c0, c1, col in ((26, 31, 22, 27, eye), (26, 31, 37, 42, eye), (21, 23, 20, 29, brow), (21, 23, 35, 44, brow), (47, 49, 27, 37, mouth)):
+        px[r0:r1, c0:c1, :3] = col
+    img = bpy.data.images.new("explorer_face", 64, 64, alpha=False)
+    img.pixels.foreach_set(px[::-1].ravel()); img.pack()
+    return img
+
 # ---------------------------------------------------------------- build the object, skeleton and weights
+def bake_ao(me, rays=40, reach=0.22):
+    """Ambient occlusion per vertex, 0 (open) to 1 (shut in): rays over each vertex's hemisphere, how many hit the body
+    within `reach`. Baked into the colours, so creases stay dark in any light (the engine has no screen AO on models)."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons], epsilon=0.0)
+    golden = math.pi * (3 - math.sqrt(5))
+    dirs = []
+    for k in range(rays):                                  # even spread over a sphere, kept on the normal's side below
+        z = 1 - (k + 0.5) / rays * 2; r = math.sqrt(max(0.0, 1 - z * z))
+        dirs.append(Vector((math.cos(golden * k) * r, math.sin(golden * k) * r, z)))
+    def side(co, n):
+        start = co + n * 0.004
+        hits = total = 0.0
+        for d in dirs:
+            c = d.dot(n)
+            if c <= 0.05: continue
+            total += c                                     # cosine-weighted
+            loc, _, _, dist = tree.ray_cast(start, d, reach)
+            if loc is not None: hits += c * (1.0 - 0.5 * dist / reach)
+        return hits / total if total else 0.0
+    # Some parts' normals come out flipped (overlapping pieces confuse the outward fix), so look from both sides and
+    # keep the more open one: anything the camera sees has an open side; fully buried vertices are never seen.
+    out = [min(side(v.co, v.normal), side(v.co, -v.normal)) for v in me.vertices]
+    srt = sorted(out); log("ao percentiles 10/25/50/75/90:", [round(srt[int(len(srt) * q)], 2) for q in (0.1, 0.25, 0.5, 0.75, 0.9)])
+    log("ambient occlusion baked:", len(out), "verts, mean", round(sum(out) / max(1, len(out)), 3))
+    return out
+
 def make():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     me = bpy.data.meshes.new("explorer")
     me.from_pydata([tuple(p) for p in B.verts], [], B.faces)
     me.validate(); me.update()
+    for p, sm in zip(me.polygons, B.smooth): p.use_smooth = sm
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])   # every part faces outward
+    bm.to_mesh(me); bm.free(); me.update()
+    occ = [0.0] * len(me.vertices) if PS1 else bake_ao(me)
     attr = me.color_attributes.new(name="Col", type='BYTE_COLOR', domain='POINT')
     for i, c in enumerate(B.cols):
+        if not PS1:
+            c = shade(c, 1.0 - 0.6 * occ[i])                                  # creases, armpits, under the collar and belt
+            z = me.vertices[i].co.z
+            mud = max(0.0, min(1.0, (0.42 - z) / 0.3)) * (0.55 + 0.45 * (noise.noise(me.vertices[i].co * 9.0) * 0.5 + 0.5))
+            c = mix(c, hexc("#4A3A28"), 0.35 * mud)                            # dust and mud up the boots and trouser hems
         lc = lin(c)
         attr.data[i].color = (lc[0], lc[1], lc[2], 1.0)
     try:
         me.color_attributes.active_color = attr
         me.color_attributes.render_color_index = me.color_attributes.active_color_index
     except Exception: pass
-    for p, sm in zip(me.polygons, B.smooth): p.use_smooth = sm
-    bm = bmesh.new(); bm.from_mesh(me)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])   # every part faces outward
-    bm.to_mesh(me); bm.free(); me.update()
     mat = bpy.data.materials.new("Explorer")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -553,6 +629,13 @@ def make():
     vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Col"
     nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.85
+    if PS1:
+        uv = me.uv_layers.new(name="UVMap")
+        for l in me.loops: uv.data[l.index].uv = B.uv.get(l.vertex_index, (0.02, 0.02))
+        tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = face_image(); tex.interpolation = 'Closest'
+        mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 1.0
+        nt.links.new(tex.outputs["Color"], mul.inputs[6]); nt.links.new(vc.outputs["Color"], mul.inputs[7])
+        nt.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
     me.materials.append(mat)
     ob = bpy.data.objects.new("explorer", me)
     bpy.context.scene.collection.objects.link(ob)
@@ -631,12 +714,17 @@ def previews():
         d = Vector((math.sin(a), -math.cos(a), 0.0))
         cam.location = Vector((0, 0, target)) + d * 6
         cam.rotation_euler = (math.radians(90), 0, a)
-        scene.render.filepath = os.path.join(PREV, "explorer_" + name + ".png")
+        scene.render.filepath = os.path.join(PREV, "explorer_" + ("ps1_" if PS1 else "") + name + ".png")
         bpy.ops.render.render(write_still=True)
         log("preview", scene.render.filepath)
 
 try:
     ob, rig = make()
+    if PS1:
+        sys.path.append(ART)
+        import build_ps1
+        build_ps1.rigid_weights(ob)       # the body is already built low-poly above (no collapsing: it mangles limbs), and stays smooth-shaded
+        log("PS1 explorer:", build_ps1.tris(ob.data), "triangles")
     export(ob, rig)
     previews()
 except Exception:

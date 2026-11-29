@@ -1,0 +1,20 @@
+# Cover on the boat deck stops the crews' shots. They aim 1.2 m above your feet, so cover has to be chest high:
+# the aft crate on its own (top 1.1 m) let every shot over it, so it has a second crate stacked on it now.
+# Tucked behind that stack while the first boat (starboard) comes in and its crew open fire: no hits.
+level boat_level.json
+wait 0.3
+at 2.55 2.1 -5.5
+face 1 0
+waituntil count.EnemyBoat >= 1 40
+wait 8
+expect player.Health == 100
+wait 2
+expect player.Health == 100
+wait 2
+expect player.Health == 100
+wait 2
+expect player.Health == 100
+wait 2
+expect player.Health == 100
+events cover_events
+shot starboard_cover

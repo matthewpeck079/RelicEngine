@@ -1,0 +1,54 @@
+# Vaulting (Game/PlayerVault.cs): running into something knee- to waist-high takes you over it, or up onto it
+# if it's too deep to clear. Pushing into it from a standstill doesn't: you need the run-up (and a jump still works).
+debugdraw on
+
+# 1. Mantle: the test level's 0.8 m step is 2 m deep, so running into it climbs up onto it.
+level test_level.json
+at 4 0.05 0.5
+face 0 1
+camera 0 0.3 6          # behind: forward = +z
+waituntil player.State == Grounded 2
+record mantle every 2
+hold forward run
+waituntil player.State == Vaulting 2
+expect player.Vaults == 1
+waituntil player.State == Grounded 1
+release all
+wait 0.3
+stop
+expect player.Position.Y ~ 0.8 0.05       # on top of the step
+shot mantle_top
+
+# 2. Vault: the jungle's fallen trunk (1 m high, 1.2 m deep) at the landing. Over it in one move, still running.
+level jungle_level.json
+at 0 0.05 -72
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record vault every 2
+trace vault
+hold forward run
+waituntil player.State == Vaulting 3
+expect player.Vaults == 1
+waituntil player.State == Grounded 1
+expect player.Position.Z > -66.3          # landed past the trunk's far side
+expect player.Position.Y ~ 0 0.05
+expect player.Velocity.hlength > 5        # came out of it still running
+release all
+wait 0.5
+stop
+shot vault_over
+
+# 3. Standing pressed against the trunk: pushing on doesn't vault (it needs a run-up); a jump still gets you on top.
+at 0 0.05 -67.97
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1
+expect player.Vaults == 1                 # still just the one from part 2
+expect player.Position.Z < -67.6          # still on the near side
+press jump
+wait 0.6
+release all
+expect player.Position.Y ~ 1 0.05          # jumped up onto the trunk

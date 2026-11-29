@@ -1,0 +1,22 @@
+# The camera while climbing (GameSettings.CameraClimbLift): hanging, the view rises so the next ledge is in frame,
+# and eases back down once you're on your feet. On the test level's 2.5 m cliff step (it doesn't change under us).
+level test_level.json
+
+at 0 0.05 -1.4
+face 0 -1
+camera 0 0.2 5          # behind: forward = -z
+waituntil player.State == Grounded 2
+expect camera.liftNow < 0.05              # on the ground: no lift
+hold forward
+press jump
+waituntil player.State == Hanging 1.5
+release all
+wait 1.2
+expect player.State == Hanging
+expect camera.liftNow > 0.75              # hanging: the view has risen toward the ledge
+hold forward
+waituntil player.State == Grounded 2
+release all
+wait 2
+expect camera.liftNow < 0.1               # back on your feet: eased back down
+shot climb_top

@@ -12,11 +12,13 @@ public sealed record LevelLook(string Name, string Description, string Horizon, 
     {
         l.SkyColor = Horizon;
         l.SkyTopColor = Top;
+        var old = l.Lighting;
         l.Lighting = new LightingData
         {
             SunColor = Sun, SunStrength = Strength, AmbientColor = Shade,
             SunDirection = (float[])SunDirection.Clone(), FogStart = FogStart, FogEnd = FogEnd,
         };
+        l.Lighting.CopyAtmosphereFrom(old); // mist, moss and the rest are the level's own, not the look's
         l.WaterDeepColor = Deep;
         l.WaterShallowColor = Shallow;
     }

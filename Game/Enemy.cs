@@ -22,8 +22,8 @@ public enum EnemyState
 /// </summary>
 public sealed class Enemy : Entity, IDamageable
 {
-    const float R = GameSettings.EnemyRadius;
-    const float H = GameSettings.EnemyHeight;
+    static float R => GameSettings.EnemyRadius;
+    static float H => GameSettings.EnemyHeight;
     static readonly Color SkinColor = new((byte)200, (byte)160, (byte)120, (byte)255);
     static readonly Color TracerColor = new((byte)255, (byte)150, (byte)90, (byte)255);
 
@@ -38,13 +38,23 @@ public sealed class Enemy : Entity, IDamageable
     readonly Color outfit, accent;
 
     public Vector3 Position;       // feet
-    public EnemyState State { get; private set; } = EnemyState.OnBoat;
+    public EnemyState State
+    {
+        get => state;
+        private set
+        {
+            if (value != state) EventLog.Add(Name, "state", FormattableString.Invariant($"{state} -> {value} at {Position.X:0.0} {Position.Y:0.0} {Position.Z:0.0}"));
+            state = value;
+        }
+    }
+    EnemyState state = EnemyState.OnBoat;
     public bool IsDefeated => State == EnemyState.Dead;
     public Action? OnKilled;
 
     float health;
     float stateTimer;
     float fireTimer;
+    float windup;                  // seconds left of the glint before the next shot (0: not about to fire)
     float meleeTimer;
     float hitFlash;
     float facingYaw;
@@ -80,7 +90,7 @@ public sealed class Enemy : Entity, IDamageable
         });
     }
 
-    static float RandomRange(float min, float max) => min + Random.Shared.NextSingle() * (max - min);
+    static float RandomRange(float min, float max) => min + Clock.Random.NextSingle() * (max - min);
 
     Vector3 Facing => new(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
 
@@ -145,6 +155,7 @@ public sealed class Enemy : Entity, IDamageable
         if (State == EnemyState.Dead) return;
         health -= amount;
         bool kill = health <= 0f;
+        EventLog.Add(Name, kill ? "killed" : "hurt", FormattableString.Invariant($"{amount:0.#} damage, health {MathF.Max(0f, health):0}"));
 
         // Juice: flash, knockback and a squash, sized to the hit (Juice adds hit-stop and shake).
         float size = Juice.EnemyHit(amount, kill);
@@ -271,11 +282,33 @@ public sealed class Enemy : Entity, IDamageable
 
     // ---------------------------------------------------------------- combat
 
+    /// <summary>About to fire: the muzzle is glinting (for the self-test and scenarios).</summary>
+    public bool WindingUp => windup > 0f && State == EnemyState.OnBoat;
+
+    /// <summary>
+    /// Every shot is telegraphed (Inbound Shovel: "everything dangerous needs a wind-up"): when the timer runs out
+    /// the muzzle glints for EnemyShotWindup, then the shot goes. The wind-up comes out of the gap between shots,
+    /// so they fire just as often as before.
+    /// </summary>
     void TryShoot(float dt)
     {
         fireTimer -= dt;
+        if (windup > 0f)
+        {
+            windup -= dt;
+            if (windup <= 0f) Fire();
+            return;
+        }
         if (fireTimer > 0f) return;
         fireTimer = RandomRange(def.FireIntervalMin, def.FireIntervalMax);
+        if (player.IsDead || Vector3.Distance(Position, player.Center) > def.ShotRange) return;
+        windup = GameSettings.EnemyShotWindup;
+        EventLog.Add(Name, "aim", "winding up a shot");
+        if (windup <= 0f) Fire();   // EnemyShotWindup 0: fire at once, as before
+    }
+
+    void Fire()
+    {
         if (player.IsDead) return;
 
         Vector3 right = Vector3.Cross(Facing, Vector3.UnitY);
@@ -287,13 +320,18 @@ public sealed class Enemy : Entity, IDamageable
         Vector3 dir = toTarget / dist;
 
         // Cover works: solid level geometry between us blocks the shot.
-        if (world.Raycast(muzzle, dir, dist, out float blocked, out _, static c => c.Solid))
+        bool covered = world.Raycast(muzzle, dir, dist, out float blocked, out _, static c => c.Solid);
+        DebugDraw.Ray(muzzle, dir, dist, covered, blocked, 0.4f);
+        if (covered)
         {
+            EventLog.Add(Name, "shot", "blocked by cover");
             effects.Shot(muzzle, muzzle + dir * blocked, TracerColor, true, -dir, false);
             return;
         }
 
-        if (Random.Shared.NextSingle() < def.HitChance)
+        bool hits = Clock.Random.NextSingle() < def.HitChance;
+        EventLog.Add(Name, "shot", hits ? "hit the player" : "missed");
+        if (hits)
         {
             player.TakeDamage(def.ShotDamage);
             effects.Shot(muzzle, target, TracerColor, false, -dir, false);
@@ -302,7 +340,7 @@ public sealed class Enemy : Entity, IDamageable
         {
             // Near miss: the round zips past you.
             Vector3 side = Vector3.Normalize(Vector3.Cross(dir, Vector3.UnitY));
-            float offset = (Random.Shared.NextSingle() < 0.5f ? -1f : 1f) * RandomRange(0.6f, 1.6f);
+            float offset = (Clock.Random.NextSingle() < 0.5f ? -1f : 1f) * RandomRange(0.6f, 1.6f);
             Vector3 miss = target + side * offset + Vector3.UnitY * RandomRange(-0.4f, 0.8f) + dir * 4f;
             effects.Shot(muzzle, miss, TracerColor, false, -dir, false);
         }
@@ -389,9 +427,24 @@ public sealed class Enemy : Entity, IDamageable
             c.LeftHand = grip + Facing * 0.42f - right * 0.04f;
         }
 
-        rig.Animate(c, GetFrameTime() * Juice.TimeScale);
+        rig.Animate(c, Clock.Delta * Juice.TimeScale);
         rig.Draw(hitFlash > 0f ? CharacterLook.Flash : look);
         if (armed) DrawCylinderEx(grip, grip + Facing * 0.65f, 0.045f, 0.035f, 6, Color.DarkGray);
+        if (WindingUp) DrawWindup(grip + Facing * 0.7f);
+    }
+
+    /// <summary>The tell: a hot glint at the muzzle that swells and pulses until the shot, sized up with distance
+    /// so it still reads from a boat far out.</summary>
+    void DrawWindup(Vector3 muzzle)
+    {
+        float t = 1f - windup / GameSettings.EnemyShotWindup;   // 0 just started .. 1 firing
+        float far = Scene != null ? MathF.Max(1f, Vector3.Distance(Scene.Camera.Position, muzzle) / 12f) : 1f;
+        float pulse = 0.75f + 0.25f * MathF.Sin(t * 30f);
+        float r = (0.05f + 0.07f * t) * pulse * far;
+        BeginBlendMode(BlendMode.Additive);
+        DrawSphere(muzzle, r * 1.8f, new Color((byte)255, (byte)90, (byte)40, (byte)(70 + 90 * t)));
+        DrawSphere(muzzle, r, new Color((byte)255, (byte)220, (byte)150, (byte)255));
+        EndBlendMode();
     }
 
     readonly CharacterRig rig = new(H);

@@ -98,14 +98,24 @@ STONE_A, STONE_B = hexc("#8A8472"), hexc("#6E6A5A")
 MOSS_A, MOSS_B = hexc("#55702E"), hexc("#3F5728")
 DIRT = hexc("#4A3F2C")
 
+LICHEN = hexc("#B8B27A")
+
 def rock(name, seed, scale, layered=False):
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1.0)
     off = Vector((seed * 13.1, seed * 7.7, seed * 3.3))
+    rng = random.Random(seed)
+    # Chipped faces: slice the lump with a dozen planes so it has flat broken sides and sharp edges.
+    cuts = [(random_dir(rng), rng.uniform(0.62, 0.86)) for _ in range(12)]
     for v in bm.verts:
         p = v.co.copy()
         d = 1.0 + 0.30 * noise.fractal(p * 1.2 + off, 1.0, 2.0, 4) + 0.06 * noise.noise(p * 6.0 + off)
+        crack = 1.0 - abs(noise.noise(p * 2.2 + off * 3))         # thin deep cracks where the noise crosses zero
+        d -= 0.07 * crack ** 12
         q = p * d
+        for n, o in cuts:
+            over = q.dot(n) - o
+            if over > 0: q -= n * over * 0.9
         if layered:   # sedimentary ledges
             q.z = lerp(q.z, round(q.z * 3.0) / 3.0, 0.45)
         v.co = Vector((q.x * scale[0], q.y * scale[1], q.z * scale[2]))
@@ -121,10 +131,15 @@ def rock(name, seed, scale, layered=False):
     index = {}
     for v in bm.verts:
         p, n = v.co, v.normal
+        # Dark in cracks and hollows, pale on sharp edges (how far the corner sits from its neighbours, along its normal).
+        nb = [e.other_vert(v).co for e in v.link_edges]
+        cav = (sum(nb, Vector()) / len(nb) - p).dot(n) / max(0.001, sum((q - p).length for q in nb) / len(nb))
         grain = noise.noise(p * 2.5 + off) * 0.5 + 0.5
         streak = noise.noise(Vector((p.x * 0.8, p.y * 0.8, p.z * 5.0)) + off) * 0.5 + 0.5
         c = lerpc(STONE_A, STONE_B, grain * 0.7 + streak * 0.3)
         c = shade(c, 0.8 + 0.35 * (noise.noise(p * 9.0 + off) * 0.5 + 0.5))      # speckle
+        c = shade(c, 1.0 - 0.65 * smooth(0.0, 0.35, cav) + 0.25 * smooth(0.0, 0.3, -cav))
+        c = lerpc(c, LICHEN, 0.5 * smooth(0.68, 0.78,noise.noise(p * 7.0 + off * 5) * 0.5 + 0.5))   # pale lichen spots
         mossy = smooth(0.45, 0.85, n.z + 0.45 * noise.noise(p * 1.7 + off * 2))
         c = lerpc(c, lerpc(MOSS_A, MOSS_B, grain), mossy * 0.75)
         low = 1.0 - smooth(0.0, 0.25, p.z / max(height, 0.01))
@@ -174,70 +189,193 @@ def tube(b, points, radii, segs, colfn, up=None):
 
 # ---------------------------------------------------------------- trees
 BARK_A, BARK_B = hexc("#6B5640"), hexc("#4E3E2D")
+BARK_PALE = hexc("#8C8270")          # lichen on the bark
+CROWN_GREENS = [hexc(h) for h in ("#2E5222", "#3A6026", "#466C2A", "#2A4A1E", "#527730", "#34592A", "#5E7A34")]
 
-def tree(name, seed, height, lean, crown):
+def fin(b, base_dir, r0, height, reach, thick, seed, colfn):
+    """A buttress root: a thin, rounded plank running from up the trunk down into the ground,
+    like the big rainforest trees have. Built from tall thin oval slices, so its top edge is rounded,
+    and its foot goes below the ground so it never ends in mid-air."""
+    N, S = 10, 10
+    rings = []
+    for i in range(N + 1):
+        s = i / N
+        sweep = 0.28 * s * s                                  # the fin curls round a little as it goes out
+        d = (base_dir * math.cos(sweep) + Vector((-base_dir.y, base_dir.x, 0)) * math.sin(sweep)).normalized()
+        sd = Vector((-d.y, d.x, 0))
+        x = r0 * 0.7 + s * (reach - r0 * 0.7)
+        ztop = height * (1 - s) ** 2.1 + 0.08 * (1 - s)
+        zbot = -0.45
+        mid = d * x + sd * (0.12 * math.sin(s * 3.1 + seed)) + Vector((0, 0, (ztop + zbot) * 0.5))
+        half_h = (ztop - zbot) * 0.5
+        th = thick * (1 - 0.7 * s) * 0.5 + 0.03
+        ring = []
+        for k in range(S):
+            a = k / S * math.tau
+            # A tall, thin oval, a little fuller at the top so the edge reads as rounded wood.
+            p = mid + sd * (math.cos(a) * th * (1.0 + 0.4 * max(0.0, math.sin(a)))) + Vector((0, 0, math.sin(a) * half_h))
+            ring.append(b.v(p, colfn(p, s, a)))
+        rings.append(ring)
+    for i in range(N):
+        for k in range(S):
+            b.f(rings[i][k], rings[i][(k + 1) % S], rings[i + 1][(k + 1) % S], rings[i + 1][k])
+
+def crown_cluster(b, rng, c, R, flat, count, leaf_len):
+    """A dome of leaves round c: thick on the outside, darker inside, the top fuller than the bottom."""
+    for i in range(count):
+        d = random_dir(rng)
+        d.z = d.z * 0.85 + 0.25 if d.z > 0 else d.z * 0.45
+        r = R * (rng.random() ** 0.33)
+        p = c + Vector((d.x * r, d.y * r, d.z * r * flat))
+        out = (p - c); out = out.normalized() if out.length > 1e-4 else Vector((0, 0, 1))
+        dirv = (out + Vector((rng.uniform(-.5, .5), rng.uniform(-.5, .5), -0.35))).normalized()
+        nrm = dirv.cross(Vector((0, 0, 1))).cross(dirv)
+        if nrm.length < 1e-4: nrm = Vector((0, 0, 1))
+        depth = r / R
+        top = 0.5 + 0.5 * max(-1.0, min(1.0, d.z))
+        col = rng.choice(CROWN_GREENS)
+        if rng.random() < 0.06: col = lerpc(col, hexc("#8A8A3A"), 0.5)          # an old yellowing leaf here and there
+        col = shade(col, lerp(0.5, 1.05, depth) * lerp(0.8, 1.08, top))
+        leaf(b, p, dirv, nrm.normalized(), rng.uniform(0.75, 1.15) * leaf_len, rng.uniform(0.16, 0.26) * leaf_len, col)
+
+def bromeliad(b, rng, at):
+    """A small air plant sitting on a branch: a rosette of stiff leaves, reddish in the middle."""
+    for k in range(9):
+        a = k / 9 * math.tau + rng.uniform(-0.2, 0.2)
+        dirv = Vector((math.cos(a) * 0.7, math.sin(a) * 0.7, 0.75)).normalized()
+        col = lerpc(hexc("#4E6E2A"), hexc("#8A3A2A"), rng.uniform(0.0, 0.5))
+        leaf(b, at, dirv, Vector((0, 0, 1)).cross(dirv).cross(dirv).normalized() * -1, rng.uniform(0.35, 0.55), 0.07, col, droop=0.35)
+
+def tree(name, seed, height, kind="kapok"):
+    """A rainforest tree. kind:
+       kapok - tall and straight, big buttress fins, a broad crown on a few thick limbs
+       fig   - a strangler fig: shorter, a braided trunk, a wide low crown, aerial roots hanging to the ground
+       slim  - a slender mid-canopy tree, leaning, with a smaller crown in two tiers"""
     rng = random.Random(seed)
     b = Builder()
     off = Vector((seed * 1.7, seed * 2.3, 0))
+    lean = {"kapok": 0.25, "fig": 0.15, "slim": 0.9}[kind]
+    base_r = {"kapok": 0.62, "fig": 0.75, "slim": 0.48}[kind]
+    crown = {"kapok": 1.15, "fig": 1.35, "slim": 0.8}[kind]
     def bark(p, t, ang):
-        streak = noise.noise(Vector((p.x * 6, p.y * 6, p.z * 0.4)) + off) * 0.5 + 0.5
+        streak = noise.noise(Vector((p.x * 7, p.y * 7, p.z * 0.35)) + off) * 0.5 + 0.5
         c = lerpc(BARK_A, BARK_B, streak)
-        moss = smooth(0.4, 0.0, p.z / height) * smooth(-0.3, 0.6, math.cos(ang - 1.0))
-        return lerpc(c, MOSS_A, moss * 0.7)
-    # trunk
-    n = 18
+        lichen = smooth(0.35, 0.6, noise.noise(Vector((p.x * 2.5, p.y * 2.5, p.z * 1.2)) + off * 2) * 0.5 + 0.5)
+        c = lerpc(c, BARK_PALE, lichen * 0.45)
+        moss = smooth(0.45, 0.0, p.z / height) * smooth(-0.4, 0.5, math.cos(ang - 1.0))
+        moss = max(moss, 0.6 * smooth(0.55, 0.8, noise.noise(Vector((p.x * 1.5, p.y * 1.5, p.z * 0.6)) - off) * 0.5 + 0.5))
+        return lerpc(c, lerpc(MOSS_A, MOSS_B, streak), moss * 0.75)
+
+    # ---- trunk: a gentle S-curve, thick at the foot
+    n = 22
     pts, radii = [], []
+    top_t = {"kapok": 0.78, "fig": 0.62, "slim": 0.82}[kind]
     for i in range(n + 1):
-        t = i / n
-        bend = Vector((lean * t * t * height * 0.12 + 0.3 * math.sin(t * 3 + seed), 0.25 * math.sin(t * 2.2 + seed * 2), t * height))
+        t = i / n * top_t
+        bend = Vector((lean * t * t * height * 0.1 + 0.25 * math.sin(t * 3 + seed),
+                       0.2 * math.sin(t * 2.2 + seed * 2), t * height))
         pts.append(bend)
-        r = 0.55 * (1 - 0.6 * t) * (1 + 1.4 * math.exp(-t * 14))
-        radii.append(r)
-    tube(b, pts, radii, 14, bark)
-    # buttress roots: thick curving roots running from the trunk down into the ground
+        radii.append(base_r * (1 - 0.5 * t / top_t) * (1 + 0.8 * math.exp(-t * 12)))
+    trunk_pts = list(pts)
+    if kind == "fig":
+        # Strangler fig: the trunk is several stems twisted together.
+        for k in range(4):
+            a0 = k / 4 * math.tau
+            sp = [p + Vector((math.cos(a0 + p.z * 0.35) * 0.45, math.sin(a0 + p.z * 0.35) * 0.45, 0)) for p in pts]
+            tube(b, sp, [r * 0.55 for r in radii], 10, bark)
+        tube(b, pts, [r * 0.7 for r in radii], 12, bark)
+    else:
+        tube(b, pts, radii, 16, bark)
+
     def root_col(p, t, ang):
         streak = noise.noise(Vector((p.x * 5, p.y * 5, p.z * 2)) + off) * 0.5 + 0.5
-        return lerpc(shade(BARK_A, 0.9), BARK_B, streak * 0.8)
-    for k in range(rng.randint(5, 7)):
-        a = k / 6 * math.tau + rng.uniform(-0.3, 0.3)
+        c = lerpc(shade(BARK_A, 0.92), BARK_B, streak * 0.8)
+        return lerpc(c, MOSS_B, smooth(0.8, 0.0, p.z) * 0.5)
+
+    # ---- buttress fins and surface roots, all running into the ground
+    fins = {"kapok": rng.randint(5, 6), "fig": 3, "slim": rng.randint(3, 4)}[kind]
+    for k in range(fins):
+        a = k / fins * math.tau + rng.uniform(-0.35, 0.35)
         d = Vector((math.cos(a), math.sin(a), 0))
-        L = rng.uniform(1.8, 3.0); H = rng.uniform(1.2, 2.2)
-        rpts = [d * (0.25 + L * t) + Vector((0, 0, H * (1 - t) ** 1.6 - 0.05)) for t in [i / 7 for i in range(8)]]
-        rr = [0.42 * (1 - t * 0.8) for t in [i / 7 for i in range(8)]]
-        tube(b, rpts, rr, 8, root_col)
-    # branches and leaf clusters
-    clusters = [pts[-1] + Vector((0, 0, 0.5))]
-    for k in range(rng.randint(6, 8)):
-        t = rng.uniform(0.55, 0.92)
-        start = pts[int(t * n)]
+        hb = {"kapok": rng.uniform(2.6, 4.2), "fig": rng.uniform(1.2, 2.0), "slim": rng.uniform(0.9, 1.5)}[kind]
+        reach = {"kapok": rng.uniform(2.0, 3.4), "fig": rng.uniform(1.6, 2.4), "slim": rng.uniform(0.9, 1.5)}[kind]
+        fin(b, d, radii[0], hb, reach, {"kapok": 0.32, "fig": 0.36, "slim": 0.2}[kind], seed + k, root_col)
+    for k in range(rng.randint(3, 5)):
         a = rng.uniform(0, math.tau)
-        L = rng.uniform(3.0, 5.5) * crown
-        end = start + Vector((math.cos(a) * L, math.sin(a) * L, rng.uniform(1.5, 3.0)))
-        mid = (start + end) * 0.5 + Vector((0, 0, 0.6))
-        tube(b, [start, mid, end], [0.28, 0.17, 0.08], 7, bark)
-        clusters.append(end)
-        clusters.append(start.lerp(end, 0.55) + Vector((0, 0, 0.9)))
+        d = Vector((math.cos(a), math.sin(a), 0))
+        L = rng.uniform(1.8, 3.6)
+        rpts = [d * (radii[0] * 0.6 + L * t) + Vector((0.2 * math.sin(t * 4 + k), 0.2 * math.cos(t * 3 + k), 0.3 * (1 - t) ** 2 - 0.3 * t))
+                for t in [i / 6 for i in range(7)]]
+        tube(b, rpts, [0.2 * (1 - t * 0.85) for t in [i / 6 for i in range(7)]], 7, root_col)
+
+    # ---- limbs: thick ones from the top of the trunk curving up and out, smaller ones off them
+    clusters = []
+    perches = []
+    tip = trunk_pts[-1]
+    limbs = {"kapok": rng.randint(5, 6), "fig": rng.randint(6, 7), "slim": 4}[kind]
+    for k in range(limbs):
+        a = k / limbs * math.tau + rng.uniform(-0.4, 0.4)
+        if kind == "slim":
+            start = trunk_pts[int(len(trunk_pts) * rng.uniform(0.6, 0.95))]
+        else:
+            start = trunk_pts[-1 - rng.randint(0, 3)]
+        out = Vector((math.cos(a), math.sin(a), 0))
+        L = rng.uniform(4.0, 6.5) * crown
+        rise = rng.uniform(0.5, 0.9) * (0.7 if kind == "fig" else 1.0)
+        lp = [start + out * (L * t) + Vector((0, 0, L * rise * math.sin(t * 1.4) * (1.1 - 0.3 * t))) for t in [i / 5 for i in range(6)]]
+        r0 = radii[-1] * 0.75
+        tube(b, lp, [r0 * (1 - 0.8 * i / 5) for i in range(6)], 8, bark)
+        clusters.append((lp[-1] + Vector((0, 0, 0.4)), rng.uniform(2.6, 3.4) * crown))
+        perches.append(lp[2])
+        for j in range(rng.randint(2, 3)):
+            s0 = lp[rng.randint(2, 4)]
+            a2 = a + rng.uniform(-1.1, 1.1)
+            o2 = Vector((math.cos(a2), math.sin(a2), 0))
+            L2 = L * rng.uniform(0.35, 0.55)
+            e2 = s0 + o2 * L2 + Vector((0, 0, L2 * rng.uniform(0.3, 0.6)))
+            tube(b, [s0, (s0 + e2) * 0.5 + Vector((0, 0, 0.3)), e2], [r0 * 0.35, r0 * 0.22, r0 * 0.1], 6, bark)
+            clusters.append((e2 + Vector((0, 0, 0.3)), rng.uniform(2.0, 2.8) * crown))
+    clusters.append((tip + Vector((0, 0, 1.4 * crown)), 3.0 * crown))
+    if kind == "slim":   # a lower tier of leaves partway up
+        for k in range(3):
+            p = trunk_pts[int(len(trunk_pts) * rng.uniform(0.45, 0.6))]
+            a = rng.uniform(0, math.tau)
+            e = p + Vector((math.cos(a) * 2.2, math.sin(a) * 2.2, 1.0))
+            tube(b, [p, e], [0.14, 0.05], 6, bark)
+            clusters.append((e, 1.9))
+
+    # ---- moss pads and air plants on the limbs
+    for p in perches[:rng.randint(2, 4)]:
+        bromeliad(b, rng, p + Vector((0, 0, 0.15)))
+
     b.mat = LEAVES   # leaves and vines from here on
-    for c in clusters:
-        R = rng.uniform(2.4, 3.4) * crown
-        for i in range(420):
-            d = random_dir(rng); d.z = abs(d.z) * 0.6 + 0.1
-            r = R * (rng.random() ** 0.4)
-            p = c + Vector((d.x * r, d.y * r, d.z * r * 0.55 - 0.4))
-            out = (p - c); out = out.normalized() if out.length > 1e-4 else Vector((0, 0, 1))
-            dirv = (out + Vector((rng.uniform(-.4, .4), rng.uniform(-.4, .4), -0.25))).normalized()
-            nrm = dirv.cross(Vector((0, 0, 1))).cross(dirv)
-            if nrm.length < 1e-4: nrm = Vector((0, 0, 1))
-            depth = r / R
-            col = shade(rng.choice(LEAF_GREENS), lerp(0.55, 1.1, depth))   # darker inside the crown
-            leaf(b, p, dirv, nrm.normalized(), rng.uniform(0.55, 0.95), rng.uniform(0.14, 0.24), col)
-    # a few hanging vines
-    for k in range(rng.randint(3, 6)):
-        c = rng.choice(clusters[1:] or clusters)
-        top = c + Vector((rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 1.5), -0.5))
-        L = rng.uniform(height * 0.3, height * 0.6)
-        vpts = [top + Vector((0.15 * math.sin(i * 0.9 + k), 0.15 * math.cos(i * 0.7), -L * i / 8)) for i in range(9)]
-        tube(b, vpts, [0.03] * 9, 4, lambda p, t, a: lerpc(hexc("#3A5224"), hexc("#55603A"), t))
+    for c, R in clusters:
+        crown_cluster(b, rng, c, R, 0.62 if kind != "slim" else 0.7, int(115 * R), 0.95 if kind != "slim" else 0.8)
+
+    # ---- vines hanging from the limbs, swinging in a curve, with leaves along them
+    for k in range(rng.randint(3, 5)):
+        c, R = rng.choice(clusters)
+        top = c + Vector((rng.uniform(-R, R) * 0.7, rng.uniform(-R, R) * 0.7, -0.6))
+        L = rng.uniform(height * 0.25, height * 0.55)
+        ph = rng.uniform(0, math.tau)
+        vpts = [top + Vector((0.35 * math.sin(i * 0.6 + ph) * (i / 10), 0.25 * math.cos(i * 0.5 + ph) * (i / 10), -L * i / 10)) for i in range(11)]
+        tube(b, vpts, [0.035] * 11, 4, lambda p, t, a: lerpc(hexc("#3A5224"), hexc("#5C6438"), t))
+        for i in range(2, 11):
+            if rng.random() < 0.7:
+                a = rng.uniform(0, math.tau)
+                dirv = Vector((math.cos(a), math.sin(a), -0.6)).normalized()
+                leaf(b, vpts[i], dirv, dirv.cross(Vector((0, 0, 1))).cross(dirv).normalized(), rng.uniform(0.18, 0.3), 0.07,
+                     rng.choice(CROWN_GREENS[1:5]))
+
+    # ---- fig: aerial roots hanging all the way down to the ground (bark, they don't flutter)
+    if kind == "fig":
+        b.mat = SOLID
+        for k in range(rng.randint(5, 7)):
+            c, R = rng.choice(clusters)
+            top = c + Vector((rng.uniform(-R, R) * 0.6, rng.uniform(-R, R) * 0.6, -0.8))
+            bottom = Vector((top.x * 0.92, top.y * 0.92, -0.3))
+            vp = [top.lerp(bottom, i / 10) + Vector((0.1 * math.sin(i * 1.3 + k), 0.1 * math.cos(i * 1.1 + k), 0)) for i in range(11)]
+            tube(b, vp, [0.07 + 0.06 * (i / 10) for i in range(11)], 6, bark)
     return b.build(name)
 
 # ---------------------------------------------------------------- undergrowth
@@ -479,6 +617,56 @@ def barrel(name, seed):
             b.f(inner[s], inner[s2], center)
     return b.build(name, recalc_normals=True)
 
+def fallen_log(name, seed, length=18.0, r0=0.55):
+    """A big rainforest trunk lying along x: lumpy and tapering, a flared root end, a snapped top end
+    with pale splintered wood, moss and ferny green along its top."""
+    rng = random.Random(seed); b = Builder(); off = Vector((seed * 1.3, seed * 2.1, seed * 0.7))
+    rings, segs = 72, 28
+    def radius(t, ang):
+        r = r0 * (1.0 - 0.28 * t) + 0.12 * max(0.0, 0.12 - t) / 0.12 * (0.6 + 0.4 * abs(math.sin(ang * 2.5)))   # root flare
+        r *= 1.0 + 0.07 * noise.noise(Vector((t * 9, math.cos(ang) * 1.5, math.sin(ang) * 1.5)) + off)
+        r *= 1.0 - 0.035 * abs(math.sin(ang * 7 + t * 4))                                                       # long bark ridges
+        return r
+    def col(p, t, ang):
+        g = noise.noise(Vector((p.x * 0.6, p.y * 9, p.z * 9)) + off) * 0.5 + 0.5
+        k = lerpc(BARK_A, BARK_B, g)
+        k = lerpc(k, shade(BARK_B, 0.55), smooth(0.6, 0.95, abs(math.sin(ang * 7 + t * 4))))                   # dark in the cracks
+        up = math.sin(ang)                                                                                      # 1 = the top of the log
+        m = smooth(0.45, 0.95, up + 0.45 * noise.noise(p * 0.9 + off))
+        k = lerpc(k, lerpc(MOSS_A, MOSS_B, g), m * 0.6)
+        k = lerpc(k, BARK_PALE, smooth(0.55, 0.85, noise.noise(p * 2.2 + off * 2) * 0.5 + 0.5) * 0.35 * (1 - m))  # lichen
+        return lerpc(k, shade(BARK_B, 0.5), smooth(-0.2, -0.8, up) * 0.6)                                     # damp underside
+    # the tube, built by hand (radius varies round the ring)
+    first = len(b.verts)
+    for i in range(rings):
+        t = i / (rings - 1)
+        x = (t - 0.5) * length
+        sag = 0.04 * math.sin(math.pi * t)
+        for s in range(segs):
+            ang = s / segs * math.tau
+            r = radius(t, ang)
+            p = Vector((x, math.cos(ang) * r, math.sin(ang) * r + sag))
+            b.v(p, col(p, t, ang))
+    for i in range(rings - 1):
+        for s in range(segs):
+            a, c = first + i * segs + s, first + i * segs + (s + 1) % segs
+            b.f(a, c, c + segs, a + segs)
+    # ends: the root end closed dark, the snapped end jagged with pale splintered heartwood
+    for end, sign in ((0, -1), (rings - 1, 1)):
+        rim = [first + end * segs + s for s in range(segs)]
+        cx = (end / (rings - 1) - 0.5) * length
+        inner = []
+        for s in range(segs):
+            rp = b.verts[rim[s]]
+            jag = rng.uniform(0.05, 0.45) if sign > 0 else 0.05
+            inner.append(b.v((rp.x + sign * jag, rp.y * 0.82, rp.z * 0.82 + 0.03), lerpc(hexc("#B59A6E"), BARK_B, 0.25) if sign > 0 else shade(BARK_B, 0.6)))
+        cen = b.v((cx + sign * (0.2 if sign > 0 else 0.0), 0, 0.06), hexc("#C4A878") if sign > 0 else shade(BARK_B, 0.5))
+        for s in range(segs):
+            s2 = (s + 1) % segs
+            if sign > 0: b.f(rim[s], inner[s], inner[s2], rim[s2]); b.f(inner[s], cen, inner[s2])
+            else: b.f(rim[s], rim[s2], inner[s2], inner[s]); b.f(inner[s], inner[s2], cen)
+    return b.build(name, recalc_normals=True)
+
 # ---------------------------------------------------------------- the salvage boat
 # Built in the game's own coordinates (x right, y up, z toward the bow) so every part lines up
 # with the level's collision boxes. E() turns game coordinates into Blender ones (z up).
@@ -536,7 +724,7 @@ def boat_keel(z):
 
 HULL_TOP, HULL_STRIPE, HULL_BOOT = hexc("#6E3B2C"), hexc("#D8D2C4"), hexc("#1E1F1E")
 ANTIFOUL, ALGAE, RUST, RUST_DARK = hexc("#5C2A22"), hexc("#4A5236"), hexc("#8A4A22"), hexc("#4A2A18")
-DECK, DECK_WORN, DECK_GAP = hexc("#8C979C"), hexc("#A9B0B2"), hexc("#2A2E30")
+DECK, DECK_WORN, DECK_GAP = hexc("#626E6C"), hexc("#8A8F8A"), hexc("#22272A")    # weathered grey-green deck paint
 RAIL_POST, RAIL = hexc("#E0DCD0"), hexc("#B5523F")
 WHITE_PAINT, GLASS, FRAME = hexc("#E6E2D8"), hexc("#1C262C"), hexc("#3A4248")
 HULL_LEVELS = [(-1.50, "bottom"), (-1.42, "bottom"), (-1.30, "bottom"), (-1.10, "bottom"), (-0.85, "bottom"),
@@ -623,7 +811,7 @@ def boat_hull(name, seed=1):
         for cidx in range(cols):
             u0, u1 = -1 + 2 * cidx / cols, -1 + 2 * (cidx + 1) / cols
             plate_shade = 0.9 + 0.16 * (((r * 31 + cidx * 17) * 7919) % 11) / 11.0
-            n = 3
+            n = 6
             grid = []
             for a in range(n + 1):
                 zz = lerp(z0 + 0.012, z1 - 0.012, a / n)
@@ -637,6 +825,9 @@ def boat_hull(name, seed=1):
                     spot = noise.noise(Vector((xx, zz, 0)) * 0.9 + off) * 0.5 + 0.5
                     col = lerpc(col, RUST, smooth(0.62, 0.82, spot) * 0.55)                            # rust patches
                     col = lerpc(col, RUST_DARK, smooth(4.0, 4.7, abs(xx)) * 0.5)                          # grime by the gunwale
+                    streak = noise.noise(Vector((xx * 3.0, zz * 0.25, 7.0)) + off) * 0.5 + 0.5
+                    col = shade(col, 0.86 + 0.22 * streak)                                               # long grime streaks fore and aft
+                    col = shade(col, 0.95 + 0.1 * (noise.noise(Vector((xx, zz, 3.0)) * 6.0 + off) * 0.5 + 0.5))   # fine paint variation
                     if a in (0, n) or c2 in (0, n): col = shade(col, 0.82)
                     row.append(b.v(E(xx, 2.1, zz), col))
                 grid.append(row)
@@ -699,13 +890,17 @@ def wall_col(x, y, z, crevice):
     drip = smooth(0.55, 0.85, noise.noise(Vector((x * 4.0, y * 0.35, z * 4.0)) + off) * 0.5 + 0.5)
     c = lerpc(c, RUST, drip * 0.55 * smooth(4.9, 3.0, y))
     c = lerpc(c, shade(WHITE_PAINT, 0.55), smooth(2.6, 2.1, y) * 0.5)          # dirty along the deck
+    if y > 4.9:                                                                 # the roof: soot from the stack, standing-water stains
+        g = noise.noise(Vector((x, 0, z)) * 0.8 + off) * 0.5 + 0.5
+        c = lerpc(c, hexc("#4E4A44"), smooth(0.35, 0.75, g) * 0.7)
+        c = shade(c, 0.7 + 0.2 * (noise.noise(Vector((x, 0, z)) * 3.0) * 0.5 + 0.5))
     return lerpc(c, RUST_DARK, crevice * 0.5)
 
 def boat_wheelhouse(name, seed=2):
     """Fills the wheelhouse box exactly: x -4..4, y 2.1..5.1, z -13.8..-8.2."""
     b = Builder(); wc = ecol(wall_col)
-    piece(b, E(0, 3.525, -11.0), (3.85, 2.65, 1.425), 0.06, seed, wc, chip=0.02, cuts=8)                 # walls
-    piece(b, E(0, 5.025, -11.0), (4.0, 2.8, 0.075), 0.03, seed + 1, wc, chip=0.01, cuts=6)               # roof
+    piece(b, E(0, 3.525, -11.0), (3.85, 2.65, 1.425), 0.06, seed, wc, chip=0.02, cuts=24)                # walls (dense: the rust drips live in the vertex colours)
+    piece(b, E(0, 5.025, -11.0), (4.0, 2.8, 0.075), 0.03, seed + 1, wc, chip=0.01, cuts=20)              # roof
     piece(b, E(0, 4.9, -11.0), (3.92, 2.72, 0.04), 0.01, seed + 2, ecol(lambda x, y, z, c: shade(RAIL, 0.9)), chip=0.0, cuts=4)  # trim
     glass = ecol(lambda x, y, z, c: lerpc(GLASS, hexc("#5E7480"), smooth(3.9, 4.8, y) * 0.5))
     frame = ecol(lambda x, y, z, c: FRAME)
@@ -832,8 +1027,10 @@ try:
         rock("rock_a", 3, (1.3, 1.1, 0.95)),
         rock("rock_b", 8, (1.7, 1.2, 0.55)),
         rock("rock_c", 15, (1.0, 0.9, 1.25), layered=True),
-        tree("tree_a", 21, 18.0, 0.2, 1.0),
-        tree("tree_b", 34, 16.0, 0.8, 1.25),
+        tree("tree_a", 21, 18.0, "kapok"),
+        tree("tree_b", 34, 16.0, "fig"),
+        tree("tree_c", 47, 15.0, "slim"),
+        tree("tree_d", 58, 19.0, "kapok"),
         banana_plant("plant_banana", 5),
         fern("plant_fern", 9),
         bush("plant_bush", 12),
@@ -844,15 +1041,22 @@ try:
         rubble("rubble", 58),
         crate("crate", 63),
         barrel("barrel", 70),
+        fallen_log("fallen_log", 77),
     ]
     boat = [boat_hull("boat_hull"), boat_wheelhouse("boat_wheelhouse"), boat_mast("boat_mast"),
             boat_crane("boat_crane"), gas_tank("gas_tank", 5)]
     made += boat
+    only = [n for n in os.environ.get("RELIC_ONLY", "").split(",") if n]
+    if only:
+        # RELIC_ONLY=tree_a,tree_b: export (and preview) just those models, leave every other file alone.
+        made = [ob for ob in made if ob.name in only]
+        boat = []
     for ob in made: export(ob)
 
     # Where each boat part sits, in game coordinates (the level file places them with this).
     import json
-    with open(os.path.join(ART, "boat_parts.json"), "w") as fh:
+    if boat:
+      with open(os.path.join(ART, "boat_parts.json"), "w") as fh:
         json.dump({ob.name: bounds_game(ob) for ob in boat}, fh, indent=1)
 
     # Previews: each model on its own, framed to fit, rendered to Art/previews/<name>.png
@@ -878,20 +1082,21 @@ try:
         r = (mx - mn).length * 0.5
         cam.location = center + direction.normalized() * r * 2.6
         cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    meshes = [o for o in scene.objects if o.type == 'MESH']
     for ob in made:
-        for other in made: other.hide_render = other is not ob
+        for other in meshes: other.hide_render = other is not ob
         frame([ob], Vector((1.6, -2.4, 1.2)))
         scene.render.filepath = os.path.join(prev_dir, ob.name + ".png")
         bpy.ops.render.render(write_still=True)
     # The whole boat, put together the way the level places it
-    for other in made: other.hide_render = other not in boat[:4]
+    for other in meshes: other.hide_render = other not in boat[:4]
     scene.render.resolution_x, scene.render.resolution_y = 900, 560
-    for label, d in (("boat_assembled", Vector((2.0, -1.4, 0.9))), ("boat_assembled_stern", Vector((-1.8, 2.2, 1.1)))):
+    for label, d in ([] if not boat else (("boat_assembled", Vector((2.0, -1.4, 0.9))), ("boat_assembled_stern", Vector((-1.8, 2.2, 1.1))))):
         frame(boat[:4], d)
         scene.render.filepath = os.path.join(prev_dir, label + ".png")
         bpy.ops.render.render(write_still=True)
-    for other in made: other.hide_render = False
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "relic_assets.blend"))
+    for other in meshes: other.hide_render = False
+    if not only: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ART, "relic_assets.blend"))
     log("DONE")
 except Exception:
     traceback.print_exc()

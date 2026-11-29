@@ -1,0 +1,28 @@
+# The player's basic moves, as a test: any failed expect fails the run (and Art\check.ps1).
+# Speeds and heights are read from GameSettings, so this keeps working when they're tuned.
+level jungle_level.json
+
+at 22 0.05 -14           # open flat lowland below the cliff (since the jungle rebuild, the spawn is walled in)
+face -1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+expect player.Health == 100
+expect count.Player == 1
+
+hold forward
+wait 1
+expect player.Velocity.hlength ~ 5.6 0.25     # walking speed (GameSettings.WalkSpeed)
+
+hold forward run
+wait 1
+expect player.Velocity.hlength ~ 7.8 0.25     # running speed (GameSettings.RunSpeed)
+
+press jump
+wait 0.1
+expect player.State == Airborne
+waituntil player.State == Grounded 2
+
+release all
+wait 0.6
+expect player.Velocity.hlength < 0.1          # stops when the keys are let go
+expect player.State == Grounded

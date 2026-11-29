@@ -1,0 +1,5 @@
+frame,time,source,kind,detail
+32,0.533,Player#2,state,"Grounded -> Airborne at -20.30 2.25 -42.60"
+36,0.600,Player#2,state,"Airborne -> Grounded at -20.30 2.20 -42.60"
+64,1.067,Player#2,state,"Grounded -> Airborne at -20.50 2.20 -42.21"
+106,1.767,Player#2,state,"Airborne -> Hanging at -22.79 0.90 -37.65"

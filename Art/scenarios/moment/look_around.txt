@@ -1,0 +1,18 @@
+# For jumping into a recording: where things stand at that moment, with debug drawing, then a step forward.
+# Run:  dotnet run -- --replay <file.relicrec> --scenario Art\scenarios\moment\look_around.txt --until <frame>
+# (Not run by scenarios.ps1: it needs a recording. Kept in a subfolder for that reason.)
+debugdraw on
+get player.Position
+get player.State
+get player.Health
+get count.Enemy
+shot moment
+events before
+camera 150 0.25 4
+trace step
+hold forward
+wait 1
+release all
+stop
+shot after
+events during

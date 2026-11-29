@@ -1,0 +1,11 @@
+# Jump into a recording and look closely: debug drawing on, the player from above and behind, 3 s of strip and trace
+# while the recording's own inputs stop (the player is left standing). Use with --replay <file> --until <frame>.
+debugdraw on
+get player.Position
+get player.State
+get player.Velocity
+camera 30 0.9 6
+shot from_above
+camera 200 0.35 4
+shot from_front
+events up_to_here

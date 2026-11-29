@@ -32,9 +32,13 @@ public sealed class LevelData
     public RescuePlaneData? RescuePlane { get; set; }        // story ending (needs waterLevel)
     public RpgAmbushData? RpgAmbush { get; set; }            // scripted RPG boat that ends the level (needs waterLevel)
     public string? StartSubtitle { get; set; }               // a line of subtitle shown when the level starts
+    public string? StartSubtitleId { get; set; }             // its stable id in lines.csv (voice script, translation): MCP lines_export
     public List<GuardData> Guards { get; set; } = new();     // enemies placed in the level: they stand their ground and shoot
     public TileMapData? TileMap { get; set; }                // ground, hills, walls and holes drawn with the editor's Draw tool
     public List<float[]> AmmoPickups { get; set; } = new();  // ammo lying around: walk over it to pick it up
+    public string? Ambience { get; set; }                    // living background: "jungle" (falling leaves, butterflies, birds, mist); null = none
+    // Painted foliage (the editor's Foliage tool): per kind (FoliageTypes), a list of plants [x, y, z, size, yaw]
+    public Dictionary<string, List<float[]>>? Foliage { get; set; }
 }
 
 /// <summary>
@@ -51,13 +55,26 @@ public abstract class ThingData
 
     // When the player touches it (or walks into it, for things that aren't solid):
     public string? Say { get; set; }                   // show this subtitle
+    public string? SayId { get; set; }                 // its stable id in lines.csv (voice script, translation): MCP lines_export
     public bool Checkpoint { get; set; }               // dying restarts here
     public string? GoToLevel { get; set; }             // go to this level...
     public string? CutsceneText { get; set; }          // ...through a cutscene screen with this text (empty = straight there)
+    public string? CutsceneTextId { get; set; }        // its stable id in lines.csv
     public bool Once { get; set; } = true;             // only the first time
+    public string? Collapse { get; set; }              // ...set off this collapse group (everything with that Group falls)
+
+    // Crumbling (scripted climbing moments, Uncharted-style):
+    public string? Crumble { get; set; }               // "after": falls just after the player leaves it (jumps off, climbs past)
+                                                       // "hold": shakes as soon as the player is on it, then falls (keep moving!)
+    public float? CrumbleDelay { get; set; }           // seconds: after leaving ("after", default 0.25) or of shaking ("hold", default 1.2)
+    public string? Group { get; set; }                 // part of a collapse group: it all falls together when set off
 
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool HasBehavior => !string.IsNullOrWhiteSpace(Say) || Checkpoint || !string.IsNullOrWhiteSpace(GoToLevel);
+    public bool HasBehavior => !string.IsNullOrWhiteSpace(Say) || Checkpoint || !string.IsNullOrWhiteSpace(GoToLevel)
+                               || !string.IsNullOrWhiteSpace(Collapse);
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Crumbles => Crumble is "after" or "hold" || !string.IsNullOrWhiteSpace(Group);
 }
 
 /// <summary>An enemy placed in a level: stands where it's put and shoots at the player.</summary>
@@ -215,6 +232,8 @@ public sealed class DecorData : ThingData
     public string Color { get; set; } = "#888888";
     public bool Hazy { get; set; }   // fade into the horizon with distance (for far-off scenery)
     public bool Outline { get; set; } = true;                 // cylinders: draw edge lines
+    public float? Intensity { get; set; }                     // lights (torch, lantern, light): how bright (empty = 1.5)
+    public float? Flicker { get; set; }                       // lights: 0 steady, 0.3 a fire (empty = torches flicker)
     public List<float[]> Points { get; set; } = new();        // ropes: the path
     public bool Closed { get; set; }                           // ropes: loop back to the first point
     public int? Seed { get; set; }                             // random layout (barnacles, leaves); default comes from position
@@ -226,7 +245,8 @@ public sealed class DecorData : ThingData
 
     public static bool UsesSize(string shape) => shape is "box" or "coffin" or "glyphs" or "flow" or "waterfall" or "model";
     public static bool UsesPoints(string shape) => shape is "rope" or "liana" or "lightshaft";
-    public static bool UsesRadius(string shape) => shape is "cylinder" or "cone" or "bush" or "fern" or "grass" or "groundcover" or "pebbles";
+    public static bool UsesRadius(string shape) => shape is "cylinder" or "cone" or "bush" or "fern" or "grass" or "groundcover" or "pebbles"
+                                                   or "torch" or "lantern" or "light";
 
     /// <summary>The box this scenery fills (used for collision when it's solid, and by the editor).</summary>
     public Aabb Bounds()
@@ -243,6 +263,10 @@ public sealed class DecorData : ThingData
             };
             return Aabb.FromCenter(c, s);
         }
+        // Lights: a small box round the thing itself (their reach is far bigger than what you'd click on).
+        if (Shape == "torch") return new Aabb(p - new Vector3(0.25f, 0f, 0.25f), p + new Vector3(0.25f, 1.7f, 0.25f));
+        if (Shape == "lantern") return new Aabb(p - new Vector3(0.2f, 0f, 0.2f), p + new Vector3(0.2f, 0.5f, 0.2f));
+        if (Shape == "light") return Aabb.FromCenter(p, new Vector3(0.6f));
         if (Shape is "cylinder" or "cone")
         {
             float r = MathF.Max(Radius, RadiusTop ?? 0f);
@@ -309,6 +333,7 @@ public sealed class RpgAmbushData
     public float FireDelay { get; set; } = 3f;
     public string NextLevel { get; set; } = "jungle_level.json";
     public string LoadingText { get; set; } = "Temporary";
+    public string? LoadingTextId { get; set; }        // its stable id in lines.csv
 }
 
 /// <summary>Sun, shade and distance fog for a level. Leave it out for flat, unlit colors.</summary>
@@ -320,6 +345,35 @@ public sealed class LightingData
     public string AmbientColor { get; set; } = "#8A9298";      // light in the shade
     public float FogStart { get; set; } = 30f;
     public float FogEnd { get; set; } = 140f;                   // the fog color is the level's skyColor
+
+    // Atmosphere (all off when left out)
+    public float GroundCalm { get; set; }                       // 0-1: tones down busy ground textures
+    public float Moss { get; set; }                             // 0-1: big soft patches of moss and damp earth over the ground
+    public float Mist { get; set; }                             // 0-1: low mist lying in the hollows
+    public float MistHeight { get; set; } = 1.6f;               // how tall the mist is (meters above mistFloor)
+    public float MistFloor { get; set; }                        // the height the mist lies on
+    public string MistColor { get; set; } = "#D6DDC8";
+
+    // Lighting engine (LightEngine, PostProcess)
+    public bool Shadows { get; set; } = true;                   // the sun casts real shadows
+    public string? BounceColor { get; set; }                    // light bounced up off the ground (null = from the shade color)
+    public float Specular { get; set; } = 0.6f;                 // sun highlights on stone, rock and glossy leaves (0 = matte)
+    public float Exposure { get; set; } = 1.1f;                 // overall brightness of the final picture
+    public float Bloom { get; set; } = 0.35f;                   // bright things glow
+    public float SunShafts { get; set; } = 0.55f;               // rays of sunlight streaming past trees and edges
+    public float AmbientOcclusion { get; set; } = 0.7f;         // darkening in corners, under ledges and between plants
+    public float Saturation { get; set; } = 1.05f;
+    public float Contrast { get; set; } = 1.06f;
+
+    /// <summary>Keep the atmosphere when the sun and fog are swapped for a different look.</summary>
+    public void CopyAtmosphereFrom(LightingData? o)
+    {
+        if (o == null) return;
+        GroundCalm = o.GroundCalm; Moss = o.Moss; Mist = o.Mist;
+        MistHeight = o.MistHeight; MistFloor = o.MistFloor; MistColor = o.MistColor;
+        Shadows = o.Shadows; BounceColor = o.BounceColor; Specular = o.Specular; Exposure = o.Exposure; Bloom = o.Bloom;
+        SunShafts = o.SunShafts; AmbientOcclusion = o.AmbientOcclusion; Saturation = o.Saturation; Contrast = o.Contrast;
+    }
 }
 
 public sealed class BoxData : ThingData
@@ -374,6 +428,13 @@ public static class LevelLoader
 
     /// <summary>A deep copy of any piece of a level (a box, a decor item...).</summary>
     public static T CloneItem<T>(T item) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(item, WriteOptions), Options)!;
+
+    /// <summary>A level from its JSON text (ToJson's tidy file, or RecordingJson).</summary>
+    public static LevelData FromJson(string json) => JsonSerializer.Deserialize<LevelData>(json, Options) ?? new LevelData();
+
+    /// <summary>The level exactly as it is in memory, every number to the last bit (recordings carry this, so a
+    /// replay of unsaved editor work starts with everything exactly where it was).</summary>
+    public static string RecordingJson(LevelData level) => JsonSerializer.Serialize(level, WriteOptions);
 
     /// <summary>A full, independent copy of a level.</summary>
     public static LevelData Clone(LevelData level)
@@ -540,6 +601,7 @@ public static class LevelLoader
                 Model = box.Model ?? "",
                 SurfaceName = box.Surface ?? "",
                 ModelTurn = box.Turn ?? (box.Flip is bool f ? (f ? 2 : 0) : null),
+                Data = box,
             };
             if (box.Solid) world.Add(c);
             else drawOnly?.Add(c);
@@ -567,6 +629,7 @@ public static class LevelLoader
                 BlocksCamera = d.BlocksCamera,
                 Visible = false,                  // the scenery draws itself
                 Tag = d.Tag,
+                Data = d,
             });
         }
         LedgeLips.Add(world);   // climbable things grow the stone lips you hang from

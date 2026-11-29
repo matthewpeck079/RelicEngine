@@ -74,6 +74,9 @@ public static class Juice
     /// <summary>A hard landing; t is 0 (just over the soft limit) to 1 (the hardest).</summary>
     public static void HardLanding(float t) => Shake(0.12f + 0.3f * t);
 
+    /// <summary>Treasure found (Inbound Shovel's "juice the moments that matter: pickups"): a held beat.</summary>
+    public static void Pickup() => HitStop(GameSettings.PickupHitStop);
+
     /// <summary>Something big and loud nearby (a rocket launch).</summary>
     public static void Boom(float strength) => Shake(strength);
 }

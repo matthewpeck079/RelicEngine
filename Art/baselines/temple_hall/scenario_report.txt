@@ -1,0 +1,21 @@
+Scenario temple_hall.txt
+
+    31    0.517s  line 3   level temple_level.json (already open) player at 0.00 0.00 -12.00, Grounded
+    31    0.517s  line 4   debugdraw on                       player at 0.00 0.00 -12.00, Grounded
+    32    0.533s  line 6   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -12.00, Grounded
+    32    0.533s  line 7   camera 0 0.25 6                    player at 0.00 0.00 -12.00, Grounded
+    52    0.867s  line 8   record temple_hall every 6: cropped round the player (576x720 px) player at 0.00 0.00 -12.00, Grounded
+    52    0.867s  line 9   hold forward                       player at 0.00 0.00 -12.00, Grounded
+   403    6.717s  line 10  PASS waituntil player.Position.Z > 20.2: 350 frames player at -0.00 0.75 20.26, Grounded
+   403    6.717s  line 11  release all                        player at -0.00 0.75 20.26, Grounded
+   403    6.717s  line 12  wait 0.3                           player at -0.00 0.75 20.26, Grounded
+   421    7.017s  line 13  stop temple_hall                   player at -0.00 0.75 20.76, Grounded
+       strip temple_hall.png: 8 rows x 8
+   421    7.017s  line 14  PASS player.State == Grounded      player at -0.00 0.75 20.76, Grounded
+   421    7.017s  line 15  PASS player.Position.Y ~ 0.75      player at -0.00 0.75 20.76, Grounded
+   421    7.017s  line 16  PASS player.Position.Z > 20.2      player at -0.00 0.75 20.76, Grounded
+   421    7.017s  line 17  events temple_hall_events: 2 (1 triggered, 1 log) player at -0.00 0.75 20.76, Grounded
+   421    7.017s  line 18  shot temple_hall_door              player at -0.00 0.75 20.76, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

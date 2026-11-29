@@ -1,0 +1,20 @@
+Scenario look_turn.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   at spawn                           player at 0.00 0.00 8.00, Airborne
+    32    0.533s  line 5   wait 0.3                           player at 0.00 0.00 8.00, Grounded
+    50    0.833s  line 6   get camera.Yaw = 6.2832            player at 0.00 0.00 8.00, Grounded
+    58    0.967s  line 8   look 90: 8 frames, camera heading 90° player at 0.00 0.00 8.00, Grounded
+    58    0.967s  line 9   PASS camera.Yaw ~ 4.712            player at 0.00 0.00 8.00, Grounded
+    58    0.967s  line 10  shot after_look_right              player at 0.00 0.00 8.00, Grounded
+    66    1.100s  line 12  look at 0 30: 8 frames, camera heading 0° player at 0.00 0.00 8.00, Grounded
+    66    1.100s  line 13  hold forward run                   player at 0.00 0.00 8.00, Grounded
+    67    1.117s  line 14  wait 1                             player at -0.00 0.00 8.01, Grounded
+   127    2.117s  line 15  release all                        player at -0.00 0.00 14.95, Grounded
+   127    2.117s  line 16  wait 0.3                           player at -0.00 0.00 14.95, Grounded
+   145    2.417s  line 17  PASS player.Position.Z > 12        player at -0.00 0.00 15.93, Grounded
+   145    2.417s  line 18  PASS player.Position.X ~ 0         player at -0.00 0.00 15.93, Grounded
+   145    2.417s  line 19  shot after_look_at                 player at -0.00 0.00 15.93, Grounded
+
+Expectations: 3 passed, 0 failed.
+Done.

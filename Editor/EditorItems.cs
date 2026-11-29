@@ -66,11 +66,12 @@ public static class LevelItems
 
     // ---------------------------------------------------------------- events, in plain words
 
-    public enum EventKind { None, Message, Checkpoint, LevelEnd }
+    public enum EventKind { None, Message, Checkpoint, LevelEnd, Collapse }
 
     public static EventKind EventOf(ThingData t) =>
         !string.IsNullOrWhiteSpace(t.GoToLevel) ? EventKind.LevelEnd
         : t.Checkpoint ? EventKind.Checkpoint
+        : !string.IsNullOrWhiteSpace(t.Collapse) ? EventKind.Collapse
         : !string.IsNullOrWhiteSpace(t.Say) ? EventKind.Message
         : EventKind.None;
 
@@ -79,6 +80,7 @@ public static class LevelItems
         EventKind.Message => "Message",
         EventKind.Checkpoint => "Checkpoint",
         EventKind.LevelEnd => "Level end",
+        EventKind.Collapse => "Collapse",
         _ => "Event zone",
     };
 
@@ -86,16 +88,43 @@ public static class LevelItems
     {
         EventKind.Checkpoint => Theme.Hex(0x5CCB72),
         EventKind.LevelEnd => Theme.Hex(0xF0A73C),
+        EventKind.Collapse => CollapseColor,
         _ => Theme.Hex(0xB07CE8),
     };
+
+    /// <summary>Crumbling and collapsing things (and the zones that set collapses off) are marked in this color.</summary>
+    public static readonly Color CollapseColor = Theme.Hex(0xD9653B);
+
+    /// <summary>Every collapse group named in the level (things that are part of one, and triggers).</summary>
+    public static string[] Groups(LevelData l) =>
+        l.Boxes.Select(b => b.Group).Concat(l.Boxes.Select(b => b.Collapse)).Concat(l.Decor.Select(d => d.Collapse))
+         .Where(g => !string.IsNullOrWhiteSpace(g)).Select(g => g!.Trim()).Distinct().OrderBy(g => g).ToArray();
+
+    /// <summary>How it crumbles, in plain words (or "" if it doesn't).</summary>
+    public static string CrumbleSentence(ThingData t)
+    {
+        string how = t.Crumble switch
+        {
+            "after" => $"It crumbles {Delay(t.CrumbleDelay ?? GameSettings.CrumbleAfterDelay)} after the player jumps off or climbs past it.",
+            "hold" => $"It starts to shake when the player gets on it and falls {Delay(t.CrumbleDelay ?? GameSettings.CrumbleHoldDelay)} later.",
+            _ => "",
+        };
+        if (!string.IsNullOrWhiteSpace(t.Group)) how = (how + $" Part of the \"{t.Group}\" collapse.").Trim();
+        return how;
+    }
+
+    static string Delay(float s) => s < 1f ? $"{s:0.##} s" : $"{s:0.#} seconds";
 
     /// <summary>What happens, as a sentence: "The words "Look out!" appear on screen."</summary>
     public static string EventSentence(ThingData t) => EventOf(t) switch
     {
-        EventKind.Message => $"The words \"{t.Say}\" appear on screen{(t.Once ? " (the first time only)" : "")}.",
+        EventKind.Message => Hud.Lines(t.Say) is { Count: > 1 } lines
+            ? $"A conversation of {lines.Count} lines plays, one after another, starting \"{lines[0]}\"{(t.Once ? " (the first time only)" : "")}."
+            : $"The words \"{t.Say?.Trim()}\" appear on screen{(t.Once ? " (the first time only)" : "")}.",
         EventKind.Checkpoint => "The game is saved here: if the player dies, they come back to this spot.",
         EventKind.LevelEnd => $"The game goes to {Pretty(Path.GetFileNameWithoutExtension(t.GoToLevel ?? ""))}"
                               + (string.IsNullOrWhiteSpace(t.CutsceneText) ? "." : $", showing \"{t.CutsceneText}\" while it loads."),
+        EventKind.Collapse => $"The \"{t.Collapse}\" collapse is set off: every piece in it shakes, then falls, top first{(t.Once ? "" : " (every time)")}.",
         _ => "Nothing happens.",
     };
 

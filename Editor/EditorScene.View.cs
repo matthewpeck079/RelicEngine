@@ -20,15 +20,44 @@ public sealed partial class EditorScene
 
     float DrawDistance => lighting != null ? lighting.FogEnd + 15f : 2000f;
 
+    PostProcess? post;
+
+    /// <summary>The editor shows the sun's shadows and the placed lights; L also shows the game's final look (post-processing).</summary>
+    protected override void BeginWorldPass(float alpha)
+    {
+        if (lighting == null || L.Lighting == null) return;
+        var sun = LevelLoader.ToVector3(L.Lighting.SunDirection);
+        if (sun.LengthSquared() < 1e-6f) sun = GameSettings.SunDirection;
+        LightEngine.RenderShadows(EditorSession.Focus, Vector3.Normalize(sun), s =>
+        {
+            LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), s, null, 1000f);
+            terrain?.Draw(null);
+            decor?.Draw(s, 1000f, null);
+            foliage?.Draw(s, 1000f);
+        });
+        if (EditorSession.FinalLook && GameSettings.PostProcessing) (post ??= new PostProcess()).Begin(horizon);
+    }
+
+    protected override void EndWorldPass(float alpha)
+    {
+        if (post == null || PostProcess.Capturing != post || L.Lighting == null) return;
+        var sun = LevelLoader.ToVector3(L.Lighting.SunDirection);
+        if (sun.LengthSquared() < 1e-6f) sun = GameSettings.SunDirection;
+        Color sc = MathUtil.ParseHexColor(L.Lighting.SunColor, Color.White);
+        post.End(cam, Vector3.Normalize(sun), new Vector3(sc.R, sc.G, sc.B) / 255f * L.Lighting.SunStrength, L.Lighting);
+    }
+
     protected override void DrawWorld3D(float alpha)
     {
         Surfaces.Bind();
+        if (lighting != null) LightEngine.BeginFrame(cam.Position);
         lighting?.Begin(cam);
-        if (lighting != null) ModelShading.SetCamera(cam.Position);
+        ModelShading.SetCamera(cam.Position);
         LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), cam, lighting, DrawDistance);
         terrain?.Draw(lighting);
         lighting?.SetSurface(Surface.None);
-        decor?.Draw(cam, DrawDistance);
+        decor?.Draw(cam, DrawDistance, lighting);
+        foliage?.Draw(cam, DrawDistance);
         water?.Draw3D(1f);
     }
 
@@ -41,21 +70,26 @@ public sealed partial class EditorScene
         DrawMarkers(L, EditorSession.ShowCollision, thumbnail: false);
         DrawStampGhost();
         DrawBrush();
+        DrawFoliageBrush();
+        UpdateReach();
+        DrawReachRuler3D();
 
         // Hover and selection outlines, then handles on top of everything.
+        DrawFx();
         if (EditorSession.Tool != Tool.Stamp && hovered is Sel h && !EditorSession.Selection.Contains(h) && LevelItems.Exists(L, h))
-            DrawBoundingBox(LevelItems.Bounds(L, h), EditorSession.Tool == Tool.Erase ? Theme.Danger : Theme.Fade(Theme.Text, 0.55f));
+            DrawBrackets(LevelItems.Bounds(L, h), EditorSession.Tool == Tool.Erase ? Theme.Danger : Theme.Hex(0xFFF6DC), 0.7f, pulse: false);
 
         foreach (var s in Selection)
         {
             var b = LevelItems.Bounds(L, s);
             bool main = EditorSession.Selected == s;
+            // Faintly through walls, boldly in front.
             Rlgl.DrawRenderBatchActive();
             Rlgl.DisableDepthTest();
-            DrawBoundingBox(b, Theme.Fade(Theme.Accent, 0.3f));
+            DrawBoundingBox(b, Theme.Fade(Theme.Accent, 0.22f));
             Rlgl.DrawRenderBatchActive();
             Rlgl.EnableDepthTest();
-            DrawBoundingBox(b, main ? Theme.Accent : Theme.Fade(Theme.Accent, 0.75f));
+            DrawBrackets(b, main ? Theme.Hex(0xE2463C) : Theme.Accent, main ? 1f : 0.75f, pulse: main);
         }
 
         if (EditorSession.Advanced && EditorSession.Selection.Count == 1 && EditorSession.Selected is Sel one && LevelItems.Exists(L, one) && EditorSession.Tool == Tool.Select)
@@ -92,6 +126,8 @@ public sealed partial class EditorScene
             Brush.Lower => Theme.Hex(0x5AA0F0),
             Brush.Higher => Theme.Good,
             Brush.Wall => Theme.Hex(0xD8D8D8),
+            Brush.Level => Theme.Hex(0xE0C060),
+            Brush.Smooth => Theme.Hex(0x9AD0C0),
             _ => Theme.Accent,
         };
         // Faint squared paper around the brush
@@ -123,7 +159,7 @@ public sealed partial class EditorScene
         catch (Exception) { return; }
 
         // A ripple of dots spreading out from it when it's picked: where things can go.
-        float now = (float)(GetTime() - armTime);
+        float now = (float)(Clock.Now - armTime);
         if (now < 1.6f)
         {
             float step = EditorSession.Snap ? MathF.Max(EditorSession.SnapStep, 1f) : 1f;
@@ -141,7 +177,7 @@ public sealed partial class EditorScene
         }
 
         // It sways a little with the mouse, like you're carrying it.
-        float dt = MathF.Max(GetFrameTime(), 0.001f);
+        float dt = MathF.Max(Clock.Delta, 0.001f);
         float vx = (Ui.Mouse.X - lastStampMouse.X) / dt;
         lastStampMouse = Ui.Mouse;
         float target = Math.Clamp(-vx * 0.012f, -12f, 12f);
@@ -174,12 +210,17 @@ public sealed partial class EditorScene
         Vector3 c = cam.Position;
         int cx = (int)MathF.Round(c.X), cz = (int)MathF.Round(c.Z);
         const int half = 60;
+        // Lines fade out toward the edge, so the grid melts into the distance instead of ending in a square.
         for (int i = -half; i <= half; i++)
         {
-            Color col = (cx + i) % 10 == 0 ? Theme.Fade(Theme.Hex(0xFFFFFF), 0.16f) : Theme.Fade(Theme.Hex(0xFFFFFF), 0.06f);
-            DrawLine3D(new Vector3(cx + i, y, cz - half), new Vector3(cx + i, y, cz + half), col);
-            Color colZ = (cz + i) % 10 == 0 ? Theme.Fade(Theme.Hex(0xFFFFFF), 0.16f) : Theme.Fade(Theme.Hex(0xFFFFFF), 0.06f);
-            DrawLine3D(new Vector3(cx - half, y, cz + i), new Vector3(cx + half, y, cz + i), colZ);
+            float fade = 1f - MathF.Abs(i) / (float)half;
+            fade *= fade;
+            bool boldX = (cx + i) % 10 == 0, boldZ = (cz + i) % 10 == 0;
+            var colX = Theme.Fade(Theme.Hex(0xFFFFFF), (boldX ? 0.2f : 0.07f) * fade);
+            var colZ = Theme.Fade(Theme.Hex(0xFFFFFF), (boldZ ? 0.2f : 0.07f) * fade);
+            float reach = half * MathF.Sqrt(MathF.Max(0f, 1f - (i / (float)half) * (i / (float)half)));   // a round patch
+            DrawLine3D(new Vector3(cx + i, y, cz - reach), new Vector3(cx + i, y, cz + reach), colX);
+            DrawLine3D(new Vector3(cx - reach, y, cz + i), new Vector3(cx + reach, y, cz + i), colZ);
         }
         DrawLine3D(new Vector3(-1000, y, 0), new Vector3(1000, y, 0), Theme.Fade(Theme.AxisX, 0.5f));
         DrawLine3D(new Vector3(0, y, -1000), new Vector3(0, y, 1000), Theme.Fade(Theme.AxisZ, 0.5f));
@@ -223,7 +264,7 @@ public sealed partial class EditorScene
             {
                 Motion = CharacterMotion.Stand, Feet = spawn, Facing = face,
                 WalkSpeed = GameSettings.WalkSpeed, RunSpeed = GameSettings.RunSpeed,
-            }, GetFrameTime());
+            }, Clock.Delta);
             if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(spawnRig);
             else spawnRig.Draw(CharacterLook.Explorer);
             DrawLine3D(spawn + new Vector3(0, 0.05f, 0), spawn + new Vector3(0, 0.05f, 0) + face * 1.4f, Theme.Good);
@@ -245,7 +286,7 @@ public sealed partial class EditorScene
             {
                 Motion = CharacterMotion.Stand, Feet = p, Facing = f, WalkSpeed = 2.5f, RunSpeed = 6f,
                 RightHand = grip + f * 0.08f, LeftHand = grip + f * 0.42f - right * 0.04f,
-            }, GetFrameTime());
+            }, Clock.Delta);
             guardRigs[i].Draw(CharacterLook.Crew(MathUtil.ParseHexColor(def.OutfitColor, Color.DarkGreen),
                                                  MathUtil.ParseHexColor(def.AccentColor, Color.Maroon)));
             DrawCylinderEx(grip, grip + f * 0.65f, 0.045f, 0.035f, 6, Theme.Hex(0x2A2A2A));

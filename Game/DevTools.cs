@@ -15,6 +15,17 @@ public static class DevTools
     public static bool HideHud;
     public static bool Textures = true;
     public static bool Bumps = true;
+    public static bool Wind = true;        // plants sway, leaves quiver
+    public static bool Ambience = true;    // falling leaves, butterflies, birds, mist
+    public static bool Foliage = true;     // the painted foliage layer
+    // Lighting engine (F3 menu, Lighting)
+    public static bool Shadows = true;
+    public static bool PointLights = true;
+    public static bool Specular = true;
+    public static bool AmbientOcclusion = true;
+    public static bool Bloom = true;
+    public static bool SunShafts = true;
+    public static bool ToneMapping = true;
 
     /// <summary>Game speed choices (time scale). Paused + "Step one frame" for frame-by-frame testing.</summary>
     public static readonly (string Name, float Scale)[] Speeds =
@@ -57,7 +68,8 @@ public static class StoryLog
 
     public static void Add(string text)
     {
-        entries.Add(new Entry(GetTime(), text));
+        RelicEngine.Core.EventLog.Add("story", "log", text);
+        entries.Add(new Entry(RelicEngine.Core.Clock.Now, text));
         if (entries.Count > Max) entries.RemoveAt(0);
     }
 

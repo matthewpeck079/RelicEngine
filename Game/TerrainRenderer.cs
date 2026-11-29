@@ -35,6 +35,13 @@ public sealed class TerrainRenderer
         int i0 = minX * Sub, i1 = (maxX + 1) * Sub, j0 = minZ * Sub, j1 = (maxZ + 1) * Sub;
         int nx = i1 - i0 + 1, nz = j1 - j0 + 1;
 
+        // The map as a plain array (much faster to look up than the dictionary, for every sample).
+        var dense = new (int H, int M)[maxX - minX + 1, maxZ - minZ + 1];
+        for (int x = 0; x < dense.GetLength(0); x++)
+            for (int z = 0; z < dense.GetLength(1); z++)
+                dense[x, z] = (int.MinValue, 0);
+        foreach (var kv in grid) dense[kv.Key.X - minX, kv.Key.Z - minZ] = kv.Value;
+
         var h = new float[nx, nz];
         var land = new bool[nx, nz];
         var mat = new int[nx, nz];
@@ -46,9 +53,12 @@ public sealed class TerrainRenderer
                 // so plateaus reach right to the edge of their blocks and cliffs fall just outside.
                 float best = float.MinValue;
                 int m = 0;
-                foreach (int cx in Touching(i))
-                    foreach (int cz in Touching(j))
-                        if (grid.TryGetValue((cx, cz), out var v) && v.H > best) { best = v.H; m = v.M; }
+                int cxa = FloorDiv(i), cza = FloorDiv(j);
+                int cxb = i - cxa * Sub == 0 ? cxa - 1 : cxa, czb = j - cza * Sub == 0 ? cza - 1 : cza;
+                // Same order as always (this cell, then the one before), so ties pick the same material.
+                for (int cx = Math.Min(cxa, maxX); cx >= Math.Max(cxb, minX); cx--)
+                    for (int cz = Math.Min(cza, maxZ); cz >= Math.Max(czb, minZ); cz--)
+                        if (dense[cx - minX, cz - minZ] is var v && v.H != int.MinValue && v.H > best) { best = v.H; m = v.M; }
                 land[a, b] = best > float.MinValue;
                 h[a, b] = land[a, b] ? best : Void;
                 mat[a, b] = m;
@@ -107,25 +117,28 @@ public sealed class TerrainRenderer
             Vector3 n = Vector3.Cross(v1 - v0, v2 - v0);
             float up = n.LengthSquared() > 1e-10f ? Vector3.Normalize(n).Y : 1f;
             // The material: from the highest land corner (the plateau this triangle belongs to).
-            var corners = new[] { p, q, r };
             int m = 0;
             float top = float.MinValue;
-            foreach (var c in corners)
-                if (land[c.A, c.B] && h[c.A, c.B] > top) { top = h[c.A, c.B]; m = mat[c.A, c.B]; }
+            if (land[p.A, p.B] && h[p.A, p.B] > top) { top = h[p.A, p.B]; m = mat[p.A, p.B]; }
+            if (land[q.A, q.B] && h[q.A, q.B] > top) { top = h[q.A, q.B]; m = mat[q.A, q.B]; }
+            if (land[r.A, r.B] && h[r.A, r.B] > top) { top = h[r.A, r.B]; m = mat[r.A, r.B]; }
 
             bool cliff = up < 0.62f;
             Surface surface = cliff ? Surface.Rock : SurfaceFor(m);
             var g = For(surface);
-            foreach (var c in corners)
-            {
-                Vector3 v = pos[c.A, c.B];
-                float vary = 0.86f + Noise(c.A + i0, c.B + j0, 7) * 0.2f;
-                Color baseColor = cliff ? Theme(0x7C766B) : MaterialColor(m);
-                if (!cliff && steepish[c.A, c.B] && h[c.A, c.B] > 0) vary *= 0.85f;   // darker rim at the top of a drop
-                g.Pos.Add(v);
-                g.Col.Add(Scale(baseColor, vary));
-            }
+            Color baseColor = cliff ? CliffColor : MaterialColor(m);
+            Corner(g, p, baseColor, cliff);
+            Corner(g, q, baseColor, cliff);
+            Corner(g, r, baseColor, cliff);
             tris++;
+        }
+
+        void Corner(Group g, (int A, int B) c, Color baseColor, bool cliff)
+        {
+            float vary = 0.86f + Noise(c.A + i0, c.B + j0, 7) * 0.2f;
+            if (!cliff && steepish[c.A, c.B] && h[c.A, c.B] > 0) vary *= 0.85f;   // darker rim at the top of a drop
+            g.Pos.Add(pos[c.A, c.B]);
+            g.Col.Add(Scale(baseColor, vary));
         }
     }
 
@@ -156,16 +169,17 @@ public sealed class TerrainRenderer
         Rlgl.EnableBackfaceCulling();
     }
 
-    static IEnumerable<int> Touching(int sample)
-    {
-        int c = (int)MathF.Floor(sample / (float)Sub);
-        yield return c;
-        if (sample - c * Sub == 0) yield return c - 1;
-    }
+    /// <summary>The cell a sample lies in (samples on a cell's edge also touch the cell before it).</summary>
+    static int FloorDiv(int sample) => (int)MathF.Floor(sample / (float)Sub);
 
     static Surface SurfaceFor(int m) => m switch { 0 => Surface.Ground, 1 => Surface.Rock, 2 => Surface.Stone, 4 => Surface.Bark, _ => Surface.None };
 
-    static Color MaterialColor(int m) => MathUtil.ParseHexColor(TileMapData.MaterialColor(m), Color.Gray);
+    // Worked out once: parsing the hex code for every corner made big maps slow to redraw while painting.
+    static readonly Color[] materialColors = Enumerable.Range(0, TileMapData.MaterialNames.Length)
+        .Select(m => MathUtil.ParseHexColor(TileMapData.MaterialColor(m), Color.Gray)).ToArray();
+    static readonly Color CliffColor = Theme(0x7C766B);
+
+    static Color MaterialColor(int m) => materialColors[Math.Clamp(m, 0, materialColors.Length - 1)];
 
     static Color Theme(int rgb) => new((byte)(rgb >> 16), (byte)((rgb >> 8) & 0xFF), (byte)(rgb & 0xFF), (byte)255);
 

@@ -20,13 +20,14 @@ public sealed class TreasureGlint : Entity
     static readonly Color GroundGlowColor = new((byte)255, (byte)180, (byte)50, (byte)45);
 
     readonly Vector3 position;   // on the surface
+    public Vector3 Spot => position;   // where it is (for tools that describe the level)
     readonly Player player;
-    readonly Action onCollected;
+    readonly Action<Vector3> onCollected;   // given where it was, for the pickup sparkle
     readonly float phase;
     float time;
     bool playerInRange;
 
-    public TreasureGlint(Vector3 surfacePosition, Player player, Action onCollected)
+    public TreasureGlint(Vector3 surfacePosition, Player player, Action<Vector3> onCollected)
     {
         position = surfacePosition;
         this.player = player;
@@ -43,7 +44,7 @@ public sealed class TreasureGlint : Entity
 
         if (playerInRange && Input.IsPressed(GameActions.Interact))
         {
-            onCollected();
+            onCollected(position + Vector3.UnitY * 0.1f);
             Destroy();
         }
     }

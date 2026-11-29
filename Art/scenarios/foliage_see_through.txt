@@ -1,0 +1,16 @@
+# Leaves between the camera and the player dissolve (and leaves right at the camera), so the player is never lost
+# in the plants: the same spot deep in the jungle undergrowth, with it off, then on. Compare the two pictures.
+level jungle_level.json
+at -24.45 0.05 -50.08
+face 0.41 0.91
+camera 0 0.2 5
+waituntil player.State == Grounded 2
+set FoliageSeeThroughRadius 0
+set FoliageNearFadeWhole 0
+wait 0.2
+shot buried_off
+set FoliageSeeThroughRadius 0.9
+set FoliageNearFadeWhole 1.8
+wait 0.2
+shot buried_on
+expect player.State == Grounded

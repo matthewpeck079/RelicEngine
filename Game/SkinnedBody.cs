@@ -33,7 +33,7 @@ public sealed unsafe class SkinnedBody
     public static SkinnedBody? Get(string name)
     {
         if (cache.TryGetValue(name, out var b)) return b;
-        string path = Path.Combine(ModelLibrary.Folder, name + ".glb");
+        string path = ModelLibrary.PathFor(name);
         SkinnedBody? body = null;
         if (File.Exists(path))
         {
@@ -64,7 +64,12 @@ public sealed unsafe class SkinnedBody
             if (index[b] < 0) return;
         }
 
-        for (int i = 0; i < model.MaterialCount; i++) model.Materials[i].Shader = ModelShading.Shader;
+        for (int i = 0; i < model.MaterialCount; i++)
+        {
+            model.Materials[i].Shader = ModelShading.Shader;
+            // The PS1 body's painted face: square pixels, not smoothed.
+            if (GameSettings.Ps1Look) SetTextureFilter(model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture, TextureFilter.Point);
+        }
 
         // Our idea of each bone in the bind pose (the model faces +Z, its right is -X).
         Vector3 Head(RigBone b) => model.BindPose[index[(int)b]].Translation;
@@ -104,7 +109,9 @@ public sealed unsafe class SkinnedBody
 
         Rlgl.DisableBackfaceCulling();
         ModelShading.SetSurface(Surface.None);
+        ModelShading.SetRim(GameSettings.Ps1Look ? 0f : 0.18f);
         DrawModel(model, Vector3.Zero, 1f, Color.White);
+        ModelShading.SetRim(0f);
         Rlgl.EnableBackfaceCulling();
     }
 

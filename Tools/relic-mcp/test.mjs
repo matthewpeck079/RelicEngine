@@ -1,7 +1,8 @@
 // End-to-end test of the MCP server through JSON-RPC, the way a client uses it.
 //   node Tools/relic-mcp/test.mjs          everything (minutes: builds, runs the game)
 //   node Tools/relic-mcp/test.mjs --quick  only the tools that read files (seconds)
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,9 +11,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
 const quick = process.argv.includes("--quick");
 const started = Date.now();
+const require_spawn = (exe, args, cwd) => spawnSync(exe, args, { cwd, encoding: "utf8" }).stdout;
 const server = spawn(process.execPath, [path.join(here, "server.mjs")], { stdio: ["pipe", "pipe", "inherit"] });
 
 let buf = "", nextId = 1;
+const notifications = [];
 const waiting = new Map();
 server.stdout.on("data", (d) => {
   buf += d;
@@ -21,15 +24,16 @@ server.stdout.on("data", (d) => {
     const line = buf.slice(0, i); buf = buf.slice(i + 1);
     let msg;
     try { msg = JSON.parse(line); } catch { console.log("NOT JSON ON STDOUT:", line); failed++; continue; }
+    if (msg.method) { notifications.push(msg); continue; }   // progress notifications and the like
     waiting.get(msg.id)?.(msg); waiting.delete(msg.id);
   }
 });
 const rpc = (method, params) => new Promise((res) => { const id = nextId++; waiting.set(id, res); server.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
 
 let failed = 0, passed = 0;
-async function call(name, args, check, { expectError = false } = {}) {
+async function call(name, args, check, { expectError = false, progress } = {}) {
   const t = Date.now();
-  const msg = await rpc("tools/call", { name, arguments: args });
+  const msg = await rpc("tools/call", { name, arguments: args, ...(progress ? { _meta: { progressToken: progress } } : {}) });
   const r = msg.result ?? {};
   const text = r.content?.[0]?.text ?? JSON.stringify(msg.error);
   let ok = !msg.error && (expectError === null || !!r.isError === expectError), why = ok ? "" : `isError=${r.isError} ${msg.error ? JSON.stringify(msg.error) : ""}`;
@@ -104,6 +108,100 @@ await call("settings_set", { name: "WindowTitle", value: "x" }, has("const"), { 
   ok ? passed++ : failed++;
 }
 
+// ---- compiler-accurate C# tools (Tools/RelicRoslyn)
+{
+  await call("cs_references", { symbol: "GameScene.DrawWorld" }, has("Editor/GymSession.cs", " W  GameScene.DrawWorld ="));
+  await call("cs_references", { symbol: "Tunables.SetPair", include_tests: true }, has("Program.cs", "Tests/TunablesTests.cs"));
+  await call("cs_callers", { symbol: "MapTool.Analyse" }, has("GymSession.Attach"));
+  await call("cs_callers", { symbol: "GymSession.Attach", callees: true }, has("MapTool.Analyse"));
+  await call("cs_implementations", { symbol: "Entity" }, has("Player [class]", "Enemy [class]"));
+  await call("cs_definition", { symbol: "Name" }, has("matches", "Entity.Name"), { expectError: true });
+  await call("cs_symbols", { query: "DrawWorld" }, has("GameScene.DrawWorld [field]"));
+  await call("cs_stacktrace", { trace: "at RelicEngine.Game.Player.FixedUpdate(Single dt)\n at RelicEngine.Editor.ScenarioRunner.<Run>d__7.MoveNext()\n at System.Linq.Enumerable.ToList(IEnumerable`1 source)" },
+    has("Game/Player.cs:", "Editor/ScenarioRunner.cs:", "(library)"));
+  // the same errors and warnings as the real build
+  const real = spawnSync("dotnet", ["build", path.join(root, "RelicEngine.csproj"), "-nologo", "-v", "q", "--no-incremental", `-p:OutDir=${path.join(os.tmpdir(), "relic-roslyn-realbuild")}${path.sep}`], { cwd: root, encoding: "utf8" });   // its own output folder: a running game can't lock it
+  const realErr = +(real.stdout.match(/(\d+) Error\(s\)/)?.[1] ?? -1), realWarn = +(real.stdout.match(/(\d+) Warning\(s\)/)?.[1] ?? -1);
+  await call("cs_diagnostics", {}, (t) => { const m = t.match(/(\d+) errors, (\d+) warnings/); return (m && +m[1] === realErr && +m[2] === realWarn) || `cs_diagnostics says ${m?.[0]}, dotnet build says ${realErr} errors, ${realWarn} warnings`; }, { expectError: realErr > 0 });
+  // a rename preview writes nothing
+  const hashes = () => ["Game", "Editor", "Core", "Tests"].flatMap((d) => fs.readdirSync(path.join(root, d), { recursive: true }).filter((f) => f.endsWith(".cs") && !/\b(bin|obj)\b/.test(f)).map((f) => fs.readFileSync(path.join(root, d, f)).toString("base64").length + ":" + f)).join("|");
+  const h0 = hashes();
+  await call("cs_rename", { symbol: "Hud.LinesWaiting", new_name: "QueuedLines" }, has("PREVIEW (nothing written)", "Game/Hud.cs", "QueuedLines"));
+  await call("cs_rename", { symbol: "Hud.LinesWaiting", new_name: "Subtitle" }, has("would add compile errors", "CS0102"));
+  console.log(hashes() === h0 ? "PASS  cs_rename previews changed nothing on disk" : (failed++, "FAIL  a cs_rename preview changed files"));
+  await call("cs_unused", {}, has("unused", "public members are left out"));
+  // a real rename on a copy of the code: declaration and calls renamed, nothing else changed, still compiles
+  const copy = path.join(os.tmpdir(), "relic-roslyn-selftest");
+  fs.rmSync(copy, { recursive: true, force: true });
+  for (const d of ["Core", "Game", "Editor", "Tests"]) fs.cpSync(path.join(root, d), path.join(copy, d), { recursive: true, filter: (s) => !/[\\/](bin|obj)([\\/]|$)/.test(s.slice(root.length)) });
+  for (const f of ["RelicEngine.csproj", "Program.cs"]) fs.copyFileSync(path.join(root, f), path.join(copy, f));
+  for (const [from, to] of [["obj/Debug/net8.0", "obj/Debug/net8.0"], ["Tests/obj/Debug/net8.0", "Tests/obj/Debug/net8.0"]]) {
+    fs.mkdirSync(path.join(copy, to), { recursive: true });
+    for (const f of fs.existsSync(path.join(root, from)) ? fs.readdirSync(path.join(root, from)).filter((x) => x.endsWith(".cs")) : []) fs.copyFileSync(path.join(root, from, f), path.join(copy, to, f));
+  }
+  fs.mkdirSync(path.join(copy, "bin/Debug/net8.0"), { recursive: true }); fs.copyFileSync(path.join(root, "bin/Debug/net8.0/Raylib-cs.dll"), path.join(copy, "bin/Debug/net8.0/Raylib-cs.dll"));
+  fs.mkdirSync(path.join(copy, "Tests/bin/Debug/net8.0"), { recursive: true });
+  for (const f of fs.readdirSync(path.join(root, "Tests/bin/Debug/net8.0")).filter((x) => /^xunit.*\.dll$/.test(x))) fs.copyFileSync(path.join(root, "Tests/bin/Debug/net8.0", f), path.join(copy, "Tests/bin/Debug/net8.0", f));
+  const exe = path.join(root, "Tools/RelicRoslyn/bin/Release/net8.0/RelicRoslyn.exe"), target = path.join(copy, "Editor/GymSession.cs");
+  const before = fs.readFileSync(target, "utf8");
+  const run = (...a) => JSON.parse((require_spawn(exe, a, copy)).trim().split(/\r?\n/).pop());
+  const ren = run("rename", "GymSession.Observe", "ObserveWorld", "--apply");
+  const after = fs.readFileSync(target, "utf8");
+  const ok = ren.ok && ren.result.applied && after.replaceAll("ObserveWorld", "Observe") === before && after.includes("ObserveWorld(") && run("diagnostics").result.errors === 0;
+  console.log(ok ? "PASS  cs_rename --apply on a copy: only the name changed, line endings kept, still compiles" : (failed++, "FAIL  rename round trip: " + JSON.stringify(ren).slice(0, 400)));
+  fs.rmSync(copy, { recursive: true, force: true });
+}
+
+// ---- self-checks of the level lint and the pacing analysis (made-up levels and event logs, one of each case)
+for (const [file, what] of [["lint.test.mjs", "level_lint finds each kind of mistake"], ["pacing.test.mjs", "pacing classifies each second"]]) {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, [path.join(here, file)], { encoding: "utf8" });
+  const ok = r.status === 0;
+  console.log(`${ok ? "PASS" : "FAIL"}  ${file} (${what})${ok ? "" : "\n" + r.stdout}`);
+  ok ? passed++ : failed++;
+}
+await call("level_lint", { level: "test_level.json" }, has("platform-1", "check"));
+await call("level_lint", { level: "boat_level.json" }, has("no mistakes found"));
+await call("level_lint", { level: "nope_level.json" }, null, { expectError: true });
+
+// ---- protocol: resources, prompts
+{
+  const pass = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); ok ? passed++ : failed++; };
+  pass(!!(init.result?.capabilities?.resources && init.result?.capabilities?.prompts), "initialize advertises resources and prompts");
+  const res = (await rpc("resources/list", {})).result?.resources ?? [];
+  pass(["relic://levels/jungle_level.json", "relic://docs/CLAUDE.md", "relic://tips/inbound-shovel-tips.md", "relic://scenarios/jump.txt"].every((u) => res.some((r) => r.uri === u)), `resources/list (${res.length}): levels, docs, tips, scenarios`);
+  const rd = (await rpc("resources/read", { uri: "relic://levels/test_level.json" })).result?.contents?.[0];
+  pass(rd?.mimeType === "application/json" && rd.text.includes("\"boxes\""), "resources/read gives a level's text");
+  pass((await rpc("resources/read", { uri: "relic://docs/../../Program.cs" })).error?.code === -32002, "resources/read refuses anything not listed");
+  const pl = (await rpc("prompts/list", {})).result?.prompts ?? [];
+  pass(["new-feature", "tune-move", "playtest-level", "new-level"].every((n) => pl.some((p) => p.name === n)), "prompts/list has the four workflows");
+  const pg = (await rpc("prompts/get", { name: "playtest-level", arguments: { level: "jungle_level.json" } })).result;
+  pass(/play_start/.test(pg?.messages?.[0]?.content?.text ?? "") && /jungle_level\.json/.test(pg.messages[0].content.text), "prompts/get fills in the workflow");
+  pass((await rpc("prompts/get", { name: "new-level", arguments: {} })).error?.code === -32602, "prompts/get wants its required arguments");
+}
+// ---- the story across levels, and stable line ids (only ever given in a throwaway level here)
+await call("story_lint", { skip_map: true }, has("Story flow", "boat_level.json -> jungle_level.json", "jungle_level.json -> temple_level.json", "lines in"));
+{
+  const lv = path.join(root, "Content", "Levels", "mcp_story_selftest.json");
+  const backups = () => (fs.existsSync(path.join(root, "LevelBackups")) ? fs.readdirSync(path.join(root, "LevelBackups")).filter((f) => f.startsWith("mcp_story_selftest_")) : []);
+  fs.writeFileSync(lv, JSON.stringify({ name: "Story selftest", playerSpawn: [0, 0, 0], startSubtitle: "Here we are.", boxes: [
+    { position: [0, -0.5, 0], size: [20, 1, 20], color: "#556644", tag: "ground" },
+    { position: [3, 1, 0], size: [2, 2, 2], color: "#FFFFFF", tag: "talk", solid: false, hidden: true, say: "Sully: Look at this!\nNate: I see it." },
+  ] }, null, 2));
+  await call("lines_export", { assign_ids: true, level: "mcp_story_selftest.json" }, has("mcp_story_selftest.json: gave 2 id(s)"));
+  // the reply previews only the first rows; the conversation's second line is in the file
+  console.log(fs.readFileSync(path.join(root, "Art", "story", "lines.csv"), "utf8").includes("mcp_story_selftest.say.001-1") ? (passed++, "PASS  lines.csv has each conversation line's id") : (failed++, "FAIL  lines.csv lacks mcp_story_selftest.say.001-1"));
+  const ids1 = JSON.parse(fs.readFileSync(lv, "utf8"));
+  console.log(ids1.boxes[1].sayId === "mcp_story_selftest.say.001" && ids1.startSubtitleId === "mcp_story_selftest.start.001" ? (passed++, "PASS  ids written into the level") : (failed++, "FAIL  ids not written: " + JSON.stringify(ids1)));
+  await call("lines_export", { assign_ids: true, level: "mcp_story_selftest.json" }, (t) => !/gave [1-9]/.test(t) || "gave ids again: they must stay put");
+  ids1.boxes.push({ ...ids1.boxes[1], position: [9, 1, 0], tag: "talk-copy" });   // a copied trigger keeps its id
+  fs.writeFileSync(lv, JSON.stringify(ids1, null, 2));
+  await call("story_lint", { level: "mcp_story_selftest.json", skip_map: true }, has("id mcp_story_selftest.say.001 is used 2 times", "speakers: Sully 2, Nate 2"), { expectError: true });
+  fs.rmSync(lv, { force: true });
+  for (const b of backups()) fs.rmSync(path.join(root, "LevelBackups", b), { force: true });
+  await call("lines_export", {}, has("lines from"));   // refresh lines.csv without the throwaway level
+}
+
 // ---- code_edit / code_write round trip in scratch area inside the root
 const tmpCode = "Tools/relic-mcp/mcp_selftest.tmp.txt";
 await call("code_write", { file: tmpCode, content: "alpha\nbeta\n" }, has("Wrote"));
@@ -114,7 +212,19 @@ fs.rmSync(path.join(root, tmpCode));
 
 if (!quick) {
   await call("blender_run", { code: "import bpy\nprint('BLENDER', bpy.app.version_string)" }, has("BLENDER"));
-  await call("check", { level: "fast" }, has("PASS"));
+  const before = notifications.length;
+  await call("check", { level: "fast" }, (t) => t.includes("PASS") && notifications.slice(before).filter((n) => n.method === "notifications/progress" && n.params.progressToken === "chk").length >= 3 || "no progress notifications", { progress: "chk" });
+  const rising = notifications.slice(before).map((n) => n.params.progress);
+  console.log(rising.every((v, i) => i === 0 || v > rising[i - 1]) ? "PASS  progress always rises" : (failed++, "FAIL  progress always rises " + rising));
+  if (rising.every((v, i) => i === 0 || v > rising[i - 1])) passed++;
+  // feel: measure the jump, then tune JumpVelocity to a target airtime (runs are deterministic: 0.75 s is at 8.75)
+  await call("feel_measure", { scenario: "jump" }, (t) => /airtime = 0\.\d+/.test(t) && /peak = /.test(t) || "no measurements");
+  await call("feel_measure", { scenario: "jump", set: { JumpVelocity: 8.75 } }, has("airtime = 0.75"));
+  await call("feel_tune", { scenario: "jump", targets: { airtime: 0.75 }, params: { JumpVelocity: [6, 10] }, budget: 8 }, (t) => /airtime: wanted 0\.75, got 0\.7[3-7]/.test(t) && t.includes("settings_set JumpVelocity=") || "didn't get close", { progress: "feel" });
+  await call("feel_tune", { scenario: "jump", targets: { airtime: 0.7 }, params: { NotASetting: [0, 1] } }, has("isn't a number setting"), { expectError: true });
+  // pictures spread over a level, and the pacing of a short bot run
+  await call("level_sweep", { level: "test_level.json", count: 3 }, (t, r) => t.includes("3 of 3 pictures") && r.content.filter((c) => c.type === "image").length >= 1 || "no pictures");
+  await call("pacing", { level: "test_level.json", seconds: 20 }, has("Pacing of the flow-field bot", "Made of:", "pacing.png"));
   await call("scenario", { name: "jump" }, has("scenario jump: exit 0"));
   await call("scenario", { script: "level test_level.json\nat spawn\nwait 0.2\nexpect player.Position.Y > 9999\n" }, has("Failures:"), { expectError: true });
   await call("scenario", { script: "level test_level.json\nat spawn\nwait 0.2\nshot look\nexpect player.State == Grounded\n", save_as: "mcp_selftest", accept: true }, has("Accepted as the baseline"));
@@ -132,7 +242,42 @@ if (!quick) {
   await call("anim_watch", { move: "running_jump" }, (t) => /Grounded -> Airborne/.test(t) && /airborne 0\.\d+s/.test(t) && t.includes("anim.png") || "no jump in the strip");
   await call("anim_watch", { moves: "hold left\nwait 0.5", set: { JumpVelocity: 8 } }, has("set JumpVelocity 8", "anim.png"));
   await call("probe_names", {}, has("player"));
+
+  // ---- Claude plays: a live turn-based session, the way a player would (walk at the cliff, jump, grab, climb)
+  await call("play_turn", { commands: "wait 1" }, has("no play session"), { expectError: true });
+  await call("play_start", { level: "test_level.json" }, has("turn 0", "around you", "ledge cliff-1"));
+  await call("play_turn", { commands: "hold forward run\nwait 0.35\npress jump\nwait 0.9\nrelease all" }, has("Grounded -> Airborne"));
+  await call("play_turn", { commands: "hold forward\npress jump\nwaitfor grounded 3\nrelease all\nwait 0.3" }, has("-> Hanging", "ClimbingUp -> Grounded", "cliff-1: you're standing on it"));
+  await call("play_turn", { commands: "at 0 5 0" }, has("isn't something a player can do"), { expectError: true });
+  await call("play_turn", { commands: "look 90" }, has("look 90:", "camera heading"));
+  const ended = await call("play_end", { notes: "selftest" }, has("SESSION ENDED", "recording:", "session.relicrec"));
+  const playFolder = ended.match(/pictures in (Art\/shots\/play_[^\s,]+)/)?.[1];
+  const recPath = ended.match(/recording: (\S+)/)?.[1];
+  if (recPath) await call("replay", { file: recPath }, has("Player at -0.00 2.50 -3.50"));   // the recording replays exactly to where the session ended
+  // every frame of it checks out against the state the recording kept, and a changed setting is caught at the first jump
+  if (recPath) await call("replay_verify", { file: recPath, twice: true }, has("Replay check: EXACT", "the same fingerprint both times"));
+  if (recPath) await call("replay_verify", { file: recPath, set: ["JumpVelocity=9"] }, has("WENT DIFFERENTLY", "player differed", "Settings differ from the recording (JumpVelocity=9)"));
+  if (playFolder) fs.rmSync(path.join(root, playFolder), { recursive: true, force: true });
   // model_build is left out on purpose: it rewrites the real models in Content/Models.
+
+  // ---- learning bots (only where the learning tools are installed: RELIC_AI_HOME, default H:\RelicEngineAI)
+  const aiHome = process.env.RELIC_AI_HOME || "H:\\RelicEngineAI";
+  if (!fs.existsSync(path.join(aiHome, "venv", "Scripts", "python.exe"))) console.log(`SKIP  learning bots: no learning tools at ${aiHome}`);
+  else {
+    const run = `mcp_selftest_${Date.now()}`, runPath = path.join(aiHome, "runs", run);
+    await call("rl_train", { level: "test_level.json", minutes: 1, envs: 2, name: run }, has("Training test_level.json"));
+    let st = "";
+    for (let i = 0; i < 24 && !/FINISHED|FAILED|STOPPED/.test(st); i++) { await new Promise((r) => setTimeout(r, 10000)); st = await call("rl_status", { run }, has(run)); }
+    console.log(/FINISHED/.test(st) ? "PASS  rl training finished" : (failed++, "FAIL  rl training didn't finish: " + st.slice(0, 300)));
+    await call("rl_report", { run }, (t) => /cells of 1 m reached/.test(t) && fs.existsSync(path.join(runPath, "heatmap.png")) || "no coverage or heatmap");
+    // an episode saved the way the bots save theirs must replay exactly with the run's own copy of the game
+    const v = (await import("node:child_process")).spawnSync(path.join(aiHome, "venv", "Scripts", "python.exe"), ["verify_replay.py", path.join(runPath, "game"), "test_level.json", runPath], { cwd: path.join(root, "Tools", "relic-rl"), encoding: "utf8" });
+    console.log(v.status === 0 ? `PASS  ${v.stdout.trim()}` : (failed++, `FAIL  verify_replay: ${v.stdout}${v.stderr}`));
+    const recs = fs.existsSync(path.join(runPath, "recordings")) ? fs.readdirSync(path.join(runPath, "recordings")) : [];
+    if (recs.length) await call("rl_replay", { run, recording: recs[0] }, has("Build: the same one it was recorded with"));
+    await call("rl_replay", { run, recording: "..\\..\\config.json" }, has("no recording"), { expectError: true });
+    fs.rmSync(runPath, { recursive: true, force: true });
+  }
   await call("wiring", { names: ["Glints"] }, has("Glints"));
 
   // ---- sound lab (builds Tools/SoundLab; never opens an audio device)

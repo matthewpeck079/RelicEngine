@@ -12,3 +12,5 @@ Art/shots/
 selftest/
 publish_log.txt
 Art/explorer_log.txt
+__pycache__/
+kiloHearts.log

@@ -1,0 +1,66 @@
+# Movement feel fixes, on the test level (it doesn't change under us):
+#  1. A full-speed reversal skids to a stop and runs back on the same line (it used to loop round sideways).
+#  2. Hopping off a 1 m box while moving lands normally (LandingSoftSpeed 12; at 9 it counted as a hard landing and rolled).
+#  3. Hanging, holding toward the wall climbs on top, as jump does (ClimbHoldTime).
+#  4. Jumps don't hang at the top (ApexFloat 1): a standing jump is down in about 0.65 s (it was 0.73 s), same 1.28 m peak.
+level test_level.json
+
+# 4: a standing jump, no floaty hang
+at -10 0.05 24
+face 1 0
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+trace stand_jump
+record stand_jump every 2
+press jump
+wait 0.1
+waituntil player.State == Grounded 0.6
+stop
+
+# 1: the reversal
+at -10 0.05 20
+face 1 0
+camera 0 0.3 6          # behind: forward = +x
+wait 0.3
+trace reversal
+hold forward run
+wait 1.0
+release forward
+hold back
+wait 0.15
+expect player.Velocity.hlength < 2        # skidding to a stop, not swinging round
+wait 0.6
+expect player.Position.Z ~ 20 0.05        # back along the same line
+expect player.Velocity.X ~ -7.8 0.05      # running back at full sprint
+release all
+stop
+
+# 2: hop off the 1 m platform while walking
+at -6 1.05 2.6
+face 0 1
+camera 0 0.2 5
+waituntil player.State == Grounded 2
+trace hop_off
+hold forward
+press jump
+wait 0.1
+waitfor grounded 3
+expect player.Rolls == 0
+expect player.landingTimer == 0
+release all
+stop
+
+# 3: grab the 2.5 m cliff step, then hold forward to climb on top
+at 0 0.05 -1.4
+face 0 -1
+camera 0 0.2 5
+waituntil player.State == Grounded 2
+record climb every 2
+hold forward
+press jump
+waituntil player.State == Hanging 1.5
+wait 0.6
+waituntil player.State == Grounded 1.5
+expect player.Position.Y ~ 2.5 0.1        # on top of the step
+release all
+stop

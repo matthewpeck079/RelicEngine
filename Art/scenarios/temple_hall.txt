@@ -1,0 +1,18 @@
+# The temple's entrance hall: walk from the entrance down the processional runner and up the three-step dais
+# (0.25 m steps, walked without jumping) to the sealed door, where the story line plays.
+level temple_level.json
+debugdraw on
+
+waituntil player.State == Grounded 2
+camera 0 0.25 6
+record temple_hall every 6
+hold forward
+waituntil player.Position.Z > 20.2 6
+release all
+wait 0.3
+stop
+expect player.State == Grounded
+expect player.Position.Y ~ 0.75 0.05      # on top of the dais
+expect player.Position.Z > 20.2
+events temple_hall_events
+shot temple_hall_door

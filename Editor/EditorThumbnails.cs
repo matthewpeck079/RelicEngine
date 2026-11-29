@@ -61,18 +61,19 @@ public static class Thumbnails
         var decor = new DecorRenderer(scratch.Decor, Background);
         lighting ??= new WorldLighting(Light, Background);
         ModelShading.Configure(Light, Background);
+        LightEngine.Neutral();   // pictures of things: no level shadows or torches on them
 
-        var rt = LoadRenderTexture(Width, Height);
+        var rt = LoadRenderTexture(Width * 2, Height * 2);   // twice the size it's shown at: crisp edges
         BeginTextureMode(rt);
         ClearBackground(Background);
-        DrawRectangleGradientV(0, 0, Width, Height, Theme.Hex(0xF0E2BE), Theme.Hex(0xD3BA8A));
+        DrawRectangleGradientV(0, 0, Width * 2, Height * 2, Theme.Hex(0xFAF4E4), Theme.PanelAlt);   // fades into the card it sits on
         BeginMode3D(cam);
         Surfaces.Bind();
         lighting.Begin(cam);
         ModelShading.SetCamera(cam.Position);
         LevelDrawing.DrawColliders(world.Colliders.Concat(extra), cam, lighting, 1e6f);
         lighting.SetSurface(Surface.None);
-        decor.Draw(cam);
+        decor.Draw(cam, float.MaxValue, lighting);
         lighting.End();
         decor.DrawTransparent(cam);
         EditorScene.DrawMarkers(scratch, showCollision: true, thumbnail: true);

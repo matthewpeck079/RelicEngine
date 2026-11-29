@@ -1,0 +1,19 @@
+﻿id,level,kind,speaker,text,chars,seconds,trigger,where
+boat_level.cutscene.001,boat_level.json,cutscene,,The boat goes down... swim for the shore.,41,2.7,(RPG ambush cutscene),
+boat_level.start.001,boat_level.json,start,,"Four hundred years on the sea floor, and it's finally on deck. Now get it home.",79,5.3,(level start),
+boat_level.say.001,boat_level.json,say,,"Barnacles, iron bands... and a lock nobody's opened since it went down.",71,4.7,coffin-say,-0.4 3.4 2.0
+boat_level.say.002,boat_level.json,say,,Good view from up here. Nothing but sea... for now.,51,3.4,roof-say,0.0 6.1 -11.0
+jungle_level.start,jungle_level.json,start,,"Made it ashore. No boat, no radio. The temple has to be north, past the falls.",78,5.2,(level start),
+jungle_level.say.hollow-say,jungle_level.json,say,,"A shrine, out here? Somebody wanted this found. Or didn't.",58,3.9,hollow-say,22.1 1.3 -45.0
+jungle_level.say.river-say,jungle_level.json,say,,"The bridge is long gone. Those stones, then... that vine.",57,3.8,river-say,0.0 1.5 -44.0
+jungle_level.say.river-checkpoint,jungle_level.json,say,,Still dry. Mostly.,18,1.5,river-checkpoint,8.0 1.5 -20.3
+jungle_level.say.climb-say,jungle_level.json,say,,"Dead end. Jump across, to the right.",36,2.4,climb-say,4.1 5.8 -7.3
+jungle_level.say.cliff-say,jungle_level.json,say,,"Up the old carvings... or the long way round, by the stairs.",60,4.0,cliff-say,-0.5 1.5 -9.8
+jungle_level.say.top-checkpoint,jungle_level.json,say,,There it is. The temple. El Dorado... maybe.,44,2.9,top-checkpoint,0.0 10.5 -3.8
+jungle_level.say.bridge-say,jungle_level.json,say,,This bridge has seen better centuries.,38,2.5,bridge-say,0.0 10.3 17.3
+jungle_level.say.ravine-say,jungle_level.json,say,,A bar across... or down and up the old carvings.,48,3.2,ravine-say,0.0 10.5 33.0
+jungle_level.say.temple-checkpoint,jungle_level.json,say,,Up the steps... what's left of them.,36,2.4,temple-checkpoint,0.0 10.5 46.0
+jungle_level.say.temple-door,jungle_level.json,say,,Here goes nothing.,18,1.5,temple-door,0.0 19.5 61.8
+jungle_level.cutscene.temple-door,jungle_level.json,cutscene,,Into the temple of El Dorado...,31,2.1,temple-door,0.0 19.5 61.8
+temple_level.start.001,temple_level.json,start,,"Cool air, old stone. Nobody's been in here for a long, long time.",65,4.3,(level start),
+temple_level.say.001,temple_level.json,say,,Sealed. There has to be a way through... (To be continued: the temple's insides come next.),91,6.1,inner-door-say,0.0 1.5 19.5

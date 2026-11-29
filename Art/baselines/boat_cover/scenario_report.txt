@@ -1,0 +1,22 @@
+Scenario boat_cover.txt
+
+    31    0.517s  line 4   level boat_level.json (already open) player at 0.00 2.10 -5.00, Grounded
+    31    0.517s  line 5   wait 0.3                           player at 0.00 2.10 -5.00, Grounded
+    49    0.817s  line 6   at 2.55 2.1 -5.5                   player at 2.55 2.10 -5.50, Airborne
+    50    0.833s  line 7   face 1 0                           player at 2.55 2.10 -5.50, Grounded
+  2101   35.017s  line 8   PASS waituntil count.EnemyBoat >= 1: 2051 frames player at 2.55 2.10 -5.50, Grounded
+  2101   35.017s  line 9   wait 8                             player at 2.55 2.10 -5.50, Grounded
+  2581   43.017s  line 10  PASS player.Health == 100          player at 2.55 2.10 -5.50, Grounded
+  2581   43.017s  line 11  wait 2                             player at 2.55 2.10 -5.50, Grounded
+  2701   45.017s  line 12  PASS player.Health == 100          player at 2.55 2.10 -5.50, Grounded
+  2701   45.017s  line 13  wait 2                             player at 2.55 2.10 -5.50, Grounded
+  2821   47.017s  line 14  PASS player.Health == 100          player at 2.55 2.10 -5.50, Grounded
+  2821   47.017s  line 15  wait 2                             player at 2.55 2.10 -5.50, Grounded
+  2941   49.017s  line 16  PASS player.Health == 100          player at 2.55 2.10 -5.50, Grounded
+  2941   49.017s  line 17  wait 2                             player at 2.55 2.10 -5.50, Grounded
+  3061   51.017s  line 18  PASS player.Health == 100          player at 2.55 2.10 -5.50, Grounded
+  3061   51.017s  line 19  events cover_events: 30 (12 aim, 11 shot, 4 added, 2 state, 1 log) player at 2.55 2.10 -5.50, Grounded
+  3061   51.017s  line 20  shot starboard_cover               player at 2.55 2.10 -5.50, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

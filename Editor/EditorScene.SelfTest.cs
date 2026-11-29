@@ -79,6 +79,53 @@ public sealed partial class EditorScene
     internal Vector2 ScreenOf(Vector3 p) => Raylib_cs.Raylib.GetWorldToScreen(p, cam);
     internal bool TestGroundUnder(Vector2 screen, out Vector3 p) => SurfaceUnder(screen, out p);
 
+    // For the new-tools part of the self-test.
+    internal bool TestAltDrag;
+    internal void TestFind(string query) { findQuery = query; findCachedFor = "\0"; }
+    internal List<(int Tab, PaletteEntry Entry)> TestFindResults() => FindResults();
+    internal int TestPaletteTab => EditorSession.PaletteTab;
+    internal string TestStampTitle => EditorSession.StampTitle;
+    internal (int X, int Z) TestCellAt(Vector2 screen) => CellUnder(screen, out var c) ? c : (int.MinValue, int.MinValue);
+    internal void TestSetBrush(Brush b, int size) { EditorSession.Brush = b; EditorSession.BrushSize = size; }
+    internal void TestPick(Sel s) => EditorSession.Selected = s;
+    internal string? TestRecoverOffered => dialog == Dialog.Recover ? recoverPath : null;
+    internal void TestRecover(bool yes) { RecoverUnsavedWork(yes); dialog = Dialog.None; }
+    internal void TestAutosave() => Autosave();
+    internal void TestMarkDirty() => EditorSession.Dirty = true;
+    internal void TestRebuild() => Rebuild();
+    /// <summary>Every problem the level check finds, serious or not (for the --map tool).</summary>
+    internal List<(string Text, bool Serious)> TestCheckAll() => CheckLevel().Select(p => (p.Text, p.Serious)).ToList();
+
+    internal List<string> TestCheckLevel() => CheckLevel().Where(p => p.Serious).Select(p => p.Text).ToList();
+
+    /// <summary>Places a picture from any tab (like dragging it in from the bar); returns what it added.</summary>
+    internal List<Sel> PlaceForTest(string title, Vector3 at)
+    {
+        for (int t = 0; t < Palette.Tabs.Length; t++)
+            if (Palette.For(t, L).FirstOrDefault(e => e.Title == title) is PaletteEntry e)
+            {
+                Place(e, at, false);
+                return Selection.ToList();
+            }
+        return new List<Sel>();
+    }
+    internal int TestBrushCount(int size)
+    {
+        int keep = EditorSession.BrushSize;
+        EditorSession.BrushSize = size;
+        int n = BrushCells((0, 0)).Count();
+        EditorSession.BrushSize = keep;
+        return n;
+    }
+
+    /// <summary>Opens a level like the Open dialog does (and so may offer unsaved changes back).</summary>
+    internal void OpenForTest2(string file)
+    {
+        dialog = Dialog.None;
+        EditorSession.Dirty = false;   // (the test's change isn't autosaved again on the way out)
+        OpenLevel(file);
+    }
+
     /// <summary>Same as New level with a start world picked; returns the level check's problems.</summary>
     internal List<string> NewFromStartForTest(int start)
     {

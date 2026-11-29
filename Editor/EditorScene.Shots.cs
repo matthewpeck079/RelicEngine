@@ -16,6 +16,7 @@ public sealed partial class EditorScene
         menuOpen = false;
         EditorSession.Advanced = false;
         SetTool(Tool.Select);
+        recoverPath = null;
         statusTimer = 0f;
         switch (n)
         {
@@ -83,6 +84,48 @@ public sealed partial class EditorScene
                 menuOpen = false;
                 EditorSession.Selected = new Sel(Kind.Spawn, 0);
                 return "22_player_start_selected";
+            case 22:
+                EditorSession.Selected = null;
+                findQuery = "wall";
+                findCachedFor = "\0";
+                return "23_find";
+            case 23:
+            {
+                findQuery = "";
+                Vector3 c = CenterPoint();
+                Place(Palette.For(0, L).First(e => e.Title == "Block"), c + new Vector3(3, 0, 0), false);
+                SetOnSelection(t => t.Climbable = true);
+                EditorSession.Distance = 14f;
+                UpdateCamera();
+                return "24_reach_ruler";
+            }
+            case 24:
+            {
+                Vector3 c = CenterPoint();
+                Place(Palette.For(4, L).First(e => e.Title == "Message"), c + new Vector3(-4, 0, 0), false);
+                SetOnSelection(t => t.Say = "Sully: Kid, look at this.\nNate: Is that what I think it is?\nSully: Only one way to find out.");
+                return "25_conversation";
+            }
+            case 25:
+            {
+                EditorSession.Level = MakeStart(Array.FindIndex(Starts, st => st.Name == "Draw your own"), "Drawn map");
+                Rebuild();
+                StartView(LevelLoader.ToVector3(L.PlayerSpawn));
+                EditorSession.Selected = null;
+                SetTool(Tool.Draw);
+                EditorSession.Brush = Brush.Level;
+                EditorSession.BrushSize = 5;
+                Ui.FakeMouse = new Vector2(Raylib_cs.Raylib.GetScreenWidth() / 2f + 120, Raylib_cs.Raylib.GetScreenHeight() * 0.42f);
+                return "26_draw_brushes";
+            }
+            case 26:
+                Ui.FakeMouse = null;
+                EditorSession.Brush = Brush.Ground;
+                EditorSession.BrushSize = 1;
+                recoverPath = "(shot)";
+                recoverTime = DateTime.Now.AddMinutes(-12);
+                dialog = Dialog.Recover;
+                return "27_recover";
             case 17:
                 menuOpen = true;
                 menuLooks = true;

@@ -86,6 +86,13 @@ uniform float fogEnd;
 " + WaveCode + @"
 out vec4 finalColor;
 
+float foamHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float foamNoise(vec2 p)
+{
+    vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(foamHash(i), foamHash(i + vec2(1, 0)), u.x), mix(foamHash(i + vec2(0, 1)), foamHash(i + vec2(1, 1)), u.x), u.y);
+}
+
 void main()
 {
     // Per-pixel normal: the big waves plus small ripples the mesh is too coarse for.
@@ -100,16 +107,23 @@ void main()
     vec3 viewDir = toCam / max(dist, 0.001);
     vec3 l = normalize(sunDir);
 
-    float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 4.0);
+    // Schlick fresnel; the reflection is half sky, half the water's own surroundings, so a river under
+    // trees doesn't turn milky (the old pow-4 fresnel mixed most of a low view to the pale sky).
+    float fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(n, viewDir), 0.0), 5.0);
     vec3 col = mix(deepColor, shallowColor, clamp(crest * 1.6 + 0.45, 0.0, 1.0));
     col *= 0.7 + 0.3 * max(dot(n, l), 0.0);
-    col = mix(col, horizonColor, clamp(fresnel * 0.75, 0.0, 1.0));
+    vec3 reflection = mix(shallowColor, horizonColor, 0.5);
+    col = mix(col, reflection, clamp(fresnel * 0.8, 0.0, 0.8));
+    col *= 0.55;   // unlit, but the post pass brightens everything for lit surfaces: match their range
 
     vec3 halfV = normalize(l + viewDir);
-    col += vec3(1.0, 0.97, 0.9) * pow(max(dot(n, halfV), 0.0), 180.0) * 1.2;
+    col += vec3(1.0, 0.97, 0.9) * pow(max(dot(n, halfV), 0.0), 600.0) * 0.9;   // small sharp glints, not soft white ovals
 
-    float foam = smoothstep(0.30, 0.45, crest / max(waveScale, 0.001));
-    col = mix(col, vec3(0.92, 0.95, 0.97), foam * 0.45);
+    float foam = smoothstep(0.30, 0.45, crest / max(waveScale, 0.001)) * smoothstep(0.2, 0.6, waveScale);   // whitecaps on real seas only, not a calm river
+    // Broken up into streaks drifting with the wind: smooth crest ovals read as polka dots all over the sea.
+    float breakup = foamNoise(worldPos.xz * vec2(0.55, 1.4) + vec2(time * 0.35, 0.0)) * 0.65 + foamNoise(worldPos.xz * 2.3 - time * 0.2) * 0.35;
+    foam *= smoothstep(0.5, 0.78, breakup);
+    col = mix(col, vec3(0.92, 0.95, 0.97), foam * 0.6);
 
     float fog = clamp((dist - fogStart) / (fogEnd - fogStart), 0.0, 1.0);
     col = mix(col, horizonColor, fog);
@@ -130,7 +144,7 @@ void main()
 
     public float Level => level;
 
-    public Water(float level, Color deep, Color shallow, Color horizon, float levelWaveScale = 1f)
+    public Water(float level, Color deep, Color shallow, Color horizon, float levelWaveScale = 1f, float? fogStart = null, float? fogEnd = null)
     {
         this.level = level;
         waveScale = GameSettings.WaveHeightScale * levelWaveScale;
@@ -144,8 +158,9 @@ void main()
         SetShaderValue(shader, GetShaderLocation(shader, "shallowColor"), ToVector3(shallow), ShaderUniformDataType.Vec3);
         SetShaderValue(shader, GetShaderLocation(shader, "horizonColor"), ToVector3(horizon), ShaderUniformDataType.Vec3);
         SetShaderValue(shader, GetShaderLocation(shader, "sunDir"), GameSettings.SunDirection, ShaderUniformDataType.Vec3);
-        SetShaderValue(shader, GetShaderLocation(shader, "fogStart"), GameSettings.FogStart, ShaderUniformDataType.Float);
-        SetShaderValue(shader, GetShaderLocation(shader, "fogEnd"), GameSettings.FogEnd, ShaderUniformDataType.Float);
+        // The level's own fog when it has one, so far water fades exactly like the land on it (islands don't float).
+        SetShaderValue(shader, GetShaderLocation(shader, "fogStart"), fogStart ?? GameSettings.FogStart, ShaderUniformDataType.Float);
+        SetShaderValue(shader, GetShaderLocation(shader, "fogEnd"), fogEnd ?? GameSettings.FogEnd, ShaderUniformDataType.Float);
 
         nearMesh = GenMeshPlane(
             GameSettings.WaterNearSize, GameSettings.WaterNearSize,

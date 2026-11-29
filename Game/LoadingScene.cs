@@ -52,11 +52,14 @@ public sealed class LoadingScene : Scene
         int w = GetScreenWidth();
         int h = GetScreenHeight();
 
-        const int size = 40;
-        DrawText(text, (w - MeasureText(text, size)) / 2, h / 2 - size / 2, size, new Color((byte)200, (byte)200, (byte)200, (byte)255));
+        // The words fade in, in the same old-book italic as the chapter titles.
+        float a = Math.Clamp(time / 0.8f, 0f, 1f) * Math.Clamp((GameSettings.LoadingScreenTime - time) / 0.5f, 0f, 1f);
+        HudStyle.Centered(text, h / 2f - HudStyle.Px(30), 46, HudStyle.Fade(HudStyle.Ink, a), serif: true, italic: true);
 
-        // Spinning ring, bottom-left.
-        float start = time * 300f;
-        DrawRing(new Vector2(60f, h - 60f), 14f, 22f, start, start + 270f, 36, Color.RayWhite);
+        // A thin turning ring, bottom-right.
+        float start = time * 260f;
+        var c = new Vector2(w - HudStyle.Px(60), h - HudStyle.Px(60));
+        DrawRing(c, HudStyle.Px(13), HudStyle.Px(15), 0f, 360f, 48, HudStyle.Fade(HudStyle.Ink, 0.15f * a));
+        DrawRing(c, HudStyle.Px(13), HudStyle.Px(15), start, start + 100f, 24, HudStyle.Fade(HudStyle.Gold, a));
     }
 }

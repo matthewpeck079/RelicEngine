@@ -1,0 +1,14 @@
+Scenario enemy_shot_windup.txt
+
+    31    0.517s  line 4   level boat_level.json (already open) player at 0.00 2.10 -5.00, Grounded
+    31    0.517s  line 5   at spawn                           player at 0.00 2.10 -5.00, Airborne
+  2565   42.750s  line 6   PASS waituntil game.TestEnemiesWindingUp >= 1: 2533 frames player at 0.00 2.10 -5.00, Grounded
+  2565   42.750s  line 7   PASS player.Health == 100          player at 0.00 2.10 -5.00, Grounded
+  2565   42.750s  line 8   wait 0.3                           player at 0.00 2.10 -5.00, Grounded
+  2583   43.050s  line 9   PASS game.TestEnemiesWindingUp >= 1 player at 0.00 2.10 -5.00, Grounded
+  2583   43.050s  line 10  PASS player.Health == 100          player at 0.00 2.10 -5.00, Grounded
+  2583   43.050s  line 11  wait 0.5                           player at 0.00 2.10 -5.00, Grounded
+  2613   43.550s  line 12  events windup_events: 12 (4 added, 2 state, 2 aim, 2 shot, 1 log, 1 hurt) player at 0.00 2.10 -5.00, Grounded
+
+Expectations: 4 passed, 0 failed.
+Done.

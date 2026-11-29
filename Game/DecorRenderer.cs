@@ -9,6 +9,7 @@ namespace RelicEngine.Game;
 /// Draws a level's "decor": scenery with no collision.
 ///   box       size
 ///   cylinder  radius, height, optional radiusTop; "outline": false for flat things like puddles
+///             (flat and outline-free = a patch on the ground with a soft, uneven edge: paths, wet patches)
 ///   cone      radius, height
 ///   coffin    size (length along z); a stone coffin crusted with barnacles ("barnacles", "seed")
 ///   rope      points (a smooth curve through them), radius; "closed": true for a loop tied around something
@@ -17,7 +18,7 @@ namespace RelicEngine.Game;
 ///   grass     radius = patch size, count = number of blades
 ///   lightshaft points = [top, bottom], radius; a soft additive sunbeam
 ///   waterfall position = top-center, size = thickness/height/width (wider of x/z is the width)
-///   liana     points = [from, to], radius; a vine sagging between two trees
+///   liana     points = [from, to], radius; a leafy vine sagging between two trees, swaying a little
 ///   groundcover radius = patch size, count = number of fallen leaves
 ///   pebbles   radius = patch size, count = number of stones
 ///   glyphs    size (thinnest axis = the wall it's on), seed; a carved relief panel; "color" = stone
@@ -30,6 +31,27 @@ namespace RelicEngine.Game;
 public sealed class DecorRenderer
 {
     readonly record struct Barnacle(Vector3 Position, float Radius, Color Color);
+
+    /// <summary>A leaf on a vine: where along it (0-1), which way it points, how big, what green.</summary>
+    readonly record struct VineLeaf(float T, float Angle, float Tilt, float Size, Color Color, float Drop);
+
+    /// <summary>A vine's leaves and the strands hanging off it.</summary>
+    sealed class Vine
+    {
+        public readonly List<VineLeaf> Leaves = new();
+        public readonly List<(float T, float Length, int Seed)> Strands = new();
+        public Vector3 Side;      // horizontal, across the vine: the way it swings
+        public float Phase;
+    }
+
+    static readonly Color[] LeafGreens =
+    {
+        new((byte)78, (byte)107, (byte)42, (byte)255),
+        new((byte)95, (byte)127, (byte)48, (byte)255),
+        new((byte)63, (byte)90, (byte)36, (byte)255),
+        new((byte)110, (byte)138, (byte)58, (byte)255),
+        new((byte)84, (byte)112, (byte)38, (byte)255),
+    };
 
     static readonly Color[] BarnaclePalette =
     {
@@ -45,6 +67,7 @@ public sealed class DecorRenderer
     readonly Dictionary<DecorData, List<Barnacle>> barnacles = new();
     readonly Dictionary<DecorData, List<Vector3>> ropes = new();
     readonly Dictionary<DecorData, (Vector3 Center, float Radius)> bounds = new();
+    readonly Dictionary<DecorData, Vine> vines = new();
 
     public DecorRenderer(IReadOnlyList<DecorData> items, Color horizon)
     {
@@ -63,7 +86,12 @@ public sealed class DecorRenderer
                     break;
                 case "liana":
                     if (d.Points.Count >= 2)
-                        ropes[d] = SaggingPath(LevelLoader.ToVector3(d.Points[0]), LevelLoader.ToVector3(d.Points[1]), 14);
+                    {
+                        var a = LevelLoader.ToVector3(d.Points[0]);
+                        var b = LevelLoader.ToVector3(d.Points[1]);
+                        ropes[d] = SaggingPath(a, b, 16);
+                        vines[d] = MakeVine(a, b, d.Seed ?? NatureRenderer.SeedFrom(a + b));
+                    }
                     break;
             }
             bounds[d] = ComputeBounds(d);
@@ -119,23 +147,81 @@ public sealed class DecorRenderer
     bool InView(DecorData d, Camera3D camera, float maxDistance)
         => d.Hazy || !bounds.TryGetValue(d, out var b) || Culling.InView(camera, b.Center, b.Radius, maxDistance);
 
+    /// <summary>The level editor shows things you can't see in the game (fill lights) as little markers.</summary>
+    public static bool ShowHelpers;
+
     static bool IsTransparent(DecorData d)
         => d.Shape.Equals("lightshaft", StringComparison.OrdinalIgnoreCase)
            || d.Shape.Equals("waterfall", StringComparison.OrdinalIgnoreCase)
            || d.Shape.Equals("flow", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Solid scenery. Call before entities draw.</summary>
-    public void Draw(Camera3D camera, float maxDistance = float.MaxValue)
+    WorldLighting? lighting;
+
+    /// <summary>Solid scenery. Call before entities draw (with the level's lighting, so ground patches get the ground texture).</summary>
+    /// slice/slices: draw only every slices-th item starting at slice (a cached shadow map is rebuilt over several frames).
+    public void Draw(Camera3D camera, float maxDistance = float.MaxValue, WorldLighting? lighting = null, int slice = 0, int slices = 1)
     {
+        this.lighting = lighting;
+        int i = 0;
         foreach (var d in items)
-            if (!IsTransparent(d) && InView(d, camera, maxDistance)) DrawItem(d, camera);
+            if (i++ % slices == slice && !IsTransparent(d) && InView(d, camera, maxDistance)) DrawItem(d, camera);
+        lighting?.SetSurface(Surface.None);
+        this.lighting = null;
     }
 
-    /// <summary>See-through scenery (sunbeams, falling and flowing water). Call after everything solid.</summary>
+    /// <summary>See-through scenery (sunbeams, falling and flowing water, flames). Call after everything solid.</summary>
     public void DrawTransparent(Camera3D camera, float maxDistance = float.MaxValue)
     {
         foreach (var d in items)
             if (IsTransparent(d) && InView(d, camera, maxDistance)) DrawItem(d, camera);
+        foreach (var d in items)
+            if (LightEngine.IsLight(d.Shape) && InView(d, camera, maxDistance)) DrawLightGlow(d, camera);
+    }
+
+    /// <summary>The bright part of a light: a torch's flame, a lantern's glowing glass, a fill light's marker (editor only).</summary>
+    static void DrawLightGlow(DecorData d, Camera3D camera)
+    {
+        Vector3 pos = LevelLoader.ToVector3(d.Position);
+        Color c = MathUtil.ParseHexColor(d.Color, new Color((byte)255, (byte)180, (byte)110, (byte)255));
+        Vector3 at = pos + LightEngine.LightOffset(d.Shape);
+        double t = Clock.Now;
+        float k = LightEngine.FlickerAt(d.Flicker ?? (d.Shape == "torch" ? 0.3f : 0f), NatureRenderer.SeedFrom(at), t);
+        if (d.Shape == "light")
+        {
+            if (!ShowHelpers) return;
+            DrawSphereEx(at, 0.12f, 6, 8, c);
+            DrawSphereWires(at, MathF.Max(d.Radius, 0.5f), 6, 10, new Color(c.R, c.G, c.B, (byte)40));
+            return;
+        }
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.DisableDepthMask();
+        BeginBlendMode(BlendMode.Additive);
+        if (d.Shape == "torch")
+        {
+            // A flame: layered tongues that lick upward and sway, white-hot at the bottom.
+            float time = (float)(t % 1000.0) + (NatureRenderer.SeedFrom(at) & 63);
+            for (int i = 0; i < 5; i++)
+            {
+                float h = (0.32f - i * 0.04f) * (0.85f + 0.3f * k);
+                float sway = MathF.Sin(time * (6f + i) + i) * 0.035f;
+                Vector3 baseP = at + new Vector3(0f, -0.08f, 0f);
+                Vector3 tip = baseP + new Vector3(sway, h, MathF.Cos(time * (5f + i)) * 0.03f);
+                Color fc = i < 2 ? new Color((byte)255, (byte)120, (byte)30, (byte)120) : new Color((byte)255, (byte)210, (byte)120, (byte)150);
+                DrawCylinderEx(baseP, tip, 0.09f - i * 0.012f, 0.0f, 8, fc);
+            }
+            DrawSphereEx(at, 0.07f, 6, 8, new Color((byte)255, (byte)240, (byte)200, (byte)200));
+        }
+        else
+        {
+            // Lantern glass glowing
+            DrawCube(at, 0.16f, 0.2f, 0.16f, new Color(c.R, c.G, c.B, (byte)(200 * k)));
+        }
+        // A soft halo round it, bigger when it flares: nested shells, so the glow falls off smoothly (two even
+        // spheres read as hard-edged discs).
+        for (int s = 1; s <= 6; s++)
+            DrawSphereEx(at, 0.1f * s * (0.85f + 0.3f * k), 8, 10, new Color(c.R, c.G, c.B, (byte)(9 * k)));
+        EndBlendMode();
+        Rlgl.EnableDepthMask();
     }
 
     void DrawItem(DecorData d, Camera3D camera)
@@ -158,6 +244,16 @@ public sealed class DecorRenderer
                 break;
 
             case "cylinder":
+                if (!d.Outline && d.Height <= 0.03f)
+                {
+                    // A patch lying on the ground (a path, a wet patch, foam): soft uneven edge, and opaque
+                    // ones take the ground texture so they read as bare earth rather than a painted disc.
+                    bool earth = color.A == 255;
+                    lighting?.SetSurface(earth ? Surface.Ground : Surface.None);
+                    NatureRenderer.DrawSoftPatch(pos + new Vector3(0f, d.Height, 0f), d.Radius, color, d.Seed ?? NatureRenderer.SeedFrom(pos));
+                    lighting?.SetSurface(Surface.None);
+                    break;
+                }
                 DrawCylinder(pos, d.RadiusTop ?? d.Radius, d.Radius, d.Height, 16, color);
                 if (d.Outline)
                     DrawCylinderWires(pos, d.RadiusTop ?? d.Radius, d.Radius, d.Height, 16, MathUtil.Shade(color, 0.8f));
@@ -171,8 +267,14 @@ public sealed class DecorRenderer
                 break;
 
             case "rope":
-            case "liana":
+                // Thin hanging vines past 45 m are under a pixel wide: skip them (there are hundreds).
+                if (d.Radius < 0.06f && bounds.TryGetValue(d, out var rb) && Vector3.Distance(camera.Position, rb.Center) - rb.Radius > 45f) break;
                 if (ropes.TryGetValue(d, out var path)) DrawRope(path, d.Radius, color);
+                break;
+
+            case "liana":
+                if (ropes.TryGetValue(d, out var vinePath) && vines.TryGetValue(d, out var vine))
+                    DrawVine(vinePath, vine, d.Radius, color, (float)Clock.Now);
                 break;
 
             case "groundcover":
@@ -188,15 +290,18 @@ public sealed class DecorRenderer
                 break;
 
             case "flow":
-                NatureRenderer.DrawFlow(pos, LevelLoader.ToVector3(d.Size), (float)GetTime());
+                NatureRenderer.DrawFlow(pos, LevelLoader.ToVector3(d.Size), (float)Clock.Now);
                 break;
 
             // Plants: Blender models when they're there, the old shapes otherwise.
             case "bush":
             {
                 int seed = d.Seed ?? NatureRenderer.SeedFrom(pos);
-                if (!ModelLibrary.DrawToRadius(ModelSets.Bush, pos, d.Radius, seed % 360))
+                ModelLibrary.Sway = DevTools.Wind ? GameSettings.BushSway : 0f;
+                string bush = ModelSets.Bushes[(seed & 0x7fffffff) % ModelSets.Bushes.Length];
+                if (!ModelLibrary.DrawToRadius(bush, pos, d.Radius, seed % 360))
                     NatureRenderer.DrawBush(pos, d.Radius, seed);
+                ModelLibrary.Sway = 0f;
                 break;
             }
 
@@ -204,8 +309,10 @@ public sealed class DecorRenderer
             {
                 int seed = d.Seed ?? NatureRenderer.SeedFrom(pos);
                 string plant = ModelSets.BigLeafPlants[(seed & 0x7fffffff) % ModelSets.BigLeafPlants.Length];
+                ModelLibrary.Sway = DevTools.Wind ? GameSettings.FernSway : 0f;
                 if (!ModelLibrary.DrawToRadius(plant, pos, d.Radius, seed % 360))
                     NatureRenderer.DrawFern(pos, d.Radius, d.Count > 0 ? d.Count : 7, seed);
+                ModelLibrary.Sway = 0f;
                 break;
             }
 
@@ -215,6 +322,7 @@ public sealed class DecorRenderer
                 int blades = d.Count > 0 ? d.Count : 40;
                 if (ModelLibrary.Has(ModelSets.GrassClump))
                 {
+                    ModelLibrary.Sway = DevTools.Wind ? GameSettings.GrassSway : 0f;
                     // A few grass clumps scattered over the patch.
                     var rng = new Random(seed);
                     int clumps = Math.Max(1, blades / 16);
@@ -225,6 +333,7 @@ public sealed class DecorRenderer
                         var p = pos + new Vector3(MathF.Cos(a) * r, 0f, MathF.Sin(a) * r);
                         ModelLibrary.DrawAtScale(ModelSets.GrassClump, p, 0.8f + rng.NextSingle() * 0.7f, rng.NextSingle() * 360f);
                     }
+                    ModelLibrary.Sway = 0f;
                 }
                 else
                 {
@@ -234,7 +343,7 @@ public sealed class DecorRenderer
             }
 
             case "waterfall":
-                NatureRenderer.DrawWaterfall(pos, LevelLoader.ToVector3(d.Size), (float)GetTime());
+                NatureRenderer.DrawWaterfall(pos, LevelLoader.ToVector3(d.Size), (float)Clock.Now);
                 break;
 
             case "model":
@@ -249,9 +358,33 @@ public sealed class DecorRenderer
                 break;
             }
 
+            case "torch":
+                // A wooden pole with a wrapped, tarred head (its flame draws with the see-through things).
+                DrawCylinderEx(pos, pos + new Vector3(0f, 1.32f, 0f), 0.045f, 0.035f, 7, new Color((byte)74, (byte)52, (byte)34, (byte)255));
+                DrawCylinderEx(pos + new Vector3(0f, 1.2f, 0f), pos + new Vector3(0f, 1.4f, 0f), 0.07f, 0.08f, 8, new Color((byte)44, (byte)34, (byte)26, (byte)255));
+                break;
+
+            case "lantern":
+                // An old brass lantern: base, four posts, a cap and a handle (the glass glows, drawn later).
+                {
+                    var brass = new Color((byte)120, (byte)96, (byte)52, (byte)255);
+                    DrawCube(pos + new Vector3(0f, 0.04f, 0f), 0.24f, 0.08f, 0.24f, brass);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float sx = (i & 1) == 0 ? -0.1f : 0.1f, sz = (i & 2) == 0 ? -0.1f : 0.1f;
+                        DrawCube(pos + new Vector3(sx, 0.22f, sz), 0.025f, 0.3f, 0.025f, brass);
+                    }
+                    DrawCylinderEx(pos + new Vector3(0f, 0.36f, 0f), pos + new Vector3(0f, 0.46f, 0f), 0.15f, 0.04f, 8, brass);
+                    DrawCylinderWiresEx(pos + new Vector3(0f, 0.5f, 0f), pos + new Vector3(0f, 0.52f, 0f), 0.06f, 0.06f, 8, brass);
+                }
+                break;
+
+            case "light":
+                break;   // a fill light: nothing to see (the editor shows a marker)
+
             case "lightshaft":
                 if (d.Points.Count >= 2)
-                    NatureRenderer.DrawLightShaft(LevelLoader.ToVector3(d.Points[0]), LevelLoader.ToVector3(d.Points[1]), d.Radius, color, (float)GetTime());
+                    NatureRenderer.DrawLightShaft(LevelLoader.ToVector3(d.Points[0]), LevelLoader.ToVector3(d.Points[1]), d.Radius, color, (float)Clock.Now);
                 break;
 
             default:
@@ -377,15 +510,108 @@ public sealed class DecorRenderer
         return path;
     }
 
+    /// <summary>Leaves along a vine and a few strands hanging off it, worked out once (seeded).</summary>
+    static Vine MakeVine(Vector3 a, Vector3 b, int seed)
+    {
+        var rng = new Random(seed);
+        var v = new Vine { Phase = rng.NextSingle() * MathF.Tau };
+        Vector3 along = b - a;
+        along.Y = 0f;
+        v.Side = along.LengthSquared() > 1e-4f ? Vector3.Normalize(Vector3.Cross(Vector3.UnitY, along)) : Vector3.UnitX;
+
+        float length = Vector3.Distance(a, b);
+        int leaves = Math.Clamp((int)(length * 4.5f), 8, 120);
+        for (int i = 0; i < leaves; i++)
+        {
+            // Leaves bunch toward the ends (near the trees) and thin out in the middle.
+            float t = rng.NextSingle();
+            if (rng.NextSingle() < 0.35f) t = rng.NextSingle() < 0.5f ? t * 0.25f : 1f - t * 0.25f;
+            v.Leaves.Add(new VineLeaf(t, rng.NextSingle() * MathF.Tau, 0.3f + rng.NextSingle() * 0.9f,
+                                      0.14f + rng.NextSingle() * 0.14f, LeafGreens[rng.Next(LeafGreens.Length)], 0f));
+        }
+        int strands = Math.Clamp((int)(length / 3.5f), 1, 5);
+        for (int i = 0; i < strands; i++)
+            v.Strands.Add((0.15f + rng.NextSingle() * 0.7f, 0.6f + rng.NextSingle() * 1.6f, rng.Next()));
+        return v;
+    }
+
+    readonly List<Vector3> swayed = new();
+
+    /// <summary>A vine: a thick woody stem that swings a little, leaves along it and strands hanging off it.</summary>
+    void DrawVine(List<Vector3> path, Vine vine, float radius, Color color, float time)
+    {
+        // Swing: the middle moves most, the ends are tied to the trees.
+        float swing = DevTools.Wind ? GameSettings.LianaSway * MathF.Sin(time * 0.55f + vine.Phase)
+                                      + GameSettings.LianaSway * 0.3f * MathF.Sin(time * 1.4f + vine.Phase * 2f) : 0f;
+        swayed.Clear();
+        for (int i = 0; i < path.Count; i++)
+        {
+            float t = i / (float)(path.Count - 1);
+            float k = MathF.Sin(MathF.PI * t);
+            swayed.Add(path[i] + vine.Side * (swing * k) + new Vector3(0f, -MathF.Abs(swing) * 0.15f * k, 0f));
+        }
+
+        float r = MathF.Max(radius * 1.5f, 0.055f);
+        // Woody, mossy green-brown: the level's dark vine colors read as black lines against the sky.
+        Color stem = MathUtil.LerpColor(color, new Color((byte)112, (byte)112, (byte)64, (byte)255), 0.55f);
+        Color dark = MathUtil.Shade(stem, 0.88f);
+        for (int i = 0; i < swayed.Count - 1; i++)
+        {
+            float t = i / (float)(swayed.Count - 1);
+            float rr = r * (1.15f - 0.35f * MathF.Sin(MathF.PI * t)); // thicker where it leaves the trees
+            Color c = i % 2 == 0 ? stem : dark;
+            DrawCylinderEx(swayed[i], swayed[i + 1], rr, rr, 7, c);
+            DrawSphereEx(swayed[i], rr, 3, 7, c);
+        }
+
+        Rlgl.DisableBackfaceCulling();
+        foreach (var leaf in vine.Leaves)
+        {
+            Vector3 at = PointOn(swayed, leaf.T);
+            Vector3 dir = Vector3.Normalize(new Vector3(MathF.Cos(leaf.Angle), -leaf.Tilt, MathF.Sin(leaf.Angle)));
+            float flutter = DevTools.Wind ? MathF.Sin(time * 4.3f + leaf.Angle * 5f) * 0.12f : 0f;
+            dir = Vector3.Normalize(dir + new Vector3(flutter, 0f, -flutter));
+            NatureRenderer.DrawLeaf(at, dir, leaf.Size, leaf.Angle, leaf.Color);
+        }
+        foreach (var (t, length, seed) in vine.Strands)
+        {
+            Vector3 top = PointOn(swayed, t);
+            float lag = DevTools.Wind ? MathF.Sin(time * 0.55f + vine.Phase - 0.6f) * GameSettings.LianaSway * 0.6f : 0f;
+            Vector3 bottom = top + new Vector3(0f, -length, 0f) + vine.Side * lag;
+            float sr = r * 0.45f;
+            DrawCylinderEx(top, Vector3.Lerp(top, bottom, 0.5f) + vine.Side * lag * 0.3f, sr, sr, 5, stem);
+            DrawCylinderEx(Vector3.Lerp(top, bottom, 0.5f) + vine.Side * lag * 0.3f, bottom, sr, sr * 0.6f, 5, dark);
+            var rng = new Random(seed);
+            for (int k = 0; k < 4; k++)
+            {
+                float f = 0.3f + 0.7f * k / 3f;
+                Vector3 p = Vector3.Lerp(top, bottom, f);
+                float ang = rng.NextSingle() * MathF.Tau;
+                NatureRenderer.DrawLeaf(p, Vector3.Normalize(new Vector3(MathF.Cos(ang), -0.6f, MathF.Sin(ang))),
+                                        0.1f + rng.NextSingle() * 0.08f, ang, LeafGreens[rng.Next(LeafGreens.Length)]);
+            }
+        }
+        Rlgl.DrawRenderBatchActive(); // leaves are queued: draw them while culling is still off
+        Rlgl.EnableBackfaceCulling();
+    }
+
+    static Vector3 PointOn(List<Vector3> path, float t)
+    {
+        float f = Math.Clamp(t, 0f, 1f) * (path.Count - 1);
+        int i = Math.Min((int)f, path.Count - 2);
+        return Vector3.Lerp(path[i], path[i + 1], f - i);
+    }
+
     /// <summary>Tube along the path, alternating two shades so it reads as twisted rope.</summary>
     static void DrawRope(List<Vector3> path, float radius, Color color)
     {
         Color dark = MathUtil.Shade(color, 0.72f);
+        bool thin = radius < 0.06f;   // hanging vines: joints can't be seen, four sides read as round (there are hundreds)
         for (int i = 0; i < path.Count - 1; i++)
         {
             Color c = i % 2 == 0 ? color : dark;
-            DrawCylinderEx(path[i], path[i + 1], radius, radius, 6, c);
-            DrawSphereEx(path[i], radius, 3, 6, c); // smooth the joints
+            DrawCylinderEx(path[i], path[i + 1], radius, radius, thin ? 4 : 6, c);
+            if (!thin) DrawSphereEx(path[i], radius, 3, 6, c); // smooth the joints
         }
     }
 }

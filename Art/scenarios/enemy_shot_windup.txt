@@ -1,0 +1,12 @@
+# Enemy shots are telegraphed (Inbound Shovel: "everything dangerous needs a wind-up"): before every shot the
+# gunman's muzzle glints for EnemyShotWindup (0.45 s), and only then does the shot go.
+# Boat level: the first enemy boat comes in, and its crew start shooting at the player on deck.
+level boat_level.json
+at spawn
+waituntil game.TestEnemiesWindingUp >= 1 90   # the first boat comes after ~35 s (time to look round the boat first)
+expect player.Health == 100           # nothing has hit yet: every shot waits for its glint
+wait 0.3
+expect game.TestEnemiesWindingUp >= 1 # still glinting...
+expect player.Health == 100           # ...and not fired yet
+wait 0.5
+events windup_events                  # each "aim" is followed by its "shot" 0.45 s later (other crew glint in between)

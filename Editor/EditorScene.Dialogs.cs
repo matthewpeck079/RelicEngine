@@ -9,7 +9,7 @@ namespace RelicEngine.Editor;
 /// <summary>Pop-up windows: open, save as, new level, the whole game, level check, help.</summary>
 public sealed partial class EditorScene
 {
-    enum Dialog { None, Open, SaveAs, New, Help, Game, Check, Level }
+    enum Dialog { None, Open, SaveAs, New, Help, Game, Check, Level, Recover }
     Dialog dialog;
     string dialogText = "";
     GameConfigData? gameDraft;
@@ -37,9 +37,9 @@ public sealed partial class EditorScene
 
     void DrawDialog(int w, int h)
     {
-        DrawRectangle(0, 0, w, h, Theme.Hex(0x1A120A, 140));
-        float dw = dialog switch { Dialog.Help => 680, Dialog.Game or Dialog.Check or Dialog.Level => 600, Dialog.New => 640, _ => 460 };
-        float dh = dialog switch { Dialog.Level => L.WaterLevel != null ? 560 : 480, Dialog.Open => 500, Dialog.Help => 740, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, _ => 190 };
+        float dw = dialog switch { Dialog.Recover => 560, Dialog.Help => 680, Dialog.Game or Dialog.Check or Dialog.Level => 600, Dialog.New => 640, _ => 460 };
+        float dh = dialog switch { Dialog.Level => L.WaterLevel != null ? 560 : 480, Dialog.Open => 500, Dialog.Help => 880, Dialog.New => 400, Dialog.Game => 560, Dialog.Check => problems.Count == 0 ? 200 : 520, Dialog.Recover => 250, _ => 190 };
+        dh = MathF.Min(dh, h - 20);   // small windows: keep it on screen
         var box = new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh);
         Ui.Block(new Rectangle(0, 0, w, h));
         Ui.Paper(box);
@@ -142,17 +142,46 @@ public sealed partial class EditorScene
             case Dialog.Check:
                 if (DrawCheckDialog(box, x, y, cw)) close = true;
                 break;
+            case Dialog.Recover:
+            {
+                Ui.Title("Bring back your unsaved changes?", x, y - 8, 34, Theme.Text);
+                y += 44;
+                string what = L.Name.Length > 0 ? L.Name : EditorSession.FileName;
+                string text = $"The editor closed before your last changes to {what} were saved. "
+                            + $"A copy of them was kept {Ago(recoverTime)}.";
+                foreach (string line in Ui.Wrap(text, cw, 15)) { Ui.Text(line, x, y, 15, Theme.Text); y += 21; }
+                y += 6;
+                Ui.Text("Undo (Ctrl+Z) goes back to the saved level if you change your mind.", x, y, 13, Theme.TextDim);
+                float by = box.Y + box.Height - 56;
+                Clickable["recover:yes"] = new Rectangle(x + cw - 200, by, 200, 34);
+                Clickable["recover:no"] = new Rectangle(x + cw - 420, by, 210, 34);
+                if (Ui.IconButton(new Rectangle(x + cw - 200, by, 200, 34), Icon.Undo, "Bring them back", Ui.Style.Accent,
+                                  "Open the level with the changes you hadn't saved"))
+                {
+                    RecoverUnsavedWork(true);
+                    close = true;
+                }
+                else if (Ui.Button(new Rectangle(x + cw - 420, by, 210, 34), "No, keep the saved level", Ui.Style.Normal,
+                                   "The unsaved copy stays in LevelBackups, in case you want it later") || close)
+                {
+                    RecoverUnsavedWork(false);
+                    close = true;
+                }
+                break;
+            }
             case Dialog.Help:
             {
                 Ui.Title("Welcome to the Relic level editor", x, y - 8, 36, Theme.Text);
                 y += 40;
                 (string, string)[] lines =
                 {
-                    ("1. Pick", "Find a picture in the bar at the bottom (the buttons above it change what kind of things you see)."),
+                    ("1. Pick", "Find a picture in the bar at the bottom (the buttons above it change what kind of things you see). Or type in Find (Ctrl+F) to search every tab: Enter picks the best match."),
                     ("2. Place", "Drag the picture into your level, or click it and then click in your level. It lands on top of whatever is under the mouse. R turns it. Right-click when you're done."),
-                    ("3. Change it", "Click a thing. A bubble pops up: Climb, Solid, Invisible, Bigger, Smaller, Turn, Copy, Delete."),
-                    ("4. Events", "The Story tab has Message, Checkpoint and Level end: see-through boxes that do something when the player walks in. A label above each one says what it does. Click it to change the words or the level, and press Test it to try it straight away."),
-                    ("5. Move it", "Drag it: it slides over the ground and onto other things. Shift + drag lifts it up and down."),
+                    ("3. Change it", "Click a thing. A bubble pops up: Climb, Solid, Invisible, Bigger, Smaller, Turn, Copy, Delete. A ruler beside it says if the player can walk up, jump up or climb up (red: they can't)."),
+                    ("4. Events", "The Story tab has Message, Checkpoint and Level end: boxes that do something when the player walks in. A Message can be a conversation: Add a line, and start a line with a name (Sully: Look!) to show who's talking. Test it tries it straight away."),
+                    ("5. Move it", "Drag it: it slides over the ground and onto other things. Shift + drag lifts it up and down. Alt + drag drags off a copy."),
+                    ("Climb & crumble", "The Climb tab has ledges, handholds, drainpipes, ladders, swing bars and ropes. Click a block to make it crumble after you jump off, give way under you, or fall with a collapse group (set off by a Collapse event)."),
+                    ("Draw", "Paint the ground itself: Higher, Lower, Level (flat at the height you start on), Smooth, Wall, Remove. [ and ] change the brush size."),
                     ("6. Play", "Press Play (top right). Press F4 in the game to come back here."),
                     ("Looking around", "Drag empty ground to slide the view. Right-drag to turn it. Scroll to zoom. Or use the buttons bottom right (the house goes back to the start)."),
                     ("The map", "Bottom left: the whole level from above, north up. Click or drag on it to look there. M hides it."),
@@ -161,14 +190,14 @@ public sealed partial class EditorScene
                 };
                 foreach (var (head, text) in lines)
                 {
-                    Ui.Text(head, x, y, 15, Theme.Accent, bold: true);
+                    Ui.Text(head, x, y, 16, Theme.Accent, bold: true);
                     float ly = y;
-                    foreach (string line in Ui.Wrap(text, cw - 150, 14))
+                    foreach (string line in Ui.Wrap(text, cw - 150, 15))
                     {
-                        Ui.Text(line, x + 150, ly, 14, Theme.Text);
-                        ly += 19;
+                        Ui.Text(line, x + 150, ly, 15, Theme.Text);
+                        ly += 21;
                     }
-                    y = MathF.Max(y + 26, ly) + 10;
+                    y = MathF.Max(y + 26, ly) + 11;
                 }
                 if (Ui.Button(new Rectangle(x + cw - 140, box.Y + dh - 52, 140, 34), "Got it", Ui.Style.Accent)) close = true;
                 break;
@@ -263,6 +292,12 @@ public sealed partial class EditorScene
             if (b.Hidden && !b.Solid && !b.HasBehavior) list.Add(($"{LevelItems.Name(L, s)} is invisible, not solid and does nothing.", s, false));
             if (b.Climbable && !b.Solid) list.Add(($"{LevelItems.Name(L, s)} is climbable but not solid, so it can't be grabbed.", s, false));
             if (LevelLoader.ToVector3(b.Position).Y < -80f) list.Add(($"{LevelItems.Name(L, s)} is far below the world.", s, false));
+            if (!string.IsNullOrWhiteSpace(b.Collapse) && !L.Boxes.Any(o => o.Group == b.Collapse))
+                list.Add(($"{LevelItems.Name(L, s)} sets off the \"{b.Collapse}\" collapse, but nothing is in that group.", s, true));
+            if (!string.IsNullOrWhiteSpace(b.Group) && !L.Boxes.Any(o => o.Collapse == b.Group) && !L.Decor.Any(o => o.Collapse == b.Group)
+                && L.Boxes.FindIndex(o => o.Group == b.Group) == i)
+                list.Add(($"Nothing sets off the \"{b.Group}\" collapse yet (add a Collapse event, from the Story tab).", s, false));
+            if (b.Crumbles && !b.Solid) list.Add(($"{LevelItems.Name(L, s)} crumbles but isn't solid, so nobody can stand on it.", s, false));
         }
         for (int i = 0; i < L.Decor.Count; i++)
         {

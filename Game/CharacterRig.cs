@@ -33,7 +33,7 @@ public sealed record CharacterLook(
     public static readonly CharacterLook Flash = new(Color.White, Color.White, Color.White, Color.White, Color.White, Color.White);
 }
 
-public enum CharacterMotion { Stand, Air, Hang, ClimbUp, WallClimb, Swim, Dead }
+public enum CharacterMotion { Stand, Air, Hang, ClimbUp, WallClimb, Swim, Dead, PoleClimb, Swing }
 
 /// <summary>The bones a skinned character model has (names in the .glb: hips, spine, head, upperarm_R...).</summary>
 public enum RigBone { Hips, Spine, Head, UpperArmR, ForearmR, UpperArmL, ForearmL, ThighR, ShinR, FootR, ThighL, ShinL, FootL }
@@ -78,7 +78,8 @@ public sealed class CharacterRig
     public CharacterRig(float height) => S = height / NaturalHeight;
 
     // Animation state.
-    float phase, moveAmt, runAmt, clock, stateTime, shimmyPhase;
+    float phase, moveAmt, runAmt, clock, stateTime, shimmyPhase, headYaw;
+    Vector3 headRight = Vector3.UnitX;
     CharacterMotion last = (CharacterMotion)(-1);
     Vector3 hairLag, swayVel;
 
@@ -100,14 +101,17 @@ public sealed class CharacterRig
         clock += dt;
 
         f = Flat(c.Facing);
-        if (c.Motion is CharacterMotion.Hang or CharacterMotion.ClimbUp) f = Flat(-c.WallNormal);
+        if (c.Motion is CharacterMotion.Hang or CharacterMotion.ClimbUp or CharacterMotion.PoleClimb or CharacterMotion.Swing) f = Flat(-c.WallNormal);
         r = Vector3.Cross(f, up);
         footDirR = footDirL = f;
 
         var planar = new Vector3(c.Velocity.X, 0f, c.Velocity.Z);
         float speed = planar.Length();
         bool walking = c.Motion == CharacterMotion.Stand;
-        moveAmt = MathUtil.Lerp(moveAmt, walking ? Math.Clamp(speed / 1.2f, 0f, 1f) : 0f, MathUtil.Damp(10f, dt));
+        // Stopping, the stride winds down over a few steps instead of the feet snapping together (that read as a pop).
+        float moveTarget = walking ? Math.Clamp(speed / 1.2f, 0f, 1f) : 0f;
+        moveAmt = MathUtil.Lerp(moveAmt, moveTarget, MathUtil.Damp(moveTarget < moveAmt ? 4.5f : 10f, dt));
+        if (walking && speed <= 0.05f && moveAmt > 0.05f) phase += 2.2f * moveAmt * MathF.Tau * dt;   // the settling steps keep the feet moving
         float run01 = c.RunSpeed > c.WalkSpeed ? Math.Clamp((speed - c.WalkSpeed * 0.6f) / (c.RunSpeed - c.WalkSpeed * 0.6f), 0f, 1f) : 0f;
         runAmt = MathUtil.Lerp(runAmt, walking ? run01 : 0f, MathUtil.Damp(6f, dt));
         if (walking && speed > 0.05f)
@@ -119,6 +123,18 @@ public sealed class CharacterRig
         hairLag += swayVel * dt;
         if (hairLag.Length() > 0.04f * S) hairLag = Vector3.Normalize(hairLag) * (0.04f * S);
 
+        // Head look: running, the head leads into a turn (looks where you're going before the body gets there);
+        // standing, it glances round now and then. Everything else looks straight ahead.
+        float lookTarget = 0f;
+        if (walking && speed > 0.5f)
+        {
+            Vector3 md = planar / speed;
+            lookTarget = Math.Clamp(MathF.Atan2(Vector3.Dot(Vector3.Cross(f, md), up), Vector3.Dot(f, md)) * 0.9f, -0.7f, 0.7f);
+        }
+        else if (walking && speed < 0.3f)
+            lookTarget = 0.55f * MathF.Sin(clock * 0.23f) * MathF.Max(0f, MathF.Sin(clock * 0.11f + 0.5f));
+        headYaw = MathUtil.Lerp(headYaw, lookTarget, MathUtil.Damp(5f, dt));
+
         switch (c.Motion)
         {
             case CharacterMotion.Air: PoseAir(c); break;
@@ -126,8 +142,14 @@ public sealed class CharacterRig
             case CharacterMotion.ClimbUp: PoseClimbUp(c); break;
             case CharacterMotion.WallClimb: PoseWallClimb(c); break;
             case CharacterMotion.Swim: PoseSwim(c); break;
+            case CharacterMotion.PoleClimb: PosePoleClimb(c); break;
+            case CharacterMotion.Swing: PoseSwing(c); break;
             default: PoseStand(c, planar, speed); break;
         }
+        Vector3 neckAxis = head - neck;
+        headRight = neckAxis.LengthSquared() > 1e-8f
+            ? Vector3.Transform(bodyRight, Quaternion.CreateFromAxisAngle(Vector3.Normalize(neckAxis), headYaw))
+            : bodyRight;
 
         // Upper body: hold what we're told to (a gun), whatever the legs are doing.
         if (c.RightHand is Vector3 rh && c.Motion is CharacterMotion.Stand or CharacterMotion.Air)
@@ -144,6 +166,7 @@ public sealed class CharacterRig
             Shift(up * (0.12f * S * a / (MathF.PI * 0.5f)));
         }
         else if (c.Motion == CharacterMotion.Swim) Tip(pelvis, -1.25f);
+        else if (c.Motion == CharacterMotion.Swing) Tip(c.Grip, c.ClimbT);
 
         if (c.Squash > 0f) SquashBy(c.Feet, 1f - c.Squash, 1f + c.Squash * 0.6f);
     }
@@ -162,6 +185,12 @@ public sealed class CharacterRig
 
         float bob = (0.02f + 0.04f * run) * m * (1f - MathF.Abs(MathF.Cos(phase)));
         float side = 0.022f * MathF.Sin(phase) * m * (1f - run * 0.5f);
+        // Standing: weight shifts slowly from foot to foot (the planted legs flex to follow), the hip on the loaded side dropping a little.
+        float idle = 1f - m;
+        float shift = MathF.Sin(clock * 0.5f + 0.7f * MathF.Sin(clock * 0.17f));
+        side += 0.022f * shift * idle;
+        bob += 0.006f * MathF.Abs(shift) * idle;
+        breathe *= 1f + 0.8f * idle;
         Vector3 pel = L(root, side, HipY - 0.015f - bob - crouch * 0.24f, 0.02f * run);
         float pitch = 0.03f + (0.07f + 0.2f * run) * m + crouch * 0.4f;
         Torso(pel, pitch, 0.18f * MathF.Sin(phase) * m * (0.6f + 0.6f * run), c.Lean, breathe * 0.006f);
@@ -173,10 +202,14 @@ public sealed class CharacterRig
             float lift = MathF.Max(0f, MathF.Cos(lp)) * (0.08f + 0.14f * run) * m;
             Vector3 foot = root + r * (s * 0.105f * S) + up * (AnkleY * S + lift) + moveDir * (MathF.Sin(lp) * stride * S);
             Vector3 sh = s > 0 ? shR : shL;
-            float swing = -MathF.Sin(lp) * (0.1f + 0.22f * run) * m;
-            Vector3 hand = sh + up * (-(0.52f - 0.24f * run * m - crouch * 0.08f) * S) + f * ((swing + 0.04f + 0.1f * run * m + crouch * 0.1f) * S)
-                           + bodyRight * (s * (0.035f + 0.01f * breathe) * S);
-            Vector3 armPole = -f + r * (s * 0.4f) - up * 0.3f;
+            float swing = -MathF.Sin(lp) * (0.1f + 0.2f * run) * m;
+            // Running, the elbows bend to about a right angle and the hands pump from hip to chest (a straight arm
+            // reaching forward read as a zombie): hands higher and closer in, rising as they swing forward.
+            float pump = run * m;
+            Vector3 hand = sh + up * (-(0.52f - 0.2f * pump - crouch * 0.08f) * S + MathF.Max(0f, swing) * 0.5f * pump * S)
+                           + f * ((swing * (1f - 0.35f * pump) + 0.04f + 0.04f * pump + crouch * 0.1f) * S)
+                           + bodyRight * (s * (0.035f + 0.01f * breathe - 0.03f * pump) * S);
+            Vector3 armPole = -f * (1f + pump) + r * (s * 0.4f) - up * 0.3f;
             Vector3 legPole = f + r * (s * 0.12f);
             if (s > 0) { tFR = foot; tHR = hand; pHR = armPole; pFR = legPole; }
             else { tFL = foot; tHL = hand; pHL = armPole; pFL = legPole; }
@@ -190,17 +223,21 @@ public sealed class CharacterRig
         float rising = Math.Clamp(c.Velocity.Y / 5f, 0f, 1f);
         float falling = Math.Clamp(-c.Velocity.Y / 9f, 0f, 1f);
         float flail = MathF.Sin(clock * 9f) * 0.05f * falling;
-        Torso(L(root, 0f, HipY, 0f), 0.08f + 0.06f * rising - 0.05f * falling, 0f, Vector3.Zero, 0f);
+        // A running leap is a stride in the air: lead leg reaching forward, trailing leg bent up behind, the body
+        // pitched into it and the arms swinging opposite (a standing jump keeps the tucked pose).
+        float leap = Math.Clamp((new Vector2(c.Velocity.X, c.Velocity.Z).Length() - 3f) / 4f, 0f, 1f) * (1f - 0.6f * falling);
+        Torso(L(root, 0f, HipY, 0f), 0.08f + 0.06f * rising - 0.05f * falling + 0.16f * leap, 0f, Vector3.Zero, 0f);
 
-        tFR = L(root, 0.11f, MathUtil.Lerp(0.14f, 0.38f, rising) + flail, MathUtil.Lerp(0.06f, 0.16f, rising));
-        tFL = L(root, -0.12f, 0.1f - flail, MathUtil.Lerp(0.02f, -0.16f, rising));
+        tFR = L(root, 0.11f, MathUtil.Lerp(0.14f, 0.38f, rising) + flail - 0.06f * leap, MathUtil.Lerp(0.06f, 0.16f, rising) + 0.3f * leap);
+        tFL = L(root, -0.12f, 0.1f - flail + 0.26f * leap, MathUtil.Lerp(0.02f, -0.16f, rising) - 0.34f * leap);
         pFR = f; pFL = f;
         for (int s = -1; s <= 1; s += 2)
         {
             Vector3 sh = s > 0 ? shR : shL;
             Vector3 hand = sh + r * (s * MathUtil.Lerp(0.16f, 0.3f, falling) * S)
                               + up * (MathUtil.Lerp(-0.3f, 0.12f, falling) * S + flail * s)
-                              + f * (MathUtil.Lerp(0.14f, 0.02f, falling) * S);
+                              + f * (MathUtil.Lerp(0.14f, 0.02f, falling) * S)
+                              + f * (-s * 0.22f * leap * S) + up * (0.08f * leap * S);   // left arm forward with the right leg
             if (s > 0) { tHR = hand; pHR = -f - up + r * 0.5f; } else { tHL = hand; pHL = -f - up - r * 0.5f; }
         }
         footDirR = footDirL = Vector3.Normalize(f - up * 0.35f);
@@ -277,6 +314,48 @@ public sealed class CharacterRig
         tFR = L(root, 0.13f, 0.3f + 0.12f * MathF.Sin(a + MathF.PI), 0.24f);
         tFL = L(root, -0.13f, 0.3f + 0.12f * MathF.Sin(a), 0.24f);
         pHR = r - f; pHL = -r - f; pFR = f; pFL = f;
+    }
+
+    /// <summary>On a drainpipe or ladder: hands and feet on it, hand over hand as it climbs (ClimbT is the climb phase).</summary>
+    void PosePoleClimb(in CharacterInput c)
+    {
+        Vector3 n = Flat(c.WallNormal);
+        bool ladder = c.Shimmy > 0.5f;
+        float a = c.ClimbT;
+        Vector3 root = c.Feet;
+        Vector3 grip = c.Grip;
+        Vector3 pel = L(root, 0f, HipY - 0.06f, 0.02f);
+        Torso(pel, -0.04f, 0f, Vector3.Zero, 0f);
+        float handW = ladder ? 0.19f : 0.06f, footW = ladder ? 0.16f : 0.1f;
+        tHR = grip + r * (handW * S) + up * ((0.1f * MathF.Sin(a)) * S) + n * (0.02f * S);
+        tHL = grip - r * (handW * S) + up * ((0.1f * MathF.Sin(a + MathF.PI) - 0.14f) * S) + n * (0.02f * S);
+        pHR = r + n * 0.8f; pHL = -r + n * 0.8f;
+        Vector3 footBase = new(grip.X, root.Y, grip.Z);
+        tFR = footBase + r * (footW * S) + up * ((0.32f + 0.12f * MathF.Sin(a + MathF.PI)) * S) + n * (0.08f * S);
+        tFL = footBase - r * (footW * S) + up * ((0.32f + 0.12f * MathF.Sin(a)) * S) + n * (0.08f * S);
+        pFR = r * 0.6f + n; pFL = -r * 0.6f + n;
+        footDirR = footDirL = Vector3.Normalize(f - up * 0.3f);
+    }
+
+    /// <summary>Hanging from a swing bar or rope: arms up to the hands, the body swung out by ClimbT radians.</summary>
+    void PoseSwing(in CharacterInput c)
+    {
+        Vector3 grip = c.Grip;
+        float angle = c.ClimbT;
+        Vector3 shoulders = grip - up * (0.5f * S);
+        Vector3 pel = shoulders - up * (Spine * S);
+        Torso(pel, 0f, 0f, Vector3.Zero, 0f, shoulders);
+        tHR = grip + r * (0.13f * S);
+        tHL = grip - r * (0.13f * S);
+        pHR = r - f * 0.2f; pHL = -r - f * 0.2f;
+        // Legs trail the swing: knees bend a little forward at the back of the swing, and stretch at the front.
+        Vector3 root = pel - up * (HipY * S);
+        float tuck = 0.12f + 0.1f * MathF.Max(0f, -angle);
+        tFR = root + r * (0.1f * S) + up * ((AnkleY + tuck) * S) + f * ((0.06f + 0.18f * angle) * S);
+        tFL = root - r * (0.1f * S) + up * ((AnkleY + tuck * 0.6f) * S) + f * ((0.02f + 0.14f * angle) * S);
+        pFR = f; pFL = f;
+        footDirR = footDirL = Vector3.Normalize(f * 0.4f - up);
+        // (The whole body swings out round the hands after the arms and legs are solved: see Animate.)
     }
 
     void PoseSwim(in CharacterInput c)
@@ -388,7 +467,7 @@ public sealed class CharacterRig
     {
         RigBone.Hips => new(pelvis, hipsUp, hipR - hipL),
         RigBone.Spine => new(pelvis, chest - pelvis, bodyRight),
-        RigBone.Head => new(neck, head - neck, bodyRight),
+        RigBone.Head => new(neck, head - neck, headRight),
         RigBone.UpperArmR => new(shR, elR - shR, Vector3.Cross(bendHR, elR - shR)),
         RigBone.ForearmR => new(elR, wrR - elR, Vector3.Cross(bendHR, elR - shR)),
         RigBone.UpperArmL => new(shL, elL - shL, Vector3.Cross(bendHL, elL - shL)),

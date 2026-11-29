@@ -1,0 +1,124 @@
+Scenario jungle_setpieces.txt
+
+    31    0.517s  line 3   level jungle_level.json (already open) player at 0.00 0.00 -76.00, Grounded
+    31    0.517s  line 4   debugdraw on                       player at 0.00 0.00 -76.00, Grounded
+    32    0.533s  line 7   at 0 0.05 -61.5                    player at 0.00 0.05 -61.50, Airborne
+    33    0.550s  line 8   face 0 1                           player at 0.00 0.05 -61.50, Airborne
+    33    0.550s  line 9   camera 0 0.3 5                     player at 0.00 0.05 -61.50, Airborne
+    53    0.883s  line 10  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -61.50, Grounded
+    53    0.883s  line 11  hold forward                       player at 0.00 0.00 -61.50, Grounded
+    54    0.900s  line 12  wait 0.3                           player at -0.00 0.00 -61.49, Grounded
+    72    1.200s  line 13  press jump                         player at -0.00 0.00 -60.23, Grounded
+    86    1.433s  line 14  PASS waituntil player.State == Hanging: 13 frames player at -0.00 0.50 -59.65, Hanging
+    86    1.433s  line 15  release all                        player at -0.00 0.50 -59.65, Hanging
+    86    1.433s  line 16  press jump                         player at -0.00 0.50 -59.65, Hanging
+    87    1.450s  line 17  wait 1                             player at -0.00 0.50 -59.65, ClimbingUp
+   147    2.450s  line 18  PASS player.Position.Y ~ 2.2       player at -0.00 2.20 -58.50, Grounded
+   147    2.450s  line 19  shot wall_top                      player at -0.00 2.20 -58.50, Grounded
+   147    2.450s  line 22  at 0.3 0.25 -38                    player at 0.30 0.25 -38.00, Airborne
+   148    2.467s  line 23  face 0 1                           player at 0.30 0.25 -38.00, Airborne
+   148    2.467s  line 24  camera 0 0.3 6                     player at 0.30 0.25 -38.00, Airborne
+   168    2.800s  line 25  PASS waituntil player.State == Grounded: 0 frames player at 0.30 0.20 -38.00, Grounded
+   168    2.800s  line 26  record river every 3: cropped round the player (199x249 px) player at 0.30 0.20 -38.00, Grounded
+   168    2.800s  line 27  trace river                        player at 0.30 0.20 -38.00, Grounded
+   168    2.800s  line 28  hold forward                       player at 0.30 0.20 -38.00, Grounded
+   169    2.817s  line 29  wait 0.25                          player at 0.30 0.20 -37.99, Grounded
+   184    3.067s  line 30  press jump                         player at 0.30 0.20 -37.01, Grounded
+   185    3.083s  line 31  wait 0.2                           player at 0.30 0.32 -36.91, Airborne
+   224    3.733s  line 32  PASS waituntil player.State == Grounded: 27 frames player at 0.30 0.20 -33.27, Grounded
+   224    3.733s  line 33  PASS player.Position.Z ~ -34       player at 0.30 0.20 -33.27, Grounded
+   224    3.733s  line 34  press jump                         player at 0.30 0.20 -33.27, Grounded
+   251    4.183s  line 35  PASS waituntil player.State == Swinging: 26 frames player at 0.00 1.41 -30.97, Swinging
+   251    4.183s  line 36  PASS player.State == Swinging      player at 0.00 1.41 -30.97, Swinging
+   261    4.350s  line 37  PASS waituntil player.Position.Z > -29.6: 10 frames player at -0.00 1.43 -29.51, Swinging
+   261    4.350s  line 38  press jump                         player at -0.00 1.43 -29.51, Swinging
+   262    4.367s  line 39  wait 0.2                           player at -0.00 1.46 -29.66, Airborne
+   302    5.033s  line 40  PASS waituntil player.State == Grounded: 28 frames player at -0.00 0.00 -21.71, Grounded
+   302    5.033s  line 41  press jump                         player at -0.00 0.00 -21.71, Grounded
+   303    5.050s  line 42  wait 0.2                           player at -0.00 0.12 -21.52, Airborne
+   342    5.700s  line 43  PASS waituntil player.State == Grounded: 27 frames player at -0.00 0.00 -14.09, Grounded
+   342    5.700s  line 44  release all                        player at -0.00 0.00 -14.09, Grounded
+   342    5.700s  line 45  stop river, river                  player at -0.00 0.00 -14.09, Grounded
+       strip river.png: 8 rows x 8
+       trace river.csv: 174 frames. Grounded 0.27s -> Airborne 0.65s -> Grounded 0.02s -> Airborne 0.43s -> Swinging 0.18s -> Airborne 0.67s -> Grounded 0.02s -> Airborne 0.65s -> Grounded 0.02s
+       peak 1.97 m above the start, airborne 2.40s, moved 23.90 m across, top speed 11.93 m/s, ended -0.20 m up
+   342    5.700s  line 46  PASS player.Position.Z > -23.2     player at -0.00 0.00 -14.09, Grounded
+   342    5.700s  line 47  PASS player.Position.Y ~ 0         player at -0.00 0.00 -14.09, Grounded
+   342    5.700s  line 48  shot river_far_bank                player at -0.00 0.00 -14.09, Grounded
+   342    5.700s  line 51  at 4 0.05 -8                       player at 4.00 0.05 -8.00, Airborne
+   343    5.717s  line 52  face 0 1                           player at 4.00 0.05 -8.00, Airborne
+   343    5.717s  line 53  camera 0 0.25 6                    player at 4.00 0.05 -8.00, Airborne
+   363    6.050s  line 54  PASS waituntil player.State == Grounded: 0 frames player at 4.00 0.00 -8.00, Grounded
+   363    6.050s  line 55  record cliff every 4: cropped round the player (219x274 px) player at 4.00 0.00 -8.00, Grounded
+   363    6.050s  line 56  hold forward                       player at 4.00 0.00 -8.00, Grounded
+   364    6.067s  line 57  wait 0.3                           player at 4.00 0.00 -7.99, Grounded
+   382    6.367s  line 58  press jump                         player at 4.00 0.00 -6.95, Grounded
+   396    6.600s  line 59  PASS waituntil player.State == Hanging: 13 frames player at 4.00 1.30 -7.25, Hanging
+   396    6.600s  line 60  press jump                         player at 4.00 1.30 -7.25, Hanging
+   397    6.617s  line 61  wait 0.8                           player at 4.00 1.37 -7.25, Airborne
+   445    7.417s  line 62  press jump                         player at 4.00 2.80 -7.25, Hanging
+   446    7.433s  line 63  wait 0.8                           player at 4.00 2.87 -7.25, Airborne
+   494    8.233s  line 64  press jump                         player at 4.00 4.30 -7.25, Hanging
+   495    8.250s  line 65  wait 0.8                           player at 4.00 4.37 -7.25, Airborne
+   543    9.050s  line 66  release all                        player at 4.00 4.30 -7.25, Hanging
+   543    9.050s  line 67  PASS player.State == Hanging       player at 4.00 4.30 -7.25, Hanging
+   543    9.050s  line 68  get player.Position = (4 4.3 -7.252) player at 4.00 4.30 -7.25, Hanging
+   543    9.050s  line 69  hold right                         player at 4.00 4.30 -7.25, Hanging
+   544    9.067s  line 70  wait 1.6                           player at 4.00 4.30 -7.25, Hanging
+   640   10.667s  line 71  press jump                         player at 1.45 4.30 -7.25, Hanging
+   641   10.683s  line 72  wait 0.3                           player at 1.41 4.34 -7.25, Airborne
+   669   11.150s  line 73  PASS waituntil player.State == Hanging: 10 frames player at -1.25 4.30 -7.25, Hanging
+   669   11.150s  line 74  release all                        player at -1.25 4.30 -7.25, Hanging
+   669   11.150s  line 75  PASS player.State == Hanging       player at -1.25 4.30 -7.25, Hanging
+   669   11.150s  line 76  get player.Position = (-1.25 4.3 -7.252) player at -1.25 4.30 -7.25, Hanging
+   669   11.150s  line 77  hold forward                       player at -1.25 4.30 -7.25, Hanging
+   670   11.167s  line 78  press jump                         player at -1.25 4.30 -7.25, Hanging
+   671   11.183s  line 79  wait 0.8                           player at -1.25 4.37 -7.25, Airborne
+   719   11.983s  line 80  press jump                         player at -1.25 5.80 -7.25, Hanging
+   720   12.000s  line 81  wait 0.8                           player at -1.25 5.87 -7.25, Airborne
+   768   12.800s  line 82  press jump                         player at -1.25 8.95 -7.23, ClimbingUp
+   769   12.817s  line 83  wait 0.8                           player at -1.25 8.99 -7.18, ClimbingUp
+   817   13.617s  line 84  press jump                         player at -1.25 9.00 -3.24, Grounded
+   818   13.633s  line 85  wait 1.2                           player at -1.25 9.12 -3.15, Airborne
+   890   14.833s  line 86  release all                        player at -1.25 9.00 3.57, Grounded
+   890   14.833s  line 87  stop cliff                         player at -1.25 9.00 3.57, Grounded
+       strip cliff.png: 9 rows x 8 (only the first 72 frames)
+   890   14.833s  line 88  get player.Position = (-1.25 9.001 3.574) player at -1.25 9.00 3.57, Grounded
+   890   14.833s  line 89  PASS player.Position.Y ~ 9.0       player at -1.25 9.00 3.57, Grounded
+   890   14.833s  line 90  shot cliff_top                     player at -1.25 9.00 3.57, Grounded
+   890   14.833s  line 93  at 0 9.05 15                       player at 0.00 9.05 15.00, Airborne
+   891   14.850s  line 94  face 0 1                           player at 0.00 9.05 15.00, Airborne
+   891   14.850s  line 95  camera 0 0.3 6                     player at 0.00 9.05 15.00, Airborne
+   911   15.183s  line 96  PASS waituntil player.State == Grounded: 0 frames player at 0.00 9.00 15.00, Grounded
+   911   15.183s  line 97  record bridge every 3: cropped round the player (208x259 px) player at 0.00 9.00 15.00, Grounded
+   911   15.183s  line 98  hold forward run                   player at 0.00 9.00 15.00, Grounded
+   912   15.200s  line 99  wait 2.4                           player at -0.00 9.00 15.01, Grounded
+  1056   17.600s  line 100 release all                        player at -0.00 9.00 32.87, Grounded
+  1056   17.600s  line 101 stop bridge                        player at -0.00 9.00 32.87, Grounded
+       strip bridge.png: 6 rows x 8
+  1056   17.600s  line 102 PASS player.Position.Z > 29        player at -0.00 9.00 32.87, Grounded
+  1056   17.600s  line 103 PASS player.Position.Y ~ 9         player at -0.00 9.00 32.87, Grounded
+  1056   17.600s  line 104 events bridge_events: 58 (38 state, 15 log, 5 triggered) player at -0.00 9.00 32.87, Grounded
+  1056   17.600s  line 105 shot bridge_after                  player at -0.00 9.00 32.87, Grounded
+  1056   17.600s  line 108 at 0 9.05 33.5                     player at 0.00 9.05 33.50, Airborne
+  1057   17.617s  line 109 face 0 1                           player at 0.00 9.05 33.50, Airborne
+  1057   17.617s  line 110 camera 0 0.3 6                     player at 0.00 9.05 33.50, Airborne
+  1077   17.950s  line 111 PASS waituntil player.State == Grounded: 0 frames player at 0.00 9.00 33.50, Grounded
+  1077   17.950s  line 112 record ravine every 3: cropped round the player (198x247 px) player at 0.00 9.00 33.50, Grounded
+  1077   17.950s  line 113 hold forward run                   player at 0.00 9.00 33.50, Grounded
+  1078   17.967s  line 114 wait 0.45                          player at -0.00 9.00 33.51, Grounded
+  1105   18.417s  line 115 press jump                         player at -0.00 9.00 36.16, Grounded
+  1125   18.750s  line 116 PASS waituntil player.State == Swinging: 19 frames player at -0.00 10.36 40.00, Swinging
+  1125   18.750s  line 117 PASS player.State == Swinging      player at -0.00 10.36 40.00, Swinging
+  1135   18.917s  line 118 PASS waituntil player.Position.Z > 40.7: 10 frames player at -0.00 10.52 40.72, Swinging
+  1135   18.917s  line 119 press jump                         player at -0.00 10.52 40.72, Swinging
+  1136   18.933s  line 120 wait 1.5                           player at -0.00 10.41 40.04, Airborne
+  1226   20.433s  line 121 release all                        player at -0.00 11.10 50.05, Grounded
+  1226   20.433s  line 122 stop ravine                        player at -0.00 11.10 50.05, Grounded
+       strip ravine.png: 7 rows x 8
+  1226   20.433s  line 123 PASS player.Position.Z > 43        player at -0.00 11.10 50.05, Grounded
+  1226   20.433s  line 124 PASS player.Position.Y > 8.7       player at -0.00 11.10 50.05, Grounded
+  1226   20.433s  line 125 shot ravine_far_side               player at -0.00 11.10 50.05, Grounded
+
+Expectations: 28 passed, 0 failed.
+Done.

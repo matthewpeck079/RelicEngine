@@ -38,19 +38,23 @@ public sealed class ShotEffects : Entity
     {
         for (int i = 0; i < count; i++)
         {
-            Vector3 random = new(Random.Shared.NextSingle() * 2f - 1f, Random.Shared.NextSingle() * 1.5f, Random.Shared.NextSingle() * 2f - 1f);
+            Vector3 random = new(Clock.Cosmetic.NextSingle() * 2f - 1f, Clock.Cosmetic.NextSingle() * 1.5f, Clock.Cosmetic.NextSingle() * 2f - 1f);
             sparks.Add(new Spark
             {
                 Position = at,
-                Velocity = (direction * 2.5f + random * 3f) * (0.6f + Random.Shared.NextSingle()),
-                Life = 0.3f + Random.Shared.NextSingle() * 0.3f,
+                Velocity = (direction * 2.5f + random * 3f) * (0.6f + Clock.Cosmetic.NextSingle()),
+                Life = 0.3f + Clock.Cosmetic.NextSingle() * 0.3f,
                 Color = color,
             });
         }
     }
 
+    /// <summary>Every shot fired (from, to, hit something): the foliage listens so bushes rustle when shots go through.</summary>
+    public Action<Vector3, Vector3, bool>? OnShot;
+
     public void Shot(Vector3 muzzle, Vector3 end, Color tracerColor, bool hitSomething, Vector3 surfaceFacing, bool hitTarget)
     {
+        OnShot?.Invoke(muzzle, end, hitSomething);
         tracers.Add(new Tracer { From = muzzle, To = end, Life = GameSettings.TracerLifetime, Color = tracerColor });
         flashPosition = muzzle;
         flashLife = 0.05f;
@@ -62,15 +66,15 @@ public sealed class ShotEffects : Entity
         for (int i = 0; i < GameSettings.ImpactSparkCount; i++)
         {
             Vector3 random = new(
-                Random.Shared.NextSingle() * 2f - 1f,
-                Random.Shared.NextSingle() * 2f - 1f,
-                Random.Shared.NextSingle() * 2f - 1f);
-            Vector3 velocity = (surfaceFacing * 2.5f + random * 2f) * (0.6f + Random.Shared.NextSingle());
+                Clock.Cosmetic.NextSingle() * 2f - 1f,
+                Clock.Cosmetic.NextSingle() * 2f - 1f,
+                Clock.Cosmetic.NextSingle() * 2f - 1f);
+            Vector3 velocity = (surfaceFacing * 2.5f + random * 2f) * (0.6f + Clock.Cosmetic.NextSingle());
             sparks.Add(new Spark
             {
                 Position = end + surfaceFacing * 0.02f,
                 Velocity = velocity,
-                Life = 0.25f + Random.Shared.NextSingle() * 0.2f,
+                Life = 0.25f + Clock.Cosmetic.NextSingle() * 0.2f,
                 Color = sparkColor,
             });
         }

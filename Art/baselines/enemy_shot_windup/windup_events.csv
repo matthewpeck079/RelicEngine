@@ -1,0 +1,13 @@
+frame,time,source,kind,detail
+31,0.517,Player#2,state,"Grounded -> Airborne at 0.00 2.10 -5.00"
+32,0.533,Player#2,state,"Airborne -> Grounded at 0.00 2.10 -5.00"
+2101,35.017,story,log,"Enemy boat 1 sent (3 crew)"
+2101,35.017,EnemyBoat#16,added,""
+2101,35.017,Enemy#17,added,""
+2101,35.017,Enemy#18,added,""
+2101,35.017,Enemy#19,added,""
+2565,42.750,Enemy#19,aim,"winding up a shot"
+2584,43.067,Enemy#18,aim,"winding up a shot"
+2592,43.200,Enemy#19,shot,"hit the player"
+2592,43.200,Player#2,hurt,"6 damage, health 94"
+2611,43.517,Enemy#18,shot,"missed"

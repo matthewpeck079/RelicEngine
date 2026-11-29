@@ -100,20 +100,40 @@ public static class NatureRenderer
 
         // Moss over the top and in streaks down the sides.
         Color moss = MathUtil.LerpColor(Moss, stone, 0.25f);
-        DrawCube(new Vector3(box.Center.X, max.Y + 0.03f, box.Center.Z), size.X + 0.05f, 0.06f, size.Z + 0.05f, moss);
+        // Moss grows in soft patches over the top, with bare stone showing between them.
+        int patches = Math.Clamp((int)(size.X * size.Z / 2.2f) + 1, 1, 48);
+        float maxR = MathF.Min(MathF.Min(size.X, size.Z) * 0.5f, 1.7f);
+        for (int i = 0; i < patches; i++)
+        {
+            float r = Range(rng, 0.45f, 1f) * maxR;
+            float m = r * 1.3f;
+            float px = size.X > 2f * m ? Range(rng, min.X + m, max.X - m) : box.Center.X;
+            float pz = size.Z > 2f * m ? Range(rng, min.Z + m, max.Z - m) : box.Center.Z;
+            if (size.X <= 2f * m || size.Z <= 2f * m) r = MathF.Min(r, MathF.Min(size.X, size.Z) * 0.36f);
+            DrawSoftPatch(new Vector3(px, max.Y + 0.008f + i * 0.0006f, pz), r, MathUtil.Shade(moss, Range(rng, 0.82f, 1.04f)), rng.Next());
+        }
         int streaks = Math.Clamp((int)((size.X + size.Z) * 0.6f), 2, 40);
         for (int i = 0; i < streaks; i++)
         {
             float length = Range(rng, 0.3f, MathF.Min(2f, size.Y * 0.8f));
             float width = Range(rng, 0.3f, 1.2f);
             Color c = MathUtil.Shade(moss, Range(rng, 0.8f, 1.1f));
-            float y = max.Y - length * 0.5f;
-            switch (rng.Next(4))
+            int side = rng.Next(4);
+            float along = side < 2 ? Range(rng, min.X, max.X) : Range(rng, min.Z, max.Z);
+            // A drip, not a sticker: full width at the top, narrowing and fading into the stone as it runs down.
+            const int Steps = 4;
+            for (int k = 0; k < Steps; k++)
             {
-                case 0: DrawCube(new Vector3(Range(rng, min.X, max.X), y, max.Z + 0.02f), width, length, 0.03f, c); break;
-                case 1: DrawCube(new Vector3(Range(rng, min.X, max.X), y, min.Z - 0.02f), width, length, 0.03f, c); break;
-                case 2: DrawCube(new Vector3(max.X + 0.02f, y, Range(rng, min.Z, max.Z)), 0.03f, length, width, c); break;
-                default: DrawCube(new Vector3(min.X - 0.02f, y, Range(rng, min.Z, max.Z)), 0.03f, length, width, c); break;
+                float seg = length / Steps, w = width * (1f - k * 0.22f);
+                float y = max.Y - seg * (k + 0.5f);
+                Color ck = MathUtil.LerpColor(c, stone, 0.15f + k * 0.2f);
+                switch (side)
+                {
+                    case 0: DrawCube(new Vector3(along, y, max.Z + 0.012f), w, seg, 0.02f, ck); break;
+                    case 1: DrawCube(new Vector3(along, y, min.Z - 0.012f), w, seg, 0.02f, ck); break;
+                    case 2: DrawCube(new Vector3(max.X + 0.012f, y, along), 0.02f, seg, w, ck); break;
+                    default: DrawCube(new Vector3(min.X - 0.012f, y, along), 0.02f, seg, w, ck); break;
+                }
             }
         }
 
@@ -141,38 +161,92 @@ public static class NatureRenderer
         Vector3 bottom = top - new Vector3(0f, size.Y, 0f);
 
         Rlgl.DisableDepthMask();
+        Rlgl.DisableBackfaceCulling();
 
-        DrawCube(center, alongZ ? thick : width, size.Y, alongZ ? width : thick, new Color((byte)170, (byte)205, (byte)215, (byte)110));
-
-        // Streaks: short bright bands sliding down the sheet, each lane at its own pace.
-        int lanes = Math.Max(4, (int)(width / 0.3f));
-        for (int i = 0; i < lanes; i++)
+        // The sheet: a strip that leaves the lip, arcs outward and then falls straight, drawn with a shader of
+        // fast streaky water (clear and glassy at the lip, white and aerated lower down, thin at the edges).
+        // shortcut: it arcs toward +x (or +z when it runs along x), the open side in the jungle; add a facing if a level needs the other way.
+        Vector3 across = alongZ ? Vector3.UnitZ : Vector3.UnitX, outward = alongZ ? Vector3.UnitX : Vector3.UnitZ;
+        Vector3 lip = top - outward * (thick * 0.5f);
+        var shader = WaterfallShader();
+        SetShaderValue(shader, waterfallTimeLoc, time, ShaderUniformDataType.Float);
+        BeginShaderMode(shader);
+        const int Rows = 18;
+        Rlgl.Begin(DrawMode.Quads);
+        for (int r = 0; r < Rows; r++)
         {
-            float lane = -width * 0.5f + (i + 0.5f) * width / lanes;
-            float speed = 5f + (i * 37 % 7) * 0.6f;
-            float bandLength = size.Y * 0.18f;
-            for (int k = 0; k < 3; k++)
-            {
-                float travel = (time * speed + i * 1.7f + k * size.Y / 3f) % size.Y;
-                Vector3 p = top + new Vector3(alongZ ? 0f : lane, -travel - bandLength * 0.5f, alongZ ? lane : 0f);
-                if (p.Y - bandLength * 0.5f < bottom.Y) continue;
-                DrawCube(p, alongZ ? thick + 0.04f : 0.12f, bandLength, alongZ ? 0.12f : thick + 0.04f,
-                         new Color((byte)235, (byte)245, (byte)250, (byte)120));
-            }
+            float v0 = r / (float)Rows, v1 = (r + 1) / (float)Rows;
+            Vector3 a0 = Fall(lip, outward, size.Y, v0), a1 = Fall(lip, outward, size.Y, v1);
+            Vector3 h = across * (width * 0.5f);
+            Rlgl.Color4ub(255, 255, 255, 255);
+            Rlgl.TexCoord2f(0f, v0); Rlgl.Vertex3f(a0.X - h.X, a0.Y, a0.Z - h.Z);
+            Rlgl.TexCoord2f(0f, v1); Rlgl.Vertex3f(a1.X - h.X, a1.Y, a1.Z - h.Z);
+            Rlgl.TexCoord2f(1f, v1); Rlgl.Vertex3f(a1.X + h.X, a1.Y, a1.Z + h.Z);
+            Rlgl.TexCoord2f(1f, v0); Rlgl.Vertex3f(a0.X + h.X, a0.Y, a0.Z + h.Z);
         }
+        Rlgl.End();
+        EndShaderMode();
+        Rlgl.EnableBackfaceCulling();
 
-        // Foam and mist at the bottom.
-        for (int i = 0; i < 7; i++)
+        // Where it lands: churning foam in two rows, and mist puffs that rise, swell and fade.
+        Vector3 foot = Fall(lip, outward, size.Y, 1f);
+        for (int i = 0; i < 12; i++)
         {
-            float x = -width * 0.5f + (i + 0.5f) * width / 7f;
-            float pulse = 0.85f + 0.15f * MathF.Sin(time * 4f + i * 1.3f);
-            Vector3 p = bottom + new Vector3(alongZ ? 0.4f : x, 0.15f, alongZ ? x : 0.4f);
-            Ellipsoid(p, new Vector3(0.6f, 0.35f, 0.6f) * pulse, new Color((byte)240, (byte)245, (byte)248, (byte)150), 5, 8);
+            float t = -width * 0.5f + (i + 0.5f) * width / 12f;
+            float pulse = 0.8f + 0.2f * MathF.Sin(time * 5f + i * 1.9f);
+            Vector3 p = foot + across * t + outward * (0.3f + 0.5f * (i % 2)) + new Vector3(0f, 0.12f, 0f);
+            Ellipsoid(p, new Vector3(0.55f, 0.28f, 0.55f) * pulse, new Color((byte)240, (byte)246, (byte)248, (byte)120), 5, 8);
         }
-        Ellipsoid(bottom + new Vector3(alongZ ? 1f : 0f, 1f, alongZ ? 0f : 1f), new Vector3(width * 0.7f, 1.6f, width * 0.7f),
-                  new Color((byte)230, (byte)238, (byte)240, (byte)35), 6, 10);
+        for (int i = 0; i < 9; i++)
+        {
+            float phase = (time * 0.35f + i * 0.111f) % 1f;                 // each puff: born at the foam, rises 3 m, fades
+            float t = -width * 0.5f + ((i * 0.618f) % 1f) * width;
+            Vector3 p = foot + across * t + outward * (0.8f + phase * 1.5f) + new Vector3(0f, 0.3f + phase * 3f, 0f);
+            float rad = 0.6f + phase * 1.6f;
+            Ellipsoid(p, new Vector3(rad, rad * 0.8f, rad), new Color((byte)232, (byte)238, (byte)240, (byte)(42 * (1f - phase))), 5, 8);
+        }
 
         Rlgl.EnableDepthMask();
+    }
+
+    /// <summary>The waterfall's path: off the lip it arcs outward (about 0.9 m), then falls straight. v 0 = lip, 1 = foot.</summary>
+    static Vector3 Fall(Vector3 lip, Vector3 outward, float height, float v)
+        => lip + outward * (0.9f * (1f - MathF.Pow(1f - MathF.Min(v * 4f, 1f), 2f))) - new Vector3(0f, height * v, 0f);
+
+    const string WaterfallFs = @"#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform float time;
+out vec4 finalColor;
+float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float vnoise(vec2 p)
+{
+    vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { v += a * vnoise(p); p = p * 2.07 + 11.3; a *= 0.5; } return v; }
+void main()
+{
+    float u = fragTexCoord.x, v = fragTexCoord.y;
+    float s1 = fbm(vec2(u * 16.0, v * 1.4 - time * 1.7));            // long streaks, falling fast
+    float s2 = fbm(vec2(u * 38.0, v * 3.0 - time * 2.6));            // fine ones, faster
+    float water = smoothstep(0.3, 0.75, s1 * 0.65 + s2 * 0.35);
+    float aer = smoothstep(0.03, 0.55, v);                            // clear and glassy at the lip, white lower down
+    float edge = smoothstep(0.0, 0.14, u) * smoothstep(1.0, 0.86, u);
+    vec3 col = mix(vec3(0.42, 0.55, 0.56), vec3(0.88, 0.92, 0.93), clamp(water * aer + 0.2 * aer, 0.0, 1.0));
+    float a = (0.3 + 0.6 * water) * mix(0.55, 1.0, aer) * edge;
+    finalColor = vec4(col * 0.8, clamp(a, 0.0, 0.92));
+}";
+
+    static Shader? waterfallShader;
+    static int waterfallTimeLoc;
+    static Shader WaterfallShader()
+    {
+        if (waterfallShader is Shader s) return s;
+        s = LoadShaderFromMemory(null, WaterfallFs);
+        waterfallTimeLoc = GetShaderLocation(s, "time");
+        waterfallShader = s;
+        return s;
     }
 
     // ---------------------------------------------------------------- rocks
@@ -341,58 +415,207 @@ public static class NatureRenderer
     }
 
     /// <summary>
-    /// A soft beam of sunlight through the canopy. Additive and see-through, and it doesn't write depth,
-    /// so it never hides anything behind it.
+    /// A sunbeam through the canopy: nested soft shells (bright core, faint edge) that fade in below the
+    /// leaves and thin out toward the ground, a warm pool of light where it lands, slow "breathing" as
+    /// the leaves overhead move, and dust motes glinting as they drift through it.
     /// </summary>
     public static void DrawLightShaft(Vector3 top, Vector3 bottom, float radius, Color color, float time = 0f)
     {
-        Rlgl.DisableDepthMask();
-        BeginBlendMode(BlendMode.Additive);
-        DrawCylinderEx(top, bottom, radius * 0.6f, radius, 16, color);
-        DrawCylinderEx(top, bottom, radius * 0.35f, radius * 0.6f, 16, color);
+        Vector3 axis = bottom - top;
+        float length = axis.Length();
+        if (length < 0.01f) return;
+        Vector3 dir = axis / length;
+        Vector3 u = Vector3.Normalize(Vector3.Cross(dir, MathF.Abs(dir.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitX));
+        Vector3 v = Vector3.Cross(dir, u);
+        int seed = SeedFrom(top);
+        float phase = (seed & 1023) / 1023f * MathF.Tau;
+        float breathe = 0.82f + 0.18f * MathF.Sin(time * 0.7f + phase) * MathF.Sin(time * 0.31f + phase * 2f);
 
-        // Dust drifting slowly through the beam.
-        var rng = new Random(SeedFrom(top));
-        var dust = new Color((byte)255, (byte)235, (byte)190, (byte)150);
-        for (int i = 0; i < 14; i++)
+        Rlgl.DrawRenderBatchActive(); // whatever is queued keeps its own depth and culling
+        Rlgl.DisableDepthMask();
+        Rlgl.DisableBackfaceCulling();
+        BeginBlendMode(BlendMode.Additive);
+
+        ReadOnlySpan<float> rings = stackalloc float[] { 0f, 0.07f, 0.2f, 0.42f, 0.7f, 1f };
+        ReadOnlySpan<float> shellSize = stackalloc float[] { 1f, 0.76f, 0.52f, 0.3f };
+        ReadOnlySpan<float> shellAlpha = stackalloc float[] { 0.16f, 0.22f, 0.28f, 0.34f };
+        const int Sides = 20;
+        for (int s = 0; s < shellSize.Length; s++)
         {
-            float phase = rng.NextSingle();
-            float speed = Range(rng, 0.015f, 0.04f);
-            float t = (phase + time * speed) % 1f;                       // 0 = top, 1 = bottom
+            Rlgl.CheckRenderBatchLimit(Sides * 6 * (rings.Length - 1));
+            Rlgl.Begin(DrawMode.Triangles);
+            for (int k = 0; k < rings.Length - 1; k++)
+            {
+                float t0 = rings[k], t1 = rings[k + 1];
+                float r0 = radius * (0.6f + 0.4f * t0) * shellSize[s], r1 = radius * (0.6f + 0.4f * t1) * shellSize[s];
+                byte a0 = BeamAlpha(color.A * shellAlpha[s] * breathe, t0), a1 = BeamAlpha(color.A * shellAlpha[s] * breathe, t1);
+                Vector3 c0 = top + axis * t0, c1 = top + axis * t1;
+                for (int i = 0; i < Sides; i++)
+                {
+                    float g0 = i / (float)Sides * MathF.Tau, g1 = (i + 1) / (float)Sides * MathF.Tau;
+                    Vector3 d0 = u * MathF.Cos(g0) + v * MathF.Sin(g0), d1 = u * MathF.Cos(g1) + v * MathF.Sin(g1);
+                    Vertex(c0 + d0 * r0, color, a0); Vertex(c1 + d0 * r1, color, a1); Vertex(c1 + d1 * r1, color, a1);
+                    Vertex(c0 + d0 * r0, color, a0); Vertex(c1 + d1 * r1, color, a1); Vertex(c0 + d1 * r0, color, a0);
+                }
+            }
+            Rlgl.End();
+        }
+
+        // Where it lands: a soft warm pool on the ground.
+        DrawGlowDisc(bottom + new Vector3(0f, 0.03f, 0f), radius * 1.25f, color, (byte)Math.Min(255f, color.A * 2.4f * breathe));
+
+        // Dust drifting slowly down through the beam, catching the light now and then.
+        var rng = new Random(seed);
+        for (int i = 0; i < 26; i++)
+        {
+            float start = rng.NextSingle();
+            float speed = Range(rng, 0.012f, 0.035f);
+            float t = (start + time * speed) % 1f;                       // 0 = top, 1 = bottom
             float angle = Range(rng, 0f, MathF.Tau) + time * Range(rng, -0.3f, 0.3f);
-            float r = radius * MathF.Sqrt(rng.NextSingle()) * (0.6f + 0.4f * t) * 0.8f;
-            Vector3 p = Vector3.Lerp(top, bottom, t) + new Vector3(MathF.Cos(angle) * r, MathF.Sin(time * 0.7f + i) * 0.15f, MathF.Sin(angle) * r);
-            DrawSphereEx(p, 0.025f, 3, 4, dust);
+            float r = radius * MathF.Sqrt(rng.NextSingle()) * (0.6f + 0.4f * t) * 0.75f;
+            float glint = 0.35f + 0.65f * MathF.Max(0f, MathF.Sin(time * Range(rng, 1.5f, 3.5f) + i * 1.7f));
+            float fade = MathF.Min(1f, t * 6f) * MathF.Min(1f, (1f - t) * 5f);
+            Vector3 p = top + axis * t + u * (MathF.Cos(angle) * r) + v * (MathF.Sin(angle) * r)
+                        + new Vector3(0f, MathF.Sin(time * 0.7f + i) * 0.12f, 0f);
+            DrawSphereEx(p, Range(rng, 0.018f, 0.032f), 3, 4, new Color((byte)255, (byte)238, (byte)200, (byte)(190 * glint * fade)));
         }
 
         EndBlendMode();
+        Rlgl.EnableBackfaceCulling();
         Rlgl.EnableDepthMask();
+    }
+
+    /// <summary>The beam's brightness along its length: fades in under the leaves, thins toward the ground.</summary>
+    static byte BeamAlpha(float a, float t)
+    {
+        float fadeIn = Math.Clamp(t / 0.2f, 0f, 1f);
+        fadeIn = fadeIn * fadeIn * (3f - 2f * fadeIn);
+        return (byte)Math.Clamp(a * fadeIn * MathF.Pow(1f - t, 1.3f), 0f, 255f);   // gone by the ground: no hard wedge where it meets it
+    }
+
+    static void Vertex(Vector3 p, Color c, byte a)
+    {
+        Rlgl.Color4ub(c.R, c.G, c.B, a);
+        Rlgl.Vertex3f(p.X, p.Y, p.Z);
+    }
+
+    /// <summary>A flat disc glowing in the middle and fading to nothing at the edge (blend mode is the caller's).</summary>
+    public static void DrawGlowDisc(Vector3 center, float radius, Color color, byte alpha)
+    {
+        const int Sides = 24;
+        Rlgl.CheckRenderBatchLimit(Sides * 6);
+        Rlgl.Begin(DrawMode.Triangles);
+        for (int i = 0; i < Sides; i++)
+        {
+            float g0 = i / (float)Sides * MathF.Tau, g1 = (i + 1) / (float)Sides * MathF.Tau;
+            Vector3 e0 = new(MathF.Cos(g0), 0f, MathF.Sin(g0)), e1 = new(MathF.Cos(g1), 0f, MathF.Sin(g1));
+            Vertex(center, color, alpha);
+            Vertex(center + e1 * radius * 0.45f, color, (byte)(alpha * 0.7f));
+            Vertex(center + e0 * radius * 0.45f, color, (byte)(alpha * 0.7f));
+            Vertex(center + e0 * radius * 0.45f, color, (byte)(alpha * 0.7f));
+            Vertex(center + e1 * radius * 0.45f, color, (byte)(alpha * 0.7f));
+            Vertex(center + e1 * radius, color, 0);
+            Vertex(center + e0 * radius * 0.45f, color, (byte)(alpha * 0.7f));
+            Vertex(center + e1 * radius, color, 0);
+            Vertex(center + e0 * radius, color, 0);
+        }
+        Rlgl.End();
+    }
+
+    /// <summary>
+    /// A patch lying flat on the ground (a path, a wet patch, foam) with a soft, uneven edge, so patches
+    /// laid in a row blend into one winding path instead of a string of discs.
+    /// </summary>
+    public static void DrawSoftPatch(Vector3 center, float radius, Color color, int seed)
+    {
+        var rng = new Random(seed);
+        float p1 = Range(rng, 0f, MathF.Tau), p2 = Range(rng, 0f, MathF.Tau), p3 = Range(rng, 0f, MathF.Tau);
+        float Edge(float a) => 1f + 0.12f * MathF.Sin(3f * a + p1) + 0.07f * MathF.Sin(5f * a + p2) + 0.05f * MathF.Sin(9f * a + p3);
+        const int Sides = 28;
+        byte a = color.A;
+        Rlgl.DisableBackfaceCulling();
+        Rlgl.CheckRenderBatchLimit(Sides * 9);
+        Rlgl.Begin(DrawMode.Triangles);
+        for (int i = 0; i < Sides; i++)
+        {
+            float g0 = i / (float)Sides * MathF.Tau, g1 = (i + 1) / (float)Sides * MathF.Tau;
+            float e0 = Edge(g0), e1 = Edge(g1);
+            Vector3 d0 = new(MathF.Cos(g0), 0f, MathF.Sin(g0)), d1 = new(MathF.Cos(g1), 0f, MathF.Sin(g1));
+            Vector3 i0 = center + d0 * (radius * 0.62f * e0), i1 = center + d1 * (radius * 0.62f * e1);
+            Vector3 o0 = center + d0 * (radius * 1.12f * e0), o1 = center + d1 * (radius * 1.12f * e1);
+            Vertex(center, color, a); Vertex(i0, color, a); Vertex(i1, color, a);
+            Vertex(i0, color, a); Vertex(o0, color, 0); Vertex(o1, color, 0);
+            Vertex(i0, color, a); Vertex(o1, color, 0); Vertex(i1, color, a);
+        }
+        Rlgl.End();
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.EnableBackfaceCulling();
+    }
+
+    /// <summary>
+    /// One leaf: a pointed oval from its stalk at `at` out along `dir`, rolled by `roll`, the two halves a
+    /// shade apart so the midrib shows. Double-sided: turn backface culling off around a batch of these.
+    /// </summary>
+    public static void DrawLeaf(Vector3 at, Vector3 dir, float size, float roll, Color color)
+    {
+        Vector3 side = Vector3.Cross(dir, Vector3.UnitY);
+        if (side.LengthSquared() < 1e-4f) side = Vector3.UnitX;
+        side = Vector3.Normalize(side);
+        Vector3 up = Vector3.Cross(side, dir);
+        Vector3 w = Vector3.Normalize(side * MathF.Cos(roll * 0.5f) + up * MathF.Sin(roll * 0.5f) * 0.5f) * (size * 0.42f);
+        Vector3 tip = at + dir * (size * 2f);
+        Vector3 mid = at + dir * (size * 0.8f) - up * (size * 0.12f); // a little droop
+        DrawTriangle3D(at, mid + w, tip, color);
+        DrawTriangle3D(at, tip, mid - w, MathUtil.Shade(color, 0.82f));
     }
 
     // ---------------------------------------------------------------- ground detail
 
     static readonly Color[] LeafLitter =
     {
-        new((byte)90, (byte)74, (byte)46, (byte)255),
-        new((byte)107, (byte)90, (byte)53, (byte)255),
-        new((byte)78, (byte)90, (byte)44, (byte)255),
-        new((byte)63, (byte)74, (byte)36, (byte)255),
-        new((byte)119, (byte)100, (byte)54, (byte)255),
+        new((byte)88, (byte)74, (byte)46, (byte)255),
+        new((byte)104, (byte)88, (byte)54, (byte)255),
+        new((byte)76, (byte)84, (byte)44, (byte)255),
+        new((byte)62, (byte)70, (byte)38, (byte)255),
+        new((byte)112, (byte)94, (byte)58, (byte)255),
+        new((byte)70, (byte)58, (byte)38, (byte)255),
     };
 
-    /// <summary>Fallen leaves and dead foliage lying flat on the ground.</summary>
+    /// <summary>Fallen leaves lying on the ground: pointed, every which way, some overlapping, browns and dull greens.</summary>
     public static void DrawGroundCover(Vector3 pos, float radius, int count, int seed)
     {
         var rng = new Random(seed);
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.DisableBackfaceCulling();
         for (int i = 0; i < count; i++)
         {
             float a = Range(rng, 0f, MathF.Tau);
             float d = MathF.Sqrt(rng.NextSingle()) * radius;
-            float r = Range(rng, 0.12f, 0.35f);
+            float len = Range(rng, 0.08f, 0.17f);
+            float turn = Range(rng, 0f, MathF.Tau);
             Vector3 p = pos + new Vector3(MathF.Cos(a) * d, 0.006f + i * 0.0004f, MathF.Sin(a) * d);
-            Color c = MathUtil.Shade(LeafLitter[rng.Next(LeafLitter.Length)], Range(rng, 0.85f, 1.1f));
-            Ellipsoid(p, new Vector3(r, 0.004f, r * Range(rng, 0.45f, 0.8f)), c, 2, 7);
+            Color c = MathUtil.Shade(LeafLitter[rng.Next(LeafLitter.Length)], Range(rng, 0.8f, 1.08f));
+            FlatLeaf(p, new Vector3(MathF.Cos(turn), 0f, MathF.Sin(turn)), len, Range(rng, 0.35f, 0.5f), Range(rng, 0f, 0.05f), c);
         }
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.EnableBackfaceCulling();
+    }
+
+    /// <summary>A leaf lying flat: pointed at both ends, widest a third of the way along, the tip curling up a little.</summary>
+    static void FlatLeaf(Vector3 center, Vector3 along, float length, float width, float curl, Color c)
+    {
+        Vector3 side = new(-along.Z, 0f, along.X);
+        Vector3 back = center - along * length, tip = center + along * length + new Vector3(0f, curl, 0f);
+        Vector3 l1 = center - along * (length * 0.3f) + side * (length * width), r1 = center - along * (length * 0.3f) - side * (length * width);
+        Vector3 l2 = center + along * (length * 0.45f) + side * (length * width * 0.7f) + new Vector3(0f, curl * 0.3f, 0f);
+        Vector3 r2 = center + along * (length * 0.45f) - side * (length * width * 0.7f) + new Vector3(0f, curl * 0.3f, 0f);
+        Color dark = MathUtil.Shade(c, 0.86f);
+        DrawTriangle3D(back, l1, center, c);
+        DrawTriangle3D(center, l1, l2, c);
+        DrawTriangle3D(center, l2, tip, c);
+        DrawTriangle3D(back, center, r1, dark);
+        DrawTriangle3D(center, r2, r1, dark);
+        DrawTriangle3D(center, tip, r2, dark);
     }
 
     /// <summary>Small stones half-buried in the ground.</summary>
@@ -406,7 +629,7 @@ public static class NatureRenderer
             float r = Range(rng, 0.06f, 0.28f);
             Vector3 p = pos + new Vector3(MathF.Cos(a) * d, r * 0.3f, MathF.Sin(a) * d);
             Color c = MathUtil.Shade(new Color((byte)128, (byte)122, (byte)106, (byte)255), Range(rng, 0.7f, 1.1f));
-            Ellipsoid(p, new Vector3(r, r * Range(rng, 0.45f, 0.75f), r * Range(rng, 0.7f, 1.1f)), c, 4, 6);
+            Ellipsoid(p, new Vector3(r, r * Range(rng, 0.45f, 0.75f), r * Range(rng, 0.7f, 1.1f)), c, 5, 9);
         }
     }
 
@@ -517,7 +740,7 @@ public static class NatureRenderer
                 float length = Range(rng, 0.6f, 1.6f);
                 float x = (rng.NextSingle() * size.X + time * speed) % size.X;
                 float wobble = MathF.Sin(time * 2f + i + k) * 0.03f;
-                var color = new Color((byte)225, (byte)238, (byte)235, (byte)(50 + rng.Next(40)));
+                var color = new Color((byte)200, (byte)215, (byte)210, (byte)(14 + rng.Next(18)));   // faint: on dark water brighter ones read as dashed lines
                 DrawCube(new Vector3(center.X - size.X * 0.5f + x, center.Y + wobble, z), length, 0.01f, 0.06f, color);
             }
         }

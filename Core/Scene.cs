@@ -6,8 +6,14 @@ namespace RelicEngine.Core;
 /// <summary>Base class for anything that lives in a scene.</summary>
 public abstract class Entity
 {
+    static int nextId;
+
     public Scene? Scene { get; internal set; }
     public bool IsAlive { get; private set; } = true;
+
+    /// <summary>A number for telling entities apart in the event log ("Enemy#12").</summary>
+    public int Id { get; } = ++nextId;
+    public string Name => GetType().Name + "#" + Id;
 
     /// <summary>Called once per rendered frame. Read input here.</summary>
     public virtual void Update(float dt) { }
@@ -49,34 +55,70 @@ public abstract class Scene
     public virtual void Load() { }
     public virtual void Unload() { }
 
+    /// <summary>
+    /// Small fingerprints of the scene's state, up to Recorder.HashParts of them (named by StateHashNames). Recordings
+    /// keep them twice a frame, so a replay that goes differently says the frame, the step and the part where it
+    /// started (Core/Recorder.cs). A scene that leaves them zero just isn't checked.
+    /// </summary>
+    public virtual void StateHash(Span<uint> parts) { }
+    public virtual string[] StateHashNames => Array.Empty<string>();
+
     public virtual void Update(float dt)
     {
         FlushAdds();
         for (int i = 0; i < entities.Count; i++)
-            if (entities[i].IsAlive) entities[i].Update(dt);
-        entities.RemoveAll(e => !e.IsAlive);
+            if (entities[i].IsAlive)
+                using (Profiler.Measure(Names(entities[i]).Update))
+                    entities[i].Update(dt);
+        entities.RemoveAll(e =>
+        {
+            if (!e.IsAlive) EventLog.Add(e.Name, "removed");
+            return !e.IsAlive;
+        });
     }
 
     public virtual void FixedUpdate(float dt)
     {
         FlushAdds();
         for (int i = 0; i < entities.Count; i++)
-            if (entities[i].IsAlive) entities[i].FixedUpdate(dt);
+            if (entities[i].IsAlive)
+                using (Profiler.Measure(Names(entities[i]).Physics))
+                    entities[i].FixedUpdate(dt);
+    }
+
+    // The profiler's names per kind of entity, made once ("update: Enemy", "physics: Enemy", "draw: Enemy").
+    static readonly Dictionary<Type, (string Update, string Physics, string Draw)> names = new();
+    static (string Update, string Physics, string Draw) Names(Entity e)
+    {
+        var t = e.GetType();
+        if (!names.TryGetValue(t, out var n)) names[t] = n = ("update: " + t.Name, "physics: " + t.Name, "draw: " + t.Name);
+        return n;
     }
 
     public virtual void Draw(float alpha)
     {
+        using (Profiler.Measure("draw: before the world (shadow map...)")) BeginWorldPass(alpha);
         DrawBackground();
         BeginMode3D(Camera);
         DrawWorld3D(alpha);
-        foreach (var e in entities) e.Draw3D(alpha);
-        DrawTransparent3D(alpha);
+        foreach (var e in entities)
+            using (Profiler.Measure(Names(e).Draw))
+                e.Draw3D(alpha);
+        using (Profiler.Measure("draw: see-through things")) DrawTransparent3D(alpha);
         EndMode3D();
+        using (Profiler.Measure("draw: after the world (post-process...)")) EndWorldPass(alpha);
+        DebugDraw.DrawOver(Camera);
 
         if (!HideEntityUi)
             foreach (var e in entities) e.DrawUi();
         DrawHud();
     }
+
+    /// <summary>Before the world is drawn (shadow maps, starting a post-process picture).</summary>
+    protected virtual void BeginWorldPass(float alpha) { }
+
+    /// <summary>After the world, before entity UI and the HUD (finishing the post-process).</summary>
+    protected virtual void EndWorldPass(float alpha) { }
 
     /// <summary>2D drawing behind the 3D world (sky gradient, etc.).</summary>
     protected virtual void DrawBackground() { }
@@ -93,6 +135,7 @@ public abstract class Scene
     void FlushAdds()
     {
         if (toAdd.Count == 0) return;
+        foreach (var e in toAdd) EventLog.Add(e.Name, "added");
         entities.AddRange(toAdd);
         toAdd.Clear();
     }

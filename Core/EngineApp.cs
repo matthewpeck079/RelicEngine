@@ -50,6 +50,13 @@ public sealed class EngineApp
     /// <summary>Called after each frame is drawn, with the frame number.</summary>
     public Action<int>? AfterFrame { get; set; }
 
+    /// <summary>When set, an error during a frame is handed here and the engine stops, instead of crashing
+    /// (replays and the fuzz bot report it). Unset, errors crash as usual.</summary>
+    public Action<Exception>? OnError { get; set; }
+
+    /// <summary>When set, called once a recording being played back has run out of frames.</summary>
+    public Action? OnReplayEnd { get; set; }
+
     bool quitRequested;
 
     /// <summary>The scene that's running now.</summary>
@@ -62,12 +69,12 @@ public sealed class EngineApp
     {
         ConfigFlags flags = ConfigFlags.ResizableWindow;
         if (config.Msaa) flags |= ConfigFlags.Msaa4xHint;
-        if (config.VSync) flags |= ConfigFlags.VSyncHint;
+        if (config.VSync && !Clock.Deterministic) flags |= ConfigFlags.VSyncHint;
         if (config.Hidden) flags |= ConfigFlags.HiddenWindow;
         SetConfigFlags(flags);
 
         InitWindow(config.Width, config.Height, config.Title);
-        SetTargetFPS(config.TargetFps);
+        SetTargetFPS(Clock.Deterministic ? 0 : config.TargetFps);   // a replay's time doesn't come from the real clock: run flat out
         SetExitKey(KeyboardKey.Null); // Escape is used to free the mouse instead
 
         scene = firstScene();
@@ -79,54 +86,84 @@ public sealed class EngineApp
         int frame = 0;
         while (!WindowShouldClose() && !quitRequested)
         {
-            // Clamp huge frame spikes (window drag, breakpoints) so physics doesn't explode.
-            float dt = MathF.Min(GetFrameTime(), 0.25f) * TimeScale;
+            if (OnError == null) Frame(ref accumulator, step, ref frame);
+            else
+            {
+                try { Frame(ref accumulator, step, ref frame); }
+                catch (Exception e) { OnError(e); break; }
+            }
+        }
+
+        scene.Unload();
+        CloseWindow();
+    }
+
+    void Frame(ref float accumulator, float step, ref int frame)
+    {
+        var scene = this.scene!;
+        {
+            // Real time, a fixed 1/60 s, or the recorded frame length when playing one back.
+            if (!Clock.Tick()) { OnReplayEnd?.Invoke(); OnReplayEnd = null; Quit(); return; }
+            var whole = Profiler.Measure("frame");
+            Input.BeginFrame();
+            float dt = Clock.Delta * TimeScale;
             if (stepRequested)
             {
                 stepRequested = false;
                 dt = step - accumulator + 1e-6f; // just enough for one physics step
             }
 
-            scene.Update(dt);
+            using (Profiler.Measure("frame: update"))
+                scene.Update(dt);
+            Recorder.Checkpoint(0, scene);   // recordings keep the state here and after physics, to say where a replay went differently
 
             accumulator += dt;
-            while (accumulator >= step)
-            {
-                scene.FixedUpdate(step);
-                accumulator -= step;
-            }
+            using (Profiler.Measure("frame: physics steps"))
+                while (accumulator >= step)
+                {
+                    scene.FixedUpdate(step);
+                    accumulator -= step;
+                }
+            Recorder.Checkpoint(1, scene);
 
             float alpha = accumulator / step;
 
             if (Target is RenderTexture2D target)
             {
-                BeginTextureMode(target);
-                ClearBackground(scene.ClearColor);
-                scene.Draw(alpha);
-                EndTextureMode();
-                BeginDrawing();
-                EndDrawing();
+                using (Profiler.Measure("frame: draw"))
+                {
+                    BeginTextureMode(target);
+                    ClearBackground(scene.ClearColor);
+                    scene.Draw(alpha);
+                    EndTextureMode();
+                }
+                using (Profiler.Measure("frame: present (waits for the GPU)"))
+                {
+                    BeginDrawing();
+                    EndDrawing();
+                }
             }
             else
             {
                 BeginDrawing();
                 ClearBackground(scene.ClearColor);
-                scene.Draw(alpha);
-                EndDrawing();
+                using (Profiler.Measure("frame: draw"))
+                    scene.Draw(alpha);
+                using (Profiler.Measure("frame: present (waits for the GPU)"))
+                    EndDrawing();
             }
+            whole.Dispose();
+            Profiler.EndFrame();
             AfterFrame?.Invoke(frame++);
 
             if (pendingScene != null)
             {
                 scene.Unload();
-                scene = pendingScene();
+                this.scene = scene = pendingScene();
                 pendingScene = null;
                 scene.Load();
                 accumulator = 0f;
             }
         }
-
-        scene.Unload();
-        CloseWindow();
     }
 }

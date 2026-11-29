@@ -7,182 +7,308 @@ namespace RelicEngine.Game;
 public static class GameSettings
 {
     // ---------- Window ----------
-    public const int WindowWidth = 1280;
-    public const int WindowHeight = 720;
+    public static int WindowWidth = 1280;
+    public static int WindowHeight = 720;
     public const string WindowTitle = "Relic Engine";
-    public const int TargetFps = 144;
-    public const float FixedTimestep = 1f / 120f;
-    public const bool VSync = true;
-    public const bool Msaa = true;
+    public static int TargetFps = 144;
+    public static float FixedTimestep = 1f / 120f;
+    public static bool VSync = true;
+    public static bool Msaa = true;
 
     // ---------- Levels ----------
     public const string LevelFolder = "Content/Levels";
     public const string StartLevel = "boat_level.json";
     public static readonly string[] Levels = { "boat_level.json", "jungle_level.json", "test_level.json" }; // F6 cycles through these
-    public const float KillPlaneY = -25f;
-    public const float OverboardDepth = 1.0f;         // respawn once your feet sink this far below the water
+    public static float KillPlaneY = -25f;
+    public static float OverboardDepth = 1.0f;         // respawn once your feet sink this far below the water
 
     // ---------- Ocean & atmosphere ----------
-    public const float WaveHeightScale = 1.0f;        // 0 = flat calm, 2 = rough seas
-    public const float WaterNearSize = 160f;          // meters of animated water around the origin
-    public const int WaterNearResolution = 200;
-    public const float WaterFarSize = 3000f;          // flat water out to the horizon
-    public const float FogStart = 40f;
-    public const float FogEnd = 320f;
+    public static float WaveHeightScale = 1.0f;        // 0 = flat calm, 2 = rough seas
+    public static float WaterNearSize = 160f;          // meters of animated water around the origin
+    public static int WaterNearResolution = 200;
+    public static float WaterFarSize = 3000f;          // flat water out to the horizon
+    public static float FogStart = 40f;
+    public static float FogEnd = 320f;
     public static readonly System.Numerics.Vector3 SunDirection = new(0.45f, 0.75f, 0.35f);
-    public const float SurfaceDetailStrength = 0.9f;  // how strongly photo textures show (0 = flat colors, 1 = full)
-    public const float SurfaceBumpStrength = 1.0f;    // how deep their bumps look (0 = flat, 2 = exaggerated)
+    public static float SurfaceDetailStrength = 0.9f;  // how strongly photo textures show (0 = flat colors, 1 = full)
+    public static float SurfaceBumpStrength = 1.0f;    // how deep their bumps look (0 = flat, 2 = exaggerated)
+
+    // ---------- Rocks ----------
+    public static float RockSink = 0.4f;               // rock models go this much of their height into the ground (they're round underneath)
+    public static float RockWiden = 1.12f;             // ...and are drawn this much wider than their box, so its corners stay hidden
+    public static float GrassSway = 0.12f;             // how far plants bend in the breeze (see ModelLibrary.Sway)
+    public static float FernSway = 0.07f;
+    public static float BushSway = 0.04f;
+    public static float LeafFlutter = 0.022f;          // tree and plant leaves quivering (meters)
+    public static float LianaSway = 0.12f;             // vines swinging gently between trees (meters at the middle)
+
+    // ---------- Lighting engine (LightEngine.cs, PostProcess.cs) ----------
+    public static int ShadowMapSize = 2048;            // sun shadow map, texels square (4096 = sharper, slower)
+    public static float ShadowRange = 80f;             // meters across, centered on the player; past it, no shadows
+    public static float ShadowSoftness = 1.7f;         // shadow edge softness, in shadow-map texels
+    public static bool ShadowCache = true;             // cache the static shadow casters (off: everything every frame, as the editor does)
+    public static float ShadowRefreshDistance = 6f;    // the cached static shadows are redrawn once you're this far (m) from their centre...
+    public static int ShadowRefreshFrames = 4;         // ...spread over this many frames (no spike)
+    public static float AoRadius = 0.9f;               // ambient occlusion reach (meters)
+    public static float BloomMix = 0.08f;              // the mip-chain bloom mixed in (times the level's Bloom): no threshold, everything glows a little, bright things most
+    public static float ToneMapper = 1f;               // 1 = AgX (Blender's curve: highlights go to white, not neon), 0 = the old ACES fit
+    public static float AgxGain = 1.3f;                 // AgX exposure trim, to match the ACES brightness
+    public static float AgxPower = 1.25f;              // AgX look: contrast punch (1 = the flat base curve)
+    public static float AgxSaturation = 1.05f;         // AgX look: colour back after the base curve's desaturation
+    public static bool PostProcessing = true;         // AO, bloom, sun shafts, tone mapping, FXAA (F3 menu)
+    public static bool Ps1Look = false;              // chunky pixels, dithered candy colour, wobbly low-poly models (F3 menu or --ps1; off = the modern look)
+    public static int Ps1Lines = 720;                  // about how many pixel rows the PS1 look shows (270 and 360 looked blurry; 720 = full sharpness)
+
+    // ---------- Foliage (painted bushes, ferns, grass: see Foliage.cs) ----------
+    public static float FoliageCellSize = 16f;         // plants are grouped in squares this big to skip the ones out of view
+    public static float FoliagePushRadius = 1.1f;      // leaves this close to the player are pushed aside
+    public static float FoliageFadeFraction = 0.2f;    // plants dissolve away over the last fifth of their draw distance
+    public static float FoliageNearFadeGone = 0.6f;    // plants nearer the camera than this (m) are dissolved away entirely...
+    public static float FoliageNearFadeWhole = 1.8f;   // ...and whole again from this far (the camera backing into a bush sees past it)
+    public static float FoliageSeeThroughRadius = 0.9f; // plants within this (m) of the line from the camera to the player dissolve, so you never lose sight of yourself (0 = off)
+    // Foliage physics: every plant is a damped spring (bend = meters sideways per meter up)
+    public static float FoliageStiffness = 42f;        // how hard it springs back upright (tall plants: less)
+    public static float FoliageDampingRatio = 0.22f;   // below 1 it overshoots and wobbles before settling
+    public static float FoliageMaxBend = 0.85f;        // the furthest a plant leans
+    public static float FoliagePushForce = 22f;        // a body walking into a plant pushes it aside this hard
+    public static float FoliageDrag = 2.2f;            // ...and drags it along the way it's going
+    public static float FoliageShotKick = 2.4f;        // a shot flying through or landing next to it
+    public static float FoliageGustForce = 3.5f;       // wind gusts sweeping across in waves
+    public static float FoliageGustSpeed = 7f;         // how fast a gust front travels (m/s)
+    public static float FoliageGustReach = 45f;        // gusts are simulated this far round the camera
+    public static float FoliageGustGapMin = 6f;        // seconds between gusts
+    public static float FoliageGustGapMax = 14f;
+
+    // ---------- Ambience (levels with "ambience": "jungle") ----------
+    public static float AmbienceRadius = 24f;          // it all happens within this far of the camera
+    public static int AmbienceLeaves = 70;             // leaves spinning down out of the canopy
+    public static int AmbienceButterflies = 6;
+    public static int AmbienceWisps = 18;              // low wisps of mist
+    public static float AmbienceWispAlpha = 0.17f;
+    public static int AmbienceMotes = 45;              // pollen hanging in the air
+    public static float AmbienceFirstFlock = 7f;       // seconds until the first birds fly over
+    public static float AmbienceFlockGapMin = 20f;     // then a flock every this many seconds or so
+    public static float AmbienceFlockGapMax = 38f;
+    public static float AmbienceBirdSpeed = 10f;
 
     // ---------- Player body ----------
-    public const float PlayerRadius = 0.35f;
-    public const float PlayerHeight = 1.8f;
+    public static float PlayerRadius = 0.35f;
+    public static float PlayerHeight = 1.8f;
 
     // ---------- Movement ----------
-    public const float WalkSpeed = 4.5f;
-    public const float RunSpeed = 8f;
-    public const float GroundAcceleration = 30f;      // speeding up
-    public const float GroundDeceleration = 40f;      // slowing down / stopping (a bit quicker than speeding up)
-    public const float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
-    public const float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
-    public const float PivotAngle = 130f;             // reversing more sharply than this at speed skids to a stop first
-    public const float PivotDeceleration = 55f;
-    public const float AirControl = 0.35f;            // fraction of ground acceleration while airborne
-    public const float AirDrag = 0.6f;                // m/s² of horizontal speed lost in the air with no input
-    public const float RunJumpBoost = 1.08f;          // running jumps carry a little extra speed
-    public const float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height
-    public const float StepHeight = 0.4f;             // low steps are walked up without jumping
-    public const float LandingSoftSpeed = 9f;         // landing faster than this (m/s down) staggers you...
-    public const float LandingHardSpeed = 18f;        // ...the most at this speed
-    public const float LandingMinTime = 0.12f;
-    public const float LandingMaxTime = 0.45f;
-    public const float LandingSpeedFactor = 0.35f;    // move speed while staggering
-    public const float TurnSharpness = 16f;           // how quickly the body turns to face where it's going
-    public const float LeanAmount = 0.16f;            // how far the body tips into speeding up / slowing down (meters at the head)
-    public const float JumpVelocity = 7.5f;      // ~1.3 m jump height with the gravity below
-    public const float Gravity = -22f;
-    public const float MaxFallSpeed = -40f;
-    public const float GroundStickVelocity = -2f;
-    public const float CoyoteTime = 0.12f;       // can still jump this long after walking off an edge
-    public const float JumpBufferTime = 0.12f;   // jump pressed this early before landing still counts
+    public static float WalkSpeed = 5.6f;            // the normal pace: an Uncharted jog
+    public static float RunSpeed = 7.8f;             // Shift: sprint
+    public static float GroundAcceleration = 30f;      // speeding up
+    public static float GroundDeceleration = 30f;      // slowing down / stopping: a short slide to a stop
+    public static float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
+    public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
+    public static float PivotAngle = 130f;             // reversing more sharply than this at speed skids to a stop first
+    public static float PivotDeceleration = 55f;
+    public static float AirControl = 0.22f;            // fraction of ground acceleration while airborne (jumps are committed)
+    public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)
+    public static float RunJumpBoost = 1.25f;          // running jumps launch forward this much faster (keeps the 6.3 m running jump now there's no apex hang)
+    public static float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height
+    public static float StepHeight = 0.4f;             // low steps are walked up without jumping
+    // ---------- Vaulting (Game/PlayerVault.cs) ----------
+    public static float VaultMinSpeed = 1.5f;          // running into something at least this fast (m/s) vaults it...
+    public static float VaultMaxHeight = 1.15f;        // ...if its top is above a step and no higher than this above the feet
+    public static float VaultMaxDepth = 1.6f;          // no deeper than this: over it; deeper: mantle up onto it
+    public static float VaultLandGap = 0.35f;          // land this far past its far side
+    public static float VaultTime = 0.42f;             // seconds for a vault...
+    public static float MantleTime = 0.38f;            // ...and for a mantle
+    public static float LandingSoftSpeed = 12f;        // landing faster than this (m/s down) staggers you (9 made every hop off a 1 m box a hard landing)...
+    public static float LandingHardSpeed = 18f;        // ...the most at this speed
+    public static float LandingMinTime = 0.12f;
+    public static float LandingMaxTime = 0.45f;
+    public static float LandingSpeedFactor = 0.35f;    // move speed while staggering
+    public static float TurnSharpness = 16f;           // how quickly the body turns to face where it's going
+    public static float LeanAmount = 0.16f;            // how far the body tips into speeding up / slowing down (meters at the head)
+    public static float JumpVelocity = 7.6f;      // 1.28 m jump height with the gravity below
+    public static float Gravity = -22f;
+    public static float MaxFallSpeed = -40f;
+    public static float GroundStickVelocity = -2f;
+    public static float CoyoteTime = 0.12f;       // can still jump this long after walking off an edge
+    public static float ApexFloat = 1f;           // below 1, gravity weakens near the top of a jump: a hang (0.6 felt floaty; same height and reach without it)
+    public static float ApexBand = 1.6f;          // ...while rising or falling slower than this (m/s)
+    public static float LedgeAssist = 9f;         // mid-jump, the body is drawn toward a ledge it's about to grab (m/s²)
+    public static float LedgeAssistRange = 1.4f;  // ...from this far out
+    public static float RollSpeed = 3f;           // landing hard while moving faster than this: roll and keep going (no stagger)
+    public static float JumpBufferTime = 0.12f;   // jump pressed this early before landing still counts
 
     // ---------- Climbing (ledges) ----------
-    public const float LedgeGrabMinHeight = 1.0f;      // ledge top relative to feet
-    public const float LedgeGrabMaxHeight = 2.3f;
-    public const float LedgeGrabReach = 0.65f;         // how far in front of the body we probe
-    public const float LedgeGrabMaxUpwardSpeed = 2.5f; // only grab near the top of a jump or when falling
-    public const float HangHandHeight = 1.7f;          // hands above feet while hanging
-    public const float LedgeEdgeMargin = 0.25f;        // how close to a ledge's end you can shimmy
-    public const float ShimmySpeed = 2.2f;
-    public const float ShimmyAcceleration = 12f;       // shimmying eases in and out
-    public const float GrabSnapTime = 0.12f;           // the body glides into the hang instead of teleporting
-    public const float ClimbUpTime = 0.45f;
-    public const float ClimbUpInset = 0.15f;           // how far onto the ledge you end up
-    public const float LedgeRegrabCooldown = 0.35f;
-    public const float LedgeJumpUpVelocity = 8f;       // hop straight up from a hang to the ledge above
-    public const float LedgeHopRegrabDelay = 0.1f;
+    public static float LedgeGrabMinHeight = 1.0f;      // ledge top relative to feet
+    public static float LedgeGrabMaxHeight = 2.3f;
+    public static float LedgeGrabReach = 0.65f;         // how far in front of the body we probe
+    public static float LedgeGrabMaxUpwardSpeed = 2.5f; // only grab near the top of a jump or when falling
+    public static float HangHandHeight = 1.7f;          // hands above feet while hanging
+    public static float LedgeEdgeMargin = 0.25f;        // how close to a ledge's end you can shimmy
+    public static float ShimmySpeed = 2.2f;
+    public static float ShimmyAcceleration = 12f;       // shimmying eases in and out
+    public static float GrabSnapTime = 0.12f;           // the body glides into the hang instead of teleporting
+    public static float ClimbUpTime = 0.45f;
+    public static float ClimbHoldTime = 0.2f;           // hanging, holding toward the wall this long climbs on top (as jump does)
+    public static float ClimbUpInset = 0.15f;           // how far onto the ledge you end up
+    public static float LedgeRegrabCooldown = 0.35f;
+    public static float LedgeJumpUpVelocity = 8f;       // hop straight up from a hang to the ledge above
+    public static float LedgeHopRegrabDelay = 0.1f;
+    public static float LedgeLostRegrabDelay = 0.12f;   // a ledge crumbled under the hands: grab the next one after this
+
+    // ---------- Traversal: leaps, pipes, ladders, swing bars and ropes ----------
+    public static float SideLeapSpeed = 4.6f;          // hanging + jump + left/right: sideways speed...
+    public static float SideLeapUp = 5.4f;             // ...and upward speed (about 2.4 m across to a ledge at the same height)
+    public static float BackLeapSpeed = 5.2f;          // hanging + jump + away from the wall
+    public static float BackLeapUp = 6f;
+    public static float LeapLockTime = 0.45f;          // after a leap the arc is fixed (no steering) for this long
+    public static float PoleGap = 0.05f;               // body to pipe / ladder
+    public static float PoleClimbSpeed = 2.2f;         // up a pipe or ladder (m/s)
+    public static float PoleSlideSpeed = 3.6f;         // down
+    public static float PoleHopVelocity = 7f;          // jump with no direction on a pipe: a quick hop up it
+    public static float SwingGrabReach = 0.6f;         // hands this close to a bar or rope grab it
+    public static float SwingBodyLength = 1.1f;        // from the hands to the body's middle (the pendulum's weight)
+    public static float SwingPump = 5f;                // how hard holding a direction builds up the swing
+    public static float SwingDamping = 0.25f;
+    public static float SwingMaxAngle = 1.25f;         // radians (about 70 degrees)
+    public static float SwingLaunchForward = 2.5f;     // jumping off a swing: extra push forward...
+    public static float SwingLaunchUp = 4.5f;          // ...and up, on top of the swing's own speed
+    public static float SwingRegrabCooldown = 0.5f;
+
+    // ---------- Crumbling and collapses (scripted climbing moments) ----------
+    public static float CrumbleAfterDelay = 0.25f;      // "after": falls this long after the player leaves it
+    public static float CrumbleHoldDelay = 1.2f;        // "hold": shakes this long once the player is on it, then falls
+    public static float CollapseWarning = 0.6f;         // a collapse group rumbles this long before the first piece goes
+    public static float CollapseStagger = 0.14f;        // then a piece falls every this many seconds (top first)
+    public static float CrumbleGravity = -22f;
+    public static float CrumbleShake = 0.06f;           // how far a shaking piece jitters (meters)
+    public static int MaxDebris = 260;                  // rubble pieces lying around at most
 
     // ---------- Ledge lips (the stone edge sticking out of a climbable wall that you hang from) ----------
-    public const float LipDepth = 0.3f;        // how far a lip sticks out of its wall
-    public const float LipHeight = 0.25f;
-    public const float LipSpacing = 1.5f;      // tall climbable walls get a row of lips this far apart (one hop)
-    public const float LipClearBelow = 2.0f;   // a lip needs this much open air under it, so it's never at chest height
-    public const float LipMinLength = 0.9f;    // shorter bits of open face don't get a lip
-    public const float LipPreference = 0.3f;   // a lip wins over the bare wall top when both are in reach
+    public static float LipDepth = 0.3f;        // how far a lip sticks out of its wall
+    public static float LipHeight = 0.25f;
+    public static float LipSpacing = 1.5f;      // tall climbable walls get a row of lips this far apart (one hop)
+    public static float LipClearBelow = 2.0f;   // a lip needs this much open air under it, so it's never at chest height
+    public static float LipMinLength = 0.9f;    // shorter bits of open face don't get a lip
+    public static float LipPreference = 0.3f;   // a lip wins over the bare wall top when both are in reach
 
     // ---------- Camera ----------
-    public const float CameraFov = 60f;
-    public const float CameraDistance = 5f;
-    public const float CameraMinDistance = 1.2f;
-    public const float CameraMaxDistance = 9f;
-    public const float CameraFocusHeight = 1.5f;
-    public const float CameraMinPitch = -0.35f;
-    public const float CameraMaxPitch = 1.25f;
-    public const float MouseSensitivity = 0.0025f;
-    public const float CameraZoomStep = 0.5f;
-    public const float CameraCollisionPadding = 0.25f;
+    public static float CameraFov = 60f;
+    public static float CameraDistance = 5f;
+    public static float CameraMinDistance = 1.2f;
+    public static float CameraMaxDistance = 9f;
+    public static float CameraFocusHeight = 1.5f;
+    public static float CameraFollowSharpness = 12f;    // how tightly the view follows sideways (lower = more lag)
+    public static float CameraFollowSharpnessUp = 4.5f; // ...and up and down (jumps don't bounce the view)
+    public static float CameraAutoTurn = 1.1f;          // radians/s the view swings in behind you while running
+    public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse
+    public static float CameraSprintPullBack = 0.7f;    // meters further back while sprinting
+    public static float CameraLookAhead = 0.14f;        // the view leads this many seconds of your running speed...
+    public static float CameraLookAheadMax = 1.1f;      // ...at most this far (m)...
+    public static float CameraLookAheadSharpness = 2.2f; // ...easing in and out this quickly (lower = lazier)
+    public static float CameraClimbLift = 0.9f;         // hanging or climbing, the view rises this much (m) to show the next ledge...
+    public static float CameraClimbLiftSharpness = 3f;  // ...easing up and back down this quickly
+    public static float CameraClimbTurn = 0.8f;         // radians/s the view squares up behind you while hanging
+    public static float CameraSprintFov = 5f;           // degrees wider while sprinting (a sense of speed)
+
+    // ---------- Presentation (the film look and the HUD) ----------
+    public static readonly bool FilmLook = true;       // vignette, warm grade and grain over the picture
+    public static float VignetteStrength = 0.85f;       // 0 = none
+    public static float ColorWarmth = 0.6f;             // 0 = neutral, 1 = quite warm
+    public static float FilmGrain = 0.35f;              // 0 = none
+    public static float TitleCardTime = 4.5f;           // the chapter title when a level starts (seconds)
+    public static float AmmoHudLinger = 3f;             // ammo stays on screen this long after the gun was last used
+    public static float ControlsHintTime = 9f;          // the key hints the first time you play
+    public static float CameraMinPitch = -0.35f;
+    public static float CameraMaxPitch = 1.25f;
+    public static float MouseSensitivity = 0.0025f;
+    public static float CameraZoomStep = 0.5f;
+    public static float CameraCollisionPadding = 0.25f;
 
     // ---------- Aiming & shooting (per-weapon numbers live in Weapons.cs) ----------
-    public const float AimMoveSpeed = 2.6f;
-    public const float AimTurnSharpness = 25f;
-    public const float AimBlendSharpness = 12f;
-    public const float AimCameraDistance = 2.2f;
-    public const float AimShoulderOffset = 0.65f;
-    public const float AimFov = 45f;
-    public const float AimRecoilMultiplier = 0.6f;    // aiming in steadies the recoil
-    public const float MuzzleHeight = 1.35f;          // above the feet
-    public const float MuzzleForward = 0.55f;
-    public const float MuzzleRight = 0.22f;
-    public const float WeaponSwitchDelay = 0.2f;
-    public const float GunVisibleAfterShot = 0.6f;    // seconds the gun stays out after hip-firing
-    public const float TracerLifetime = 0.06f;
-    public const int ImpactSparkCount = 8;
-    public const float HitMarkerTime = 0.15f;
+    public static float AimMoveSpeed = 2.6f;
+    public static float AimTurnSharpness = 25f;
+    public static float AimBlendSharpness = 12f;
+    public static float AimCameraDistance = 2.2f;
+    public static float AimShoulderOffset = 0.65f;
+    public static float AimFov = 45f;
+    public static float AimRecoilMultiplier = 0.6f;    // aiming in steadies the recoil
+    public static float MuzzleHeight = 1.35f;          // above the feet
+    public static float MuzzleForward = 0.55f;
+    public static float MuzzleRight = 0.22f;
+    public static float WeaponSwitchDelay = 0.2f;
+    public static float GunVisibleAfterShot = 0.6f;    // seconds the gun stays out after hip-firing
+    public static float TracerLifetime = 0.06f;
+    public static int ImpactSparkCount = 8;
+    public static float HitMarkerTime = 0.15f;
 
     // ---------- Player health ----------
-    public const float PlayerMaxHealth = 100f;
-    public const float PlayerRegenDelay = 4f;         // seconds out of fire before health refills
-    public const float PlayerRegenRate = 20f;         // health per second while refilling
-    public const float DamageFlashTime = 0.3f;
-    public const float DeathRestartTime = 4f;         // seconds on the "you died" screen before the level restarts
+    public static float PlayerMaxHealth = 100f;
+    public static float PlayerRegenDelay = 4f;         // seconds out of fire before health refills
+    public static float PlayerRegenRate = 20f;         // health per second while refilling
+    public static float DamageFlashTime = 0.3f;
+    public static float DeathRestartTime = 4f;         // seconds on the "you died" screen before the level restarts
 
     // ---------- Enemy boats (per-level timings live in the level file's "enemyWaves") ----------
-    public const float FirstEnemyBoatDelay = 10f;
-    public const float EnemyBoatInterval = 120f;      // a new boat every 2 minutes
-    public const float EnemyBoardingTime = 120f;      // crew still alive this long after arriving will swim over
-    public const int EnemyCrewPerBoat = 3;
-    public const float EnemyBoatSpeed = 11f;
-    public const float EnemyBoatLeaveTime = 15f;      // seconds an empty boat spends driving off before it's removed
-    public const float EnemyBannerTime = 4f;
+    public static float FirstEnemyBoatDelay = 10f;
+    public static float EnemyBoatInterval = 120f;      // a new boat every 2 minutes
+    public static float EnemyBoardingTime = 120f;      // crew still alive this long after arriving will swim over
+    public static int EnemyCrewPerBoat = 3;
+    public static float EnemyBoatSpeed = 11f;
+    public static float EnemyBoatLeaveTime = 15f;      // seconds an empty boat spends driving off before it's removed
+    public static float EnemyBannerTime = 4f;
 
     // ---------- Enemy movement (per-type stats live in EnemyTypes.cs) ----------
-    public const float EnemyRadius = 0.35f;
-    public const float EnemyHeight = 1.8f;
-    public const float EnemySwimDepth = 1.45f;        // feet this far below the surface: only head and shoulders show
-    public const float EnemyJumpTime = 0.7f;          // diving off their boat
-    public const float EnemyClimbTime = 1.3f;         // climbing up the hull and over the railing
-    public const float EnemyCorpseTime = 4f;
+    public static float EnemyRadius = 0.35f;
+    public static float EnemyHeight = 1.8f;
+    public static float EnemySwimDepth = 1.45f;        // feet this far below the surface: only head and shoulders show
+    public static float EnemyJumpTime = 0.7f;          // diving off their boat
+    public static float EnemyClimbTime = 1.3f;         // climbing up the hull and over the railing
+    public static float EnemyCorpseTime = 4f;
 
     // ---------- Story: the pilot's plane (its route lives in the level file's "rescuePlane") ----------
-    public const float RescueDelay = 6f;              // seconds after the trigger before the plane shows up
-    public const float PlaneCruiseSpeed = 45f;
-    public const float PlaneMinSpeed = 1.5f;          // creeping speed for the last few meters
-    public const float PlaneWaterSnapHeight = 0.6f;   // path points lower than this ride the waves
-    public const float PropellerSpeed = 45f;          // radians per second
-    public const float SubtitleTime = 5f;             // how long Hud.Say lines stay up
-    public const float RocketSpeed = 30f;
-    public const float LoadingScreenTime = 4f;        // the stand-in cutscene before the next level
+    public static float RescueDelay = 6f;              // seconds after the trigger before the plane shows up
+    public static float PlaneCruiseSpeed = 45f;
+    public static float PlaneMinSpeed = 1.5f;          // creeping speed for the last few meters
+    public static float PlaneWaterSnapHeight = 0.6f;   // path points lower than this ride the waves
+    public static float PropellerSpeed = 45f;          // radians per second
+    public static float SubtitleTime = 5f;             // how long Hud.Say lines stay up
+    public static float RocketSpeed = 30f;
+    public static float LoadingScreenTime = 4f;        // the stand-in cutscene before the next level
 
 
     // ---------- Pickups ----------
-    public const float TreasurePickupRadius = 0.9f;
+    public static float TreasurePickupRadius = 0.9f;
 
     // Hidden collectible (tiny golden glow on the ground)
-    public const int GlintRayCount = 8;
-    public const float GlintRayLength = 0.32f;
-    public const float GlintRayWidth = 0.012f;
-    public const float GlintSpinSpeed = 0.5f;      // radians per second
-    public const float GlintInteractRadius = 1.2f; // how close (from the feet) to get the "Press E" prompt
-    public const float AmmoPickupRadius = 1.0f;     // walk this close to an ammo box to pick it up
-    public const int AmmoPickupAmount = 30;         // rounds added to every weapon
-    public const float TriggerPadding = 0.15f;      // touching a thing (not just overlapping it) sets off what it does
-    public const float TreasureFoundMessageTime = 3f;
+    public static int GlintRayCount = 8;
+    public static float GlintRayLength = 0.32f;
+    public static float GlintRayWidth = 0.012f;
+    public static float GlintSpinSpeed = 0.5f;      // radians per second
+    public static float GlintInteractRadius = 1.2f; // how close (from the feet) to get the "Press E" prompt
+    public static float AmmoPickupRadius = 1.0f;     // walk this close to an ammo box to pick it up
+    public static int AmmoPickupAmount = 30;         // rounds added to every weapon
+    public static float TriggerPadding = 0.15f;      // touching a thing (not just overlapping it) sets off what it does
+    public static float TreasureFoundMessageTime = 3f;
 
     // ---------- Juice (how hits and big moments feel; see Juice.cs) ----------
     public static float ScreenShake = 1f;              // 0 turns screen shake off, 1 = normal
-    public const float ShakeMaxOffset = 0.28f;         // meters the camera moves at full shake
-    public const float ShakeRecovery = 1.6f;           // how fast the shake dies down (trauma per second)
-    public const float HitStopHit = 2f / 60f;          // the game freezes this long when your shot lands...
-    public const float HitStopKill = 5f / 60f;         // ...and this long when it takes an enemy down
-    public const float KnockbackSpeed = 3.5f;          // a hit pushes an enemy on deck back this fast
-    public const int KillBurstSparks = 22;             // sparks when an enemy goes down
+    public static float ShakeMaxOffset = 0.28f;         // meters the camera moves at full shake
+    public static float ShakeRecovery = 1.6f;           // how fast the shake dies down (trauma per second)
+    public static float HitStopHit = 2f / 60f;          // the game freezes this long when your shot lands...
+    public static float HitStopKill = 5f / 60f;         // ...and this long when it takes an enemy down
+    public static float KnockbackSpeed = 3.5f;          // a hit pushes an enemy on deck back this fast
+    public static int KillBurstSparks = 22;             // sparks when an enemy goes down
+    public static int PickupSparks = 28;                // gold sparks when you pick up treasure...
+    public static float PickupZoom = 5f;                // ...the view narrows this many degrees, then eases back...
+    public static float PickupHitStop = 4f / 60f;       // ...and the game holds still this long, a beat to savour it
 
     // ---------- Forgiveness (games cheat in the player's favour) ----------
-    public const float ShotForgiveness = 0.18f;        // your shots count if they pass this close to an enemy
-    public const float PlayerHurtboxShrink = 0.15f;    // enemy punches must come this much closer than they "should"
-    public const float FallBackDamage = 10f;           // falling off / into the sea costs this much health...
-    public const float FallBackFreeze = 0.35f;         // ...and you're put back on the last safe ground, frozen this long
-    public const float SafeGroundTime = 0.25f;         // stand this long on solid, flat ground for it to count as safe
+    public static float ShotForgiveness = 0.18f;        // your shots count if they pass this close to an enemy
+    public static float PlayerHurtboxShrink = 0.15f;    // enemy punches must come this much closer than they "should"
+    public static float FallBackDamage = 10f;           // falling off / into the sea costs this much health...
+    public static bool FallBackCanKill = false;         // ...but never the last of it (true: enough falls in a row kill you)
+    public static float FallBackFreeze = 0.35f;         // ...and you're put back on the last safe ground, frozen this long
+    public static float SafeGroundTime = 0.25f;         // stand this long on solid, flat ground for it to count as safe
+    public static float EnemyShotWindup = 0.45f;        // an enemy's muzzle glints this long before every shot, so you can duck
 
     // ---------- Debug ----------
-    public const bool ShowDebugOnStart = false;
+    public static bool ShowDebugOnStart = false;
 }

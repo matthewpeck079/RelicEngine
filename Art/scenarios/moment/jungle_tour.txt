@@ -1,0 +1,58 @@
+# A picture of each area of the jungle, from where a player would see it. Not a test; for judging the looks.
+# Run: dotnet run -- --scenario Art\scenarios\moment\jungle_tour.txt --out Art\shots\jungle_tour
+level jungle_level.json
+at 0 0.05 -76
+face 0 1
+camera 0 0.3 6
+wait 1.5
+shot 1_landing
+at 0 0.05 -56
+face 0 1
+camera 10 0.25 7
+wait 1.0
+shot 1_clearing
+at 0 0.05 -44
+face 0 1
+camera 0 0.2 7
+wait 1.0
+shot 2_river
+at -10 0.05 -45
+face -1 1
+camera 0 0.2 6
+wait 1.0
+shot 2_waterfall
+at 0 0.05 -14
+face 0 1
+camera 0 0.35 9
+wait 1.0
+shot 3_cliff
+at -2 9.05 -3
+face 0 1
+camera 0 0.2 6
+wait 1.0
+shot 4_ruins
+at 0 9.05 17
+face 0 1
+camera 20 0.35 6
+wait 1.0
+shot 4_bridge
+at 0 9.05 17
+face 1 0
+camera 0 0.3 5
+wait 1.0
+shot 4_chasm_east
+at 0 9.05 17
+face -1 0
+camera 0 0.3 5
+wait 1.0
+shot 4_chasm_west
+at 0 9.05 34
+face 0 1
+camera 0 0.3 6
+wait 1.0
+shot 5_ravine
+at 0 9.05 46
+face 0 1
+camera 0 0.25 9
+wait 1.0
+shot 6_temple

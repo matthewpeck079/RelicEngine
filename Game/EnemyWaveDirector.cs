@@ -12,7 +12,6 @@ namespace RelicEngine.Game;
 /// </summary>
 public sealed class EnemyWaveDirector : Entity, IStoryDebug
 {
-    static readonly Color Warning = new((byte)255, (byte)120, (byte)90, (byte)255);
 
     readonly EnemyWaveData data;
     readonly EnemyDefinition enemyType;
@@ -177,30 +176,26 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
     public override void DrawUi()
     {
         int w = GetScreenWidth();
-        int y = 20;
-
-        void Line(string text, int size, Color color)
-        {
-            int x = w - MeasureText(text, size) - 24;
-            DrawText(text, x + 2, y + 2, size, new Color((byte)0, (byte)0, (byte)0, (byte)160));
-            DrawText(text, x, y, size, color);
-            y += size + 8;
-        }
-
         if (player.IsDead) return;
 
         if (bannerTimer > 0f)
         {
-            int size = 34;
-            int x = (w - MeasureText(banner, size)) / 2;
-            DrawText(banner, x + 2, 82, size, new Color((byte)0, (byte)0, (byte)0, (byte)170));
-            DrawText(banner, x, 80, size, Warning);
+            // A story cue across the top, in the same style as the rest of the HUD.
+            float a = Math.Clamp(bannerTimer / 0.5f, 0f, 1f);
+            float tw = HudStyle.Measure(banner, 30, bold: true);
+            HudStyle.Panel(new Rectangle((w - tw) / 2 - HudStyle.Px(26), HudStyle.Px(70), tw + HudStyle.Px(52), HudStyle.Px(54)), a * 0.8f, 14f);
+            HudStyle.Centered(banner, HudStyle.Px(80), 30, HudStyle.Fade(HudStyle.Danger, a), bold: true);
         }
 
         int swimming = enemies.Count(e => e.State is EnemyState.Jumping or EnemyState.Swimming);
         int boarding = enemies.Count(e => e.State is EnemyState.Climbing or EnemyState.OnDeck);
         // Story-style cues only: no counters, timers or scores on screen.
-        if (swimming > 0) Line("They're swimming for the boat!", 22, Warning);
-        if (boarding > 0) Line("They're on board!", 26, Warning);
+        float y = HudStyle.Px(140);
+        foreach (string cue in new[] { swimming > 0 ? "They're swimming for the boat!" : "", boarding > 0 ? "They're on board!" : "" })
+        {
+            if (cue.Length == 0) continue;
+            HudStyle.Centered(cue, y, 22, HudStyle.Fade(HudStyle.Danger, 0.95f), bold: true);
+            y += HudStyle.Px(32);
+        }
     }
 }

@@ -7,11 +7,32 @@ using static Raylib_cs.Raylib;
 namespace RelicEngine.Game;
 
 /// <summary>Loads a level file, spawns the player and treasure, draws world + HUD.</summary>
-public sealed class GameScene : Scene
+public sealed partial class GameScene : Scene
 {
 
     readonly string levelFile;
     readonly PhysicsWorld world = new();
+    Crumbling? crumbling;
+    Dust? dust;
+    GameAudio? audio;
+    Sky? sky;
+    Ambience? ambience;
+    FoliageRenderer? foliage;
+    PostProcess? post;
+
+    /// <summary>The level's painted foliage (for the self-test).</summary>
+    public FoliageRenderer? TestFoliage => foliage;
+    public PostProcess? TestPost => post;
+
+    /// <summary>The level's ambience, if it has one (for the self-test).</summary>
+    public Ambience? TestAmbience => ambience;
+    public int TestTreasureTotal => treasureTotal;
+
+    /// <summary>Movement dust (for the self-test).</summary>
+    public Dust? TestDust => dust;
+
+    /// <summary>Crumbling ledges and collapse groups (for the self-test).</summary>
+    public Crumbling? TestCrumbling => crumbling;
     readonly ThirdPersonCamera camera;
 
     LevelData level = new();
@@ -22,6 +43,7 @@ public sealed class GameScene : Scene
     Color horizon;
     int treasureTotal;
     int treasureCollected;
+    ShotEffects? effects;   // sparks: shots, kills and the treasure pickup
     float treasureFoundTimer;
     EnemyWaveDirector? director;
     DebugMenu? debugMenu;
@@ -68,6 +90,42 @@ public sealed class GameScene : Scene
             ShoulderOffset = GameSettings.AimShoulderOffset,
             AimFov = GameSettings.AimFov,
         };
+        if (!fromRestart) StartRecording(levelFile, preloaded, spawnOverride, backToEditor != null);
+    }
+
+    /// <summary>
+    /// Play starts: record it (Core/Recorder.cs) with everything needed to start the same way again: the level's
+    /// contents as they are now (it may be unsaved editor work), where the player starts, and the game speed.
+    /// F9 saves the recording; a crash saves it too. Levels after this one load from their files as usual.
+    /// </summary>
+    static void StartRecording(string levelFile, LevelData? preloaded, Vector3? spawnOverride, bool backToEditor)
+    {
+        if (!Recorder.Enabled || Recorder.State != Recorder.Mode.Off) return;
+        var start = new Dictionary<string, string> { ["level"] = levelFile, ["speed"] = DevTools.SpeedIndex.ToString() };
+        try { start["levelJson"] = LevelLoader.RecordingJson(preloaded ?? LevelLoader.Load(levelFile)); } catch (Exception) { }
+        if (backToEditor) start["fromEditor"] = "1";
+        foreach (var (name, value) in Tunables.Changed()) start["set:" + name] = value;   // tuned numbers play back the same
+        if (spawnOverride is Vector3 s) start["spawn"] = FormattableString.Invariant($"{s.X} {s.Y} {s.Z}");
+        Recorder.Start(start, GetScreenWidth(), GetScreenHeight());
+    }
+
+    /// <summary>A recording's first scene, set up the way it was when the recording started.</summary>
+    public static GameScene FromRecording(Recorder.Header h)
+    {
+        var s = h.Start;
+        if (s.TryGetValue("speed", out var sp) && int.TryParse(sp, out int speed)) DevTools.SpeedIndex = speed;
+        foreach (var (key, value) in s.Where(kv => kv.Key.StartsWith("set:"))) Tunables.Set(key[4..], value);
+        LevelData? level = s.TryGetValue("levelJson", out var json) ? LevelLoader.FromJson(json) : null;
+        Vector3? spawn = null;
+        if (s.TryGetValue("spawn", out var sv))
+        {
+            var p = sv.Split(' ').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            spawn = new Vector3(p[0], p[1], p[2]);
+        }
+        // Played from the editor: the pause menu had "Back to the editor" (and F4 worked), so the replay needs one too,
+        // or the menu has one item fewer and the recorded key presses land on different items. Here it ends the replay.
+        Func<Scene>? back = s.ContainsKey("fromEditor") ? () => { EngineApp.Instance?.Quit(); return new LoadingScene("", "Back to the editor"); } : null;
+        return new GameScene(s.GetValueOrDefault("level", GameConfig.Current.StartLevel), level, spawn, back);
     }
 
     public override Camera3D Camera => camera.Camera;
@@ -93,11 +151,21 @@ public sealed class GameScene : Scene
 
         horizon = ClearColor;
         skyTop = MathUtil.ParseHexColor(level.SkyTopColor, horizon);
-        decor = new DecorRenderer(level.TileMap == null ? level.Decor : level.Decor.Concat(level.TileMap.Dressing()).ToList(), horizon);
+        var sunDir = level.Lighting?.SunDirection is { Length: 3 } sd ? new Vector3(sd[0], sd[1], sd[2]) : GameSettings.SunDirection;
+        sky = new Sky(horizon, skyTop, sunDir, MathUtil.ParseHexColor(level.Lighting?.SunColor, new Color((byte)255, (byte)242, (byte)216, (byte)255)), clouds: 0.55f);
+        decor =new DecorRenderer(level.TileMap == null ? level.Decor : level.Decor.Concat(level.TileMap.Dressing()).ToList(), horizon);
         terrain = level.TileMap != null ? new TerrainRenderer(level.TileMap) : null;
         if (level.Lighting is { } lightingData)
             lighting = new WorldLighting(lightingData, horizon);
+        DecorRenderer.ShowHelpers = false;
+        if (level.Lighting != null)
+        {
+            LightEngine.Configure(level);   // shadows, sky bounce, placed lights
+        }
+        post = new PostProcess();           // AO, bloom, sun shafts, tone mapping; in a level with no lighting, just the PS1 look
         ModelShading.Configure(level.Lighting, horizon); // Blender models share the level's lighting
+        ambience = Ambience.For(level, world, horizon);
+        foliage = level.Foliage != null ? new FoliageRenderer(level) : null;
 
         if (level.WaterLevel is float waterLevel)
         {
@@ -106,7 +174,9 @@ public sealed class GameScene : Scene
                 MathUtil.ParseHexColor(level.WaterDeepColor, Color.DarkBlue),
                 MathUtil.ParseHexColor(level.WaterShallowColor, Color.Blue),
                 horizon,
-                level.WaveScale));
+                level.WaveScale,
+                level.Lighting?.FogStart,
+                level.Lighting?.FogEnd));
             camera.MinHeight = waterLevel + 0.4f;
         }
 
@@ -128,7 +198,8 @@ public sealed class GameScene : Scene
             treasureTotal++;
         }
 
-        var effects = Add(new ShotEffects());
+        var effects = this.effects = Add(new ShotEffects());
+        effects.OnShot = (from, to, hit) => foliage?.Shot(from, to, hit);   // shots rustle the bushes they pass through
         shooting = Add(new PlayerShooting(player, camera, world, effects));
 
         // Placed enemies, ammo, and things that happen when the player touches something.
@@ -136,8 +207,14 @@ public sealed class GameScene : Scene
             Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true));
         foreach (var a in level.AmmoPickups)
             Add(new AmmoPickup(LevelLoader.ToVector3(a), player, shooting));
+        crumbling = Add(new Crumbling(level, world, drawOnly, player, () => lighting));
+        dust = Add(new Dust(player, world));
+        audio = Add(new GameAudio(player, world, level.Ambience, sea: level.WaterLevel != null && level.Ambience == null));
+        // Pipes, ladders, swing bars and ropes the player can climb or swing on.
+        foreach (var c in world.Colliders.Concat(drawOnly))
+            if (ClimbFeature.From(c) is { } feature) player.Features.Add(feature);
         Add(new StoryTriggers(level, levelFile, player, backToEditor));
-        if (!string.IsNullOrWhiteSpace(level.StartSubtitle)) Hud.Say(level.StartSubtitle);
+        if (!string.IsNullOrWhiteSpace(level.StartSubtitle)) Hud.SayLines(level.StartSubtitle);
 
         // Enemy boats (ocean levels only): they need water to sail on and a hull to board.
         if (level.EnemyWaves is { } waves && water != null)
@@ -191,6 +268,9 @@ public sealed class GameScene : Scene
         }, () => levelFile));
 
         Input.LockCursor(true);
+        showTitleCard = spawnOverride == null && !fromRestart;
+        camera.BaseFov = GameSettings.CameraFov;
+        if (!controlsShown) { controlsShown = true; controlsTimer = 0f; } else controlsTimer = 999f;
     }
 
     // Self-test access (RelicEditor.exe --selftest).
@@ -198,14 +278,35 @@ public sealed class GameScene : Scene
     internal PlayerShooting? TestShooting => shooting;
     internal string LevelFile => levelFile;
     internal int TestEnemies => Entities.OfType<Enemy>().Count();
+    internal int TestEnemiesWindingUp => Entities.OfType<Enemy>().Count(e => e.WindingUp);
     internal string? LoadError => loadError;
     internal ThirdPersonCamera TestCamera => camera;
+    internal PhysicsWorld TestWorld => world;
+    internal LevelData TestLevel => level;
+
+    /// <summary>Scenario scripts: hold the camera at this yaw and pitch (radians) and distance instead of swinging behind the player.</summary>
+    internal (float Yaw, float Pitch, float Distance)? ScriptCamera;
 
     /// <summary>Background screenshots: turn the camera round the player.</summary>
+    /// <summary>Testing: point the camera so "forward" (W) is this way.</summary>
+    public void TestCameraFace(Vector3 dir)
+    {
+        camera.Yaw = MathF.Atan2(-dir.X, -dir.Z);
+    }
+
     internal void ShotTurn(float radians, float pitch)
     {
         camera.Yaw += radians;
         camera.Pitch = pitch;
+    }
+
+    /// <summary>Screenshots: stand the player here, the camera looking along yaw (degrees, 0 = north).</summary>
+    internal void ShotAt(Vector3 feet, float yawDegrees, float pitch)
+    {
+        player?.TeleportTo(feet);
+        camera.Yaw = yawDegrees * MathF.PI / 180f + MathF.PI;
+        camera.Pitch = pitch;
+        ambience?.SendFlock();
     }
 
     void Restart()
@@ -214,16 +315,24 @@ public sealed class GameScene : Scene
         EngineApp.Instance?.ChangeScene(() => new GameScene(file, data, spawn, back, fromRestart: true));
     }
 
-    void OnTreasureCollected()
+    /// <summary>Treasure found, at this spot: make it a moment (sparkle, a quick zoom, a held beat), then the toast.</summary>
+    void OnTreasureCollected(Vector3 at)
     {
         treasureCollected++;
+        EventLog.Add("Treasure", "picked up", $"{treasureCollected} of {treasureTotal}");
+        effects?.Burst(at, Vector3.UnitY, GameSettings.PickupSparks, new Color((byte)255, (byte)210, (byte)90, (byte)255));
+        camera.BaseFov -= GameSettings.PickupZoom;   // UpdatePolish eases it back to normal
+        Juice.Pickup();
         treasureFoundTimer = GameSettings.TreasureFoundMessageTime;
+        treasureToast = GameSettings.TreasureFoundMessageTime + 1f;
     }
 
     public override void Update(float dt)
     {
         treasureFoundTimer -= dt;
         Hud.Update(dt);
+        ambience?.Update(paused ? 0f : dt, Camera.Position);
+        SimulateFoliage(paused ? 0f : dt);
 
         if (player != null && player.IsDead)
         {
@@ -236,13 +345,28 @@ public sealed class GameScene : Scene
 
         // Read the click now but capture the mouse after entities update,
         // so the click that captures the mouse doesn't also fire a shot.
-        bool clicked = IsMouseButtonPressed(MouseButton.Left);
-        bool clickToLock = !Input.CursorLocked && clicked && !(debugMenu?.IsOpen ?? false);
-        if (Input.IsPressed(GameActions.ReleaseMouse)) Input.LockCursor(false);
+        // F9: save a replay of this session so far (to send with a bug report).
+        if (Input.KeyPressed(KeyboardKey.F9) && Recorder.State == Recorder.Mode.Recording && Recorder.Save("F9") is string saved)
+        {
+            Hud.Say("Replay saved: " + Path.GetFileName(saved), 4f);
+            Console.WriteLine("Replay saved: " + saved);
+        }
+        UpdatePolish(RelicEngine.Core.Clock.Delta);
+        bool clicked = Input.MouseButtonPressed(MouseButton.Left);
+        bool clickToLock = !Input.CursorLocked && clicked && !(debugMenu?.IsOpen ?? false) && !paused;
+        // Esc: the pause menu (or back out of it). Losing the window pauses too.
+        if (Input.IsPressed(GameActions.ReleaseMouse) && !(debugMenu?.IsOpen ?? false) && !(player?.IsDead ?? false)) SetPaused(!paused);
+        if (!paused && !Input.WindowFocused && Input.CursorLocked) SetPaused(true);
+        if (paused)
+        {
+            UpdatePauseMenu();
+            if (EngineApp.Instance is { } pa) pa.TimeScale = 0f;
+            return;
+        }
         if (Input.IsPressed(GameActions.ToggleDebug)) DevTools.ShowInfo = !DevTools.ShowInfo;
         if (Input.IsPressed(GameActions.ToggleColliders)) DevTools.ShowColliders = !DevTools.ShowColliders;
         // Juice: hit-stop freezes the game for a moment (on real time, so the freeze can end).
-        Juice.Update(GetFrameTime());
+        Juice.Update(RelicEngine.Core.Clock.Delta);
         if (EngineApp.Instance is { } app) app.TimeScale = DevTools.Speeds[DevTools.SpeedIndex].Scale * Juice.TimeScale;
         HideEntityUi = DevTools.HideHud;
         if (Input.IsPressed(GameActions.ReloadLevel))
@@ -269,25 +393,80 @@ public sealed class GameScene : Scene
         if (player != null)
         {
             Vector3 focus = player.RenderPosition(alpha) + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
-            camera.Follow(focus, world, GetFrameTime());
+            // Uncharted-style camera: trails a little, swings in behind you as you run, pulls back when you sprint.
+            camera.FollowSharpness = GameSettings.CameraFollowSharpness;
+            camera.FollowSharpnessUp = GameSettings.CameraFollowSharpnessUp;
+            camera.ExtraDistance = player.Sprinting ? GameSettings.CameraSprintPullBack : 0f;
+            if (ScriptCamera is var (holdYaw, holdPitch, holdDistance))
+            {
+                camera.Yaw = holdYaw; camera.Pitch = holdPitch; camera.Distance = holdDistance;
+            }
+            else if (player.State == PlayerState.Grounded && !DevTools.MenuOpen)
+                camera.AutoTurn(player.Velocity, GameSettings.CameraAutoTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);
+            else if (player.State == PlayerState.Hanging && !DevTools.MenuOpen)
+                // Hanging: square up behind you, facing the wall, so "up" on the stick reads as up the wall (never against the mouse).
+                camera.AutoTurn(player.Facing * 7f, GameSettings.CameraClimbTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);
+            bool climbing = player.State is PlayerState.Hanging or PlayerState.ClimbingUp or PlayerState.OnPole;
+            camera.ClimbLift(climbing ? GameSettings.CameraClimbLift : 0f, GameSettings.CameraClimbLiftSharpness, RelicEngine.Core.Clock.Delta);
+            // Lead the view the way you're running (not while hanging or climbing: there the wall is the subject).
+            Vector3 leadVel = player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting ? player.Velocity : Vector3.Zero;
+            camera.LookAhead(leadVel, GameSettings.CameraLookAhead, GameSettings.CameraLookAheadMax, GameSettings.CameraLookAheadSharpness, RelicEngine.Core.Clock.Delta);
+            camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
             Vector3 f = camera.Forward;
             Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
             camera.Offset(Juice.ShakeOffset(right, Vector3.Cross(right, f)));
         }
-        base.Draw(alpha);
+        if (DrawWorld) base.Draw(alpha);
     }
+
+    /// <summary>
+    /// Fingerprints for the recordings' state checks (Core/Recorder.cs): the player, everything else that moves on
+    /// its own (enemies, and how many things there are), the event log, and the camera (movement is camera-relative).
+    /// </summary>
+    public override void StateHash(Span<uint> parts)
+    {
+        static uint F(uint h, float v) => (h ^ (uint)BitConverter.SingleToInt32Bits(v)) * 16777619u;
+        static uint I(uint h, long v) => F(F(h, (int)v), (int)(v >> 32));
+        const uint Basis = 2166136261u;
+        uint p = Basis;
+        if (player != null)
+        {
+            p = F(F(F(p, player.Position.X), player.Position.Y), player.Position.Z);
+            p = F(F(F(p, player.Velocity.X), player.Velocity.Y), player.Velocity.Z);
+            p = F(F(p, player.Facing.X), player.Facing.Z);
+            p = I(I(p, (int)player.State), BitConverter.SingleToInt32Bits(player.Health));
+        }
+        uint o = I(Basis, Entities.Count);
+        foreach (var e in Entities)
+            if (e is Enemy en) o = I(F(F(F(o, en.Position.X), en.Position.Y), en.Position.Z), (int)en.State);
+        parts[0] = p;
+        parts[1] = o;
+        parts[2] = I(Basis, EventLog.Total - Recorder.EventBase);
+        parts[3] = F(F(F(Basis, camera.Yaw), camera.Pitch), camera.Distance);
+    }
+
+    public override string[] StateHashNames => new[] { "player", "others (enemies, how many things)", "event log", "camera" };
+
+    /// <summary>Learning bots (Editor/GymSession.cs) turn this off: the camera still follows (movement is camera-relative),
+    /// but nothing is drawn, so they run many times faster. Recordings still replay exactly with drawing on.</summary>
+    internal static bool DrawWorld = true;
 
     public override void Unload()
     {
         water?.Unload();
+        audio?.Unload();
+        sky?.Unload();
         lighting?.Unload();
+        ambience?.Unload();
+        post?.Unload();
         base.Unload();
     }
 
     protected override void DrawBackground()
     {
-        // Sky gradient: deeper blue overhead fading to the hazy horizon color.
-        DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), skyTop, horizon);
+        // Sky: colour by view height, the sun, drifting clouds (Game/Sky.cs). The flat gradient if it isn't made yet.
+        if (sky != null) sky.Draw(Camera, Rlgl.GetFramebufferWidth(), Rlgl.GetFramebufferHeight());
+        else DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), skyTop, horizon);
     }
 
     /// <summary>How far away things are still drawn (past the fog there's nothing to see).</summary>
@@ -297,16 +476,26 @@ public sealed class GameScene : Scene
     {
         // Sun, shade and fog for everything solid (the level, characters, effects) until the transparent pass.
         Surfaces.Bind();
+        if (lighting != null) LightEngine.BeginFrame(Camera.Position);
+        else LightEngine.SetPs1(true);             // no lighting here, but models still wobble
         lighting?.Begin(Camera);
-        if (lighting != null) ModelShading.SetCamera(Camera.Position);
+        ModelShading.SetCamera(Camera.Position);   // models and foliage: camera, wind clock
+        // Leaves right at the camera, or between it and the player, dissolve, so you never lose sight of yourself.
+        ModelShading.SetViewFades(player != null ? player.RenderPosition(alpha) + new Vector3(0f, 0.9f, 0f) : null);
 
         float drawDistance = DrawDistance;
-        LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), Camera, lighting, drawDistance);
+        using (Profiler.Measure("draw: level boxes and models"))
+            LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), Camera, lighting, drawDistance);
 
         lighting?.SetSurface(Surface.None);
-        terrain?.Draw(lighting);
+        using (Profiler.Measure("draw: terrain")) terrain?.Draw(lighting);
         lighting?.SetSurface(Surface.None);
-        decor?.Draw(Camera, drawDistance);
+        using (Profiler.Measure("draw: decor (trees, plants, props)")) decor?.Draw(Camera, drawDistance, lighting);
+        // Painted foliage; leaves part round the player walking through it.
+        using (Profiler.Measure("draw: foliage layer"))
+            foliage?.Draw(Camera, drawDistance, player != null ? player.RenderPosition(alpha) + new Vector3(0f, 0.9f, 0f) : null);
+        using (Profiler.Measure("draw: ambience")) ambience?.Draw(Camera);
+        ModelShading.SetViewFades(null);   // off again before the shadow map and anything else drawn with these shaders
 
         if (DevTools.ShowColliders)
         {
@@ -323,45 +512,125 @@ public sealed class GameScene : Scene
         }
     }
 
+    Vector3 SunDirection => level.Lighting is { } l && LevelLoader.ToVector3(l.SunDirection) is var d && d.LengthSquared() > 1e-6f
+        ? Vector3.Normalize(d) : GameSettings.SunDirection;
+
+    Vector3 SunColorRgb => level.Lighting is { } l
+        ? new Vector3(MathUtil.ParseHexColor(l.SunColor, Color.White).R, MathUtil.ParseHexColor(l.SunColor, Color.White).G,
+                      MathUtil.ParseHexColor(l.SunColor, Color.White).B) / 255f * l.SunStrength
+        : Vector3.One;
+
+    /// <summary>The lighting engine's work before the world is drawn: the sun's shadow map, then start the post-process picture.</summary>
+    protected override void BeginWorldPass(float alpha)
+    {
+        if (lighting != null)
+        {
+            Vector3 focus = player != null ? player.RenderPosition(alpha) : Camera.Target;
+            // Static casters are cached and only redrawn when the player has moved on or the level changed
+            // (a slab falling changes the counts); only what moves is drawn every frame.
+            int staticVersion = world.Colliders.Count * 7919 + drawOnly.Count;
+            if (GameSettings.ShadowCache)
+                LightEngine.RenderShadowsCached(focus, SunDirection, staticVersion,
+                    (sun, slice, slices) => DrawStaticShadowCasters(sun, slice, slices),
+                    sun => DrawDynamicShadowCasters(sun, alpha));
+            else
+                LightEngine.RenderShadows(focus, SunDirection, sun => { DrawStaticShadowCasters(sun, 0, 1); DrawDynamicShadowCasters(sun, alpha); });
+        }
+        if (post != null && GameSettings.PostProcessing && (lighting != null || GameSettings.Ps1Look)) post.Begin(ClearColor);
+    }
+
+    // A level with no lighting keeps its own colours: nothing added, nothing graded.
+    static readonly LightingData PlainLook = new() { Exposure = 1f, Bloom = 0f, SunShafts = 0f, AmbientOcclusion = 0f, Saturation = 1f, Contrast = 1f };
+
+    protected override void EndWorldPass(float alpha)
+    {
+        if (post == null || PostProcess.Capturing != post) return;
+        post.End(Camera, SunDirection, SunColorRgb, level.Lighting ?? PlainLook, toneMap: level.Lighting != null);
+        // PS1 pictures are clean: no vignette or grain.
+        if (GameSettings.FilmLook && !GameSettings.Ps1Look) HudStyle.FilmLook(GameSettings.VignetteStrength, GameSettings.ColorWarmth, Input.Headless ? 0f : GameSettings.FilmGrain);
+    }
+
+    readonly List<FoliageRenderer.Pusher> foliagePushers = new();
+    readonly List<FoliageRenderer.Pusher> foliageStep = new();
+    PlayerState lastFoliageState;
+    float lastFallSpeed;
+    Vector3? lastPlayerFeet;
+
+    /// <summary>The foliage's physics: the player and enemies push through it; heavy landings shake it.</summary>
+    void SimulateFoliage(float dt)
+    {
+        if (foliage == null || dt <= 0f) return;
+        foliagePushers.Clear();
+        if (player != null && !player.IsDead)
+        {
+            foliagePushers.Add(new FoliageRenderer.Pusher(player.Position, player.Velocity, GameSettings.PlayerRadius + 0.1f));
+            if (lastFoliageState == PlayerState.Airborne && player.State == PlayerState.Grounded && lastFallSpeed < -5f)
+                foliage.Impulse(player.Position, 1.2f + MathF.Min(-lastFallSpeed * 0.15f, 2f), MathF.Min(-lastFallSpeed * 0.5f, 6f));
+            if (player.State == PlayerState.Airborne) lastFallSpeed = player.Velocity.Y;
+            lastFoliageState = player.State;
+        }
+        foreach (var e in Entities)
+            if (e is Enemy enemy && enemy.IsAlive)
+                foliagePushers.Add(new FoliageRenderer.Pusher(enemy.Position, Vector3.Zero, 0.4f));
+
+        // Small steps (a slow frame mustn't let the player skip through a bush): the player
+        // slides from last frame's spot to this one's over the steps.
+        int steps = Math.Clamp((int)MathF.Ceiling(dt * 120f), 1, 12);
+        Vector3 from = lastPlayerFeet ?? player?.Position ?? Vector3.Zero;
+        for (int k = 1; k <= steps; k++)
+        {
+            foliageStep.Clear();
+            foreach (var pu in foliagePushers) foliageStep.Add(pu);
+            if (player != null && foliageStep.Count > 0 && !player.IsDead)
+                foliageStep[0] = foliageStep[0] with { Feet = Vector3.Lerp(from, player.Position, k / (float)steps) };
+            foliage.Simulate(dt / steps, foliageStep, Camera.Position);
+        }
+        lastPlayerFeet = player?.Position;
+    }
+
+    /// <summary>What casts a shadow and never moves (cached), drawn from the sun: this share (slice of slices) of it.</summary>
+    void DrawStaticShadowCasters(Camera3D sun, int slice, int slices)
+    {
+        using (Profiler.Measure("shadow: level boxes and models"))
+        {
+            int i = 0;
+            LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly).Where(_ => i++ % slices == slice), sun, null, 1000f);
+        }
+        if (slice == 0) using (Profiler.Measure("shadow: terrain")) terrain?.Draw(null);
+        using (Profiler.Measure("shadow: decor")) decor?.Draw(sun, 1000f, null, slice, slices);
+    }
+
+    /// <summary>What casts a shadow and moves (drawn every frame over the cache): the player, the wind-blown plants.</summary>
+    void DrawDynamicShadowCasters(Camera3D sun, float alpha)
+    {
+        using (Profiler.Measure("shadow: foliage")) foliage?.Draw(sun, 1000f);
+        using (Profiler.Measure("shadow: player")) player?.Draw3D(alpha);
+    }
+
     protected override void DrawTransparent3D(float alpha)
     {
         lighting?.End();
         decor?.DrawTransparent(Camera, DrawDistance);
+        ambience?.DrawTransparent(Camera);
+        DrawFilmLook();
     }
 
     protected override void DrawHud()
     {
-        if (!DevTools.HideHud) DrawGameHud();
-        if (backToEditor != null) CenteredText("TEST PLAY   F4: back to the editor", GetScreenHeight() - 60, 18, new Color((byte)235, (byte)200, (byte)70, (byte)255));
+        int sw = GetScreenWidth(), sh = GetScreenHeight();
+        if (!DevTools.HideHud) DrawPolishedHud(sw, sh);
+        if (backToEditor != null && !paused)
+        {
+            // A small tag, top middle: this is a test from the editor.
+            string tag = "TEST PLAY  ·  F4 BACK TO THE EDITOR";
+            float tw = HudStyle.Measure(tag, 13, bold: true, tracking: 2f);
+            HudStyle.Panel(new Rectangle((sw - tw) / 2 - HudStyle.Px(16), HudStyle.Px(14), tw + HudStyle.Px(32), HudStyle.Px(30)), 0.8f, 15f);
+            HudStyle.Text(tag, (sw - tw) / 2, HudStyle.Px(21), 13, HudStyle.Gold, bold: true, tracking: 2f);
+        }
+        if (paused) DrawPauseMenu(sw, sh);
         DrawSpeedBadge();
         if (DevTools.ShowInfo) DrawDebugInfo();
         debugMenu?.DrawPanel(); // last, so it's on top of everything
-    }
-
-    void DrawGameHud()
-    {
-        int w = GetScreenWidth();
-        int h = GetScreenHeight();
-
-        DrawDamageOverlay(w, h);
-
-        ShadowText($"Treasure  {treasureCollected} / {treasureTotal}", 20, 20, 28, Color.Gold);
-        if (treasureFoundTimer > 0f)
-            CenteredText(treasureCollected >= treasureTotal ? "All treasure found!" : "Treasure found!",
-                         h / 2 - 110, 48, Color.Gold);
-
-        if (!Input.CursorLocked)
-            CenteredText("Click to play", h / 2 + 40, 32, Color.RayWhite);
-
-        if (loadError != null)
-            ShadowText("Level failed to load: " + loadError, 20, 84, 20, Color.Red);
-
-        DrawWeaponHud(w, h);
-        Hud.DrawSubtitle();
-
-        ShadowText("WASD move  Shift run  Space jump/climb  C drop  RMB aim  LMB shoot  R reload  " +
-                   "1/2/Q weapons  E pick up  Backspace respawn  F1 debug  F2 colliders  F3 debug menu  F5 reload  F6 next level  Esc mouse",
-                   20, h - 30, 16, Color.RayWhite);
     }
 
     /// <summary>Uncharted-style health: the screen edges redden as you get hurt; no health bar.</summary>
@@ -378,9 +647,9 @@ public sealed class GameScene : Scene
         float edge = Math.Clamp(hurt * 1.1f + flash * 0.4f, 0f, 1f);
         if (edge > 0.01f)
         {
-            var red = new Color((byte)170, (byte)0, (byte)0, (byte)(200 * edge));
-            var clear = new Color((byte)170, (byte)0, (byte)0, (byte)0);
-            int bw = w / 4, bh = h / 4;
+            var red = new Color((byte)140, (byte)10, (byte)6, (byte)(190 * edge));
+            var clear = new Color((byte)140, (byte)10, (byte)6, (byte)0);
+            int bw = w / 3, bh = h / 3;
             DrawRectangleGradientH(0, 0, bw, h, red, clear);
             DrawRectangleGradientH(w - bw, 0, bw, h, clear, red);
             DrawRectangleGradientV(0, 0, w, bh, red, clear);
@@ -391,60 +660,12 @@ public sealed class GameScene : Scene
 
         if (player.IsDead)
         {
-            DrawRectangle(0, 0, w, h, new Color((byte)0, (byte)0, (byte)0, (byte)Math.Clamp(deathTimer * 90f, 0f, 160f)));
-            CenteredText("YOU DIED", h / 2 - 40, 64, new Color((byte)200, (byte)40, (byte)30, (byte)255));
-            CenteredText("Restarting...", h / 2 + 36, 22, Color.RayWhite);
-        }
-    }
-
-    void DrawWeaponHud(int w, int h)
-    {
-        if (shooting == null || player == null || !Input.CursorLocked) return;
-
-        int cx = w / 2;
-        int cy = h / 2;
-
-        if (player.CanUseWeapons)
-        {
-            // Crosshair: four ticks whose gap grows with the current spread.
-            var white = new Color((byte)255, (byte)255, (byte)255, (byte)(shooting.IsAiming ? 230 : 140));
-            int gap = 4 + (int)(shooting.CurrentSpreadDegrees * 3f);
-            const int len = 7, thick = 2;
-            DrawRectangle(cx - gap - len, cy - thick / 2, len, thick, white);
-            DrawRectangle(cx + gap, cy - thick / 2, len, thick, white);
-            DrawRectangle(cx - thick / 2, cy - gap - len, thick, len, white);
-            DrawRectangle(cx - thick / 2, cy + gap, thick, len, white);
-            DrawRectangle(cx - 1, cy - 1, 2, 2, white);
-
-            // Hit marker: a red X when a shot lands on a target.
-            if (shooting.HitMarkerTimer > 0f)
-            {
-                var red = new Color((byte)255, (byte)70, (byte)60, (byte)255);
-                DrawLine(cx - 12, cy - 12, cx - 5, cy - 5, red);
-                DrawLine(cx + 12, cy - 12, cx + 5, cy - 5, red);
-                DrawLine(cx - 12, cy + 12, cx - 5, cy + 5, red);
-                DrawLine(cx + 12, cy + 12, cx + 5, cy + 5, red);
-            }
-        }
-
-        // Ammo, bottom-right.
-        string name = shooting.CurrentWeapon.Name.ToUpperInvariant();
-        string ammo = $"{shooting.Magazine} / {shooting.Reserve}";
-        int ammoWidth = MeasureText(ammo, 36);
-        ShadowText(ammo, w - ammoWidth - 30, h - 90, 36, shooting.Magazine == 0 ? Color.Red : Color.RayWhite);
-        ShadowText(name, w - MeasureText(name, 20) - 30, h - 114, 20, Color.LightGray);
-
-        if (shooting.IsReloading)
-        {
-            const int barW = 120, barH = 6;
-            int bx = cx - barW / 2, by = cy + 30;
-            DrawRectangle(bx - 1, by - 1, barW + 2, barH + 2, new Color((byte)0, (byte)0, (byte)0, (byte)170));
-            DrawRectangle(bx, by, (int)(barW * shooting.ReloadProgress), barH, Color.RayWhite);
-            CenteredText("RELOADING", by + 12, 16, Color.RayWhite);
-        }
-        else if (shooting.Magazine == 0)
-        {
-            CenteredText(shooting.Reserve > 0 ? "Press R to reload" : "Out of ammo", cy + 30, 18, Color.Red);
+            // Darkens to near black, then a quiet line; the level restarts from the checkpoint.
+            float d = Math.Clamp(deathTimer / (GameSettings.DeathRestartTime * 0.8f), 0f, 1f);
+            DrawRectangle(0, 0, w, h, new Color((byte)20, (byte)4, (byte)2, (byte)(235 * d)));
+            float ta = Math.Clamp((deathTimer - 0.8f) / 0.8f, 0f, 1f);
+            HudStyle.Centered("You died", h / 2f - HudStyle.Px(40), 48, HudStyle.Fade(HudStyle.Ink, ta), serif: true, italic: true);
+            HudStyle.Centered("BACK TO THE LAST CHECKPOINT", h / 2f + HudStyle.Px(24), 14, HudStyle.Fade(HudStyle.Dim, ta * 0.8f), bold: true, tracking: 4f);
         }
     }
 
@@ -534,6 +755,19 @@ public sealed class GameScene : Scene
         yield return new DebugMenu.Header("Rendering");
         yield return new DebugMenu.Toggle("Photo textures", DevTools.Textures, v => DevTools.Textures = v);
         yield return new DebugMenu.Toggle("Texture bumps", DevTools.Bumps, v => DevTools.Bumps = v);
+        yield return new DebugMenu.Toggle("Wind in the plants", DevTools.Wind, v => DevTools.Wind = v);
+        yield return new DebugMenu.Toggle("Ambience (leaves, birds, mist)", DevTools.Ambience, v => DevTools.Ambience = v);
+        yield return new DebugMenu.Toggle("Foliage", DevTools.Foliage, v => DevTools.Foliage = v);
+        yield return new DebugMenu.Toggle("Sun shadows", DevTools.Shadows, v => DevTools.Shadows = v);
+        yield return new DebugMenu.Toggle("Torches and lamps (point lights)", DevTools.PointLights, v => DevTools.PointLights = v);
+        yield return new DebugMenu.Toggle("Sun highlights", DevTools.Specular, v => DevTools.Specular = v);
+        yield return new DebugMenu.Toggle("Post-processing", GameSettings.PostProcessing, v => GameSettings.PostProcessing = v);
+        yield return new DebugMenu.Toggle("PS1 cartoon look", GameSettings.Ps1Look, v => GameSettings.Ps1Look = v);
+        yield return new DebugMenu.Toggle("Debug drawing (rays, boxes, states)", DebugDraw.On, v => DebugDraw.On = v);
+        yield return new DebugMenu.Toggle("  Ambient occlusion", DevTools.AmbientOcclusion, v => DevTools.AmbientOcclusion = v);
+        yield return new DebugMenu.Toggle("  Bloom", DevTools.Bloom, v => DevTools.Bloom = v);
+        yield return new DebugMenu.Toggle("  Sun shafts", DevTools.SunShafts, v => DevTools.SunShafts = v);
+        yield return new DebugMenu.Toggle("  Filmic tone mapping", DevTools.ToneMapping, v => DevTools.ToneMapping = v);
 
         yield return new DebugMenu.Header("Copy for level files");
         if (player != null)
@@ -681,7 +915,7 @@ public sealed class GameScene : Scene
     {
         var lines = new List<string>
         {
-            $"FPS {GetFPS()}  ({GetFrameTime() * 1000f:0.0} ms)   speed {DevTools.Speeds[DevTools.SpeedIndex].Name}",
+            $"FPS {GetFPS()}  ({RelicEngine.Core.Clock.Delta * 1000f:0.0} ms)   speed {DevTools.Speeds[DevTools.SpeedIndex].Name}",
             $"Level {levelFile}   {world.Colliders.Count} boxes   {Entities.Count} entities",
         };
         if (player != null)

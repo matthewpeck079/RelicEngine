@@ -44,6 +44,12 @@ public sealed class StoryTriggers : Entity
 
     public override void Update(float dt)
     {
+        if (DebugDraw.On)
+            foreach (var z in zones)
+            {
+                DebugDraw.Box(z.Box, z.Done && z.Thing.Once ? new Raylib_cs.Color((byte)120, (byte)120, (byte)120, (byte)255) : DebugDraw.Info);
+                DebugDraw.Text(new Vector3(z.Box.Center.X, z.Box.Max.Y + 0.2f, z.Box.Center.Z), What(z.Thing), DebugDraw.Info);
+            }
         if (player.IsDead || zones.Count == 0) return;
         var body = Aabb.FromFeet(player.Position, GameSettings.PlayerRadius, GameSettings.PlayerHeight);
         foreach (var z in zones)
@@ -54,12 +60,27 @@ public sealed class StoryTriggers : Entity
         }
     }
 
+    /// <summary>What a zone does, in a few words (debug drawing and the event log).</summary>
+    static string What(ThingData t)
+    {
+        var parts = new List<string>();
+        if (t.Tag.Length > 0) parts.Add(t.Tag);
+        if (!string.IsNullOrWhiteSpace(t.Say)) parts.Add("say \"" + (t.Say.Length > 24 ? t.Say[..24] + "..." : t.Say) + "\"");
+        if (!string.IsNullOrWhiteSpace(t.Collapse)) parts.Add("collapse " + t.Collapse);
+        if (t.Checkpoint) parts.Add("checkpoint");
+        if (!string.IsNullOrWhiteSpace(t.GoToLevel)) parts.Add("go to " + t.GoToLevel);
+        return string.Join(", ", parts);
+    }
+
     void Fire(Zone z)
     {
         z.Done = true;
         var t = z.Thing;
+        EventLog.Add("zone", "triggered", What(t));
         string name = t.Tag.Length > 0 ? t.Tag : "something";
-        if (!string.IsNullOrWhiteSpace(t.Say)) Hud.Say(t.Say);
+        if (!string.IsNullOrWhiteSpace(t.Say)) Hud.SayWhenFree(t.Say);   // one line, or a conversation; after the line showing now
+        if (!string.IsNullOrWhiteSpace(t.Collapse))
+            foreach (var c in Scene?.Entities.OfType<Crumbling>() ?? Enumerable.Empty<Crumbling>()) c.Collapse(t.Collapse);
         if (t.Checkpoint)
         {
             StoryState.SetCheckpoint(levelFile, player.Position);

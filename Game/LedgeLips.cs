@@ -65,6 +65,7 @@ public static class LedgeLips
                     Style = Style,
                     SurfaceName = "stone",
                     LedgeNormal = n,
+                    Data = wall.Data,   // a lip belongs to its wall (it falls with it)
                 });
             start = -1;
         }

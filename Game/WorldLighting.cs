@@ -22,12 +22,13 @@ uniform mat4 mvp;
 out vec3 fragPos;
 out vec2 fragTexCoord;
 out vec4 fragColor;
+" + LightEngine.Ps1Vertex + @"
 void main()
 {
     fragPos = vertexPosition;          // batched shapes are already in world space
     fragTexCoord = vertexTexCoord;
     fragColor = vertexColor;
-    gl_Position = mvp * vec4(vertexPosition, 1.0);
+    gl_Position = ps1Snap(mvp * vec4(vertexPosition, 1.0));
 }
 ";
 
@@ -45,7 +46,7 @@ uniform vec3 fogColor;
 uniform float fogStart;
 uniform float fogEnd;
 out vec4 finalColor;
-" + Surfaces.Glsl + @"
+" + Surfaces.Glsl + LightEngine.Glsl + @"
 void main()
 {
     vec4 base = texture(texture0, fragTexCoord) * colDiffuse * fragColor;
@@ -59,19 +60,19 @@ void main()
     applySurface(fragPos, n, detail);        // ground / rock / stone texture and its bumps, if it has one
     base.rgb *= detail;
 
-    float sun = max(dot(n, normalize(sunDir)), 0.0);
-    float sky = 0.55 + 0.45 * n.y;                 // faces looking up catch more skylight
-    vec3 light = ambientColor * sky + sunColor * sun;
-    vec3 col = base.rgb * light;
+    // Sun (with shadows), sky and ground bounce, placed lights, highlights: see LightEngine.
+    float gloss = surface == 3 ? 0.35 : surface == 2 ? 0.25 : surface == 4 ? 0.08 : surface == 1 ? 0.06 : 0.04;
+    vec3 col = lightUp(base.rgb, fragPos, n, 0.0, gloss);
 
     float fog = clamp((length(toCam) - fogStart) / max(fogEnd - fogStart, 0.001), 0.0, 1.0);
     col = mix(col, fogColor, fog);
+    col = applyMist(col, fragPos, cameraPos);
     finalColor = vec4(col, base.a);
 }
 ";
 
     readonly Shader shader;
-    readonly int cameraLoc;
+    readonly int cameraLoc, timeLoc;
     readonly SurfaceUniforms surfaces;
     bool unloaded;
 
@@ -82,7 +83,9 @@ void main()
     {
         shader = LoadShaderFromMemory(VertexShader, FragmentShader);
         cameraLoc = GetShaderLocation(shader, "cameraPos");
+        timeLoc = GetShaderLocation(shader, "worldTime");
         surfaces = new SurfaceUniforms(shader);
+        LightEngine.Register(shader);
         FogEnd = data.FogEnd;
 
         Vector3 sunDir = LevelLoader.ToVector3(data.SunDirection);
@@ -94,6 +97,7 @@ void main()
         Set("fogColor", Rgb(fogColor));
         SetShaderValue(shader, GetShaderLocation(shader, "fogStart"), data.FogStart, ShaderUniformDataType.Float);
         SetShaderValue(shader, GetShaderLocation(shader, "fogEnd"), data.FogEnd, ShaderUniformDataType.Float);
+        Surfaces.SetAtmosphere(shader, data);
     }
 
     void Set(string name, Vector3 value)
@@ -105,6 +109,7 @@ void main()
     {
         if (unloaded) return;
         SetShaderValue(shader, cameraLoc, camera.Position, ShaderUniformDataType.Vec3);
+        SetShaderValue(shader, timeLoc, (float)(Clock.Now % 10000.0), ShaderUniformDataType.Float);
         surfaces.Set(Surface.None);
         BeginShaderMode(shader);
     }
@@ -127,6 +132,7 @@ void main()
 
     public void Unload()
     {
+        LightEngine.Unregister(shader);
         if (unloaded) return;
         unloaded = true;
         UnloadShader(shader);
@@ -136,8 +142,13 @@ void main()
 /// <summary>Skip drawing things that are behind the camera or lost in the fog.</summary>
 public static class Culling
 {
+    /// <summary>While the shadow map is drawn: everything over this square (center x/z, half size) is "in view".</summary>
+    public static (Vector2 Center, float Half)? Box;
+
     public static bool InView(Camera3D camera, Vector3 center, float radius, float maxDistance)
     {
+        if (Box is { } box)
+            return MathF.Abs(center.X - box.Center.X) < box.Half + radius && MathF.Abs(center.Z - box.Center.Y) < box.Half + radius;
         Vector3 toThing = center - camera.Position;
         float distance = toThing.Length();
         if (distance <= radius) return true;

@@ -60,6 +60,10 @@ public sealed class Inspector
         ["GoToLevel"] = ("Go to level", "Touching it takes the player to this level"),
         ["CutsceneText"] = ("Cutscene text", "Shown on a cutscene screen on the way (leave empty to go straight there)"),
         ["Once"] = ("Only once", "Off: it happens every time the player touches it"),
+        ["Collapse"] = ("Sets off collapse", "Touching it makes this collapse group fall apart"),
+        ["Crumble"] = ("Crumbles", "Falls when climbed on: just after the player leaves it, or after shaking while they're on it"),
+        ["CrumbleDelay"] = ("Crumble delay", "Seconds: after leaving it (Crumbles after) or of shaking (Gives way). Empty = the usual"),
+        ["Group"] = ("Collapse group", "Everything with the same group name falls together when a Collapse event sets it off"),
         ["Type"] = ("Enemy type", "Which kind of enemy (from EnemyTypes.cs)"),
         ["StartSubtitle"] = ("Opening subtitle", "A line of subtitle when the level starts"),
         ["Name"] = ("Level name", "Shown in the dev menu and the level list"),
@@ -78,6 +82,24 @@ public sealed class Inspector
         ["AmbientColor"] = ("Shade color", "Light in the shadows"),
         ["FogStart"] = ("Fog starts at", "Meters from the camera"),
         ["FogEnd"] = ("Fully foggy at", "Meters from the camera; nothing past this is drawn"),
+        ["GroundCalm"] = ("Calm ground", "0-1: tones down busy ground textures so the plants stand out"),
+        ["Moss"] = ("Moss patches", "0-1: big soft patches of moss and damp earth over the ground"),
+        ["Mist"] = ("Ground mist", "0-1: low mist lying in the hollows, drifting slowly"),
+        ["MistHeight"] = ("Mist height", "How tall the mist is, in meters"),
+        ["MistFloor"] = ("Mist lies at", "The height the mist sits on (usually the ground)"),
+        ["MistColor"] = ("Mist color", ""),
+        ["Intensity"] = ("Brightness", "How bright the light is (1.5 is a torch)"),
+        ["Flicker"] = ("Flicker", "0 = steady, 0.3 = a fire. Empty: torches flicker, lamps don't"),
+        ["Shadows"] = ("Sun shadows", "The sun casts real shadows"),
+        ["BounceColor"] = ("Ground bounce", "Light bounced up off the ground, on surfaces facing down (empty = from the shade color)"),
+        ["Specular"] = ("Sun highlights", "Glints on stone, rock and glossy leaves (0 = matte)"),
+        ["Exposure"] = ("Exposure", "How bright the final picture is"),
+        ["Bloom"] = ("Bloom", "Bright things glow"),
+        ["SunShafts"] = ("Sun shafts", "Rays of sunlight streaming past trees and edges when you look toward the sun"),
+        ["AmbientOcclusion"] = ("Ambient occlusion", "Soft darkening in corners, under ledges and between plants"),
+        ["Saturation"] = ("Saturation", "How strong the colors are"),
+        ["Contrast"] = ("Contrast", ""),
+        ["Ambience"] = ("Ambience", "Life in the background: falling leaves, butterflies, birds overhead, drifting mist"),
         ["EnemyWaves"] = ("Enemy boat waves", "Boats full of enemies that come one after another (needs water)"),
         ["FirstBoatDelay"] = ("First boat after", "Seconds after the level starts"),
         ["BoatInterval"] = ("Between boats", "Seconds between boats"),
@@ -116,9 +138,10 @@ public sealed class Inspector
     static readonly string[] Shapes =
     {
         "box", "cylinder", "cone", "model", "bush", "fern", "grass", "groundcover", "pebbles", "rope", "liana",
-        "glyphs", "coffin", "waterfall", "flow", "lightshaft",
+        "glyphs", "coffin", "waterfall", "flow", "lightshaft", "torch", "lantern", "light",
     };
     static readonly string[] SurfaceChoices = { "(auto)", "none", "ground", "rock", "stone", "bark" };
+    static readonly string[] AmbienceChoices = { "(none)", "jungle" };
 
     /// <summary>Which DecorData fields matter for each shape (the rest are hidden to keep it simple).</summary>
     static readonly Dictionary<string, string[]> DecorFields = new()
@@ -139,17 +162,22 @@ public sealed class Inspector
         ["coffin"] = new[] { "Position", "Size", "Color", "Seed", "Barnacles" },
         ["waterfall"] = new[] { "Position", "Size" },
         ["flow"] = new[] { "Position", "Size" },
+        ["torch"] = new[] { "Position", "Radius", "Color", "Intensity", "Flicker" },
+        ["lantern"] = new[] { "Position", "Radius", "Color", "Intensity", "Flicker" },
+        ["light"] = new[] { "Position", "Radius", "Color", "Intensity", "Flicker" },
     };
 
     /// <summary>Shared properties every piece of scenery can have, whatever its shape.</summary>
-    static readonly string[] ThingFields = { "Tag", "Solid", "Climbable", "BlocksCamera", "Say", "Checkpoint", "GoToLevel", "CutsceneText", "Once" };
+    static readonly string[] ThingFields = { "Tag", "Solid", "Climbable", "BlocksCamera", "Say", "Checkpoint", "GoToLevel", "CutsceneText", "Once", "Collapse" };
 
     /// <summary>What happens when the player touches it: drawn in its own section.</summary>
-    static readonly HashSet<string> BehaviorFields = new() { "Say", "Checkpoint", "GoToLevel", "CutsceneText", "Once" };
+    static readonly HashSet<string> BehaviorFields = new() { "Say", "Checkpoint", "GoToLevel", "CutsceneText", "Once", "Collapse" };
 
     static float StepFor(string name) => name switch
     {
-        "Radius" or "RadiusTop" or "SunStrength" or "WaveScale" => 0.05f,
+        "Radius" or "RadiusTop" or "SunStrength" or "WaveScale" or "GroundCalm" or "Moss" or "Mist" or "Specular" or "Exposure" or "Bloom"
+            or "SunShafts" or "AmbientOcclusion" or "Saturation" or "Contrast" or "Flicker" => 0.05f,
+        "Intensity" => 0.1f,
         "PlayerSpawnYawDegrees" => 15f,
         "Health" => 10f,
         "FirstBoatDelay" or "BoatInterval" or "BoardingTime" or "Delay" or "FireDelay" => 1f,
@@ -173,6 +201,9 @@ public sealed class Inspector
             if (!thing.Solid) props = props.Where(p => p.Name is not ("Climbable" or "BlocksCamera")).ToList();
             if (string.IsNullOrWhiteSpace(thing.GoToLevel)) props = props.Where(p => p.Name != "CutsceneText").ToList();
             if (!thing.HasBehavior) props = props.Where(p => p.Name != "Once").ToList();
+            // Only solid blocks crumble (scenery is drawn in one go and can't fall apart piece by piece).
+            if (obj is not BoxData || !thing.Solid) props = props.Where(p => p.Name is not ("Crumble" or "CrumbleDelay" or "Group")).ToList();
+            if (thing.Crumble == null) props = props.Where(p => p.Name != "CrumbleDelay").ToList();
             if (obj is BoxData b && string.IsNullOrEmpty(b.Model) && b.Style is not ("rock" or "tree"))
                 props = props.Where(p => p.Name != "Turn").ToList();
         }
@@ -388,6 +419,9 @@ public sealed class Inspector
             case "Surface":
                 Ui.Dropdown(id, field, value ?? "(auto)", SurfaceChoices, c => set(c == "(auto)" ? null : c), help, LevelItems.Pretty);
                 return;
+            case "Ambience":
+                Ui.Dropdown(id, field, value ?? "(none)", AmbienceChoices, c => set(c == "(none)" ? null : c), help, LevelItems.Pretty);
+                return;
             case "EnemyType":
                 Ui.Dropdown(id, field, value ?? "", EnemyTypes.All.Select(e => e.Name).ToArray(), c => set(c), help);
                 return;
@@ -400,6 +434,18 @@ public sealed class Inspector
                 Ui.Dropdown(id, field, value ?? "", levels, c => set(c.Length == 0 ? null : c), help, c => c.Length == 0 ? "(nowhere)" : c);
                 return;
             }
+            case "Crumble":
+                Ui.Dropdown(id, field, value ?? "", new[] { "", "after", "hold" }, c => set(c.Length == 0 ? null : c), help,
+                            c => c switch { "after" => "After the player leaves it", "hold" => "Gives way while they're on it", _ => "No (it holds)" });
+                return;
+            case "Group" or "Collapse":
+            {
+                var groups = LevelItems.Groups(level());
+                if (Ui.TextField(id, new Rectangle(field.X, field.Y, field.Width - 36, field.Height), value ?? "", out string g, help))
+                    set(g.Trim().Length == 0 ? null : g.Trim());
+                Ui.Dropdown(id + "-pick", new Rectangle(field.X + field.Width - 32, field.Y, 32, field.Height), "", groups, c => set(c), "Pick a group that's already in the level", _ => "");
+                return;
+            }
             case "Type" when obj is GuardData:
                 Ui.Dropdown(id, field, value ?? "", EnemyTypes.All.Select(e => e.Name).ToArray(), c => set(c), help);
                 return;
@@ -410,6 +456,13 @@ public sealed class Inspector
                 Ui.Dropdown(id, field, value ?? "", tags, c => set(c), help);
                 return;
             }
+        }
+        if (p.Name is "Say" or "StartSubtitle")
+        {
+            // Conversations keep one line per row; here they show on one line with " / " between them.
+            if (Ui.TextField(id, field, (value ?? "").Replace("\n", " / "), out string lines, help + " (\" / \" starts the next line)"))
+                set(lines.Replace(" / ", "\n"));
+            return;
         }
         if (Ui.TextField(id, field, value ?? "", out string typed, help)) set(typed);
     }

@@ -14,35 +14,35 @@ public static class Theme
 {
     public static readonly Color Chrome = Hex(0x2B2116);       // dark leather
     public static readonly Color Viewport = Hex(0x14161A);
-    public static readonly Color Glass = Hex(0xE8D6AE);        // parchment (floating panels)
-    public static readonly Color GlassEdge = Hex(0x4A3420);    // their inked border
-    public static readonly Color Panel = Hex(0xE8D6AE);
-    public static readonly Color PanelAlt = Hex(0xDDC79B);     // cards on the parchment
-    public static readonly Color Raised = Hex(0xF1E3C2);       // a card under the mouse / chosen
-    public static readonly Color Header = Hex(0xE4D0A4);
-    public static readonly Color Field = Hex(0xF5EBD3);        // a space to write in
-    public static readonly Color FieldHover = Hex(0xF9F1DF);
-    public static readonly Color Border = Hex(0xAE9064);
-    public static readonly Color BorderLight = Hex(0x6E5233);
-    public static readonly Color Text = Hex(0x2E2014);         // brown-black ink
-    public static readonly Color TextDim = Hex(0x6A5237);
-    public static readonly Color TextFaint = Hex(0x9E8661);
-    public static readonly Color Accent = Hex(0x9E2B25);       // wax-seal red
-    public static readonly Color AccentDark = Hex(0x6E1C18);
-    public static readonly Color AccentInk = Hex(0xF5EBD3);    // writing on the seal
-    public static readonly Color AccentSoft = Hex(0x9E2B25, 38);
-    public static readonly Color Selection = Hex(0xD2B47C);
-    public static readonly Color SelectionText = Hex(0x2E2014);
-    public static readonly Color Button = Hex(0xDDC79B);
-    public static readonly Color ButtonHover = Hex(0xEEDDB6);
-    public static readonly Color ButtonDown = Hex(0xCFB585);
+    public static readonly Color Glass = Hex(0xF0E5CB);        // parchment (floating panels)
+    public static readonly Color GlassEdge = Hex(0x5A4128);    // their inked edge (used faintly)
+    public static readonly Color Panel = Hex(0xF0E5CB);
+    public static readonly Color PanelAlt = Hex(0xE5D6B4);     // cards: a shade darker than the sheet
+    public static readonly Color Raised = Hex(0xF9F2E0);       // a card under the mouse / chosen
+    public static readonly Color Header = Hex(0xEADDBF);
+    public static readonly Color Field = Hex(0xFBF6E8);        // a space to write in
+    public static readonly Color FieldHover = Hex(0xFFFCF3);
+    public static readonly Color Border = Hex(0xCDB68D);
+    public static readonly Color BorderLight = Hex(0x9C7E55);
+    public static readonly Color Text = Hex(0x2A1D12);         // brown-black ink
+    public static readonly Color TextDim = Hex(0x6E5A3F);
+    public static readonly Color TextFaint = Hex(0xA48F6C);
+    public static readonly Color Accent = Hex(0xA3302A);       // wax-seal red
+    public static readonly Color AccentDark = Hex(0x7A211C);
+    public static readonly Color AccentInk = Hex(0xFBF3E2);    // writing on the seal
+    public static readonly Color AccentSoft = Hex(0xA3302A, 30);
+    public static readonly Color Selection = Hex(0xD9BF8C);
+    public static readonly Color SelectionText = Hex(0x2A1D12);
+    public static readonly Color Button = Hex(0xE7D9B8);
+    public static readonly Color ButtonHover = Hex(0xF4EAD2);
+    public static readonly Color ButtonDown = Hex(0xDAC69F);
     public static readonly Color Good = Hex(0x3F6B2E);         // forest-green ink
     public static readonly Color Danger = Hex(0xA3271F);
-    public static readonly Color InkWash = Hex(0x3B2A1A, 24);  // a light ink shading (hover)
-    public static readonly Color DangerWash = Hex(0xA3271F, 40);
+    public static readonly Color InkWash = Hex(0x3B2A1A, 20);  // a light ink shading (hover)
+    public static readonly Color DangerWash = Hex(0xA3271F, 34);
     public static readonly Color Brass = Hex(0xB8893A);
     public static readonly Color Burn = Hex(0x6B4A26);         // the darkened edges of old paper
-    public static readonly Color Note = Hex(0xF2E4C4);         // small paper notes (tool tips, labels)
+    public static readonly Color Note = Hex(0xF8EFDA);         // small paper notes (tool tips, labels)
     public static readonly Color AxisX = Hex(0xC0392B);
     public static readonly Color AxisY = Hex(0x4E8B2E);
     public static readonly Color AxisZ = Hex(0x2F64B0);
@@ -90,7 +90,8 @@ public static class Ui
     {
         if (fontsLoaded) return;
         fontsLoaded = true;
-        fontFolder = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        // RELIC_FONT_DIR points at another fonts folder (used for pictures made on machines without Windows fonts).
+        fontFolder = Environment.GetEnvironmentVariable("RELIC_FONT_DIR") ?? Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
         mono = Load("consola.ttf", 15) ?? GetFontDefault();
     }
 
@@ -264,6 +265,7 @@ public static class Ui
         lastBlockers.AddRange(blockers);
         blockers.Clear();
         Hint = "";
+        Cursor = MouseCursor.Default;
         caretBlink++;
         if (!Down) dragId = null;
     }
@@ -294,10 +296,11 @@ public static class Ui
     /// <summary>A soft drop shadow under floating things (pop-ups, dialogs, tool tips).</summary>
     public static void Shadow(Rectangle r, float radius = 8f, int spread = 14)
     {
+        // Layers of faint dark, widest first: a soft shadow that falls a little below the thing.
         for (int i = spread; i > 0; i -= 2)
         {
-            var g = new Rectangle(r.X - i, r.Y - i + spread * 0.4f, r.Width + i * 2, r.Height + i * 2);
-            DrawRectangleRounded(g, Roundness(g, radius + i), 8, new Color((byte)0, (byte)0, (byte)0, (byte)(10 + (spread - i) * 2)));
+            var g = new Rectangle(r.X - i * 0.6f, r.Y - i * 0.3f + spread * 0.35f, r.Width + i * 1.2f, r.Height + i * 1.2f);
+            DrawRectangleRounded(g, Roundness(g, radius + i * 0.6f), 8, new Color((byte)20, (byte)12, (byte)4, (byte)(6 + (spread - i) * 1.6f)));
         }
     }
 
@@ -343,22 +346,24 @@ public static class Ui
             Style.Ghost => active ? Theme.Raised : hover ? Theme.Fade(Theme.ButtonHover, down ? 0.7f : 1f) : Theme.Fade(Theme.Button, 0f),
             _ => active ? Theme.Raised : down ? Theme.ButtonDown : hover ? Theme.ButtonHover : Theme.Button,
         };
-        if (style == Style.Accent && enabled) RoundFill(new Rectangle(r.X, r.Y + 2, r.Width, r.Height), Theme.Hex(0x000000, 70), 6f);
-        RoundFill(r, bg, 6f);
-        if (style == Style.Normal) RoundLine(r, hover ? Theme.BorderLight : Theme.Border, 6f);
-        if (style == Style.Danger) RoundLine(r, hover ? Theme.Danger : Theme.Border, 6f);
+        if (style == Style.Accent && enabled) RoundFill(new Rectangle(r.X, r.Y + 2, r.Width, r.Height), Theme.Hex(0x3A0E0A, 90), 8f);
+        RoundFill(r, bg, 8f);
+        if (style == Style.Accent && enabled)
+            DrawRectangle((int)(r.X + 8), (int)r.Y + 1, (int)(r.Width - 16), 1, Theme.Hex(0xFFFFFF, 60));   // a glint on the seal
+        if (style == Style.Normal) RoundLine(r, hover ? Theme.BorderLight : Theme.Border, 8f);
+        if (style == Style.Danger) RoundLine(r, hover ? Theme.Danger : Theme.Border, 8f);
 
         Color fg = !enabled ? Theme.TextFaint
             : style == Style.Accent ? Theme.AccentInk
             : style == Style.Danger ? Theme.Danger
             : active ? Theme.Accent : hover ? Theme.Text : Theme.Fade(Theme.Text, 0.88f);
         bool icons = icon != 0 && HasIcons;
-        float lw = label.Length > 0 ? Measure(label, 14, style == Style.Accent) : 0f;
-        float iw = icons ? 16f : 0f;
-        float gap = icons && label.Length > 0 ? 8f : 0f;
+        float lw = label.Length > 0 ? Measure(label, 15, style == Style.Accent) : 0f;
+        float iw = icons ? 17f : 0f;
+        float gap = icons && label.Length > 0 ? 9f : 0f;
         float x = r.X + (r.Width - lw - iw - gap) / 2;
-        if (icons) DrawIcon(icon, x + 8, r.Y + r.Height / 2, 15, style == Style.Accent || !enabled ? fg : active ? Theme.Accent : hover ? Theme.Text : Theme.TextDim);
-        if (label.Length > 0) Text(label, x + iw + gap, r.Y + (r.Height - 14) / 2 - 1, 14, fg, bold: style == Style.Accent);
+        if (icons) DrawIcon(icon, x + 8, r.Y + r.Height / 2, label.Length > 0 ? 15 : 17, style == Style.Accent || !enabled ? fg : active ? Theme.Accent : hover ? Theme.Text : Theme.TextDim);
+        if (label.Length > 0) Text(label, x + iw + gap, r.Y + (r.Height - 15) / 2 - 1, 15, fg, bold: style == Style.Accent);
         if (active && style == Style.Ghost) DrawRectangleRounded(new Rectangle(r.X + 8, r.Y + r.Height - 3, r.Width - 16, 2), 1f, 4, Theme.Accent);
         return pressed;
     }
@@ -402,7 +407,7 @@ public static class Ui
     {
         result = value;
         bool hover = Hover(r);
-        if (hover) Hint = hint.Length > 0 ? hint : "Drag sideways to change, click to type a number";
+        if (hover) { Hint = hint.Length > 0 ? hint : "Drag sideways to change, click to type a number"; Cursor = MouseCursor.ResizeEw; }
 
         if (Focus == id) return TextEditor(id, r, out string typed) && TryParse(typed, out result);
 
@@ -453,7 +458,7 @@ public static class Ui
     {
         result = value;
         bool hover = Hover(r);
-        if (hover) Hint = hint.Length > 0 ? hint : "Click to type";
+        if (hover) { Hint = hint.Length > 0 ? hint : "Click to type"; Cursor = MouseCursor.IBeam; }
         if (Focus == id) return TextEditor(id, r, out result);
         RoundFill(r, hover ? Theme.FieldHover : Theme.Field, 5f);
         RoundLine(r, hover ? Theme.BorderLight : Theme.Border, 5f);
@@ -471,6 +476,9 @@ public static class Ui
     }
 
     public static void StopTyping() => Focus = null;
+
+    /// <summary>What's in the text box being typed in right now (for search-as-you-type).</summary>
+    public static string Buffer => buffer;
 
     /// <summary>The active text box: type, Backspace, Enter (or click away) to keep, Esc to cancel.</summary>
     static bool TextEditor(string id, Rectangle r, out string result)
@@ -596,9 +604,10 @@ public static class Ui
     public static Rectangle Pop(string key, Rectangle r, bool hover, bool down, float hoverScale = 1.05f)
     {
         popSeen.Add(key);
+        if (hover) Cursor = MouseCursor.PointingHand;
         float target = down ? 0.94f : hover ? hoverScale : 1f;
         var (scale, speed) = pops.TryGetValue(key, out var v) ? v : (1f, 0f);
-        float dt = MathF.Min(GetFrameTime(), 1f / 30f);
+        float dt = MathF.Min(RelicEngine.Core.Clock.Delta, 1f / 30f);
         speed += (target - scale) * 700f * dt;
         speed *= MathF.Exp(-22f * dt);
         scale += speed * dt;
@@ -607,61 +616,47 @@ public static class Ui
         return new Rectangle(r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
     }
 
-    /// <summary>A floating panel: a sheet of old parchment with an inked border (radius is ignored: maps have corners).</summary>
-    public static void Glass(Rectangle r, float radius = 14f) => Paper(r);
+    /// <summary>A floating panel: a clean sheet of parchment with soft corners and a faint inked edge.</summary>
+    public static void Glass(Rectangle r, float radius = 12f) => Sheet(r, radius, false);
 
-    static Texture2D? paperTexture;
+    static Texture2D? grainTexture;
+
+    /// <summary>A dialog: the same parchment, with a thin ruled line inside the edge like the frame of an old map.</summary>
+    public static void Paper(Rectangle r, bool ornaments = true) => Sheet(r, 12f, ornaments);
 
     /// <summary>
-    /// Aged parchment: fibrous blotches and specks in warm paper colors, darker (burnt) toward the edges,
-    /// a double inked border and little diamonds in the corners, like the frame of an old map.
+    /// Parchment: a warm sheet, a whisper of paper grain (no blotches or burnt edges: those looked muddy),
+    /// a soft shadow under it, a faint inked edge and a light top highlight.
     /// </summary>
-    public static void Paper(Rectangle r, bool ornaments = true)
+    static void Sheet(Rectangle r, float radius, bool ruled)
     {
-        Shadow(r, 4f, 12);
-        var tex = paperTexture ??= MakePaper();
-        DrawTexturePro(tex, new Rectangle(r.X * 0.9f, r.Y * 0.9f, r.Width, r.Height), r, Vector2.Zero, 0f, Color.White);
-
-        // Burnt edges
-        float e = MathF.Min(18f, MathF.Min(r.Width, r.Height) * 0.25f);
-        Color burn = Theme.Fade(Theme.Burn, 0.38f), none = Theme.Fade(Theme.Burn, 0f);
-        DrawRectangleGradientH((int)r.X, (int)r.Y, (int)e, (int)r.Height, burn, none);
-        DrawRectangleGradientH((int)(r.X + r.Width - e), (int)r.Y, (int)e, (int)r.Height, none, burn);
-        DrawRectangleGradientV((int)r.X, (int)r.Y, (int)r.Width, (int)e, burn, none);
-        DrawRectangleGradientV((int)r.X, (int)(r.Y + r.Height - e), (int)r.Width, (int)e, none, burn);
-
-        // Inked double border
-        DrawRectangleLinesEx(r, 2f, Theme.GlassEdge);
-        if (r.Width > 60 && r.Height > 40)
+        Shadow(r, radius, 10);
+        RoundFill(r, Theme.Glass, radius);
+        var tex = grainTexture ??= MakeGrain();
+        float inset = MathF.Min(radius * 0.7f, MathF.Min(r.Width, r.Height) / 2 - 1);
+        if (inset > 0)
         {
-            var inner = new Rectangle(r.X + 5, r.Y + 5, r.Width - 10, r.Height - 10);
-            DrawRectangleLinesEx(inner, 1f, Theme.Fade(Theme.GlassEdge, 0.55f));
-            if (ornaments)
-                foreach (var c in new[] { new Vector2(inner.X, inner.Y), new Vector2(inner.X + inner.Width, inner.Y),
-                                          new Vector2(inner.X, inner.Y + inner.Height), new Vector2(inner.X + inner.Width, inner.Y + inner.Height) })
-                {
-                    DrawTriangle(c + new Vector2(0, -4), c + new Vector2(-4, 0), c + new Vector2(4, 0), Theme.GlassEdge);
-                    DrawTriangle(c + new Vector2(-4, 0), c + new Vector2(0, 4), c + new Vector2(4, 0), Theme.GlassEdge);
-                }
+            var inner = new Rectangle(r.X + inset, r.Y + inset, r.Width - 2 * inset, r.Height - 2 * inset);
+            DrawTexturePro(tex, new Rectangle(inner.X * 0.73f, inner.Y * 0.73f, inner.Width, inner.Height), inner, Vector2.Zero, 0f, Color.White);
         }
+        // A light edge on top (the sheet catches the light), a faint ink line all round.
+        DrawRectangleGradientV((int)(r.X + radius), (int)r.Y + 1, (int)(r.Width - 2 * radius), 1, Theme.Hex(0xFFFFFF, 110), Theme.Hex(0xFFFFFF, 110));
+        RoundLine(r, Theme.Fade(Theme.GlassEdge, 0.38f), radius, 1.2f);
+        if (ruled && r.Width > 80 && r.Height > 60)
+            RoundLine(new Rectangle(r.X + 7, r.Y + 7, r.Width - 14, r.Height - 14), Theme.Fade(Theme.GlassEdge, 0.18f), radius - 4, 1f);
     }
 
-    static Texture2D MakePaper()
+    /// <summary>A soft, tiling paper grain: see-through ink specks and faint long fibers.</summary>
+    static Texture2D MakeGrain()
     {
-        const int N = 512;
-        var img = GenImageColor(N, N, Color.White);
-        var light = new Vector3(0xEF, 0xDF, 0xB9);
-        var dark = new Vector3(0xD6, 0xBC, 0x8B);
+        const int N = 256;
+        var img = GenImageColor(N, N, new Color((byte)0, (byte)0, (byte)0, (byte)0));
         for (int y = 0; y < N; y++)
             for (int x = 0; x < N; x++)
             {
-                // Tiling fractal noise: big blotches, then fibers
-                float n = 0.55f * Value(x, y, 64) + 0.28f * Value(x, y, 24) + 0.12f * Value(x, y, 8) + 0.05f * Value(x, y, 3);
-                float fiber = Value(x * 3, y, 6) * 0.06f;
-                float t = Math.Clamp((n - 0.25f) * 1.4f + fiber, 0f, 1f);
-                Vector3 c = Vector3.Lerp(light, dark, t);
-                if (Hash(x, y, 77) > 0.9965f) c *= 0.72f;   // specks
-                ImageDrawPixel(ref img, x, y, new Color((byte)c.X, (byte)c.Y, (byte)c.Z, (byte)255));
+                float n = 0.6f * Value(x, y, 32) + 0.4f * Value(x * 3, y, 8);   // soft clouds, stretched fibers
+                float a = Math.Clamp((n - 0.4f) * 18f, 0f, 8f) + (Hash(x, y, 5) > 0.985f ? 9f : 0f);
+                ImageDrawPixel(ref img, x, y, new Color((byte)0x6B, (byte)0x4A, (byte)0x26, (byte)a));
             }
         var tex = LoadTextureFromImage(img);
         UnloadImage(img);
@@ -700,23 +695,71 @@ public static class Ui
     public static void DrawTooltip()
     {
         if (Hint != tipText) { tipText = Hint; tipTimer = 0f; }
-        tipTimer += GetFrameTime();
+        tipTimer += RelicEngine.Core.Clock.Delta;
         if (tipText.Length == 0 || tipTimer < 0.45f || PopupOpen || Down) return;
         float a = Math.Clamp((tipTimer - 0.45f) / 0.12f, 0f, 1f);
-        var lines = Wrap(tipText, 300, 13).Take(5).ToList();
-        float w = lines.Max(l => Measure(l, 13)) + 24, h = lines.Count * 18 + 14;
+        var lines = Wrap(tipText, 320, 14).Take(5).ToList();
+        float w = lines.Max(l => Measure(l, 14)) + 26, h = lines.Count * 19 + 16;
         float x = Mouse.X + 16, y = Mouse.Y + 22;
         if (x + w > GetScreenWidth() - 8) x = Mouse.X - w - 8;
         if (y + h > GetScreenHeight() - 8) y = Mouse.Y - h - 10;
         var r = new Rectangle(x, y + (1f - a) * 6f, w, h);
         Shadow(r, 8f, 8);
-        RoundFill(r, Theme.Fade(Theme.Note, a), 4f);
-        RoundLine(r, Theme.Fade(Theme.BorderLight, a), 8f);
-        for (int i = 0; i < lines.Count; i++) Text(lines[i], r.X + 12, r.Y + 7 + i * 18, 13, Theme.Fade(Theme.Text, a));
+        RoundFill(r, Theme.Fade(Theme.Chrome, 0.94f * a), 8f);   // dark ink notes stand out from the parchment
+        for (int i = 0; i < lines.Count; i++) Text(lines[i], r.X + 13, r.Y + 8 + i * 19, 14, Theme.Fade(Theme.Hex(0xF4EAD2), a));
+    }
+
+    // ---------------------------------------------------------------- polish: cursors and pop-ins
+
+    /// <summary>The mouse cursor for this frame (widgets under the mouse set it; reset every frame).</summary>
+    public static MouseCursor Cursor = MouseCursor.Default;
+    static MouseCursor shownCursor = MouseCursor.Default;
+
+    static readonly Dictionary<string, double> popIns = new();
+    static readonly HashSet<string> popInSeen = new();
+
+    /// <summary>
+    /// Things that appear (pop-ups, dialogs, menus) grow in from a point over a blink, with a little
+    /// overshoot, instead of just being there. Wrap their drawing in BeginPopIn / EndPopIn.
+    /// </summary>
+    public static bool BeginPopIn(string key, Vector2 from, float startScale = 0.9f, float seconds = 0.16f)
+    {
+        popInSeen.Add(key);
+        if (!popIns.TryGetValue(key, out double t0)) popIns[key] = t0 = RelicEngine.Core.Clock.Now;
+        float t = (float)((RelicEngine.Core.Clock.Now - t0) / seconds);
+        if (t >= 1f || FakeMouse != null) return false;
+        float u = t - 1f;
+        float ease = 1f + 2.2f * u * u * u + 1.2f * u * u;   // ease out, a touch past, and back
+        float s = startScale + (1f - startScale) * ease;
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.PushMatrix();
+        Rlgl.Translatef(from.X, from.Y, 0f);
+        Rlgl.Scalef(s, s, 1f);
+        Rlgl.Translatef(-from.X, -from.Y, 0f);
+        return true;
+    }
+
+    public static void EndPopIn(bool began)
+    {
+        if (!began) return;
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.PopMatrix();
+    }
+
+    /// <summary>0..1 since something keyed like this first appeared (for fades).</summary>
+    public static float Appear(string key, float seconds)
+    {
+        popInSeen.Add(key);
+        if (!popIns.TryGetValue(key, out double t0)) popIns[key] = t0 = RelicEngine.Core.Clock.Now;
+        return Math.Clamp((float)((RelicEngine.Core.Clock.Now - t0) / seconds), 0f, 1f);
     }
 
     public static void EndFrame()
     {
+        foreach (string k in popIns.Keys.Where(k => !popInSeen.Contains(k)).ToList()) popIns.Remove(k);
+        popInSeen.Clear();
+        if (popup != null) Cursor = MouseCursor.PointingHand;
+        if (Cursor != shownCursor && !RelicEngine.Core.Input.Headless) { SetMouseCursor(Cursor); shownCursor = Cursor; }
         frameCounter++;
         foreach (string k in pops.Keys.Where(k => !popSeen.Contains(k)).ToList()) pops.Remove(k);
         popSeen.Clear();

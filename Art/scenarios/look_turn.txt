@@ -1,0 +1,19 @@
+# "look" turns the camera the way a player does, with the mouse (so it's recorded like real input).
+# Used by the MCP play session (Editor/PlaySession.cs), where Claude plays a turn at a time.
+level test_level.json
+at spawn
+wait 0.3
+get camera.Yaw
+# 90 degrees right: the yaw goes down by a quarter turn (it starts at 6.2832 here: a full turn, facing the spawn's way)
+look 90
+expect camera.Yaw ~ 4.712 0.02
+shot after_look_right
+# toward a point behind the spawn (the player is at 0 0 8): running "forward" must now head there (+z)
+look at 0 30
+hold forward run
+wait 1
+release all
+wait 0.3
+expect player.Position.Z > 12
+expect player.Position.X ~ 0 0.5
+shot after_look_at

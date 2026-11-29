@@ -11,16 +11,19 @@ public enum PlayerState
     Airborne,
     Hanging,
     ClimbingUp,
+    OnPole,      // on a drainpipe or ladder
+    Swinging,    // hanging from a swing bar or rope
+    Vaulting,    // over (or up onto) something knee- to waist-high, mid-stride (PlayerVault.cs)
 }
 
 /// <summary>
 /// Third-person character: run, jump, auto-grab ledges, shimmy, climb up,
 /// hop to the ledge above, and drop.
 /// </summary>
-public sealed class Player : Entity
+public sealed partial class Player : Entity
 {
-    const float R = GameSettings.PlayerRadius;
-    const float H = GameSettings.PlayerHeight;
+    static float R => GameSettings.PlayerRadius;   // live: a scenario or --set can change them
+    static float H => GameSettings.PlayerHeight;
 
     readonly PhysicsWorld world;
     readonly ThirdPersonCamera camera;
@@ -31,8 +34,21 @@ public sealed class Player : Entity
     public Vector3 SpawnPoint;
     public float SpawnYaw;
 
-    public PlayerState State { get; private set; } = PlayerState.Airborne;
+    public PlayerState State
+    {
+        get => state;
+        private set
+        {
+            if (value != state)
+                EventLog.Add(Name, "state", FormattableString.Invariant($"{state} -> {value} at {Position.X:0.00} {Position.Y:0.00} {Position.Z:0.00}"));
+            state = value;
+        }
+    }
+    PlayerState state = PlayerState.Airborne;
     public Collider? Ledge { get; private set; }
+
+    /// <summary>How many times a ledge fell away while hanging from it (for the self-test).</summary>
+    public int LedgeLost { get; private set; }
 
     /// <summary>Set by PlayerShooting. Aiming slows you down and turns you toward the crosshair.</summary>
     public bool IsAiming;
@@ -42,6 +58,9 @@ public sealed class Player : Entity
     // ---------- Health (Uncharted-style: no health bar, the screen reddens; it refills if you stay out of fire) ----------
     public float Health { get; private set; } = GameSettings.PlayerMaxHealth;
     public bool IsDead => Health <= 0f;
+
+    /// <summary>Sprinting (Shift, moving fast): the camera pulls back a little.</summary>
+    public bool Sprinting => runHeld && State == PlayerState.Grounded && new Vector2(Velocity.X, Velocity.Z).Length() > GameSettings.WalkSpeed + 0.5f;
     public float DamageFlash { get; private set; }   // counts down after each hit, for the red flash
     float timeSinceDamage = 999f;
 
@@ -49,11 +68,16 @@ public sealed class Player : Entity
     {
         if (IsDead || amount <= 0f) return;
         Health = MathF.Max(0f, Health - amount);
+        EventLog.Add(Name, IsDead ? "died" : "hurt", FormattableString.Invariant($"{amount:0.#} damage, health {Health:0}"));
         timeSinceDamage = 0f;
         DamageFlash = GameSettings.DamageFlashTime;
         Juice.PlayerHurt(amount);
-        if (IsDead && State is PlayerState.Hanging or PlayerState.ClimbingUp)
+        if (IsDead && State == PlayerState.Vaulting) State = PlayerState.Airborne;   // drop out of it where you are
+        if (IsDead && State is PlayerState.Hanging or PlayerState.ClimbingUp or PlayerState.OnPole or PlayerState.Swinging)
+        {
+            if (OnFeature != null) LeaveFeature(999f);
             LetGo(Vector3.Zero, 999f);
+        }
     }
 
     /// <summary>Respawn when the feet drop below this (the kill plane, or just under the water).</summary>
@@ -67,10 +91,12 @@ public sealed class Player : Entity
     float landSquash;
     Vector3 snapOffset;
     float snapTimer;
+    float climbHold;   // how long, hanging, the stick has pushed toward the wall
     float shimmyVelocity;
     Vector3 lastPlanarVelocity;
     Vector3 lean;
     bool runHeld;
+    bool skidding;   // a pivot skid, once started, runs down to a stop (it used to hand over to steering midway and arc round)
     bool jumpRequested;
     bool dropRequested;
     float jumpBufferTimer;
@@ -128,6 +154,8 @@ public sealed class Player : Entity
         Velocity = Vector3.Zero;
         State = PlayerState.Airborne;
         Ledge = null;
+        takeoff = null;
+        if (OnFeature != null) LeaveFeature(0f);
     }
 
     /// <summary>Testing: back to full health (after testing damage).</summary>
@@ -140,6 +168,7 @@ public sealed class Player : Entity
 
     public void Respawn()
     {
+        EventLog.Add(Name, "respawned", FormattableString.Invariant($"at {SpawnPoint.X:0.0} {SpawnPoint.Y:0.0} {SpawnPoint.Z:0.0}"));
         LastSafe = null;
         safeTimer = 0f;
         snapTimer = 0f;
@@ -149,12 +178,26 @@ public sealed class Player : Entity
         facingYaw = SpawnYaw;
         State = PlayerState.Airborne;
         Ledge = null;
+        if (OnFeature != null) LeaveFeature(0f);
     }
 
     // ---------------------------------------------------------------- per frame
 
+    /// <summary>Debug drawing: the body's box, where it's heading, its state, the ledge held and the last safe spot.</summary>
+    void ShowDebug()
+    {
+        var body = Aabb.FromFeet(Position, R, H);
+        DebugDraw.Box(body, State == PlayerState.Grounded ? DebugDraw.Good : DebugDraw.Info);
+        DebugDraw.Line(Center, Center + Velocity * 0.25f, DebugDraw.Note);
+        DebugDraw.Line(Center, Center + Facing * 0.8f, DebugDraw.Info);
+        DebugDraw.Text(Position + new Vector3(0f, H + 0.35f, 0f), FormattableString.Invariant($"{State}  {new Vector2(Velocity.X, Velocity.Z).Length():0.0} m/s"), DebugDraw.Note);
+        if (Ledge != null) DebugDraw.Box(Ledge.Bounds, DebugDraw.Note);
+        if (LastSafe is Vector3 safe) DebugDraw.Point(safe, DebugDraw.Good, 0.12f);
+    }
+
     public override void Update(float dt)
     {
+        if (DebugDraw.On) ShowDebug();
         timeSinceDamage += dt;
         DamageFlash = MathF.Max(0f, DamageFlash - dt);
 
@@ -200,6 +243,8 @@ public sealed class Player : Entity
         jumpBufferTimer -= dt;
         coyoteTimer -= dt;
         regrabCooldown -= dt;
+        leapTimer -= dt;
+        featureCooldown -= dt;
 
         switch (State)
         {
@@ -212,6 +257,15 @@ public sealed class Player : Entity
                 break;
             case PlayerState.ClimbingUp:
                 UpdateClimbUp(dt);
+                break;
+            case PlayerState.OnPole:
+                UpdatePole(dt);
+                break;
+            case PlayerState.Swinging:
+                UpdateSwing(dt);
+                break;
+            case PlayerState.Vaulting:
+                UpdateVault(dt);
                 break;
         }
 
@@ -261,13 +315,16 @@ public sealed class Player : Entity
     public void FallBack()
     {
         if (LastSafe is not Vector3 safe) { Respawn(); return; }
-        TakeDamage(GameSettings.FallBackDamage);
+        // It stings, but it never kills: slipping into the river again and again shouldn't end in the death screen.
+        float sting = GameSettings.FallBackCanKill ? GameSettings.FallBackDamage : MathF.Min(GameSettings.FallBackDamage, Health - 1f);
+        if (sting > 0f) TakeDamage(sting);
         snapTimer = 0f;
         landingTimer = 0f;
         Position = PreviousPosition = safe;
         Velocity = Vector3.Zero;
         State = PlayerState.Airborne;
         Ledge = null;
+        if (OnFeature != null) LeaveFeature(0f);
         FallBackFade = 1f;
         fallBackFreeze = GameSettings.FallBackFreeze;
         StoryLog.Add("Fell off: back on safe ground");
@@ -312,7 +369,7 @@ public sealed class Player : Entity
             {
                 Vector3 dir = planar / speed;
                 float angle = MathF.Acos(Math.Clamp(Vector3.Dot(dir, wishDir), -1f, 1f)) * 180f / MathF.PI;
-                if (angle > GameSettings.PivotAngle && speed > GameSettings.WalkSpeed * 0.6f)
+                if (angle > GameSettings.PivotAngle && (skidding || speed > GameSettings.WalkSpeed * 0.6f))
                 {
                     // Sharp reversal at speed: skid to a stop, then go the other way.
                     pivoting = true;
@@ -331,6 +388,10 @@ public sealed class Player : Entity
                 }
             }
         }
+        else if (leapTimer > 0f)
+        {
+            // Mid-leap: the arc is set (so it lands where it was aimed).
+        }
         else if (wishAmount > 0.01f)
         {
             // In the air you can steer a little, but you keep the speed you jumped with.
@@ -343,6 +404,7 @@ public sealed class Player : Entity
         }
         Velocity.X = planar.X;
         Velocity.Z = planar.Z;
+        skidding = pivoting;
 
         // Facing: toward the crosshair when aiming, else where you're going (or about to go, mid-pivot).
         if (IsAiming)
@@ -351,7 +413,7 @@ public sealed class Player : Entity
             float targetYaw = MathF.Atan2(camForward.X, camForward.Z);
             facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(GameSettings.AimTurnSharpness, dt));
         }
-        else
+        else if (leapTimer <= 0f || grounded)
         {
             Vector3 look = pivoting || planar.LengthSquared() < 0.25f ? wishDir : Vector3.Normalize(planar);
             if (look.LengthSquared() > 0.001f)
@@ -375,9 +437,13 @@ public sealed class Player : Entity
             coyoteTimer = 0f;
             grounded = false;
             State = PlayerState.Airborne;
+            takeoff = Position;
         }
 
         float gravity = GameSettings.Gravity * (Velocity.Y < 0f && !grounded ? GameSettings.FallGravityMultiplier : 1f);
+        // Hang time at the top of a jump (Uncharted's long, floaty leaps), and a pull toward a ledge in reach.
+        if (!grounded && MathF.Abs(Velocity.Y) < GameSettings.ApexBand) gravity = GameSettings.Gravity * GameSettings.ApexFloat;
+        if (!grounded && !IsDead && leapTimer <= 0f && Velocity.Y < GameSettings.LedgeGrabMaxUpwardSpeed + 3f) LedgeAssist(dt);
         Velocity.Y = MathF.Max(Velocity.Y + gravity * dt, GameSettings.MaxFallSpeed);
         float fallSpeed = -Velocity.Y;
 
@@ -391,13 +457,30 @@ public sealed class Player : Entity
             Position = stepped;
             hit = new MoveResult { Grounded = true };
         }
+        // Too high to step up but low enough to vault (and you're pushing into it): over it, or up onto it.
+        else if (grounded && (hit.HitX || hit.HitZ) && wishAmount > 0.5f && speed > 0.1f
+                 && Vector3.Dot(wishDir, planar / speed) > 0.7f && TryStartVault(planar, speed))
+            return;
         if (hit.HitX) Velocity.X = 0f;
         if (hit.HitZ) Velocity.Z = 0f;
         if (hit.HitCeiling && Velocity.Y > 0f) Velocity.Y = 0f;
 
         if (hit.Grounded)
         {
-            if (State == PlayerState.Airborne && fallSpeed > GameSettings.LandingSoftSpeed)
+            float landSpeed = new Vector2(Velocity.X, Velocity.Z).Length();
+            if (State == PlayerState.Airborne && takeoff is Vector3 t0)
+            {
+                LastJumpDistance = new Vector2(Position.X - t0.X, Position.Z - t0.Z).Length();
+                takeoff = null;
+            }
+            if (State == PlayerState.Airborne && fallSpeed > GameSettings.LandingSoftSpeed && landSpeed > GameSettings.RollSpeed)
+            {
+                // Moving fast: roll out of it and keep going, like Drake.
+                landSquash = 0.7f;
+                Rolls++;
+                Juice.HardLanding(0.15f);
+            }
+            else if (State == PlayerState.Airborne && fallSpeed > GameSettings.LandingSoftSpeed)
             {
                 // Big drop: a short stagger, longer the harder you land.
                 float t = Math.Clamp((fallSpeed - GameSettings.LandingSoftSpeed) /
@@ -422,6 +505,51 @@ public sealed class Player : Entity
         {
             if (!IsDead) TryGrabLedge();
         }
+        // Pipes, ladders, bars and ropes: grabbed in the air; pipes and ladders also by walking into them.
+        if (!IsDead && Features.Count > 0)
+        {
+            if (State == PlayerState.Airborne && regrabCooldown <= 0f) TryGrabFeature(fromGround: false);
+            else if (State == PlayerState.Grounded && moveInput.Y > 0.5f) TryGrabFeature(fromGround: true);
+        }
+    }
+
+    Vector3? takeoff;
+
+    /// <summary>How far (flat) the last jump from the ground carried, takeoff to landing.</summary>
+    public float LastJumpDistance { get; private set; }
+
+    /// <summary>How many times a hard landing was rolled out of (for the self-test).</summary>
+    public int Rolls { get; private set; }
+
+    /// <summary>
+    /// Jump assist: in the air, heading for a ledge that's nearly in reach, drift toward the spot where
+    /// the hands would catch it. Jumps that look like they should make it, do.
+    /// </summary>
+    void LedgeAssist(float dt)
+    {
+        Vector3 facing = Facing;
+        Vector3 planar = new(Velocity.X, 0f, Velocity.Z);
+        Vector3 heading = planar.LengthSquared() > 1f ? Vector3.Normalize(planar) : facing;
+        float best = float.MaxValue;
+        Vector3 pull = Vector3.Zero;
+        foreach (var c in world.Colliders)
+        {
+            if (!c.Climbable || c.Fallen) continue;
+            float rel = c.Bounds.Max.Y - Position.Y;
+            if (rel < GameSettings.LedgeGrabMinHeight - 0.2f || rel > GameSettings.LedgeGrabMaxHeight + 0.6f) continue;
+            // The nearest point of its top edge, flat.
+            var b = c.Bounds;
+            var near = new Vector3(Math.Clamp(Position.X, b.Min.X, b.Max.X), 0f, Math.Clamp(Position.Z, b.Min.Z, b.Max.Z));
+            Vector3 to = near - new Vector3(Position.X, 0f, Position.Z);
+            float d = to.Length();
+            if (d < R + 0.05f || d > R + GameSettings.LedgeAssistRange) continue;
+            Vector3 dir = to / d;
+            if (Vector3.Dot(dir, heading) < 0.75f || Vector3.Dot(dir, facing) < 0.5f) continue;
+            if (d < best) { best = d; pull = dir; }
+        }
+        if (best == float.MaxValue) return;
+        Velocity.X += pull.X * GameSettings.LedgeAssist * dt;
+        Velocity.Z += pull.Z * GameSettings.LedgeAssist * dt;
     }
 
     /// <summary>Try the same move again from StepHeight higher, then settle back down onto the step.</summary>
@@ -438,10 +566,12 @@ public sealed class Player : Entity
         var down = world.MoveBody(ref p, new Vector3(0f, -GameSettings.StepHeight - 0.05f, 0f), R, H);
         if (!down.Grounded || p.Y <= from.Y + 0.01f) return false;
 
-        // Only worth it if it actually got further than walking into the step did.
+        // Only worth it if it actually got further than walking into the step did. The margin must be tiny: stopped
+        // against a step, one physics step from standstill moves only ~2 mm (30 m/s2 x (1/120 s)^2), and a 5 mm margin
+        // left the player stuck at the foot of every low step for good (found by Tests/PlayerTests).
         float normal = new Vector2(Position.X - from.X, Position.Z - from.Z).Length();
         float stepped = new Vector2(p.X - from.X, p.Z - from.Z).Length();
-        if (stepped <= normal + 0.005f) return false;
+        if (stepped <= normal + 0.0005f) return false;
         result = p;
         return true;
     }
@@ -467,6 +597,7 @@ public sealed class Player : Entity
         snapOffset = Position - hangPos;   // drawn from where we were, gliding into the hang
         snapTimer = snapOffset.LengthSquared() < 1.5f ? GameSettings.GrabSnapTime : 0f;
         shimmyVelocity = 0f;
+        climbHold = 0f;
         Position = hangPos;
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(-normal.X, -normal.Z);
@@ -503,12 +634,15 @@ public sealed class Player : Entity
             }
             if (!touching) continue;
 
+            // Debug drawing: each ledge in reach, and why it wasn't taken.
+            Vector3 label = new(Math.Clamp(Position.X, c.Bounds.Min.X, c.Bounds.Max.X), top + 0.15f, Math.Clamp(Position.Z, c.Bounds.Min.Z, c.Bounds.Max.Z));
             Vector3 normal = c.LedgeNormal != Vector3.Zero ? c.LedgeNormal : c.Bounds.SideFaceNormal(Position);
-            if (normal == Vector3.Zero) continue;
-            if (Vector3.Dot(facing, -normal) < 0.5f) continue; // must be facing the wall
+            if (normal == Vector3.Zero) { DebugDraw.Text(label, "grab: inside it", DebugDraw.Bad); continue; }
+            if (Vector3.Dot(facing, -normal) < 0.5f) { DebugDraw.Text(label, "grab: not facing it", DebugDraw.Bad); continue; } // must be facing the wall
 
             Vector3 hang = HangPosition(c, normal, Position);
-            if (!world.IsBoxFree(hang, R, H)) continue;
+            if (!world.IsBoxFree(hang, R, H)) { DebugDraw.Box(Aabb.FromFeet(hang, R, H), DebugDraw.Bad); DebugDraw.Text(label, "grab: no room to hang", DebugDraw.Bad); continue; }
+            DebugDraw.Box(Aabb.FromFeet(hang, R, H), DebugDraw.Good);
 
             float score = MathF.Abs(rel - GameSettings.HangHandHeight);
             if (c.LedgeNormal != Vector3.Zero) score -= GameSettings.LipPreference;   // hands on the stone lip, not the bare wall
@@ -549,6 +683,14 @@ public sealed class Player : Entity
     {
         if (Ledge == null) { State = PlayerState.Airborne; return; }
 
+        // The ledge crumbled away under the hands: fall (and catch the next ledge down if there is one).
+        if (!world.Colliders.Contains(Ledge))
+        {
+            LetGo(new Vector3(0f, -1f, 0f), GameSettings.LedgeLostRegrabDelay);
+            LedgeLost++;
+            return;
+        }
+
         if (dropRequested)
         {
             LetGo(Vector3.Zero, GameSettings.LedgeRegrabCooldown);
@@ -557,11 +699,19 @@ public sealed class Player : Entity
 
         if (jumpRequested)
         {
+            // With a direction: leap sideways, or away from the wall (to what's behind).
+            if (TryLeapFromHang()) return;
             // Climb onto the top if there's room, otherwise hop up toward the next ledge.
             if (!TryStartClimbUp())
                 LetGo(new Vector3(0f, GameSettings.LedgeJumpUpVelocity, 0f), GameSettings.LedgeHopRegrabDelay);
             return;
         }
+
+        // Holding toward the wall climbs on top too, once the hands have settled and only if there's room
+        // (no room: nothing happens; hopping up to the next ledge stays on jump). Diagonals still shimmy.
+        float toWall = Vector3.Dot(WishDirection(), -ledgeNormal);
+        climbHold = snapTimer <= 0f && toWall > 0.8f ? climbHold + dt : 0f;
+        if (climbHold >= GameSettings.ClimbHoldTime && TryStartClimbUp()) return;
 
         // Shimmy sideways along the edge (camera-relative, so A/D feel right from any angle).
         Vector3 right = Vector3.Cross(-ledgeNormal, Vector3.UnitY);
@@ -632,15 +782,20 @@ public sealed class Player : Entity
     {
         Vector3 feet = RenderPosition(alpha);
 
-        // Blob shadow straight down: makes jumps much easier to judge.
+        // Blob shadow straight down, in the air only (it makes jumps easier to judge; on the ground the real shadow
+        // is enough and a hard disk looked dated). Soft-edged rings, fading as the drop gets longer.
         Vector3 center = feet + new Vector3(0f, H * 0.5f, 0f);
-        if (world.Raycast(center, -Vector3.UnitY, 60f, out float groundDist, out _, static c => c.Solid))
+        if (State != PlayerState.Grounded && world.Raycast(center, -Vector3.UnitY, 60f, out float groundDist, out _, static c => c.Solid))
         {
             Vector3 shadowPos = new(center.X, center.Y - groundDist + 0.01f, center.Z);
-            DrawCylinder(shadowPos, R, R, 0.01f, 16, new Color((byte)0, (byte)0, (byte)0, (byte)90));
+            float fade = Math.Clamp(1f - (groundDist - H * 0.5f) / 14f, 0.25f, 1f);
+            for (int ring = 0; ring < 3; ring++)
+                DrawCylinder(shadowPos + new Vector3(0f, ring * 0.002f, 0f), R * (1.3f - ring * 0.3f), R * (1.3f - ring * 0.3f), 0.01f, 20,
+                             new Color((byte)0, (byte)0, (byte)0, (byte)(24 * fade)));
         }
 
-        rig.Animate(BodyInput(feet), GetFrameTime() * Juice.TimeScale);
+        DrawSwingRope(feet);
+        rig.Animate(BodyInput(feet), Clock.Delta * Juice.TimeScale);
         if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(rig);
         else rig.Draw(CharacterLook.Explorer);       // the simple body if the model is missing
     }
@@ -669,10 +824,20 @@ public sealed class Player : Entity
             {
                 PlayerState.Hanging => CharacterMotion.Hang,
                 PlayerState.ClimbingUp => CharacterMotion.ClimbUp,
-                PlayerState.Airborne => CharacterMotion.Air,
+                PlayerState.OnPole => CharacterMotion.PoleClimb,
+                PlayerState.Swinging => CharacterMotion.Swing,
+                PlayerState.Airborne or PlayerState.Vaulting => CharacterMotion.Air,
                 _ => CharacterMotion.Stand,
             },
         };
+        if (State == PlayerState.Vaulting) c.Velocity.Y = MathF.Max(c.Velocity.Y, -2f);   // coming down the far side isn't a fall (no arms flung up)
+        if (State == PlayerState.Vaulting && vaultTimer < vaultDuration * 0.6f)
+        {
+            // A hand (both, for a mantle) planted on the top as you go over.
+            Vector3 side = Vector3.Normalize(Vector3.Cross(vaultDir, Vector3.UnitY));
+            c.RightHand = vaultPlant + side * 0.14f + new Vector3(0f, 0.02f, 0f);
+            c.LeftHand = vaultPlant - side * 0.14f + new Vector3(0f, 0.02f, 0f);
+        }
 
         if (State is PlayerState.Hanging or PlayerState.ClimbingUp)
         {
@@ -686,6 +851,24 @@ public sealed class Player : Entity
             c.Shimmy = shimmyVelocity;
             c.ClimbT = Math.Clamp(climbTimer / GameSettings.ClimbUpTime, 0f, 1f);
             c.ClimbEnd = climbEnd;
+        }
+
+        if (State == PlayerState.OnPole && OnFeature is { } pole)
+        {
+            // Hands and feet on the pipe / ladder, in front of the body.
+            var pc = pole.Bounds.Center;
+            Vector3 axis = pole.Kind == ClimbFeature.Kinds.Ladder ? feet - poleNormal * (R + PhysicsWorld.Skin * 4f + GameSettings.PoleGap + pole.HalfThick * 0.5f)
+                                                                   : new Vector3(pc.X, feet.Y, pc.Z) + poleNormal * pole.HalfThick;
+            c.Grip = new Vector3(axis.X, feet.Y + GameSettings.HangHandHeight - 0.1f, axis.Z);
+            c.WallNormal = poleNormal;
+            c.ClimbT = poleClimbPhase;
+            c.Shimmy = pole.Kind == ClimbFeature.Kinds.Ladder ? 1f : 0f;
+        }
+        if (State == PlayerState.Swinging)
+        {
+            c.Grip = feet + (SwingHands() - SwingFeet());
+            c.WallNormal = -swingDir;
+            c.ClimbT = swingAngle;
         }
 
         if (GunOut && CanUseWeapons)

@@ -1,0 +1,17 @@
+# A running jump seen from the side, from take-off to landing.
+# Run: dotnet run -- --scenario Art\scenarios\jump.txt      (pictures go to Art\shots\jump)
+level jungle_level.json
+
+at 22 0.05 -14           # open flat lowland below the cliff, running west (since the jungle rebuild, the spawn is boxed in)
+face -1 0
+camera 90 0.1 5
+hold right run
+wait 0.6
+record running_jump every 2
+trace running_jump
+press jump
+wait 0.1
+waitfor grounded 3
+wait 0.4
+release all
+stop

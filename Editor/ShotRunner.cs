@@ -52,6 +52,22 @@ public static class ShotRunner
 
             if (playLevel != null)
             {
+                // RELIC_SHOT_SPOTS="x,y,z,yaw,pitch;...": a picture from each of these spots instead.
+                var spots = (Environment.GetEnvironmentVariable("RELIC_SHOT_SPOTS") ?? "")
+                    .Split(';', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => s.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray())
+                    .ToList();
+                if (spots.Count > 0 && EngineAppScene(app) is GameScene spotGame && step < spots.Count)
+                {
+                    var v = spots[step];
+                    spotGame.ShotAt(new System.Numerics.Vector3(v[0], v[1], v[2]), v.Length > 3 ? v[3] : 0f, v.Length > 4 ? v[4] : 0.2f);
+                    pending = $"game_{Path.GetFileNameWithoutExtension(playLevel)}_spot{step + 1}";
+                    step++;
+                    nextAt = frame + SettleFrames;
+                    return;
+                }
+                if (spots.Count > 0) { app.Quit(); return; }
+
                 // Game: three views round the player.
                 if (EngineAppScene(app) is GameScene game && step < 3)
                 {
@@ -67,9 +83,12 @@ public static class ShotRunner
 
             if (EngineAppScene(app) is EditorScene editor && editor.ShotStep(step) is string name)
             {
-                pending = name;
+                // RELIC_SHOTS=1,7,23 takes only those pictures (the steps in between still run, quickly).
+                bool wanted = Environment.GetEnvironmentVariable("RELIC_SHOTS") is not { Length: > 0 } only
+                              || only.Split(',').Contains((step + 1).ToString());
+                pending = wanted ? name : null;
                 step++;
-                nextAt = frame + SettleFrames;
+                nextAt = frame + (wanted ? SettleFrames : 2);
             }
             else app.Quit();
         };

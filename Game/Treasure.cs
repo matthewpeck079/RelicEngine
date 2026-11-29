@@ -10,10 +10,10 @@ public sealed class Treasure : Entity
 {
     readonly Vector3 basePosition;
     readonly Player player;
-    readonly Action onCollected;
+    readonly Action<Vector3> onCollected;   // given where it was, for the pickup sparkle
     float time;
 
-    public Treasure(Vector3 position, Player player, Action onCollected)
+    public Treasure(Vector3 position, Player player, Action<Vector3> onCollected)
     {
         basePosition = position;
         this.player = player;
@@ -22,13 +22,14 @@ public sealed class Treasure : Entity
     }
 
     Vector3 CurrentPosition => basePosition + new Vector3(0f, MathF.Sin(time * 2f) * 0.15f, 0f);
+    public Vector3 Spot => basePosition;   // where it is (for tools that describe the level)
 
     public override void Update(float dt)
     {
         time += dt;
         if (Vector3.Distance(player.Center, CurrentPosition) < GameSettings.TreasurePickupRadius)
         {
-            onCollected();
+            onCollected(CurrentPosition);
             Destroy();
         }
     }

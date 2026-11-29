@@ -1,0 +1,20 @@
+# The jungle glint on the falls-cave ledge (-22.6, 2.6, -35): the way up is from the falls step (-19.5, 2.2, -43.5),
+# a running jump north-west across the river to grab the ledge's south edge. Debug drawing shows the grab check.
+# (The jungle was rebuilt on 2026-11-28; this used to be the big rock near (-6, 2.9, 14), which is gone.)
+level jungle_level.json
+debugdraw on
+at -20.3 2.25 -42.6
+face -0.45 0.89
+camera 0 0.25 5          # behind: "forward" (camera-relative) is toward the ledge
+waituntil player.State == Grounded 2
+record grab_try every 2
+trace grab_try
+hold forward run
+wait 0.15
+press jump
+waituntil player.State == Hanging 1.5
+stop
+expect player.State == Hanging
+expect player.Position.Z ~ -37.5 0.6
+shot grab_end
+events grab_events

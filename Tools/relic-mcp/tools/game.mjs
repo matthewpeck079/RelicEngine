@@ -18,8 +18,10 @@ const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "");
 const lastLines = (s, n) => s.split(/\r?\n/).filter((l) => l.trim()).slice(-n).join("\n");
 
 async function inFolder(ctx, out, args, { timeoutSec = 600, env } = {}) {
+  ctx.progress?.(0, 2, "building the game");
   await ctx.buildGame();
   fs.rmSync(out, { recursive: true, force: true });
+  ctx.progress?.(1, 2, `running ${args.slice(0, 2).join(" ")}`);
   const r = await ctx.game(args, { timeoutSec, env });
   const reports = files(out, /report\.txt$|^profile\.txt$/).map((p) => `== ${path.basename(p)}\n${readIf(p)}`);
   const listing = fs.existsSync(out) ? fs.readdirSync(out).join(", ") : "(no output folder)";
@@ -33,7 +35,10 @@ export default [
     inputSchema: { type: "object", properties: { level: { type: "string", enum: ["fast", "normal", "full"] } } },
     async run(a, ctx) {
       const lv = a.level ?? "fast";
-      const r = await ctx.pwsh(path.join(ctx.root, "Art", "check.ps1"), lv === "fast" ? ["-Fast"] : lv === "full" ? ["-Full"] : [], { timeoutSec: lv === "fast" ? 300 : 1200 });
+      const steps = { fast: 3, normal: 7, full: 10 }[lv] ?? 7;
+      let done = 0;
+      const onLine = (l) => { if (/^(PASS|FAIL)\s/.test(l)) ctx.progress?.(++done, steps, l.replace(/\s+/g, " ")); };
+      const r = await ctx.pwsh(path.join(ctx.root, "Art", "check.ps1"), lv === "fast" ? ["-Fast"] : lv === "full" ? ["-Full"] : [], { timeoutSec: lv === "fast" ? 300 : 1200, onLine });
       return { text: `check ${lv}: exit ${r.code}${r.timedOut ? " (timed out)" : ""}\n${r.stdout}${r.stderr ? "\n" + lastLines(r.stderr, 20) : ""}`, isError: r.code !== 0 };
     },
   },
@@ -99,7 +104,10 @@ export default [
     inputSchema: { type: "object", properties: { only: { type: "string" } } },
     async run(a, ctx) {
       await ctx.buildGame();
-      const r = await ctx.pwsh(path.join(ctx.root, "Art", "scenarios.ps1"), ["-NoBuild", ...(a.only ? ["-Only", ctx.safeName(a.only)] : [])], { timeoutSec: 1500 });
+      const total = fs.readdirSync(path.join(ctx.root, "Art", "scenarios")).filter((f) => f.endsWith(".txt") && (!a.only || f.includes(a.only))).length;
+      let done = 0;
+      const onLine = (l) => { if (/^(same|CHANGED|FAILED|accepted|no baseline)/i.test(l)) ctx.progress?.(++done, total, l.replace(/\s+/g, " ")); };
+      const r = await ctx.pwsh(path.join(ctx.root, "Art", "scenarios.ps1"), ["-NoBuild", ...(a.only ? ["-Only", ctx.safeName(a.only)] : [])], { timeoutSec: 1500, onLine });
       return { text: `exit ${r.code}\n${r.stdout}\n${lastLines(r.stderr, 10)}`, isError: r.code !== 0 };
     },
   },
@@ -145,6 +153,35 @@ export default [
       args.push("--out", out);
       const { r, reports, listing, images } = await inFolder(ctx, out, args, { timeoutSec: 900 });
       return { text: `exit ${r.code}\n${reports.join("\n") || lastLines(r.stdout + r.stderr, 40)}\nFiles in ${path.relative(ctx.root, out)}: ${listing}`, images, isError: r.code !== 0 };
+    },
+  },
+  {
+    name: "replay_verify",
+    description: "Is a recording still exact? Recordings keep the game's state twice a frame (after the update and after physics: player, others, event log, camera), so playing one back checks every frame and names the FIRST frame, step and part where play went differently (and whether that's a settings change, a different build, or a real determinism bug). twice: also play it a second time and compare the two runs' fingerprints (catches non-determinism even in old recordings without checks). set: settings for the replay (\"Name=Value\"), to see where a change first alters a recorded run.",
+    inputSchema: { type: "object", required: ["file"], properties: { file: { type: "string" }, twice: { type: "boolean" }, set: { type: "array", items: { type: "string" } } } },
+    async run(a, ctx) {
+      const rec = ctx.inRoot(a.file);
+      if (!fs.existsSync(rec)) throw new Error(`${a.file} not found`);
+      await ctx.buildGame();
+      const sets = (a.set ?? []).flatMap((s) => { if (!/^\w+=[-\w.]+$/.test(s)) throw new Error(`set "${s}" isn't Name=Value`); return ["--set", s]; });
+      const once = async (n) => {
+        const out = path.join(ctx.scratch, `verify_${process.pid}_${n}`);
+        fs.rmSync(out, { recursive: true, force: true });
+        const r = await ctx.game(["--replay", rec, "--out", out, ...sets], { timeoutSec: 900 });
+        const rep = readIf(path.join(out, "replay_report.txt"));
+        fs.rmSync(out, { recursive: true, force: true });
+        return { code: r.code, check: rep.split(/\r?\n/).find((l) => l.startsWith("Replay check")) ?? "(no check line: the replay didn't finish)", print: rep.match(/Replay fingerprint (\w+) over (\d+)/), build: rep.split(/\r?\n/).find((l) => l.startsWith("Build:")) ?? "" };
+      };
+      const first = await once(1);
+      const lines = [first.check, first.build, first.print ? `fingerprint ${first.print[1]} over ${first.print[2]} frames` : ""];
+      let bad = /WENT DIFFERENTLY/.test(first.check) && /isn't deterministic/.test(first.check);
+      if (a.twice) {
+        const second = await once(2);
+        const same = first.print && second.print && first.print[1] === second.print[1];
+        lines.push(same ? "Played twice: the same fingerprint both times (deterministic run to run)." : `Played twice: DIFFERENT fingerprints (${first.print?.[1]} vs ${second.print?.[1]}): the game isn't deterministic from run to run.`);
+        bad ||= !same;
+      }
+      return { text: lines.filter(Boolean).join("\n"), isError: bad };
     },
   },
   {

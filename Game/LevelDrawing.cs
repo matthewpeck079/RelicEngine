@@ -44,7 +44,14 @@ public static class LevelDrawing
             case "rock":
             {
                 // Blender rock model stretched to the collision box; the old shapes if it's missing.
-                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), c.Bounds, turn, surface: surface))
+                // The rocks are round underneath, so the model is sunk into whatever the rock sits on (it sits
+                // solidly instead of perching on a point), and drawn a little wider than the box so the box's
+                // corners never poke out of it into thin air.
+                Vector3 bs = c.Bounds.Size;
+                float sink = bs.Y * GameSettings.RockSink;
+                var look = Aabb.FromCenter(c.Bounds.Center - new Vector3(0f, sink * 0.5f, 0f),
+                                           new Vector3(bs.X * GameSettings.RockWiden, bs.Y + sink, bs.Z * GameSettings.RockWiden));
+                if (!ModelLibrary.DrawFitted(ModelSets.RockFor(c.Bounds.Size, seed), look, turn, surface: surface))
                 {
                     lighting?.SetSurface(surface);
                     NatureRenderer.DrawRock(c.Bounds, c.Color, c.Climbable, seed);
@@ -54,15 +61,23 @@ public static class LevelDrawing
             case "tree":
             {
                 // Blender tree standing on the trunk box, as tall as the box (bark textured, leaves not).
+                // Its roots and buttresses run on into the ground below the box's foot.
                 string model = ModelSets.Trees[(seed & 0x7fffffff) % ModelSets.Trees.Length];
                 var basePos = new Vector3(c.Bounds.Center.X, c.Bounds.Min.Y, c.Bounds.Center.Z);
-                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, c.ModelTurn is int t ? t * 90 : seed % 360, doubleSided: true, surface: surface))
+                if (!ModelLibrary.DrawToHeight(model, basePos, c.Bounds.Size.Y, c.ModelTurn is int t ? t * 90 : seed % 360, doubleSided: true, surface: surface, rooted: true))
                 {
                     lighting?.SetSurface(Surface.None); // the old shape tree is mostly leaves
                     NatureRenderer.DrawTree(c.Bounds, c.Color, seed);
                 }
                 break;
             }
+            case "pipe":
+            case "ladder":
+            case "bar":
+            case "rope":
+                lighting?.SetSurface(Surface.None);
+                DrawClimbable(c);
+                break;
             case LedgeLips.Style:
                 lighting?.SetSurface(surface);
                 LedgeLips.Draw(c, seed);
@@ -75,6 +90,61 @@ public static class LevelDrawing
                 lighting?.SetSurface(surface);
                 DrawShadedBox(c);
                 break;
+        }
+    }
+
+    /// <summary>Drainpipes, ladders, swing bars and hanging ropes (things the player climbs or swings on).</summary>
+    static void DrawClimbable(Collider c)
+    {
+        Aabb b = c.Bounds;
+        Vector3 ctr = b.Center, size = b.Size;
+        Color col = c.Color, dark = MathUtil.Shade(c.Color, 0.7f), light = MathUtil.Shade(c.Color, 1.15f);
+        switch (c.Style)
+        {
+            case "pipe":
+            {
+                float rad = MathF.Max(0.04f, MathF.Min(size.X, size.Z) / 2f);
+                var bottom = new Vector3(ctr.X, b.Min.Y, ctr.Z);
+                var top = new Vector3(ctr.X, b.Max.Y, ctr.Z);
+                DrawCylinderEx(bottom, top, rad, rad, 10, col);
+                // Joints every 1.5 m, and a bend at the top.
+                for (float y = b.Min.Y + 0.75f; y < b.Max.Y - 0.2f; y += 1.5f)
+                    DrawCylinderEx(new Vector3(ctr.X, y - 0.05f, ctr.Z), new Vector3(ctr.X, y + 0.05f, ctr.Z), rad * 1.3f, rad * 1.3f, 10, dark);
+                DrawSphereEx(top, rad * 1.05f, 6, 10, light);
+                break;
+            }
+            case "ladder":
+            {
+                // Rails along the wide side, rungs every 35 cm.
+                Vector3 along = size.X >= size.Z ? Vector3.UnitX : Vector3.UnitZ;
+                float half = MathF.Max(size.X, size.Z) / 2f - 0.04f;
+                var railA = ctr + along * half;
+                var railB = ctr - along * half;
+                foreach (var rail in new[] { railA, railB })
+                    DrawCylinderEx(new Vector3(rail.X, b.Min.Y, rail.Z), new Vector3(rail.X, b.Max.Y, rail.Z), 0.035f, 0.035f, 6, col);
+                for (float y = b.Min.Y + 0.25f; y < b.Max.Y - 0.05f; y += 0.35f)
+                    DrawCylinderEx(new Vector3(railA.X, y, railA.Z), new Vector3(railB.X, y, railB.Z), 0.022f, 0.022f, 6, light);
+                break;
+            }
+            case "bar":
+            {
+                Vector3 axis = size.X >= size.Z ? Vector3.UnitX : Vector3.UnitZ;
+                float half = MathF.Max(size.X, size.Z) / 2f;
+                float rad = MathF.Max(0.03f, MathF.Min(size.Y, MathF.Min(size.X, size.Z)) / 2f);
+                DrawCylinderEx(ctr - axis * half, ctr + axis * half, rad, rad, 10, col);
+                DrawSphereEx(ctr - axis * half, rad * 1.2f, 5, 8, dark);
+                DrawSphereEx(ctr + axis * half, rad * 1.2f, 5, 8, dark);
+                break;
+            }
+            case "rope":
+            {
+                var top = new Vector3(ctr.X, b.Max.Y, ctr.Z);
+                var bottom = new Vector3(ctr.X, b.Min.Y, ctr.Z);
+                DrawCylinderEx(top, bottom, 0.035f, 0.03f, 6, col);
+                DrawSphereEx(bottom + new Vector3(0, 0.06f, 0), 0.07f, 5, 6, dark);   // the knot at the end
+                DrawCylinderEx(top, top + new Vector3(0, 0.05f, 0), 0.08f, 0.08f, 8, dark);
+                break;
+            }
         }
     }
 

@@ -1,0 +1,90 @@
+using System.Globalization;
+using System.Numerics;
+using System.Reflection;
+using RelicEngine.Core;
+using RelicEngine.Game;
+
+namespace RelicEngine.Editor;
+
+/// <summary>
+/// Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil":
+///   player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too)
+///   game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length
+///   count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...)
+/// Vectors also have .length and .hlength (across the ground). Lists and arrays have .Count / .Length.
+/// </summary>
+public static class Probe
+{
+    const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.FlattenHierarchy | BindingFlags.IgnoreCase;
+
+    public static object? Read(GameScene? game, string path)
+    {
+        var parts = path.Split('.');
+        string root = parts[0].ToLowerInvariant();
+        if (root == "count")
+        {
+            if (game == null) throw new InvalidOperationException("no game to count in");
+            if (parts.Length != 2) throw new ArgumentException("count.<TypeName>, like count.Enemy");
+            return game.Entities.Count(e => e.IsAlive && e.GetType().Name.Equals(parts[1], StringComparison.OrdinalIgnoreCase));
+        }
+        object? value; Type type;
+        switch (root)
+        {
+            case "player": value = game?.TestPlayer ?? throw new InvalidOperationException("no player here"); type = value.GetType(); break;
+            case "game": value = game ?? throw new InvalidOperationException("no game here"); type = value.GetType(); break;
+            case "camera": value = game?.TestCamera ?? throw new InvalidOperationException("no camera here"); type = value.GetType(); break;
+            case "level": value = game?.TestLevel ?? throw new InvalidOperationException("no level here"); type = value.GetType(); break;
+            case "settings": value = null; type = typeof(GameSettings); break;
+            case "clock": value = null; type = typeof(Clock); break;
+            case "hud": value = null; type = typeof(Hud); break;
+            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud or count");
+        }
+        for (int i = 1; i < parts.Length; i++)
+        {
+            string name = parts[i];
+            if (value is Vector3 v3 && name is "length" or "hlength")
+                { value = name == "length" ? v3.Length() : new Vector2(v3.X, v3.Z).Length(); type = typeof(float); continue; }
+            if (value is Vector2 v2 && name == "length") { value = v2.Length(); type = typeof(float); continue; }
+            var member = type.GetMember(name, MemberTypes.Field | MemberTypes.Property, Any).FirstOrDefault()
+                         ?? throw new ArgumentException($"{string.Join('.', parts[..i])} has nothing called {name}");
+            value = member switch
+            {
+                FieldInfo f => f.GetValue(f.IsStatic ? null : value),
+                PropertyInfo p => p.GetValue(p.GetMethod?.IsStatic == true ? null : value),
+                _ => null,
+            };
+            if (value == null) { if (i < parts.Length - 1) throw new InvalidOperationException($"{string.Join('.', parts[..(i + 1)])} is empty"); break; }
+            type = value.GetType();
+        }
+        return value;
+    }
+
+    /// <summary>Compare a value with text from a script: numbers (== != &lt; &lt;= &gt; &gt;= ~ for "about", within tolerance),
+    /// or names, true/false and text (== and != only, any case).</summary>
+    public static bool Compare(object? actual, string op, string expected, float tolerance)
+    {
+        if (actual != null && double.TryParse(expected, NumberStyles.Float, CultureInfo.InvariantCulture, out double want) && IsNumber(actual))
+        {
+            double got = Convert.ToDouble(actual, CultureInfo.InvariantCulture);
+            return op switch
+            {
+                "==" => got == want, "!=" => got != want, "<" => got < want, "<=" => got <= want, ">" => got > want, ">=" => got >= want,
+                "~" or "~=" => Math.Abs(got - want) <= tolerance,
+                _ => throw new ArgumentException($"don't know the comparison {op} (== != < <= > >= ~)"),
+            };
+        }
+        string text = actual is Vector3 v ? string.Format(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##}", v.X, v.Y, v.Z) : Convert.ToString(actual, CultureInfo.InvariantCulture) ?? "null";
+        bool same = text.Equals(expected, StringComparison.OrdinalIgnoreCase);
+        return op switch
+        {
+            "==" or "~" or "~=" => same, "!=" => !same,
+            _ => throw new ArgumentException($"{text} isn't a number, so only == and != work on it"),
+        };
+    }
+
+    static bool IsNumber(object o) => o is float or double or int or long or short or byte or uint or decimal;
+
+    public static string Show(object? v) => v is Vector3 p
+        ? string.Format(CultureInfo.InvariantCulture, "({0:0.###} {1:0.###} {2:0.###})", p.X, p.Y, p.Z)
+        : Tunables.Format(v);
+}

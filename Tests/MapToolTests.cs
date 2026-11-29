@@ -1,0 +1,40 @@
+using System.Numerics;
+using RelicEngine.Core;
+using RelicEngine.Editor;
+using RelicEngine.Game;
+using Xunit;
+
+namespace RelicEngine.Tests;
+
+public class MapToolTests
+{
+    // A 1 m box whose edge falls between two squares' middles: a player can stand on its rim (the body is held up
+    // while any of it is over the top), so the square just past the edge must get a place to stand at the top.
+    [Fact]
+    public void The_map_counts_standing_on_the_rim_of_a_box()
+    {
+        var world = new PhysicsWorld();
+        world.Add(new Collider { Bounds = new Aabb(new Vector3(-10, -1, -10), new Vector3(10, 0, 10)) });            // ground
+        world.Add(new Collider { Bounds = new Aabb(new Vector3(0, 0, 0), new Vector3(2.1f, 1f, 2f)) });             // rim at x 2.1
+        var g = MapTool.Surfaces(new LevelData(), world, (-5f, -5f, 5f, 5f), 0.5f);
+
+        // the square centred at x 2.25, z 1.25: its middle is 0.15 m past the edge, within a body's width
+        Assert.NotNull(g.NodeAt(new Vector3(2.25f, 1f, 1.25f)));
+        // ...but not 0.65 m past it (x 2.75): too far out to be held up
+        Assert.Null(g.NodeAt(new Vector3(2.75f, 1f, 1.25f), below: 0.1f, above: 0.1f));
+        // the ground right against the box isn't (the body would be inside the box); a square further out is
+        Assert.Null(g.NodeAt(new Vector3(2.25f, 0f, 1.25f), below: 0.1f, above: 0.1f));
+        Assert.NotNull(g.NodeAt(new Vector3(2.75f, 0f, 1.25f), below: 0.1f, above: 0.1f));
+    }
+
+    [Fact]
+    public void A_rim_with_no_room_for_the_body_is_not_a_place_to_stand()
+    {
+        var world = new PhysicsWorld();
+        world.Add(new Collider { Bounds = new Aabb(new Vector3(-10, -1, -10), new Vector3(10, 0, 10)) });
+        world.Add(new Collider { Bounds = new Aabb(new Vector3(0, 0, 0), new Vector3(2.1f, 1f, 2f)) });
+        world.Add(new Collider { Bounds = new Aabb(new Vector3(2.15f, 0, 0), new Vector3(3f, 4f, 2f)) });         // a wall right against the rim
+        var g = MapTool.Surfaces(new LevelData(), world, (-5f, -5f, 5f, 5f), 0.5f);
+        Assert.Null(g.NodeAt(new Vector3(2.25f, 1f, 1.25f), below: 0.1f, above: 0.1f));
+    }
+}

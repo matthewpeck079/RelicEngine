@@ -78,12 +78,15 @@ public sealed partial class EditorScene : Scene
     public override void Load()
     {
         Ui.LoadFonts();
+        if (Recorder.State == Recorder.Mode.Recording) Recorder.Stop();   // play ended: the next Play records afresh
+        DecorRenderer.ShowHelpers = true;   // fill lights show as markers
+        openedAt = Clock.Now;
         Input.LockCursor(false);
         DevTools.MenuOpen = false;
         if (EngineApp.Instance is { } app) app.TimeScale = 1f;
         string first = GameConfig.Current.StartLevel;
         if (EditorSession.Level == null) OpenLevel(LevelFiles().Contains(first) ? first : "");
-        if (EditorSession.FirstRun) dialog = Dialog.Help;
+        if (EditorSession.FirstRun && dialog == Dialog.None) dialog = Dialog.Help;
         EditorSession.FirstRun = false;
         UpdateCamera();
         Rebuild();
@@ -91,8 +94,12 @@ public sealed partial class EditorScene : Scene
 
     public override void Unload()
     {
+        // Closing the window (or going to Play) with unsaved changes: keep a copy, so nothing is lost.
+        if (EditorSession.Dirty && EditorSession.Level != null) Autosave();
         water?.Unload();
         lighting?.Unload();
+        post?.Unload();
+        DecorRenderer.ShowHelpers = false;
         base.Unload();
     }
 
@@ -127,7 +134,9 @@ public sealed partial class EditorScene : Scene
         openGroups.Clear();
         seenGroups.Clear();
         Rebuild();
+        glideReady = false;   // a new level: the view starts there, it doesn't fly in
         StartView(LevelLoader.ToVector3(EditorSession.Level.PlayerSpawn));
+        if (file.Length > 0) CheckForUnsavedWork(file);
     }
 
     /// <summary>Puts the camera behind and above the player start, picking a side with a clear view.</summary>
@@ -180,7 +189,8 @@ public sealed partial class EditorScene : Scene
         skyTop = MathUtil.ParseHexColor(L.SkyTopColor ?? L.SkyColor, horizon);
         LevelLoader.BuildPhysics(L, world, drawOnly);
         decor = new DecorRenderer(L.TileMap == null ? L.Decor : L.Decor.Concat(L.TileMap.Dressing()).ToList(), horizon);
-        terrain = L.TileMap != null ? new TerrainRenderer(L.TileMap) : null;
+        RebuildFoliage();
+        RebuildTerrain(force: false);
 
         string lk = L.Lighting == null ? "" : JsonSerializer.Serialize(L.Lighting) + L.SkyColor;
         if (lk != lightingKey)
@@ -190,6 +200,7 @@ public sealed partial class EditorScene : Scene
             lightingKey = lk;
         }
         ModelShading.Configure(L.Lighting, horizon);
+        if (L.Lighting != null) LightEngine.Configure(L);   // shadows, sky bounce, the torches and lamps placed in the level
 
         string wk = L.WaterLevel is float wl ? $"{wl}|{L.WaterDeepColor}|{L.WaterShallowColor}|{L.WaveScale}|{L.SkyColor}" : "";
         if (wk != waterKey)
@@ -204,12 +215,47 @@ public sealed partial class EditorScene : Scene
         EditorSession.Selection.RemoveAll(s => !LevelItems.Exists(L, s));
     }
 
+    // The drawn map's ground mesh is slow to build on big maps, so it's only rebuilt when the map itself
+    // changed (not when a crate moves), and at most a few times a second while a brush stroke is going.
+    long terrainKey = long.MinValue;
+    double terrainBuiltAt = -10;
+    bool terrainStale;
+    internal int TerrainBuilds;
+
+    static long MapKey(TileMapData? map)
+    {
+        if (map == null) return 0;
+        unchecked
+        {
+            long k = 17 + (long)(map.CellSize * 1000) * 31 + (long)(map.BaseY * 1000) * 131;
+            foreach (var c in map.Cells)
+                foreach (int v in c) k = k * 1000003 + v;
+            return k == long.MinValue ? 1 : k;
+        }
+    }
+
+    void RebuildTerrain(bool force)
+    {
+        long key = MapKey(L.TileMap);
+        if (key == terrainKey && !force) return;
+        if (!force && painting && Clock.Now - terrainBuiltAt < 0.1)
+        {
+            terrainStale = true;   // drawn soon (Update), and for sure when the stroke ends
+            return;
+        }
+        terrain = L.TileMap != null && L.TileMap.Cells.Count > 0 ? new TerrainRenderer(L.TileMap) : null;
+        terrainKey = key;
+        terrainBuiltAt = Clock.Now;
+        terrainStale = false;
+        TerrainBuilds++;
+    }
+
     // ================================================================ editing, undo, saving
 
     /// <summary>Every change goes through here: one undo step (grouped per field), then a refresh.</summary>
     void Edit(string id, Action change)
     {
-        double now = GetTime();
+        double now = Clock.Now;
         if (id != lastEditId || now - lastEditTime > 0.8) PushUndo();
         lastEditId = id;
         lastEditTime = now;
@@ -221,7 +267,7 @@ public sealed partial class EditorScene : Scene
     /// <summary>A change that's always its own undo step.</summary>
     void Change(Action change)
     {
-        Edit("step" + GetTime(), change);
+        Edit("step" + Clock.Now, change);
         lastEditId = "";
     }
 
@@ -253,6 +299,9 @@ public sealed partial class EditorScene : Scene
         {
             var written = LevelLoader.Save(L, EditorSession.FileName);
             EditorSession.Dirty = false;
+            // Saved: the safety copy isn't needed any more (and mustn't offer old changes next time).
+            try { if (File.Exists(AutosavePath(EditorSession.FileName))) File.Delete(AutosavePath(EditorSession.FileName)); }
+            catch (Exception) { }
             Say($"Saved {EditorSession.FileName}" + (written.Count > 1 ? " (to the game and to the project)" : ""), Theme.Good);
         }
         catch (Exception e)
@@ -265,16 +314,99 @@ public sealed partial class EditorScene : Scene
     {
         try
         {
-            string root = LevelLoader.ProjectLevelFolder() is { } levels
-                ? Directory.GetParent(levels)!.Parent!.FullName
-                : AppContext.BaseDirectory;
-            string name = EditorSession.FileName.Length > 0 ? Path.GetFileNameWithoutExtension(EditorSession.FileName) : "untitled";
-            LevelLoader.WriteTo(L, Path.Combine(root, "LevelBackups", "autosave_" + name + ".json"));
+            LevelLoader.WriteTo(L, AutosavePath(EditorSession.FileName));
         }
         catch (Exception)
         {
             // Autosave is a safety net; it never interrupts editing.
         }
+    }
+
+    /// <summary>Where a level's unsaved changes are kept (LevelBackups/autosave_name.json).</summary>
+    public static string AutosavePath(string fileName)
+    {
+        string root = LevelLoader.ProjectLevelFolder() is { } levels
+            ? Directory.GetParent(levels)!.Parent!.FullName
+            : AppContext.BaseDirectory;
+        string name = fileName.Length > 0 ? Path.GetFileNameWithoutExtension(fileName) : "untitled";
+        return Path.Combine(root, "LevelBackups", "autosave_" + name + ".json");
+    }
+
+    // ---------------------------------------------------------------- bring back unsaved changes
+
+    string? recoverPath;
+    LevelData? recoverLevel;
+    DateTime recoverTime;
+
+    /// <summary>
+    /// After opening a level: if the editor closed (or crashed) with changes that were never saved, the
+    /// autosave is newer than the level file and different from it. Then offer to bring them back.
+    /// </summary>
+    void CheckForUnsavedWork(string file)
+    {
+        recoverPath = null;
+        recoverLevel = null;
+        try
+        {
+            string auto = AutosavePath(file);
+            if (!File.Exists(auto) || EditorSession.Declined.Contains(auto)) return;
+            DateTime autoTime = File.GetLastWriteTime(auto);
+            string levelPath = file.Length > 0 ? LevelLoader.PathFor(file) : "";
+            if (levelPath.Length > 0 && File.Exists(levelPath) && autoTime <= File.GetLastWriteTime(levelPath).AddSeconds(2)) return;
+            var saved = LevelLoader.FromSnapshot(File.ReadAllText(auto));
+            if (LevelLoader.Snapshot(saved) == LevelLoader.Snapshot(L)) return;
+            recoverPath = auto;
+            recoverLevel = saved;
+            recoverTime = autoTime;
+            dialog = Dialog.Recover;
+        }
+        catch (Exception)
+        {
+            // A broken autosave is just ignored.
+        }
+    }
+
+    void RecoverUnsavedWork(bool bringBack)
+    {
+        if (recoverPath == null) return;
+        if (bringBack && recoverLevel != null)
+        {
+            PushUndo();   // Undo goes back to the saved level
+            EditorSession.Level = recoverLevel;
+            EditorSession.Dirty = true;
+            lastEditId = "";
+            Rebuild();
+            Say("Your unsaved changes are back. Save (Ctrl+S) to keep them", Theme.Good);
+        }
+        else
+        {
+            // Keep the file (renamed, in LevelBackups) so nothing is lost, but don't ask about it again.
+            try
+            {
+                string kept = Path.Combine(Path.GetDirectoryName(recoverPath)!,
+                    Path.GetFileNameWithoutExtension(recoverPath).Replace("autosave_", "unsaved_") + $"_{recoverTime:yyyy-MM-dd_HH-mm-ss}.json");
+                File.Move(recoverPath, kept, overwrite: true);
+            }
+            catch (Exception)
+            {
+                EditorSession.Declined.Add(recoverPath);
+            }
+            Say("Kept the saved level (the unsaved copy is in LevelBackups)", Theme.TextDim);
+        }
+        recoverPath = null;
+        recoverLevel = null;
+    }
+
+    /// <summary>"12 minutes ago", "yesterday at 21:40"...</summary>
+    static string Ago(DateTime when)
+    {
+        var span = DateTime.Now - when;
+        if (span.TotalMinutes < 1.5) return "a minute ago";
+        if (span.TotalHours < 1) return $"{(int)span.TotalMinutes} minutes ago";
+        if (span.TotalHours < 2) return "an hour ago";
+        if (when.Date == DateTime.Today) return $"today at {when:HH:mm}";
+        if (when.Date == DateTime.Today.AddDays(-1)) return $"yesterday at {when:HH:mm}";
+        return $"{when:d MMMM} at {when:HH:mm}";
     }
 
     static string Slug(string name)
@@ -319,6 +451,7 @@ public sealed partial class EditorScene : Scene
         statusTimer -= dt;
         water?.Update(dt);
         MakeThumbnails();
+        if (terrainStale && (!painting || Clock.Now - terrainBuiltAt >= 0.1)) RebuildTerrain(force: true);
 
         autosaveTimer += dt;
         if (autosaveTimer > 60f)
@@ -331,16 +464,20 @@ public sealed partial class EditorScene : Scene
         CameraControls(dt, overUi);
         if (!Ui.Typing && dialog == Dialog.None) Shortcuts();
         if (dialog == Dialog.None) ViewportMouse(overUi);
+        PickCursor(overUi);
+        UpdateWindowTitle();
         base.Update(dt);
     }
 
-    /// <summary>Makes a few palette pictures per frame until the current tab has them all.</summary>
+    /// <summary>Makes a few palette pictures per frame until the bar (or the search results) has them all.</summary>
     void MakeThumbnails()
     {
         int made = 0;
-        foreach (var entry in Palette.For(EditorSession.PaletteTab, L))
+        var shown = FindQuery.Length > 0 ? FindResults()
+                  : Palette.For(EditorSession.PaletteTab, L).Select(e => (EditorSession.PaletteTab, e)).ToList();
+        foreach (var (tab, entry) in shown)
         {
-            string key = ThumbKey(entry);
+            string key = ThumbKey(tab, entry);
             if (Thumbnails.TryGet(key, out _)) continue;
             Thumbnails.Render(key, entry);
             if (++made >= 3) break;
@@ -348,7 +485,54 @@ public sealed partial class EditorScene : Scene
         if (made > 0) ModelShading.Configure(L.Lighting, horizon); // pictures use their own lighting
     }
 
-    static string ThumbKey(PaletteEntry e) => EditorSession.PaletteTab + ":" + e.Title;
+    static string ThumbKey(int tab, PaletteEntry e) => tab + ":" + e.Title;
+
+    // ---------------------------------------------------------------- Find: type to find anything to add
+
+    string findQuery = "";
+    string findCachedFor = "\0";
+    double findCachedAt;
+    List<(int Tab, PaletteEntry Entry)> findCache = new();
+
+    /// <summary>What's typed in the Find box (live, while typing).</summary>
+    string FindQuery => (Ui.Focus == "dock-find" ? Ui.Buffer : findQuery).Trim();
+
+    /// <summary>Everything in every tab whose name or description has all the typed words in it, best matches first.</summary>
+    List<(int Tab, PaletteEntry Entry)> FindResults()
+    {
+        string q = FindQuery;
+        if (q == findCachedFor && Clock.Now - findCachedAt < 1.0) return findCache;
+        findCachedFor = q;
+        findCachedAt = Clock.Now;
+        var words = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var found = new List<(int Tab, PaletteEntry Entry, int Score)>();
+        for (int tab = 0; tab < Palette.Tabs.Length; tab++)
+            foreach (var e in Palette.For(tab, L))
+            {
+                // A word matches anywhere in the name, or as a whole word in the description ("rock" finds
+                // "rocks" but not "rocket").
+                var described = (e.Description + " " + Palette.Tabs[tab]).Split(' ', ',', '.', '(', ')', ':', ';', '/');
+                bool Matches(string w) => e.Title.Contains(w, StringComparison.OrdinalIgnoreCase)
+                    || described.Any(d => d.Equals(w, StringComparison.OrdinalIgnoreCase) || d.Equals(w + "s", StringComparison.OrdinalIgnoreCase)
+                                          || d.Equals(w + "es", StringComparison.OrdinalIgnoreCase));
+                if (!words.All(Matches)) continue;
+                int score = e.Title.StartsWith(q, StringComparison.OrdinalIgnoreCase) ? 0
+                          : e.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+                if (!found.Any(f => f.Entry.Title == e.Title)) found.Add((tab, e, score));
+            }
+        findCache = found.OrderBy(f => f.Score).Select(f => (f.Tab, f.Entry)).ToList();
+        return findCache;
+    }
+
+    /// <summary>Picks a thing to place (from the bar or from Find): its tab becomes the current one.</summary>
+    void Arm(int tab, PaletteEntry e)
+    {
+        EditorSession.PaletteTab = tab;
+        EditorSession.StampTitle = e.Title;
+        SetTool(Tool.Stamp);
+        armTime = Clock.Now;
+        stampTurn = 0;
+    }
 
     // ================================================================ camera (like a map: it always looks down at the level)
 
@@ -359,7 +543,9 @@ public sealed partial class EditorScene : Scene
         EditorSession.Pitch = Math.Clamp(EditorSession.Pitch, MinPitch, MaxPitch);
         EditorSession.Distance = Math.Clamp(EditorSession.Distance, 2.5f, 300f);
         EditorSession.CameraPosition = EditorSession.Focus - Forward * EditorSession.Distance;
-        cam = new Camera3D(EditorSession.CameraPosition, EditorSession.Focus, Vector3.UnitY, 60f, CameraProjection.Perspective);
+        // What's drawn glides toward where the view was told to go (see Polish).
+        if (CameraDirect) GlideCamera(0f);
+        cam = new Camera3D(glideFocus - Dir(glideYaw, glidePitch) * glideDistance, glideFocus, Vector3.UnitY, 60f, CameraProjection.Perspective);
     }
 
     static Vector3 Dir(float yaw, float pitch) => new(
@@ -425,6 +611,7 @@ public sealed partial class EditorScene : Scene
             if (IsKeyDown(KeyboardKey.Q)) EditorSession.Yaw += 1.8f * dt;
             if (IsKeyDown(KeyboardKey.E)) EditorSession.Yaw -= 1.8f * dt;
         }
+        GlideCamera(dt);
         UpdateCamera();
     }
 
@@ -477,6 +664,12 @@ public sealed partial class EditorScene : Scene
         bool ctrl = IsKeyDown(KeyboardKey.LeftControl) || IsKeyDown(KeyboardKey.RightControl);
         bool shift = IsKeyDown(KeyboardKey.LeftShift) || IsKeyDown(KeyboardKey.RightShift);
         if (ctrl && IsKeyPressed(KeyboardKey.S)) Save();
+        if ((ctrl && IsKeyPressed(KeyboardKey.F)) || (!ctrl && IsKeyPressed(KeyboardKey.Slash)))
+        {
+            if (EditorSession.Tool == Tool.Draw) SetTool(Tool.Select);
+            Ui.StartTyping("dock-find", findQuery);
+            while (GetCharPressed() > 0) { }   // the "/" itself isn't part of the search
+        }
         if (ctrl && IsKeyPressed(KeyboardKey.Z)) UndoStep(redo: shift);
         if (ctrl && IsKeyPressed(KeyboardKey.Y)) UndoStep(redo: true);
         if (ctrl && IsKeyPressed(KeyboardKey.D)) DuplicateSelection();
@@ -499,16 +692,30 @@ public sealed partial class EditorScene : Scene
         }
         if (!ctrl && IsKeyPressed(KeyboardKey.G)) EditorSession.ShowGrid = !EditorSession.ShowGrid;
         if (!ctrl && IsKeyPressed(KeyboardKey.M)) EditorSession.ShowMap = !EditorSession.ShowMap;
+        if (!ctrl && IsKeyPressed(KeyboardKey.L))
+        {
+            EditorSession.FinalLook = !EditorSession.FinalLook;
+            Say(EditorSession.FinalLook ? "Final look: the game's ambient occlusion, bloom, sun shafts and tone mapping (L)" : "Final look off (L)", Theme.TextDim);
+        }
         if (!ctrl && IsKeyPressed(KeyboardKey.One)) SetTool(Tool.Select);
         if (!ctrl && IsKeyPressed(KeyboardKey.Two) && EditorSession.StampTitle.Length > 0) SetTool(Tool.Stamp);
         if (!ctrl && IsKeyPressed(KeyboardKey.Three)) SetTool(Tool.Erase);
+        if (!ctrl && IsKeyPressed(KeyboardKey.Four)) SetTool(Tool.Foliage);
+        if (EditorSession.Tool == Tool.Foliage) FoliageShortcuts();
+        if (EditorSession.Tool == Tool.Draw && (IsKeyPressed(KeyboardKey.LeftBracket) || IsKeyPressed(KeyboardKey.RightBracket)))
+        {
+            int k = Array.IndexOf(BrushSizes, EditorSession.BrushSize);
+            k = Math.Clamp((k < 0 ? 0 : k) + (IsKeyPressed(KeyboardKey.RightBracket) ? 1 : -1), 0, BrushSizes.Length - 1);
+            EditorSession.BrushSize = BrushSizes[k];
+            Say($"Brush: {EditorSession.BrushSize} square{(EditorSession.BrushSize == 1 ? "" : "s")} across", Theme.TextDim);
+        }
     }
 
     void SetTool(Tool tool)
     {
         EditorSession.Tool = tool;
         drag = Drag.None;
-        if (tool == Tool.Stamp) armTime = GetTime();
+        if (tool == Tool.Stamp) armTime = Clock.Now;
         if (tool == Tool.Draw)
         {
             // Look down at the level, like a map on a table.
@@ -540,6 +747,7 @@ public sealed partial class EditorScene : Scene
         {
             EditorSession.Selection.Clear();
             EditorSession.Selection.AddRange(copies);
+            FxFor(copies, gone: false);
             Say(copies.Count == 1 ? "Copied" : $"Copied {copies.Count} things", Theme.TextDim);
         }
         else Say("That's one of a kind (it can't be copied)", Theme.TextDim);
@@ -551,6 +759,7 @@ public sealed partial class EditorScene : Scene
         if (sel.Count == 0) return;
         if (sel.All(s => !LevelItems.CanDelete(s))) { Say("The player start can't be deleted (move it instead)", Theme.TextDim); return; }
         int n = sel.Count(LevelItems.CanDelete);
+        FxFor(sel.Where(LevelItems.CanDelete), gone: true);
         Change(() => LevelItems.DeleteAll(L, sel));
         EditorSession.Selected = null;
         Say(n == 1 ? "Deleted" : $"Deleted {n} things", Theme.TextDim);
@@ -656,6 +865,7 @@ public sealed partial class EditorScene : Scene
         });
         EditorSession.Selection.Clear();
         EditorSession.Selection.AddRange(pasted);
+        FxFor(pasted, gone: false);
         Say(pasted.Count == 1 ? "Pasted" : $"Pasted {pasted.Count} things", Theme.TextDim);
     }
 
@@ -674,6 +884,7 @@ public sealed partial class EditorScene : Scene
         lastEditId = "";
         if (!addToSelection) EditorSession.Selection.Clear();
         EditorSession.Selection.AddRange(added);
+        FxFor(added, gone: false);
     }
 
     // ================================================================ picking and dragging
@@ -762,6 +973,9 @@ public sealed partial class EditorScene : Scene
             case Tool.Draw:
                 DrawMouse(overUi);
                 return;
+            case Tool.Foliage:
+                FoliageMouse(overUi);
+                return;
         }
 
         if (Ui.Pressed && !overUi)
@@ -790,7 +1004,7 @@ public sealed partial class EditorScene : Scene
             var (picked, _, point) = Pick(ray);
             if (picked is Sel p)
             {
-                double now = GetTime();
+                double now = Clock.Now;
                 bool doubleClick = lastClicked == p && now - lastClickTime < 0.35;
                 lastClicked = p;
                 lastClickTime = now;
@@ -829,6 +1043,24 @@ public sealed partial class EditorScene : Scene
 
         if (drag == Drag.Pending && Ui.Down && Vector2.Distance(Ui.Mouse, pressMouse) > 4f)
         {
+            // Alt + drag: drag off a copy and leave the original where it was.
+            bool copy = IsKeyDown(KeyboardKey.LeftAlt) || IsKeyDown(KeyboardKey.RightAlt) || TestAltDrag;
+            if (copy)
+            {
+                PushUndo();
+                var originals = Selection.ToList();
+                var copies = new List<Sel>();
+                foreach (var s0 in originals)
+                    if (LevelItems.Duplicate(L, s0, Vector3.Zero) is Sel c) copies.Add(c);
+                if (copies.Count > 0)
+                {
+                    EditorSession.Selection.Clear();
+                    EditorSession.Selection.AddRange(copies);
+                    EditorSession.Dirty = true;
+                    Rebuild();
+                    Say(copies.Count == 1 ? "Copy" : $"{copies.Count} copies", Theme.TextDim);
+                }
+            }
             drag = Drag.Move;
             dragVertical = shift;
             dragStart = PlaneHit(ray, dragPlanePoint, dragVertical);
@@ -836,7 +1068,7 @@ public sealed partial class EditorScene : Scene
             Vector3 baseCenter = SelectionBase();
             dragGrab = new Vector3(dragPlanePoint.X - baseCenter.X, 0f, dragPlanePoint.Z - baseCenter.Z);
             dragSkip = Selection.Select(s => LevelItems.Bounds(L, s)).ToList();
-            PushUndo();
+            if (!copy) PushUndo();   // (a copy already made its undo step, before the copies were added)
             lastEditId = "";
         }
 
@@ -1000,53 +1232,116 @@ public sealed partial class EditorScene : Scene
         return true;
     }
 
+    /// <summary>Brush sizes, in squares across. The big ones are round, like a real brush.</summary>
+    public static readonly int[] BrushSizes = { 1, 2, 3, 5, 7 };
+
     IEnumerable<(int X, int Z)> BrushCells((int X, int Z) c)
     {
         int n = EditorSession.BrushSize, lo = -(n - 1) / 2;
+        float r = n / 2f, mid = lo + (n - 1) / 2f;
         for (int dz = lo; dz < lo + n; dz++)
             for (int dx = lo; dx < lo + n; dx++)
+            {
+                if (n >= 5)
+                {
+                    float fx = dx - mid, fz = dz - mid;
+                    if (fx * fx + fz * fz > r * r - 0.25f) continue;   // round off the corners
+                }
                 yield return (c.X + dx, c.Z + dz);
+            }
     }
+
+    (int X, int Z)? lastStrokeCell;
+    int strokeHeight;   // the Level brush flattens everything to the height where the stroke started
 
     void DrawMouse(bool overUi)
     {
         brushCell = !overUi && CellUnder(Ui.Mouse, out var c) ? c : null;
-        if (Ui.Pressed && brushCell != null)
+        if (Ui.Pressed && brushCell is (int, int) first)
         {
             PushUndo();
             lastEditId = "";
             strokeDone.Clear();
             painting = true;
+            lastStrokeCell = null;
+            strokeHeight = Map.ToGrid().TryGetValue(first, out var v) ? v.H : 0;
         }
-        if (painting && Ui.Down && brushCell is (int, int) cell) Paint(cell);
-        if (!Ui.Down) painting = false;
+        if (painting && Ui.Down && brushCell is (int, int) cell)
+        {
+            // Every square between the last spot and this one, so a quick stroke leaves no gaps.
+            Paint(lastStrokeCell is (int, int) from ? Line(from, cell) : new[] { cell });
+            lastStrokeCell = cell;
+        }
+        if (!Ui.Down && painting)
+        {
+            painting = false;
+            lastStrokeCell = null;
+        }
     }
 
-    /// <summary>One brush dab. Each cell changes at most once per stroke (so Higher raises by one step per drag).</summary>
-    void Paint((int X, int Z) center)
+    /// <summary>The squares on a straight line between two squares (both ends included).</summary>
+    public static List<(int X, int Z)> Line((int X, int Z) a, (int X, int Z) b)
+    {
+        var cells = new List<(int, int)>();
+        int x = a.X, z = a.Z, dx = Math.Abs(b.X - a.X), dz = -Math.Abs(b.Z - a.Z);
+        int sx = a.X < b.X ? 1 : -1, sz = a.Z < b.Z ? 1 : -1, err = dx + dz;
+        while (true)
+        {
+            cells.Add((x, z));
+            if (x == b.X && z == b.Z) break;
+            int e2 = 2 * err;
+            if (e2 >= dz) { err += dz; x += sx; }
+            if (e2 <= dx) { err += dx; z += sz; }
+        }
+        return cells;
+    }
+
+    /// <summary>Brush dabs along a stroke. Each square changes at most once per stroke (so Higher raises by one step per drag).</summary>
+    void Paint(IEnumerable<(int X, int Z)> centers)
     {
         var map = Map;
         var grid = map.ToGrid();
+        var before = EditorSession.Brush == Brush.Smooth ? new Dictionary<(int X, int Z), (int H, int M)>(grid) : grid;
         bool changed = false;
         int mat = EditorSession.BrushMaterial;
-        foreach (var cell in BrushCells(center))
-        {
-            if (!strokeDone.Add(cell)) continue;
-            bool has = grid.TryGetValue(cell, out var v);
-            switch (EditorSession.Brush)
+        foreach (var center in centers)
+            foreach (var cell in BrushCells(center))
             {
-                case Brush.Ground: grid[cell] = has ? (v.H, mat) : (0, mat); break;
-                case Brush.Higher: grid[cell] = has ? (Math.Min(v.H + 1, 12), mat) : (1, mat); break;
-                case Brush.Lower: if (has && v.H > 0) grid[cell] = (v.H - 1, v.M); else continue; break;
-                case Brush.Wall: grid[cell] = (4, mat); break;
-                case Brush.Remove: if (!grid.Remove(cell)) continue; break;
+                if (!strokeDone.Add(cell)) continue;
+                bool has = grid.TryGetValue(cell, out var v);
+                switch (EditorSession.Brush)
+                {
+                    case Brush.Ground: grid[cell] = has ? (v.H, mat) : (0, mat); break;
+                    case Brush.Higher: grid[cell] = has ? (Math.Min(v.H + 1, 12), mat) : (1, mat); break;
+                    case Brush.Lower: if (has && v.H > 0) grid[cell] = (v.H - 1, v.M); else continue; break;
+                    case Brush.Level: grid[cell] = (strokeHeight, has ? v.M : mat); break;
+                    case Brush.Smooth:
+                        if (!has || SmoothHeight(before, cell) is not int sh || sh == v.H) continue;
+                        grid[cell] = (sh, v.M);
+                        break;
+                    case Brush.Wall: grid[cell] = (4, mat); break;
+                    case Brush.Remove: if (!grid.Remove(cell)) continue; break;
+                }
+                changed = true;
             }
-            changed = true;
-        }
         if (!changed) return;
         map.FromGrid(grid);
         EditorSession.Dirty = true;
         Rebuild();
+    }
+
+    /// <summary>The Smooth brush: a square moves one step toward the average of the squares around it.</summary>
+    static int? SmoothHeight(Dictionary<(int X, int Z), (int H, int M)> grid, (int X, int Z) cell)
+    {
+        if (!grid.TryGetValue(cell, out var v)) return null;
+        float sum = 0f;
+        int n = 0;
+        for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+                if (grid.TryGetValue((cell.X + dx, cell.Z + dz), out var nb)) { sum += nb.H; n++; }
+        float avg = sum / n;
+        if (MathF.Abs(avg - v.H) < 0.5f) return v.H;
+        return v.H + (avg > v.H ? 1 : -1);
     }
 
     void PlaceStamp(PaletteEntry entry)
@@ -1063,7 +1358,7 @@ public sealed partial class EditorScene : Scene
             && !string.IsNullOrEmpty(t.Say))
         {
             SetTool(Tool.Select);
-            Ui.StartTyping("bubble-say", t.Say == "Type your message here" ? "" : t.Say ?? "");
+            Ui.StartTyping("bubble-say-0", t.Say == "Type your message here" ? "" : (t.Say ?? "").Split('\n')[0]);
             Say("Type the words the player will see, then press Enter", Theme.Accent);
         }
     }
@@ -1083,6 +1378,7 @@ public sealed partial class EditorScene : Scene
         if (Ui.Pressed) { drag = Drag.Erase; PushUndo(); lastEditId = ""; }
         if (drag == Drag.Erase && Ui.Down && hovered is Sel h && LevelItems.Exists(L, h) && LevelItems.CanDelete(h))
         {
+            Fx(LevelItems.Bounds(L, h), gone: true);
             LevelItems.Delete(L, h);
             EditorSession.Selection.Clear();
             hovered = null;

@@ -207,6 +207,9 @@ public sealed class PlayerShooting : Entity
         }
 
         bool hitTarget = hit?.Owner is IDamageable;
+        EventLog.Add(player.Name, "fired", hitTarget ? $"hit {(hit!.Owner as Entity)?.Name ?? "a target"}" : hit != null ? "hit the level" : "hit nothing");
+        DebugDraw.Line(muzzle, end, hitTarget ? DebugDraw.Good : DebugDraw.Note, 0.5f);
+        DebugDraw.Line(rayStart, aimPoint, DebugDraw.Info, 0.5f);   // what the crosshair was over
         effects.Shot(muzzle, end, slot.TracerColor, hit != null, -shotDir, hitTarget);
 
         if (hit?.Owner is IDamageable target)
@@ -217,7 +220,7 @@ public sealed class PlayerShooting : Entity
 
         float recoil = def.RecoilDegrees * MathF.PI / 180f;
         if (IsAiming) recoil *= GameSettings.AimRecoilMultiplier;
-        camera.AddRecoil(recoil * (0.7f + Random.Shared.NextSingle() * 0.6f));
+        camera.AddRecoil(recoil * (0.7f + Clock.Random.NextSingle() * 0.6f));
     }
 
     static Vector3 ApplySpread(Vector3 dir, float radians)
@@ -226,8 +229,8 @@ public sealed class PlayerShooting : Entity
         Vector3 helper = MathF.Abs(dir.Y) < 0.99f ? Vector3.UnitY : Vector3.UnitX;
         Vector3 u = Vector3.Normalize(Vector3.Cross(dir, helper));
         Vector3 v = Vector3.Cross(dir, u);
-        float angle = Random.Shared.NextSingle() * MathF.Tau;
-        float radius = MathF.Sqrt(Random.Shared.NextSingle()) * MathF.Tan(radians);
+        float angle = Clock.Random.NextSingle() * MathF.Tau;
+        float radius = MathF.Sqrt(Clock.Random.NextSingle()) * MathF.Tan(radians);
         return Vector3.Normalize(dir + (u * MathF.Cos(angle) + v * MathF.Sin(angle)) * radius);
     }
 

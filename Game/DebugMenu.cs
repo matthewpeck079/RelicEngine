@@ -156,17 +156,17 @@ public sealed class DebugMenu : Entity
             return;
         }
         if (!IsOpen) return;
-        if (IsKeyPressed(KeyboardKey.Escape)) { Close(); return; }
+        if (Input.KeyPressed(KeyboardKey.Escape)) { Close(); return; }
 
         items = tabs.Count > 0 ? tabs[tabIndex].Build().ToList() : new List<Item>();
 
         // Tabs
-        bool shift = IsKeyDown(KeyboardKey.LeftShift) || IsKeyDown(KeyboardKey.RightShift);
-        if (IsKeyPressed(KeyboardKey.Tab) && tabs.Count > 0)
+        bool shift = Input.KeyDown(KeyboardKey.LeftShift) || Input.KeyDown(KeyboardKey.RightShift);
+        if (Input.KeyPressed(KeyboardKey.Tab) && tabs.Count > 0)
             SwitchTab((tabIndex + (shift ? tabs.Count - 1 : 1)) % tabs.Count);
 
-        Vector2 mouse = GetMousePosition();
-        bool click = IsMouseButtonPressed(MouseButton.Left);
+        Vector2 mouse = Input.MousePosition;
+        bool click = Input.MouseButtonPressed(MouseButton.Left);
         for (int i = 0; i < tabs.Count; i++)
             if (click && CheckCollisionPointRec(mouse, TabRect(i))) { SwitchTab(i); return; }
 
@@ -176,15 +176,15 @@ public sealed class DebugMenu : Entity
         // Scrolling
         float contentHeight = layout.Count > 0 ? layout[^1].Y + layout[^1].Height : 0f;
         float maxScroll = MathF.Max(0f, contentHeight - list.Height + 8);
-        if (CheckCollisionPointRec(mouse, PanelRect())) scroll -= GetMouseWheelMove() * 60f;
+        if (CheckCollisionPointRec(mouse, PanelRect())) scroll -= Input.MouseWheel * 60f;
 
         // Keyboard selection
         var selectable = Enumerable.Range(0, items.Count).Where(i => Selectable(items[i])).ToList();
         if (selectable.Count > 0)
         {
             int at = selectable.IndexOf(selected);
-            if (IsKeyPressed(KeyboardKey.Down)) { selected = selectable[at < 0 ? 0 : Math.Min(at + 1, selectable.Count - 1)]; KeepVisible(layout, list); }
-            if (IsKeyPressed(KeyboardKey.Up)) { selected = selectable[at < 0 ? 0 : Math.Max(at - 1, 0)]; KeepVisible(layout, list); }
+            if (Input.KeyPressed(KeyboardKey.Down)) { selected = selectable[at < 0 ? 0 : Math.Min(at + 1, selectable.Count - 1)]; KeepVisible(layout, list); }
+            if (Input.KeyPressed(KeyboardKey.Up)) { selected = selectable[at < 0 ? 0 : Math.Max(at - 1, 0)]; KeepVisible(layout, list); }
         }
         scroll = Math.Clamp(scroll, 0f, maxScroll);
 
@@ -196,7 +196,7 @@ public sealed class DebugMenu : Entity
                 if (!Selectable(layout[i].Item)) continue;
                 var r = RowRect(layout[i], list);
                 if (!CheckCollisionPointRec(mouse, r)) continue;
-                if (GetMouseDelta().LengthSquared() > 0f || click) selected = i;
+                if (Input.RawMouseDelta.LengthSquared() > 0f || click) selected = i;
                 if (click) Click(layout[i].Item, r, mouse);
             }
         }
@@ -205,18 +205,18 @@ public sealed class DebugMenu : Entity
         if (selected >= 0 && selected < items.Count)
         {
             var item = items[selected];
-            if (IsKeyPressed(KeyboardKey.Enter) || IsKeyPressed(KeyboardKey.KpEnter))
+            if (Input.KeyPressed(KeyboardKey.Enter) || Input.KeyPressed(KeyboardKey.KpEnter))
             {
                 if (item is Button b) b.Run();
                 else if (item is Toggle t) t.Set(!t.Value);
                 else if (item is Choice c) Step(c, 1, wrap: true);
             }
-            else if (IsKeyPressed(KeyboardKey.Right))
+            else if (Input.KeyPressed(KeyboardKey.Right))
             {
                 if (item is Toggle t) t.Set(true);
                 else if (item is Choice c) Step(c, 1, wrap: false);
             }
-            else if (IsKeyPressed(KeyboardKey.Left))
+            else if (Input.KeyPressed(KeyboardKey.Left))
             {
                 if (item is Toggle t) t.Set(false);
                 else if (item is Choice c) Step(c, -1, wrap: false);
@@ -292,7 +292,7 @@ public sealed class DebugMenu : Entity
         DrawText(sub, (int)(p.X + p.Width - Pad - subWidth), (int)p.Y + 18, SmallSize, Dim);
 
         // Tabs
-        Vector2 mouse = GetMousePosition();
+        Vector2 mouse = Input.MousePosition;
         for (int i = 0; i < tabs.Count; i++)
         {
             var r = TabRect(i);

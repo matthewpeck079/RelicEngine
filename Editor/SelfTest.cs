@@ -36,9 +36,20 @@ public static class SelfTest
         var script = Run(app, report, Check, Snap);
         int waitUntil = 30;
         bool finished = false;
+        // Replay fingerprint: every frame of play, where the player is, how fast and in what state, folded into
+        // one number (FNV-1a). Two runs of this test must print the same number, or something isn't repeatable.
+        ulong print = 14695981039346656037UL;
+        int printFrames = 0;
+        void Fold(float v) { print = (print ^ (uint)BitConverter.SingleToInt32Bits(v)) * 1099511628211UL; }
         app.AfterFrame = frame =>
         {
             Input.EndFakeFrame();
+            if (!finished && app.CurrentScene is GameScene playing && playing.TestPlayer is Player pl)
+            {
+                Fold(pl.Position.X); Fold(pl.Position.Y); Fold(pl.Position.Z);
+                Fold(pl.Velocity.X); Fold(pl.Velocity.Y); Fold(pl.Velocity.Z); Fold((int)pl.State);
+                printFrames++;
+            }
             if (finished || frame < waitUntil) return;
             bool more;
             try { more = script.MoveNext(); }
@@ -54,14 +65,35 @@ public static class SelfTest
             Ui.FakeMouse = null;
             report.Add("");
             report.Add($"{passed} passed, {failed} failed");
+            report.Add($"Replay fingerprint {print:X16} over {printFrames} frames of play ({(Clock.Deterministic ? "fixed" : "real")} time; should match every run of this build on this machine)");
             File.WriteAllLines(Path.Combine(folder, "selftest_report.txt"), report);
             app.Quit();
         };
     }
 
+    /// <summary>Changes the level directly (test setup), then lets the editor redraw it.</summary>
+    static void Change(LevelData l, Action<LevelData> change)
+    {
+        change(l);
+        (EngineApp.Instance?.CurrentScene as EditorScene)?.TestRebuild();
+    }
+
     static IEnumerator<int> Run(EngineApp app, List<string> report, Action<string, bool, string> check, Action<string> snap)
     {
         void Check(string what, bool ok, string detail = "") => check(what, ok, detail);
+
+        // ---- physics: a long move in one frame must not skip thin things
+        {
+            var w = new PhysicsWorld();
+            w.Add(new Collider { Bounds = new Aabb(new Vector3(-5, -0.1f, -5), new Vector3(5, 0, 5)) });           // thin floor
+            w.Add(new Collider { Bounds = new Aabb(new Vector3(3, 0, -5), new Vector3(3.05f, 3, 5)) });            // thin wall
+            var fall = new Vector3(0, 8, 0);
+            var fell = w.MoveBody(ref fall, new Vector3(0, -10f, 0), 0.35f, 1.8f);
+            var run = new Vector3(0, 0.01f, 0);
+            var ran = w.MoveBody(ref run, new Vector3(6f, 0, 0), 0.35f, 1.8f);
+            Check("A fast fall lands on a thin floor", fell.Grounded && MathF.Abs(fall.Y) < 0.01f, $"y {fall.Y:0.00}");
+            Check("A fast run stops at a thin wall", ran.HitX && run.X < 3f, $"x {run.X:0.00}");
+        }
 
         // ---- the editor: build a level from a blank one
         var editor = app.CurrentScene as EditorScene;
@@ -168,8 +200,8 @@ public static class SelfTest
         Check("Level exit shows the cutscene screen", app.CurrentScene is LoadingScene, app.CurrentScene?.GetType().Name ?? "none");
         snap("selftest_6_cutscene");
         // Wait for the cutscene screen to finish (by the clock: a hidden window can run faster than 60 fps).
-        double until = GetTime() + GameSettings.LoadingScreenTime + 10.0;
-        while (app.CurrentScene is LoadingScene && GetTime() < until) yield return 10;
+        double until = Clock.Now + GameSettings.LoadingScreenTime + 10.0;
+        while (app.CurrentScene is LoadingScene && Clock.Now < until) yield return 10;
         yield return 60;
         var next = app.CurrentScene as GameScene;
         Check("...then loads the next level", next?.LevelFile == t.ExitLevel, next?.LevelFile ?? app.CurrentScene?.GetType().Name ?? "none");
@@ -198,14 +230,14 @@ public static class SelfTest
               $"boats {director != null}, rpg {rpg != null}, plane {plane != null}");
         if (director == null || rpg == null || plane == null) yield break;
 
-        double since = GetTime() - 5;
+        double since = Clock.Now - 5;
         bool Logged(string text) => StoryLog.Entries.Any(e => e.Time >= since && e.Text.Contains(text));
         IEnumerable<int> WaitFor(Func<bool> done, double seconds)
         {
-            double end = GetTime() + seconds;
-            while (!done() && GetTime() < end)
+            double end = Clock.Now + seconds;
+            while (!done() && Clock.Now < end)
             {
-                sp.Heal();   // the test is about the story pieces, not surviving the fight
+                (app.CurrentScene as GameScene)?.TestPlayer?.Heal();   // the test is about the story pieces, not surviving
                 yield return 10;
             }
         }
@@ -221,9 +253,9 @@ public static class SelfTest
         int crew = 2;
         int stopsBefore = Juice.HitStops, shakesBefore = Juice.Shakes;
         Input.FakeDown.Add(GameActions.Aim);
-        double fightEnd = GetTime() + 120;
+        double fightEnd = Clock.Now + 120;
         int shotsFired = 0, frame = 0;
-        while (!Logged("Boat fight over") && GetTime() < fightEnd)
+        while (!Logged("Boat fight over") && Clock.Now < fightEnd)
         {
             sp.Heal();
             if (gunFor(sea) is PlayerShooting sgun)
@@ -443,7 +475,7 @@ public static class SelfTest
         yield return 3;
         var zone = lv.Boxes.Count > boxes1 ? lv.Boxes[^1] : null;
         Check("A Message dragged in goes straight to typing its words",
-              zone != null && zone.Say != null && Ui.Focus == "bubble-say", zone == null ? "nothing placed" : $"typing: {Ui.Focus ?? "no"}");
+              zone != null && zone.Say != null && Ui.Focus == "bubble-say-0", zone == null ? "nothing placed" : $"typing: {Ui.Focus ?? "no"}");
         snap("selftest_mouse_3_message");
         Ui.StopTyping();
         yield return 3;
@@ -503,6 +535,506 @@ public static class SelfTest
               dp == null ? "no player" : $"{dp.State} at {Fmt(dp.Position)}");
         snap("selftest_draw_2_game");
 
+        // ================================================================ newer tools: Find, the reach ruler, brushes, Alt+drag, conversations, recovery
+        report.Add("");
+        report.Add("Find, the reach ruler, better brushes, Alt + drag, conversations, bringing back unsaved work:");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        editor.NewFromStartForTest(0);
+        yield return 20;
+        lv = editor.TestLevel;
+        view = new Vector2(GetScreenWidth() / 2f, GetScreenHeight() * 0.45f);
+        Ui.FakeMouse = view;
+        yield return 3;
+        if (Has("tool:Hand", out var hand0)) foreach (int f in Click(hand0)) yield return f;   // (the Draw tool may still be out)
+
+        // Find: one word finds things from every tab
+        editor.TestFind("wall");
+        yield return 6;
+        var hits = editor.TestFindResults();
+        Check("Find \"wall\" finds things in several tabs", hits.Select(h => h.Tab).Distinct().Count() >= 2 && hits.Count >= 3,
+              string.Join(", ", hits.Take(6).Select(h => $"{h.Entry.Title} ({Palette.Tabs[h.Tab]})")));
+        editor.TestFind("crate");
+        yield return 6;
+        var crateHit = editor.TestFindResults().FirstOrDefault();
+        bool crateCard = Has("card:" + (crateHit.Entry?.Title ?? "?"), out var crateAt);
+        int boxesF = lv.Boxes.Count, decorF = lv.Decor.Count;
+        if (crateCard) foreach (int f in Drag(crateAt, view + new Vector2(-120, 40))) yield return f;
+        yield return 4;
+        Check("A Find result drags into the level like any picture",
+              crateHit.Entry != null && lv.Boxes.Count + lv.Decor.Count > boxesF + decorF && editor.TestPaletteTab == crateHit.Tab,
+              crateHit.Entry == null ? "nothing found" : $"{crateHit.Entry.Title} from {Palette.Tabs[crateHit.Tab]}, card {(crateCard ? "shown" : "not shown")}, "
+              + $"{boxesF + decorF} -> {lv.Boxes.Count + lv.Decor.Count} things, tool {editor.TestTool}, tab {Palette.Tabs[editor.TestPaletteTab]}");
+        editor.TestFind("");
+        foreach (int f in Click(view, right: true)) yield return f;
+        EditorSession.Selected = null;
+        yield return 3;
+
+        // The reach ruler
+        Check("Reach: a 0.3 m step is walked up", EditorScene.ReachFor(0.3f, false).Kind == EditorScene.ReachKind.Walk);
+        Check("Reach: a 1 m block is jumped onto", EditorScene.ReachFor(1.0f, false).Kind == EditorScene.ReachKind.Jump,
+              $"jump reach {EditorScene.JumpReach:0.00} m");
+        Check("Reach: a 2 m climbable block is grabbed and climbed", EditorScene.ReachFor(2.0f, true).Kind == EditorScene.ReachKind.Climb);
+        Check("Reach: a 2 m block without Climb is too high", EditorScene.ReachFor(2.0f, false).Kind == EditorScene.ReachKind.NeedsClimb);
+        Check("Reach: 3.5 m is too high even to grab", EditorScene.ReachFor(3.5f, true).Kind == EditorScene.ReachKind.TooHigh);
+        int bi = lv.Boxes.Count;
+        Change(lv, l => l.Boxes.Add(new BoxData { Position = new[] { 4f, 1f, 2f }, Size = new[] { 2f, 2f, 2f }, Color = "#8A8670" }));
+        editor.TestPick(new Sel(Kind.Box, bi));
+        yield return 4;
+        var r1 = editor.TestReach;
+        Check("Picking a 2 m block shows the ruler: 2.0 m, needs Climb", r1 is { } a1 && MathF.Abs(a1.Height - 2f) < 0.05f && a1.Kind == EditorScene.ReachKind.NeedsClimb,
+              r1 is { } x1 ? $"{x1.Height:0.00} m, {x1.Kind}" : "no ruler");
+        if (Has("bubble:Climb", out var climbBtn2)) foreach (int f in Click(climbBtn2)) yield return f;
+        editor.TestPick(new Sel(Kind.Box, bi));
+        yield return 4;
+        var r2 = editor.TestReach;
+        Check("...and with Climb on: grab and climb", r2 is { } a2 && a2.Kind == EditorScene.ReachKind.Climb, r2 is { } x2 ? $"{x2.Height:0.00} m, {x2.Kind}" : "no ruler");
+        snap("selftest_new_1_reach");
+
+        // Alt + drag leaves the original and moves a copy
+        Vector2 blockScreen = editor.ScreenOf(new Vector3(4f, 2f, 2f));
+        int boxesA = lv.Boxes.Count;
+        editor.TestAltDrag = true;
+        foreach (int f in Drag(blockScreen, blockScreen + new Vector2(160, 0))) yield return f;
+        editor.TestAltDrag = false;
+        Check("Alt + drag makes a copy and leaves the original where it was",
+              lv.Boxes.Count == boxesA + 1 && MathF.Abs(lv.Boxes[bi].Position[0] - 4f) < 0.01f && MathF.Abs(lv.Boxes[^1].Position[0] - 4f) > 0.4f,
+              $"{boxesA} -> {lv.Boxes.Count} blocks, copy at x {lv.Boxes[^1].Position[0]:0.0}");
+        EditorSession.Selected = null;
+        yield return 3;
+
+        // Brushes on a drawn map: a quick stroke leaves no gaps; Level flattens; Smooth softens; big brushes are round
+        int drawStart2 = Array.FindIndex(EditorScene.Starts, st => st.Name == "Draw your own");
+        editor.NewFromStartForTest(drawStart2);
+        yield return 20;
+        lv = editor.TestLevel;
+        if (lv.TileMap == null) yield break;
+        if (Has("tool:Draw", out var drawTool2)) foreach (int f in Click(drawTool2)) yield return f;
+        editor.TestSetBrush(Brush.Higher, 1);
+        Vector2 s0 = view + new Vector2(-260, -60), s1 = view + new Vector2(260, -60);
+        var c0 = editor.TestCellAt(s0);
+        var c1 = editor.TestCellAt(s1);
+        // One big jump of the mouse between two frames (a fast flick)
+        Ui.FakeMouse = s0;
+        yield return 2;
+        Ui.FakeLeft = true;
+        yield return 2;
+        Ui.FakeMouse = s1;
+        yield return 2;
+        Ui.FakeLeft = false;
+        yield return 3;
+        var line = EditorScene.Line(c0, c1);
+        var gridA = lv.TileMap.ToGrid();
+        int lineRaised = line.Count(c => gridA.TryGetValue(c, out var v) && v.H >= 1);
+        Check("A quick brush stroke leaves no gaps", line.Count > 6 && lineRaised == line.Count, $"{lineRaised} of {line.Count} squares on the line raised");
+        // Level: start on the raised line, drag across low ground: it all comes up to that height
+        editor.TestSetBrush(Brush.Level, 3);
+        Vector2 lv0 = Vector2.Lerp(s0, s1, 0.5f), lv1 = lv0 + new Vector2(0, 120);
+        var lc0 = editor.TestCellAt(lv0);
+        foreach (int f in Drag(lv0, lv1)) yield return f;
+        var gridB = lv.TileMap.ToGrid();
+        var lc1 = editor.TestCellAt(lv1);
+        Check("The Level brush flattens to the height where the stroke started",
+              gridB.TryGetValue(lc0, out var hv0) && gridB.TryGetValue(lc1, out var hv1) && hv0.H == 1 && hv1.H == 1,
+              $"start {(gridB.TryGetValue(lc0, out var q0) ? q0.H : -1)}, end {(gridB.TryGetValue(lc1, out var q1) ? q1.H : -1)}");
+        // Smooth: a lone spike comes down
+        var spike = (lc1.X + 6, lc1.Z);
+        Change(lv, l => { var g = l.TileMap!.ToGrid(); g[spike] = (5, 0); l.TileMap.FromGrid(g); });
+        editor.TestSetBrush(Brush.Smooth, 3);
+        Vector2 spikeScreen = editor.ScreenOf(new Vector3((spike.Item1 + 0.5f) * lv.TileMap.CellSize, lv.TileMap.BaseY, (spike.Item2 + 0.5f) * lv.TileMap.CellSize));
+        foreach (int f in Click(spikeScreen)) yield return f;
+        int spikeAfter = lv.TileMap.ToGrid().TryGetValue(spike, out var sv3) ? sv3.H : -1;
+        Check("The Smooth brush brings a spike down a step", spikeAfter is >= 0 and < 5, $"5 -> {spikeAfter}");
+        Check("Big brushes are round", editor.TestBrushCount(7) is int n7 && n7 < 49 && n7 > 30, $"{editor.TestBrushCount(7)} squares in a size-7 brush");
+        int builds0 = editor.TerrainBuilds;
+        Change(lv, l => l.Boxes.Add(new BoxData { Position = new[] { 2f, 1f, 2f }, Size = new[] { 1f, 1f, 1f }, Color = "#8A8670" }));
+        editor.TestRebuild();
+        Check("Moving or adding things doesn't rebuild the drawn ground (only drawing does)", editor.TerrainBuilds == builds0,
+              $"{editor.TerrainBuilds - builds0} rebuilds");
+        if (Has("tool:Hand", out var handTool)) foreach (int f in Click(handTool)) yield return f;
+        snap("selftest_new_2_brushes");
+
+        // Conversations: several lines, one after another, with who's talking
+        Hud.Clear();
+        Hud.SayLines("Sully: Kid, look at this.\nNate: Is that what I think it is?\n\nSully: Only one way to find out.");
+        string firstLine = Hud.Subtitle;
+        int waiting = Hud.LinesWaiting;
+        var (who, words) = Hud.Split(firstLine);
+        for (int k = 0; k < 600 && Hud.Subtitle == firstLine; k++) Hud.Update(1f / 60f);
+        Check("A conversation plays its lines one after another (blank rows skipped)",
+              waiting == 2 && who == "Sully" && words == "Kid, look at this." && Hud.Subtitle.StartsWith("Nate:"),
+              $"first \"{firstLine}\", then \"{Hud.Subtitle}\", {waiting} waiting");
+        Check("Time in a line isn't a speaker", Hud.Split("Note: 12:30 sharp").Speaker == "Note" && Hud.Split("At 12:30 we go").Speaker == null);
+        Hud.Clear();
+        Hud.Say("The opening line, still being read.");
+        Hud.SayWhenFree("A story zone's line.");
+        string stillUp = Hud.Subtitle;
+        for (int k = 0; k < 600 && Hud.Subtitle == stillUp; k++) Hud.Update(1f / 60f);
+        Check("A story zone's line waits for the line showing to finish", stillUp.StartsWith("The opening") && Hud.Subtitle == "A story zone's line.",
+              $"first \"{stillUp}\", then \"{Hud.Subtitle}\"");
+        Hud.Clear();
+
+        // Bringing back unsaved work: autosave newer than the file, then open the level again
+        string? recoverFile = editor.TestLevelFiles().FirstOrDefault(f => f.StartsWith("test_level"));
+        if (recoverFile != null)
+        {
+            editor.OpenForTest(recoverFile);
+            yield return 5;
+            var tl = editor.TestLevel;
+            string oldName = tl.Name;
+            Change(tl, l => l.Name = "Self-test: unsaved change");
+            editor.TestMarkDirty();
+            editor.TestAutosave();
+            string auto = EditorScene.AutosavePath(recoverFile);
+            File.SetLastWriteTime(auto, DateTime.Now.AddMinutes(5));
+            editor.OpenForTest2(recoverFile);
+            yield return 5;
+            bool offered = editor.TestRecoverOffered != null;
+            editor.TestRecover(true);
+            yield return 3;
+            Check("Unsaved changes are offered back when the level is opened again, and come back",
+                  offered && editor.TestLevel.Name == "Self-test: unsaved change", offered ? editor.TestLevel.Name : "not offered");
+            // Don't leave the test's change behind
+            editor.OpenForTest2(recoverFile);
+            yield return 3;
+            if (editor.TestRecoverOffered != null) editor.TestRecover(false);
+            Check("...and when it's turned down, the saved level stays and it isn't offered again",
+                  editor.TestLevel.Name == oldName && !File.Exists(auto), editor.TestLevel.Name);
+            foreach (var junk in Directory.GetFiles(Path.GetDirectoryName(auto)!, "unsaved_" + Path.GetFileNameWithoutExtension(recoverFile) + "_*.json"))
+                File.Delete(junk);
+        }
+
+        // ================================================================ crumbling and collapses
+        report.Add("");
+        report.Add("Crumbling ledges and collapses (the Crumbling climb kit):");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        editor.NewFromStartForTest(0);
+        yield return 10;
+        var kitAt = new Vector3(0f, 0f, 8f);
+        var kit = editor.PlaceForTest("Crumbling climb", kitAt);
+        var kitLevel = editor.TestLevel;
+        Check("The Crumbling climb kit goes in from the Kits tab", kit.Count == 8, $"{kit.Count} pieces");
+        string towerName = kitLevel.Boxes.FirstOrDefault(b => b.Tag == "tower")?.Group ?? "";
+        var kitProblems = editor.TestCheckLevel();
+        Check("...and the level check is happy with it", kitProblems.Count == 0, string.Join("; ", kitProblems));
+        EditorSession.Selection.Clear();
+        yield return 20;
+        snap("selftest_crumble_1_editor");
+        editor.PlaySelfTest();
+        yield return 60;
+        var cg = app.CurrentScene as GameScene;
+        var cp2 = cg?.TestPlayer;
+        var crumbling = cg?.TestCrumbling;
+        Check("The game finds the crumbling pieces", crumbling != null && crumbling.Count == 6, $"{crumbling?.Count ?? 0} pieces");
+        if (cp2 == null || crumbling == null) yield break;
+
+        // Ledge 1 holds you (creaking)...
+        cp2.TeleportTo(new Vector3(kitAt.X - 1f, 0.4f, kitAt.Z - 1.0f - 0.45f));
+        cp2.FaceDirection(Vector3.UnitZ);
+        yield return 10;
+        Check("Grab a crumbling ledge: it holds you, creaking", cp2.State == PlayerState.Hanging && crumbling.IsShaking("ledge 1") && !crumbling.HasFallen("ledge 1"),
+              $"{cp2.State}, ledge top {cp2.Ledge?.Bounds.Max.Y ?? 0:0.00}");
+        // ...and falls right after you hop up to the next one
+        Input.FakePress(GameActions.Jump);
+        // (Watch frame by frame: the next ledge gives way after a moment, so don't look too late.)
+        bool reached = false, belowFell = false;
+        for (int k = 0; k < 90 && !(reached && belowFell); k++)
+        {
+            yield return 1;
+            reached |= cp2.State == PlayerState.Hanging && MathF.Abs((cp2.Ledge?.Bounds.Max.Y ?? 0) - 3.8f) < 0.05f;
+            belowFell |= reached && crumbling.HasFallen("ledge 1");
+        }
+        Check("Hop up to the next ledge: the one below crumbles behind you", reached && belowFell,
+              $"{(reached ? "reached ledge 2" : "didn't reach ledge 2")}, ledge 1 {(crumbling.HasFallen("ledge 1") ? "fell" : "still there")}");
+        foreach (int w in WaitFor(() => Logged("Collapse: " + towerName), 5)) yield return w;
+        Check("Grabbing ledge 2 sets the tower collapsing", Logged("Collapse: " + towerName), towerName);
+        yield return 20;
+        snap("selftest_crumble_2_falling");
+        // Ledge 2 gives way while you hang there: you drop
+        foreach (int w in WaitFor(() => crumbling.HasFallen("ledge 2"), 150)) yield return w;
+        yield return 6;
+        Check("A giving-way ledge falls while you hang from it, and you drop",
+              crumbling.HasFallen("ledge 2") && cp2.LedgeLost >= 1 && cp2.State != PlayerState.Hanging, $"{cp2.State}, lost {cp2.LedgeLost} ledge(s)");
+        foreach (int w in WaitFor(() => crumbling.FallenInGroup(towerName) == 3, 200)) yield return w;
+        Check("The whole tower comes down, top first", crumbling.FallenInGroup(towerName) == 3, $"{crumbling.FallenInGroup(towerName)} of 3 down");
+        yield return 60;
+        snap("selftest_crumble_3_rubble");
+        // F3 dev menu: put it all back and try again
+        crumbling.Reset();
+        cp2.Heal();
+        cp2.TeleportTo(new Vector3(kitAt.X - 1f, 0.4f, kitAt.Z - 1.0f - 0.45f));
+        cp2.FaceDirection(Vector3.UnitZ);
+        yield return 10;
+        Check("\"Put everything back\" (F3) rebuilds it to try the climb again",
+              crumbling.Fallen == 0 && cp2.State == PlayerState.Hanging && MathF.Abs((cp2.Ledge?.Bounds.Max.Y ?? 0) - 2f) < 0.05f, $"{crumbling.Fallen} fallen, {cp2.State}");
+
+        // ================================================================ Uncharted climbing moves
+        report.Add("");
+        report.Add("Uncharted-style climbing (the Climb tab): leaps, a drainpipe, a ladder, a swing bar, a rope:");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        editor.NewFromStartForTest(0);
+        yield return 10;
+        var tl2 = editor.TestLevel;
+        tl2.Boxes.Add(new BoxData { Position = new[] { 0f, 2f, 10.5f }, Size = new[] { 16f, 4f, 1f }, Style = "ruin", Color = "#8A8670", Tag = "test wall" });
+        int placedClimb = 0;
+        float jumpBlock = EditorScene.JumpReach - 0.05f;   // the highest block the reach ruler calls "jump up"
+        tl2.Boxes.Add(new BoxData { Position = new[] { 10f, jumpBlock / 2f, -16f }, Size = new[] { 2f, jumpBlock, 2f }, Color = "#8A8670", Tag = "jump block" });
+        placedClimb += editor.PlaceForTest("Ledge", new Vector3(-2f, 1.7f, 9.75f)).Count;
+        // (Looking at the wall, screen-right is -x: the handhold is to the right of the ledge, the pipe behind it.)
+        placedClimb += editor.PlaceForTest("Handhold", new Vector3(-5f, 1.7f, 9.75f)).Count;
+        placedClimb += editor.PlaceForTest("Drainpipe", new Vector3(-5f, 0f, 7.0f)).Count;
+        placedClimb += editor.PlaceForTest("Ladder", new Vector3(6f, 0f, 9.94f)).Count;
+        tl2.Boxes[^1].Size = new[] { 0.9f, 4f, 0.12f };
+        tl2.Boxes[^1].Position = new[] { 6f, 2f, 9.94f };
+        placedClimb += editor.PlaceForTest("Swing bar", new Vector3(-6f, 0f, 4f)).Count;
+        placedClimb += editor.PlaceForTest("Rope swing", new Vector3(-12f, 0f, -4f)).Count;
+        editor.TestRebuild();
+        Check("Every Climb piece goes in from the Climb tab", placedClimb == 6, $"{placedClimb} of 6");
+        EditorSession.Selection.Clear();
+        yield return 20;
+        snap("selftest_climb_1_editor");
+        editor.PlaySelfTest();
+        yield return 60;
+        var ug = app.CurrentScene as GameScene;
+        var up2 = ug?.TestPlayer;
+        if (ug == null || up2 == null) { Check("The climbing level plays", false); yield break; }
+        Check("The game finds the pipe, ladder, bar and rope", up2.Features.Count == 4, $"{up2.Features.Count}");
+        ug.TestCameraFace(Vector3.UnitZ);
+
+        // Side leap: hang on the ledge, hold D, jump: across to the handhold
+        up2.TeleportTo(new Vector3(-3f, 0.4f, 9.05f));
+        up2.FaceDirection(Vector3.UnitZ);
+        yield return 10;
+        bool hangA = up2.State == PlayerState.Hanging;
+        Input.FakeDown.Add(GameActions.MoveRight);
+        yield return 2;
+        Input.FakePress(GameActions.Jump);
+        bool onB = false;
+        for (int k = 0; k < 90 && !onB; k++)
+        {
+            yield return 1;
+            onB = up2.State == PlayerState.Hanging && MathF.Abs((up2.Ledge?.Bounds.Center.X ?? 0) + 5f) < 0.1f;
+        }
+        Input.FakeDown.Clear();
+        Check("Hang + jump + D leaps sideways to the handhold", hangA && onB && up2.Leaps >= 1,
+              $"{(hangA ? "hung on the ledge" : "didn't hang")}, {up2.State} at x {up2.Position.X:0.0}");
+        snap("selftest_climb_2_side_leap");
+
+        // Back leap: away from the wall onto the drainpipe behind
+        Input.FakeDown.Add(GameActions.MoveBack);
+        yield return 2;
+        Input.FakePress(GameActions.Jump);
+        bool onPipe = false;
+        for (int k = 0; k < 90 && !onPipe; k++)
+        {
+            yield return 1;
+            onPipe = up2.State == PlayerState.OnPole && up2.OnFeature?.Kind == ClimbFeature.Kinds.Pipe;
+        }
+        Input.FakeDown.Clear();
+        Check("Hang + jump + S leaps back off the wall and grabs the drainpipe behind", onPipe, $"{up2.State} at {Fmt(up2.Position)}");
+        snap("selftest_climb_3_pipe");
+        // Climb up and slide down the pipe
+        float pipeY0 = up2.Position.Y;
+        ug.TestCameraFace(up2.Facing);
+        Input.FakeDown.Add(GameActions.MoveForward);
+        yield return 40;
+        Input.FakeDown.Clear();
+        float pipeY1 = up2.Position.Y;
+        Check("W climbs up the pipe", up2.State == PlayerState.OnPole && pipeY1 > pipeY0 + 0.5f, $"{pipeY0:0.0} -> {pipeY1:0.0} m");
+        Input.FakeDown.Add(GameActions.MoveBack);
+        for (int k = 0; k < 200 && up2.State == PlayerState.OnPole; k++) yield return 1;
+        Input.FakeDown.Clear();
+        yield return 20;
+        Check("S slides down it to the ground", up2.State == PlayerState.Grounded && up2.Position.Y < 0.2f, $"{up2.State}, y {up2.Position.Y:0.00}");
+
+        // Ladder: walk into it, climb, step off at the top
+        ug.TestCameraFace(Vector3.UnitZ);
+        up2.TeleportTo(new Vector3(6f, 0.05f, 8.6f));
+        up2.FaceDirection(Vector3.UnitZ);
+        yield return 5;
+        Input.FakeDown.Add(GameActions.MoveForward);
+        bool onLadder = false;
+        for (int k = 0; k < 60 && !onLadder; k++) { yield return 1; onLadder = up2.OnFeature?.Kind == ClimbFeature.Kinds.Ladder; }
+        for (int k = 0; k < 300 && !(up2.State == PlayerState.Grounded && up2.Position.Y > 3.5f); k++) yield return 1;
+        Input.FakeDown.Clear();
+        Check("Walk into a ladder, climb it, and step off onto the top", onLadder && up2.State == PlayerState.Grounded && up2.Position.Y > 3.9f,
+              $"{(onLadder ? "climbed on" : "never got on")}, {up2.State} at y {up2.Position.Y:0.00}");
+
+        // Swing bar: drop onto it, pump with W, jump off
+        ug.TestCameraFace(Vector3.UnitZ);
+        up2.TeleportTo(new Vector3(-6f, 3.6f + 0.25f - GameSettings.HangHandHeight, 4f));
+        up2.FaceDirection(Vector3.UnitZ);
+        bool onBar = false;
+        for (int k = 0; k < 40 && !onBar; k++) { yield return 1; onBar = up2.State == PlayerState.Swinging && up2.OnFeature?.Kind == ClimbFeature.Kinds.Bar; }
+        Input.FakeDown.Add(GameActions.MoveForward);
+        yield return 90;
+        snap("selftest_climb_4_swing");
+        // Let go swinging forward, just past the bottom
+        for (int k = 0; k < 200 && !(up2.Swing.Speed > 0.5f && up2.Swing.Angle > 0.05f && up2.Swing.Angle < 0.6f); k++) yield return 1;
+        float swingAmp = up2.Swing.Speed;
+        float barZ = up2.Position.Z;
+        int leaps0 = up2.Leaps;
+        Input.FakePress(GameActions.Jump);
+        yield return 3;
+        Input.FakeDown.Clear();
+        bool flying = up2.State == PlayerState.Airborne && up2.Leaps > leaps0;
+        for (int k = 0; k < 120 && up2.State != PlayerState.Grounded; k++) yield return 1;
+        Check("Grab a swing bar, pump the swing, and jump off flying forward",
+              onBar && flying && up2.Position.Z > barZ + 2.5f, $"{(onBar ? "swung" : "never grabbed")} ({swingAmp:0.0} rad/s), let go at z {barZ:0.0}, landed at z {up2.Position.Z:0.0}");
+
+        // Rope: grab it mid-air and swing
+        up2.TeleportTo(new Vector3(-12f, 5f - GameSettings.HangHandHeight, -4f));
+        up2.FaceDirection(Vector3.UnitZ);
+        bool onRope = false;
+        for (int k = 0; k < 40 && !onRope; k++) { yield return 1; onRope = up2.State == PlayerState.Swinging && up2.OnFeature?.Kind == ClimbFeature.Kinds.Rope; }
+        Input.FakeDown.Add(GameActions.MoveForward);
+        float ropeSwing = 0f;   // the widest the swing gets (a moment's position could be mid-swing)
+        for (int k = 0; k < 60; k++) { yield return 1; ropeSwing = MathF.Max(ropeSwing, MathF.Abs(up2.Position.Z - (-4f))); }
+        Input.FakePress(GameActions.Jump);
+        yield return 3;
+        Input.FakeDown.Clear();
+        Check("Grab a rope, swing on it, and jump off", onRope && ropeSwing > 0.3f && up2.State == PlayerState.Airborne,
+              $"{(onRope ? "on the rope" : "never grabbed")}, swung {ropeSwing:0.0} m out, then {up2.State}");
+        yield return 60;
+
+        // ---- Uncharted-style running and jumping
+        report.Add("");
+        report.Add("Uncharted-style running and jumping:");
+        ug.TestCameraFace(Vector3.UnitX);
+        up2.TeleportTo(new Vector3(-16f, 0.05f, -12f));
+        up2.FaceDirection(Vector3.UnitX);
+        yield return 5;
+        Input.FakeDown.Add(GameActions.MoveForward);
+        Input.FakeDown.Add(GameActions.Run);
+        // Up to full sprint (watching the speed: frames can be long in a hidden window), then jump.
+        for (int k = 0; k < 60 && new Vector2(up2.Velocity.X, up2.Velocity.Z).Length() < GameSettings.RunSpeed - 0.3f; k++) yield return 1;
+        Input.FakePress(GameActions.Jump);
+        for (int k = 0; k < 10 && up2.State == PlayerState.Grounded; k++) yield return 1;
+        for (int k = 0; k < 120 && up2.State != PlayerState.Grounded; k++) yield return 1;
+        float leap = up2.LastJumpDistance;
+        Input.FakeDown.Clear();
+        Check("A sprinting jump carries far (long, floaty Uncharted leaps, about 6 m)", leap > 5f && leap < 8f, $"{leap:0.0} m");
+        yield return 20;
+
+        // The reach ruler is true in the game: a block it calls "jump up" can be jumped onto
+        ug.TestCameraFace(Vector3.UnitZ);
+        up2.TeleportTo(new Vector3(10f, 0.05f, -18.6f));
+        up2.FaceDirection(Vector3.UnitZ);
+        yield return 5;
+        Input.FakeDown.Add(GameActions.MoveForward);
+        yield return 6;
+        Input.FakePress(GameActions.Jump);
+        for (int k = 0; k < 90 && !(up2.State == PlayerState.Grounded && up2.Position.Y > jumpBlock - 0.05f); k++) yield return 1;
+        Input.FakeDown.Clear();
+        Check("The reach ruler is right: the tallest \"jump up\" block can be jumped onto", up2.Position.Y > jumpBlock - 0.05f,
+              $"block {jumpBlock:0.00} m, feet at {up2.Position.Y:0.00} m");
+
+        // Jump assist: a standing jump at a ledge a little too far still catches it
+        ug.TestCameraFace(Vector3.UnitZ);
+        up2.TeleportTo(new Vector3(-2f, 0.05f, 9.5f - GameSettings.PlayerRadius - 1.1f));
+        up2.FaceDirection(Vector3.UnitZ);
+        yield return 10;
+        Input.FakePress(GameActions.Jump);
+        bool caught = false;
+        for (int k = 0; k < 60 && !caught; k++) { yield return 1; caught = up2.State == PlayerState.Hanging; }
+        Check("Jump assist: a standing jump at a ledge 1.1 m away still catches it", caught, up2.State.ToString());
+
+        // Landing roll: a big drop while running rolls out instead of stumbling
+        up2.TeleportTo(new Vector3(-16f, 5f, -14f));
+        up2.Velocity = new Vector3(6f, 0f, 0f);
+        int rolls0 = up2.Rolls;
+        for (int k = 0; k < 90 && up2.State != PlayerState.Grounded; k++) yield return 1;
+        Check("Landing a big drop while running rolls out of it and keeps going", up2.Rolls > rolls0, $"{up2.Rolls - rolls0} roll(s)");
+        Check("...and the landing kicks up dust", ug.TestDust is { Bursts: > 0 }, $"{ug.TestDust?.Bursts ?? 0} dust bursts");
+
+        // ================================================================ foliage
+        report.Add("");
+        report.Add("Foliage (the Foliage tool and painted plants):");
+        app.ChangeScene(() => new EditorScene());
+        yield return 30;
+        editor = app.CurrentScene as EditorScene;
+        if (editor == null) yield break;
+        editor.NewFromStartForTest(0);
+        yield return 20;
+        var fview = new Vector2(GetScreenWidth() / 2f, GetScreenHeight() * 0.45f);
+        Ui.FakeMouse = fview;
+        yield return 3;
+        if (Has("tool:Foliage", out var foliageTool)) foreach (int f in Click(foliageTool)) yield return f;
+        Check("The Foliage tool is picked", editor.TestTool == Tool.Foliage);
+        if (Has("foliage:Grass", out var grassKind)) foreach (int f in Click(grassKind)) yield return f;
+        Check("Kinds of foliage can be mixed", EditorSession.FoliageKinds.SetEquals(new[] { "bush", "fern", "grass" }),
+              string.Join(", ", EditorSession.FoliageKinds));
+        if (Has("fsize:3", out var fsize)) foreach (int f in Click(fsize)) yield return f;
+        foreach (int f in Drag(fview + new Vector2(-220, 40), fview + new Vector2(220, 40))) yield return f;
+        int planted = editor.TestFoliageCount;
+        Check("Dragging the Foliage brush grows plants", planted >= 12, $"{planted} plants");
+        var bushes = editor.TestLevel.Foliage?.GetValueOrDefault("bush") ?? new List<float[]>();
+        float closest = float.MaxValue;
+        for (int i = 0; i < bushes.Count; i++)
+            for (int j = i + 1; j < bushes.Count; j++)
+                closest = MathF.Min(closest, new Vector2(bushes[i][0] - bushes[j][0], bushes[i][2] - bushes[j][2]).Length());
+        Check("...spaced out naturally, not piled up", bushes.Count < 2 || closest > 0.9f, $"{bushes.Count} bushes, closest two {closest:0.0} m apart");
+        Check("...and drawn as foliage", editor.TestFoliageRenderer?.Count == planted, $"{editor.TestFoliageRenderer?.Count ?? 0} drawn of {planted}");
+        snap("selftest_foliage_1_painted");
+        if (Has("foliage-erase", out var eraseMode)) foreach (int f in Click(eraseMode)) yield return f;
+        foreach (int f in Drag(fview + new Vector2(-60, 40), fview + new Vector2(60, 40))) yield return f;
+        Check("Erase takes plants away", editor.TestFoliageCount < planted, $"{planted} -> {editor.TestFoliageCount}");
+        if (Has("foliage-paint", out var paintMode)) foreach (int f in Click(paintMode)) yield return f;
+        EditorSession.FoliageKinds.Remove("grass");
+        Ui.FakeMouse = null;
+        int beforePlay = editor.TestFoliageCount;
+        editor.PlaySelfTest();
+        yield return 60;
+        var fg = app.CurrentScene as GameScene;
+        var fr = fg?.TestFoliage;
+        Check("Painted foliage plays: drawn in a few instanced calls", fr != null && fr.Count == beforePlay && fr.DrawnLastFrame > 0
+                                                                     && (!FoliageShading.InstancingOk || fr.CallsLastFrame < fr.DrawnLastFrame),
+              fr == null ? "no foliage" : $"{fr.DrawnLastFrame} plants in {fr.CallsLastFrame} draw calls (instancing {(FoliageShading.InstancingOk ? "on" : "off")})");
+        snap("selftest_foliage_2_game");
+
+        // Foliage physics: walk through a plant, watch it bend aside, then wobble back upright.
+        var plantAt = EditorSession.Level?.Foliage?.Values.SelectMany(v => v).OrderByDescending(p => p[3]).FirstOrDefault();
+        if (fr != null && plantAt != null && fg?.TestPlayer is { } fp)
+        {
+            var plantPos = new Vector3(plantAt[0], plantAt[1], plantAt[2]);
+            fp.TeleportTo(plantPos + new Vector3(-2.2f, 0.1f, 0.05f));
+            fg.TestCameraFace(Vector3.UnitX);
+            yield return 10;
+            Input.FakeDown.Add(GameActions.MoveForward);
+            float maxBend = 0f;
+            for (int k = 0; k < 120 && fp.Position.X < plantPos.X + 1.6f; k++)
+            {
+                yield return 1;
+                maxBend = MathF.Max(maxBend, fr.BendNear(plantPos, 0.3f));
+            }
+            Input.FakeDown.Clear();
+            Check("Walking through a plant bends it aside (foliage physics)", maxBend > 0.08f, $"leaned {maxBend:0.00} m per m up at most");
+            // Left alone it swings back past upright (a spring, not a snap) and settles.
+            Vector2 first = fr.BendOfNearest(plantPos);
+            bool overshot = false;
+            for (int k = 0; k < 240; k++)
+            {
+                yield return 1;
+                if (Vector2.Dot(fr.BendOfNearest(plantPos), first) < -1e-4f) overshot = true;
+                if (overshot && fr.BendOfNearest(plantPos).Length() < 0.01f) break;
+            }
+            Check("...then springs back, wobbling past upright before it settles", overshot && fr.BendOfNearest(plantPos).Length() < 0.05f,
+                  $"{(overshot ? "swung back past upright" : "no wobble")}, now {fr.BendOfNearest(plantPos).Length():0.000}");
+            fr.Impulse(plantPos, 3f, 6f);
+            yield return 2;
+            Check("A blast (landing, shot) shakes the plants round it", fr.MovingCount > 0 && fr.BendNear(plantPos, 3f) > 0.01f,
+                  $"{fr.MovingCount} plants moving");
+            snap("selftest_foliage_3_physics");
+        }
+
         // ================================================================ the real levels
         report.Add("");
         report.Add("The game's own levels:");
@@ -532,6 +1064,72 @@ public static class SelfTest
                                                           && gp.State is PlayerState.Grounded or PlayerState.Hanging,
                   g?.LoadError ?? (gp == null ? "no player" : $"{gp.State} at {Fmt(gp.Position)}"));
             snap("selftest_level_" + Path.GetFileNameWithoutExtension(file));
+
+            if (Path.GetFileName(file) == "jungle_level.json" && g != null && gp != null)
+            {
+                // The living jungle: leaves, butterflies, a flock overhead.
+                var amb = g.TestAmbience;
+                yield return 30;
+                amb?.SendFlock();
+                yield return 5;
+                Check("Jungle: the ambience is alive (falling leaves, butterflies, birds, mist)",
+                      amb != null && amb.LeavesFalling > 20 && amb.Butterflies > 0 && amb.BirdsInSky > 0 && amb.Wisps > 0,
+                      amb == null ? "no ambience" : $"{amb.LeavesFalling} leaves falling, {amb.Butterflies} butterflies, {amb.BirdsInSky} birds, {amb.Wisps} wisps");
+                Check("Jungle: eight treasures hidden around the level", g.TestTreasureTotal == 8, $"{g.TestTreasureTotal}");
+                Check("Jungle: lit by the lighting engine (sun shadows, torches and lamps, post-processing)",
+                      LightEngine.ShadowsActive && LightEngine.Shadow is { Ok: true, Rendered: true } && LightEngine.LightCount > 0
+                      && g.TestPost is { Ok: true },
+                      $"shadow map {(LightEngine.Shadow?.Ok == true ? "ok" : "failed")}, {LightEngine.LightCount} placed lights ({LightEngine.ActiveLights} in use), post-processing {(g.TestPost?.Ok == true ? "on" : "off")}");
+                Check("Jungle: its plants are painted foliage, drawn instanced", g.TestFoliage is { Count: > 500 } jf && jf.DrawnLastFrame > 0,
+                      g.TestFoliage == null ? "no foliage" : $"{g.TestFoliage.Count} plants, {g.TestFoliage.DrawnLastFrame} in view in {g.TestFoliage.CallsLastFrame} calls");
+
+                // Through the squeeze in the rocks into the hidden hollow.
+                // (The gap is between the two squeeze rocks at x 17.5-21.5, z -45.5 to -44.5; the hollow is east of them.)
+                gp.TeleportTo(new Vector3(15f, 0.1f, -45f));
+                gp.FaceDirection(Vector3.UnitX);
+                g.TestCameraFace(Vector3.UnitX);
+                yield return 10;
+                Input.FakeDown.Add(GameActions.MoveForward);
+                bool inHollow = false;
+                for (int k = 0; k < 400 && !inHollow; k++)
+                {
+                    yield return 1;
+                    inHollow = gp.Position.X > 23f;
+                }
+                Input.FakeDown.Clear();
+                Check("Jungle: walk through the squeeze in the rocks into the hidden hollow", inHollow, Fmt(gp.Position));
+                snap("selftest_jungle_hollow");
+
+                // Up the carved cliff wall to the plateau: the first column, shimmy right, leap across, up the second
+                // (the same moves as the cliff in Art/scenarios/jungle_setpieces.txt).
+                gp.TeleportTo(new Vector3(4f, 0.05f, -8f));
+                gp.FaceDirection(Vector3.UnitZ);
+                g.TestCameraFace(Vector3.UnitZ);
+                yield return 20;
+                Input.FakeDown.Add(GameActions.MoveForward);
+                yield return 18;
+                Input.FakePress(GameActions.Jump);
+                for (int k = 0; k < 90 && gp.State != PlayerState.Hanging; k++) yield return 1;
+                bool hungOn = gp.State == PlayerState.Hanging;
+                float lowest = gp.Ledge?.Bounds.Max.Y ?? 0f;
+                for (int hop = 0; hop < 3; hop++) { Input.FakePress(GameActions.Jump); yield return 48; }
+                Input.FakeDown.Clear();
+                Input.FakeDown.Add(GameActions.MoveRight);
+                yield return 96;
+                Input.FakePress(GameActions.Jump);
+                yield return 18;
+                for (int k = 0; k < 90 && gp.State != PlayerState.Hanging; k++) yield return 1;
+                bool leapt = gp.State == PlayerState.Hanging;
+                Input.FakeDown.Clear();
+                Input.FakeDown.Add(GameActions.MoveForward);
+                for (int hop = 0; hop < 4; hop++) { Input.FakePress(GameActions.Jump); yield return hop < 3 ? 48 : 72; }
+                Input.FakeDown.Clear();
+                Check("Jungle: climb the carved wall up the cliff to the plateau", hungOn && leapt && gp.State == PlayerState.Grounded && gp.Position.Y > 8.85f,
+                      $"{(hungOn ? $"grabbed the wall at {lowest:0.0} m" : "didn't grab the wall")}, {(leapt ? "leapt across" : "missed the leap")}, ended {gp.State} at {Fmt(gp.Position)}");
+                g.TestCameraFace(-Vector3.UnitX);
+                yield return 20;
+                snap("selftest_jungle_lookout");
+            }
             app.ChangeScene(() => new EditorScene());
             yield return 30;
             editor = app.CurrentScene as EditorScene;
