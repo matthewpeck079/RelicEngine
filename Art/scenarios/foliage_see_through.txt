@@ -1,8 +1,8 @@
 # Leaves between the camera and the player dissolve (and leaves right at the camera), so the player is never lost
-# in the plants: the same spot deep in the jungle undergrowth, with it off, then on. Compare the two pictures.
-level jungle_level.json
-at -24.45 0.05 -50.08
-face 0.41 0.91
+# in the plants: the same spot deep in the test level's foliage patch, with it off, then on. Compare the two pictures.
+level test_level.json
+at -36 0.05 84
+face 0.3 -0.95
 camera 0 0.2 5
 waituntil player.State == Grounded 2
 set FoliageSeeThroughRadius 0

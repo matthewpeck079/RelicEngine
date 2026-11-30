@@ -161,8 +161,6 @@ out vec2 fragTexCoord;
 out vec4 fragColor;
 out vec3 fragNormal;
 out float fragShade;
-noperspective out vec2 affineUv;
-" + LightEngine.Ps1Vertex + @"
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
 void main()
@@ -205,8 +203,7 @@ void main()
     fragNormal = normalize(mat3(instanceTransform) * vertexNormal);
     // Darker low down inside the clump (not cards: theirs is painted in), and no two plants quite the same shade.
     fragShade = (leaf < 1.5 ? clamp(0.55 + h * 0.55, 0.55, 1.0) : 1.0) * (0.88 + 0.24 * rnd);
-    affineUv = vertexTexCoord;
-    gl_Position = ps1Snap(mvp * vec4(fragPos, 1.0));
+    gl_Position = mvp * vec4(fragPos, 1.0);
 }
 ";
 

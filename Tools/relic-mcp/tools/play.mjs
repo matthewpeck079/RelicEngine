@@ -45,7 +45,7 @@ function describe(ctx, r) {
 }
 
 const HOW = `Commands (one per line; the game only moves while they run):
-  hold forward back left right run jump drop aim fire reload interact | release <action|all> | press jump | press weapon2 (1 pistol, 2 rifle)  (movement is camera-relative)
+  hold forward back left right run jump drop aim fire reload interact look | release <action|all> | press jump | press weapon2 (1 pistol, 2 rifle)  (movement is camera-relative)
   wait 0.5 | waitfor grounded 3 | waituntil player.State == Hanging 3 | look 90 [down] (degrees right; negative = left) | look at x z (turn toward)
   shooting: hold aim, then look at x y z (crosshair on the point; enemies list theirs), press fire
   shot name | record name every 3 + stop (motion strip) | trace name + stop | get <probe> | expect <probe> == <value> | debugdraw on|off
@@ -58,7 +58,7 @@ export default [
     attachDefault: 1,
     inputSchema: { type: "object", required: ["level"], properties: { level: { type: "string" }, test_mode: { type: "boolean" }, seed: { type: "integer" } } },
     async run(a, ctx) {
-      if (!/^[A-Za-z0-9_-]+\.json$/.test(a.level)) throw new Error(`"${a.level}" isn't a level file name (e.g. jungle_level.json)`);
+      if (!/^[A-Za-z0-9_-]+\.json$/.test(a.level)) throw new Error(`"${a.level}" isn't a level file name (e.g. test_level.json)`);
       if (!fs.existsSync(path.join(ctx.root, "Content", "Levels", a.level))) throw new Error(`no level ${a.level} in Content/Levels`);
       if (session) { kill(session); session = null; }
       await ctx.buildGame();

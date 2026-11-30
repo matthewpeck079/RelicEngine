@@ -19,7 +19,7 @@ public static class Tunables
     static readonly Dictionary<string, object> defaults = fields.ToDictionary(kv => kv.Key, kv => kv.Value.GetValue(null)!, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Only change how things look: not carried in recordings (a replay picks its own look).</summary>
-    static readonly HashSet<string> LooksOnly = new(StringComparer.OrdinalIgnoreCase) { "PostProcessing", "Ps1Look", "ScreenShake" };
+    static readonly HashSet<string> LooksOnly = new(StringComparer.OrdinalIgnoreCase) { "PostProcessing", "ScreenShake" };
 
     /// <summary>Goes up on every change, so anything worked out from the settings knows to work it out again.</summary>
     public static int Version { get; private set; }

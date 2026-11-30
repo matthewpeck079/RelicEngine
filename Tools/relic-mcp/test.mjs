@@ -61,12 +61,12 @@ await call("code_outline", { path: "Game/Player.cs" }, has("class Player"));
 await call("code_symbol", { name: "PlayerState" }, has("Declared:", "enum PlayerState"));
 await call("code_map", { folder: "Core" }, has("Core/Input.cs"));
 await call("code_read", { file: "../outside.txt" }, has("outside the project"), { expectError: true });
-await call("level_list", {}, has("jungle_level.json"));
-await call("level_read", { level: "jungle_level.json" }, has("Searching for El Dorado", "spawn:", "glints:"));
-await call("level_query", { level: "jungle_level", where: { checkpoint: true } }, has("boxes["));
-await call("level_map", { level: "jungle_level.json", attach: 1 }, (t, r) => (t.includes("S") && r.content.some((c) => c.type === "image") && fs.existsSync(path.join(root, "Art/shots/mcp_map_jungle_level.png"))) || "no map/png");
-await call("level_map", { level: "boat_level.json", cell: 1 }, has("~"));
-await call("story_events", { level: "jungle_level.json" }, has("checkpoint"));
+await call("level_list", {}, has("test_level.json"));
+await call("level_read", { level: "test_level.json" }, has("Test Level", "spawn:", "glints:"));
+await call("level_query", { level: "test_level", where: { climbable: true } }, has("boxes["));
+await call("level_map", { level: "test_level.json", attach: 1 }, (t, r) => (t.includes("S") && r.content.some((c) => c.type === "image") && fs.existsSync(path.join(root, "Art/shots/mcp_map_test_level.png"))) || "no map/png");
+await call("level_map", { level: "test_level.json", cell: 1, region: [-25, 65, 25, 105] }, has("~"));
+await call("story_events", { level: "test_level.json" }, has("Combat range", "guards["));
 const csv = fs.readdirSync(path.join(root, "Art/shots/glint_rock_grab")).find((f) => f.endsWith("_events.csv"));
 await call("events_read", { path: `Art/shots/glint_rock_grab/${csv}` }, has("kinds:", "state"));
 await call("events_read", { path: "glint_rock_grab", kind: "state" }, has("events"));
@@ -161,7 +161,7 @@ for (const [file, what] of [["lint.test.mjs", "level_lint finds each kind of mis
   ok ? passed++ : failed++;
 }
 await call("level_lint", { level: "test_level.json" }, has("platform-1", "check"));
-await call("level_lint", { level: "boat_level.json" }, has("no mistakes found"));
+await call("level_lint", { level: "test_level.json" }, has("0 problems"));
 await call("level_lint", { level: "nope_level.json" }, null, { expectError: true });
 
 // ---- protocol: resources, prompts
@@ -169,14 +169,14 @@ await call("level_lint", { level: "nope_level.json" }, null, { expectError: true
   const pass = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); ok ? passed++ : failed++; };
   pass(!!(init.result?.capabilities?.resources && init.result?.capabilities?.prompts), "initialize advertises resources and prompts");
   const res = (await rpc("resources/list", {})).result?.resources ?? [];
-  pass(["relic://levels/jungle_level.json", "relic://docs/CLAUDE.md", "relic://tips/inbound-shovel-tips.md", "relic://scenarios/jump.txt"].every((u) => res.some((r) => r.uri === u)), `resources/list (${res.length}): levels, docs, tips, scenarios`);
+  pass(["relic://levels/test_level.json", "relic://docs/CLAUDE.md", "relic://tips/inbound-shovel-tips.md", "relic://scenarios/jump.txt"].every((u) => res.some((r) => r.uri === u)), `resources/list (${res.length}): levels, docs, tips, scenarios`);
   const rd = (await rpc("resources/read", { uri: "relic://levels/test_level.json" })).result?.contents?.[0];
   pass(rd?.mimeType === "application/json" && rd.text.includes("\"boxes\""), "resources/read gives a level's text");
   pass((await rpc("resources/read", { uri: "relic://docs/../../Program.cs" })).error?.code === -32002, "resources/read refuses anything not listed");
   const pl = (await rpc("prompts/list", {})).result?.prompts ?? [];
   pass(["new-feature", "tune-move", "playtest-level", "new-level"].every((n) => pl.some((p) => p.name === n)), "prompts/list has the four workflows");
-  const pg = (await rpc("prompts/get", { name: "playtest-level", arguments: { level: "jungle_level.json" } })).result;
-  pass(/play_start/.test(pg?.messages?.[0]?.content?.text ?? "") && /jungle_level\.json/.test(pg.messages[0].content.text), "prompts/get fills in the workflow");
+  const pg = (await rpc("prompts/get", { name: "playtest-level", arguments: { level: "test_level.json" } })).result;
+  pass(/play_start/.test(pg?.messages?.[0]?.content?.text ?? "") && /test_level\.json/.test(pg.messages[0].content.text), "prompts/get fills in the workflow");
   pass((await rpc("prompts/get", { name: "new-level", arguments: {} })).error?.code === -32602, "prompts/get wants its required arguments");
 }
 // ---- the story across levels, and stable line ids (only ever given in a throwaway level here)
@@ -196,7 +196,7 @@ await call("story_lint", { skip_map: true }, has("Story flow", "boat_level.json 
   await call("lines_export", { assign_ids: true, level: "mcp_story_selftest.json" }, (t) => !/gave [1-9]/.test(t) || "gave ids again: they must stay put");
   ids1.boxes.push({ ...ids1.boxes[1], position: [9, 1, 0], tag: "talk-copy" });   // a copied trigger keeps its id
   fs.writeFileSync(lv, JSON.stringify(ids1, null, 2));
-  await call("story_lint", { level: "mcp_story_selftest.json", skip_map: true }, has("id mcp_story_selftest.say.001 is used 2 times", "speakers: Sully 2, Nate 2"), { expectError: true });
+  await call("story_lint", { level: "mcp_story_selftest.json", skip_map: true }, has("id mcp_story_selftest.say.001 is used 2 times", "Sully 2", "Nate 2"), { expectError: true });
   fs.rmSync(lv, { force: true });
   for (const b of backups()) fs.rmSync(path.join(root, "LevelBackups", b), { force: true });
   await call("lines_export", {}, has("lines from"));   // refresh lines.csv without the throwaway level
@@ -237,7 +237,7 @@ if (!quick) {
   await call("scenarios_all", { only: "jump" }, (t) => /(same|CHANGED)\s+jump/.test(t) || "no verdict for jump", { expectError: null });
   await call("shots", { level: "test_level" }, has(".png"));
   await call("profile", { level: "test_level", seconds: 4 }, has("ms"));
-  const rec = ["Art/shots/flowbot_jungle/run.relicrec", "Art/shots/flowbot_boat_level/run.relicrec"].find((f) => fs.existsSync(path.join(root, f)));
+  const rec = ["Art/shots/flowbot_test_level/run.relicrec", "Art/shots/flowbot_test_level_1/run.relicrec"].find((f) => fs.existsSync(path.join(root, f)));
   if (rec) await call("replay", { file: rec }, has("replay")); else console.log("SKIP  replay: no recording in Art/shots");
   await call("anim_watch", { move: "running_jump" }, (t) => /Grounded -> Airborne/.test(t) && /airborne 0\.\d+s/.test(t) && t.includes("anim.png") || "no jump in the strip");
   await call("anim_watch", { moves: "hold left\nwait 0.5", set: { JumpVelocity: 8 } }, has("set JumpVelocity 8", "anim.png"));
@@ -281,7 +281,7 @@ if (!quick) {
   await call("wiring", { names: ["Glints"] }, has("Glints"));
 
   // ---- sound lab (builds Tools/SoundLab; never opens an audio device)
-  await call("sound_game", {}, has("step", "pickup", "made in code"));
+  await call("sound_game", {}, has("step", "pickup", "GameAudio.cs:"));   // rows say "made in code" or "REPLACED by", depending on Content/Sounds
   const recipe = { length: 0.3, variants: 2, vary: { pitch: 1 }, layers: [{ osc: "sine", freq: [[0, 880], [0.2, 1320]], env: { a: 0.002, d: 0.25, s: 0 } }, { osc: "noise", amp: 0.2, env: { a: 0.001, d: 0.05, s: 0 }, filter: { type: "highpass", freq: 3000 } }], fx: [{ type: "normalize", peak: 0.8 }] };
   await call("sound_synth", { name: "mcp_selftest_chime", recipe }, has("mcp_selftest_chime_0.wav", "mcp_selftest_chime_1.wav", "peak -1.9 dB"));
   await call("sound_synth", { name: "mcp_selftest_bad", recipe: { layers: [{ osc: "kazoo" }] } }, has("unknown osc"), { expectError: true });

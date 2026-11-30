@@ -1,0 +1,18 @@
+Scenario boat_deck.txt
+
+    31    0.517s  line 4   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
+    31    0.517s  line 5   wait 0.3                           player at 1.50 1.96 -6.25, Grounded
+    49    0.817s  line 6   at 0.8 2.28 3                      player at 0.80 2.28 3.00, Airborne
+    50    0.833s  line 7   face 0 1                           player at 0.80 2.28 3.00, Grounded
+    50    0.833s  line 8   camera 0 65 9                      player at 0.80 2.28 3.00, Grounded
+    70    1.167s  line 9   wait 1.2                           player at 0.80 2.28 3.00, Grounded
+   142    2.367s  line 10  shot bow_deck                      player at 0.80 2.28 3.00, Grounded
+   142    2.367s  line 11  at 1.5 1.95 -6.25                  player at 1.50 1.95 -6.25, Airborne
+   143    2.383s  line 12  face 0 1                           player at 1.50 1.96 -6.25, Grounded
+   143    2.383s  line 13  camera 0 65 9                      player at 1.50 1.96 -6.25, Grounded
+   163    2.717s  line 14  wait 1.2                           player at 1.50 1.96 -6.25, Grounded
+   235    3.917s  line 15  shot side_decks                    player at 1.50 1.96 -6.25, Grounded
+   235    3.917s  line 16  PASS player.State == Grounded      player at 1.50 1.96 -6.25, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

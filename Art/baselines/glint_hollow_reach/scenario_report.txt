@@ -1,0 +1,32 @@
+Scenario glint_hollow_reach.txt
+
+    31    0.517s  line 4   level jungle_level.json (already open) player at 0.00 0.00 -76.00, Grounded
+    31    0.517s  line 5   at 12.8 0.05 -42.5                 player at 12.80 0.05 -42.50, Airborne
+    32    0.533s  line 6   face 0 -1                          player at 12.80 0.60 -42.50, Grounded
+    32    0.533s  line 7   camera 0                           player at 12.80 0.60 -42.50, Grounded
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at 12.80 0.60 -42.50, Grounded
+    52    0.867s  line 9   hold forward                       player at 12.80 0.60 -42.50, Grounded
+    96    1.600s  line 10  PASS waituntil player.Position.Z < -46.3: 43 frames player at 12.80 0.00 -46.37, Grounded
+    96    1.600s  line 11  release all                        player at 12.80 0.00 -46.37, Grounded
+    96    1.600s  line 12  wait 0.4                           player at 12.80 0.00 -46.37, Grounded
+   120    2.000s  line 13  face 1 0                           player at 12.80 0.00 -46.61, Grounded
+   120    2.000s  line 14  camera 0                           player at 12.80 0.00 -46.61, Grounded
+   140    2.333s  line 15  hold forward                       player at 12.80 0.00 -46.61, Grounded
+   168    2.800s  line 16  PASS waituntil player.Position.X > 15.1: 27 frames player at 15.18 0.00 -46.61, Grounded
+   168    2.800s  line 17  release all                        player at 15.18 0.00 -46.61, Grounded
+   168    2.800s  line 18  wait 0.4                           player at 15.18 0.00 -46.61, Grounded
+   192    3.200s  line 19  face 0 -1                          player at 15.41 0.00 -46.61, Grounded
+   192    3.200s  line 20  camera 0                           player at 15.41 0.00 -46.61, Grounded
+   212    3.533s  line 21  hold forward                       player at 15.41 0.00 -46.61, Grounded
+   246    4.100s  line 22  PASS waituntil player.Position.Z < -49.5: 33 frames player at 15.41 0.00 -49.54, Grounded
+   246    4.100s  line 23  release all                        player at 15.41 0.00 -49.54, Grounded
+   246    4.100s  line 24  wait 0.4                           player at 15.41 0.00 -49.54, Grounded
+   270    4.500s  line 25  shot in_the_hollow                 player at 15.41 0.00 -49.78, Grounded
+   270    4.500s  line 26  PASS count.TreasureGlint == 8      player at 15.41 0.00 -49.78, Grounded
+   270    4.500s  line 27  press interact                     player at 15.41 0.00 -49.78, Grounded
+   271    4.517s  line 28  wait 0.15                          player at 15.41 0.00 -49.78, Grounded
+   280    4.667s  line 29  PASS count.TreasureGlint == 7      player at 15.41 0.00 -49.78, Grounded
+   280    4.667s  line 30  PASS game.treasureCollected == 1   player at 15.41 0.00 -49.78, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

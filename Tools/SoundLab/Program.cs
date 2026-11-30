@@ -46,13 +46,30 @@ static class Program
                 "convert" => Convert(Need(pos, 1, "convert <in> <out>"), Need(pos, 2, "convert <in> <out>"), int.Parse(Opt("--bits") ?? "16"), args.Contains("--mono"), Opt("--fx")),
                 _ => throw new ArgumentException("commands: scan, list, probe, params, render, synth, analyze, convert (see Tools/SoundLab/Program.cs)"),
             };
-            return Report(new Dictionary<string, object> { ["ok"] = true, ["result"] = result });
+            Report(new Dictionary<string, object> { ["ok"] = true, ["result"] = result });
+            return Quit(0);
         }
         catch (Exception e)
         {
             Report(new Dictionary<string, object> { ["ok"] = false, ["error"] = e.Message, ["where"] = e.GetType().Name });
-            return 1;
+            return Quit(1);
         }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint SetErrorMode(uint mode);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr process, uint code);
+
+    /// <summary>
+    /// Ends at once, skipping the plugin DLLs' own shutdown: some (Waves' WaveShell) crash while unloading at exit,
+    /// which shows the user a Windows error box even though the work and its report are already done.
+    /// </summary>
+    static int Quit(int code)
+    {
+        Console.Out.Flush();
+        SetErrorMode(0x0003);   // no crash or critical-error dialogs if anything still goes wrong on the way out
+        TerminateProcess(GetCurrentProcess(), (uint)code);
+        return code;
     }
 
     static string Need(string[] pos, int i, string usage) => pos.ElementAtOrDefault(i) ?? throw new ArgumentException("usage: " + usage);

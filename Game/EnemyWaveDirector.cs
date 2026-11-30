@@ -7,7 +7,8 @@ namespace RelicEngine.Game;
 
 /// <summary>
 /// Sends enemy boats one at a time on a fixed schedule (first after FirstBoatDelay, then every
-/// BoatInterval, up to MaxBoats), cycling through the level's lanes. Shows only story-style cues
+/// BoatInterval, up to MaxBoats), cycling through the level's lanes. With a StartTag the schedule waits
+/// for a story moment (the player entering that zone, or StartAfter seconds). Shows only story-style cues
 /// on screen (boat incoming, they're swimming over, they're aboard): no counters or timers.
 /// </summary>
 public sealed class EnemyWaveDirector : Entity, IStoryDebug
@@ -22,7 +23,8 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
     readonly Aabb boardTarget;
     readonly List<Enemy> enemies = new();
 
-    float clock;
+    float clock, waitClock;
+    bool started;
     int boatsSent;
     EnemyBoat? currentBoat;
     float bannerTimer;
@@ -52,7 +54,23 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
         this.effects = effects;
         this.boardTarget = boardTarget;
         enemyType = EnemyTypes.Find(data.EnemyType);
+        started = string.IsNullOrWhiteSpace(data.StartTag);
     }
+
+    /// <summary>The fight's schedule is running (true from the start without a StartTag).</summary>
+    public bool Started => started;
+
+    /// <summary>Start the schedule now (the StartTag zone was entered); does nothing once started.</summary>
+    public void Start(string why)
+    {
+        if (started) return;
+        started = true;
+        StoryLog.Add($"Boat fight starts ({why})");
+        OnStarted?.Invoke();
+    }
+
+    /// <summary>Called once, when the fight's schedule starts.</summary>
+    public Action? OnStarted;
 
     bool MoreBoatsComing => !skipped && (data.MaxBoats <= 0 || boatsSent < data.MaxBoats);
 
@@ -77,6 +95,9 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
         get
         {
             if (skipped) return "Skipped: no more boats.";
+            if (!started)
+                return $"Waiting for the player to reach \"{data.StartTag}\"" +
+                       (data.StartAfter > 0 ? $" (or {MathF.Max(0f, data.StartAfter - waitClock):0}s more)." : ".");
             int alive = enemies.Count(e => !e.IsDefeated);
             int onBoat = enemies.Count(e => e.State == EnemyState.OnBoat);
             int swimming = enemies.Count(e => e.State is EnemyState.Jumping or EnemyState.Swimming);
@@ -95,7 +116,8 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
     {
         get
         {
-            if (MoreBoatsComing) yield return ("Send the next boat now", () => clock = MathF.Max(clock, NextBoatTime));
+            if (!started) yield return ("Start the fight now", () => Start("[test] started from the menu"));
+            if (MoreBoatsComing) yield return ("Send the next boat now", () => { Start("[test] boat sent from the menu"); clock = MathF.Max(clock, NextBoatTime); });
             if (enemies.Any(e => e.State == EnemyState.OnBoat))
                 yield return ("Make them board now", () =>
                 {
@@ -119,6 +141,12 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
 
     public override void Update(float dt)
     {
+        if (!started)
+        {
+            waitClock += dt;
+            if (data.StartAfter > 0f && waitClock >= data.StartAfter) Start($"nobody reached \"{data.StartTag}\" in {data.StartAfter:0} s");
+            if (!started) return;
+        }
         clock += dt;
         bannerTimer -= dt;
 
@@ -128,12 +156,24 @@ public sealed class EnemyWaveDirector : Entity, IStoryDebug
         enemies.RemoveAll(e => !e.IsAlive);
         if (currentBoat != null && !currentBoat.IsAlive) currentBoat = null;
 
+        // A crew calls out as its boat pulls up (the level's barks, taken in turn); only while the screen is free of
+        // other lines, since a shout that comes late makes no sense.
+        if (currentBoat != null && currentBoat != barkedBoat && currentBoat.HasArrived && !currentBoat.IsLeaving && currentBoat.CrewAboard > 0)
+        {
+            var barks = Hud.Lines(data.Barks);
+            if (barks.Count == 0 || Hud.SayIfFree(barks[barksSaid % barks.Count])) { barkedBoat = currentBoat; barksSaid++; }
+        }
+
         if (!loggedDone && AllBoatsDone)
         {
             loggedDone = true;
             StoryLog.Add("Boat fight over");
+            if (!skipped && !string.IsNullOrWhiteSpace(data.DoneLine)) Hud.SayWhenFree(data.DoneLine);
         }
     }
+
+    EnemyBoat? barkedBoat;
+    int barksSaid;
 
     void SendBoat()
     {

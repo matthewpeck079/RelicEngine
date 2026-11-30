@@ -67,8 +67,14 @@ public sealed unsafe class SkinnedBody
         for (int i = 0; i < model.MaterialCount; i++)
         {
             model.Materials[i].Shader = ModelShading.Shader;
-            // The PS1 body's painted face: square pixels, not smoothed.
-            if (GameSettings.Ps1Look) SetTextureFilter(model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture, TextureFilter.Point);
+            // Mipmaps, as ModelLibrary gives every model picture: without them a photo-textured body sparkles at a distance.
+            Texture2D tex = model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture;
+            if (tex.Id > 1 && tex.Mipmaps <= 1)
+            {
+                GenTextureMipmaps(ref tex);
+                model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture = tex;
+            }
+            SetTextureFilter(tex, TextureFilter.Trilinear);
         }
 
         // Our idea of each bone in the bind pose (the model faces +Z, its right is -X).
@@ -109,7 +115,7 @@ public sealed unsafe class SkinnedBody
 
         Rlgl.DisableBackfaceCulling();
         ModelShading.SetSurface(Surface.None);
-        ModelShading.SetRim(GameSettings.Ps1Look ? 0f : 0.18f);
+        ModelShading.SetRim(GameSettings.CharacterRim);
         DrawModel(model, Vector3.Zero, 1f, Color.White);
         ModelShading.SetRim(0f);
         Rlgl.EnableBackfaceCulling();

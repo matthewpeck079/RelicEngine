@@ -10,7 +10,7 @@ namespace RelicEngine.Editor;
 /// "--models <folder> [--only name]": every model (and the player) on its own, well lit with the game's model shader,
 /// on a 1 m grid. For each: model_<name>.png, four views (three-quarter front, side, back, from above) with its size
 /// and triangle count; plus models_all.png, one view of each, and models.txt with the numbers. It shows the models
-/// themselves (whichever set the look uses: the PS1 copies with --ps1), not the screen effects on top.
+/// themselves, not the screen effects on top.
 /// </summary>
 public sealed class ModelViewerScene : Scene
 {

@@ -228,21 +228,6 @@ public static class Palette
                 l.Guards.Add(new GuardData { Position = At(p) });
                 return new Sel(Kind.Guard, l.Guards.Count - 1);
             }),
-            E("Hidden treasure", "A tiny golden glow; walk up and press E", Gold, (l, p) =>
-            {
-                l.Glints.Add(At(p));
-                return new Sel(Kind.Glint, l.Glints.Count - 1);
-            }),
-            E("Treasure", "A treasure pickup", Gold, (l, p) =>
-            {
-                l.Treasures.Add(At(p, 0.3f));
-                return new Sel(Kind.Treasure, l.Treasures.Count - 1);
-            }),
-            E("Ammo", "Walk over it to pick up ammo", Theme.Hex(0x9AAF5C), (l, p) =>
-            {
-                l.AmmoPickups.Add(At(p));
-                return new Sel(Kind.Ammo, l.AmmoPickups.Count - 1);
-            }),
             E(level.EnemyWaves == null ? "Enemy boats" : "Boat route",
                 level.EnemyWaves == null ? "Boats of enemies that come one by one (adds water)" : "Another route for the enemy boats",
                 Theme.Hex(0xE88B3D), (l, p) =>
@@ -253,6 +238,13 @@ public static class Palette
                     return new Sel(Kind.Lane, l.EnemyWaves.Lanes.Count - 1);
                 }),
         };
+        // Pickups (Game/PointKinds.cs), after Enemy.
+        list.InsertRange(list.FindIndex(e => e.Title == "Enemy") + 1, PointKinds.All.Select(k => E(k.Label, k.Hint, Theme.Hex(k.Color), (l, p) =>
+        {
+            var points = k.List(l);
+            points.Add(At(p, k.PlaceUp));
+            return new Sel(LevelItems.KindOf(k), points.Count - 1);
+        })));
         if (level.RpgAmbush == null)
             list.Add(E("RPG boat", "A last boat whose rocket hit cuts to the cutscene (adds water)", Theme.Danger, (l, p) =>
             {
@@ -355,6 +347,13 @@ public static class Palette
             Box(l, new BoxData { Position = At(p, 1.3f, 0.6f, 0.1f), Size = new[] { 1.2f, 1.2f, 1.2f }, Model = "crate", Color = "#9C6B3F" }),
             Box(l, new BoxData { Position = At(p, 0.65f, 1.75f, 0.05f), Size = new[] { 1.1f, 1.1f, 1.1f }, Model = "crate", Color = "#9C6B3F" }),
             Box(l, new BoxData { Position = At(p, -1.1f, 0.5f, 0.4f), Size = new[] { 0.84f, 1f, 0.84f }, Model = "barrel", Color = "#5A4430" }),
+        }),
+        new("Physics crates", "Crates and a drum that are real physics: they tumble, get shoved and knocked about", Wood, (l, p) => new List<Sel>
+        {
+            Box(l, new BoxData { Position = At(p, 0, 0.5f, 0), Size = new[] { 1f, 1f, 1f }, Model = "crate", Color = "#9C6B3F", Dynamic = true, Mass = 35 }),
+            Box(l, new BoxData { Position = At(p, 1.1f, 0.5f, 0.1f), Size = new[] { 1f, 1f, 1f }, Model = "crate", Color = "#9C6B3F", Dynamic = true, Mass = 35 }),
+            Box(l, new BoxData { Position = At(p, 0.55f, 1.4f, 0.05f), Size = new[] { 0.8f, 0.8f, 0.8f }, Model = "crate", Color = "#A87A4E", Dynamic = true, Mass = 20 }),
+            Box(l, new BoxData { Position = At(p, -1.1f, 0.5f, 0.4f), Size = new[] { 0.8f, 1f, 0.8f }, Model = "barrel", Color = "#5A4430", Dynamic = true, Mass = 25 }),
         }),
         new("Treasure nook", "A hidden treasure behind rubble", Gold, (l, p) =>
         {

@@ -57,11 +57,11 @@ public static class MapTool
     {
         var arc = new List<(float, float)>();
         float dt = GameSettings.FixedTimestep, v = GameSettings.JumpVelocity, y = 0f, t = 0f;
-        float speed = GameSettings.RunSpeed * GameSettings.RunJumpBoost;
+        float speed = GameSettings.RunSpeed * GameSettings.RunJumpBoost * GameSettings.JumpCarry;
         while (y > -12f && t < 5f)
         {
-            float g = GameSettings.Gravity * (v < 0f ? GameSettings.FallGravityMultiplier : 1f);
-            if (MathF.Abs(v) < GameSettings.ApexBand) g = GameSettings.Gravity * GameSettings.ApexFloat;
+            float g = GameSettings.JumpGravity * (v < 0f ? GameSettings.FallGravityMultiplier : 1f);
+            if (MathF.Abs(v) < GameSettings.ApexBand) g = GameSettings.JumpGravity * GameSettings.ApexFloat;
             v = MathF.Max(v + g * dt, GameSettings.MaxFallSpeed);
             y += v * dt; t += dt;
             arc.Add((speed * t, y));
@@ -175,7 +175,7 @@ public static class MapTool
         }
         Vector3 spawn = LevelLoader.ToVector3(level.PlayerSpawn);
         xs.Add(spawn.X); zs.Add(spawn.Z);
-        foreach (var p in level.Treasures.Concat(level.Glints).Concat(level.AmmoPickups).Concat(level.Guards.Select(g => g.Position))) { xs.Add(p[0]); zs.Add(p[2]); }
+        foreach (var p in PointKinds.All.SelectMany(k => k.List(level)).Concat(level.Guards.Select(g => g.Position))) { xs.Add(p[0]); zs.Add(p[2]); }
         xs.Sort(); zs.Sort();
         int lo = (int)(xs.Count * 0.01f), hi = Math.Max(lo, xs.Count - 1 - (int)(xs.Count * 0.01f));
         const float pad = 6f;
@@ -377,7 +377,7 @@ public static class MapTool
         }
 
         report.Add("");
-        report.Add($"Jumps (from GameSettings; running, so {GameSettings.RunSpeed * GameSettings.RunJumpBoost:0.0} m/s across; peak {Peak:0.00} m; " +
+        report.Add($"Jumps (from GameSettings; running, so {GameSettings.RunSpeed * GameSettings.RunJumpBoost * GameSettings.JumpCarry:0.0} m/s across; peak {Peak:0.00} m; " +
                    $"step up {GameSettings.StepHeight} m without jumping):");
         foreach (float dh in new[] { -4f, -2f, -1f, 0f, 0.5f, 1f, Peak - 0.05f })
             report.Add($"  landing {dh,5:+0.00;-0.00;0.00} m: up to {MaxJump(dh):0.0} m across");
@@ -424,9 +424,8 @@ public static class MapTool
             if (!string.IsNullOrWhiteSpace(b.Say)) { Zone(b, $"story zone \"{(b.Say.Length > 40 ? b.Say[..40] + "..." : b.Say)}\""); count++; }
             if (!string.IsNullOrWhiteSpace(b.Collapse)) { Zone(b, $"sets off collapse \"{b.Collapse}\""); count++; }
         }
-        foreach (var t in level.Treasures) { Point(t, "treasure"); count++; }
-        foreach (var t in level.Glints) { Point(t, "glint"); count++; }
-        foreach (var t in level.AmmoPickups) { Point(t, "ammo"); count++; }
+        foreach (var k in PointKinds.All)
+            foreach (var t in k.List(level)) { Point(t, k.Word); count++; }
         if (count == 0) report.Add("  (no exits, checkpoints, story zones, treasure or ammo in this level)");
     }
 
@@ -556,9 +555,13 @@ public static class MapTool
             DrawRectangleLinesEx(r, 2.5f, col);
             DrawText(word, (int)r.X + 3, (int)r.Y + 3, 10, col);
         }
-        foreach (var t in level.Treasures) { DrawCircleV(new Vector2(PX(t[0]), PY(t[2])), 6f, new Color((byte)230, (byte)170, (byte)20, (byte)255)); DrawCircleLinesV(new Vector2(PX(t[0]), PY(t[2])), 6f, ink); }
-        foreach (var t in level.Glints) DrawCircleV(new Vector2(PX(t[0]), PY(t[2])), 3.5f, new Color((byte)240, (byte)200, (byte)60, (byte)255));
-        foreach (var t in level.AmmoPickups) DrawRectangleRec(new Rectangle(PX(t[0]) - 4, PY(t[2]) - 4, 8, 8), new Color((byte)90, (byte)110, (byte)40, (byte)255));
+        foreach (var k in PointKinds.All)   // pickups: a dot in their editor color
+            foreach (var t in k.List(level))
+            {
+                var at = new Vector2(PX(t[0]), PY(t[2]));
+                DrawCircleV(at, 5f, Theme.Hex(k.Color));
+                DrawCircleLinesV(at, 5f, ink);
+            }
         foreach (var e in level.Guards)
         {
             var p = new Vector2(PX(e.Position[0]), PY(e.Position[2]));
@@ -585,9 +588,10 @@ public static class MapTool
             (new Color((byte)40, (byte)170, (byte)60, (byte)160), "walk to"), (new Color((byte)230, (byte)200, (byte)20, (byte)190), "needs a jump"),
             (new Color((byte)240, (byte)120, (byte)20, (byte)200), "needs a ledge grab"), (new Color((byte)220, (byte)30, (byte)30, (byte)190), "can't reach"),
             (new Color((byte)90, (byte)90, (byte)96, (byte)140), "high top (scenery)"),
-            (new Color((byte)200, (byte)110, (byte)30, (byte)255), "climbable (outline)"), (new Color((byte)230, (byte)170, (byte)20, (byte)255), "treasure"),
+            (new Color((byte)200, (byte)110, (byte)30, (byte)255), "climbable (outline)"),
             (Color.Red, "enemy"), (new Color((byte)130, (byte)40, (byte)190, (byte)255), "exit"),
         };
+        key = key.Concat(PointKinds.All.DistinctBy(k => k.Color).Select(k => (Theme.Hex(k.Color), k.IsTreasure ? "treasure" : k.Word))).ToArray();
         for (int i = 0; i < key.Length; i++)
         {
             int x = L + i % 5 * 180, y = ky + 22 + i / 5 * 22;

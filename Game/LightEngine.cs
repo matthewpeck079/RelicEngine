@@ -97,26 +97,7 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
 
     sealed class Locs
     {
-        public int ShadowMap, LightVP, ShadowOn, ShadowTexel, ShadowSoft, Bounce, Specular, LightCount, LightPos, LightCol, Ps1Grid;
-    }
-
-    /// <summary>
-    /// For vertex shaders, the PS1 wobble: every corner snaps to the nearest low-resolution pixel, so models
-    /// jitter as the camera moves. ps1Grid is half the low resolution; zero = off (shadow map, palette pictures).
-    /// </summary>
-    public const string Ps1Vertex = @"
-uniform vec2 ps1Grid;
-vec4 ps1Snap(vec4 p)
-{
-    if (ps1Grid.x > 0.0 && p.w > 0.0) p.xy = floor(p.xy / p.w * ps1Grid + 0.5) / ps1Grid * p.w;
-    return p;
-}
-";
-
-    public static void SetPs1(bool on)
-    {
-        Vector2 grid = on && GameSettings.Ps1Look && PostProcess.Capturing != null ? PostProcess.Ps1Size() * 0.5f : Vector2.Zero;
-        foreach (var (s, l) in shaders.Values) SetShaderValue(s, l.Ps1Grid, grid, ShaderUniformDataType.Vec2);
+        public int ShadowMap, LightVP, ShadowOn, ShadowTexel, ShadowSoft, Bounce, Specular, LightCount, LightPos, LightCol;
     }
 
     readonly record struct Source(Vector3 Position, Vector3 Color, float Intensity, float Range, float Flicker, int Seed);
@@ -148,7 +129,6 @@ vec4 ps1Snap(vec4 p)
             ShadowSoft = GetShaderLocation(s, "shadowSoft"), Bounce = GetShaderLocation(s, "bounceColor"),
             Specular = GetShaderLocation(s, "specular"), LightCount = GetShaderLocation(s, "lightCount"),
             LightPos = GetShaderLocation(s, "lightPos"), LightCol = GetShaderLocation(s, "lightCol"),
-            Ps1Grid = GetShaderLocation(s, "ps1Grid"),
         };
         SetShaderValue(s, l.ShadowMap, ShadowUnit, ShaderUniformDataType.Int);
         SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
@@ -223,7 +203,6 @@ vec4 ps1Snap(vec4 p)
         Rlgl.EnableTexture(white.Id);
         Rlgl.ActiveTextureSlot(0);
         foreach (var (s, l) in shaders.Values) SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
-        SetPs1(false);
         shadow.Render(focus, sunDir, drawCasters);
         ResumeOuterTarget();
     }
@@ -245,7 +224,6 @@ vec4 ps1Snap(vec4 p)
         Rlgl.EnableTexture(white.Id);
         Rlgl.ActiveTextureSlot(0);
         foreach (var (s, l) in shaders.Values) SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
-        SetPs1(false);
         shadow.RenderCached(focus, sunDir, staticVersion, drawStatic, drawDynamic);
         ResumeOuterTarget();
     }
@@ -261,7 +239,6 @@ vec4 ps1Snap(vec4 p)
     /// <summary>No shadows or placed lights on anything drawn next (palette pictures); the next BeginFrame puts them back.</summary>
     public static void Neutral()
     {
-        SetPs1(false);
         foreach (var (s, l) in shaders.Values)
         {
             SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
@@ -285,7 +262,6 @@ vec4 ps1Snap(vec4 p)
             activeLights++;
         }
         bool shadows = ShadowsActive && shadow != null && shadow.Rendered;
-        SetPs1(true);
         if (shadows)
         {
             Rlgl.ActiveTextureSlot(ShadowUnit);
@@ -302,7 +278,7 @@ vec4 ps1Snap(vec4 p)
                 SetShaderValue(s, l.ShadowSoft, GameSettings.ShadowSoftness, ShaderUniformDataType.Float);
             }
             SetShaderValue(s, l.Bounce, bounce, ShaderUniformDataType.Vec3);
-            SetShaderValue(s, l.Specular, DevTools.Specular && !GameSettings.Ps1Look ? specularStrength : 0f, ShaderUniformDataType.Float);   // PS1: matte
+            SetShaderValue(s, l.Specular, DevTools.Specular ? specularStrength : 0f, ShaderUniformDataType.Float);
             SetShaderValue(s, l.LightCount, activeLights, ShaderUniformDataType.Int);
             if (activeLights > 0)
             {

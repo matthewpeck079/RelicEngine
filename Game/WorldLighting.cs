@@ -22,13 +22,12 @@ uniform mat4 mvp;
 out vec3 fragPos;
 out vec2 fragTexCoord;
 out vec4 fragColor;
-" + LightEngine.Ps1Vertex + @"
 void main()
 {
     fragPos = vertexPosition;          // batched shapes are already in world space
     fragTexCoord = vertexTexCoord;
     fragColor = vertexColor;
-    gl_Position = ps1Snap(mvp * vec4(vertexPosition, 1.0));
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
 }
 ";
 

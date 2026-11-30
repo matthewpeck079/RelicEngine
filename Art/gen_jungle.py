@@ -60,7 +60,7 @@ def is_clear(x, z, r=0):
     return all(math.hypot(x - cx, z - cz) > cr + r for cx, cz, cr in keep_clear)
 
 # ============================================================ the land: lowland, river, two plateaus, chasm, ravine
-W = 34   # the level runs x -34..34
+W = 40   # the ground runs x -40..40 (the valley's walls stand on it, wandering in and out; see LEFT and RIGHT)
 P1 = 9.0  # plateau height
 sections.append(("The land: lowland in the south, the river, the cliff up to the plateaus, the chasm and the ravine", [
     span(-W, W, -1, 0, -84, -41, GRASS, tag="ground", surface="ground"),                 # south lowland
@@ -117,6 +117,8 @@ south = []
 for i in range(9):
     x = rng.choice([-1, 1]) * rng.uniform(7, 16); z = rng.uniform(-54, -44)
     if is_clear(x, z, 3): south.append(rock(x, 0, z, rng.uniform(2, 4.5), rng.uniform(1.2, 3.2), rng.uniform(2, 4)))
+# A random boulder at (14.2, -48.1) sealed glint 1's pocket (flowbot: unreachable). Dropped after the draws so `rng` stays in step.
+south = [b for b in south if math.hypot(b["position"][0] - 15.6, b["position"][2] + 50.2) > 3]
 south.append(rock(12.5, 0, -48.5, 3.5, 2.6, 3, "glint-boulder"))   # glint 1 hides behind this one
 sections.append(("1. Boulders in the clearing", south))
 
@@ -185,7 +187,7 @@ crng = random.Random(606)
 def walk_through(b): b.update(solid=False, blocksCamera=False); return b
 wall_dress = []
 LIP_HEIGHT = 0.25   # GameSettings.LipHeight
-def carved_blocks(x0, x1, y0, y1):
+def carved_blocks(x0, x1, y0, y1, face=-6.6, facing=-1, into=None):
     """Blocks of varied size jutting a little out of the wall's face (z -6.6), between its rows of lips,
     each block its own shade and some with a carving. They stay well inside the lips' 0.3 m."""
     top = y1
@@ -198,7 +200,8 @@ def carved_blocks(x0, x1, y0, y1):
             if crng.random() < 0.7:                        # and gaps, where the wall itself shows
                 out = crng.choice((0.06, 0.12, 0.18))
                 h0 = band0 + crng.uniform(0, 0.15); h1 = band1 - crng.uniform(0, 0.15)
-                wall_dress.append(walk_through(span(x + 0.05, x + w - 0.05, h0, h1, -6.6 - out, -6.58, crng.choice(STONE + [MOSSY]), tag="carved-block", surface="stone")))   # plain stone: the ruin style's moss streaks look like tape on blocks this thin
+                za, zb = sorted((face + facing * out, face - facing * 0.02))
+                (wall_dress if into is None else into).append(walk_through(span(x + 0.05, x + w - 0.05, h0, h1, za, zb, crng.choice(STONE + [MOSSY]), tag="carved-block", surface="stone")))   # plain stone: the ruin style's moss streaks look like tape on blocks this thin
             x += w
         top -= 1.5
 carved_blocks(1.2, 7, 0, 6.0)        # the low wall
@@ -378,6 +381,8 @@ def base_at(z):
 
 clear(15, -14, 9)      # Art/scenarios/movement_checks.txt runs and jumps across this open lowland
 clear(0, -43.5, 3.5)   # the bank where the stepping-stone jump starts: the first stone has to stay in view
+clear(-11.5, -15.5, 4.5)   # the old expedition's camp (landmarks, below)
+clear(-16, 11, 5)          # the giant kapok tree
 vrng = random.Random(9090)   # the valley's own random stream
 CLIFF = ["#6E6B5C", "#66634F", "#76725F", "#716C5A"]
 valley = []
@@ -624,12 +629,12 @@ def near_glint(x, z, m): return any(math.hypot(x - gx, z - gz) < m for gx, gz in
 
 # More trees, back from the route: |x| >= 10, spaced like a forest, never by a ledge or a glint.
 jungle_trees = []
-for _ in range(400):
-    x, z = jrng.choice((-1, 1)) * jrng.uniform(10, W - 4), jrng.uniform(-82, 90)
+for _ in range(900):
+    x, z = jrng.choice((-1, 1)) * jrng.uniform(8, W - 4), jrng.uniform(-82, 90)
     y = ground_y(x, z)
     if not inside(x, z, 3): continue
     if y is None or near_edge(z, 3.5) or near_glint(x, z, 4) or not is_clear(x, z, 3): continue
-    if any(math.hypot(x - t["position"][0], z - t["position"][2]) < 4.2 for t in trees + jungle_trees): continue
+    if any(math.hypot(x - t["position"][0], z - t["position"][2]) < 3.4 for t in trees + jungle_trees): continue
     t = jrng.uniform(0.8, 1.5); h = jrng.uniform(13, 22)
     jungle_trees.append(box([R(x), R(y + h / 2), R(z)], [R(t), R(h), R(t)], jrng.choice(BARK), "tree", tag="tree", blocksCamera=False))
 sections.append(("The jungle proper: more trees, back from the route", jungle_trees))
@@ -641,7 +646,7 @@ for gx in [-W + 2 + 1.5 * i for i in range(int((2 * W - 3) / 1.5))]:
         y = ground_y(x, z)
         if y is None or near_edge(z, 1.2) or not is_clear(x, z, 0.8) or not inside(x, z, 1.0): continue
         side = min(1.0, max(0.0, (abs(x) - 3.0) / 8.0))                      # 0 down the middle, 1 from |x| = 11
-        if jrng.random() > 0.2 + 0.4 * side: continue                    # never a solid carpet: gaps of earth between
+        if jrng.random() > 0.28 + 0.52 * side: continue                    # never a solid carpet: gaps of earth between
         r = jrng.random()
         # Mostly ferns and grass; the big-leafed bushes were a sea of giant flat leaves, so only a few, as accents.
         kind = "fern" if r < 0.45 else "grass" if r < 0.72 else "broadleaf" if r < 0.92 else "bush"
@@ -778,6 +783,142 @@ for bank, into in ((-41.0, 1), (-23.0, -1)):      # into: which way the water is
 sections.append(("The river banks: stones at the waterline (walk-through)", bank_dress))
 decor.append(("The temple, overgrown: the fig's roots over the stone, vines down the tiers", roots + drape))
 
+# ============================================================ landmarks: one of each, seen from far, never repeated
+# (docs/inbound-shovel-tips.md, "Keep players oriented"). Somebody came this way before you: their riverboat lies
+# wrecked in the river, their camp is abandoned at the foot of the cliff. A giant kapok on the cliff top stands over
+# the whole canopy, and carved way-stones mark the two forks. Story told by things, not words: no new lines.
+# All walk-through where it could open a new way (the wreck, the stones), so the routes are exactly what they were.
+mrng = random.Random(8181)
+landmarks = []
+props = []
+# The wreck: an old riverboat, half sunk mid-river east of the stones, its wheelhouse still above the water.
+landmarks.append({"shape": "model", "position": [11.2, -2.75, -33.2], "size": [9.5, 2.7, 3.9], "model": "boat_hull", "turn": 1, "color": "#5E5240"})   # only its rim above the water
+landmarks.append({"shape": "model", "position": [13.6, -1.3, -33.1], "size": [2.4, 2.3, 2.6], "model": "boat_wheelhouse", "turn": 1, "color": "#6B6150"})   # half under
+# Years in the river: vines from the bank trees draped over it, ferns rooted on its rotten deck.
+for vx in (8.6, 11.0, 13.9):
+    landmarks.append({"shape": "rope", "points": [[vx - 0.4, 1.6, -36.0], [vx, 0.55, -34.6], [vx + 0.2, 0.42, -33.2], [vx - 0.1, 0.5, -31.8], [vx + 0.3, -0.35, -30.9]],
+                      "radius": 0.05, "color": "#3A5224"})
+for (fx, fz) in ((7.8, -33.6), (9.9, -32.7), (12.0, -33.8)):
+    landmarks.append({"shape": "fern", "position": [fx, 0.35, fz], "radius": 0.8, "count": 6, "seed": int(fx * 100)})
+landmarks.append({"shape": "cylinder", "position": [11.2, -0.39, -33.2], "radius": 4.8, "height": 0.02, "color": "#E8F0EE40", "outline": False})   # foam round it
+# The camp: a tarp on poles, crates, fuel drums, a cold fire ring, a lamp left burning low.
+CX, CZ = -11.5, -15.5
+for (px, pz) in ((-1.8, -1.5), (1.8, -1.5), (-1.8, 1.5), (1.8, 1.5)):
+    props.append(walk_through(box([CX + px, 1.1, CZ + pz], [0.12, 2.2, 0.12], BARK[0], tag="camp-pole", surface="bark")))
+props.append(walk_through(span(CX - 2.1, CX + 2.1, 2.2, 2.26, CZ - 1.8, CZ + 1.8, "#8C8467", tag="camp-tarp")))
+# The camp's gear is real physics (Core/RigidBodies.cs): walk into the crates and they shove along, knock the top one
+# off, shoot a drum and it jumps. Light: the crates are half empty, the drums and the tank empty.
+props += [box([CX - 1.0, 0.45, CZ + 0.9], [1.3, 0.9, 1.0], "#8E6A44", tag="camp-crate", model="crate", dynamic=True, mass=40),
+          box([CX - 1.0, 1.25, CZ + 0.9], [0.9, 0.7, 0.8], "#9C7A4E", tag="camp-crate", model="crate", dynamic=True, mass=20),
+          box([CX + 1.1, 0.4, CZ + 1.0], [1.1, 0.8, 0.9], "#8E6A44", tag="camp-crate", model="crate", dynamic=True, mass=35),
+          box([CX + 2.6, 0.55, CZ - 0.4], [0.8, 1.1, 0.8], "#5B6650", tag="camp-drum", model="barrel", dynamic=True, mass=25),
+          box([CX + 2.7, 0.5, CZ + 0.7], [0.75, 1.0, 0.75], "#6B5B45", tag="camp-drum", model="barrel", dynamic=True, mass=25),
+          box([CX - 2.7, 0.45, CZ - 0.9], [1.4, 0.9, 0.7], "#57604E", tag="camp-tank", model="gas_tank", dynamic=True, mass=60)]
+landmarks.append({"shape": "pebbles", "position": [CX + 0.6, 0, CZ - 3.6], "radius": 0.75, "count": 11, "seed": 81})   # the fire ring
+for k in range(2):
+    props.append(walk_through(box([CX + 0.6 + (k - 0.5) * 0.3, 0.12, CZ - 3.6], [1.1, 0.22, 0.22], BARK[1], tag="camp-firewood", model="fallen_log", turn=k)))
+landmarks.append({"shape": "lantern", "position": [CX + 1.8, 1.55, CZ - 1.5], "radius": 4.5, "color": "#FFC07A"})   # hung on a tarp pole (the crates move)
+# The giant kapok on the cliff top: the tallest thing in the jungle, its buttress roots spread over the ground.
+KX, KZ = -16.0, 11.0
+props.append(box([KX, P1 + 20, KZ], [3.6, 40, 3.6], BARK[0], "tree", tag="kapok", blocksCamera=False))   # twice the jungle's height
+for k in range(8):
+    a = k / 8 * math.tau + mrng.uniform(-0.2, 0.2); dx, dz = math.cos(a), math.sin(a)
+    landmarks.append({"shape": "rope", "points": [[R(KX + dx * 1.2), R(P1 + 3.2), R(KZ + dz * 1.2)], [R(KX + dx * 2.2), R(P1 + 1.0), R(KZ + dz * 2.2)], [R(KX + dx * 3.6), R(P1 + 0.1), R(KZ + dz * 3.6)]],
+                      "radius": R(mrng.uniform(0.28, 0.42)), "color": BARK[0]})
+# Way-stones at the forks: the river (the stones, or the fallen tree east) and the cliff (the carvings, or the stairs).
+for (wx, wz, wy) in ((4.6, -44.6, 0.0), (15.2, -44.8, 0.0), (9.6, -10.6, 0.0)):
+    props.append(walk_through(box([wx, wy + 0.8, wz], [0.6, 1.6, 0.6], STONE[1], "ruin", tag="way-stone", model="pillar_broken")))
+    landmarks.append({"shape": "glyphs", "position": [wx, wy + 0.95, wz - 0.31], "size": [0.45, 0.9, 0.06], "color": "#A39D84", "seed": int(wx * 10 + 500)})
+# Banana plants: big ragged leaves, a different silhouette from everything else, in a few clumps beside the way.
+for _ in range(60):
+    if sum(1 for d in landmarks if d.get("model") == "plant_banana") >= 16: break
+    x, z = mrng.choice((-1, 1)) * mrng.uniform(3.8, 12), mrng.uniform(-56, 44)
+    y = ground_y(x, z)
+    if y is None or near_edge(z, 2) or not inside(x, z, 2) or not is_clear(x, z, 1.5) or near_glint(x, z, 3): continue
+    for _ in range(mrng.randint(1, 3)):
+        bx, bz = x + mrng.uniform(-1.2, 1.2), z + mrng.uniform(-1.2, 1.2)
+        hgt = mrng.uniform(2.4, 3.6)
+        landmarks.append({"shape": "model", "position": [R(bx), y, R(bz)], "size": [R(hgt * 0.7), R(hgt), R(hgt * 0.7)], "model": "plant_banana", "turn": mrng.randint(0, 3)})
+sections.append(("Landmarks: the camp of the expedition before you, the giant kapok, way-stones at the forks", props))
+decor.append(("Landmarks: the wrecked riverboat, the camp's fire and lamp, the kapok's roots, carvings, banana plants", landmarks))
+# ============================================================ more life: lianas through the canopy, the river's surface
+# The lianas were only strung between the first few trees (most now stand outside the valley): string them between
+# all the trees, near neighbours at similar heights. And the river was one flat sheet: lily pads and floating leaves
+# in the slack water along the banks, never on the crossings.
+qrng = random.Random(6262)
+canopy = []
+all_trees = [t for t in trees + jungle_trees if t["tag"] == "tree"]
+tops = [(t["position"][0], t["position"][1] - t["size"][1] / 2, t["position"][2], t["size"][1]) for t in all_trees]
+pairs = [(a, b) for i, a in enumerate(tops) for b in tops[i + 1:] if 4 < math.hypot(a[0] - b[0], a[2] - b[2]) < 11 and abs(a[1] - b[1]) < 1]
+qrng.shuffle(pairs)
+for a, b in pairs[:70]:
+    ya, yb = a[1] + a[3] * qrng.uniform(0.45, 0.7), b[1] + b[3] * qrng.uniform(0.45, 0.7)
+    mid = [(a[0] + b[0]) / 2, min(ya, yb) - qrng.uniform(1.0, 2.5), (a[2] + b[2]) / 2]   # sagging between them
+    canopy.append({"shape": "liana", "points": [[R(a[0]), R(ya), R(a[2])], [R(v) for v in mid], [R(b[0]), R(yb), R(b[2])]],
+                   "radius": R(qrng.uniform(0.035, 0.07)), "color": qrng.choice(["#3A5224", "#4A5A2A", "#33461F", "#55603A"])})
+for bank, into in ((-41.0, 1), (-23.0, -1)):
+    for _ in range(40):
+        x = qrng.uniform(-22, right_at(bank) - 2)
+        if abs(x) < 3.5 or abs(x - 18) < 3 or abs(abs(x) - 5.4) < 1.5 or 6 < x < 16.5: continue   # the crossings, the vine trees, the wreck
+        z = bank + into * qrng.uniform(0.6, 3.5)
+        canopy.append({"shape": "cylinder", "position": [R(x), -0.385, R(z)], "radius": R(qrng.uniform(0.25, 0.55)), "height": 0.015,
+                       "color": qrng.choice(["#3E5A2A", "#4A6630", "#55702F", "#6B6A34"]), "outline": False})
+decor.append(("More life: lianas through the canopy, lily pads and leaves on the slack water", canopy))
+# The cliff foot was a bare lawn: kept clear of anything solid (the movement tests run and jump across it), but plants
+# don't collide (you walk through them, they part), so a meadow of ferns and grass, thinning toward the path.
+for gx in [-17 + 1.4 * i for i in range(int(52 / 1.4))]:
+    for gz in [-22 + 1.4 * i for i in range(int(13 / 1.4))]:
+        x, z = gx + qrng.uniform(-0.6, 0.6), gz + qrng.uniform(-0.6, 0.6)
+        if not inside(x, z, 1.5) or abs(x - (-2 + (z + 14) * 0.1)) < 2.8: continue   # the trail up to the climb
+        if x > 12 and z > -10.2: continue                                            # the stairway and its rubble
+        if math.hypot(x - CX, z - CZ) < 4.0 or math.hypot(x - 9.6, z + 10.6) < 1.2: continue   # the camp, the way-stone
+        near_path = min(1.0, max(0.0, (abs(x) - 3) / 7))
+        if qrng.random() > 0.25 + 0.45 * near_path: continue
+        r = qrng.random()
+        kind = "fern" if r < 0.45 else "grass" if r < 0.8 else "broadleaf"
+        foliage[kind].append([R(x), 0, R(z), R(qrng.uniform(0.75, 1.15)), R(qrng.uniform(0, 360))])
+# ============================================================ the north half, dressed
+# The chasm's climbing wall was one flat 16 m panel and the ravine's two the same: carved blocks jutting out between
+# their lips like the cliff's. The temple's sides were long plain faces over bare ground: fallen blocks and rubble
+# along their foot, ferns and grass, and more vines down them. All walk-through; every climb is what it was.
+krng = random.Random(7373)
+north_dress = []
+carved_blocks(-8, 8, 0, P1, face=28.4, facing=-1, into=north_dress)        # the chasm's far wall (faces south)
+carved_blocks(-14, -6, 3.5, P1, face=42.4, facing=-1, into=north_dress)    # the ravine's far wall
+carved_blocks(-14, -6, 3.5, P1, face=37.6, facing=1, into=north_dress)     # the ravine's near wall (faces north)
+north_green = []
+for x in range(-7, 8, 2):                                                   # roots hanging down the chasm wall
+    if krng.random() < 0.7:
+        length = krng.uniform(2.5, 7)
+        north_green.append({"shape": "rope", "points": [[x + krng.uniform(-0.4, 0.4), P1, 28.32], [x + krng.uniform(-0.3, 0.3), P1 - length * 0.5, 28.26], [x + krng.uniform(-0.3, 0.3), P1 - length, 28.3]],
+                            "radius": R(krng.uniform(0.03, 0.06)), "color": krng.choice(["#3A5224", "#4A5A2A", "#5A4A30"])})
+for _ in range(16):                                                         # the chasm floor: plants, stones, leaf litter
+    x, z = krng.uniform(-10, 10), krng.uniform(20, 27.6)
+    if abs(x) < 2.2 or math.hypot(x - 9, z - 24) < 1.5: continue
+    north_green.append({"shape": krng.choice(["fern", "groundcover", "pebbles", "grass"]), "position": [R(x), 0, R(z)], "radius": R(krng.uniform(0.7, 1.4)), "count": krng.randint(6, 24)})
+for (hx, z0, z1, base) in ((16, 52, 84, T), (12, 55, 81, T + 3)):           # the temple's sides
+    for sx in (-1, 1):
+        z = z0 + 2
+        while z < z1 - 1:
+            r = krng.random()
+            if r < 0.35:                                                    # a fallen block, half sunk in the ground
+                w = krng.uniform(1.0, 1.8)
+                north_dress.append(walk_through(box([R(sx * (hx + krng.uniform(0.6, 1.4))), R(base + w * 0.3), R(z)], [R(w), R(w * 0.8), R(w * 0.9)],
+                                                    krng.choice(STONE), "ruin", tag="temple-fallen-block", model="carved_block", turn=krng.randint(0, 3))))
+            elif r < 0.55:
+                north_dress.append(walk_through(box([R(sx * (hx + krng.uniform(0.6, 1.6))), R(base + 0.3), R(z)], [1.4, 0.6, 1.1], krng.choice(STONE), "ruin", tag="rubble", model="rubble", turn=krng.randint(0, 3))))
+            if base == T:                                                   # plants at the foot of the first tier
+                kind = krng.choice(["fern", "fern", "grass", "broadleaf"])
+                foliage[kind].append([R(sx * (hx + krng.uniform(0.4, 2.4))), base, R(z + krng.uniform(-1, 1)), R(krng.uniform(0.8, 1.2)), R(krng.uniform(0, 360))])
+            length = krng.uniform(1.2, 2.8)                                 # vines down the side
+            vx = sx * (hx + 0.05)
+            north_green.append({"shape": "rope", "points": [[R(vx), base + 3, R(z)], [R(vx), R(base + 3 - length * 0.5), R(z + 0.1)], [R(vx), R(base + 3 - length), R(z)]],
+                                "radius": R(krng.uniform(0.03, 0.05)), "color": krng.choice(["#3A5224", "#4A5A2A", "#33461F"])})
+            z += krng.uniform(2.2, 3.6)
+for (x, y, z) in ((3.5, 0, 24.5), (-9, 3.5, 40)):                          # sunbeams down into the chasm and the ravine
+    north_green.append({"shape": "lightshaft", "points": [[R(x + 4), R(y + 24), R(z - 3)], [R(x), R(y), R(z)]], "radius": 2.4, "color": "#FFF0C024"})
+sections.append(("The north half, dressed: carved blocks on the chasm and ravine walls, fallen stone round the temple", north_dress))
+decor.append(("The north half, dressed: roots down the chasm wall, its floor's plants, vines down the temple's sides", north_green))
 # ============================================================ write it
 out = [
     "// Jungle: \"Searching for El Dorado\". Made by Art/gen_jungle.py (edit that, not this file, then run it again).",

@@ -1,0 +1,98 @@
+{
+  "notes": [
+    {
+      "pitch": 62,
+      "start": 0,
+      "length": 0.1,
+      "velocity": 0.8
+    },
+    {
+      "pitch": 69,
+      "start": 0.16,
+      "length": 0.12,
+      "velocity": 0.95
+    }
+  ],
+  "length": 0.3,
+  "tail": 0.3,
+  "mono": true,
+  "normalize": 0.3,
+  "fx": [
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.04
+    }
+  ],
+  "chain": [
+    {
+      "plugin": "uaudio_polymax",
+      "params": {
+        "Polyphony": "POLY",
+        "Master Volume": "47",
+        "Osc 1 Shape": 0,
+        "Osc 1 Volume": "80",
+        "Osc 1 Coarse Tune": "0",
+        "Osc 1 Fine Tune": "0.00",
+        "Osc 1 FM Amount": "0",
+        "Osc 2 Shape": 0.5,
+        "Osc 2 Volume": "25",
+        "Osc 2 Coarse Tune": "12",
+        "Osc 2 Fine Tune": "0.00",
+        "Osc 2 Sync": "0.00",
+        "Noise Volume": "0",
+        "Filter Mode": "LP",
+        "Filter Cutoff Freq": "1.50 k",
+        "Filter Resonance": "0",
+        "Filter Env Amt": "30",
+        "Filter Key Follow": "0%",
+        "Filter LFO Amt": 0.5,
+        "Pitch Mod": 0.5,
+        "Osc1 Shape Mod": 0.5,
+        "Osc2 Shape Mod": 0.5,
+        "Osc1 FM Mod": "0.00",
+        "Osc2 Sync Mod": "0.00",
+        "Mod Wheel Amt": 0,
+        "Amp Env Attack": ".001",
+        "Amp Env Decay": "0.18",
+        "Amp Env Sustain": "0%",
+        "Amp Env Release": "0.10",
+        "Amp Env Velocity": "60%",
+        "Filter Env Attack": ".001",
+        "Filter Env Decay": "0.12",
+        "Filter Env Sustain": "0%",
+        "Filter Env Velocity": "50%",
+        "Glide Rate": "0",
+        "Mod FX Enable": "OFF",
+        "Space FX Amount": "0"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-Q 3",
+      "params": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "150 Hz",
+        "Band 1 Dynamic Range": "0.00 dB",
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "High Cut",
+        "Band 2 Frequency": "7000 Hz",
+        "Band 2 Dynamic Range": "0.00 dB",
+        "Band 3 Used": "Unused",
+        "Band 4 Used": "Unused",
+        "Band 5 Used": "Unused"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-R 2",
+      "params": {
+        "Space": "400.00 ms",
+        "Mix": "8.0%",
+        "Distance": "25.0%",
+        "Predelay": "0.00 ms"
+      }
+    }
+  ],
+  "out": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_climb_1.wav",
+  "png": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_climb_1.png"
+}

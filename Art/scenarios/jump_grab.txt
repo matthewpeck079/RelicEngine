@@ -1,0 +1,19 @@
+# A jogging jump at a 2.5 m climbable wall grabs its top edge (the test level's measuring range, east).
+# Debug drawing shows the grab check.
+level test_level.json
+debugdraw on
+at 63.5 0.05 52
+face 0 -1
+camera 0 0.25 5          # behind: "forward" (camera-relative) is toward the wall
+waituntil player.State == Grounded 2
+record grab_try every 2
+trace grab_try
+hold forward
+wait 0.6
+press jump
+waituntil player.State == Hanging 1.5
+stop
+expect player.State == Hanging
+expect player.Position.Z ~ 47.37 0.1      # hanging against the wall's face (z 47)
+shot grab_end
+events grab_events

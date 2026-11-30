@@ -3,7 +3,9 @@
 # Tucked behind that stack while the first boat (starboard) comes in and its crew open fire: no hits.
 level boat_level.json
 wait 0.3
-at 2.55 2.1 -5.5
+at 0.26 7.78 5.63      # the crane lookout: spotting the boats starts the fight
+wait 0.2
+at 0.98 1.95 -7.23
 face 1 0
 waituntil count.EnemyBoat >= 1 40
 wait 8
@@ -16,5 +18,29 @@ wait 2
 expect player.Health == 100
 wait 2
 expect player.Health == 100
-events cover_events
 shot starboard_cover
+
+# Fighting from it: hugging the stack, your own shots hit it too (it's a wall both ways), so step out to shoot.
+# The boat has stopped by now and its crew stand still on it.
+expect game.TestKills == 0
+wait 3               # let the boat settle where it stopped
+at 0.98 1.95 -6.0
+press weapon2
+hold aim
+wait 0.4
+look at 27.3 1.8 4.7
+hold fire            # short bursts: a long spray spreads too wide at 25 m
+wait 0.7
+release fire
+wait 0.4
+look at 27.3 1.8 4.7
+hold fire
+wait 0.7
+release fire
+wait 0.4
+look at 27.3 1.8 4.7
+hold fire
+wait 0.7
+release all
+expect game.TestKills >= 1
+events cover_events

@@ -217,6 +217,7 @@ public sealed class PlayerShooting : Entity
             target.TakeDamage(def.Damage, end);
             HitMarkerTimer = GameSettings.HitMarkerTime;
         }
+        else if (hit?.Owner is RigidBody body) PhysicsProps.Shot(body, shotDir, end);   // a crate jumps when you shoot it
 
         float recoil = def.RecoilDegrees * MathF.PI / 180f;
         if (IsAiming) recoil *= GameSettings.AimRecoilMultiplier;

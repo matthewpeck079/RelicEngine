@@ -33,16 +33,19 @@ public static class LevelItems
 
     public static float WaterY(LevelData l) => l.WaterLevel ?? 0f;
 
+    /// <summary>The row in Game/PointKinds.cs for a kind placed at one point (treasure, glint, ammo...), or null.</summary>
+    public static PointKind? Point(Kind k) => PointKinds.Find(k.ToString());
+    public static Kind KindOf(PointKind p) => Enum.Parse<Kind>(p.Id);
+
     /// <summary>Everything in the level, in outliner order.</summary>
     public static IEnumerable<Sel> All(LevelData l)
     {
         yield return new Sel(Kind.Spawn, 0);
         for (int i = 0; i < l.Boxes.Count; i++) yield return new Sel(Kind.Box, i);
         for (int i = 0; i < l.Decor.Count; i++) yield return new Sel(Kind.Decor, i);
-        for (int i = 0; i < l.Glints.Count; i++) yield return new Sel(Kind.Glint, i);
-        for (int i = 0; i < l.Treasures.Count; i++) yield return new Sel(Kind.Treasure, i);
+        foreach (var p in PointKinds.All)
+            for (int i = 0; i < p.List(l).Count; i++) yield return new Sel(KindOf(p), i);
         for (int i = 0; i < l.Guards.Count; i++) yield return new Sel(Kind.Guard, i);
-        for (int i = 0; i < l.AmmoPickups.Count; i++) yield return new Sel(Kind.Ammo, i);
         if (l.EnemyWaves != null)
             for (int i = 0; i < l.EnemyWaves.Lanes.Count; i++) yield return new Sel(Kind.Lane, i);
         if (l.RpgAmbush != null) yield return new Sel(Kind.Rpg, 0);
@@ -51,13 +54,11 @@ public static class LevelItems
 
     public static bool Exists(LevelData l, Sel s) => s.Kind switch
     {
+        _ when Point(s.Kind) is { } p => s.Index < p.List(l).Count,
         Kind.Box => s.Index < l.Boxes.Count,
         Kind.Decor => s.Index < l.Decor.Count,
-        Kind.Glint => s.Index < l.Glints.Count,
-        Kind.Treasure => s.Index < l.Treasures.Count,
         Kind.Spawn => true,
         Kind.Guard => s.Index < l.Guards.Count,
-        Kind.Ammo => s.Index < l.AmmoPickups.Count,
         Kind.Lane => l.EnemyWaves != null && s.Index < l.EnemyWaves.Lanes.Count,
         Kind.Rpg => l.RpgAmbush != null,
         Kind.Plane => l.RescuePlane != null,
@@ -130,6 +131,7 @@ public static class LevelItems
 
     public static string Name(LevelData l, Sel s)
     {
+        if (Point(s.Kind) is { } pk) return $"{pk.Label} {s.Index + 1}";
         switch (s.Kind)
         {
             case Kind.Box:
@@ -147,10 +149,7 @@ public static class LevelItems
                 var d = l.Decor[s.Index];
                 return d.Shape == "model" && !string.IsNullOrEmpty(d.Model) ? Pretty(d.Model) + "  (scenery)" : Pretty(d.Shape);
             }
-            case Kind.Glint: return $"Hidden treasure {s.Index + 1}";
-            case Kind.Treasure: return $"Treasure {s.Index + 1}";
             case Kind.Guard: return $"Enemy {s.Index + 1}  ·  {l.Guards[s.Index].Type}";
-            case Kind.Ammo: return $"Ammo {s.Index + 1}";
             case Kind.Spawn: return "Player start";
             case Kind.Lane: return $"Enemy boat route {s.Index + 1}";
             case Kind.Rpg: return "RPG boat";
@@ -168,12 +167,11 @@ public static class LevelItems
     /// <summary>A color per kind, used for the outliner dots and the 3D markers.</summary>
     public static Color KindColor(LevelData l, Sel s) => s.Kind switch
     {
+        _ when Point(s.Kind) is { } p => Theme.Hex(p.Color),
         Kind.Box => l.Boxes[s.Index].HasBehavior ? EventColor(l.Boxes[s.Index])
                   : l.Boxes[s.Index].Hidden ? Theme.Hex(0x47B5C9) : Theme.Hex(0xA89F8A),
         Kind.Guard => Theme.Hex(0xE5534B),
-        Kind.Ammo => Theme.Hex(0x9AAF5C),
         Kind.Decor => Theme.Hex(0x6FA35A),
-        Kind.Glint or Kind.Treasure => Theme.Hex(0xF2C14E),
         Kind.Spawn => Theme.Hex(0x5DBB63),
         Kind.Lane => Theme.Hex(0xE88B3D),
         Kind.Rpg => Theme.Hex(0xD9534F),
@@ -185,6 +183,11 @@ public static class LevelItems
 
     public static BoundingBox Bounds(LevelData l, Sel s)
     {
+        if (Point(s.Kind) is { } pk)
+        {
+            Vector3 p = V(pk.List(l)[s.Index]);
+            return new BoundingBox(p + pk.BoxMin, p + pk.BoxMax);
+        }
         switch (s.Kind)
         {
             case Kind.Box: return ToBox(l.Boxes[s.Index].Bounds());
@@ -194,13 +197,6 @@ public static class LevelItems
                 Vector3 p = V(l.Guards[s.Index].Position);
                 return new BoundingBox(p + new Vector3(-0.4f, 0, -0.4f), p + new Vector3(0.4f, 1.85f, 0.4f));
             }
-            case Kind.Ammo:
-            {
-                Vector3 p = V(l.AmmoPickups[s.Index]);
-                return new BoundingBox(p + new Vector3(-0.3f, 0, -0.2f), p + new Vector3(0.3f, 0.35f, 0.2f));
-            }
-            case Kind.Glint: return Around(V(l.Glints[s.Index]) + new Vector3(0, 0.15f, 0), 0.3f);
-            case Kind.Treasure: return Around(V(l.Treasures[s.Index]) + new Vector3(0, 0.3f, 0), 0.35f);
             case Kind.Spawn:
             {
                 Vector3 p = V(l.PlayerSpawn);
@@ -310,6 +306,13 @@ public static class LevelItems
 
     public static void Move(LevelData l, Sel s, Vector3 d)
     {
+        if (Point(s.Kind) is { } pk)
+        {
+            var list = pk.List(l);
+            list[s.Index] = Fix3(list[s.Index]);
+            Add(list[s.Index], d);
+            return;
+        }
         switch (s.Kind)
         {
             case Kind.Box: l.Boxes[s.Index].Position = Fix3(l.Boxes[s.Index].Position); Add(l.Boxes[s.Index].Position, d); break;
@@ -321,10 +324,7 @@ public static class LevelItems
                 for (int i = 0; i < item.Points.Count; i++) { item.Points[i] = Fix3(item.Points[i]); Add(item.Points[i], d); }
                 break;
             }
-            case Kind.Glint: l.Glints[s.Index] = Fix3(l.Glints[s.Index]); Add(l.Glints[s.Index], d); break;
-            case Kind.Treasure: l.Treasures[s.Index] = Fix3(l.Treasures[s.Index]); Add(l.Treasures[s.Index], d); break;
             case Kind.Guard: l.Guards[s.Index].Position = Fix3(l.Guards[s.Index].Position); Add(l.Guards[s.Index].Position, d); break;
-            case Kind.Ammo: l.AmmoPickups[s.Index] = Fix3(l.AmmoPickups[s.Index]); Add(l.AmmoPickups[s.Index], d); break;
             case Kind.Spawn: l.PlayerSpawn = Fix3(l.PlayerSpawn); Add(l.PlayerSpawn, d); break;
             case Kind.Lane:
             {
@@ -471,12 +471,10 @@ public static class LevelItems
     {
         Sel? copy = s.Kind switch
         {
+            _ when Point(s.Kind) is { } p => AddTo(p.List(l), (float[])Fix3(p.List(l)[s.Index]).Clone(), s.Kind),
             Kind.Box => AddTo(l.Boxes, LevelLoader.CloneItem(l.Boxes[s.Index]), Kind.Box),
             Kind.Decor => AddTo(l.Decor, LevelLoader.CloneItem(l.Decor[s.Index]), Kind.Decor),
-            Kind.Glint => AddTo(l.Glints, (float[])Fix3(l.Glints[s.Index]).Clone(), Kind.Glint),
-            Kind.Treasure => AddTo(l.Treasures, (float[])Fix3(l.Treasures[s.Index]).Clone(), Kind.Treasure),
             Kind.Guard => AddTo(l.Guards, LevelLoader.CloneItem(l.Guards[s.Index]), Kind.Guard),
-            Kind.Ammo => AddTo(l.AmmoPickups, (float[])Fix3(l.AmmoPickups[s.Index]).Clone(), Kind.Ammo),
             Kind.Lane => AddTo(l.EnemyWaves!.Lanes, LevelLoader.CloneItem(l.EnemyWaves.Lanes[s.Index]), Kind.Lane),
             _ => null,
         };
@@ -501,14 +499,12 @@ public static class LevelItems
 
     public static void Delete(LevelData l, Sel s)
     {
+        if (Point(s.Kind) is { } pk) { pk.List(l).RemoveAt(s.Index); return; }
         switch (s.Kind)
         {
             case Kind.Box: l.Boxes.RemoveAt(s.Index); break;
             case Kind.Decor: l.Decor.RemoveAt(s.Index); break;
-            case Kind.Glint: l.Glints.RemoveAt(s.Index); break;
-            case Kind.Treasure: l.Treasures.RemoveAt(s.Index); break;
             case Kind.Guard: l.Guards.RemoveAt(s.Index); break;
-            case Kind.Ammo: l.AmmoPickups.RemoveAt(s.Index); break;
             case Kind.Lane: l.EnemyWaves!.Lanes.RemoveAt(s.Index); break;
             case Kind.Rpg: l.RpgAmbush = null; break;
             case Kind.Plane: l.RescuePlane = null; break;

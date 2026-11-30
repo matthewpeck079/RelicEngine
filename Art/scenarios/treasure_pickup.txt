@@ -1,17 +1,17 @@
 # Picking up treasure is a moment (Inbound Shovel's "juice the moments that matter: pickups"):
 # gold sparks burst from it, the view narrows a touch and eases back, and the game holds a short beat.
-# The jungle glint on the ground at (9, 0, 24).
-level jungle_level.json
-at 9 0.05 24.6
+# The test level's glint on the ground at (25, 0, 110).
+level test_level.json
+at 25 0.05 110.6
 face 0 -1
 camera 70 0.2 4         # from the side, so the burst in front of the player isn't hidden behind them
 waituntil player.State == Grounded 2
-expect count.TreasureGlint == 8
+expect count.TreasureGlint == 4
 shot before
 press interact
 wait 0.15
 shot sparkle
-expect count.TreasureGlint == 7
+expect count.TreasureGlint == 3
 expect game.treasureCollected == 1
 expect game.effects.sparks.Count >= 20
 expect camera.BaseFov < 58.5

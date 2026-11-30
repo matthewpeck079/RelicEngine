@@ -1,0 +1,37 @@
+# The boat's last set piece: the RPG rocket hits and she goes down. The sea climbs over the deck (sinkSeconds 40,
+# up to sinkTo 7.48 m); only the crane top stays dry. Get caught and you're dragged under and it starts again from
+# where the rocket hit you; reach the crane top and you watch her go under, then the cutscene and the jungle.
+# The fight is skipped here (every enemy defeated through the F3 menu's own action) so the RPG boat comes at once.
+level boat_level.json
+at 0.26 7.78 5.63                         # the lookout starts the fight...
+wait 0.2
+at spawn
+waituntil count.EnemyBoat >= 1 10
+debug Enemy boats: End the boat fight
+waituntil hud.Subtitle.Length == 45 40  # the gunner aims: "Is that... oh, you have got to be kidding me."
+shot rpg_aims
+waituntil game.TestRpg.Sinking == true 10
+expect hud.Subtitle.Length == 30        # "She's going down! Get up high!"
+shot rocket_hit
+
+# Standing still on deck: the sea covers the deck, then your head, and the sinking starts again.
+wait 14
+shot deck_awash
+waituntil game.TestRpg.SinkRestarts == 1 15
+expect player.Position.Y ~ 1.95 0.2      # back where the rocket hit
+
+# Up the crane before the water: escaped, she goes under, then the cutscene and the jungle.
+at -1.3 2.28 5.63
+face 1 0
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+waituntil player.State == Grounded 8
+release all
+camera free
+waituntil game.TestRpg.Escaped == true 10
+wait 1
+shot going_under
+wait 9                                  # the rest of the watch, the cutscene card, the jungle loading
+expect game.LevelFile == jungle_level.json

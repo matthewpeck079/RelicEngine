@@ -264,27 +264,6 @@ void main()
 }
 ";
 
-    // The PS1 look, in place of FXAA: big square pixels, and bright, clean candy colour (the flat pastel look
-    // of late-90s children's games) cut to 16 shades a channel with an ordered dither.
-    const string Ps1Fs = @"#version 330
-in vec2 uv;
-uniform sampler2D texture0;
-uniform vec2 res;             // the low resolution, in pixels
-out vec4 finalColor;
-void main()
-{
-    const float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-    vec2 cell = floor(uv * res);
-    vec3 c = texture(texture0, (cell + 0.5) / res).rgb;
-    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    c = clamp(mix(vec3(l), c, 1.12), 0.0, 1.0);   // a little more colour (1.35 turned the greens neon)
-    c = c * 0.95 + 0.035;                         // lifted a touch, so shadows are soft colour instead of black (more lift washed it out)
-
-    float dither = bayer[int(mod(cell.x, 4.0)) + int(mod(cell.y, 4.0)) * 4] / 16.0;
-    finalColor = vec4(floor(c * 15.0 + dither) / 15.0, 1.0);   // 16 shades a channel
-}
-";
-
     sealed class Pass
     {
         public Shader Shader;
@@ -306,7 +285,7 @@ void main()
     const int BloomMips = 6;
     int width, height;
     bool ok;
-    readonly Pass ao, rays, bloomDown, bloomUp, composite, fxaa, ps1;
+    readonly Pass ao, rays, bloomDown, bloomUp, composite, fxaa;
 
     public PostProcess()
     {
@@ -316,18 +295,9 @@ void main()
         bloomUp = new Pass(BloomUpFs);
         composite = new Pass(CompositeFs);
         fxaa = new Pass(FxaaFs);
-        ps1 = new Pass(Ps1Fs);
     }
 
     public bool Ok => ok;
-
-    /// <summary>The PS1 look's low resolution: the frame divided by a whole number, to about Ps1Lines rows.</summary>
-    public static Vector2 Ps1Size()
-    {
-        int w = GetScreenWidth(), h = GetScreenHeight();
-        if (EngineApp.Instance?.Target is RenderTexture2D t) { w = t.Texture.Width; h = t.Texture.Height; }
-        return new Vector2(w, h) / Math.Max(1, (int)MathF.Round(h / (float)GameSettings.Ps1Lines));
-    }
 
     void EnsureSize()
     {
@@ -399,7 +369,7 @@ void main()
     public void Unload()
     {
         Free();
-        foreach (var p in new[] { ao, rays, bloomDown, bloomUp, composite, fxaa, ps1 }) UnloadShader(p.Shader);
+        foreach (var p in new[] { ao, rays, bloomDown, bloomUp, composite, fxaa }) UnloadShader(p.Shader);
         if (Capturing == this) Capturing = null;
     }
 
@@ -424,7 +394,6 @@ void main()
         Capturing = null;
         EndTextureMode();
         look ??= new LightingData();
-        bool fancy = !GameSettings.Ps1Look;   // the PS1 look has simple lighting: no AO, glow or sun shafts
 
         float near = (float)Rlgl.GetCullDistanceNear(), far = (float)Rlgl.GetCullDistanceFar();
         float tanHalf = MathF.Tan(camera.FovY * 0.5f * MathF.PI / 180f), aspect = width / (float)height;
@@ -433,7 +402,7 @@ void main()
         // Ambient occlusion (half size)
         BeginTextureMode(aoRt);
         ClearBackground(Color.White);
-        if (fancy && DevTools.AmbientOcclusion && look.AmbientOcclusion > 0f)
+        if (DevTools.AmbientOcclusion && look.AmbientOcclusion > 0f)
         {
             ao.Set("nearPlane", near); ao.Set("farPlane", far); ao.Set("tanHalfFov", tanHalf); ao.Set("aspect", aspect);
             ao.Set("radius", GameSettings.AoRadius);
@@ -447,7 +416,7 @@ void main()
         Vector3 fwd = Vector3.Normalize(camera.Target - camera.Position);
         Vector3 L = Vector3.Normalize(sunDir);
         float facing = Vector3.Dot(fwd, L);
-        float raysAmount = fancy && DevTools.SunShafts ?look.SunShafts * Math.Clamp((facing + 0.15f) / 0.6f, 0f, 1f) : 0f;
+        float raysAmount = DevTools.SunShafts ?look.SunShafts * Math.Clamp((facing + 0.15f) / 0.6f, 0f, 1f) : 0f;
         BeginTextureMode(raysRt);
         ClearBackground(Color.Black);
         if (raysAmount > 0.001f)
@@ -466,7 +435,7 @@ void main()
         EndTextureMode();
 
         // Bloom: down the chain (13-tap filtered halvings), then back up it (tent upsamples added on top).
-        bool bloom = fancy && DevTools.Bloom && look.Bloom > 0f;
+        bool bloom = DevTools.Bloom && look.Bloom > 0f;
         if (bloom)
         {
             for (int i = 0; i < BloomMips; i++)
@@ -501,7 +470,7 @@ void main()
         composite.Tex("bloomTex", bloomMips[0].Texture);
         composite.Tex("raysTex", raysRt.Texture);
         composite.Set("aoTexel", new Vector2(1f / aoRt.Texture.Width, 1f / aoRt.Texture.Height));
-        composite.Set("aoStrength", fancy && DevTools.AmbientOcclusion ? Math.Clamp(look.AmbientOcclusion, 0f, 1f) : 0f);
+        composite.Set("aoStrength", DevTools.AmbientOcclusion ? Math.Clamp(look.AmbientOcclusion, 0f, 1f) : 0f);
         composite.Set("bloomStrength", bloom ? look.Bloom * GameSettings.BloomMix : 0f);
         composite.Set("toneMapper", GameSettings.ToneMapper);
         composite.Set("agxGain", GameSettings.AgxGain);
@@ -518,14 +487,8 @@ void main()
 
         // Out to the screen (or the screenshot), anti-aliased
         LightEngine.ResumeOuterTarget();
-        Pass last = fxaa;
-        if (GameSettings.Ps1Look)
-        {
-            last = ps1;
-            ps1.Set("res", Ps1Size());
-        }
-        else fxaa.Set("texel", new Vector2(1f / width, 1f / height));
-        BeginShaderMode(last.Shader);
+        fxaa.Set("texel", new Vector2(1f / width, 1f / height));
+        BeginShaderMode(fxaa.Shader);
         DrawTexturePro(final.Texture, new Rectangle(0, 0, width, -height), new Rectangle(0, 0, width, height), Vector2.Zero, 0f, Color.White);
         EndShaderMode();
     }

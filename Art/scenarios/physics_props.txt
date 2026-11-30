@@ -1,0 +1,23 @@
+# Physics props (Game/PhysicsProps.cs, Core/RigidBodies.cs): the test level's camp crates and barrels are real rigid
+# bodies. Walking into them shoves them along (the player is blocked, never shoved), and once left alone they settle.
+level test_level.json
+at 36.0 0.05 63.2         # behind the east barrel (30 kg), with open ground beyond it
+face 1 0
+camera 0 0.25 6
+waituntil player.State == Grounded 2
+expect game.props.AwakeCount == 0          # at rest where the level put them
+shot camp_before
+record push every 3
+trace push
+hold forward
+wait 2.5
+release all
+stop
+get game.props.FarthestMoved
+expect game.props.FarthestMoved > 0.5      # something got shoved
+expect player.Position.Y < 0.3             # still on the ground (walked into them, not up onto them)
+wait 4
+get game.props.AwakeCount
+expect game.props.AwakeCount == 0          # and it all settled again
+events push_events
+shot camp_after

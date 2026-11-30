@@ -301,9 +301,8 @@ internal sealed class FlowBot
         field = new FlowField(world, g, MoveRadius);
         goals.Clear();
         void Point(string name, float[] at) => goals.Add(new Goal { Name = name, At = new Vector3(at[0], at[1], at[2]), Node = NearestNode(new Vector3(at[0], at[1], at[2]), 1.6f) });
-        foreach (var t in level.Treasures) Point("treasure", t);
-        foreach (var t in level.Glints) Point("glint", t);
-        foreach (var t in level.AmmoPickups) Point("ammo", t);
+        foreach (var k in PointKinds.All)
+            foreach (var t in k.List(level)) Point(k.Word, t);
         foreach (var b in level.Boxes.Where(b => !string.IsNullOrWhiteSpace(b.GoToLevel)))
         {
             var a = b.Bounds();

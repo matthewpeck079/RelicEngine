@@ -19,9 +19,8 @@ stop
 expect player.Position.Y ~ 0.8 0.05       # on top of the step
 shot mantle_top
 
-# 2. Vault: the jungle's fallen trunk (1 m high, 1.2 m deep) at the landing. Over it in one move, still running.
-level jungle_level.json
-at 0 0.05 -72
+# 2. Vault: the test level's fallen log (1 m high, 1.2 m deep) in the south. Over it in one move, still running.
+at 0 0.05 112
 face 0 1
 camera 0 0.3 6
 waituntil player.State == Grounded 2
@@ -29,9 +28,9 @@ record vault every 2
 trace vault
 hold forward run
 waituntil player.State == Vaulting 3
-expect player.Vaults == 1
+expect player.Vaults == 2                 # the mantle in part 1, then this one
 waituntil player.State == Grounded 1
-expect player.Position.Z > -66.3          # landed past the trunk's far side
+expect player.Position.Z > 121.6          # landed past the log's far side
 expect player.Position.Y ~ 0 0.05
 expect player.Velocity.hlength > 5        # came out of it still running
 release all
@@ -39,16 +38,16 @@ wait 0.5
 stop
 shot vault_over
 
-# 3. Standing pressed against the trunk: pushing on doesn't vault (it needs a run-up); a jump still gets you on top.
-at 0 0.05 -67.97
+# 3. Standing pressed against the log: pushing on doesn't vault (it needs a run-up); a jump still gets you on top.
+at 0 0.05 119.645         # touching the log (face at z 120): any gap is a run-up at GroundAcceleration 60
 face 0 1
 camera 0 0.3 6
 waituntil player.State == Grounded 2
 hold forward
 wait 1
-expect player.Vaults == 1                 # still just the one from part 2
-expect player.Position.Z < -67.6          # still on the near side
+expect player.Vaults == 2                 # still just the two
+expect player.Position.Z < 119.7          # still on the near side
 press jump
 wait 0.6
 release all
-expect player.Position.Y ~ 1 0.05          # jumped up onto the trunk
+expect player.Position.Y ~ 1 0.05          # jumped up onto the log

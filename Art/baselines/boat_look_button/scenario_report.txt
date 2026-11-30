@@ -1,0 +1,36 @@
+Scenario boat_look_button.txt
+
+    31    0.517s  line 4   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 1.50 1.96 -6.25, Grounded
+    61    1.017s  line 6   PASS game.TestLooks.Current == null player at 1.50 1.96 -6.25, Grounded
+    61    1.017s  line 9   at 0 2.93 7.3                      player at 0.00 2.93 7.30, Airborne
+    62    1.033s  line 10  face 0 -1                          player at 0.00 3.10 7.30, Grounded
+    62    1.033s  line 11  camera 0                           player at 0.00 3.10 7.30, Grounded
+    82    1.367s  line 12  camera free                        player at 0.00 3.10 7.30, Grounded
+    82    1.367s  line 13  wait 0.5                           player at 0.00 3.10 7.30, Grounded
+   112    1.867s  line 14  PASS game.TestLooks.Current != null player at 0.00 3.10 7.30, Grounded
+   112    1.867s  line 15  hold look                          player at 0.00 3.10 7.30, Grounded
+   113    1.883s  line 16  wait 1.5                           player at 0.00 3.10 7.30, Grounded
+   203    3.383s  line 17  release all                        player at 0.00 3.10 7.30, Grounded
+   203    3.383s  line 18  get camera.Yaw = 2.7368            player at 0.00 3.10 7.30, Grounded
+   203    3.383s  line 19  PASS camera.Yaw ~ 2.73             player at 0.00 3.10 7.30, Grounded
+   203    3.383s  line 20  shot look_island                   player at 0.00 3.10 7.30, Grounded
+   203    3.383s  line 23  at 0 5.0 -0.2                      player at 0.00 5.00 -0.20, Airborne
+   204    3.400s  line 24  wait 0.5                           player at 0.00 5.00 -0.20, Airborne
+   234    3.900s  line 25  hold look                          player at 0.00 4.95 -0.20, Grounded
+   235    3.917s  line 26  wait 1.5                           player at 0.00 4.95 -0.20, Grounded
+   325    5.417s  line 27  release all                        player at 0.00 4.95 -0.20, Grounded
+   325    5.417s  line 28  shot look_crane                    player at 0.00 4.95 -0.20, Grounded
+   325    5.417s  line 31  at 0.26 7.78 5.63                  player at 0.26 7.78 5.63, Airborne
+   326    5.433s  line 32  wait 0.2                           player at 0.26 7.78 5.63, Grounded
+   338    5.633s  line 33  at spawn                           player at 1.50 1.96 -6.25, Airborne
+   506    8.433s  line 34  PASS waituntil count.EnemyBoat >= 1: 167 frames player at 1.50 1.96 -6.25, Grounded
+   506    8.433s  line 35  debug Enemy boats: End the boat fight player at 1.50 1.96 -6.25, Grounded
+  1933   32.217s  line 36  PASS waituntil game.TestRpg.LookTarget != null: 1427 frames player at 1.50 1.96 -6.25, Grounded
+  1933   32.217s  line 37  hold look                          player at 1.50 1.96 -6.25, Grounded
+  1934   32.233s  line 38  wait 1                             player at 1.50 1.96 -6.25, Grounded
+  1994   33.233s  line 39  release all                        player at 1.50 1.96 -6.25, Grounded
+  1994   33.233s  line 40  shot look_gunner                   player at 1.50 1.96 -6.25, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

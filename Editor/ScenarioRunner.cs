@@ -13,7 +13,7 @@ namespace RelicEngine.Editor;
 /// look at. It's a replay (fixed 1/60 s frames, seeded chance), so the same script gives the same pictures every time.
 ///
 /// One command a line; # starts a comment. Times are in seconds, distances in meters.
-///   level jungle_level.json     load a level (the first one is loaded before the script starts)
+///   level test_level.json       load a level (the first one is loaded before the script starts)
 ///   at 3 0.05 -2  |  at spawn   stand the player's feet here, still
 ///   face 0 1                    turn the player to face this way (x z)
 ///   camera 180 0.25 3           hold the camera this many degrees round the player (0 behind, 90 their left,
@@ -25,6 +25,7 @@ namespace RelicEngine.Editor;
 ///   press jump                  press once
 ///   look 90 [down]              turn the camera with the mouse, degrees right (and down); look at x z: toward a point;
 ///                               look at x y z: the crosshair on that point (aim first: hold aim)
+///   mouse dx dy frames          raw mouse movement: dx, dy pixels every frame for that many frames
 ///   wait 0.5                    let the game run
 ///   waitfor grounded 3          run until the player is in this state (grounded, airborne, hanging...), at most 3 s
 ///   shot name                   save a picture: name.png
@@ -46,6 +47,7 @@ namespace RelicEngine.Editor;
 ///                               name.csv: arrivals, state changes, damage, shots, zones, story lines (Core/EventLog.cs)
 /// Tuning:
 ///   set JumpVelocity 8.2        change a GameSettings number from here on (Game/Tunables.cs); "--set Name=Value"
+///   debug Enemy boats: End the boat fight   run an F3 menu story action (menu title: action; starts of names will do)
 ///                               on the command line does it from the start
 /// Places: "at tag hull" stands the player on top of the first box tagged hull; "at spawn" at the level start.
 /// Everything that happened, with where the player was, goes in scenario_report.txt.
@@ -296,6 +298,28 @@ public static class ScenarioRunner
                     Log($"set {w[1]} {Tunables.Format(before)} -> {Tunables.Format(Tunables.Get(w[1]))}");
                     break;
 
+                case "debug":
+                {
+                    // An F3 menu story action: "debug Enemy boats: End the boat fight" (title: action, case and endings loose).
+                    string rest = string.Join(' ', w.Skip(1));
+                    int colon = rest.IndexOf(':');
+                    if (game == null || colon < 0) { error = "debug needs a game and \"<menu title>: <action>\""; break; }
+                    string title = rest[..colon].Trim(), label = rest[(colon + 1)..].Trim();
+                    var panel = game.Entities.OfType<IStoryDebug>().FirstOrDefault(d => d.DebugTitle.StartsWith(title, StringComparison.OrdinalIgnoreCase));
+                    (string Label, Action Run)? action = null;
+                    foreach (var a in panel?.DebugActions ?? Enumerable.Empty<(string, Action)>())
+                        if (a.Label.StartsWith(label, StringComparison.OrdinalIgnoreCase)) { action = a; break; }
+                    if (panel == null || action == null)
+                    {
+                        error = panel == null ? $"no F3 story panel \"{title}\" ({string.Join(", ", game.Entities.OfType<IStoryDebug>().Select(d => d.DebugTitle))})"
+                                              : $"\"{panel.DebugTitle}\" has no action \"{label}\" now ({string.Join(", ", panel.DebugActions.Select(a => a.Label))})";
+                        break;
+                    }
+                    action.Value.Run();
+                    Log($"debug {panel.DebugTitle}: {action.Value.Label}");
+                    break;
+                }
+
                 case "get":
                     if (w.Length < 2) { error = "get needs a name"; break; }
                     Log($"get {w[1]} = {Probe.Show(Probe.Read(game, w[1]))}");
@@ -337,6 +361,18 @@ public static class ScenarioRunner
                     if (strip.Active) strip.Save(folder, report);
                     if (trace.Active) trace.Save(folder, report);
                     break;
+
+                case "mouse":
+                {
+                    // "mouse dx dy frames": the mouse moves dx, dy pixels every frame for that many frames (raw input,
+                    // recorded like a player's: mouse acceleration and sensitivity apply).
+                    var inv = CultureInfo.InvariantCulture;
+                    if (w.Length < 4 || !float.TryParse(w[1], NumberStyles.Float, inv, out float mx) || !float.TryParse(w[2], NumberStyles.Float, inv, out float my)
+                        || !int.TryParse(w[3], out int mouseFrames)) { error = "mouse needs dx dy frames"; break; }
+                    for (int i = 0; i < mouseFrames; i++) { Input.FakeMouseDelta = new Vector2(mx, my); yield return 1; }
+                    Input.FakeMouseDelta = Vector2.Zero;
+                    break;
+                }
 
                 case "look":
                 {
@@ -545,7 +581,7 @@ public static class ScenarioRunner
             if (CropBox(app, image.Width, image.Height) is var (x, y, w, h))
             {
                 ImageCrop(ref image, new Rectangle(x, y, w, h));
-                ImageResizeNN(ref image, 192, 240);   // square pixels: what the PS1 look really looks like, bigger
+                ImageResizeNN(ref image, 192, 240);   // square pixels, so the strips stay crisp
             }
             else ImageResizeNN(ref image, image.Width / 4, image.Height / 4);
             tiles.Add((image, Clock.Now - startTime));

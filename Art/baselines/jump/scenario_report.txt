@@ -1,21 +1,22 @@
 Scenario jump.txt
 
     31    0.517s  line 3   level jungle_level.json (already open) player at 0.00 0.00 -76.00, Grounded
-    31    0.517s  line 5   at 22 0.05 -14                     player at 22.00 0.05 -14.00, Airborne
-    32    0.533s  line 6   face -1 0                          player at 22.00 0.05 -14.00, Airborne
-    32    0.533s  line 7   camera 90 0.1 5                    player at 22.00 0.05 -14.00, Airborne
-    52    0.867s  line 8   hold right run                     player at 22.00 0.00 -14.00, Grounded
-    53    0.883s  line 9   wait 0.6                           player at 21.99 0.00 -14.00, Grounded
-    89    1.483s  line 10  record running_jump every 2: cropped round the player (220x275 px) player at 18.17 0.00 -14.00, Grounded
-    89    1.483s  line 11  trace running_jump                 player at 18.17 0.00 -14.00, Grounded
-    89    1.483s  line 12  press jump                         player at 18.17 0.00 -14.00, Grounded
-    90    1.500s  line 13  wait 0.1                           player at 18.01 0.12 -14.00, Airborne
-   129    2.150s  line 14  waitfor Grounded: 33 frames        player at 11.67 0.00 -14.00, Grounded
-   129    2.150s  line 15  wait 0.4                           player at 11.67 0.00 -14.00, Grounded
-   153    2.550s  line 16  release all                        player at 8.51 0.00 -14.00, Grounded
-   153    2.550s  line 17  stop running_jump, running_jump    player at 8.51 0.00 -14.00, Grounded
+    31    0.517s  line 4   set FaceCamera True -> False       player at 0.00 0.00 -76.00, Grounded
+    31    0.517s  line 6   at 22 0.05 -14                     player at 22.00 0.05 -14.00, Airborne
+    32    0.533s  line 7   face -1 0                          player at 22.00 0.05 -14.00, Airborne
+    32    0.533s  line 8   camera 90 0.1 5                    player at 22.00 0.05 -14.00, Airborne
+    52    0.867s  line 9   hold right run                     player at 22.00 0.00 -14.00, Grounded
+    53    0.883s  line 10  wait 0.6                           player at 21.99 0.00 -14.00, Grounded
+    89    1.483s  line 11  record running_jump every 2: cropped round the player (216x270 px) player at 17.66 0.00 -14.00, Grounded
+    89    1.483s  line 12  trace running_jump                 player at 17.66 0.00 -14.00, Grounded
+    89    1.483s  line 13  press jump                         player at 17.66 0.00 -14.00, Grounded
+    90    1.500s  line 14  wait 0.1                           player at 17.46 0.13 -14.00, Airborne
+   121    2.017s  line 15  waitfor Grounded: 25 frames        player at 11.07 0.00 -14.00, Grounded
+   121    2.017s  line 16  wait 0.4                           player at 11.07 0.00 -14.00, Grounded
+   145    2.417s  line 17  release all                        player at 7.82 0.00 -14.00, Grounded
+   145    2.417s  line 18  stop running_jump, running_jump    player at 7.82 0.00 -14.00, Grounded
        strip running_jump.png: 4 rows x 8
-       trace running_jump.csv: 64 frames. Airborne 0.65s -> Grounded 0.42s
-       peak 1.16 m above the start, airborne 0.65s, moved 9.50 m across, top speed 9.75 m/s, ended -0.12 m up
+       trace running_jump.csv: 56 frames. Airborne 0.52s -> Grounded 0.42s
+       peak 0.98 m above the start, airborne 0.52s, moved 9.64 m across, top speed 12.38 m/s, ended -0.13 m up
 
 Done.

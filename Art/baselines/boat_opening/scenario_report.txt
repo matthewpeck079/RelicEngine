@@ -1,17 +1,17 @@
 Scenario boat_opening.txt
 
-    31    0.517s  line 3   level boat_level.json (already open) player at 0.00 2.10 -5.00, Grounded
-    31    0.517s  line 4   camera 0                           player at 0.00 2.10 -5.00, Grounded
-    51    0.850s  line 5   wait 0.2                           player at 0.00 2.10 -5.00, Grounded
-    63    1.050s  line 6   PASS hud.Subtitle.Length == 79     player at 0.00 2.10 -5.00, Grounded
-    63    1.050s  line 7   hold forward                       player at 0.00 2.10 -5.00, Grounded
-    64    1.067s  line 8   wait 1.5                           player at -0.00 2.10 -4.99, Grounded
-   154    2.567s  line 9   release all                        player at -0.00 2.80 1.52, Grounded
-   154    2.567s  line 10  wait 1                             player at -0.00 2.80 1.52, Grounded
-   214    3.567s  line 12  PASS hud.Subtitle.Length == 79     player at -0.00 2.80 1.89, Grounded
-   214    3.567s  line 13  PASS hud.SubtitleShowing == true   player at -0.00 2.80 1.89, Grounded
-   360    6.000s  line 14  PASS waituntil hud.Subtitle.Length == 71: 146 frames player at -0.00 2.80 1.89, Grounded
-   360    6.000s  line 15  shot coffin_line                   player at -0.00 2.80 1.89, Grounded
+    31    0.517s  line 3   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
+    31    0.517s  line 4   camera 0                           player at 1.50 1.96 -6.25, Grounded
+    51    0.850s  line 5   wait 0.2                           player at 1.50 1.96 -6.25, Grounded
+    63    1.050s  line 6   PASS hud.Subtitle.Length == 79     player at 1.50 1.96 -6.25, Grounded
+    63    1.050s  line 7   hold forward                       player at 1.50 1.96 -6.25, Grounded
+    64    1.067s  line 8   wait 1.5                           player at 1.49 1.96 -6.25, Grounded
+   154    2.567s  line 9   release all                        player at -2.60 1.96 -6.25, Grounded
+   154    2.567s  line 10  wait 1                             player at -2.60 1.96 -6.25, Grounded
+   214    3.567s  line 12  PASS hud.Subtitle.Length == 79     player at -2.60 1.96 -6.25, Grounded
+   214    3.567s  line 13  PASS hud.SubtitleShowing == true   player at -2.60 1.96 -6.25, Grounded
+   360    6.000s  line 14  PASS waituntil hud.Subtitle.Length == 71: 146 frames player at -2.60 1.96 -6.25, Grounded
+   360    6.000s  line 15  shot coffin_line                   player at -2.60 1.96 -6.25, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

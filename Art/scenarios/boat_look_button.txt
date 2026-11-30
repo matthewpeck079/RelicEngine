@@ -1,0 +1,40 @@
+# The look button (Uncharted's "look" prompt): near something worth seeing, "Hold F to look" comes up and holding
+# it swings the camera there. On the boat: the uncharted island from the bow, the crane top from the roof, the
+# incoming boats from the lookout, and the RPG gunner while he takes aim.
+level boat_level.json
+wait 0.5
+expect game.TestLooks.Current == null      # nothing to look at by the spawn
+
+# The bow: facing back down the deck, hold F and the camera turns round to the island.
+at 0 2.93 7.3
+face 0 -1
+camera 0
+camera free
+wait 0.5
+expect game.TestLooks.Current != null
+hold look
+wait 1.5
+release all
+get camera.Yaw
+expect camera.Yaw ~ 2.73 0.12             # atan2(-dx, -dz) toward (-110, 15, 265): looking out past the bow, port side
+shot look_island
+
+# The roof: the crane top.
+at 0 5.0 -0.2
+wait 0.5
+hold look
+wait 1.5
+release all
+shot look_crane
+
+# The RPG gunner, while he takes aim (a story beat's point beats the level's).
+at 0.26 7.78 5.63
+wait 0.2
+at spawn
+waituntil count.EnemyBoat >= 1 10
+debug Enemy boats: End the boat fight
+waituntil game.TestRpg.LookTarget != null 40
+hold look
+wait 1
+release all
+shot look_gunner

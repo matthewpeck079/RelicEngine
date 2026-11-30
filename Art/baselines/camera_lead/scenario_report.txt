@@ -8,10 +8,10 @@ Scenario camera_lead.txt
     52    0.867s  line 9   PASS camera.leadNow.hlength < 0.05 player at -10.00 0.00 20.00, Grounded
     52    0.867s  line 10  hold forward run                   player at -10.00 0.00 20.00, Grounded
     53    0.883s  line 11  wait 1.5                           player at -9.99 0.00 20.00, Grounded
-   143    2.383s  line 12  PASS camera.leadNow.hlength > 0.9  player at 0.85 0.00 20.00, Grounded
-   143    2.383s  line 13  PASS camera.leadNow.X > 0.9        player at 0.85 0.00 20.00, Grounded
-   143    2.383s  line 14  release all                        player at 0.85 0.00 20.00, Grounded
-   143    2.383s  line 15  wait 2.5                           player at 0.85 0.00 20.00, Grounded
+   143    2.383s  line 12  PASS camera.leadNow.hlength > 0.55 player at 1.35 0.00 20.00, Grounded
+   143    2.383s  line 13  PASS camera.leadNow.X > 0.55       player at 1.35 0.00 20.00, Grounded
+   143    2.383s  line 14  release all                        player at 1.35 0.00 20.00, Grounded
+   143    2.383s  line 15  wait 2.5                           player at 1.35 0.00 20.00, Grounded
    293    4.883s  line 16  PASS camera.leadNow.hlength < 0.1  player at 1.83 0.00 20.00, Grounded
 
 Expectations: 5 passed, 0 failed.

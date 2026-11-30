@@ -1,0 +1,36 @@
+# The climbing course (the test level, north): up the ladder to the top of its block; then the lip wall's side
+# leap: hang on the first ledge and jump right across the 1.5 m gap to the next one.
+level test_level.json
+# 1. The ladder: walk into it, climb, step off on top (6 m).
+at 26 0.05 -67
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+expect player.State == OnPole
+waituntil player.State == Grounded 8
+release all
+wait 0.3
+expect player.Position.Y ~ 6 0.1
+shot ladder_top
+# 2. Side leap: grab the first leap ledge (top 2.2 m), then jump with D to the one 1.5 m to the right.
+at -21 0.05 -67
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+expect player.State == Hanging
+expect player.Position.X < -19.9
+hold right               # shimmy to the ledge's right end, then leap from there
+wait 0.6
+press jump
+wait 0.2
+waitfor hanging 2
+release all
+expect player.State == Hanging
+expect player.Position.X > -18.6           # on the next ledge (x -18.5 to -16.5)
+shot side_leap

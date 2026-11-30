@@ -15,10 +15,10 @@ public static class ModelSets
     public const string FlatRock = "rock_b";
     public const string TallRock = "rock_c";
     public static readonly string[] Trees = { "tree_a", "tree_b", "tree_c", "tree_d" };
-    // Real foliage: Poly Haven plant scans arranged by Art/build_foliage.py (the old hand-made plant_banana,
-    // plant_fern and plant_bush are still there for anything that asks for them by name).
+    // Real foliage: Megascans plant scans from Fab, clumped by Art/build_real.py (plant_banana, plant_fern and
+    // plant_bush are still there for anything that asks for them by name).
     public static readonly string[] BigLeafPlants = { "plant_fern_real", "plant_fern_real_b", "plant_anthurium" };
-    // Bushes are foliage cards (see Art/build_foliage.py): a few hundred triangles each, lit as one rounded mass.
+    // Bushes: clumps of Taro scans, ~1-2k triangles each (Art/build_real.py).
     public static readonly string[] Bushes = { "bush_a", "bush_b", "bush_c" };
     public const string GrassClump = "plant_grass";
 
@@ -52,15 +52,8 @@ public static class ModelLibrary
 
     public static string Folder => Path.Combine(AppContext.BaseDirectory, "Content", "Models");
 
-    /// <summary>
-    /// Where a model's file is. With the PS1 look on, the low-poly copy in Models/ps1 (from Art/build_ps1.py)
-    /// if there is one. Models are loaded once, so switching the look takes a restart to change them.
-    /// </summary>
-    public static string PathFor(string name)
-    {
-        string ps1 = Path.Combine(Folder, "ps1", name + ".glb");
-        return GameSettings.Ps1Look && File.Exists(ps1) ? ps1 : Path.Combine(Folder, name + ".glb");
-    }
+    /// <summary>Where a model's file is.</summary>
+    public static string PathFor(string name) => Path.Combine(Folder, name + ".glb");
 
     static Entry? Get(string name)
     {
@@ -84,7 +77,7 @@ public static class ModelLibrary
                         if (tex.Id > 1 && tex.Mipmaps <= 1)
                         {
                             GenTextureMipmaps(ref tex);
-                            SetTextureFilter(tex, GameSettings.Ps1Look ? TextureFilter.Point : TextureFilter.Trilinear);
+                            SetTextureFilter(tex, TextureFilter.Trilinear);
                             model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture = tex;
                         }
                     }
@@ -283,11 +276,8 @@ out vec2 fragTexCoord;
 out vec4 fragColor;
 out vec3 fragNormal;
 out float fragShade;
-noperspective out vec2 affineUv;   // PS1 textures: no perspective correction, so they swim
-" + LightEngine.Ps1Vertex + @"
 void main()
 {
-    affineUv = vertexTexCoord;
     vec3 wp = vec3(matModel * vec4(vertexPosition, 1.0));
     vec3 disp = vec3(0.0);
     // Plants are darker low down, inside the clump where little light gets in.
@@ -315,7 +305,7 @@ void main()
     fragTexCoord = vertexTexCoord;
     fragColor = vertexColor;
     fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
-    gl_Position = ps1Snap(mvp * vec4(local, 1.0));
+    gl_Position = mvp * vec4(local, 1.0);
 }
 ";
 
@@ -326,8 +316,6 @@ in vec2 fragTexCoord;
 in vec4 fragColor;
 in vec3 fragNormal;
 in float fragShade;
-noperspective in vec2 affineUv;
-uniform vec2 ps1Grid;     // set = the PS1 look is on
 uniform float leaf;       // 1 leaves (sunlight shines through them from behind), 2 foliage cards (normals kept as built)
 uniform vec2 fade;        // foliage: fades out (dithered) between these distances; 0, 0 = never
 uniform vec2 nearFade;    // foliage, the game's view only: gone nearer the camera than x, whole from y; 0, 0 = never
@@ -349,10 +337,11 @@ void main()
 {
     // Blender exports vertex colors in linear space; bring them back to display colors.
     vec3 vcol = pow(max(fragColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
-    vec4 base = texture(texture0, ps1Grid.x > 0.0 ? affineUv : fragTexCoord) * colDiffuse * vec4(vcol, fragColor.a);
+    vec4 base = texture(texture0, fragTexCoord) * colDiffuse * vec4(vcol, fragColor.a);
     if (base.a < 0.45) discard;                     // foliage cards: only the leaves, not the card around them
-    bool leafy = leaf > 0.0;   // only leaves dissolve near the camera or in its way (stems, rocks and people never)
-    if (fade.y > 0.0 || (leafy && (nearFade.y > 0.0 || seeThrough.w > 0.0)))
+    bool leafy = leaf > 0.0;   // only leaves dissolve near the camera; rocks and people never
+    bool seeThru = leafy || surface == 4;   // leaves and tree trunks (bark) dissolve in the camera's way: trees don't push the camera in, so a trunk could hide you
+    if (fade.y > 0.0 || (leafy && nearFade.y > 0.0) || (seeThru && seeThrough.w > 0.0))
     {
         // Far foliage dissolves away in a fine pattern instead of popping out (screen-door fade); so does foliage
         // right in front of the camera, so a bush the camera backs into never fills the screen with flat leaves.
@@ -360,9 +349,9 @@ void main()
         float dist = length(cameraPos - fragPos);
         float f = fade.y > 0.0 ? clamp((dist - fade.x) / max(fade.y - fade.x, 0.001), 0.0, 1.0) : 0.0;
         if (leafy && nearFade.y > 0.0) f = max(f, 1.0 - clamp((dist - nearFade.x) / max(nearFade.y - nearFade.x, 0.001), 0.0, 1.0));
-        if (leafy && seeThrough.w > 0.0)
+        if (seeThru && seeThrough.w > 0.0)
         {
-            // A tube from the camera to the player: leaves inside it (short of the player) dissolve, softly at its wall.
+            // A tube from the camera to the player: leaves and trunks inside it (short of the player) dissolve, softly at its wall.
             vec3 seg = seeThrough.xyz - cameraPos;
             float t = clamp(dot(fragPos - cameraPos, seg) / max(dot(seg, seg), 0.0001), 0.0, 1.0);
             float off = length(fragPos - (cameraPos + seg * t));

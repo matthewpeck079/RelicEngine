@@ -146,7 +146,7 @@ const VIEWS = { front: [0, 10], side: [90, 10], back: [180, 10], three_quarter: 
 export default [
   {
     name: "model_list",
-    description: "Every model in Content/Models (and ps1/): file, size, last change. Then model_inspect one.",
+    description: "Every model in Content/Models: file, size, last change. Then model_inspect one.",
     inputSchema: { type: "object", properties: {} },
     async run(_a, ctx) {
       const list = walk(path.join(ctx.root, "Content", "Models"), ctx.root).filter((f) => f.endsWith(".glb")).sort();
@@ -178,12 +178,12 @@ export default [
   },
   {
     name: "model_build",
-    description: "Rebuild models with the project's Blender scripts: assets (build_assets.py: rocks, trees, props, boat), foliage (build_foliage.py), explorer (build_explorer.py: the player; ps1:true for the PS1 version), ps1 (build_ps1.py: low-poly copies + 64x64 textures). only = comma-separated model names.",
-    inputSchema: { type: "object", required: ["which"], properties: { which: { type: "string", enum: ["assets", "foliage", "explorer", "ps1"] }, only: { type: "string" }, ps1: { type: "boolean" }, timeout: { type: "integer" } } },
+    description: "Rebuild models with the project's Blender scripts: assets (build_assets.py: rocks, trees, props, boat), foliage (build_foliage.py), explorer (build_explorer.py: the player). only = comma-separated model names.",
+    inputSchema: { type: "object", required: ["which"], properties: { which: { type: "string", enum: ["assets", "foliage", "explorer"] }, only: { type: "string" }, timeout: { type: "integer" } } },
     async run(a, ctx) {
       const file = path.join(ctx.root, "Art", `build_${a.which}.py`);
       if (a.only) a.only.split(",").forEach((n) => ctx.safeName(n.trim()));
-      const r = await blender(ctx, file, a.which === "explorer" && a.ps1 ? ["--ps1"] : [], { only: a.only, timeoutSec: a.timeout ?? 1800 });
+      const r = await blender(ctx, file, [], { only: a.only, timeoutSec: a.timeout ?? 1800 });
       return { text: `build_${a.which}.py exit ${r.code}${r.timedOut ? " (timed out)" : ""}\n${tail(r)}`, isError: r.code !== 0 || /Traceback/.test(r.stdout + r.stderr) };
     },
   },

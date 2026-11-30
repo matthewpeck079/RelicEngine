@@ -64,6 +64,14 @@ public static class Hud
         if (waitingTurn.Count == 0 && Free) SayLines(text); else waitingTurn.Enqueue(text);
     }
     static readonly Queue<string> waitingTurn = new();
+
+    /// <summary>A line that only makes sense right now (an enemy's shout): said if nothing is waiting or still being read, else dropped.</summary>
+    public static bool SayIfFree(string text)
+    {
+        if (waitingTurn.Count > 0 || !Free) return false;
+        SayLines(text);
+        return true;
+    }
     static bool Free => !SubtitleShowing || notice || (nextLines.Count == 0 && subtitleAge >= LineTime(subtitle));
 
     /// <summary>The rows of a message (blank rows dropped).</summary>
@@ -147,13 +155,15 @@ public static class Hud
         promptAlpha = MathF.Min(1f, promptAlpha + RelicEngine.Core.Clock.Delta * 14f);   // (Update fades it out when it stops being drawn)
         float a = promptAlpha;
         const float size = 24f;
-        // "Press E to pick up" -> [E] pick up
+        // "Press E to pick up" -> [E] Pick up, "Hold F to look" -> [F] Hold to look
         string key = "E", words = text;
-        if (text.StartsWith("Press ") && text.Length > 8 && text[7] == ' ')
+        int sp = text.IndexOf(' ');
+        if ((text.StartsWith("Press ") || text.StartsWith("Hold ")) && text.Length > sp + 3 && text[sp + 2] == ' ')
         {
-            key = text.Substring(6, 1);
-            words = text[8..];
+            key = text.Substring(sp + 1, 1);
+            words = text[(sp + 3)..];
             if (words.StartsWith("to ")) words = words[3..];
+            if (text.StartsWith("Hold ")) words = "Hold to " + words;
         }
         words = char.ToUpperInvariant(words[0]) + words[1..];
         int w = GetScreenWidth(), h = GetScreenHeight();

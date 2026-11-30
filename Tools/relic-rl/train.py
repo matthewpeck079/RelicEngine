@@ -1,5 +1,5 @@
 """Train EA-style curiosity playtesting bots on a level (PPO, stable-baselines3), several games at once.
-   python train.py --game-dir <copy of the built game> --level jungle_level.json --run-dir <folder> [--steps 2000000]
+   python train.py --game-dir <copy of the built game> --level test_level.json --run-dir <folder> [--steps 2000000]
    [--envs 6] [--minutes 0] [--frames 4] [--max-steps 1500] [--device cpu] [--resume]
 Writes into the run folder as it goes: status.json, coverage.json, findings.jsonl, heatmap.png, findings.md,
 recordings/ (episodes with a finding; they replay exactly), model.zip + vecnormalize.pkl. A file named STOP in the

@@ -291,24 +291,32 @@ public sealed partial class EditorScene
                                                  MathUtil.ParseHexColor(def.AccentColor, Color.Maroon)));
             DrawCylinderEx(grip, grip + f * 0.65f, 0.045f, 0.035f, 6, Theme.Hex(0x2A2A2A));
         }
-        foreach (var a in l.AmmoPickups)
-        {
-            Vector3 p = LevelLoader.ToVector3(a) + new Vector3(0f, 0.11f, 0f);
-            DrawCube(p, 0.5f, 0.22f, 0.3f, Theme.Hex(0x4A5234));
-            DrawCube(p + new Vector3(0f, 0.02f, 0.151f), 0.42f, 0.04f, 0.005f, Theme.Hex(0xD6B248));
-        }
-        foreach (var g in l.Glints)
-        {
-            Vector3 p = LevelLoader.ToVector3(g);
-            DrawSphere(p + new Vector3(0, 0.15f, 0), 0.15f, Theme.Hex(0xF2C14E));
-            DrawLine3D(p, p + new Vector3(0, 1.2f, 0), Theme.Fade(Theme.Hex(0xF2C14E), 0.7f));
-        }
-        foreach (var t in l.Treasures)
-        {
-            Vector3 p = LevelLoader.ToVector3(t);
-            DrawCube(p + new Vector3(0, 0.3f, 0), 0.5f, 0.4f, 0.35f, Theme.Hex(0xD9A520));
-            DrawCubeWires(p + new Vector3(0, 0.3f, 0), 0.5f, 0.4f, 0.35f, Theme.Hex(0xF2C14E));
-        }
+        foreach (var k in PointKinds.All)
+            foreach (var pt in k.List(l))
+            {
+                Vector3 p = LevelLoader.ToVector3(pt);
+                switch (k.Id)
+                {
+                    case "Ammo":
+                        p += new Vector3(0f, 0.11f, 0f);
+                        DrawCube(p, 0.5f, 0.22f, 0.3f, Theme.Hex(0x4A5234));
+                        DrawCube(p + new Vector3(0f, 0.02f, 0.151f), 0.42f, 0.04f, 0.005f, Theme.Hex(0xD6B248));
+                        break;
+                    case "Glint":
+                        DrawSphere(p + new Vector3(0, 0.15f, 0), 0.15f, Theme.Hex(0xF2C14E));
+                        DrawLine3D(p, p + new Vector3(0, 1.2f, 0), Theme.Fade(Theme.Hex(0xF2C14E), 0.7f));
+                        break;
+                    case "Treasure":
+                        DrawCube(p + new Vector3(0, 0.3f, 0), 0.5f, 0.4f, 0.35f, Theme.Hex(0xD9A520));
+                        DrawCubeWires(p + new Vector3(0, 0.3f, 0), 0.5f, 0.4f, 0.35f, Theme.Hex(0xF2C14E));
+                        break;
+                    default:   // any other kind: its pick box in its color
+                        Vector3 c = p + (k.BoxMin + k.BoxMax) * 0.5f, s = k.BoxMax - k.BoxMin;
+                        DrawCube(c, s.X, s.Y, s.Z, Theme.Fade(Theme.Hex(k.Color), 0.6f));
+                        DrawCubeWires(c, s.X, s.Y, s.Z, Theme.Hex(k.Color));
+                        break;
+                }
+            }
 
         // Boat routes: a line from where the boat starts to where it stops
         float wy = LevelItems.WaterY(l) + 0.3f;

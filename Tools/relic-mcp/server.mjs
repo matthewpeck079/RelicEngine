@@ -183,7 +183,7 @@ It's a story game: add just this, don't build a gameplay loop round it. Steps, w
   },
   "playtest-level": {
     description: "Playtest a level yourself: lint it, play it turn by turn, read its pacing, report findings with coordinates and recordings.",
-    arguments: [{ name: "level", description: "e.g. jungle_level.json", required: true }],
+    arguments: [{ name: "level", description: "e.g. test_level.json", required: true }],
     text: (a) => `Playtest ${a.level}.
 1. level_lint: note every problem (and anything to check) with coordinates.
 2. play_start (play mode), then play_turn: head for the exits, checkpoints and treasure using "around you" (ledge heights, directions from the camera), climb what looks climbable, try the obvious routes and a few unobvious ones. After each turn say what you expected and what happened; anything that feels wrong (a ledge that should grab and doesn't, unclear way forward, a jump that's too tight) is a finding.

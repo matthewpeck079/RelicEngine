@@ -1,0 +1,107 @@
+{
+  "notes": [
+    {
+      "pitch": 57,
+      "start": 0,
+      "length": 0.04,
+      "velocity": 0.95
+    },
+    {
+      "pitch": 62,
+      "start": 0.042,
+      "length": 0.03,
+      "velocity": 0.55
+    }
+  ],
+  "length": 0.1,
+  "tail": 0.22,
+  "mono": true,
+  "normalize": 0.8,
+  "fx": [
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.04
+    }
+  ],
+  "chain": [
+    {
+      "plugin": "FabFilter One",
+      "params": {
+        "Wave Form": "Triangle",
+        "Pitch": "0.000 notes",
+        "Scale": 0.3333,
+        "Pulse Width": 0,
+        "Pulse Width Mod": 0,
+        "Cutoff": "900.000 Hz",
+        "Peak": 0.15,
+        "Attack": "0.000 ms",
+        "Decay": "45.00 ms",
+        "Sustain": 0,
+        "Release": "30.00 ms",
+        "Hold": 0,
+        "MG Type": "Triangle",
+        "MG Wave Form": 0.5,
+        "MG Frequency": 0.2,
+        "Oscillator MG": 0,
+        "Filter MG": 0,
+        "Oscillator EG": 0.18,
+        "Oscillator EG Type": 0,
+        "Filter EG": 0.35,
+        "Filter EG Type": 0,
+        "Portamento": 0,
+        "Noise": "-20.00 dB",
+        "NoiseType": "Pink",
+        "Volume": "0.00 dB",
+        "Filter Kbd Track": 0.4,
+        "Filter Velocity": 0.4,
+        "Polyphony": "Poly",
+        "Sync Mode": 0,
+        "Velocity Sensitivity": 0.7
+      }
+    },
+    {
+      "plugin": "FabFilter Saturn 2",
+      "params": {
+        "Input Gain": "0.00 dB",
+        "Band 1 Style": "Warm Tape",
+        "Band 1 Drive": "15.0%",
+        "Band 1 Mix": "100%",
+        "Mix": "100%",
+        "Band 1 Feedback Amount": "0.000 %"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-Q 3",
+      "params": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "70 Hz",
+        "Band 1 Dynamic Range": "0.00 dB",
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "Bell",
+        "Band 2 Frequency": "200 Hz",
+        "Band 2 Dynamic Range": "0.00 dB",
+        "Band 2 Gain": "2.00 dB",
+        "Band 2 Q": "1.000",
+        "Band 3 Used": "Used",
+        "Band 3 Shape": "High Cut",
+        "Band 3 Frequency": "4500 Hz",
+        "Band 3 Dynamic Range": "0.00 dB",
+        "Band 4 Used": "Unused",
+        "Band 5 Used": "Unused"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-R 2",
+      "params": {
+        "Space": "350.00 ms",
+        "Mix": "6.0%",
+        "Distance": "25.0%",
+        "Predelay": "0.00 ms"
+      }
+    }
+  ],
+  "out": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_step_1.wav",
+  "png": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_step_1.png"
+}

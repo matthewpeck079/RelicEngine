@@ -9,10 +9,10 @@ Scenario river_falls_not_lethal.txt
     53    0.883s  line 9   wait 30                            player at -21.30 0.00 -41.59, Grounded
   1853   30.883s  line 10  release all                        player at -21.30 0.00 -41.60, Grounded
   1853   30.883s  line 11  get player.Health = 1              player at -21.30 0.00 -41.60, Grounded
-  1853   30.883s  line 12  get player.Position = (-21.3 0.001 -41.6) player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 12  get player.Position = (-21.3 0.001 -41.598) player at -21.30 0.00 -41.60, Grounded
   1853   30.883s  line 13  PASS player.Position.Z > -45       player at -21.30 0.00 -41.60, Grounded
   1853   30.883s  line 14  PASS player.Health > 0             player at -21.30 0.00 -41.60, Grounded
-  1853   30.883s  line 15  events river_falls: 122 (72 state, 35 log, 15 hurt) player at -21.30 0.00 -41.60, Grounded
+  1853   30.883s  line 15  events river_falls: 128 (76 state, 37 log, 15 hurt) player at -21.30 0.00 -41.60, Grounded
 
 Expectations: 3 passed, 0 failed.
 Done.

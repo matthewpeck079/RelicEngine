@@ -32,6 +32,9 @@ public sealed class StoryTriggers : Entity
     readonly string levelFile;
     readonly Func<Scene>? backToEditor;
 
+    /// <summary>Called whenever a zone fires (GameScene uses it to start story beats keyed to a zone's tag).</summary>
+    public Action<ThingData>? Fired;
+
     public StoryTriggers(LevelData level, string levelFile, Player player, Func<Scene>? backToEditor)
     {
         this.player = player;
@@ -60,6 +63,12 @@ public sealed class StoryTriggers : Entity
         }
     }
 
+    /// <summary>The story has moved past these zones: the once-only ones with this tag won't fire any more.</summary>
+    public void MarkDone(string tag)
+    {
+        foreach (var z in zones) if (z.Thing.Tag == tag) z.Done = true;
+    }
+
     /// <summary>What a zone does, in a few words (debug drawing and the event log).</summary>
     static string What(ThingData t)
     {
@@ -77,6 +86,7 @@ public sealed class StoryTriggers : Entity
         z.Done = true;
         var t = z.Thing;
         EventLog.Add("zone", "triggered", What(t));
+        Fired?.Invoke(t);
         string name = t.Tag.Length > 0 ? t.Tag : "something";
         if (!string.IsNullOrWhiteSpace(t.Say)) Hud.SayWhenFree(t.Say);   // one line, or a conversation; after the line showing now
         if (!string.IsNullOrWhiteSpace(t.Collapse))

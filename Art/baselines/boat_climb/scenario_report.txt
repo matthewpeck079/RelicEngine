@@ -1,53 +1,77 @@
 Scenario boat_climb.txt
 
-    31    0.517s  line 3   level boat_level.json (already open) player at 0.00 2.10 -5.00, Grounded
-    31    0.517s  line 4   wait 0.3                           player at 0.00 2.10 -5.00, Grounded
-    49    0.817s  line 7   at 3 2.1 -7.2                      player at 3.00 2.10 -7.20, Airborne
-    50    0.833s  line 8   face 0 -1                          player at 3.00 2.10 -7.20, Grounded
-    50    0.833s  line 9   camera 0                           player at 3.00 2.10 -7.20, Grounded
-    70    1.167s  line 10  wait 0.3                           player at 3.00 2.10 -7.20, Grounded
-    88    1.467s  line 11  hold forward                       player at 3.00 2.10 -7.20, Grounded
-    96    1.600s  line 12  waitfor OnPole: 7 frames           player at 3.00 2.10 -7.68, OnPole
-    96    1.600s  line 13  PASS player.State == OnPole        player at 3.00 2.10 -7.68, OnPole
-   168    2.800s  line 14  PASS waituntil player.State == Grounded: 72 frames player at 3.00 5.10 -8.90, Grounded
-   168    2.800s  line 15  release all                        player at 3.00 5.10 -8.90, Grounded
-   168    2.800s  line 16  wait 0.3                           player at 3.00 5.10 -8.90, Grounded
-   186    3.100s  line 17  PASS player.Position.Y ~ 5.1       player at 3.00 5.10 -8.90, Grounded
-   186    3.100s  line 18  shot roof_by_ladder                player at 3.00 5.10 -8.90, Grounded
-   186    3.100s  line 21  at -1.5 2.1 -6.4                   player at -1.50 2.10 -6.40, Airborne
-   187    3.117s  line 22  face 0 -1                          player at -1.50 2.10 -6.40, Grounded
-   187    3.117s  line 23  camera 0                           player at -1.50 2.10 -6.40, Grounded
-   207    3.450s  line 24  wait 0.4                           player at -1.50 2.10 -6.40, Grounded
-   231    3.850s  line 25  hold forward                       player at -1.50 2.10 -6.40, Grounded
-   232    3.867s  line 26  press jump                         player at -1.50 2.10 -6.41, Grounded
-   246    4.100s  line 27  waitfor Hanging: 13 frames         player at -1.50 3.40 -7.45, Hanging
-   246    4.100s  line 28  release all                        player at -1.50 3.40 -7.45, Hanging
-   246    4.100s  line 29  PASS player.State == Hanging       player at -1.50 3.40 -7.45, Hanging
-   246    4.100s  line 30  shot hanging_on_roof_ledge         player at -1.50 3.40 -7.45, Hanging
-   246    4.100s  line 31  press jump                         player at -1.50 3.40 -7.45, Hanging
-   274    4.567s  line 32  PASS waituntil player.State == Grounded: 27 frames player at -1.50 5.10 -8.30, Grounded
-   274    4.567s  line 33  wait 0.3                           player at -1.50 5.10 -8.30, Grounded
-   292    4.867s  line 34  PASS player.Position.Y ~ 5.1       player at -1.50 5.10 -8.30, Grounded
-   292    4.867s  line 37  PASS count.TreasureGlint == 3      player at -1.50 5.10 -8.30, Grounded
-   292    4.867s  line 38  at -1.9 5.15 -12.7                 player at -1.90 5.15 -12.70, Airborne
-   293    4.883s  line 39  wait 0.4                           player at -1.90 5.15 -12.70, Airborne
-   317    5.283s  line 40  press interact                     player at -1.90 5.10 -12.70, Grounded
-   318    5.300s  line 41  wait 0.6                           player at -1.90 5.10 -12.70, Grounded
-   354    5.900s  line 42  PASS count.TreasureGlint == 2      player at -1.90 5.10 -12.70, Grounded
-   354    5.900s  line 45  camera 0                           player at -1.90 5.10 -12.70, Grounded
-   374    6.233s  line 46  face 0 -1                          player at -1.90 5.10 -12.70, Grounded
-   374    6.233s  line 47  camera 0                           player at -1.90 5.10 -12.70, Grounded
-   394    6.567s  line 48  wait 0.3                           player at -1.90 5.10 -12.70, Grounded
-   412    6.867s  line 49  hold forward run                   player at -1.90 5.10 -12.70, Grounded
-   413    6.883s  line 50  wait 1.5                           player at -1.90 5.10 -12.71, Grounded
-   503    8.383s  line 51  release all                        player at -1.90 5.10 -13.34, Grounded
-   503    8.383s  line 52  wait 0.5                           player at -1.90 5.10 -13.34, Grounded
-   533    8.883s  line 53  PASS player.Position.Y ~ 5.1       player at -1.90 5.10 -13.34, Grounded
-   533    8.883s  line 54  PASS player.Position.Z > -13.75    player at -1.90 5.10 -13.34, Grounded
-   533    8.883s  line 57  PASS count.EnemyBoat == 0          player at -1.90 5.10 -13.34, Grounded
-  2105   35.083s  line 58  PASS waituntil count.EnemyBoat >= 1: 1572 frames player at -1.90 5.10 -13.34, Grounded
-  2105   35.083s  line 59  camera free                        player at -1.90 5.10 -13.34, Grounded
-  2105   35.083s  line 60  shot first_boat                    player at -1.90 5.10 -13.34, Grounded
+    31    0.517s  line 4   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
+    31    0.517s  line 5   wait 0.3                           player at 1.50 1.96 -6.25, Grounded
+    49    0.817s  line 8   at -1.6 1.95 -3.3                  player at -1.60 1.95 -3.30, Airborne
+    50    0.833s  line 9   face 0 1                           player at -1.60 1.96 -3.30, Grounded
+    50    0.833s  line 10  camera 0                           player at -1.60 1.96 -3.30, Grounded
+    70    1.167s  line 11  wait 0.3                           player at -1.60 1.96 -3.30, Grounded
+    88    1.467s  line 12  hold forward                       player at -1.60 1.96 -3.30, Grounded
+    94    1.567s  line 13  waitfor OnPole: 5 frames           player at -1.60 1.96 -2.87, OnPole
+    94    1.567s  line 14  PASS player.State == OnPole        player at -1.60 1.96 -2.87, OnPole
+   165    2.750s  line 15  PASS waituntil player.State == Grounded: 71 frames player at -1.60 4.95 -1.65, Grounded
+   165    2.750s  line 16  release all                        player at -1.60 4.95 -1.65, Grounded
+   165    2.750s  line 17  wait 0.3                           player at -1.60 4.95 -1.65, Grounded
+   183    3.050s  line 18  PASS player.Position.Y ~ 4.95      player at -1.60 4.95 -1.65, Grounded
+   183    3.050s  line 19  shot roof_by_ladder                player at -1.60 4.95 -1.65, Grounded
+   183    3.050s  line 22  at -0.3 1.95 -3.9                  player at -0.30 1.95 -3.90, Airborne
+   184    3.067s  line 23  face 0 1                           player at -0.30 1.96 -3.90, Grounded
+   184    3.067s  line 24  camera 0                           player at -0.30 1.96 -3.90, Grounded
+   204    3.400s  line 25  wait 0.4                           player at -0.30 1.96 -3.90, Grounded
+   228    3.800s  line 26  hold forward                       player at -0.30 1.96 -3.90, Grounded
+   229    3.817s  line 27  press jump                         player at -0.30 1.96 -3.89, Grounded
+   241    4.017s  line 28  waitfor Hanging: 11 frames         player at -0.30 3.25 -3.10, Hanging
+   241    4.017s  line 29  release all                        player at -0.30 3.25 -3.10, Hanging
+   241    4.017s  line 30  PASS player.State == Hanging       player at -0.30 3.25 -3.10, Hanging
+   241    4.017s  line 31  shot hanging_on_roof_ledge         player at -0.30 3.25 -3.10, Hanging
+   241    4.017s  line 32  press jump                         player at -0.30 3.25 -3.10, Hanging
+   269    4.483s  line 33  PASS waituntil player.State == Grounded: 27 frames player at -0.30 4.95 -2.25, Grounded
+   269    4.483s  line 34  wait 0.3                           player at -0.30 4.95 -2.25, Grounded
+   287    4.783s  line 35  PASS player.Position.Y ~ 4.95      player at -0.30 4.95 -2.25, Grounded
+   287    4.783s  line 38  PASS count.TreasureGlint == 4      player at -0.30 4.95 -2.25, Grounded
+   287    4.783s  line 39  at -1.23 5.0 1.23                  player at -1.23 5.00 1.23, Airborne
+   288    4.800s  line 40  wait 0.4                           player at -1.23 5.00 1.23, Airborne
+   312    5.200s  line 41  press interact                     player at -1.23 4.95 1.23, Grounded
+   313    5.217s  line 42  wait 0.6                           player at -1.23 4.95 1.23, Grounded
+   349    5.817s  line 43  PASS count.TreasureGlint == 3      player at -1.23 4.95 1.23, Grounded
+   349    5.817s  line 46  camera 0                           player at -1.23 4.95 1.23, Grounded
+   369    6.150s  line 47  face 0 1                           player at -1.23 4.95 1.23, Grounded
+   369    6.150s  line 48  camera 0                           player at -1.23 4.95 1.23, Grounded
+   389    6.483s  line 49  wait 0.3                           player at -1.23 4.95 1.23, Grounded
+   407    6.783s  line 50  hold forward run                   player at -1.23 4.95 1.23, Grounded
+   408    6.800s  line 51  wait 1.5                           player at -1.23 4.95 1.24, Grounded
+   498    8.300s  line 52  release all                        player at -1.23 4.95 1.48, Grounded
+   498    8.300s  line 53  wait 0.5                           player at -1.23 4.95 1.48, Grounded
+   528    8.800s  line 54  PASS player.Position.Y ~ 4.95      player at -1.23 4.95 1.48, Grounded
+   528    8.800s  line 55  PASS player.Position.Z < 1.95      player at -1.23 4.95 1.48, Grounded
+   528    8.800s  line 58  wait 30                            player at -1.23 4.95 1.48, Grounded
+  2328   38.800s  line 59  PASS count.EnemyBoat == 0          player at -1.23 4.95 1.48, Grounded
+  2328   38.800s  line 62  at -1.3 2.28 5.63                  player at -1.30 2.28 5.63, Airborne
+  2329   38.817s  line 63  face 1 0                           player at -1.30 2.28 5.63, Grounded
+  2329   38.817s  line 64  camera 0                           player at -1.30 2.28 5.63, Grounded
+  2349   39.150s  line 65  wait 0.3                           player at -1.30 2.28 5.63, Grounded
+  2367   39.450s  line 66  hold forward                       player at -1.30 2.28 5.63, Grounded
+  2371   39.517s  line 67  waitfor OnPole: 3 frames           player at -0.96 2.28 5.63, OnPole
+  2511   41.850s  line 68  PASS waituntil player.State == Grounded: 140 frames player at 0.26 7.78 5.63, Grounded
+  2511   41.850s  line 69  release all                        player at 0.26 7.78 5.63, Grounded
+  2511   41.850s  line 70  wait 0.3                           player at 0.26 7.78 5.63, Grounded
+  2529   42.150s  line 71  PASS player.Position.Y ~ 7.78      player at 0.26 7.78 5.63, Grounded
+  2529   42.150s  line 72  shot crane_lookout                 player at 0.26 7.78 5.63, Grounded
+  2679   44.650s  line 73  PASS waituntil count.EnemyBoat >= 1: 150 frames player at 0.26 7.78 5.63, Grounded
+  2679   44.650s  line 76  at 0 7.8 5.53                      player at 0.00 7.80 5.53, Airborne
+  2680   44.667s  line 77  face 0 -1                          player at 0.00 7.80 5.53, Airborne
+  2680   44.667s  line 78  camera 0                           player at 0.00 7.80 5.53, Airborne
+  2700   45.000s  line 79  wait 0.3                           player at 0.00 7.78 5.53, Grounded
+  2718   45.300s  line 80  hold forward                       player at 0.00 7.78 5.53, Grounded
+  2765   46.083s  line 81  PASS waituntil player.Position.Z < 1.45: 46 frames player at -0.00 7.78 1.38, Grounded
+  2765   46.083s  line 82  release all                        player at -0.00 7.78 1.38, Grounded
+  2765   46.083s  line 83  wait 0.4                           player at -0.00 7.78 1.38, Grounded
+  2789   46.483s  line 84  PASS player.Position.Y ~ 7.78      player at -0.00 7.78 1.14, Grounded
+  2789   46.483s  line 85  press interact                     player at -0.00 7.78 1.14, Grounded
+  2790   46.500s  line 86  wait 0.6                           player at -0.00 7.78 1.14, Grounded
+  2826   47.100s  line 87  PASS count.TreasureGlint == 2      player at -0.00 7.78 1.14, Grounded
+  2826   47.100s  line 88  camera free                        player at -0.00 7.78 1.14, Grounded
+  2826   47.100s  line 89  shot first_boat                    player at -0.00 7.78 1.14, Grounded
 
-Expectations: 12 passed, 0 failed.
+Expectations: 17 passed, 0 failed.
 Done.

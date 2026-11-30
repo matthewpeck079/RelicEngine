@@ -1,0 +1,67 @@
+# Movement that answers the stick (on the test level, which doesn't change under us):
+#  1. Stopping from a sprint takes a short step, not a metre of ice (GroundDeceleration 50; it was 30).
+#  2. With the body facing the view, the stick changes direction at once instead of the run swinging round in a
+#     wide arc (that read as drifting sideways); the speed eases between run, strafe and back-up with the angle.
+#  3. A jump pressed during a hard-landing stumble comes out when the stumble ends (it used to be eaten).
+#  4. You can steer in the air (AirControl 0.5; at 0.22 a jump was locked in), jumps are quick (JumpGravity), and the
+#     camera doesn't bob up and down with each hop.
+level test_level.json
+
+# 1: sprint, let go, measure the slide
+at -10 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+wait 1.2
+expect player.Velocity.hlength ~ 7.8 0.1
+release all
+wait 0.2
+expect player.Velocity.hlength < 0.05
+wait 0.3
+
+# 2: running forward, then hard right: within 0.15 s it's going right, with no wide arc
+at -10 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1
+release forward
+hold right
+wait 0.15
+expect player.Velocity.X < 1             # the old arc was still going ~1.1 m/s forward here
+expect player.Velocity.Z > 3             # right (with the view along +x) is +z
+release all
+wait 0.5
+
+# 3: drop 3 m onto the ground (a stumble), press jump as the feet touch: it must come out after the stumble
+at -10 3.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+expect player.landingTimer > 0.12
+press jump
+wait 0.4
+expect player.State == Airborne
+waituntil player.State == Grounded 2
+release all
+wait 0.5
+
+# 4: jog, jump, then push right in mid-air: the jump bends right within a quarter second, and lands in about 0.55 s
+at -10 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1
+press jump
+wait 0.05
+release forward
+hold right
+wait 0.25
+expect player.State == Airborne
+expect player.Velocity.Z > 3             # right (with the view along +x) is +z
+expect camera.Camera.Position.Y < 3.4    # the view holds the take-off height (~3.27 here); it used to rise ~1.1 m with every jump
+waituntil player.State == Grounded 1
+release all

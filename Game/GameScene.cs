@@ -67,6 +67,8 @@ public sealed partial class GameScene : Scene
 
     /// <summary>Boxes that aren't solid: drawn, but not part of the physics world.</summary>
     readonly List<Collider> drawOnly = new();
+    readonly List<BoxData> dynamicBoxes = new();   // the level's physics props, before they're bodies
+    PhysicsProps? props;                             // the props themselves (null: the level has none)
 
     public GameScene(string levelFile, LevelData? preloaded = null, Vector3? spawnOverride = null, Func<Scene>? backToEditor = null,
                      bool fromRestart = false)
@@ -84,6 +86,8 @@ public sealed partial class GameScene : Scene
             MinPitch = GameSettings.CameraMinPitch,
             MaxPitch = GameSettings.CameraMaxPitch,
             MouseSensitivity = GameSettings.MouseSensitivity,
+            MouseAcceleration = GameSettings.MouseAcceleration,
+            MouseAccelerationSpeed = GameSettings.MouseAccelerationSpeed,
             ZoomStep = GameSettings.CameraZoomStep,
             CollisionPadding = GameSettings.CameraCollisionPadding,
             AimDistance = GameSettings.AimCameraDistance,
@@ -146,7 +150,7 @@ public sealed partial class GameScene : Scene
         StoryLog.Add($"Loaded \"{level.Name}\" ({levelFile})" + (loadError != null ? " FAILED: " + loadError : ""));
 
         ClearColor = MathUtil.ParseHexColor(level.SkyColor, Color.SkyBlue);
-        LevelLoader.BuildPhysics(level, world, drawOnly);
+        LevelLoader.BuildPhysics(level, world, drawOnly, dynamicBoxes);
         if (!fromRestart) StoryState.ClearCheckpoint(levelFile);
 
         horizon = ClearColor;
@@ -162,7 +166,7 @@ public sealed partial class GameScene : Scene
         {
             LightEngine.Configure(level);   // shadows, sky bounce, placed lights
         }
-        post = new PostProcess();           // AO, bloom, sun shafts, tone mapping; in a level with no lighting, just the PS1 look
+        post = new PostProcess();           // AO, bloom, sun shafts, tone mapping (levels with lighting)
         ModelShading.Configure(level.Lighting, horizon); // Blender models share the level's lighting
         ambience = Ambience.For(level, world, horizon);
         foliage = level.Foliage != null ? new FoliageRenderer(level) : null;
@@ -184,36 +188,35 @@ public sealed partial class GameScene : Scene
         Vector3 start = spawnOverride ?? StoryState.CheckpointFor(levelFile) ?? LevelLoader.ToVector3(level.PlayerSpawn);
         player = Add(new Player(world, camera, start, spawnYaw));
         if (water != null) player.KillHeight = water.Level - GameSettings.OverboardDepth;
+        if (dynamicBoxes.Count > 0) props = Add(new PhysicsProps(world, dynamicBoxes, player));   // after the player: it pushes them
         camera.Yaw = spawnYaw + MathF.PI; // start behind the player
 
-        foreach (var t in level.Treasures)
-        {
-            Add(new Treasure(LevelLoader.ToVector3(t), player, OnTreasureCollected));
-            treasureTotal++;
-        }
-
-        foreach (var g in level.Glints)
-        {
-            Add(new TreasureGlint(LevelLoader.ToVector3(g), player, OnTreasureCollected));
-            treasureTotal++;
-        }
+        // Treasure spawns before the sparks and the gun, so a pickup's sparks start moving the frame it's picked up.
+        foreach (var kind in PointKinds.All.Where(k => k.IsTreasure))
+            foreach (var t in kind.List(level))
+            {
+                Add(kind.Spawn(LevelLoader.ToVector3(t), new PointSpawn(player, null, OnTreasureCollected)));
+                treasureTotal++;
+            }
 
         var effects = this.effects = Add(new ShotEffects());
         effects.OnShot = (from, to, hit) => foliage?.Shot(from, to, hit);   // shots rustle the bushes they pass through
         shooting = Add(new PlayerShooting(player, camera, world, effects));
 
-        // Placed enemies, ammo, and things that happen when the player touches something.
+        // Placed enemies, pickups (PointKinds), and things that happen when the player touches something.
         foreach (var g in level.Guards)
             Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true));
-        foreach (var a in level.AmmoPickups)
-            Add(new AmmoPickup(LevelLoader.ToVector3(a), player, shooting));
+        foreach (var kind in PointKinds.All.Where(k => !k.IsTreasure))
+            foreach (var a in kind.List(level))
+                Add(kind.Spawn(LevelLoader.ToVector3(a), new PointSpawn(player, shooting, OnTreasureCollected)));
         crumbling = Add(new Crumbling(level, world, drawOnly, player, () => lighting));
         dust = Add(new Dust(player, world));
-        audio = Add(new GameAudio(player, world, level.Ambience, sea: level.WaterLevel != null && level.Ambience == null));
+        audio = Add(new GameAudio(player, world, level.Ambience, sea: level.WaterLevel != null && level.Ambience is null or "sea"));
         // Pipes, ladders, swing bars and ropes the player can climb or swing on.
         foreach (var c in world.Colliders.Concat(drawOnly))
             if (ClimbFeature.From(c) is { } feature) player.Features.Add(feature);
-        Add(new StoryTriggers(level, levelFile, player, backToEditor));
+        var triggers = Add(new StoryTriggers(level, levelFile, player, backToEditor));
+        var lookPoints = looks = Add(new LookPoints(level, player, camera));
         if (!string.IsNullOrWhiteSpace(level.StartSubtitle)) Hud.SayLines(level.StartSubtitle);
 
         // Enemy boats (ocean levels only): they need water to sail on and a hull to board.
@@ -221,7 +224,14 @@ public sealed partial class GameScene : Scene
         {
             Collider? boardTarget = world.Colliders.FirstOrDefault(c => c.Tag == waves.BoardTag);
             if (boardTarget != null)
-                director = Add(new EnemyWaveDirector(waves, water, world, player, effects, boardTarget.Bounds));
+            {
+                var fight = director = Add(new EnemyWaveDirector(waves, water, world, player, effects, boardTarget.Bounds));
+                if (!string.IsNullOrWhiteSpace(waves.StartTag))
+                {
+                    triggers.Fired += t => { if (t.Tag == waves.StartTag) fight.Start($"the player reached \"{t.Tag}\""); };
+                    fight.OnStarted += () => triggers.MarkDone(waves.StartTag);   // started by time: its zone's line ("boats!") is past
+                }
+            }
             else
                 loadError = $"enemyWaves: no box tagged \"{waves.BoardTag}\" for enemies to board";
         }
@@ -230,9 +240,12 @@ public sealed partial class GameScene : Scene
         // (which shows up as soon as the RPG boat stops, if there is one).
         var waveDirector = director;
         Func<bool> fightOver = () => waveDirector == null || waveDirector.AllBoatsDone;
-        RpgAmbush? ambush = null;
+        RpgAmbush? ambush = rpg = null;
         if (level.RpgAmbush is { } ambushData && water != null)
-            ambush = Add(new RpgAmbush(ambushData, fightOver, water, world, player));
+        {
+            var gunner = ambush = rpg = Add(new RpgAmbush(ambushData, fightOver, water, world, player));
+            lookPoints.AddBeat(() => gunner.LookTarget);
+        }
 
         if (level.RescuePlane is { } rescue && water != null)
         {
@@ -278,6 +291,12 @@ public sealed partial class GameScene : Scene
     internal PlayerShooting? TestShooting => shooting;
     internal string LevelFile => levelFile;
     internal int TestEnemies => Entities.OfType<Enemy>().Count();
+    internal PhysicsProps? TestProps => props;
+    internal int TestKills => director?.Kills ?? 0;
+    internal RpgAmbush? TestRpg => rpg;
+    internal LookPoints? TestLooks => looks;
+    LookPoints? looks;
+    RpgAmbush? rpg;
     internal int TestEnemiesWindingUp => Entities.OfType<Enemy>().Count(e => e.WindingUp);
     internal string? LoadError => loadError;
     internal ThirdPersonCamera TestCamera => camera;
@@ -392,7 +411,11 @@ public sealed partial class GameScene : Scene
         // Follow the *interpolated* position so the camera is smooth at any frame rate.
         if (player != null)
         {
-            Vector3 focus = player.RenderPosition(alpha) + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
+            Vector3 body = player.RenderPosition(alpha);
+            // A jump doesn't lift the view (the whole screen bobbed 1.15 m with every hop): it holds the take-off height,
+            // following only below it; landing higher or grabbing a ledge ends the jump and the view eases up.
+            if (player.JumpTakeoffY is float jumpFloor && body.Y > jumpFloor) body.Y = jumpFloor;
+            Vector3 focus = body + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
             // Uncharted-style camera: trails a little, swings in behind you as you run, pulls back when you sprint.
             camera.FollowSharpness = GameSettings.CameraFollowSharpness;
             camera.FollowSharpnessUp = GameSettings.CameraFollowSharpnessUp;
@@ -401,7 +424,7 @@ public sealed partial class GameScene : Scene
             {
                 camera.Yaw = holdYaw; camera.Pitch = holdPitch; camera.Distance = holdDistance;
             }
-            else if (player.State == PlayerState.Grounded && !DevTools.MenuOpen)
+            else if (player.State == PlayerState.Grounded && !DevTools.MenuOpen && !GameSettings.FaceCamera)   // FaceCamera: the mouse alone steers the view
                 camera.AutoTurn(player.Velocity, GameSettings.CameraAutoTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);
             else if (player.State == PlayerState.Hanging && !DevTools.MenuOpen)
                 // Hanging: square up behind you, facing the wall, so "up" on the stick reads as up the wall (never against the mouse).
@@ -439,6 +462,7 @@ public sealed partial class GameScene : Scene
         uint o = I(Basis, Entities.Count);
         foreach (var e in Entities)
             if (e is Enemy en) o = I(F(F(F(o, en.Position.X), en.Position.Y), en.Position.Z), (int)en.State);
+            else if (e is PhysicsProps pp) o = pp.Hash(o);
         parts[0] = p;
         parts[1] = o;
         parts[2] = I(Basis, EventLog.Total - Recorder.EventBase);
@@ -477,7 +501,6 @@ public sealed partial class GameScene : Scene
         // Sun, shade and fog for everything solid (the level, characters, effects) until the transparent pass.
         Surfaces.Bind();
         if (lighting != null) LightEngine.BeginFrame(Camera.Position);
-        else LightEngine.SetPs1(true);             // no lighting here, but models still wobble
         lighting?.Begin(Camera);
         ModelShading.SetCamera(Camera.Position);   // models and foliage: camera, wind clock
         // Leaves right at the camera, or between it and the player, dissolve, so you never lose sight of yourself.
@@ -487,6 +510,7 @@ public sealed partial class GameScene : Scene
         using (Profiler.Measure("draw: level boxes and models"))
             LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), Camera, lighting, drawDistance);
 
+        using (Profiler.Measure("draw: physics props")) props?.Draw(alpha, lighting, Camera, drawDistance);
         lighting?.SetSurface(Surface.None);
         using (Profiler.Measure("draw: terrain")) terrain?.Draw(lighting);
         lighting?.SetSurface(Surface.None);
@@ -536,7 +560,7 @@ public sealed partial class GameScene : Scene
             else
                 LightEngine.RenderShadows(focus, SunDirection, sun => { DrawStaticShadowCasters(sun, 0, 1); DrawDynamicShadowCasters(sun, alpha); });
         }
-        if (post != null && GameSettings.PostProcessing && (lighting != null || GameSettings.Ps1Look)) post.Begin(ClearColor);
+        if (post != null && GameSettings.PostProcessing && lighting != null) post.Begin(ClearColor);
     }
 
     // A level with no lighting keeps its own colours: nothing added, nothing graded.
@@ -546,8 +570,7 @@ public sealed partial class GameScene : Scene
     {
         if (post == null || PostProcess.Capturing != post) return;
         post.End(Camera, SunDirection, SunColorRgb, level.Lighting ?? PlainLook, toneMap: level.Lighting != null);
-        // PS1 pictures are clean: no vignette or grain.
-        if (GameSettings.FilmLook && !GameSettings.Ps1Look) HudStyle.FilmLook(GameSettings.VignetteStrength, GameSettings.ColorWarmth, Input.Headless ? 0f : GameSettings.FilmGrain);
+        if (GameSettings.FilmLook) HudStyle.FilmLook(GameSettings.VignetteStrength, GameSettings.ColorWarmth, Input.Headless ? 0f : GameSettings.FilmGrain);
     }
 
     readonly List<FoliageRenderer.Pusher> foliagePushers = new();
@@ -605,6 +628,7 @@ public sealed partial class GameScene : Scene
     {
         using (Profiler.Measure("shadow: foliage")) foliage?.Draw(sun, 1000f);
         using (Profiler.Measure("shadow: player")) player?.Draw3D(alpha);
+        using (Profiler.Measure("shadow: physics props")) props?.Draw(alpha, null, sun, 1000f);
     }
 
     protected override void DrawTransparent3D(float alpha)
@@ -762,7 +786,6 @@ public sealed partial class GameScene : Scene
         yield return new DebugMenu.Toggle("Torches and lamps (point lights)", DevTools.PointLights, v => DevTools.PointLights = v);
         yield return new DebugMenu.Toggle("Sun highlights", DevTools.Specular, v => DevTools.Specular = v);
         yield return new DebugMenu.Toggle("Post-processing", GameSettings.PostProcessing, v => GameSettings.PostProcessing = v);
-        yield return new DebugMenu.Toggle("PS1 cartoon look", GameSettings.Ps1Look, v => GameSettings.Ps1Look = v);
         yield return new DebugMenu.Toggle("Debug drawing (rays, boxes, states)", DebugDraw.On, v => DebugDraw.On = v);
         yield return new DebugMenu.Toggle("  Ambient occlusion", DevTools.AmbientOcclusion, v => DevTools.AmbientOcclusion = v);
         yield return new DebugMenu.Toggle("  Bloom", DevTools.Bloom, v => DevTools.Bloom = v);

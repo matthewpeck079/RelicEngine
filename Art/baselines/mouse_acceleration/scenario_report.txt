@@ -1,0 +1,12 @@
+Scenario mouse_acceleration.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   wait 0.3                           player at 0.00 0.00 8.00, Grounded
+    49    0.817s  line 6   camera free                        player at 0.00 0.00 8.00, Grounded
+    49    0.817s  line 7   wait 0.3                           player at 0.00 0.00 8.00, Grounded
+    67    1.117s  line 8   get camera.Yaw = 6.2832            player at 0.00 0.00 8.00, Grounded
+   127    2.117s  line 10  PASS camera.Yaw ~ 5.9748           player at 0.00 0.00 8.00, Grounded
+   130    2.167s  line 12  PASS camera.Yaw ~ 5.5698           player at 0.00 0.00 8.00, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

@@ -9,7 +9,7 @@ namespace RelicEngine.Game;
 public enum Surface { None = 0, Ground = 1, Rock = 2, Stone = 3, Bark = 4 }
 
 /// <summary>
-/// Photo textures (Poly Haven, CC0, 2048x2048) laid over level boxes and Blender models:
+/// Photo textures (Megascans from Fab, 2048x2048; see CREDITS.md) laid over level boxes and Blender models:
 /// a color picture for detail and a bump map so cracks, grooves and leaves catch the sun.
 /// They're projected from the world's three axes ("triplanar"), so boxes of any size and
 /// stretched models never need UVs and the texture never stretches. The texture only adds
@@ -84,30 +84,21 @@ public static class Surfaces
 
     static Texture2D LoadTiling(string file, Color missing, out Vector3 mean, bool measure)
     {
-        // PS1 look: the 64 px textures painted by Art/build_ps1.py (Textures/ps1), left blocky.
-        bool ps1 = GameSettings.Ps1Look;
         Image image = default;
-        foreach (string folder in ps1 ? new[] { Path.Combine(Folder, "ps1"), Folder } : new[] { Folder })
-            foreach (string ext in new[] { ".png", ".jpg" })
-            {
-                string path = Path.Combine(folder, file + ext);
-                if (image.Width > 0 || !File.Exists(path)) continue;
-                image = LoadImage(path);
-            }
+        foreach (string ext in new[] { ".png", ".jpg" })
+        {
+            string path = Path.Combine(Folder, file + ext);
+            if (image.Width > 0 || !File.Exists(path)) continue;
+            image = LoadImage(path);
+        }
         if (image.Width <= 0) image = GenImageColor(1, 1, missing);
 
-        if (ps1 && image.Width > 64) ImageResize(ref image, 64, 64);   // no painted one: shrink the photo instead
         mean = measure ? MeanColor(image) : Vector3.One;
         Texture2D texture = LoadTextureFromImage(image);
         UnloadImage(image);
         GenTextureMipmaps(ref texture);
         SetTextureFilter(texture, TextureFilter.Trilinear);
-        if (ps1)
-        {
-            Rlgl.TextureParameters(texture.Id, 0x2800, 0x2600); // MAG_FILTER = NEAREST: square texels up close
-            Rlgl.TextureParameters(texture.Id, 0x2801, 0x2700); // MIN_FILTER = NEAREST_MIPMAP_NEAREST: blocky, but calm far away
-        }
-        else Rlgl.TextureParameters(texture.Id, 0x3000, 8); // RL_TEXTURE_FILTER_ANISOTROPIC: stays sharp on ground seen at a low angle
+        Rlgl.TextureParameters(texture.Id, 0x3000, 8); // RL_TEXTURE_FILTER_ANISOTROPIC: stays sharp on ground seen at a low angle
         SetTextureWrap(texture, TextureWrap.Repeat);
         return texture;
     }

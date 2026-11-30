@@ -1065,70 +1065,15 @@ public static class SelfTest
                   g?.LoadError ?? (gp == null ? "no player" : $"{gp.State} at {Fmt(gp.Position)}"));
             snap("selftest_level_" + Path.GetFileNameWithoutExtension(file));
 
-            if (Path.GetFileName(file) == "jungle_level.json" && g != null && gp != null)
+            if (Path.GetFileName(file) == "test_level.json" && g != null && gp != null)
             {
-                // The living jungle: leaves, butterflies, a flock overhead.
-                var amb = g.TestAmbience;
-                yield return 30;
-                amb?.SendFlock();
-                yield return 5;
-                Check("Jungle: the ambience is alive (falling leaves, butterflies, birds, mist)",
-                      amb != null && amb.LeavesFalling > 20 && amb.Butterflies > 0 && amb.BirdsInSky > 0 && amb.Wisps > 0,
-                      amb == null ? "no ambience" : $"{amb.LeavesFalling} leaves falling, {amb.Butterflies} butterflies, {amb.BirdsInSky} birds, {amb.Wisps} wisps");
-                Check("Jungle: eight treasures hidden around the level", g.TestTreasureTotal == 8, $"{g.TestTreasureTotal}");
-                Check("Jungle: lit by the lighting engine (sun shadows, torches and lamps, post-processing)",
-                      LightEngine.ShadowsActive && LightEngine.Shadow is { Ok: true, Rendered: true } && LightEngine.LightCount > 0
-                      && g.TestPost is { Ok: true },
-                      $"shadow map {(LightEngine.Shadow?.Ok == true ? "ok" : "failed")}, {LightEngine.LightCount} placed lights ({LightEngine.ActiveLights} in use), post-processing {(g.TestPost?.Ok == true ? "on" : "off")}");
-                Check("Jungle: its plants are painted foliage, drawn instanced", g.TestFoliage is { Count: > 500 } jf && jf.DrawnLastFrame > 0,
-                      g.TestFoliage == null ? "no foliage" : $"{g.TestFoliage.Count} plants, {g.TestFoliage.DrawnLastFrame} in view in {g.TestFoliage.CallsLastFrame} calls");
-
-                // Through the squeeze in the rocks into the hidden hollow.
-                // (The gap is between the two squeeze rocks at x 17.5-21.5, z -45.5 to -44.5; the hollow is east of them.)
-                gp.TeleportTo(new Vector3(15f, 0.1f, -45f));
-                gp.FaceDirection(Vector3.UnitX);
-                g.TestCameraFace(Vector3.UnitX);
-                yield return 10;
-                Input.FakeDown.Add(GameActions.MoveForward);
-                bool inHollow = false;
-                for (int k = 0; k < 400 && !inHollow; k++)
-                {
-                    yield return 1;
-                    inHollow = gp.Position.X > 23f;
-                }
-                Input.FakeDown.Clear();
-                Check("Jungle: walk through the squeeze in the rocks into the hidden hollow", inHollow, Fmt(gp.Position));
-                snap("selftest_jungle_hollow");
-
-                // Up the carved cliff wall to the plateau: the first column, shimmy right, leap across, up the second
-                // (the same moves as the cliff in Art/scenarios/jungle_setpieces.txt).
-                gp.TeleportTo(new Vector3(4f, 0.05f, -8f));
-                gp.FaceDirection(Vector3.UnitZ);
-                g.TestCameraFace(Vector3.UnitZ);
-                yield return 20;
-                Input.FakeDown.Add(GameActions.MoveForward);
-                yield return 18;
-                Input.FakePress(GameActions.Jump);
-                for (int k = 0; k < 90 && gp.State != PlayerState.Hanging; k++) yield return 1;
-                bool hungOn = gp.State == PlayerState.Hanging;
-                float lowest = gp.Ledge?.Bounds.Max.Y ?? 0f;
-                for (int hop = 0; hop < 3; hop++) { Input.FakePress(GameActions.Jump); yield return 48; }
-                Input.FakeDown.Clear();
-                Input.FakeDown.Add(GameActions.MoveRight);
-                yield return 96;
-                Input.FakePress(GameActions.Jump);
-                yield return 18;
-                for (int k = 0; k < 90 && gp.State != PlayerState.Hanging; k++) yield return 1;
-                bool leapt = gp.State == PlayerState.Hanging;
-                Input.FakeDown.Clear();
-                Input.FakeDown.Add(GameActions.MoveForward);
-                for (int hop = 0; hop < 4; hop++) { Input.FakePress(GameActions.Jump); yield return hop < 3 ? 48 : 72; }
-                Input.FakeDown.Clear();
-                Check("Jungle: climb the carved wall up the cliff to the plateau", hungOn && leapt && gp.State == PlayerState.Grounded && gp.Position.Y > 8.85f,
-                      $"{(hungOn ? $"grabbed the wall at {lowest:0.0} m" : "didn't grab the wall")}, {(leapt ? "leapt across" : "missed the leap")}, ended {gp.State} at {Fmt(gp.Position)}");
-                g.TestCameraFace(-Vector3.UnitX);
-                yield return 20;
-                snap("selftest_jungle_lookout");
+                Check("Test level: lit by the lighting engine (sun shadows, post-processing)",
+                      LightEngine.ShadowsActive && LightEngine.Shadow is { Ok: true, Rendered: true } && g.TestPost is { Ok: true },
+                      $"shadow map {(LightEngine.Shadow?.Ok == true ? "ok" : "failed")}, post-processing {(g.TestPost?.Ok == true ? "on" : "off")}");
+                Check("Test level: the camp's props are real physics, resting where they were put", g.TestProps is { Bodies.Count: 6, AwakeCount: 0 } pr && pr.FarthestMoved < 0.05f,
+                      g.TestProps == null ? "no physics props" : $"{g.TestProps.Bodies.Count} props, {g.TestProps.AwakeCount} still moving, moved at most {g.TestProps.FarthestMoved:0.00} m");
+                Check("Test level: its plants are painted foliage", g.TestFoliage is { Count: > 200 },
+                      g.TestFoliage == null ? "no foliage" : $"{g.TestFoliage.Count} plants");
             }
             app.ChangeScene(() => new EditorScene());
             yield return 30;

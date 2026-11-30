@@ -20,7 +20,7 @@ namespace RelicEngine.Editor;
 public static class PlaySession
 {
     public const string Marker = "@@PLAY ";
-    static readonly HashSet<string> Cheats = new() { "at", "face", "camera", "set", "level" };
+    static readonly HashSet<string> Cheats = new() { "at", "face", "camera", "set", "level", "debug" };
 
     public static void Attach(EngineApp app, string folder, bool testMode)
     {

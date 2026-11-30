@@ -1,0 +1,34 @@
+# The broken stair (the test level's climbing course, north), played the way a player would (camera behind, so
+# "forward" goes up it): walk the whole first flight without jumping, then jump, grab and climb each 2.1 m ledge.
+level test_level.json
+debugdraw on
+at 8 0.05 -116
+face 0 -1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record stairs every 4
+hold forward
+# Flight 1: walked, never airborne, up to the landing (3.0 m).
+waituntil player.Position.Y > 2.9 4
+expect player.Position.Y ~ 3.0 0.1
+expect player.State == Grounded
+# Ledge 2 (face at z -127.5): grab and climb to 5.1 m.
+waituntil player.Position.Z < -127 2
+press jump
+waituntil player.State == Hanging 1.5
+expect player.State == Hanging
+press jump
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 5.1 0.1
+# Ledge 3 (face at z -130.5): the same, to 7.2 m.
+waituntil player.Position.Z < -130 2
+press jump
+waituntil player.State == Hanging 1.5
+expect player.State == Hanging
+press jump
+waituntil player.State == Grounded 2
+release all
+stop
+expect player.Position.Y ~ 7.2 0.1
+expect player.State == Grounded
+shot stairs_top

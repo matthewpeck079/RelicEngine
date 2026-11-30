@@ -1,0 +1,30 @@
+# The boat's story beats before the fight: the dead radio at the wheelhouse door (it sets up the jungle's
+# "no boat, no radio") and the uncharted island seen from the bow. Then, for a player who never climbs the
+# crane to the lookout, the boats still come on their own after 180 s (startAfter) so the story moves on.
+level boat_level.json
+wait 7                                    # the opening line has had its time
+expect count.EnemyBoat == 0
+
+at 0 1.95 -2.85
+face 0 1
+wait 0.3
+hold forward
+wait 0.5
+release all
+waituntil hud.Subtitle.Length == 68 3     # "Radio's dead. Salt in everything..."
+shot radio_line
+
+at 0 2.93 7.2
+face 0 1
+camera 0
+wait 0.3
+hold forward
+wait 0.8
+release all
+waituntil hud.Subtitle.Length == 53 8     # "Not a light on that island..." (after the radio line has been read)
+shot bow_line
+
+# Nobody went up the crane: the fight starts anyway at 180 s.
+at spawn
+waituntil count.EnemyBoat >= 1 180
+expect clock.Now > 179

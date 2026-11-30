@@ -1,0 +1,12 @@
+# Slight mouse acceleration (GameSettings.MouseAcceleration): the same 120 pixels of mouse movement turns the view
+# about 3% further when moved slowly (2 px a frame = 120 px/s) and 35% further when flicked (40 px a frame =
+# 2400 px/s, past MouseAccelerationSpeed). Slow aiming stays exact; fast turns go further.
+level test_level.json
+wait 0.3
+camera free
+wait 0.3
+get camera.Yaw
+mouse 2 0 60
+expect camera.Yaw ~ 5.9748 0.002     # 120 px slowly: 0.308 rad (x1.03)
+mouse 40 0 3
+expect camera.Yaw ~ 5.5698 0.002     # the same 120 px flicked: 0.405 rad (x1.35)

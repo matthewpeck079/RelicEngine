@@ -1,0 +1,17 @@
+# The look button: near something worth seeing, "Hold F to look" comes up and holding it swings the camera there.
+# The test level's lookout spot by the tower (south-east).
+level test_level.json
+wait 0.5
+expect game.TestLooks.Current == null      # nothing to look at by the spawn
+at 40 0.05 120
+face 0 -1
+camera 0
+camera free
+wait 0.5
+expect game.TestLooks.Current != null
+hold look
+wait 1.5
+release all
+get camera.Yaw
+expect camera.Yaw ~ -2.03 0.12            # atan2(-dx, -dz) toward the tower top (60, 20, 130)
+shot look_tower

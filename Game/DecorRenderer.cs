@@ -353,7 +353,7 @@ public sealed class DecorRenderer
                 var box = Aabb.FromCenter(pos + new Vector3(0f, size.Y * 0.5f, 0f), size);
                 int seed = d.Seed ?? NatureRenderer.SeedFrom(pos);
                 if (string.IsNullOrEmpty(d.Model)
-                    || !ModelLibrary.DrawFitted(d.Model, box, d.ModelTurn(seed), surface: Surfaces.Parse(d.Surface, "")))
+                    || !ModelLibrary.DrawFitted(d.Model, box, d.ModelTurn(seed), doubleSided: true, surface: Surfaces.Parse(d.Surface, "")))   // like box models: scans have flipped triangles (the boat's deck had holes)
                     NatureRenderer.ShadedBox(box, color);
                 break;
             }

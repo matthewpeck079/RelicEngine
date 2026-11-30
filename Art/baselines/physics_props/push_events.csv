@@ -1,0 +1,4 @@
+frame,time,source,kind,detail
+31,0.517,Player#2,state,"Grounded -> Airborne at -7.20 0.05 -14.60"
+35,0.583,Player#2,state,"Airborne -> Grounded at -7.20 0.00 -14.60"
+63,1.050,PhysicsProps#3,pushed,"camp-drum"

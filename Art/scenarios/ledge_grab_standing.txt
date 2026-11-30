@@ -1,0 +1,21 @@
+# A standing jump at the wall you're against catches the ledge above, even when that ledge juts out over the wall.
+# The test level's overhang: a red band sticking 0.4 m out past a 3 m wall. Stood against the wall, the feet are
+# inside its footprint; the grab used to say "inside it" (only a run-up from further out worked).
+level test_level.json
+at 9 0.05 -66
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+wait 1.0
+release all
+wait 0.3
+expect player.Position.Z < -69.5          # against the wall, under the band
+press jump
+waitfor hanging 1.5
+expect player.State == Hanging
+shot hanging_from_standing
+press jump
+waituntil player.State == Grounded 4
+wait 0.3
+expect player.Position.Y ~ 3.0 0.1        # on top of the wall

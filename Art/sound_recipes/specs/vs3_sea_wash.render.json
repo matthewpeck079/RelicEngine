@@ -1,0 +1,147 @@
+{
+  "notes": [
+    {
+      "pitch": 60,
+      "start": 0,
+      "length": 14.5,
+      "velocity": 1
+    }
+  ],
+  "length": 14,
+  "tail": 0,
+  "mono": true,
+  "normalize": 0.8,
+  "chain": [
+    {
+      "plugin": "FabFilter One",
+      "params": {
+        "Wave Form": "Noise",
+        "Pitch": "0.000 notes",
+        "Scale": 0.3333,
+        "Pulse Width": 0,
+        "Pulse Width Mod": 0,
+        "Cutoff": "1000.000 Hz",
+        "Peak": 0.1,
+        "Attack": "0.000 ms",
+        "Decay": "0.000 ms",
+        "Sustain": "0.00 dB",
+        "Release": "0.000 ms",
+        "Hold": 0,
+        "MG Type": "Triangle",
+        "MG Wave Form": 0.5,
+        "MG Frequency": 0.2,
+        "Oscillator MG": 0,
+        "Filter MG": 0,
+        "Oscillator EG": 0,
+        "Oscillator EG Type": 0,
+        "Filter EG": 0,
+        "Filter EG Type": 0,
+        "Portamento": 0,
+        "Noise": "0.00 dB",
+        "NoiseType": "Pink",
+        "Volume": "0.00 dB",
+        "Filter Kbd Track": 0,
+        "Filter Velocity": 0,
+        "Polyphony": "Poly",
+        "Sync Mode": 0,
+        "Velocity Sensitivity": 0
+      },
+      "automation": {
+        "Cutoff": [
+          [
+            0,
+            "250.000 Hz"
+          ],
+          [
+            1.5,
+            "650.000 Hz"
+          ],
+          [
+            3.2,
+            "260.000 Hz"
+          ],
+          [
+            4.9,
+            "700.000 Hz"
+          ],
+          [
+            6.6,
+            "250.000 Hz"
+          ],
+          [
+            8.3,
+            "620.000 Hz"
+          ],
+          [
+            10,
+            "260.000 Hz"
+          ],
+          [
+            11.7,
+            "680.000 Hz"
+          ],
+          [
+            14,
+            "250.000 Hz"
+          ]
+        ],
+        "Volume": [
+          [
+            0,
+            "-16.00 dB"
+          ],
+          [
+            1.5,
+            "-3.00 dB"
+          ],
+          [
+            3.2,
+            "-14.00 dB"
+          ],
+          [
+            4.9,
+            "-2.00 dB"
+          ],
+          [
+            6.6,
+            "-15.00 dB"
+          ],
+          [
+            8.3,
+            "-3.00 dB"
+          ],
+          [
+            10,
+            "-14.00 dB"
+          ],
+          [
+            11.7,
+            "-2.00 dB"
+          ],
+          [
+            14,
+            "-16.00 dB"
+          ]
+        ]
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-Q 3",
+      "params": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "50 Hz",
+        "Band 1 Dynamic Range": "0.00 dB",
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "High Cut",
+        "Band 2 Frequency": "3000 Hz",
+        "Band 2 Dynamic Range": "0.00 dB",
+        "Band 3 Used": "Unused",
+        "Band 4 Used": "Unused",
+        "Band 5 Used": "Unused"
+      }
+    }
+  ],
+  "out": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_sea_wash.wav",
+  "png": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_sea_wash.png"
+}

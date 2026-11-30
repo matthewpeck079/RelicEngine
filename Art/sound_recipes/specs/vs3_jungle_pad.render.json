@@ -1,0 +1,125 @@
+{
+  "notes": [
+    {
+      "pitch": 45,
+      "start": 0.3,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 52,
+      "start": 0.3,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 55,
+      "start": 0.3,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 59,
+      "start": 0.3,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 60,
+      "start": 0.3,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 41,
+      "start": 8,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 48,
+      "start": 8,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 52,
+      "start": 8,
+      "length": 6,
+      "velocity": 0.6
+    },
+    {
+      "pitch": 57,
+      "start": 8,
+      "length": 6,
+      "velocity": 0.6
+    }
+  ],
+  "length": 16,
+  "tail": 0,
+  "mono": true,
+  "normalize": 0.8,
+  "chain": [
+    {
+      "plugin": "uaudio_polymax",
+      "params": {
+        "Polyphony": "POLY",
+        "Master Volume": "47",
+        "Osc 1 Shape": 0,
+        "Osc 1 Volume": "70",
+        "Osc 1 Coarse Tune": "0",
+        "Osc 1 Fine Tune": "0.00",
+        "Osc 1 FM Amount": "0",
+        "Osc 2 Shape": 0,
+        "Osc 2 Volume": "30",
+        "Osc 2 Coarse Tune": "12",
+        "Osc 2 Fine Tune": "0.10",
+        "Osc 2 Sync": "0.00",
+        "Noise Volume": "0",
+        "Filter Mode": "LP",
+        "Filter Cutoff Freq": "1.50 k",
+        "Filter Resonance": "0",
+        "Filter Env Amt": "0",
+        "Filter Key Follow": "0%",
+        "Filter LFO Amt": 0.5,
+        "Pitch Mod": 0.5,
+        "Osc1 Shape Mod": 0.5,
+        "Osc2 Shape Mod": 0.5,
+        "Osc1 FM Mod": "0.00",
+        "Osc2 Sync Mod": "0.00",
+        "Mod Wheel Amt": 0,
+        "Amp Env Attack": "2.00",
+        "Amp Env Decay": "0.40",
+        "Amp Env Sustain": "100%",
+        "Amp Env Release": "1.50",
+        "Amp Env Velocity": "0%",
+        "Filter Env Attack": ".001",
+        "Filter Env Decay": "0.20",
+        "Filter Env Sustain": "0%",
+        "Filter Env Velocity": "50%",
+        "Glide Rate": "0",
+        "Mod FX Enable": "ON",
+        "Space FX Amount": "0",
+        "Mod FX Type": "CHORUS"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-Q 3",
+      "params": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "90 Hz",
+        "Band 1 Dynamic Range": "0.00 dB",
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "High Cut",
+        "Band 2 Frequency": "6000 Hz",
+        "Band 2 Dynamic Range": "0.00 dB",
+        "Band 3 Used": "Unused",
+        "Band 4 Used": "Unused",
+        "Band 5 Used": "Unused"
+      }
+    }
+  ],
+  "out": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_jungle_pad.wav",
+  "png": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_jungle_pad.png"
+}

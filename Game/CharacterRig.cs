@@ -79,6 +79,8 @@ public sealed class CharacterRig
 
     // Animation state.
     float phase, moveAmt, runAmt, clock, stateTime, shimmyPhase, headYaw;
+    float cycleRate, legYaw;   // stride cycles a second this frame; how far the legs turn from the facing toward the way we're going
+    Vector3 prevF;
     Vector3 headRight = Vector3.UnitX;
     CharacterMotion last = (CharacterMotion)(-1);
     Vector3 hairLag, swayVel;
@@ -108,14 +110,29 @@ public sealed class CharacterRig
         var planar = new Vector3(c.Velocity.X, 0f, c.Velocity.Z);
         float speed = planar.Length();
         bool walking = c.Motion == CharacterMotion.Stand;
+        // Turning on the spot (the body following the camera round): the feet step round instead of the body spinning on them.
+        float turnRate = prevF == Vector3.Zero ? 0f : MathF.Acos(Math.Clamp(Vector3.Dot(prevF, f), -1f, 1f)) / MathF.Max(dt, 1e-4f);
+        prevF = f;
         // Stopping, the stride winds down over a few steps instead of the feet snapping together (that read as a pop).
-        float moveTarget = walking ? Math.Clamp(speed / 1.2f, 0f, 1f) : 0f;
+        float moveTarget = walking ? MathF.Max(Math.Clamp(speed / 1.2f, 0f, 1f), Math.Clamp(turnRate / 4f, 0f, 0.6f)) : 0f;
         moveAmt = MathUtil.Lerp(moveAmt, moveTarget, MathUtil.Damp(moveTarget < moveAmt ? 4.5f : 10f, dt));
-        if (walking && speed <= 0.05f && moveAmt > 0.05f) phase += 2.2f * moveAmt * MathF.Tau * dt;   // the settling steps keep the feet moving
+        cycleRate = walking && speed <= 0.05f && moveAmt > 0.05f ? 2.2f * moveAmt : 0f;   // the settling steps keep the feet moving
         float run01 = c.RunSpeed > c.WalkSpeed ? Math.Clamp((speed - c.WalkSpeed * 0.6f) / (c.RunSpeed - c.WalkSpeed * 0.6f), 0f, 1f) : 0f;
+        if (speed > 0.1f) run01 *= MathF.Max(0f, Vector3.Dot(planar / speed, f));   // strafing or backing up is never a sprint pose
         runAmt = MathUtil.Lerp(runAmt, walking ? run01 : 0f, MathUtil.Damp(6f, dt));
-        if (walking && speed > 0.05f)
-            phase += speed / ((1.45f + 1.05f * runAmt) * S) * MathF.Tau * dt;
+        if (walking && speed > 0.05f) cycleRate = speed / ((1.45f + 1.05f * runAmt) * S);
+        phase += cycleRate * MathF.Tau * dt;
+
+        // The legs run the way we're going while the body keeps facing the camera (strafing, they'd otherwise scissor
+        // through each other); heading more than 120 degrees off the facing, they back-pedal instead.
+        float legTarget = 0f;
+        if (walking && speed > 0.3f)
+        {
+            Vector3 md = planar / speed;
+            float heading = MathF.Atan2(Vector3.Dot(Vector3.Cross(f, md), up), Vector3.Dot(f, md));
+            legTarget = MathF.Abs(heading) <= 2.1f ? heading : heading - MathF.PI * MathF.Sign(heading);
+        }
+        legYaw = MathUtil.Lerp(legYaw, legTarget, MathUtil.Damp(10f, dt));
 
         // Secondary motion (momentum sway): hair trails behind the head's movement and springs back.
         Vector3 lagTarget = -c.Lean * 0.35f - planar * 0.004f;
@@ -192,15 +209,37 @@ public sealed class CharacterRig
         bob += 0.006f * MathF.Abs(shift) * idle;
         breathe *= 1f + 0.8f * idle;
         Vector3 pel = L(root, side, HipY - 0.015f - bob - crouch * 0.24f, 0.02f * run);
-        float pitch = 0.03f + (0.07f + 0.2f * run) * m + crouch * 0.4f;
+        // Lean into forward motion only; backing up (the body facing the camera) sits back a touch instead.
+        float ahead = speed > 0.1f ? Vector3.Dot(moveDir, f) : 1f;
+        float pitch = 0.03f + (0.07f + 0.2f * run) * m * (ahead >= 0f ? ahead : 0.5f * ahead) + crouch * 0.4f;
         Torso(pel, pitch, 0.18f * MathF.Sin(phase) * m * (0.6f + 0.6f * run), c.Lean, breathe * 0.006f);
 
+        // Lower body: the legs face legF (the way we're going, or away from it backing up); the hips turn half as far.
+        Vector3 legF = Vector3.Transform(f, Quaternion.CreateFromAxisAngle(up, legYaw)), legR = Vector3.Cross(legF, up);
+        Vector3 hipAxis = Vector3.Transform(r, Quaternion.CreateFromAxisAngle(up, legYaw * 0.5f));
+        hipR = pelvis + hipAxis * (HipHalf * S);
+        hipL = pelvis - hipAxis * (HipHalf * S);
+
+        // A planted foot stays put: it moves back at exactly our speed over the part of the stride it's down for,
+        // then swings forward in an arc. Its planted stretch is no longer than the leg can reach, so a jog has a
+        // moment with both feet off the ground (it slid 0.2-0.4 m a step when the feet just swung in a sine).
+        float D = cycleRate > 1e-3f ? speed / cycleRate : 0f;                  // ground covered in one stride cycle
+        float H = MathF.Min((0.42f - 0.12f * run) * D * 0.5f, (0.3f + 0.08f * run) * S);   // half the planted stretch
+        float down = (D > 1e-3f ? Math.Clamp(2f * H / D, 0.05f, 0.75f) : 0.42f) * MathF.PI;  // half the planted part of the cycle (radians)
         for (int s = -1; s <= 1; s += 2)
         {
             float lp = phase + (s > 0 ? 0f : MathF.PI);
-            float stride = (0.2f + 0.22f * run) * m;
-            float lift = MathF.Max(0f, MathF.Cos(lp)) * (0.08f + 0.14f * run) * m;
-            Vector3 foot = root + r * (s * 0.105f * S) + up * (AnkleY * S + lift) + moveDir * (MathF.Sin(lp) * stride * S);
+            float a = lp - MathF.PI;                                           // 0 = the middle of this foot's time down
+            a -= MathF.Tau * MathF.Floor((a + MathF.PI) / MathF.Tau);
+            float along, lift = 0f;
+            if (MathF.Abs(a) <= down) along = -H * a / down;
+            else
+            {
+                float t = (a > down ? a - down : a + MathF.Tau - down) / (MathF.Tau - 2f * down);
+                along = -H + 2f * H * MathUtil.SmoothStep(t);
+                lift = MathF.Sin(MathF.PI * t) * (0.08f + 0.14f * run) * m * S;
+            }
+            Vector3 foot = root + legR * (s * 0.105f * S) + up * (AnkleY * S + lift) + moveDir * along;
             Vector3 sh = s > 0 ? shR : shL;
             float swing = -MathF.Sin(lp) * (0.1f + 0.2f * run) * m;
             // Running, the elbows bend to about a right angle and the hands pump from hip to chest (a straight arm
@@ -210,18 +249,20 @@ public sealed class CharacterRig
                            + f * ((swing * (1f - 0.35f * pump) + 0.04f + 0.04f * pump + crouch * 0.1f) * S)
                            + bodyRight * (s * (0.035f + 0.01f * breathe - 0.03f * pump) * S);
             Vector3 armPole = -f * (1f + pump) + r * (s * 0.4f) - up * 0.3f;
-            Vector3 legPole = f + r * (s * 0.12f);
+            Vector3 legPole = legF + legR * (s * 0.12f);
             if (s > 0) { tFR = foot; tHR = hand; pHR = armPole; pFR = legPole; }
             else { tFL = foot; tHL = hand; pHL = armPole; pFL = legPole; }
         }
-        footDirR = footDirL = Vector3.Normalize(Vector3.Lerp(f, moveDir, 0.6f));
+        // Toes point along the legs (backing up, legF faces away from the way we go, so they never point backwards).
+        footDirR = footDirL = legF;
     }
 
     void PoseAir(in CharacterInput c)
     {
         Vector3 root = c.Feet;
         float rising = Math.Clamp(c.Velocity.Y / 5f, 0f, 1f);
-        float falling = Math.Clamp(-c.Velocity.Y / 9f, 0f, 1f);
+        // Arms flail up only in a real fall: an ordinary hop lands at about 10 m/s and threw its arms overhead every time.
+        float falling = Math.Clamp((-c.Velocity.Y - 8f) / 8f, 0f, 1f);
         float flail = MathF.Sin(clock * 9f) * 0.05f * falling;
         // A running leap is a stride in the air: lead leg reaching forward, trailing leg bent up behind, the body
         // pitched into it and the arms swinging opposite (a standing jump keeps the tucked pose).

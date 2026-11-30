@@ -63,6 +63,7 @@ public sealed class RescuePlane : Entity, IStoryDebug
                 if (triggered && readyTimer >= data.Delay && approach.Length > 0f)
                 {
                     state = PlaneState.Approaching;
+                    FollowPath(1f);   // onto the path now, or it's drawn for a frame at the world's origin (on the player)
                     StoryLog.Add("Rescue plane flying in");
                 }
                 break;

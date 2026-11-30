@@ -28,10 +28,11 @@ wait 1.0
 release forward
 hold back
 wait 0.15
-expect player.Velocity.hlength < 2        # skidding to a stop, not swinging round
+expect player.Velocity.X < 0.5            # already turned back (FaceCamera steers straight to the stick, no skid)...
+expect player.Velocity.Z ~ 0 0.05          # ...and not swinging round sideways
 wait 0.6
 expect player.Position.Z ~ 20 0.05        # back along the same line
-expect player.Velocity.X ~ -7.8 0.05      # running back at full sprint
+expect player.Velocity.X ~ -4.3 0.05     # backing up (FaceCamera: the body keeps its back to the view; BackpedalSpeed)
 release all
 stop
 

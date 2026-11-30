@@ -709,6 +709,15 @@ public sealed unsafe class Plugin : IDisposable
                             q.Points.Add((Math.Clamp(pts[k].At - pos, 0, len - 1), pts[k].Value));
                         }
                     }
+                    // a ramp between two points: a point at the block's end, so the plugin glides instead of stepping
+                    int end = pos + len - 1;
+                    int j = pts.FindIndex(p => p.At > end);
+                    if (j > 0 && pts[j - 1].At < end)
+                    {
+                        var (a, b) = (pts[j - 1], pts[j]);
+                        q ??= pin.For(pid);
+                        q.Points.Add((len - 1, a.Value + (b.Value - a.Value) * (end - a.At) / (double)(b.At - a.At)));
+                    }
                 }
                 for (int k = 0; k < notes.Count; k++)
                 {

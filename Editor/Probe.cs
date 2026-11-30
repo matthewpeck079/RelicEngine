@@ -73,7 +73,9 @@ public static class Probe
                 _ => throw new ArgumentException($"don't know the comparison {op} (== != < <= > >= ~)"),
             };
         }
-        string text = actual is Vector3 v ? string.Format(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##}", v.X, v.Y, v.Z) : Convert.ToString(actual, CultureInfo.InvariantCulture) ?? "null";
+        string text = actual is null ? "null"   // Convert.ToString(null) is "", which would never match "null"
+            : actual is Vector3 v ? string.Format(CultureInfo.InvariantCulture, "{0:0.##} {1:0.##} {2:0.##}", v.X, v.Y, v.Z)
+            : Convert.ToString(actual, CultureInfo.InvariantCulture) ?? "null";
         bool same = text.Equals(expected, StringComparison.OrdinalIgnoreCase);
         return op switch
         {

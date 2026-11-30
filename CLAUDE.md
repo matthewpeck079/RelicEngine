@@ -66,3 +66,5 @@ Run from the project folder. `dotnet run -- <flags>` runs the game's own tools (
 - Relic Engine is a custom C# 3D engine, not Unity. Never use the Unity API.
 - It's a story game, not a gameplay-loop game. When asked to add something, add just that thing, and don't build a gameplay loop around it.
 - `CODEMAP.md` and `README.md` describe the existing code. Read them before changing systems.
+- **Adding anything** (a pickup, touch action, enemy, gun, setting, model, sound...): follow its recipe in
+  `docs/adding-things.md`, which lists exactly which places to touch. Pickups are one row in `Game/PointKinds.cs`.

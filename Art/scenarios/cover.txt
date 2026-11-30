@@ -1,0 +1,39 @@
+# Cover stops the guards' shots. They aim 1.2 m above your feet, so cover has to be chest high (1.4 m).
+# The test level's combat range: tucked behind the chest-high crate, three guards 30 m away can't hit you.
+level test_level.json
+at -71 0.05 -8
+face -1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+wait 2
+expect player.Health == 100
+wait 3
+expect player.Health == 100
+wait 3
+expect player.Health == 100
+shot behind_cover
+# Fighting from it: step out past the crate and shoot back (short bursts: a long spray spreads too wide at 30 m).
+expect count.Enemy == 3
+at -71 0.05 -4
+face -1 0
+camera free           # the mouse must be free to aim (a held camera ignores it)
+press weapon2
+hold aim
+wait 0.4
+look at -103 1.3 -8
+hold fire
+wait 0.7
+release fire
+wait 0.4
+look at -103 1.3 -8
+hold fire
+wait 0.7
+release fire
+wait 0.4
+look at -103 1.3 -8
+hold fire
+wait 0.7
+release all
+wait 5                   # a body lies there 4 s (EnemyCorpseTime), then goes
+expect count.Enemy <= 2  # at least one of the three guards is down
+events cover_events

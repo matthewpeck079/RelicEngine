@@ -1,0 +1,24 @@
+{
+  "length": 14,
+  "channels": 1,
+  "layers": [
+    {
+      "osc": "sample",
+      "file": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_sea_pad.wav",
+      "speed": 1,
+      "amp": 0.45
+    },
+    {
+      "osc": "sample",
+      "file": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_sea_wash.wav",
+      "speed": 1,
+      "amp": 0.6
+    }
+  ],
+  "fx": [
+    {
+      "type": "normalize",
+      "peak": 0.6
+    }
+  ]
+}

@@ -59,6 +59,10 @@ public sealed partial class Player : Entity
     public float Health { get; private set; } = GameSettings.PlayerMaxHealth;
     public bool IsDead => Health <= 0f;
 
+    /// <summary>Which way (and how hard, 0-1) the player is trying to walk this step, on the ground: physics props use it
+    /// to know they're being pushed (walking into one stops you, so your velocity can't say).</summary>
+    public Vector3 Wish { get; private set; }
+
     /// <summary>Sprinting (Shift, moving fast): the camera pulls back a little.</summary>
     public bool Sprinting => runHeld && State == PlayerState.Grounded && new Vector2(Velocity.X, Velocity.Z).Length() > GameSettings.WalkSpeed + 0.5f;
     public float DamageFlash { get; private set; }   // counts down after each hit, for the red flash
@@ -240,11 +244,12 @@ public sealed partial class Player : Entity
         snapTimer = MathF.Max(0f, snapTimer - dt);
         landingTimer = MathF.Max(0f, landingTimer - dt);
         landSquash = MathF.Max(0f, landSquash - dt * 4f);
-        jumpBufferTimer -= dt;
+        if (landingTimer <= 0f) jumpBufferTimer -= dt;   // a jump pressed during a landing stumble waits for it (it used to be eaten)
         coyoteTimer -= dt;
         regrabCooldown -= dt;
         leapTimer -= dt;
         featureCooldown -= dt;
+        if (State is not (PlayerState.Grounded or PlayerState.Airborne)) takeoff = null;   // grabbed or climbing: no longer in a jump
 
         switch (State)
         {
@@ -343,10 +348,20 @@ public sealed partial class Player : Entity
         Vector3 wish = WishDirection();
         float wishAmount = MathF.Min(1f, wish.Length());
         Vector3 wishDir = wishAmount > 0.01f ? wish / wish.Length() : Vector3.Zero;
+        Wish = wishDir * wishAmount;
 
         float topSpeed = IsAiming ? GameSettings.AimMoveSpeed
                        : runHeld ? GameSettings.RunSpeed
                        : GameSettings.WalkSpeed;
+        if (GameSettings.FaceCamera && !IsAiming && wishAmount > 0.01f)
+        {
+            // The body faces the view: straight ahead runs, and turning the stick off it eases down to a strafe, then a
+            // back-up (a hard switch at one angle felt robotic: the speed jumped as the stick crossed it).
+            float ahead = Vector3.Dot(wishDir, camera.FlatBasis().Forward);
+            float cap = ahead >= 0f ? MathUtil.Lerp(GameSettings.StrafeSpeed, topSpeed, MathUtil.SmoothStep(ahead))
+                                    : MathUtil.Lerp(GameSettings.StrafeSpeed, GameSettings.BackpedalSpeed, MathUtil.SmoothStep(-ahead));
+            topSpeed = MathF.Min(topSpeed, cap);
+        }
         if (landingTimer > 0f) topSpeed *= GameSettings.LandingSpeedFactor;
         float targetSpeed = topSpeed * wishAmount;
 
@@ -360,10 +375,12 @@ public sealed partial class Player : Entity
             {
                 planar = MathUtil.MoveTowards(planar, Vector3.Zero, GameSettings.GroundDeceleration * dt);
             }
-            else if (speed < 0.3f || IsAiming)
+            else if (speed < 0.3f || IsAiming || GameSettings.FaceCamera)
             {
-                // From a standstill (or strafing while aiming) just head where the stick says.
-                planar = MathUtil.MoveTowards(planar, wishDir * targetSpeed, GameSettings.GroundAcceleration * dt);
+                // From a standstill, strafing while aiming, or with the body facing the view: head straight where the stick
+                // says. (Swinging the run round in arcs only suits facing where you run; with FaceCamera it read as drifting.)
+                float rate = IsAiming || speed < 0.3f ? GameSettings.GroundAcceleration : MathF.Max(GameSettings.GroundAcceleration, GameSettings.GroundDeceleration);
+                planar = MathUtil.MoveTowards(planar, wishDir * targetSpeed, rate * dt);
             }
             else
             {
@@ -394,8 +411,9 @@ public sealed partial class Player : Entity
         }
         else if (wishAmount > 0.01f)
         {
-            // In the air you can steer a little, but you keep the speed you jumped with.
-            planar = MathUtil.MoveTowards(planar, wishDir * MathF.Max(speed, targetSpeed),
+            // In the air you can steer, keeping the speed you jumped with; from a standing jump you can only drift (up to
+            // AirControl of the ground pace), so steering never carries a jump further than before.
+            planar = MathUtil.MoveTowards(planar, wishDir * MathF.Max(speed, targetSpeed * GameSettings.AirControl),
                                           GameSettings.GroundAcceleration * GameSettings.AirControl * dt);
         }
         else
@@ -406,12 +424,19 @@ public sealed partial class Player : Entity
         Velocity.Z = planar.Z;
         skidding = pivoting;
 
-        // Facing: toward the crosshair when aiming, else where you're going (or about to go, mid-pivot).
-        if (IsAiming)
+        // Facing: toward the crosshair when aiming (or always, with FaceCamera: the back to the camera), else where you're going.
+        if (IsAiming || (GameSettings.FaceCamera && (leapTimer <= 0f || grounded)))
         {
             var (camForward, _) = camera.FlatBasis();
             float targetYaw = MathF.Atan2(camForward.X, camForward.Z);
-            facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(GameSettings.AimTurnSharpness, dt));
+            if (!IsAiming && planar.LengthSquared() > 1f)
+            {
+                // Moving, the body twists a little into the way it's going (glued square to the view looked robotic);
+                // not when backing up toward the camera.
+                float off = MathF.IEEERemainder(MathF.Atan2(planar.X, planar.Z) - targetYaw, MathF.Tau);
+                if (MathF.Abs(off) < MathF.PI * 0.6f) targetYaw += Math.Clamp(off, -GameSettings.FaceCameraTwist, GameSettings.FaceCameraTwist);
+            }
+            facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(IsAiming ? GameSettings.AimTurnSharpness : GameSettings.TurnSharpness, dt));
         }
         else if (leapTimer <= 0f || grounded)
         {
@@ -428,11 +453,9 @@ public sealed partial class Player : Entity
         if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f) && landingTimer <= 0f)
         {
             Velocity.Y = GameSettings.JumpVelocity;
-            if (runHeld && speed > GameSettings.WalkSpeed)
-            {
-                Velocity.X *= GameSettings.RunJumpBoost;
-                Velocity.Z *= GameSettings.RunJumpBoost;
-            }
+            float carry = GameSettings.JumpCarry * (runHeld && speed > GameSettings.WalkSpeed ? GameSettings.RunJumpBoost : 1f);
+            Velocity.X *= carry;
+            Velocity.Z *= carry;
             jumpBufferTimer = 0f;
             coyoteTimer = 0f;
             grounded = false;
@@ -440,9 +463,11 @@ public sealed partial class Player : Entity
             takeoff = Position;
         }
 
-        float gravity = GameSettings.Gravity * (Velocity.Y < 0f && !grounded ? GameSettings.FallGravityMultiplier : 1f);
+        // A jump from the ground falls under its own, stronger gravity (snappy); leaps, hops and plain falls keep Gravity.
+        float baseGravity = takeoff != null && !grounded ? GameSettings.JumpGravity : GameSettings.Gravity;
+        float gravity = baseGravity * (Velocity.Y < 0f && !grounded ? GameSettings.FallGravityMultiplier : 1f);
         // Hang time at the top of a jump (Uncharted's long, floaty leaps), and a pull toward a ledge in reach.
-        if (!grounded && MathF.Abs(Velocity.Y) < GameSettings.ApexBand) gravity = GameSettings.Gravity * GameSettings.ApexFloat;
+        if (!grounded && MathF.Abs(Velocity.Y) < GameSettings.ApexBand) gravity = baseGravity * GameSettings.ApexFloat;
         if (!grounded && !IsDead && leapTimer <= 0f && Velocity.Y < GameSettings.LedgeGrabMaxUpwardSpeed + 3f) LedgeAssist(dt);
         Velocity.Y = MathF.Max(Velocity.Y + gravity * dt, GameSettings.MaxFallSpeed);
         float fallSpeed = -Velocity.Y;
@@ -468,6 +493,8 @@ public sealed partial class Player : Entity
         if (hit.Grounded)
         {
             float landSpeed = new Vector2(Velocity.X, Velocity.Z).Length();
+            // A jump falls under the stronger JumpGravity, so it lands faster from the same height: judge it as the same drop.
+            if (takeoff != null) fallSpeed *= MathF.Sqrt(GameSettings.Gravity / GameSettings.JumpGravity);
             if (State == PlayerState.Airborne && takeoff is Vector3 t0)
             {
                 LastJumpDistance = new Vector2(Position.X - t0.X, Position.Z - t0.Z).Length();
@@ -514,6 +541,9 @@ public sealed partial class Player : Entity
     }
 
     Vector3? takeoff;
+
+    /// <summary>Mid-jump from the ground: the height jumped from (the camera holds it); null otherwise.</summary>
+    public float? JumpTakeoffY => takeoff?.Y;
 
     /// <summary>How far (flat) the last jump from the ground carried, takeoff to landing.</summary>
     public float LastJumpDistance { get; private set; }
@@ -598,7 +628,7 @@ public sealed partial class Player : Entity
         snapTimer = snapOffset.LengthSquared() < 1.5f ? GameSettings.GrabSnapTime : 0f;
         shimmyVelocity = 0f;
         climbHold = 0f;
-        Position = hangPos;
+        Position = PreviousPosition = hangPos;   // snapOffset alone carries the glide; a stale PreviousPosition doubled it (a frame inside the wall)
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(-normal.X, -normal.Z);
         coyoteTimer = 0f;
@@ -637,6 +667,10 @@ public sealed partial class Player : Entity
             // Debug drawing: each ledge in reach, and why it wasn't taken.
             Vector3 label = new(Math.Clamp(Position.X, c.Bounds.Min.X, c.Bounds.Max.X), top + 0.15f, Math.Clamp(Position.Z, c.Bounds.Min.Z, c.Bounds.Max.Z));
             Vector3 normal = c.LedgeNormal != Vector3.Zero ? c.LedgeNormal : c.Bounds.SideFaceNormal(Position);
+            // Right under a ledge that juts out over its wall (the boat's roof band), the feet are inside its footprint:
+            // take the face we're looking at, so a standing jump at the wall still catches it.
+            if (normal == Vector3.Zero && Position.Y + H <= c.Bounds.Min.Y + 0.1f)
+                normal = MathF.Abs(facing.X) > MathF.Abs(facing.Z) ? new Vector3(-MathF.Sign(facing.X), 0f, 0f) : new Vector3(0f, 0f, -MathF.Sign(facing.Z));
             if (normal == Vector3.Zero) { DebugDraw.Text(label, "grab: inside it", DebugDraw.Bad); continue; }
             if (Vector3.Dot(facing, -normal) < 0.5f) { DebugDraw.Text(label, "grab: not facing it", DebugDraw.Bad); continue; } // must be facing the wall
 

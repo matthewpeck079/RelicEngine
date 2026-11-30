@@ -80,7 +80,7 @@ export default [
   {
     name: "level_read",
     description: "A summary of a level from its JSON: name, spawn, water, lighting, counts, bounds, tags, and every box with behaviour (say, checkpoint, goToLevel, crumble, collapse, climbable, model), glints, treasure, guards, story systems.",
-    inputSchema: { type: "object", required: ["level"], properties: { level: { type: "string", description: "e.g. jungle_level.json" } } },
+    inputSchema: { type: "object", required: ["level"], properties: { level: { type: "string", description: "e.g. test_level.json" } } },
     async run(a, ctx) {
       const { data: d, header } = load(ctx, a.level);
       const out = [];

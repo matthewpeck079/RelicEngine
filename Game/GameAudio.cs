@@ -22,6 +22,7 @@ public sealed class GameAudio : Entity
     readonly Dictionary<string, Sound[]> sounds = new();
     readonly Random wobble = new(12345);   // audio only: never feeds back into the game
     Music bed;
+    System.Runtime.InteropServices.GCHandle bedData;   // raylib streams the bed from this memory every frame: keep it alive and unmoved
     bool hasBed, unloaded;
     long seen;
     PlayerState lastState;
@@ -50,7 +51,12 @@ public sealed class GameAudio : Entity
         {
             var file = OverrideFiles(SoundFolder, bedName).FirstOrDefault();
             byte[] wav = file != null ? File.ReadAllBytes(file) : Wav(bedName == "bed_jungle" ? JungleBed() : SeaBed());
-            bed = LoadMusicStreamFromMemory(".wav", wav);
+            bedData = System.Runtime.InteropServices.GCHandle.Alloc(wav, System.Runtime.InteropServices.GCHandleType.Pinned);
+            unsafe
+            {
+                using var type = ".wav".ToUtf8Buffer();
+                bed = LoadMusicStreamFromMemory(type.AsPointer(), (byte*)bedData.AddrOfPinnedObject(), wav.Length);
+            }
             bed.Looping = true;
             SetMusicVolume(bed, 0.55f);
             PlayMusicStream(bed);
@@ -131,7 +137,7 @@ public sealed class GameAudio : Entity
         if (unloaded) return;
         unloaded = true;
         foreach (var set in sounds.Values) foreach (var s in set) UnloadSound(s);
-        if (hasBed) { StopMusicStream(bed); UnloadMusicStream(bed); }
+        if (hasBed) { StopMusicStream(bed); UnloadMusicStream(bed); bedData.Free(); }
     }
 
     // ---------------------------------------------------------------- making the sounds

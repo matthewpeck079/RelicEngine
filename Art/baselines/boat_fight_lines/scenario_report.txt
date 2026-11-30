@@ -1,0 +1,62 @@
+Scenario boat_fight_lines.txt
+
+    31    0.517s  line 4   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
+    31    0.517s  line 5   at 0.26 7.78 5.63                  player at 0.26 7.78 5.63, Airborne
+    32    0.533s  line 6   wait 0.2                           player at 0.26 7.78 5.63, Grounded
+    44    0.733s  line 7   at 0.98 1.95 -7.23                 player at 0.98 1.95 -7.23, Airborne
+   212    3.533s  line 8   PASS waituntil count.EnemyBoat >= 1: 167 frames player at 0.98 1.96 -7.23, Grounded
+  1201   20.017s  line 9   PASS waituntil hud.Subtitle.Length == 44: 989 frames player at 0.98 1.96 -7.23, Grounded
+  1201   20.017s  line 10  shot first_bark                    player at 0.98 1.96 -7.23, Grounded
+  1201   20.017s  line 11  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1201   20.017s  line 12  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1261   21.017s  line 13  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1261   21.017s  line 14  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1321   22.017s  line 15  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1321   22.017s  line 16  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1381   23.017s  line 17  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1381   23.017s  line 18  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1441   24.017s  line 19  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1441   24.017s  line 20  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1501   25.017s  line 21  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1501   25.017s  line 22  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1561   26.017s  line 23  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1561   26.017s  line 24  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1621   27.017s  line 25  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1621   27.017s  line 26  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1681   28.017s  line 27  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1681   28.017s  line 28  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1741   29.017s  line 29  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1741   29.017s  line 30  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1801   30.017s  line 31  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1801   30.017s  line 32  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1861   31.017s  line 33  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1861   31.017s  line 34  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1921   32.017s  line 35  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  1921   32.017s  line 36  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  1981   33.017s  line 37  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  1981   33.017s  line 38  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2041   34.017s  line 39  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  2041   34.017s  line 40  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2101   35.017s  line 41  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  2101   35.017s  line 42  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2161   36.017s  line 43  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  2161   36.017s  line 44  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2221   37.017s  line 45  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  2221   37.017s  line 46  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2281   38.017s  line 47  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  2281   38.017s  line 48  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2341   39.017s  line 49  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  2341   39.017s  line 50  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2401   40.017s  line 51  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  2401   40.017s  line 52  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2461   41.017s  line 53  debug Enemy boats: Send the next boat now player at 0.98 1.96 -7.23, Grounded
+  2461   41.017s  line 54  wait 1                             player at 0.98 1.96 -7.23, Grounded
+  2521   42.017s  line 55  debug Enemy boats: Defeat every enemy player at 0.98 1.96 -7.23, Grounded
+  2521   42.017s  line 56  PASS game.TestKills == 36          player at 0.98 1.96 -7.23, Grounded
+  3500   58.333s  line 57  PASS waituntil hud.Subtitle.Length == 52: 979 frames player at 0.98 1.96 -7.23, Grounded
+  3500   58.333s  line 58  shot fight_over                    player at 0.98 1.96 -7.23, Grounded
+  5158   85.967s  line 59  PASS waituntil game.TestRpg.Sinking == true: 1658 frames player at 0.98 1.96 -7.23, Grounded
+  5158   85.967s  line 60  PASS game.TestRpg.SinkRestarts == 0 player at 0.98 1.96 -7.23, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

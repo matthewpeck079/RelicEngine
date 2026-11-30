@@ -147,7 +147,7 @@ public sealed partial class GameScene
     /// <summary>Over the 3D picture, under the HUD: the film look (see HudStyle.FilmLook).</summary>
     void DrawFilmLook()
     {
-        if (!GameSettings.FilmLook || GameSettings.Ps1Look || PostProcess.Capturing != null) return;   // with post-processing it goes on after
+        if (!GameSettings.FilmLook || PostProcess.Capturing != null) return;   // with post-processing it goes on after
         EndMode3D();
         HudStyle.FilmLook(GameSettings.VignetteStrength, GameSettings.ColorWarmth, Input.Headless ? 0f : GameSettings.FilmGrain);
         BeginMode3D(Camera);

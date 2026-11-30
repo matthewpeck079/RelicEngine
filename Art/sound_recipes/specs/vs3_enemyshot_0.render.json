@@ -1,0 +1,42 @@
+{
+  "input": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_shot_0.wav",
+  "tail": 0.6,
+  "mono": true,
+  "normalize": 0.85,
+  "fx": [
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.3
+    }
+  ],
+  "chain": [
+    {
+      "plugin": "FabFilter Pro-Q 3",
+      "params": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "70 Hz",
+        "Band 1 Dynamic Range": "0.00 dB",
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "High Cut",
+        "Band 2 Frequency": "1600 Hz",
+        "Band 2 Dynamic Range": "0.00 dB",
+        "Band 3 Used": "Unused",
+        "Band 4 Used": "Unused",
+        "Band 5 Used": "Unused"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-R 2",
+      "params": {
+        "Space": "2.800 sec",
+        "Mix": "30.0%",
+        "Distance": "80.0%",
+        "Predelay": "20.00 ms"
+      }
+    }
+  ],
+  "out": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_enemyshot_0.wav",
+  "png": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_enemyshot_0.png"
+}

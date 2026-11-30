@@ -5,7 +5,7 @@ import path from "node:path";
 import { levelPath } from "../lib.mjs";
 
 const SCENARIO_LANG = `Script language (one command a line, # comment; seconds and meters):
-  level jungle_level.json | at x y z | at spawn | at tag hull | face x z | camera <deg round player: 0 behind, 180 front> <pitch> <dist> | camera free
+  level test_level.json | at x y z | at spawn | at tag hull | face x z | camera <deg round player: 0 behind, 180 front> <pitch> <dist> | camera free
   hold forward back left right run jump drop aim fire reload interact (or any GameActions name) | release <action|all> | press jump
   wait 0.5 | waitfor grounded 3 (state, max seconds) | shot name | record name every 3 [full] | trace name | stop | events name
   get player.Position | expect player.State == Hanging | expect player.Position.Y ~ 2.3 0.1 | expect count.Enemy == 0 | waituntil player.State == Grounded 3
@@ -186,14 +186,14 @@ export default [
   },
   {
     name: "shots",
-    description: "The game's own screenshots of a level (--play level --shots). spots: \"x,y,z,yaw,pitch;...\" to take them from those places instead (yaw 0 = north, 90 = east). ps1/debugdraw switch the look.",
-    inputSchema: { type: "object", required: ["level"], properties: { level: { type: "string" }, spots: { type: "string" }, ps1: { type: "boolean" }, debugdraw: { type: "boolean" } } },
+    description: "The game's own screenshots of a level (--play level --shots). spots: \"x,y,z,yaw,pitch;...\" to take them from those places instead (yaw 0 = north, 90 = east). debugdraw draws rays, boxes and states over it.",
+    inputSchema: { type: "object", required: ["level"], properties: { level: { type: "string" }, spots: { type: "string" }, debugdraw: { type: "boolean" } } },
     async run(a, ctx) {
       levelPath(ctx, a.level);
       if (a.spots && !/^[-\d.,; ]+$/.test(a.spots)) throw new Error("spots: numbers, commas and semicolons only");
       const lv = a.level.replace(/\.json$/, "") + ".json";
       const out = path.join(ctx.root, "Art", "shots", `mcp_shots_${path.basename(lv, ".json")}`);
-      const { r, listing, images } = await inFolder(ctx, out, ["--play", lv, "--shots", out, ...(a.ps1 ? ["--ps1"] : []), ...(a.debugdraw ? ["--debugdraw"] : [])], { timeoutSec: 600, env: a.spots ? { RELIC_SHOT_SPOTS: a.spots } : {} });
+      const { r, listing, images } = await inFolder(ctx, out, ["--play", lv, "--shots", out, ...(a.debugdraw ? ["--debugdraw"] : [])], { timeoutSec: 600, env: a.spots ? { RELIC_SHOT_SPOTS: a.spots } : {} });
       return { text: `exit ${r.code}\nFiles: ${listing}\n${r.code ? lastLines(r.stdout + r.stderr, 30) : ""}`, images, isError: r.code !== 0 || !images.length };
     },
   },

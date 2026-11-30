@@ -42,6 +42,7 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 | R | Reload |
 | 1 / 2 / Q | Pistol / Rifle / next weapon |
 | E | Pick up a hidden collectible (when the prompt shows) |
+| F (hold) | Look at what's worth seeing (when "Hold F to look" shows): a level thing's `lookAt` point, or a story beat's (the RPG gunner) |
 | Backspace | Respawn |
 | F1 / F2 | Debug info / show colliders |
 | F3 | Dev menu: story testing, teleports, debugging (see below) |
@@ -91,7 +92,7 @@ Game/                   the game built on the engine
   DecorRenderer.cs      scenery: boxes, cylinders, cones, ropes, the coffin, bushes, ferns, grass, sunbeams
   NatureRenderer.cs     jungle look: mossy boulders, trees (roots, moss, canopies, vines), ruins, carvings,
                         undergrowth, leaf litter, pebbles, sunbeams with dust, waterfalls, flowing water
-  Ambience.cs           life around the camera: falling leaves, butterflies, birds overhead, mist wisps, pollen
+  Ambience.cs           life around the camera: falling leaves, butterflies, birds overhead, mist wisps, pollen; gulls at sea
   LightEngine.cs        the lighting engine: sun shadow map, sky + bounce, placed lights, highlights (shared GLSL)
   PostProcess.cs        ambient occlusion, sun shafts, bloom, filmic tone mapping, FXAA
   Foliage.cs            the foliage system: kinds, the level's layer, instanced drawing, plant physics
@@ -108,12 +109,9 @@ Game/                   the game built on the engine
   GameScene.cs          loads a level, draws the world and the HUD
 Content/Levels/         level files (copied next to the .exe on build)
 Content/Models/         Blender models (.glb)
-Content/Textures/       photo textures from Poly Haven (CC0, free for any use), 2048x2048: <name>.jpg + <name>_normal.jpg
+Content/Textures/       photo textures (Megascans from Fab, see CREDITS.md), 2048x2048: <name>.jpg + <name>_normal.jpg
 Art/
   build_assets.py       Blender script that builds every model and exports the .glb files
-  build_ps1.py          Blender script for the PS1 look: low-poly copies of every model (Content/Models/ps1)
-                        and 64x64 painted textures (Content/Textures/ps1); the player comes from
-                        `build_explorer.py -- --ps1`. Run it again after rebuilding the models above.
   scenarios/            scripts for `dotnet run -- --scenario Art\scenarios\<name>.txt`: put the player somewhere,
                         hold the camera, press keys, and save pictures and motion strips (frames in a grid, with
                         times) into Art/shots/<name>. Commands are listed at the top of Editor/ScenarioRunner.cs.
@@ -133,7 +131,7 @@ Art/
   (models)              `dotnet run -- --models Art\shots\models` saves every model lit from four sides on a 1 m
                         grid, with its size and triangle count (models.txt lists them all).
   look.ps1              `pwsh Art\look.ps1` builds the game and takes pictures of every level, a 3x close-up
-                        of the player and the pose sheet into Art/shots/latest (`-Art` rebuilds the PS1 art first)
+                        of the player and the pose sheet into Art/shots/latest
   gen_jungle.py         writes jungle_level.json (python gen_jungle.py ../Content/Levels/jungle_level.json)
   expand_jungle.py      adds the hidden hollow, atmosphere and treasures (gen_jungle.py runs it for you)
   previews/             a rendered picture of each model
@@ -145,25 +143,46 @@ Art/
 - **Make a level:** copy `test_level.json` and add boxes (`position`, `size`, `color`, `climbable`) and `treasures`.
   Then set `StartLevel` in `GameSettings.cs` to the new file name. Press F5 in-game to reload after editing.
 - **Add a new kind of object:** make a class that extends `Entity` and override `Update`, `FixedUpdate`, `Draw3D` or `DrawUi`.
-  Then `Add(...)` it in a scene.
+  Then `Add(...)` it in a scene. Recipes for each kind of thing (pickups are one row in `Game/PointKinds.cs`):
+  `docs/adding-things.md`.
 - **Ocean levels:** set `"waterLevel"` in a level file. Colors come from `waterDeepColor`, `waterShallowColor`,
   `skyColor` (horizon) and `skyTopColor`. Wave height, fog distance and sun direction are in `GameSettings.cs`.
   Falling in the water respawns you.
 - **Scenery:** the `decor` list draws boxes, cylinders and cones with no collision (crate straps, gas tanks,
   islands). Add `"hazy": true` to fade far-off things into the horizon.
 - **Thin colliders:** add `"blocksCamera": false` to railings and poles so the camera doesn't snap in behind them.
+- **Physics props:** add `"dynamic": true` to a box (the editor's Physics tick box, or its "Physics crates" item) and
+  it's a real rigid body (`Core/RigidBodies.cs`, `Game/PhysicsProps.cs`): it falls, tumbles, stacks and settles,
+  the player shoves it by walking into it (and stands on it), bullets knock it. `"mass"` in kg (default from its
+  size, `PropDensity`), `"physicsShape": "sphere"` to make it roll. Bodies are oriented boxes and spheres, solved
+  with sequential impulses and friction, two substeps a frame, and go to sleep once they settle (a resting pile
+  costs nothing). Deterministic like the rest: replays and scenarios repeat exactly. Tuning: `PushSpeed`,
+  `PushForce`, `ShotImpulse`, `PropFriction`, `PropBounce` in `GameSettings.cs`. The jungle camp's crates, drums
+  and gas tank are physics props (`Art/scenarios/physics_props.txt`).
 - **Enemy boats:** an ocean level's `enemyWaves` sets when the first boat comes, the time between boats,
   how long a crew has before they swim over to board, crew size, enemy type, and the `lanes` boats travel
   (from far out at sea to a stop near your boat). Enemy stats (health, damage, accuracy, speed) are in
   `EnemyTypes.cs`. Their shots can be blocked by cover. You have no health bar: the screen edges go red as you
   get hurt, and health comes back if you stay out of fire for a few seconds.
-- **The boat level's story:** the opening line on deck, then about 35 s (`firstBoatDelay`) to look round the
-  salvage boat before anything happens: the barnacled coffin (it has a line), and a first climb up to the wheelhouse
-  roof, by the ladder beside the door or by jumping at the red roof ledge (a line and a treasure glint up there;
-  `Art/scenarios/boat_climb.txt` plays it). Then the enemy boats (`enemyWaves`, `maxBoats`), fought from the crates
-  and barrels along both rails and at the bow, then the scripted RPG boat
+- **The boat level's story:** the opening line on deck, then as long as you like to look round the salvage boat
+  in golden-afternoon light with gulls overhead: the barnacled coffin under a work lamp (it has a line), the dead
+  radio at the wheelhouse door, the uncharted island from the bow (each a line: `Art/scenarios/boat_story_beats.txt`),
+  a climb up to the wheelhouse roof by the ladder beside the door or by jumping at the red roof ledge (a line and a
+  treasure glint up there), and the crane: a ladder up its post to a railed lookout, and a beam walk out along the
+  boom to a glint at its tip (`Art/scenarios/boat_climb.txt`). Spotting the boats from the lookout starts the
+  fight (`enemyWaves.startTag`; `startAfter` 180 s starts it anyway; the roof line points at the crane, `firstBoatDelay` counts from then). Then the
+  enemy boats (`enemyWaves`, `maxBoats`), fought from the crate
+  stacks (crews aim 1.2 m above your feet, so only the tall stacks stop shots; they stop yours too, so step out
+  to shoot: `Art/scenarios/boat_cover.txt`). Each crew shouts as its boat pulls up (`enemyWaves.barks`, one per
+  row, "Mercenary: ..."; only when no other line is up), and there's a quip when the last one is beaten
+  (`doneLine`; `Art/scenarios/boat_fight_lines.txt`). Then the scripted RPG boat, with a reaction as the gunner
+  aims (`rpgAmbush.arriveLine`)
   (`rpgAmbush`). The pilot's seaplane (`rescuePlane`) flies in as soon as the RPG boat stops. When the
-  rocket hits, the stand-in cutscene plays and the jungle (`nextLevel`) loads. `fireDelay` sets how long
+  rocket hits, the boat goes down (`sinkSeconds`): the sea climbs over the deck to `sinkTo` while you climb for the
+  crane top (`escapeHeight`); caught by the water, you're dragged under and it starts again from where you were hit;
+  safe at the top, you watch her go under, then the stand-in cutscene plays and the jungle (`nextLevel`) loads
+  (`Art/scenarios/boat_sinking.txt`; without `sinkSeconds` the rocket cuts straight to the cutscene). Scenarios can
+  run F3 story actions: `debug Enemy boats: End the boat fight`. `fireDelay` sets how long
   the RPG man waits before firing (raise it to let the plane get closer first).
 - **Jungle pieces:** a box with `"style": "rock"` draws as a mossy boulder, `"style": "tree"` as a tree (the box is
   the trunk; make it thin and tall), `"style": "ruin"` as old mossy stonework with block seams. Decor shapes `bush`,
@@ -208,29 +227,31 @@ Art/
     then drag. Plants land on top of whatever is there (never in water or on thin ledges) and keep their spacing.
     Erase (X, or hold Ctrl) takes them away. "Make N plants foliage" turns an old level's bush, fern and grass
     scenery into foliage. Ctrl+Z undoes a stroke. The F3 menu can switch foliage off.
-- **Bushes and plants** (`Art/build_foliage.py`, run it like `build_assets.py`): made the way games make foliage.
-  Real plant scans from Poly Haven (CC0) are rendered into "foliage cards" (`Art/cards/foliage_atlas.png`: leaves on a
-  see-through background), and each bush (`bush_a`, `bush_b`, `bush_c`) is ~50 of those cards arranged in a dome:
-  a skirt of upright cards round the foot, rosettes over the top. Its normals point out from the bush's middle, so
-  the clump is lit as one soft rounded mass, and it's darker low down and inside. A few hundred triangles each.
-  The `fern` decor uses the scans themselves (`plant_fern_real`, `plant_fern_real_b`, `plant_anthurium`).
-  In the model shader, see-through parts of a picture are cut out, leaves glow when the sun is behind them, and
-  card normals are kept as built (`Leaves...Card` material names).
-- **Trees:** four rainforest trees (`tree_a`/`tree_d` tall kapoks with buttress roots, `tree_b` a strangler fig with
-  aerial roots, `tree_c` a slender leaning tree with two tiers of leaves); a tree box picks one at random. Each model's
-  origin is the ground: its buttresses and roots run on into the ground instead of ending in the air.
+- **Real art from Fab** (`Art/build_real.py`, run it like `build_assets.py`; the player: `Art/build_real_character.py`):
+  every model and surface texture is a scan or model from Fab, downloaded into `Art/downloads/fab` (not in git) and
+  converted keeping each model's name and size box, so levels didn't change. Listings, licences and what became what:
+  `research_notes/real_assets_fab.md`; credits (the boat is CC-BY): `CREDITS.md`. The old hand-made models are in
+  `Art/downloads/backup_before_fab`. Running `build_assets.py` or `build_foliage.py` for every model puts hand-made
+  ones back: run `build_real.py` after them. Only `boat_crane` is still hand-made.
+- **Bushes and plants:** each bush (`bush_a`, `bush_b`, `bush_c`), fern and grass model is a clump of several
+  Megascans plant variants (Taro, Fern, Grass Clumps) with the see-through mask in the colour picture's alpha.
+  In the model shader, see-through parts of a picture are cut out, leaves glow when the sun is behind them
+  (`Leaves...` material names; `Leaves...Card` keeps hand-set card normals, from `Art/build_foliage.py`).
+- **Trees:** scanned trees (`tree_a` a black walnut, `tree_b` a palm, `tree_c`/`tree_d` a leaning broadleaf); a tree
+  box picks one at random. Each model's origin is the foot of its trunk.
 - **Ruins and props:** give any box `"model": "pillar"` (or `pillar_broken`, `carved_block`, `rubble`, `crate`,
   `barrel`, `gas_tank`, `boat_wheelhouse`) and that model is stretched to fill the box instead. Models are turned
   around at random for variety; `"flip": false` (or `true`) fixes which way they face.
-- **The salvage boat** is Blender models too (`boat_hull`, `boat_wheelhouse`, `boat_mast`, `boat_crane`), built in
-  the game's own coordinates so they sit exactly on the boat level's boxes, which are now hidden collision. For a prop with no collision use decor
+- **The salvage boat** is the Fab "Trawler" (CC-BY, Romain Ferre) at 1.1x real size, cut into `boat_hull`,
+  `boat_wheelhouse` and `boat_mast` in the level's own coordinates, plus the hand-made `boat_crane` on the fore deck.
+  The level's boxes (deck 1.44 m aft / 1.69 m fore, bulwarks, the wheelhouse, ladders) are hidden collision. For a prop with no collision use decor
   `{ "shape": "model", "model": "barrel", "position": [x, y, z], "size": [w, h, d] }` (position = bottom center).
 - **Textures:** boxes and models get a photo texture by what they're made of: `"surface": "ground"`, `"rock"`,
   `"stone"`, `"bark"` or `"none"`. Without it, rocks get rock, ruins get stone and trees get bark. The texture adds
   detail on top of the box's own `color`, so colors still decide the look. Strength: `SurfaceDetailStrength` in
   GameSettings, bump depth: `SurfaceBumpStrength`. Each texture has a color picture and a bump map
-  (`rock.jpg` + `rock_normal.jpg`, Poly Haven's "nor_gl"). To add one, put both in `Content/Textures` and list it in `Surfaces.cs`.
-  The rock texture is Poly Haven's "rock_face_03" (cracked natural rock).
+  (`rock.jpg` + `rock_normal.jpg`, OpenGL-style normals). To add one, put both in `Content/Textures` and list it in `Surfaces.cs`.
+  They're Megascans scans from Fab: Jungle Floor, Mossy Rock, Rough Stone Wall, Banyan Bark (`Art/build_real.py`).
 - **Rocks** (`"style": "rock"`) are drawn sunk into what they sit on (`RockSink`, they're round underneath) and a bit
   wider than their box (`RockWiden`), so they sit solidly and the box's corners never stick out. Collision is still the box.
 - **Lighting:** add a `"lighting"` block to a level (sun direction/color/strength, ambient color, fog start/end)
@@ -249,6 +270,7 @@ Art/
   ground, drifting), `mistHeight`, `mistFloor`, `mistColor`. All of them are in the editor's level settings too.
 - **Ambience:** `"ambience": "jungle"` on a level adds life around the camera: leaves spinning down out of the canopy,
   butterflies over the plants, a flock of birds crossing the sky now and then, wisps of mist and pollen in the air.
+  `"ambience": "sea"` is just gulls, circling high over the player's spawn (the boat) on long glides.
   Counts and timings are in `GameSettings` (Ambience section); the F3 menu can turn it off.
 - **Wind:** grass, ferns and bushes sway (rooted at the ground, gusting), leaves on every tree and plant quiver, and
   vines (`liana`) swing gently, with leaves along them and strands hanging off. Strengths are in `GameSettings` (Wind).

@@ -28,6 +28,7 @@ public static class GameActions
     public const string NextLevel = "NextLevel";
     public const string BackToEditor = "BackToEditor";
     public const string Interact = "Interact";
+    public const string Look = "Look";
 
     public static void RegisterDefaultBindings()
     {
@@ -53,5 +54,6 @@ public static class GameActions
         Input.Bind(NextLevel, KeyboardKey.F6);
         Input.Bind(BackToEditor, KeyboardKey.F4);
         Input.Bind(Interact, KeyboardKey.E);
+        Input.Bind(Look, KeyboardKey.F);
     }
 }

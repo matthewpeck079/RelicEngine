@@ -1,8 +1,8 @@
 # The player's basic moves, as a test: any failed expect fails the run (and Art\check.ps1).
 # Speeds and heights are read from GameSettings, so this keeps working when they're tuned.
-level jungle_level.json
+level test_level.json
 
-at 22 0.05 -14           # open flat lowland below the cliff (since the jungle rebuild, the spawn is walled in)
+at 22 0.05 -14           # open ground east of the Test Ruins
 face -1 0
 camera 0 0.3 5
 waituntil player.State == Grounded 2

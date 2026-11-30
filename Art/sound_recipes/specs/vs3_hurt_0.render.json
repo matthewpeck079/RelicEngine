@@ -1,0 +1,115 @@
+{
+  "notes": [
+    {
+      "pitch": 52,
+      "start": 0,
+      "length": 0.07,
+      "velocity": 1
+    },
+    {
+      "pitch": 48,
+      "start": 0.05,
+      "length": 0.22,
+      "velocity": 1
+    }
+  ],
+  "length": 0.3,
+  "tail": 0.3,
+  "mono": true,
+  "normalize": 0.95,
+  "fx": [
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.05
+    }
+  ],
+  "chain": [
+    {
+      "plugin": "FabFilter One",
+      "params": {
+        "Wave Form": "Sawtooth",
+        "Pitch": "0.000 notes",
+        "Scale": 0.3333,
+        "Pulse Width": 0,
+        "Pulse Width Mod": 0,
+        "Cutoff": "900.000 Hz",
+        "Peak": 0.3,
+        "Attack": "2.000 ms",
+        "Decay": "280.0 ms",
+        "Sustain": 0,
+        "Release": "80.00 ms",
+        "Hold": 0,
+        "MG Type": "Triangle",
+        "MG Wave Form": 0.5,
+        "MG Frequency": 0.2,
+        "Oscillator MG": 0,
+        "Filter MG": 0,
+        "Oscillator EG": 0,
+        "Oscillator EG Type": 0,
+        "Filter EG": 0.45,
+        "Filter EG Type": 0,
+        "Portamento": "60.00 ms",
+        "Noise": 0,
+        "NoiseType": "Pink",
+        "Volume": "0.00 dB",
+        "Filter Kbd Track": 0.4,
+        "Filter Velocity": 0.4,
+        "Polyphony": "Mono",
+        "Sync Mode": 0,
+        "Velocity Sensitivity": 0.7
+      }
+    },
+    {
+      "plugin": "FabFilter Saturn 2",
+      "params": {
+        "Input Gain": "6.00 dB",
+        "Band 1 Style": "Warm Tape",
+        "Band 1 Drive": "40.0%",
+        "Band 1 Mix": "100%",
+        "Mix": "100%",
+        "Band 1 Feedback Amount": "0.000 %"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-Q 3",
+      "params": {
+        "Band 1 Used": "Used",
+        "Band 1 Shape": "Low Cut",
+        "Band 1 Frequency": "80 Hz",
+        "Band 1 Dynamic Range": "0.00 dB",
+        "Band 2 Used": "Used",
+        "Band 2 Shape": "High Cut",
+        "Band 2 Frequency": "5000 Hz",
+        "Band 2 Dynamic Range": "0.00 dB",
+        "Band 3 Used": "Unused",
+        "Band 4 Used": "Unused",
+        "Band 5 Used": "Unused"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-R 2",
+      "params": {
+        "Space": "300.00 ms",
+        "Mix": "5.0%",
+        "Distance": "20.0%",
+        "Predelay": "0.00 ms"
+      }
+    },
+    {
+      "plugin": "FabFilter Pro-L 2",
+      "params": {
+        "Gain": "20.00 dB",
+        "Style": "Aggressive",
+        "Lookahead": "5.000 ms",
+        "Attack": "0.000 ms",
+        "Release": "10.0 ms",
+        "Output Level": "-0.50 dBTP",
+        "True Peak Limiting": "Off",
+        "Unity Gain": "Off"
+      }
+    }
+  ],
+  "out": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_hurt_0.wav",
+  "png": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_hurt_0.png"
+}

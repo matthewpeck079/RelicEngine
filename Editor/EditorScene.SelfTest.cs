@@ -44,7 +44,7 @@ public sealed partial class EditorScene
         var wall = new Vector3(6, 0, 6);
         var exit = new Vector3(0, 0, -17);
         const string zoneText = "Self-test: the event zone works.";
-        const string exitLevel = "jungle_level.json";
+        const string exitLevel = "test_level.json";
 
         Put("Player start", spawn);
         Put("Ammo", ammo);
@@ -57,7 +57,7 @@ public sealed partial class EditorScene
         Put("Enemy", new Vector3(16, 0, 16));
         Put("Bush", new Vector3(-3, 0, 0));
         Put("Tree", new Vector3(12, 0, -12));
-        if (Put("Level exit", exit)) SetOnSelection(t => { t.GoToLevel = exitLevel; t.CutsceneText = "Self-test: on to the jungle..."; });
+        if (Put("Level exit", exit)) SetOnSelection(t => { t.GoToLevel = exitLevel; t.CutsceneText = "Self-test: on to the test level..."; });
         EditorSession.Selection.Clear();
         Rebuild();
 

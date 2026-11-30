@@ -1,0 +1,30 @@
+{
+  "length": 16,
+  "channels": 1,
+  "layers": [
+    {
+      "osc": "sample",
+      "file": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_jungle_pad.wav",
+      "speed": 1,
+      "amp": 0.3
+    },
+    {
+      "osc": "sample",
+      "file": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_jungle_wind.wav",
+      "speed": 1,
+      "amp": 0.45
+    },
+    {
+      "osc": "sample",
+      "file": "C:\\Users\\mpeck\\Downloads\\RelicEngine\\Art\\shots\\sound_lab\\vs3_jungle_birds.wav",
+      "speed": 1,
+      "amp": 0.5
+    }
+  ],
+  "fx": [
+    {
+      "type": "normalize",
+      "peak": 0.3
+    }
+  ]
+}

@@ -129,9 +129,12 @@ public sealed class PhysicsWorld
     readonly List<Collider> colliders = new();
     public IReadOnlyList<Collider> Colliders => colliders;
 
-    public Collider Add(Collider c) { colliders.Add(c); return c; }
-    public void Remove(Collider c) => colliders.Remove(c);
-    public void Clear() => colliders.Clear();
+    /// <summary>Goes up whenever a collider is added or removed (systems that index the level rebuild then).</summary>
+    public int Version { get; private set; }
+
+    public Collider Add(Collider c) { colliders.Add(c); Version++; return c; }
+    public void Remove(Collider c) { colliders.Remove(c); Version++; }
+    public void Clear() { colliders.Clear(); Version++; }
 
     /// <summary>First solid collider containing the point, or null.</summary>
     public Collider? ColliderAt(Vector3 point)

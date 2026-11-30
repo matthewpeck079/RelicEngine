@@ -1,7 +1,8 @@
-# Falling into the river over and over (found by the learning bots: they walked back in from the bank below the falls
-# again and again and died) costs health each time but never kills: slipping into water isn't a death in this game.
-level jungle_level.json
-at -21.3 0.06 -41.6
+# Falling into deep water over and over (the learning bots once walked back into the jungle river again and again
+# and died) costs health each time but never kills: slipping into water isn't a death in this game.
+# The test level's pool, from its north bank.
+level test_level.json
+at 0 0.06 66
 face 0 1
 camera 0 0.3 5
 waituntil player.State == Grounded 2
@@ -10,6 +11,7 @@ wait 30
 release all
 get player.Health
 get player.Position
-expect player.Position.Z > -45   # still at the river bank (a death restarts the level back at the landing, z -76)
+expect player.Position.Z < 70    # still on the bank (a death would restart at the spawn, z 8)
+expect player.Position.Z > 30
 expect player.Health > 0
 events river_falls

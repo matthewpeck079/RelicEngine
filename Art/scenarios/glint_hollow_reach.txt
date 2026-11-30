@@ -1,0 +1,30 @@
+# Jungle glint 1 ("behind the boulder in the clearing") can be reached on foot.
+# A random boulder used to seal its pocket (jumps reach 1.28 m, vaults 1.15 m; the rocks round it were taller),
+# and the flow bot spent its whole run stuck there. Walk in from the north, round the glint boulder, and take it.
+level jungle_level.json
+at 12.8 0.05 -42.5
+face 0 -1
+camera 0
+waituntil player.State == Grounded 2
+hold forward
+waituntil player.Position.Z < -46.3 2
+release all
+wait 0.4
+face 1 0
+camera 0
+hold forward
+waituntil player.Position.X > 15.1 2
+release all
+wait 0.4
+face 0 -1
+camera 0
+hold forward
+waituntil player.Position.Z < -49.5 2
+release all
+wait 0.4
+shot in_the_hollow
+expect count.TreasureGlint == 8
+press interact
+wait 0.15
+expect count.TreasureGlint == 7
+expect game.treasureCollected == 1

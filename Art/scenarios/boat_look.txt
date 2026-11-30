@@ -1,0 +1,21 @@
+# How the boat looks: golden-afternoon light, gulls circling overhead ("ambience": "sea"), the work lamp on the relic.
+# The pictures are the check: a change to the light, the lamp or the gulls shows up as a picture diff.
+level boat_level.json
+expect game.TestAmbience.Gulls == 6
+wait 1
+shot opening_view
+
+# The relic under its work lamp, seen on the way to it.
+at 0.98 1.95 -7.6
+face -0.3 1
+camera 0
+wait 0.5
+shot relic_lamp
+
+# Looking up from the spawn: clear sky with gulls (nothing parked where the camera drops to).
+at spawn
+camera free
+wait 1
+look 0 -40
+wait 0.3
+shot gulls_overhead

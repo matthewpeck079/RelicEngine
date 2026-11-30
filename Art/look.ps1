@@ -1,19 +1,11 @@
 # One command to see the game as it looks right now (run from the project folder):
 #   pwsh Art\look.ps1              build, then take pictures of every level
-#   pwsh Art\look.ps1 -Art         rebuild the PS1 art in Blender first
-# (For a before/after, the game takes "--nops1" to show the original look.)
 # Pictures go to Art\shots\latest: the game's own screenshots of each level, plus player_<level>.png,
 # the middle of the first one blown up 3x with square pixels so the player can be judged close up.
-param([switch]$Art, [string]$Out = "Art\shots\latest")
+param([string]$Out = "Art\shots\latest")
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
-$blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-
-if ($Art) {
-    & $blender --background --factory-startup --python Art\build_ps1.py | Select-String "^\[ps1\] \w+:|Traceback|Error"
-    & $blender --background --factory-startup --python Art\build_explorer.py -- --ps1 | Select-String "PS1 explorer|Traceback|Error"
-}
 
 dotnet build RelicEngine.csproj -nologo -v q | Select-String " error |Build succeeded" | Select-Object -First 5
 if ($LASTEXITCODE -ne 0) { throw "build failed" }

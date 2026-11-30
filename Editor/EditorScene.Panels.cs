@@ -1364,22 +1364,11 @@ public sealed partial class EditorScene
                 case Kind.Spawn:
                     inspector.Draw(L, "level", x, ref cy, width, p => p.Name is "PlayerSpawn" or "PlayerSpawnYawDegrees");
                     break;
-                case Kind.Glint:
-                case Kind.Treasure:
-                case Kind.Ammo:
-                {
-                    var list = ss.Kind switch { Kind.Glint => L.Glints, Kind.Treasure => L.Treasures, _ => L.AmmoPickups };
-                    PointRow(ss.Kind.ToString(), x, ref cy, width, list, ss.Index);
-                    string note = ss.Kind switch
-                    {
-                        Kind.Glint => "Put it right on the floor. Walk up to it and press E.",
-                        Kind.Ammo => $"Walking over it gives every weapon {GameSettings.AmmoPickupAmount} rounds.",
-                        _ => "A treasure pickup.",
-                    };
-                    Ui.Text(note, x, cy + 4, 13, Theme.TextDim);
+                case var k when LevelItems.Point(k) is { } pk:
+                    PointRow(pk.Id, x, ref cy, width, pk.List(L), ss.Index);
+                    Ui.Text(pk.Note(), x, cy + 4, 13, Theme.TextDim);
                     cy += 26;
                     break;
-                }
                 default:
                     if (LevelItems.Target(L, ss) is { } target) inspector.Draw(target, $"{ss.Kind}{ss.Index}", x, ref cy, width);
                     if (ss.Kind is Kind.Lane && L.EnemyWaves != null)
@@ -1397,7 +1386,7 @@ public sealed partial class EditorScene
             // Little stat tiles
             (string Label, int Value)[] stats =
             {
-                ("Boxes", L.Boxes.Count), ("Scenery", L.Decor.Count), ("Enemies", L.Guards.Count), ("Treasure", L.Glints.Count + L.Treasures.Count),
+                ("Boxes", L.Boxes.Count), ("Scenery", L.Decor.Count), ("Enemies", L.Guards.Count), ("Treasure", PointKinds.All.Where(k => k.IsTreasure).Sum(k => k.List(L).Count)),
             };
             float sw = (width - 18) / 4;
             for (int i = 0; i < stats.Length; i++)
@@ -1425,8 +1414,8 @@ public sealed partial class EditorScene
             n => Looks.FirstOrDefault(lk => lk.Name == n) is LevelLook lk ? $"{lk.Name}  —  {lk.Description}" : n);
             cy += 44;
             inspector.Draw(L, "level", x, ref cy, width,
-                p => p.Name is not ("Boxes" or "Decor" or "Treasures" or "Glints" or "Guards" or "AmmoPickups" or "Foliage"
-                                   or "PlayerSpawn" or "PlayerSpawnYawDegrees"));
+                p => p.Name is not ("Boxes" or "Decor" or "Guards" or "Foliage" or "PlayerSpawn" or "PlayerSpawnYawDegrees")
+                     && PointKinds.All.All(k => k.Field != p.Name));
         }
 
         float contentH = cy - start;

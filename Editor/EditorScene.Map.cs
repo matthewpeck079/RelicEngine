@@ -50,7 +50,7 @@ public sealed partial class EditorScene
         Vector3 spawn = LevelLoader.ToVector3(L.PlayerSpawn);
         Grow(spawn.X, spawn.Z);
         foreach (var g in L.Guards) Grow(g.Position[0], g.Position[2]);
-        foreach (var t in L.Treasures.Concat(L.Glints).Concat(L.AmmoPickups)) Grow(t[0], t[2]);
+        foreach (var t in PointKinds.All.SelectMany(k => k.List(L))) Grow(t[0], t[2]);
         if (minX > maxX) { minX = -20; maxX = 20; minZ = -20; maxZ = 20; }
         const float pad = 4f;
         float spanX = maxX - minX + pad * 2, spanZ = maxZ - minZ + pad * 2;
@@ -98,8 +98,8 @@ public sealed partial class EditorScene
             if (rr.Width > 3 && rr.Height > 3) DrawRectangleLinesEx(rr, 1f, Theme.Fade(ink, 0.35f + 0.4f * height));
         }
 
-        foreach (var t in L.Treasures.Concat(L.Glints)) DrawCircleV(Map(t[0], t[2]), 2.5f, Theme.Hex(0xC8962C));
-        foreach (var a in L.AmmoPickups) DrawCircleV(Map(a[0], a[2]), 2.2f, Theme.Hex(0x6B7D3A));
+        foreach (var k in PointKinds.All)   // pickups: their editor color, in darker ink
+            foreach (var t in k.List(L)) DrawCircleV(Map(t[0], t[2]), 2.5f, MathUtil.Shade(Theme.Hex(k.Color), 0.75f));
         foreach (var g in L.Guards)
         {
             var p = Map(g.Position[0], g.Position[2]);

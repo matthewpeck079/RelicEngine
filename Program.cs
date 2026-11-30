@@ -28,7 +28,12 @@ using static Raylib_cs.Raylib;
 // On any run:
 //   --set Name=Value                        change a GameSettings number (Game/Tunables.cs)
 //   --debugdraw                             rays, boxes and states drawn over the picture (Core/DebugDraw.cs)
-//   --ps1                                   the PS1 cartoon look instead of the modern one (--nops1 still works)
+// A WinExe has no console of its own. Piped runs (scripts, the MCP server, bots) already get the pipes;
+// a tool typed in a terminal gets no stdout, so borrow the terminal's. Must run before any Console use.
+if (args.Length > 0 && GetStdHandle(-11) is 0 or -1) AttachConsole(-1);
+[System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool AttachConsole(int processId);
+[System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern nint GetStdHandle(int which);
+
 string exeName = Path.GetFileNameWithoutExtension(Environment.ProcessPath ?? "");
 string? Arg(string name) => Array.IndexOf(args, name) is int i && i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
 if (args.Contains("--codemap")) return CodeMap.WriteMap(Arg("--codemap") is string f && !f.StartsWith("--") ? f : null);
@@ -39,8 +44,6 @@ if (Array.IndexOf(args, "--diff") is int di && di >= 0)
     return PictureDiff.Run(args[di + 1], args[di + 2], Arg("--out"));
 }
 if (Arg("--sounds") is string soundDir) return GameAudio.Dump(soundDir);   // every sound as a .wav, checked
-if (args.Contains("--ps1")) GameSettings.Ps1Look = true;
-if (args.Contains("--nops1")) GameSettings.Ps1Look = false;
 if (args.Contains("--debugdraw")) DebugDraw.On = true;   // rays, boxes and states drawn over the picture (Core/DebugDraw.cs)
 // "--set Name=Value" (any number of them): try a GameSettings number without rebuilding (Game/Tunables.cs).
 for (int i = 0; i < args.Length - 1; i++)

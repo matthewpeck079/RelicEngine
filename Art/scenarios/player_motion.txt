@@ -1,9 +1,9 @@
 # The player standing, walking toward the camera, and running past it from the side.
 # Run: dotnet run -- --scenario Art\scenarios\player_motion.txt      (pictures go to Art\shots\player_motion)
 # Movement keys are camera-relative, as in play: with the camera in front, "back" walks toward it.
-level jungle_level.json
+level test_level.json
 
-at 22 0.05 -14           # open flat lowland below the cliff (since the jungle rebuild, the spawn is walled in)
+at 22 0.05 -14           # open ground east of the Test Ruins
 face -1 0
 camera 180 0.12 3
 shot face_front

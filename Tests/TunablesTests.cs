@@ -13,11 +13,11 @@ public class TunablesTests
         try
         {
             float normal = Peak();
-            Assert.Null(Tunables.Set("JumpVelocity", "9"));
+            Assert.Null(Tunables.Set("JumpVelocity", "10.5"));   // well above the 8.8 default
             float higher = Peak();
             Assert.True(higher > normal + 0.3f, $"peak {normal} -> {higher}");
             Assert.Equal(MapTool.Peak, higher, 1);   // the map tool follows the change too
-            Assert.Equal("9", Tunables.Changed()["JumpVelocity"]);
+            Assert.Equal("10.5", Tunables.Changed()["JumpVelocity"]);
         }
         finally { Tunables.Reset(); }
         Assert.Empty(Tunables.Changed());

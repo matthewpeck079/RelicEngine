@@ -36,7 +36,14 @@ function linesOf(file, data, root) {
   if (data.rpgAmbush) {
     const text = data.rpgAmbush.loadingText ?? rpgDefaults(root).loading;
     rows.push({ level, kind: "cutscene", idField: ["rpgAmbush", "loadingTextId"], id: data.rpgAmbush.loadingTextId, part: 0, speaker: "", text: text.replace(/\n/g, " / "), raw: text, tag: "(RPG ambush cutscene)", where: "", once: true, placeholder: data.rpgAmbush.loadingText == null });
+    const sink = data.rpgAmbush.sinkLine;   // said the moment the rocket hits, when the boat sinks playably
+    if (sink) rows.push({ level, kind: "say", idField: ["rpgAmbush", "sinkLineId"], id: data.rpgAmbush.sinkLineId, part: 0, ...speakerOf(sink), raw: sink, tag: "(RPG ambush: the sinking)", where: "", once: true });
+    const arrive = data.rpgAmbush.arriveLine;   // said when the RPG boat stops and aims
+    if (arrive) rows.push({ level, kind: "say", idField: ["rpgAmbush", "arriveLineId"], id: data.rpgAmbush.arriveLineId, part: 0, ...speakerOf(arrive), raw: arrive, tag: "(RPG ambush: the gunner aims)", where: "", once: true });
   }
+  const waves = data.enemyWaves;
+  if (waves?.barks) waves.barks.split("\n").filter((l) => l.trim()).forEach((l, k, all) => rows.push({ level, kind: "say", idField: ["enemyWaves", "barksId"], id: waves.barksId, part: all.length > 1 ? k + 1 : 0, ...speakerOf(l), raw: l, tag: "(enemy boats: barks)", where: "", once: true }));   // once: not a zone touched again and again
+  if (waves?.doneLine) rows.push({ level, kind: "say", idField: ["enemyWaves", "doneLineId"], id: waves.doneLineId, part: 0, ...speakerOf(waves.doneLine), raw: waves.doneLine, tag: "(enemy boats: the fight is over)", where: "", once: true });
   if (data.startSubtitle) data.startSubtitle.split("\n").forEach((l, k, all) => rows.push({ level, kind: "start", idField: ["startSubtitleId"], id: data.startSubtitleId, part: all.length > 1 ? k + 1 : 0, ...speakerOf(l), raw: l, tag: "(level start)", where: "", once: true }));
   for (const section of ["boxes", "decor"]) {
     (data[section] ?? []).forEach((t, i) => {
@@ -133,7 +140,7 @@ export default [
         if (r.kind === "say" && !r.once) C(`${label}: says it every time the player touches it (once: false)`);
       }
       const convo = new Map();
-      for (const r of mine.filter((r) => r.kind === "say")) convo.set(r.thing, (convo.get(r.thing) ?? 0) + 1);
+      for (const r of mine.filter((r) => r.kind === "say" && r.thing)) convo.set(r.thing, (convo.get(r.thing) ?? 0) + 1);   // story zones only (barks and the RPG's lines have none)
       for (const [t, n] of convo) if (n > 6) C(`${t.tag || "a story zone"}: a conversation of ${n} lines in one trigger (about ${(n * 2.5).toFixed(0)} s on screen)`);
       // the same words in more than one trigger
       const byText = new Map();

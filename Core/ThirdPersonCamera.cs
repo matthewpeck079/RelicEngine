@@ -18,8 +18,11 @@ public sealed class ThirdPersonCamera
     public float MinPitch = -0.35f;
     public float MaxPitch = 1.25f;
     public float MouseSensitivity = 0.0025f;
+    public float MouseAcceleration;            // extra turn for fast flicks: up to (1 + this) times, reached at...
+    public float MouseAccelerationSpeed = 1500f;   // ...this mouse speed in pixels per second
     public float ZoomStep = 0.5f;
     public float CollisionPadding = 0.25f;
+    public float CollisionRadius = 0.2f;    // how far round the view's line it keeps clear of walls (under the body's 0.35, so walking along a wall never pulls it in)
 
     // Over-the-shoulder aiming. AimBlend goes 0 (normal) -> 1 (fully aimed in).
     public float AimBlend;
@@ -58,12 +61,31 @@ public sealed class ThirdPersonCamera
     {
         Vector2 d = Input.MouseDelta;
         if (d.LengthSquared() > 0.25f) sinceMouse = 0f;
-        Yaw -= d.X * MouseSensitivity;
-        Pitch = Math.Clamp(Pitch + d.Y * MouseSensitivity, MinPitch, MaxPitch);
+        // Slight acceleration: by speed (pixels per second, so the same at any frame rate), from Input and Clock.
+        float speed = d.Length() / MathF.Max(Clock.Delta, 1f / 240f);
+        float gain = MouseSensitivity * (1f + MouseAcceleration * MathF.Min(speed / MouseAccelerationSpeed, 1f));
+        Yaw -= d.X * gain;
+        Pitch = Math.Clamp(Pitch + d.Y * gain, MinPitch, MaxPitch);
 
         float wheel = Input.MouseWheel;
         if (wheel != 0f)
             Distance = Math.Clamp(Distance - wheel * ZoomStep, MinDistance, MaxDistance);
+    }
+
+    /// <summary>
+    /// Swing the view smoothly toward a point seen from `from` (the player's head): the look button, for points of
+    /// interest. Sharper the higher `sharpness`; pitch stays within MinPitch..MaxPitch.
+    /// </summary>
+    public void SteerToward(Vector3 from, Vector3 target, float dt, float sharpness = 5f)
+    {
+        Vector3 d = target - from;
+        float flat = MathF.Sqrt(d.X * d.X + d.Z * d.Z);
+        if (flat < 1e-3f) return;
+        float goalYaw = MathF.Atan2(-d.X, -d.Z);
+        float goalPitch = Math.Clamp(-MathF.Atan2(d.Y, flat) + 0.12f, MinPitch, MaxPitch);   // a little above: the player stays in the frame
+        float k = 1f - MathF.Exp(-sharpness * dt);
+        Yaw += MathF.IEEERemainder(goalYaw - Yaw, MathF.Tau) * k;
+        Pitch += (goalPitch - Pitch) * k;
     }
 
     /// <summary>Unit vector from the focus point toward the camera.</summary>
@@ -158,9 +180,18 @@ public sealed class ThirdPersonCamera
         float baseDistance = MathUtil.Lerp(Distance + extraNow, AimDistance, AimBlend);
         camera.FovY = MathUtil.Lerp(BaseFov, AimFov, AimBlend);
 
+        // A thin cone of rays, not one: the middle ray slipped past corners while the edge of the view went into the wall.
+        // All start at the focus (always in open air), so hugging a wall doesn't pull the view in.
         float wanted = baseDistance;
-        if (world.Raycast(focus, dir, baseDistance, out float hitDistance, out _, BlocksCamera))
-            wanted = MathF.Max(0.3f, hitDistance - CollisionPadding);
+        Vector3 side = Vector3.Normalize(Vector3.Cross(dir, Vector3.UnitY)), upward = Vector3.Cross(side, dir);
+        for (int i = 0; i < 5; i++)
+        {
+            Vector3 edge = i switch { 1 => side, 2 => -side, 3 => upward, 4 => -upward, _ => Vector3.Zero } * CollisionRadius;
+            Vector3 ray = dir * baseDistance + edge;
+            float len = ray.Length();
+            if (world.Raycast(focus, ray / len, len, out float hitDistance, out _, BlocksCamera))
+                wanted = MathF.Min(wanted, MathF.Max(0.3f, hitDistance * (baseDistance / len) - CollisionPadding));
+        }
 
         // Snap in instantly so we never see through walls; ease back out.
         currentDistance = wanted < currentDistance

@@ -57,9 +57,9 @@ public sealed partial class EditorScene
             case 10: OpenCheckDialog(); return "11_check";
             case 11: dialog = Dialog.Help; return "12_help";
             case 12:
-                OpenLevel("jungle_level.json");
+                OpenLevel("test_level.json");
                 EditorSession.PaletteTab = 2;
-                return "13_jungle";
+                return "13_test_level";
             case 18:
             {
                 var story = Palette.For(4, L);

@@ -132,7 +132,7 @@ void main()
 }
 ";
 
-    readonly float level;
+    float level;
     readonly float waveScale;      // GameSettings.WaveHeightScale x the level's own waveScale
     readonly Shader shader;
     readonly Material material;
@@ -143,6 +143,9 @@ void main()
     bool unloaded;
 
     public float Level => level;
+
+    /// <summary>Raise or lower the sea (a sinking boat: the water climbs over its deck).</summary>
+    public void SetLevel(float y) => level = y;
 
     public Water(float level, Color deep, Color shallow, Color horizon, float levelWaveScale = 1f, float? fogStart = null, float? fogEnd = null)
     {

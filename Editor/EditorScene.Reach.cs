@@ -16,7 +16,7 @@ public sealed partial class EditorScene
     public enum ReachKind { Walk, Jump, Climb, NeedsClimb, TooHigh }
 
     /// <summary>How high the player can jump (feet), from the jump speed and gravity.</summary>
-    public static float JumpReach => GameSettings.JumpVelocity * GameSettings.JumpVelocity / (2f * MathF.Abs(GameSettings.Gravity)) - 0.05f;
+    public static float JumpReach => GameSettings.JumpVelocity * GameSettings.JumpVelocity / (2f * MathF.Abs(GameSettings.JumpGravity)) - 0.05f;
 
     /// <summary>Can the player get on top of something this high (above where they stand)?</summary>
     public static (ReachKind Kind, string Words) ReachFor(float height, bool climbable)

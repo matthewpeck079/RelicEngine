@@ -1,11 +1,12 @@
-# The boat's first climb, before the fighting (boat_level.json): up the ladder to the wheelhouse roof, up the red
-# roof ledge from the deck, the treasure glint tucked on the roof, and the first enemy boat only after ~35 s.
+# The boat's first climbs, before the fighting (boat_level.json): up the ladder to the wheelhouse roof, up the red
+# roof ledge from the deck, the treasure glint tucked on the roof, then up the crane to the lookout, where spotting
+# the boats starts the fight (with a beam walk out along the boom to a glint at its tip).
 level boat_level.json
 wait 0.3
 
 # 1. The ladder beside the wheelhouse door: walk into it, climb, step off onto the roof.
-at 3 2.1 -7.2
-face 0 -1
+at -1.6 1.95 -3.3
+face 0 1
 camera 0
 wait 0.3
 hold forward
@@ -14,12 +15,12 @@ expect player.State == OnPole
 waituntil player.State == Grounded 6
 release all
 wait 0.3
-expect player.Position.Y ~ 5.1 0.1
+expect player.Position.Y ~ 4.95 0.1
 shot roof_by_ladder
 
 # 2. The red roof ledge: jump at it from the deck, grab it, pull up onto the roof.
-at -1.5 2.1 -6.4
-face 0 -1
+at -0.3 1.95 -3.9
+face 0 1
 camera 0
 wait 0.4
 hold forward
@@ -31,30 +32,58 @@ shot hanging_on_roof_ledge
 press jump
 waituntil player.State == Grounded 4
 wait 0.3
-expect player.Position.Y ~ 5.1 0.1
+expect player.Position.Y ~ 4.95 0.1
 
-# 3. The glint tucked behind the life-raft canister on the roof.
-expect count.TreasureGlint == 3
-at -1.9 5.15 -12.7
+# 3. The glint on the wheelhouse roof, forward of the mast.
+expect count.TreasureGlint == 4
+at -1.23 5.0 1.23
 wait 0.4
 press interact
 wait 0.6
-expect count.TreasureGlint == 2
+expect count.TreasureGlint == 3
 
-# 3b. The roof railing: walking at the back edge (where the glint is) keeps you on the roof instead of in the sea.
+# 3b. The roof railing: running at the front edge (where the glint is) keeps you on the roof instead of on the deck.
 camera 0
-face 0 -1
+face 0 1
 camera 0
 wait 0.3
 hold forward run
 wait 1.5
 release all
 wait 0.5
-expect player.Position.Y ~ 5.1 0.1
-expect player.Position.Z > -13.75
+expect player.Position.Y ~ 4.95 0.1
+expect player.Position.Z < 1.95
 
-# 4. Time to look round first: no enemy boat yet, then the first one comes in.
+# 4. Time to look round: the boats wait for the lookout, however long you take.
+wait 30
 expect count.EnemyBoat == 0
-waituntil count.EnemyBoat >= 1 40
+
+# 5. The crane: walk into its ladder, climb to the lookout platform. Spotting the boats starts the fight.
+at -1.3 2.28 5.63
+face 1 0
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+waituntil player.State == Grounded 8
+release all
+wait 0.3
+expect player.Position.Y ~ 7.78 0.1
+shot crane_lookout
+waituntil count.EnemyBoat >= 1 10
+
+# 6. The beam walk: out along the boom, over the wheelhouse roof, to the glint at its tip.
+at 0 7.8 5.53
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+waituntil player.Position.Z < 1.45 6
+release all
+wait 0.4
+expect player.Position.Y ~ 7.78 0.1
+press interact
+wait 0.6
+expect count.TreasureGlint == 2
 camera free
 shot first_boat

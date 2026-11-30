@@ -17,8 +17,8 @@ public static class GameSettings
 
     // ---------- Levels ----------
     public const string LevelFolder = "Content/Levels";
-    public const string StartLevel = "boat_level.json";
-    public static readonly string[] Levels = { "boat_level.json", "jungle_level.json", "test_level.json" }; // F6 cycles through these
+    public const string StartLevel = "test_level.json";   // the one big test level (Art/gen_test_level.py); the story levels were removed
+    public static readonly string[] Levels = { "test_level.json" }; // F6 cycles through these
     public static float KillPlaneY = -25f;
     public static float OverboardDepth = 1.0f;         // respawn once your feet sink this far below the water
 
@@ -56,8 +56,7 @@ public static class GameSettings
     public static float AgxPower = 1.25f;              // AgX look: contrast punch (1 = the flat base curve)
     public static float AgxSaturation = 1.05f;         // AgX look: colour back after the base curve's desaturation
     public static bool PostProcessing = true;         // AO, bloom, sun shafts, tone mapping, FXAA (F3 menu)
-    public static bool Ps1Look = false;              // chunky pixels, dithered candy colour, wobbly low-poly models (F3 menu or --ps1; off = the modern look)
-    public static int Ps1Lines = 720;                  // about how many pixel rows the PS1 look shows (270 and 360 looked blurry; 720 = full sharpness)
+    public static float CharacterRim = 0.12f;          // soft edge light on people so they read against the scenery (0.35 washed the figure out to a pale ghost)
 
     // ---------- Foliage (painted bushes, ferns, grass: see Foliage.cs) ----------
     public static float FoliageCellSize = 16f;         // plants are grouped in squares this big to skip the ones out of view
@@ -79,7 +78,7 @@ public static class GameSettings
     public static float FoliageGustGapMin = 6f;        // seconds between gusts
     public static float FoliageGustGapMax = 14f;
 
-    // ---------- Ambience (levels with "ambience": "jungle") ----------
+    // ---------- Ambience (levels with "ambience": "jungle" or "sea") ----------
     public static float AmbienceRadius = 24f;          // it all happens within this far of the camera
     public static int AmbienceLeaves = 70;             // leaves spinning down out of the canopy
     public static int AmbienceButterflies = 6;
@@ -90,6 +89,7 @@ public static class GameSettings
     public static float AmbienceFlockGapMin = 20f;     // then a flock every this many seconds or so
     public static float AmbienceFlockGapMax = 38f;
     public static float AmbienceBirdSpeed = 10f;
+    public static int AmbienceGulls = 6;              // "ambience": "sea": gulls circling high over the boat
 
     // ---------- Player body ----------
     public static float PlayerRadius = 0.35f;
@@ -98,13 +98,13 @@ public static class GameSettings
     // ---------- Movement ----------
     public static float WalkSpeed = 5.6f;            // the normal pace: an Uncharted jog
     public static float RunSpeed = 7.8f;             // Shift: sprint
-    public static float GroundAcceleration = 30f;      // speeding up
-    public static float GroundDeceleration = 30f;      // slowing down / stopping: a short slide to a stop
+    public static float GroundAcceleration = 60f;      // speeding up (30 and 40 felt sluggish and heavy off the mark)
+    public static float GroundDeceleration = 60f;      // slowing down / stopping (30 slid a metre after a sprint: icy)
     public static float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
     public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
     public static float PivotAngle = 130f;             // reversing more sharply than this at speed skids to a stop first
     public static float PivotDeceleration = 55f;
-    public static float AirControl = 0.22f;            // fraction of ground acceleration while airborne (jumps are committed)
+    public static float AirControl = 0.5f;             // fraction of ground acceleration while airborne: you can steer, never jump further (0.22 felt locked in)
     public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)
     public static float RunJumpBoost = 1.25f;          // running jumps launch forward this much faster (keeps the 6.3 m running jump now there's no apex hang)
     public static float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height
@@ -119,11 +119,13 @@ public static class GameSettings
     public static float LandingSoftSpeed = 12f;        // landing faster than this (m/s down) staggers you (9 made every hop off a 1 m box a hard landing)...
     public static float LandingHardSpeed = 18f;        // ...the most at this speed
     public static float LandingMinTime = 0.12f;
-    public static float LandingMaxTime = 0.45f;
-    public static float LandingSpeedFactor = 0.35f;    // move speed while staggering
-    public static float TurnSharpness = 16f;           // how quickly the body turns to face where it's going
+    public static float LandingMaxTime = 0.25f;        // (0.45 and a crawl at 0.35 speed made every big drop feel heavy)
+    public static float LandingSpeedFactor = 0.7f;     // move speed while staggering
+    public static float TurnSharpness = 22f;           // how quickly the body turns to face where it's going (16 lagged behind the view)
     public static float LeanAmount = 0.16f;            // how far the body tips into speeding up / slowing down (meters at the head)
-    public static float JumpVelocity = 7.6f;      // 1.28 m jump height with the gravity below
+    public static float JumpVelocity = 8.3f;      // about a 1.0 m hop off flat ground with JumpGravity (9.0 gave 1.17 m: "too high")
+    public static float JumpGravity = -30f;       // gravity during a jump from the ground: snappier (0.54 s in the air, was 0.64 at -22); leaps, hops and falls keep Gravity
+    public static float JumpCarry = 1.27f;        // jumps from the ground launch forward this much faster, so the lower, quicker arc still carries as far as before (jog ~3.7 m, sprint ~6.4 m)
     public static float Gravity = -22f;
     public static float MaxFallSpeed = -40f;
     public static float GroundStickVelocity = -2f;
@@ -191,18 +193,22 @@ public static class GameSettings
 
     // ---------- Camera ----------
     public static float CameraFov = 60f;
-    public static float CameraDistance = 5f;
+    public static float CameraDistance = 3.8f;          // closer, over-the-shoulder (5 felt distant)
     public static float CameraMinDistance = 1.2f;
     public static float CameraMaxDistance = 9f;
     public static float CameraFocusHeight = 1.5f;
-    public static float CameraFollowSharpness = 12f;    // how tightly the view follows sideways (lower = more lag)
-    public static float CameraFollowSharpnessUp = 4.5f; // ...and up and down (jumps don't bounce the view)
-    public static float CameraAutoTurn = 1.1f;          // radians/s the view swings in behind you while running
+    public static float CameraFollowSharpness = 20f;    // how tightly the view follows sideways (lower = more lag; 12 felt floaty)
+    public static float CameraFollowSharpnessUp = 9f;   // ...and up and down (4.5 left the view drifting after every step and jump)
+    public static bool FaceCamera = true;               // the camera stays behind you: the mouse turns it and the body steps round to keep its back to it (false: you face where you run)
+    public static float StrafeSpeed = 5.2f;             // FaceCamera: moving sideways to the view (straight ahead runs; in between eases from one to the other)...
+    public static float BackpedalSpeed = 4.3f;          // ...and backing toward it (lower felt sluggish next to the 5.6 jog)
+    public static float FaceCameraTwist = 0.5f;         // radians the body may twist into the way it's moving (about 29 degrees)
+    public static float CameraAutoTurn = 1.1f;          // radians/s the view swings in behind you while running (only with FaceCamera off)
     public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse
     public static float CameraSprintPullBack = 0.7f;    // meters further back while sprinting
-    public static float CameraLookAhead = 0.14f;        // the view leads this many seconds of your running speed...
-    public static float CameraLookAheadMax = 1.1f;      // ...at most this far (m)...
-    public static float CameraLookAheadSharpness = 2.2f; // ...easing in and out this quickly (lower = lazier)
+    public static float CameraLookAhead = 0.08f;        // the view leads this many seconds of your running speed (0.14 drifted)...
+    public static float CameraLookAheadMax = 0.7f;      // ...at most this far (m)...
+    public static float CameraLookAheadSharpness = 5f;  // ...easing in and out this quickly (2.2 was lazy: the view kept sliding after you stopped)
     public static float CameraClimbLift = 0.9f;         // hanging or climbing, the view rises this much (m) to show the next ledge...
     public static float CameraClimbLiftSharpness = 3f;  // ...easing up and back down this quickly
     public static float CameraClimbTurn = 0.8f;         // radians/s the view squares up behind you while hanging
@@ -219,6 +225,8 @@ public static class GameSettings
     public static float CameraMinPitch = -0.35f;
     public static float CameraMaxPitch = 1.25f;
     public static float MouseSensitivity = 0.0025f;
+    public static float MouseAcceleration = 0.35f;      // a fast flick turns up to this much further (0 = none); slow moves are exact...
+    public static float MouseAccelerationSpeed = 1500f; // ...fully on at this mouse speed (pixels per second)
     public static float CameraZoomStep = 0.5f;
     public static float CameraCollisionPadding = 0.25f;
 
@@ -303,6 +311,13 @@ public static class GameSettings
     // ---------- Forgiveness (games cheat in the player's favour) ----------
     public static float ShotForgiveness = 0.18f;        // your shots count if they pass this close to an enemy
     public static float PlayerHurtboxShrink = 0.15f;    // enemy punches must come this much closer than they "should"
+    // ---------- Physics props (dynamic boxes: Game/PhysicsProps.cs, Core/RigidBodies.cs) ----------
+    public static float PropDensity = 110f;            // kg per cubic meter when a dynamic box gives no mass (a crate of odds and ends)
+    public static float PropFriction = 0.6f;           // how much they grip the ground and each other (0 ice .. 1 rubber)
+    public static float PropBounce = 0.12f;            // how much they bounce when they land hard (0 none .. 1 all)
+    public static float PushSpeed = 1.6f;              // walking into one shoves it along at up to this (m/s)...
+    public static float PushForce = 1400f;             // ...with at most this much force (N): heavy ones barely budge
+    public static float ShotImpulse = 60f;             // a bullet's knock (kg·m/s): a crate jumps, a boulder doesn't care
     public static float FallBackDamage = 10f;           // falling off / into the sea costs this much health...
     public static bool FallBackCanKill = false;         // ...but never the last of it (true: enough falls in a row kill you)
     public static float FallBackFreeze = 0.35f;         // ...and you're put back on the last safe ground, frozen this long

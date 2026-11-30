@@ -13,7 +13,7 @@ namespace RelicEngine.Game;
 /// </summary>
 public sealed class RpgAmbush : Entity, IStoryDebug
 {
-    enum AmbushState { NotYet, Approaching, Aiming, RocketInFlight, Done }
+    enum AmbushState { NotYet, Approaching, Aiming, RocketInFlight, Sinking, Escaped, Done }
 
     struct Puff
     {
@@ -42,6 +42,16 @@ public sealed class RpgAmbush : Entity, IStoryDebug
     float facingYaw;
     Vector3 rocket;
     Vector3 rocketVelocity;
+
+    // The sinking (data.SinkSeconds > 0)
+    float seaBefore, creakTimer;
+    Vector3 hitPoint, hitFeet;
+    public int SinkRestarts { get; private set; }
+    public bool Sinking => state == AmbushState.Sinking;
+    public bool Escaped => state == AmbushState.Escaped;
+
+    /// <summary>The gunner, while he takes aim and fires: the look button's point of interest.</summary>
+    public Vector3? LookTarget => state is AmbushState.Aiming or AmbushState.RocketInFlight && boat != null ? GunnerFeet + new Vector3(0f, 1.4f, 0f) : null;
 
     /// <summary>True once the RPG boat has stopped (other story beats can key off this).</summary>
     public bool HasArrived => boat != null && boat.HasArrived;
@@ -75,6 +85,8 @@ public sealed class RpgAmbush : Entity, IStoryDebug
         AmbushState.Approaching => "Sailing in.",
         AmbushState.Aiming => $"Stopped and aiming: fires in {MathF.Max(0f, data.FireDelay - timer):0.0}s.",
         AmbushState.RocketInFlight => "Rocket in the air.",
+        AmbushState.Sinking => $"Sinking: {timer:0}s of {data.SinkSeconds:0}s, sea at {water.Level:0.0} m. Climb to {data.EscapeHeight:0.0} m. Restarts: {SinkRestarts}.",
+        AmbushState.Escaped => "Escaped to the top: the boat goes under, then the cutscene.",
         _ => "Done: cut to the cutscene.",
     }) + $"\nNext: \"{data.LoadingText}\" screen, then {data.NextLevel}.";
 
@@ -88,11 +100,13 @@ public sealed class RpgAmbush : Entity, IStoryDebug
                 StoryLog.Add("[test] Rocket fired early");
                 Fire();
             });
-            if (state != AmbushState.Done) yield return ("Rocket hits now (go to the cutscene)", () =>
+            if (state is not (AmbushState.Done or AmbushState.Sinking or AmbushState.Escaped)) yield return ("Rocket hits now", () =>
             {
                 StoryLog.Add("[test] Rocket hit forced");
-                CutToCutscene();
+                rocket = player.Center;
+                RocketHit();
             });
+            if (state == AmbushState.Sinking) yield return ("Skip the sinking (go to the cutscene)", CutToCutscene);
         }
     }
 
@@ -137,6 +151,7 @@ public sealed class RpgAmbush : Entity, IStoryDebug
                     state = AmbushState.Aiming;
                     timer = 0f;
                     StoryLog.Add("RPG boat stopped, gunner aiming");
+                    if (!string.IsNullOrWhiteSpace(data.ArriveLine)) Hud.Say(data.ArriveLine);
                 }
                 break;
 
@@ -147,6 +162,16 @@ public sealed class RpgAmbush : Entity, IStoryDebug
 
             case AmbushState.RocketInFlight:
                 UpdateRocket(dt);
+                break;
+
+            case AmbushState.Sinking:
+                UpdateSinking(dt);
+                break;
+
+            case AmbushState.Escaped:
+                // Safe at the top: watch her go under, then the cutscene.
+                water.SetLevel(MathF.Min(data.SinkTo + 0.4f, water.Level + dt * 0.25f));
+                if (timer >= 2.5f) CutToCutscene();
                 break;
         }
 
@@ -198,14 +223,77 @@ public sealed class RpgAmbush : Entity, IStoryDebug
             smokeTimer = 0.025f;
         }
 
-        if (hit) CutToCutscene();
+        if (hit) RocketHit();
     }
 
-    /// <summary>The moment the rocket hits: straight to the cutscene, then the next level.</summary>
+    /// <summary>The rocket hits: the boat starts going down (or, without a sinking, straight to the cutscene).</summary>
+    void RocketHit()
+    {
+        if (data.SinkSeconds <= 0f) { CutToCutscene(); return; }
+        hitPoint = rocket;
+        hitFeet = player.Position;
+        seaBefore = water.Level;
+        player.KillHeight = -1000f;   // the rising sea is handled here: being dragged under restarts the sinking
+        StoryLog.Add("Rocket hit: the boat is going down");
+        Juice.HitStop(0.22f);         // the world holds its breath for a beat at the blast
+        StartSinking();
+    }
+
+    void StartSinking()
+    {
+        state = AmbushState.Sinking;
+        timer = 0f;
+        creakTimer = 2.5f;
+        water.SetLevel(seaBefore);
+        Juice.Boom(0.8f);
+        // The blast: a burst of smoke and fire where it hit.
+        for (int i = 0; i < 28; i++)
+        {
+            float a = i * 2.39996f, r = 0.2f + (i % 7) * 0.12f;
+            smoke.Add(new Puff { Position = hitPoint + new Vector3(MathF.Cos(a) * r, (i % 5) * 0.15f, MathF.Sin(a) * r), Age = (i % 4) * 0.1f });
+        }
+        if (!string.IsNullOrWhiteSpace(data.SinkLine)) Hud.Say(data.SinkLine);
+    }
+
+    void UpdateSinking(float dt)
+    {
+        // The sea climbs slowly at first, then faster as she fills.
+        float k = Math.Clamp(timer / data.SinkSeconds, 0f, 1f);
+        water.SetLevel(seaBefore + (data.SinkTo - seaBefore) * MathF.Pow(k, 1.3f));
+
+        // Groans of the hull, and smoke still pouring out of the hole until the sea covers it.
+        creakTimer -= dt;
+        if (creakTimer <= 0f) { Juice.Shake(0.18f); creakTimer = 3.2f; }
+        smokeTimer -= dt;
+        if (smokeTimer <= 0f && hitPoint.Y > water.Level)
+        {
+            smoke.Add(new Puff { Position = hitPoint + new Vector3(MathF.Sin(timer * 7f) * 0.3f, 0f, MathF.Cos(timer * 5f) * 0.3f) });
+            smokeTimer = 0.09f;
+        }
+
+        bool onTop = player.Position.Y >= data.EscapeHeight - 0.05f && player.State == PlayerState.Grounded;
+        if (onTop && timer >= 8f)
+        {
+            state = AmbushState.Escaped;
+            timer = 0f;
+            StoryLog.Add("Escaped to the top: the boat goes under");
+            return;
+        }
+        if (player.Position.Y + GameSettings.PlayerHeight * 0.85f < water.Level)
+        {
+            SinkRestarts++;
+            StoryLog.Add($"Dragged under: the sinking starts again ({SinkRestarts})");
+            player.TeleportTo(hitFeet);
+            StartSinking();
+        }
+    }
+
+    /// <summary>The cut: the cutscene, then the next level.</summary>
     void CutToCutscene()
     {
+        string what = state is AmbushState.Escaped or AmbushState.Sinking ? "The boat went under" : "Rocket hit";
         state = AmbushState.Done;
-        StoryLog.Add($"Rocket hit: cutscene, then {data.NextLevel}");
+        StoryLog.Add($"{what}: cutscene, then {data.NextLevel}");
         string next = data.NextLevel;
         string text = data.LoadingText;
         EngineApp.Instance?.ChangeScene(() => new LoadingScene(next, text));

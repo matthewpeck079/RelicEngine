@@ -36,7 +36,7 @@ public sealed class LevelData
     public List<GuardData> Guards { get; set; } = new();     // enemies placed in the level: they stand their ground and shoot
     public TileMapData? TileMap { get; set; }                // ground, hills, walls and holes drawn with the editor's Draw tool
     public List<float[]> AmmoPickups { get; set; } = new();  // ammo lying around: walk over it to pick it up
-    public string? Ambience { get; set; }                    // living background: "jungle" (falling leaves, butterflies, birds, mist); null = none
+    public string? Ambience { get; set; }                    // living background: "jungle" (falling leaves, butterflies, birds, mist), "sea" (gulls); null = none
     // Painted foliage (the editor's Foliage tool): per kind (FoliageTypes), a list of plants [x, y, z, size, yaw]
     public Dictionary<string, List<float[]>>? Foliage { get; set; }
 }
@@ -55,6 +55,7 @@ public abstract class ThingData
 
     // When the player touches it (or walks into it, for things that aren't solid):
     public string? Say { get; set; }                   // show this subtitle
+    public float[]? LookAt { get; set; }               // a point worth seeing from in here: "Hold F to look" swings the camera to it
     public string? SayId { get; set; }                 // its stable id in lines.csv (voice script, translation): MCP lines_export
     public bool Checkpoint { get; set; }               // dying restarts here
     public string? GoToLevel { get; set; }             // go to this level...
@@ -294,13 +295,19 @@ public sealed class DecorData : ThingData
 /// </summary>
 public sealed class EnemyWaveData
 {
-    public float FirstBoatDelay { get; set; } = GameSettings.FirstEnemyBoatDelay;
+    public string? StartTag { get; set; }                   // the fight waits until the zone with this tag is entered...
+    public float StartAfter { get; set; }                   // ...or this many seconds pass anyway (0 = only the zone)
+    public float FirstBoatDelay { get; set; } = GameSettings.FirstEnemyBoatDelay;   // from the start (level load, or the startTag zone)
     public float BoatInterval { get; set; } = GameSettings.EnemyBoatInterval;
     public float BoardingTime { get; set; } = GameSettings.EnemyBoardingTime;
     public int CrewPerBoat { get; set; } = GameSettings.EnemyCrewPerBoat;
     public int MaxBoats { get; set; }                       // 0 = keep coming forever
     public string EnemyType { get; set; } = "Mercenary";    // a name from EnemyTypes.cs
     public string BoardTag { get; set; } = "hull";          // tag of the box enemies swim to and climb
+    public string? Barks { get; set; }                      // one row per bark: a crew calls one out as its boat pulls up ("Mercenary: There he is!")
+    public string? BarksId { get; set; }                    // its stable id in lines.csv (each row gets -1, -2...)
+    public string? DoneLine { get; set; }                   // said when the fight is over
+    public string? DoneLineId { get; set; }
     public List<BoatLaneData> Lanes { get; set; } = new();
 }
 
@@ -331,9 +338,19 @@ public sealed class RpgAmbushData
     public float[] From { get; set; } = new float[2];
     public float[] To { get; set; } = new float[2];
     public float FireDelay { get; set; } = 3f;
-    public string NextLevel { get; set; } = "jungle_level.json";
+    public string NextLevel { get; set; } = "test_level.json";
     public string LoadingText { get; set; } = "Temporary";
     public string? LoadingTextId { get; set; }        // its stable id in lines.csv
+    // The sinking (optional): with sinkSeconds > 0 the rocket doesn't cut straight away. The boat goes down: the
+    // sea rises to sinkTo over sinkSeconds and you climb for your life; feet at escapeHeight (after 8 s) and the
+    // cutscene plays. If the water closes over your head, the sinking starts again from where you were hit.
+    public float SinkSeconds { get; set; }
+    public float SinkTo { get; set; } = 7.3f;
+    public float EscapeHeight { get; set; } = 7.5f;
+    public string? SinkLine { get; set; }             // said the moment the rocket hits
+    public string? SinkLineId { get; set; }
+    public string? ArriveLine { get; set; }           // said when the RPG boat stops and the gunner takes aim
+    public string? ArriveLineId { get; set; }
 }
 
 /// <summary>Sun, shade and distance fog for a level. Leave it out for flat, unlit colors.</summary>
@@ -386,6 +403,13 @@ public sealed class BoxData : ThingData
     public string? Model { get; set; }      // a Blender model (Content/Models/<name>.glb) stretched to fill the box, e.g. "pillar"
     public string? Surface { get; set; }    // photo texture: "ground", "rock", "stone", "bark" or "none" (default comes from the style)
     public bool? Flip { get; set; }         // old files: model turned 180° (Turn replaces this)
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Dynamic { get; set; }       // a real physics object (Core/RigidBodies.cs): falls, tumbles, stacks, gets pushed and knocked
+    public float? Mass { get; set; }        // kg, for a dynamic box (default: from its size: GameSettings.PropDensity)
+    public string? PhysicsShape { get; set; } // a dynamic box's collision shape: "box" (default) or "sphere" (rolls: boulders, drums on their side)
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsDynamic => Dynamic;
 
     public Aabb Bounds() => Aabb.FromCenter(LevelLoader.ToVector3(Position), LevelLoader.ToVector3(Size));
 }
@@ -583,12 +607,16 @@ public static class LevelLoader
     /// Turns the level's boxes (and any scenery made solid) into collision. Boxes that aren't solid
     /// don't collide at all; they go in drawOnly so they can still be drawn.
     /// </summary>
-    public static void BuildPhysics(LevelData level, PhysicsWorld world, List<Collider>? drawOnly = null)
+    /// <param name="dynamic">When given, dynamic boxes go here (the game makes them rigid bodies) instead of becoming
+    /// static collision; when not (the editor), they're ordinary boxes where they stand.</param>
+    public static void BuildPhysics(LevelData level, PhysicsWorld world, List<Collider>? drawOnly = null, List<BoxData>? dynamic = null)
     {
         world.Clear();
         drawOnly?.Clear();
+        dynamic?.Clear();
         foreach (var box in level.Boxes)
         {
+            if (dynamic != null && box.IsDynamic) { dynamic.Add(box); continue; }
             var c = new Collider
             {
                 Bounds = box.Bounds(),

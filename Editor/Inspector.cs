@@ -34,6 +34,9 @@ public sealed class Inspector
         ["Size"] = ("Size", "Width, height and depth in meters"),
         ["Color"] = ("Color", "Its color (photo textures add detail on top)"),
         ["Climbable"] = ("Climbable", "The player can grab its top edge and climb up"),
+        ["Dynamic"] = ("Physics", "A real physics object: it falls, tumbles and stacks; the player shoves it and bullets knock it"),
+        ["Mass"] = ("Mass", "Kilograms (empty = worked out from its size). Heavier is harder to shove"),
+        ["PhysicsShape"] = ("Rolls like", "box (the default) or sphere: a sphere rolls (boulders, drums on their side)"),
         ["BlocksCamera"] = ("Blocks camera", "The camera moves in front of it instead of seeing through it"),
         ["Hidden"] = ("Invisible", "Can't be seen. Solid + invisible = invisible wall; not solid + invisible = an event zone"),
         ["Style"] = ("Look", "box: plain block · rock: mossy boulder · tree: tree as tall as the box · ruin: old stonework"),
@@ -141,7 +144,7 @@ public sealed class Inspector
         "glyphs", "coffin", "waterfall", "flow", "lightshaft", "torch", "lantern", "light",
     };
     static readonly string[] SurfaceChoices = { "(auto)", "none", "ground", "rock", "stone", "bark" };
-    static readonly string[] AmbienceChoices = { "(none)", "jungle" };
+    static readonly string[] AmbienceChoices = { "(none)", "jungle", "sea" };
 
     /// <summary>Which DecorData fields matter for each shape (the rest are hidden to keep it simple).</summary>
     static readonly Dictionary<string, string[]> DecorFields = new()
@@ -204,6 +207,9 @@ public sealed class Inspector
             // Only solid blocks crumble (scenery is drawn in one go and can't fall apart piece by piece).
             if (obj is not BoxData || !thing.Solid) props = props.Where(p => p.Name is not ("Crumble" or "CrumbleDelay" or "Group")).ToList();
             if (thing.Crumble == null) props = props.Where(p => p.Name != "CrumbleDelay").ToList();
+            // Physics: solid blocks only; its mass and shape only once it's a physics object (and never with crumbling).
+            if (obj is not BoxData || !thing.Solid || thing.Crumbles) props = props.Where(p => p.Name != "Dynamic").ToList();
+            if (obj is not BoxData { Dynamic: true }) props = props.Where(p => p.Name is not ("Mass" or "PhysicsShape")).ToList();
             if (obj is BoxData b && string.IsNullOrEmpty(b.Model) && b.Style is not ("rock" or "tree"))
                 props = props.Where(p => p.Name != "Turn").ToList();
         }
