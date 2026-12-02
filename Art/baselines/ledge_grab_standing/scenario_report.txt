@@ -1,24 +1,23 @@
 Scenario ledge_grab_standing.txt
 
-    31    0.517s  line 4   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
-    31    0.517s  line 5   wait 0.3                           player at 1.50 1.96 -6.25, Grounded
-    49    0.817s  line 6   at -0.3 1.95 -3.4                  player at -0.30 1.95 -3.40, Airborne
-    50    0.833s  line 7   face 0 1                           player at -0.30 1.96 -3.40, Grounded
-    50    0.833s  line 8   camera 0                           player at -0.30 1.96 -3.40, Grounded
-    70    1.167s  line 9   wait 0.3                           player at -0.30 1.96 -3.40, Grounded
-    88    1.467s  line 10  hold forward                       player at -0.30 1.96 -3.40, Grounded
-    89    1.483s  line 11  wait 1.0                           player at -0.30 1.96 -3.39, Grounded
-   149    2.483s  line 12  release all                        player at -0.30 1.96 -2.70, Grounded
-   149    2.483s  line 13  wait 0.3                           player at -0.30 1.96 -2.70, Grounded
-   167    2.783s  line 14  PASS player.Position.Z > -3.2      player at -0.30 1.96 -2.70, Grounded
-   167    2.783s  line 15  press jump                         player at -0.30 1.96 -2.70, Grounded
-   178    2.967s  line 16  waitfor Hanging: 10 frames         player at -0.30 3.25 -3.10, Hanging
-   178    2.967s  line 17  PASS player.State == Hanging       player at -0.30 3.25 -3.10, Hanging
-   178    2.967s  line 18  shot hanging_from_standing         player at -0.30 3.25 -3.10, Hanging
-   178    2.967s  line 19  press jump                         player at -0.30 3.25 -3.10, Hanging
-   206    3.433s  line 20  PASS waituntil player.State == Grounded: 27 frames player at -0.30 4.95 -2.25, Grounded
-   206    3.433s  line 21  wait 0.3                           player at -0.30 4.95 -2.25, Grounded
-   224    3.733s  line 22  PASS player.Position.Y ~ 4.95      player at -0.30 4.95 -2.25, Grounded
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at 9 0.05 -66                      player at 9.00 0.05 -66.00, Airborne
+    32    0.533s  line 6   face 0 -1                          player at 9.00 0.05 -66.00, Airborne
+    32    0.533s  line 7   camera 0                           player at 9.00 0.05 -66.00, Airborne
+    52    0.867s  line 8   wait 0.3                           player at 9.00 0.00 -66.00, Grounded
+    70    1.167s  line 9   hold forward                       player at 9.00 0.00 -66.00, Grounded
+    71    1.183s  line 10  wait 1.0                           player at 9.00 0.00 -66.01, Grounded
+   131    2.183s  line 11  release all                        player at 9.00 0.00 -69.65, Grounded
+   131    2.183s  line 12  wait 0.3                           player at 9.00 0.00 -69.65, Grounded
+   149    2.483s  line 13  PASS player.Position.Z < -69.5     player at 9.00 0.00 -69.65, Grounded
+   149    2.483s  line 14  press jump                         player at 9.00 0.00 -69.65, Grounded
+   161    2.683s  line 15  waitfor Hanging: 11 frames         player at 9.00 1.30 -69.25, Hanging
+   161    2.683s  line 16  PASS player.State == Hanging       player at 9.00 1.30 -69.25, Hanging
+   161    2.683s  line 17  shot hanging_from_standing         player at 9.00 1.30 -69.25, Hanging
+   161    2.683s  line 18  press jump                         player at 9.00 1.30 -69.25, Hanging
+   189    3.150s  line 19  PASS waituntil player.State == Grounded: 27 frames player at 9.00 3.00 -70.10, Grounded
+   189    3.150s  line 20  wait 0.3                           player at 9.00 3.00 -70.10, Grounded
+   207    3.450s  line 21  PASS player.Position.Y ~ 3.0       player at 9.00 3.00 -70.10, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

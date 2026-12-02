@@ -1,0 +1,35 @@
+# A guard killed by a shot falls as a ragdoll (Game/Ragdoll.cs): eleven jointed physics parts built from the pose
+# he was in, pushed by the bullet where it hit, tumbling to the ground under real physics instead of a canned fall.
+# The body is cleared with the corpse (EnemyCorpseTime). The test level's combat range: shot in the back from 5 m,
+# he pitches forward over his own cover rock. The camera then watches from the side.
+level test_level.json
+set StaggerFallSpeed 99                    # deaths only here: no knockdown on the way (ragdoll_stagger covers that)
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+expect game.props.Ragdolls.Count == 0
+press weapon2
+hold aim
+wait 0.4
+look at -103 1.3 -8
+hold fire
+waituntil game.props.Ragdolls.Count == 1 4   # the first hit only flinches him...
+expect game.props.RagdollHeight > 0.6      # (the body starts from the standing pose: pelvis about 0.9 m up)
+wait 1.6                                   # ...the rifle keeps hitting until he's dead (about 1 s)
+release all
+expect game.props.Ragdolls.Count == 1
+at -102 0.05 -2.5                          # step round to watch from the side
+face 0 -1
+camera 0 0.35 3.5
+shot falling
+wait 0.25
+shot falling_2
+wait 2.5
+get game.props.RagdollHeight
+expect game.props.RagdollHeight < 1.2      # down: on the ground or draped over the 1 m rock
+expect game.props.RagdollHeight > 0.02     # and not sunk through anything
+shot lying
+wait 2
+expect game.props.Ragdolls.Count == 0      # cleared away with the corpse
+events ragdoll_events

@@ -296,8 +296,9 @@ def build():
     except TypeError: bpy.ops.export_scene.gltf(**kw)
     log("exported", OUT, os.path.getsize(OUT) // 1024, "KB")
 
-try:
-    build()
-except Exception:
-    traceback.print_exc()
-    sys.exit(1)
+if __name__ == "__main__":   # build_explorer_full.py borrows pose_onto / bake for the finger weights
+    try:
+        build()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

@@ -1,0 +1,56 @@
+# The guns as real models in working pieces (Art/build_guns.py, Game/GunModels.cs): the trigger finger goes through
+# the trigger guard onto the trigger (FullBody.Grip), the pistol's slide slams back on each shot and locks back on an
+# empty magazine until the reload, the AK's bolt carrier rides back on each shot. (They were cylinders.)
+level test_level.json
+set FaceCamera false
+set GunVisibleAfterShot 30
+at -20 0.05 8
+face 1 0
+waituntil player.State == Grounded 2
+press weapon1
+wait 0.5
+hold aim
+wait 0.4
+expect player.full.triggerReach < 0.01          # the fingertip on the trigger's face
+press fire
+wait 0.01
+expect player.SlideBack > 0.4                   # the slide on its way back...
+wait 0.2
+expect player.SlideBack == 0                    # ...and home again
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.3
+expect player.GunEmpty == true
+expect player.SlideBack == 1                    # empty: locked back
+release all
+camera 100 0.3 0.9
+shot pistol_locked_back
+press weapon2
+wait 0.5
+hold aim
+wait 0.4
+expect player.full.triggerReach < 0.01
+hold fire
+wait 0.05
+camera 100 0.3 1.0
+shot ak_firing
+release all

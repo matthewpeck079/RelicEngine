@@ -22,6 +22,19 @@ public sealed class RigidBody
     public float Restitution = 0.1f;
     public bool Asleep;
 
+    // Jointed bodies (a ragdoll's parts). Props leave all of these at their defaults.
+    public int Group;                  // not 0: never collides with bodies of the same group; the group sleeps and wakes as one
+    public bool IgnoreObstacles;       // the kinematic obstacles (the player's box) don't push it
+    public bool NeverSleep;            // being driven (motors on): its group never goes to sleep
+    public float LinearDamping, AngularDamping;   // fraction of speed lost a second (air drag, joint friction)
+
+    /// <summary>Bodies joined to this one (they overlap at the joint, so they never collide with it).</summary>
+    internal readonly List<RigidBody> Joined = new();
+
+    /// <summary>Pinned in place (infinite mass): something a joint can hang from or a hand can hold.</summary>
+    public bool Fixed { get; private set; }
+    public void MakeFixed() { Fixed = true; InvMass = 0f; invInertiaLocal = Vector3.Zero; Velocity = Vector3.Zero; AngularVelocity = Vector3.Zero; }
+
     /// <summary>The box the player collides with (its world bounds); never climbable, never blocks the camera.</summary>
     public Collider Proxy = new() { Solid = true, Visible = false, Climbable = false, BlocksCamera = false };
 
@@ -45,6 +58,7 @@ public sealed class RigidBody
 
     public void SetMass(float mass)
     {
+        if (Fixed) return;
         Mass = MathF.Max(mass, 0.01f);
         InvMass = 1f / Mass;
         if (Shape == BodyShape.Sphere)
@@ -56,8 +70,22 @@ public sealed class RigidBody
         {
             Vector3 s = HalfExtents * 2f, s2 = s * s;
             invInertiaLocal = new Vector3(12f / (Mass * (s2.Y + s2.Z)), 12f / (Mass * (s2.X + s2.Z)), 12f / (Mass * (s2.X + s2.Y)));
+            if (inertiaFloor > 0f)
+            {
+                // Inverse inertia capped at 1/floor of the smallest one (the largest inertia's axis).
+                float cap = MathF.Min(invInertiaLocal.X, MathF.Min(invInertiaLocal.Y, invInertiaLocal.Z)) / inertiaFloor;
+                invInertiaLocal = Vector3.Min(invInertiaLocal, new Vector3(cap));
+            }
         }
     }
+
+    float inertiaFloor;
+
+    /// <summary>
+    /// No axis's inertia below this fraction of the largest. A thin limb has almost none about its length and spins
+    /// wildly when a joint pulls on it; a floor of ~0.2 keeps jointed chains calm. 0 (props) = the exact box.
+    /// </summary>
+    public void SetInertiaFloor(float fraction) { inertiaFloor = Math.Clamp(fraction, 0f, 1f); SetMass(Mass); }
 
     /// <summary>The inverse inertia applied to a world-space vector (turns torque into angular acceleration).</summary>
     public Vector3 InvInertiaTimes(Vector3 v)
@@ -115,6 +143,72 @@ public sealed class RigidBody
     }
 }
 
+/// <summary>How a joint lets its two bodies turn.</summary>
+public enum JointKind { Ball, Hinge }
+
+/// <summary>
+/// Two bodies pinned together at a point (a shoulder, a hip, a knee). Ball: they turn freely up to MaxBend from how
+/// they sat when joined. Hinge: only about HingeAxis, between MinAngle and MaxAngle. A motor can drive the joint
+/// toward a target turn (Target, B relative to A) with limited torque: a powered ragdoll's muscles.
+/// </summary>
+public sealed class Joint
+{
+    public readonly RigidBody A, B;
+    public readonly Vector3 LocalA, LocalB;   // the pivot, in each body's own frame
+    public readonly Quaternion Rest;          // B's turn relative to A when joined: conj(A.Rotation) · B.Rotation
+    public JointKind Kind = JointKind.Ball;
+    public Vector3 HingeAxis = Vector3.UnitX; // hinge: the axis, in A's frame
+    public float MaxBend = MathF.PI;          // ball: radians from Rest
+    public float MinAngle = -MathF.PI, MaxAngle = MathF.PI;   // hinge: radians about the axis from Rest
+
+    // The motor (off while MotorTorque is 0): pulls B's turn relative to A toward Target.
+    public Quaternion Target;
+    public float MotorTorque;                 // the most it can push (N·m)
+    public float MotorStiffness = 12f;        // how fast it closes the gap (1/s): turn speed = gap angle × this
+
+    /// <summary>Join a and b at a world point, as they sit now.</summary>
+    public Joint(RigidBody a, RigidBody b, Vector3 worldPivot)
+    {
+        A = a; B = b;
+        LocalA = Vector3.Transform(worldPivot - a.Position, Quaternion.Conjugate(a.Rotation));
+        LocalB = Vector3.Transform(worldPivot - b.Position, Quaternion.Conjugate(b.Rotation));
+        Rest = Quaternion.Normalize(Quaternion.Conjugate(a.Rotation) * b.Rotation);
+        Target = Rest;
+    }
+
+    /// <summary>B's turn relative to A now (same form as Rest and Target).</summary>
+    public Quaternion Relative => Quaternion.Normalize(Quaternion.Conjugate(A.Rotation) * B.Rotation);
+
+    /// <summary>How far the two pivot points have drifted apart (m): 0 for a perfect joint.</summary>
+    public float Gap => Vector3.Distance(A.Position + Vector3.Transform(LocalA, A.Rotation), B.Position + Vector3.Transform(LocalB, B.Rotation));
+
+    // Solver state for one substep.
+    internal Vector3 RA, RB, PointImpulse, MotorImpulse, T1, T2, PointBias, MotorGoal;
+    internal Mat3 PointMass, AngularMass;
+    internal float LimitImpulse, LimitMass, AlignMass1, AlignMass2, LimitBias, AlignBias1, AlignBias2, MotorCap;
+    internal Vector3 LimitAxis;
+    internal int LimitSide;                   // 0 none, -1 at the low end (may only grow), +1 at the high end (may only shrink)
+}
+
+/// <summary>A 3x3 matrix by columns (joint effective masses).</summary>
+internal readonly struct Mat3
+{
+    public readonly Vector3 C0, C1, C2;
+    public Mat3(Vector3 c0, Vector3 c1, Vector3 c2) { C0 = c0; C1 = c1; C2 = c2; }
+    public Vector3 Times(Vector3 v) => C0 * v.X + C1 * v.Y + C2 * v.Z;
+
+    /// <summary>The inverse (by its rows: the columns' cross products over the determinant), as columns again.</summary>
+    public Mat3 Inverse()
+    {
+        Vector3 r0 = Vector3.Cross(C1, C2), r1 = Vector3.Cross(C2, C0), r2 = Vector3.Cross(C0, C1);
+        float det = Vector3.Dot(C0, r0);
+        if (MathF.Abs(det) < 1e-12f) return new Mat3(Vector3.Zero, Vector3.Zero, Vector3.Zero);
+        float k = 1f / det;
+        r0 *= k; r1 *= k; r2 *= k;
+        return new Mat3(new Vector3(r0.X, r1.X, r2.X), new Vector3(r0.Y, r1.Y, r2.Y), new Vector3(r0.Z, r1.Z, r2.Z));
+    }
+}
+
 /// <summary>
 /// Real-time rigid-body physics: boxes and spheres under gravity, colliding with the level's static boxes, with each
 /// other and with kinematic obstacles (the player), resolved with sequential impulses (Coulomb friction, a little
@@ -151,6 +245,25 @@ public sealed class RigidWorld
     {
         Bodies.Remove(b);
         world.Remove(b.Proxy);
+        foreach (var j in Joints.Where(j => j.A == b || j.B == b).ToList()) RemoveJoint(j);
+    }
+
+    /// <summary>The joints between bodies (a ragdoll's shoulders, hips, knees...).</summary>
+    public readonly List<Joint> Joints = new();
+
+    public Joint AddJoint(Joint j)
+    {
+        Joints.Add(j);
+        j.A.Joined.Add(j.B);
+        j.B.Joined.Add(j.A);
+        return j;
+    }
+
+    public void RemoveJoint(Joint j)
+    {
+        if (!Joints.Remove(j)) return;
+        j.A.Joined.Remove(j.B);
+        j.B.Joined.Remove(j.A);
     }
 
     // ---------------------------------------------------------------- the static level, in a grid
@@ -353,30 +466,34 @@ public sealed class RigidWorld
     {
         // Forces
         foreach (var b in Bodies)
-            if (!b.Asleep) b.Velocity += Gravity * dt;
+            if (!b.Asleep && !b.Fixed) b.Velocity += Gravity * dt;
 
         // Something walking into a sleeper wakes it.
         foreach (var b in Bodies)
-            if (b.Asleep)
+            if (b.Asleep && !b.IgnoreObstacles)
                 foreach (var (ob, _) in Obstacles)
                     if (ob.Intersects(b.Bounds)) { b.Wake(); break; }
+        WakeGroups();
 
         // Contacts
         contacts.Clear();
         for (int i = 0; i < Bodies.Count; i++)
         {
             var a = Bodies[i];
-            if (a.Asleep) continue;
+            if (a.Asleep || a.Fixed) continue;
             Aabb box = a.Bounds;
             Aabb reach = new(box.Min - new Vector3(0.05f), box.Max + new Vector3(0.05f));
             foreach (int k in StaticsNear(reach)) Collide(a, statics[k].Bounds, dt, Vector3.Zero);
-            foreach (var (ob, ov) in Obstacles) if (ob.Intersects(reach)) Collide(a, ob, dt, ov);
+            if (!a.IgnoreObstacles)
+                foreach (var (ob, ov) in Obstacles) if (ob.Intersects(reach)) Collide(a, ob, dt, ov);
         }
         for (int i = 0; i < Bodies.Count; i++)
             for (int j = i + 1; j < Bodies.Count; j++)
             {
                 var a = Bodies[i]; var b = Bodies[j];
                 if (a.Asleep && b.Asleep) continue;
+                if (a.Group != 0 && a.Group == b.Group) continue;   // a ragdoll's own parts overlap at the joints: never collide
+                if (a.Joined.Contains(b)) continue;                 // nor do any two bodies joined together
                 if (!a.Bounds.Intersects(b.Bounds)) continue;
                 // A sleeper hit by something moving wakes; nudged gently, it stays put and holds like the ground.
                 if (a.Asleep && b.Velocity.LengthSquared() > 0.25f) a.Wake();
@@ -404,8 +521,12 @@ public sealed class RigidWorld
             c.Bounce = vn < -1.0f ? -e * vn : 0f;   // slow contacts don't bounce (resting stays resting)
         }
 
+        foreach (var j in Joints) PrepareJoint(j, dt);
+
         // Solve velocities
         for (int it = 0; it < Iterations; it++)
+        {
+            foreach (var j in Joints) SolveJoint(j);
             for (int i = 0; i < span.Length; i++)
             {
                 ref var c = ref span[i];
@@ -423,11 +544,14 @@ public sealed class RigidWorld
                 float p2 = c.Pt2; c.Pt2 = Math.Clamp(p2 + d2, -limit, limit); d2 = c.Pt2 - p2;
                 Apply(ref c, c.T1 * d1 + c.T2 * d2, bMoves);
             }
+        }
 
         // Integrate
         foreach (var b in Bodies)
         {
-            if (b.Asleep) continue;
+            if (b.Asleep || b.Fixed) continue;
+            if (b.LinearDamping > 0f) b.Velocity *= 1f / (1f + b.LinearDamping * dt);
+            if (b.AngularDamping > 0f) b.AngularVelocity *= 1f / (1f + b.AngularDamping * dt);
             if (b.Velocity.Length() > MaxSpeed) b.Velocity = Vector3.Normalize(b.Velocity) * MaxSpeed;
             if (b.AngularVelocity.Length() > MaxSpin) b.AngularVelocity = Vector3.Normalize(b.AngularVelocity) * MaxSpin;
             b.Position += b.Velocity * dt;
@@ -454,17 +578,214 @@ public sealed class RigidWorld
             if (bMoves) c.B!.Position -= c.Normal * (corr * 2f * wb / (wa + wb) / Math.Max(1, c.B!.ContactsNow));
         }
 
-        // Sleep
+        // Joints pulled back together in position too (velocities alone let a chain stretch a little each step).
+        for (int pass = 0; pass < 2; pass++)
+            foreach (var j in Joints) ProjectJoint(j);
+
+        // Sleep. A body in a group (a ragdoll) sleeps only when its whole group is still, and never while driven.
         foreach (var b in Bodies)
         {
             if (b.Asleep) continue;
             if (b.Velocity.Length() < SleepSpeed && b.AngularVelocity.Length() < SleepSpin)
             {
                 b.SleepTimer += dt;
-                if (b.SleepTimer >= SleepTime) { b.Asleep = true; b.Velocity = Vector3.Zero; b.AngularVelocity = Vector3.Zero; }
+                if (b.SleepTimer >= SleepTime && b.Group == 0 && !b.NeverSleep) { b.Asleep = true; b.Velocity = Vector3.Zero; b.AngularVelocity = Vector3.Zero; }
             }
             else b.SleepTimer = 0f;
         }
+        SleepGroups();
+    }
+
+    // ---------------------------------------------------------------- groups (a ragdoll sleeps and wakes as one)
+    readonly Dictionary<int, bool> groupFlag = new();
+
+    /// <summary>Any part of a group awake: all of it wakes (a sleeping thigh would pin the shin like the ground).</summary>
+    void WakeGroups()
+    {
+        groupFlag.Clear();
+        foreach (var b in Bodies)
+            if (b.Group != 0 && !b.Asleep) groupFlag[b.Group] = true;
+        foreach (var b in Bodies)
+            if (b.Group != 0 && b.Asleep && groupFlag.ContainsKey(b.Group)) b.Wake();
+    }
+
+    /// <summary>A group goes to sleep together, once every part has been still long enough and none is driven.</summary>
+    void SleepGroups()
+    {
+        groupFlag.Clear();
+        foreach (var b in Bodies)
+            if (b.Group != 0)
+            {
+                bool still = !b.NeverSleep && (b.Asleep || b.SleepTimer >= SleepTime);
+                groupFlag[b.Group] = groupFlag.TryGetValue(b.Group, out bool all) ? all && still : still;
+            }
+        foreach (var b in Bodies)
+            if (b.Group != 0 && !b.Asleep && groupFlag[b.Group]) { b.Asleep = true; b.Velocity = Vector3.Zero; b.AngularVelocity = Vector3.Zero; }
+    }
+
+    // ---------------------------------------------------------------- joints
+    const float JointBias = 0.2f;   // fraction of a joint's error fixed a step through velocity (the rest: ProjectJoint)
+
+    Mat3 AngularMassOf(RigidBody a, RigidBody b)
+        => new Mat3(a.InvInertiaTimes(Vector3.UnitX) + b.InvInertiaTimes(Vector3.UnitX),
+                    a.InvInertiaTimes(Vector3.UnitY) + b.InvInertiaTimes(Vector3.UnitY),
+                    a.InvInertiaTimes(Vector3.UnitZ) + b.InvInertiaTimes(Vector3.UnitZ)).Inverse();
+
+    static Mat3 PointMassOf(RigidBody a, RigidBody b, Vector3 ra, Vector3 rb)
+    {
+        // How the pivot's relative velocity answers a unit push along each axis: K; the effective mass is K⁻¹.
+        Vector3 Col(Vector3 e) => e * (a.InvMass + b.InvMass)
+            + Vector3.Cross(a.InvInertiaTimes(Vector3.Cross(ra, e)), ra)
+            + Vector3.Cross(b.InvInertiaTimes(Vector3.Cross(rb, e)), rb);
+        return new Mat3(Col(Vector3.UnitX), Col(Vector3.UnitY), Col(Vector3.UnitZ)).Inverse();
+    }
+
+    static float AngularMassAlong(RigidBody a, RigidBody b, Vector3 n)
+        => 1f / MathF.Max(Vector3.Dot(n, a.InvInertiaTimes(n)) + Vector3.Dot(n, b.InvInertiaTimes(n)), 1e-9f);
+
+    /// <summary>The turn from Rest to now (in the frame A·Rest): shortest way round.</summary>
+    static Quaternion Deviation(Joint j)
+    {
+        var d = Quaternion.Normalize(Quaternion.Conjugate(j.Rest) * j.Relative);
+        return d.W < 0f ? new Quaternion(-d.X, -d.Y, -d.Z, -d.W) : d;
+    }
+
+    void PrepareJoint(Joint j, float dt)
+    {
+        var a = j.A; var b = j.B;
+        j.RA = Vector3.Transform(j.LocalA, a.Rotation);
+        j.RB = Vector3.Transform(j.LocalB, b.Rotation);
+        j.PointMass = PointMassOf(a, b, j.RA, j.RB);
+        j.AngularMass = AngularMassOf(a, b);
+        j.PointImpulse = Vector3.Zero; j.MotorImpulse = Vector3.Zero;
+        j.LimitImpulse = 0f;
+        j.LimitSide = 0;
+
+        Quaternion frame = a.Rotation * j.Rest;   // the frame the deviation is measured in
+        Quaternion dev = Deviation(j);
+        if (j.Kind == JointKind.Hinge)
+        {
+            // Keep B's copy of the axis on A's: two directions across the axis may not turn.
+            Vector3 axisA = Vector3.Normalize(Vector3.Transform(j.HingeAxis, a.Rotation));
+            Vector3 axisB = Vector3.Normalize(Vector3.Transform(Vector3.Transform(j.HingeAxis, Quaternion.Conjugate(j.Rest)), b.Rotation));
+            Basis(axisA, out j.T1, out j.T2);
+            j.AlignMass1 = AngularMassAlong(a, b, j.T1);
+            j.AlignMass2 = AngularMassAlong(a, b, j.T2);
+            Vector3 err = Vector3.Cross(axisA, axisB);            // the turn that took B's axis off A's
+            j.LimitAxis = axisA;
+            // The hinge angle: the deviation's twist about the axis (in the deviation's own frame).
+            Vector3 axisDev = Vector3.Normalize(Vector3.Transform(j.HingeAxis, Quaternion.Conjugate(j.Rest)));
+            float angle = 2f * MathF.Atan2(Vector3.Dot(new Vector3(dev.X, dev.Y, dev.Z), axisDev), dev.W);
+            if (angle < j.MinAngle) { j.LimitSide = -1; j.LimitBias = (j.MinAngle - angle) * JointBias / dt; }
+            else if (angle > j.MaxAngle) { j.LimitSide = 1; j.LimitBias = (j.MaxAngle - angle) * JointBias / dt; }
+            j.LimitMass = AngularMassAlong(a, b, axisA);
+            j.AlignBias1 = -Vector3.Dot(err, j.T1) * JointBias / dt;
+            j.AlignBias2 = -Vector3.Dot(err, j.T2) * JointBias / dt;
+        }
+        else
+        {
+            float angle = 2f * MathF.Acos(Math.Clamp(dev.W, -1f, 1f));
+            if (angle > j.MaxBend)
+            {
+                Vector3 axis = Vector3.Normalize(new Vector3(dev.X, dev.Y, dev.Z));
+                j.LimitAxis = Vector3.Normalize(Vector3.Transform(axis, frame));
+                j.LimitSide = 1;
+                j.LimitBias = (j.MaxBend - angle) * JointBias / dt;
+                j.LimitMass = AngularMassAlong(a, b, j.LimitAxis);
+            }
+        }
+        j.PointBias = (b.Position + j.RB - a.Position - j.RA) * (JointBias / dt);
+        j.MotorGoal = MotorGoalOf(j);
+        j.MotorCap = j.MotorTorque * dt;
+    }
+
+    /// <summary>The relative turn speed (B minus A) the motor wants: toward Target, gap angle × stiffness.</summary>
+    static Vector3 MotorGoalOf(Joint j)
+    {
+        if (j.MotorTorque <= 0f) return Vector3.Zero;
+        var e = Quaternion.Normalize(j.Target * Quaternion.Conjugate(j.Relative));   // in A's frame
+        if (e.W < 0f) e = new Quaternion(-e.X, -e.Y, -e.Z, -e.W);
+        float s = MathF.Sqrt(MathF.Max(1f - e.W * e.W, 0f));
+        if (s < 1e-6f) return Vector3.Zero;
+        float angle = 2f * MathF.Acos(Math.Clamp(e.W, -1f, 1f));
+        Vector3 axis = Vector3.Transform(new Vector3(e.X, e.Y, e.Z) / s, j.A.Rotation);
+        return axis * (angle * j.MotorStiffness);
+    }
+
+    static void ApplyAngular(Joint j, Vector3 impulse)
+    {
+        j.A.AngularVelocity -= j.A.InvInertiaTimes(impulse);
+        j.B.AngularVelocity += j.B.InvInertiaTimes(impulse);
+    }
+
+    void SolveJoint(Joint j)
+    {
+        var a = j.A; var b = j.B;
+        if (a.Asleep && b.Asleep) return;
+
+        // The motor first, so the hard limits get the last word.
+        if (j.MotorTorque > 0f)
+        {
+            Vector3 rel = b.AngularVelocity - a.AngularVelocity;
+            Vector3 imp = j.AngularMass.Times(j.MotorGoal - rel);
+            Vector3 old = j.MotorImpulse, total = old + imp;
+            float cap = j.MotorCap;
+            if (total.Length() > cap) total = Vector3.Normalize(total) * cap;
+            j.MotorImpulse = total;
+            ApplyAngular(j, total - old);
+        }
+
+        if (j.Kind == JointKind.Hinge)
+        {
+            Vector3 rel = b.AngularVelocity - a.AngularVelocity;
+            float l1 = j.AlignMass1 * (j.AlignBias1 - Vector3.Dot(rel, j.T1));
+            float l2 = j.AlignMass2 * (j.AlignBias2 - Vector3.Dot(rel, j.T2));
+            ApplyAngular(j, j.T1 * l1 + j.T2 * l2);
+        }
+
+        if (j.LimitSide != 0)
+        {
+            // At the high end the angle may only shrink (relative turn along the axis ≤ bias); at the low end only grow.
+            Vector3 rel = b.AngularVelocity - a.AngularVelocity;
+            float l = j.LimitMass * (j.LimitBias - Vector3.Dot(rel, j.LimitAxis));
+            float old = j.LimitImpulse;
+            j.LimitImpulse = j.LimitSide > 0 ? MathF.Min(old + l, 0f) : MathF.Max(old + l, 0f);
+            ApplyAngular(j, j.LimitAxis * (j.LimitImpulse - old));
+        }
+
+        // The pivot: B's point and A's point move together.
+        {
+            Vector3 vA = a.Velocity + Vector3.Cross(a.AngularVelocity, j.RA);
+            Vector3 vB = b.Velocity + Vector3.Cross(b.AngularVelocity, j.RB);
+            Vector3 imp = j.PointMass.Times(-(vB - vA) - j.PointBias);
+            j.PointImpulse += imp;
+            a.Velocity -= imp * a.InvMass;
+            a.AngularVelocity -= a.InvInertiaTimes(Vector3.Cross(j.RA, imp));
+            b.Velocity += imp * b.InvMass;
+            b.AngularVelocity += b.InvInertiaTimes(Vector3.Cross(j.RB, imp));
+        }
+    }
+
+    /// <summary>Move the two bodies so the pivot points meet again (positions only, no energy added).</summary>
+    static void ProjectJoint(Joint j)
+    {
+        var a = j.A; var b = j.B;
+        if (a.Asleep && b.Asleep) return;
+        Vector3 ra = Vector3.Transform(j.LocalA, a.Rotation), rb = Vector3.Transform(j.LocalB, b.Rotation);
+        Vector3 gap = b.Position + rb - a.Position - ra;
+        if (gap.LengthSquared() < 1e-10f) return;
+        Vector3 p = PointMassOf(a, b, ra, rb).Times(-gap) * 0.8f;
+        a.Position -= p * a.InvMass;
+        b.Position += p * b.InvMass;
+        a.Rotation = Turn(a.Rotation, -a.InvInertiaTimes(Vector3.Cross(ra, p)));
+        b.Rotation = Turn(b.Rotation, b.InvInertiaTimes(Vector3.Cross(rb, p)));
+    }
+
+    /// <summary>A rotation turned by a small rotation vector (radians, world).</summary>
+    static Quaternion Turn(Quaternion q, Vector3 w)
+    {
+        Quaternion spin = new Quaternion(w.X, w.Y, w.Z, 0f) * q;
+        return Quaternion.Normalize(new Quaternion(q.X + spin.X * 0.5f, q.Y + spin.Y * 0.5f, q.Z + spin.Z * 0.5f, q.W + spin.W * 0.5f));
     }
 
     static float EffectiveMass(RigidBody a, RigidBody? b, bool bMoves, Vector3 ra, Vector3 rb, Vector3 n)

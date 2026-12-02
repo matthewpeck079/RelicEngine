@@ -1,0 +1,26 @@
+# Guards and their rifles (Game/Enemy.cs Rifle, DrawRifle, CharacterInput.Shouldered). Between shots the rifle is
+# carried low across the body (stock at the right shoulder, muzzle down to the left), so it reads from the front and
+# the arms hang easy; for each shot's wind-up it comes up into the shoulder, aimed at you, and the shot leaves its
+# muzzle. Both hands stay on it, elbows down. (It used to be held at the belly 8 cm out, elbows flared like wings,
+# and always aimed into the camera, so the gun vanished and only folded arms showed.)
+# The test level's combat range: the middle guard, from the front and a little to the side.
+level test_level.json
+at -101.8 0.05 2.4
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon1
+hold aim
+wait 0.3
+look at -103 1.2 0
+wait 0.2
+expect game.TestEnemiesWindingUp == 0
+expect player.rig.Pose.ElbowFlare > 0           # the player's arms reach out to the pistol, not across the chest (the idle clip's turned spine put them at -0.08, through the body)
+get game.TestEnemyElbowFlare
+expect game.TestEnemyElbowFlare < 0.17          # elbows down by the body (about 0.11 m); the old wings were 0.22 m
+shot carried
+waituntil game.TestEnemiesWindingUp > 0 6
+wait 0.38                                        # risen for the shot
+get game.TestEnemyElbowFlare
+expect game.TestEnemyElbowFlare < 0.17
+shot aimed

@@ -1,0 +1,30 @@
+Scenario clip_set_cmu.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   set FullSkeleton True -> False     player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set FaceCamera True -> False       player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set ClipSet 0 -> 1                 player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   at -20 0.05 8                      player at -20.00 0.05 8.00, Airborne
+    32    0.533s  line 9   face 1 0                           player at -20.00 0.05 8.00, Airborne
+    32    0.533s  line 10  camera 90 0.08 3.6                 player at -20.00 0.05 8.00, Airborne
+    52    0.867s  line 11  wait 0.4                           player at -20.00 0.00 8.00, Grounded
+    76    1.267s  line 12  hold left                          player at -20.00 0.00 8.00, Grounded
+    77    1.283s  line 13  wait 1                             player at -20.01 0.00 8.00, Grounded
+   137    2.283s  line 14  PASS player.rig.pelvis.Y > 0.85    player at -25.46 0.00 8.00, Grounded
+   137    2.283s  line 15  PASS player.rig.pelvis.Y < 1.0     player at -25.46 0.00 8.00, Grounded
+   137    2.283s  line 16  PASS player.rig.pelvis.Z > 7.85    player at -25.46 0.00 8.00, Grounded
+   137    2.283s  line 17  PASS player.rig.pelvis.Z < 8.15    player at -25.46 0.00 8.00, Grounded
+   137    2.283s  line 18  shot cmu_run                       player at -25.46 0.00 8.00, Grounded
+   137    2.283s  line 19  wait 0.15                          player at -25.46 0.00 8.00, Grounded
+   146    2.433s  line 20  PASS player.rig.pelvis.Z > 7.85    player at -26.30 0.00 8.00, Grounded
+   146    2.433s  line 21  PASS player.rig.pelvis.Z < 8.15    player at -26.30 0.00 8.00, Grounded
+   146    2.433s  line 22  hold run                           player at -26.30 0.00 8.00, Grounded
+   147    2.450s  line 23  wait 1                             player at -26.40 0.00 8.00, Grounded
+   207    3.450s  line 24  PASS player.rig.pelvis.Y > 0.85    player at -34.19 0.00 8.00, Grounded
+   207    3.450s  line 25  PASS player.rig.pelvis.Z > 7.85    player at -34.19 0.00 8.00, Grounded
+   207    3.450s  line 26  PASS player.rig.pelvis.Z < 8.15    player at -34.19 0.00 8.00, Grounded
+   207    3.450s  line 27  shot cmu_sprint                    player at -34.19 0.00 8.00, Grounded
+   207    3.450s  line 28  release all                        player at -34.19 0.00 8.00, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

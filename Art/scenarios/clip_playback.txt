@@ -1,0 +1,44 @@
+# Animation clips (Game/AnimationClips.cs, Game/CharacterRigClips.cs): a clip made on the explorer's skeleton plays
+# over the coded animation, and the code takes back over where there's no clip. The demo idle (Art/build_clips.py,
+# Content/Animations/Demo/idle.glb: hands on hips, breathing, looking left and right) on the test level's start.
+level test_level.json
+set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
+set ClipDemo true
+set ClipIdleArms 0                         # this idle's arms are the point (hands on hips): play them as made
+set FaceCamera false                       # so the camera can come round to the front
+at 0 0.05 8                                # the start: nobody shooting
+face 1 0
+camera 150 0.15 3.2
+waituntil player.State == Grounded 2
+wait 0.5
+
+# 1. Standing: the clip. Hands on the hips (about 1.05 m up; the coded idle hangs them at about 0.94 m).
+get player.rig.wrR.Y
+expect player.rig.wrR.Y > 1.01
+expect player.rig.wrL.Y > 1.01
+shot idle_clip
+wait 0.25
+shot idle_clip_looking               # a quarter of the loop on: the head has turned
+
+# 2. Walking: there's no walk clip, so the legs and arms are coded; standing again, the clip blends back in.
+hold forward
+wait 1
+expect player.rig.wrR.Y < 1.0
+shot walking_coded
+release all
+wait 1.2
+expect player.rig.wrR.Y > 1.01
+
+# 3. A jump crossfades from the clip's pose into the coded leap (no snap on the first frame in the air).
+press jump
+wait 0.05
+shot jump_crossfade
+waituntil player.State == Grounded 2
+wait 1
+
+# 4. Clips off: the same standing pose is all code again.
+set Clips false
+wait 0.2
+get player.rig.wrR.Y
+expect player.rig.wrR.Y < 0.99
+shot idle_coded

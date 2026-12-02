@@ -1,0 +1,6 @@
+# The speed each stride clip was made at (m/s, explorer scale): how fast its planted toes slide back under the
+# in-place body, measured on Mesh2Motion's own 66-bone skeleton in Blender.
+walk 0.74
+run 4.72
+sprint 7.13
+walk_back 0.53

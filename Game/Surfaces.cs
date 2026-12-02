@@ -68,32 +68,63 @@ public static class Surfaces
         return means[(int)s];
     }
 
+    // One picture to decode: which surface, color or bump map, and (once decoded) the image and its mean color.
+    sealed record Decoded(int Index, bool Bump, Image Image, Vector3 Mean);
+    static Task<Decoded[]>? decoding;
+
+    /// <summary>
+    /// Start decoding the pictures on worker threads (JPEG/PNG decoding is the slow part, and it's thread-safe);
+    /// the GPU upload waits for EnsureLoaded on the main thread, which owns the OpenGL context. Call early in a
+    /// level's load so the decoding overlaps everything else.
+    /// </summary>
+    public static void BeginLoad()
+    {
+        if (loaded || decoding != null) return;
+        var work = Table.SelectMany(kv => new[] { ((int)kv.Key, kv.Value.File, false), ((int)kv.Key, kv.Value.File + "_normal", true) }).ToArray();
+        decoding = Task.Run(() =>
+        {
+            var done = new Decoded[work.Length];
+            Parallel.For(0, work.Length, k =>
+            {
+                var (index, file, bump) = work[k];
+                // Missing color file: plain white (no detail). Missing bump map: flat (no bumps). Nothing breaks.
+                Image image = Decode(file, bump ? new Color(128, 128, 255, 255) : Color.White);
+                done[k] = new Decoded(index, bump, image, bump ? Vector3.One : MeanColor(image));
+            });
+            return done;
+        });
+    }
+
+    /// <summary>Have the textures on the GPU before the first frame (a level's load calls this).</summary>
+    public static void Preload() => EnsureLoaded();
+
     static void EnsureLoaded()
     {
         if (loaded) return;
+        using var timing = RelicEngine.Core.Profiler.Measure("load: surface textures");
+        BeginLoad();
         loaded = true;
         means[0] = Vector3.One;
-        foreach (var (surface, info) in Table)
+        foreach (var d in decoding!.Result)            // in table order, so the result never depends on thread timing
         {
-            int i = (int)surface;
-            // Missing color file: plain white (no detail). Missing bump map: flat (no bumps). Nothing breaks.
-            colors[i] = LoadTiling(info.File, Color.White, out means[i], measure: true);
-            normals[i] = LoadTiling(info.File + "_normal", new Color(128, 128, 255, 255), out _, measure: false);
+            (d.Bump ? normals : colors)[d.Index] = Upload(d.Image);
+            if (!d.Bump) means[d.Index] = d.Mean;
         }
+        decoding = null;
     }
 
-    static Texture2D LoadTiling(string file, Color missing, out Vector3 mean, bool measure)
+    static Image Decode(string file, Color missing)
     {
-        Image image = default;
         foreach (string ext in new[] { ".png", ".jpg" })
         {
             string path = Path.Combine(Folder, file + ext);
-            if (image.Width > 0 || !File.Exists(path)) continue;
-            image = LoadImage(path);
+            if (File.Exists(path)) { Image image = LoadImage(path); if (image.Width > 0) return image; }
         }
-        if (image.Width <= 0) image = GenImageColor(1, 1, missing);
+        return GenImageColor(1, 1, missing);
+    }
 
-        mean = measure ? MeanColor(image) : Vector3.One;
+    static Texture2D Upload(Image image)
+    {
         Texture2D texture = LoadTextureFromImage(image);
         UnloadImage(image);
         GenTextureMipmaps(ref texture);

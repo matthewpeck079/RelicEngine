@@ -15,6 +15,7 @@ Most things are one row in a table. Only placeable things and touch actions touc
 | A kind of enemy | a definition plus `All` in `Game/EnemyTypes.cs` | levels pick it by name (`"enemyType"`, guard `"type"`) |
 | A gun | an entry plus `Loadout` in `Game/Weapons.cs` | no code |
 | A kind of foliage | a row in `FoliageTypes.All` (`Game/Foliage.cs`) | the editor's Foliage tool lists it |
+| An animation clip | `Content/Animations/<idle\|walk\|run\|jump\|fall>.glb` on the explorer's skeleton: retarget a Mixamo clip with `Art/retarget_clip.py`, or key one in code like `Art/build_clips.py` | `RelicEngine.exe --clips` checks it; the rig plays it in place of the coded pose (`Game/CharacterRigClips.cs`); a new motion name goes in `ApplyClips`' switch |
 | A model | export `Content/Models/<name>.glb` (MCP `model_build`); variants of a kind go in `ModelSets` (`Game/ModelLibrary.cs`) | boxes and decor use it with `"model": "<name>"`; the Models palette tab lists it |
 | A field on a level, box or decor | a property on `LevelData` / `ThingData` / `BoxData` / `DecorData` (`Game/Level.cs`) | the inspector shows it by itself; give it a friendly name in `Labels` in `Editor/Inspector.cs` |
 | An input action | a name plus a binding in `Game/GameActions.cs` | read it only through `Input` |

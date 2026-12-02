@@ -25,6 +25,7 @@ using static Raylib_cs.Raylib;
 //   --codemap [file]                        write CODEMAP.md: every file, its types, what it uses and what uses it
 //   --wiring <Name> [Name...]               every place a thing is wired in, by layer (copy it for a new thing)
 //   --sounds <folder>                       every sound the game makes (Game/GameAudio.cs) as .wav files, checked
+//   --clips [Animations/Demo]               the animation clips in a Content folder: length, what plays them, the pose they start in
 // On any run:
 //   --set Name=Value                        change a GameSettings number (Game/Tunables.cs)
 //   --debugdraw                             rays, boxes and states drawn over the picture (Core/DebugDraw.cs)
@@ -44,6 +45,7 @@ if (Array.IndexOf(args, "--diff") is int di && di >= 0)
     return PictureDiff.Run(args[di + 1], args[di + 2], Arg("--out"));
 }
 if (Arg("--sounds") is string soundDir) return GameAudio.Dump(soundDir);   // every sound as a .wav, checked
+if (args.Contains("--clips")) return AnimationClips.Report(Arg("--clips") is string cf && !cf.StartsWith("--") ? cf : null);
 if (args.Contains("--debugdraw")) DebugDraw.On = true;   // rays, boxes and states drawn over the picture (Core/DebugDraw.cs)
 // "--set Name=Value" (any number of them): try a GameSettings number without rebuilding (Game/Tunables.cs).
 for (int i = 0; i < args.Length - 1; i++)

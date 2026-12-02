@@ -1,6 +1,6 @@
 Scenario player_motion.txt
 
-    31    0.517s  line 4   level jungle_level.json (already open) player at 0.00 0.00 -76.00, Grounded
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
     31    0.517s  line 6   at 22 0.05 -14                     player at 22.00 0.05 -14.00, Airborne
     32    0.533s  line 7   face -1 0                          player at 22.00 0.05 -14.00, Airborne
     32    0.533s  line 8   camera 180 0.12 3                  player at 22.00 0.05 -14.00, Airborne

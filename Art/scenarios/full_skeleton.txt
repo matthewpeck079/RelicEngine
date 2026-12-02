@@ -1,0 +1,45 @@
+# The explorer on a full skeleton (GameSettings.FullSkeleton, Game/FullBody.cs): Quaternius' motion capture played as
+# made on a 23-bone skeleton (Art/build_explorer_full.py), with no rig corrections. Before, the 13-bone rig and its
+# corrections straightened the elbows, dropped the head and pinned the arms. Standing, jogging, sprinting and jumping
+# each play their own clip; the landing keeps only a touch of the clip's squat.
+level test_level.json
+set FullSkeleton true
+at -20 0.05 8
+face 1 0
+camera 0 0.2 4.5
+wait 0.5
+expect player.full.clip == idle
+expect player.full.hipsY > 0.85
+shot standing
+hold forward
+wait 1
+expect player.full.clip == jog
+shot jogging
+hold run
+wait 1
+expect player.full.clip == sprint
+expect player.full.hipsY > 0.8
+shot sprinting
+release run
+press jump
+wait 0.1
+expect player.full.clip == jump_start
+shot jump
+waituntil player.State == Grounded 3
+wait 0.15
+expect player.full.hipsY > 0.75      # the landing clip alone sinks the hips to 0.42: only a touch of it
+release all
+wait 0.8
+expect player.full.clip == idle
+
+# Walking with a gun out (aiming paces at 2.6 m/s): the crouched mocap gun walk/run under the hold, not the plain
+# walk played 2.3 times too fast (a goofy shuffle under a still gun).
+press weapon1
+hold aim
+wait 0.3
+hold forward
+wait 1
+expect player.full.clip == gun_run
+expect player.full.layer == pistol_aim
+shot gun_walk
+release all

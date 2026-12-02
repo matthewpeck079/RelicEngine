@@ -76,6 +76,9 @@ public sealed class PlayerShooting : Entity
         gunVisibleTimer -= dt;
         player.GunOut = aimBlend >= 0.3f || gunVisibleTimer > 0f;
         player.GunLength = CurrentWeapon.Automatic ? 0.6f : 0.3f;
+        player.AimDir = IsAiming ? camera.Forward : player.Facing;   // only aiming locks the camera behind; else it roams
+        player.GunCycle += dt;
+        player.GunEmpty = slots[current].Magazine == 0;
 
         if (slots.Count == 0) return;
 
@@ -153,6 +156,7 @@ public sealed class PlayerShooting : Entity
         var def = slot.Definition;
         slot.Magazine--;
         gunVisibleTimer = GameSettings.GunVisibleAfterShot;
+        player.GunCycle = 0f;   // the slide / bolt slams back (Player.SlideBack)
 
         // Hip-firing snaps the body toward where you're shooting.
         var (camForward, _) = camera.FlatBasis();
@@ -210,7 +214,10 @@ public sealed class PlayerShooting : Entity
         EventLog.Add(player.Name, "fired", hitTarget ? $"hit {(hit!.Owner as Entity)?.Name ?? "a target"}" : hit != null ? "hit the level" : "hit nothing");
         DebugDraw.Line(muzzle, end, hitTarget ? DebugDraw.Good : DebugDraw.Note, 0.5f);
         DebugDraw.Line(rayStart, aimPoint, DebugDraw.Info, 0.5f);   // what the crosshair was over
-        effects.Shot(muzzle, end, slot.TracerColor, hit != null, -shotDir, hitTarget);
+        // The flash and tracer come out of the drawn barrel's end (the shot itself started at the muzzle point, inside it).
+        var (back, aim) = player.DrawnGun(player.Position);
+        Vector3 tip = back + aim * (player.GunLength > 0.45f ? GunModels.RifleLength : GunModels.PistolLength);
+        effects.Shot(Vector3.Dot(end - tip, shotDir) > 0f ? tip : muzzle, end, slot.TracerColor, hit != null, -shotDir, hitTarget);
 
         if (hit?.Owner is IDamageable target)
         {
@@ -242,8 +249,8 @@ public sealed class PlayerShooting : Entity
         if (!player.CanUseWeapons) return;
 
         Vector3 feet = player.RenderPosition(alpha);
-        Vector3 muzzle = player.MuzzlePosition(feet);
-        Vector3 grip = muzzle - player.Facing * (CurrentWeapon.Automatic ? 0.6f : 0.3f);
-        DrawCylinderEx(grip, muzzle, 0.05f, 0.04f, 6, Color.DarkGray);
+        var (back, aim) = player.DrawnGun(feet);
+        if (player.GunLength > 0.45f) GunModels.DrawRifle(back, aim, player.SlideBack, player.TriggerPull);
+        else GunModels.DrawPistol(back, aim, player.SlideBack, player.TriggerPull);
     }
 }

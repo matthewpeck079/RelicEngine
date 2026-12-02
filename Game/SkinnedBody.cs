@@ -13,7 +13,7 @@ namespace RelicEngine.Game;
 /// </summary>
 public sealed unsafe class SkinnedBody
 {
-    static readonly string[] BoneNames =
+    internal static readonly string[] BoneNames =
     {
         "hips", "spine", "head", "upperarm_R", "forearm_R", "upperarm_L", "forearm_L",
         "thigh_R", "shin_R", "foot_R", "thigh_L", "shin_L", "foot_L",
@@ -35,6 +35,7 @@ public sealed unsafe class SkinnedBody
         if (cache.TryGetValue(name, out var b)) return b;
         string path = ModelLibrary.PathFor(name);
         SkinnedBody? body = null;
+        using var _ = RelicEngine.Core.Profiler.Measure("load: skinned bodies");
         if (File.Exists(path))
         {
             body = new SkinnedBody(path);
@@ -64,10 +65,21 @@ public sealed unsafe class SkinnedBody
             if (index[b] < 0) return;
         }
 
+        PrepareMaterials(model);
+
+        var bindPose = new Transform[BoneNames.Length];
+        for (int b = 0; b < BoneNames.Length; b++) bindPose[b] = model.BindPose[index[b]];
+        BindFrames(bindPose, bindRotation, bindDir, bindSide);
+        Ok = true;
+    }
+
+    /// <summary>Our shader on every material, and mipmaps, as ModelLibrary gives every model picture (without them a
+    /// photo-textured body sparkles at a distance). Shared with FullBody.</summary>
+    internal static void PrepareMaterials(Model model)
+    {
         for (int i = 0; i < model.MaterialCount; i++)
         {
             model.Materials[i].Shader = ModelShading.Shader;
-            // Mipmaps, as ModelLibrary gives every model picture: without them a photo-textured body sparkles at a distance.
             Texture2D tex = model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture;
             if (tex.Id > 1 && tex.Mipmaps <= 1)
             {
@@ -76,12 +88,18 @@ public sealed unsafe class SkinnedBody
             }
             SetTextureFilter(tex, TextureFilter.Trilinear);
         }
+    }
 
-        // Our idea of each bone in the bind pose (the model faces +Z, its right is -X).
-        Vector3 Head(RigBone b) => model.BindPose[index[(int)b]].Translation;
+    /// <summary>
+    /// Our idea of each bone in the bind pose (the model faces +Z, its right is -X), from the bind transforms in
+    /// RigBone order. Shared with AnimationClips, which turns a clip's bone turns back into directions with it.
+    /// </summary>
+    internal static void BindFrames(Transform[] bind, Quaternion[] rotation, Vector3[] dir, Vector3[] side)
+    {
+        Vector3 Head(RigBone b) => bind[(int)b].Translation;
         var right = -Vector3.UnitX;
-        for (int b = 0; b < BoneNames.Length; b++) bindRotation[b] = model.BindPose[index[b]].Rotation;
-        void Set(RigBone b, Vector3 dir, Vector3 side) { bindDir[(int)b] = Vector3.Normalize(dir); bindSide[(int)b] = side; }
+        for (int b = 0; b < BoneNames.Length; b++) rotation[b] = bind[b].Rotation;
+        void Set(RigBone b, Vector3 d, Vector3 s) { dir[(int)b] = Vector3.Normalize(d); side[(int)b] = s; }
         Set(RigBone.Hips, Vector3.UnitY, Head(RigBone.ThighR) - Head(RigBone.ThighL));
         Set(RigBone.Spine, Vector3.UnitY, right);
         Set(RigBone.Head, Vector3.UnitY, right);
@@ -95,7 +113,6 @@ public sealed unsafe class SkinnedBody
         Set(RigBone.ShinL, Head(RigBone.FootL) - Head(RigBone.ShinL), -right);
         Set(RigBone.FootR, new Vector3(0f, -0.03f, 0.166f), -right);
         Set(RigBone.FootL, new Vector3(0f, -0.03f, 0.166f), -right);
-        Ok = true;
     }
 
     /// <summary>Pose the model like the rig and draw it, lit like the rest of the world.</summary>
@@ -122,7 +139,7 @@ public sealed unsafe class SkinnedBody
     }
 
     /// <summary>The rotation taking one (direction, side) frame to another.</summary>
-    static Quaternion FrameToFrame(Vector3 dir0, Vector3 side0, Vector3 dir1, Vector3 side1)
+    internal static Quaternion FrameToFrame(Vector3 dir0, Vector3 side0, Vector3 dir1, Vector3 side1)
     {
         dir0 = SafeNormalize(dir0, Vector3.UnitY);
         dir1 = SafeNormalize(dir1, dir0);

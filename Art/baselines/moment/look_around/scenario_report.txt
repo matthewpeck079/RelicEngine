@@ -1,0 +1,21 @@
+Scenario look_around.txt
+
+    31    0.517s  line 4   debugdraw on                       player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 5   get player.Position = (0 0.001 8)  player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 6   get player.State = Grounded        player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 7   get player.Health = 100            player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 8   get count.Enemy = 3                player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 9   shot moment                        player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 10  events before: 0 ()                player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 11  camera 150 0.25 4                  player at 0.00 0.00 8.00, Grounded
+    52    0.867s  line 12  trace step                         player at 0.00 0.00 8.00, Grounded
+    52    0.867s  line 13  hold forward                       player at 0.00 0.00 8.00, Grounded
+    53    0.883s  line 14  wait 1                             player at -0.01 0.00 8.01, Grounded
+   113    1.883s  line 15  release all                        player at -2.73 0.00 11.65, Grounded
+   113    1.883s  line 16  stop step                          player at -2.73 0.00 11.65, Grounded
+       trace step.csv: 61 frames. Grounded 1.02s
+       peak 0.00 m above the start, airborne 0.00s, moved 4.54 m across, top speed 5.60 m/s, ended 0 m up
+   113    1.883s  line 17  shot after                         player at -2.73 0.00 11.65, Grounded
+   113    1.883s  line 18  events during: 0 ()                player at -2.73 0.00 11.65, Grounded
+
+Done.

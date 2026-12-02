@@ -1,0 +1,64 @@
+Scenario landing_legs.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set FullSkeleton True -> False     player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set FaceCamera True -> False       player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   camera 90 0.15 3.5                 player at 0.00 0.00 8.00, Grounded
+    51    0.850s  line 9   at 0 3 8                           player at 0.00 3.00 8.00, Airborne
+    52    0.867s  line 10  face 1 0                           player at 0.00 3.00 8.00, Airborne
+    79    1.317s  line 11  PASS waituntil player.State == Grounded: 27 frames player at 0.00 0.00 8.00, Grounded
+    79    1.317s  line 12  record hard_landing every 2: cropped round the player (322x402 px) player at 0.00 0.00 8.00, Grounded
+    79    1.317s  line 13  wait 0.017                         player at 0.00 0.00 8.00, Grounded
+    80    1.333s  line 14  PASS player.rig.ankleR.Y < 0.11    player at 0.00 0.00 8.00, Grounded
+    80    1.333s  line 15  PASS player.rig.ankleL.Y < 0.11    player at 0.00 0.00 8.00, Grounded
+    80    1.333s  line 16  PASS player.rig.pelvis.Y < 0.93    player at 0.00 0.00 8.00, Grounded
+    80    1.333s  line 17  PASS player.rig.pelvis.Y > 0.82    player at 0.00 0.00 8.00, Grounded
+    80    1.333s  line 18  shot landed                        player at 0.00 0.00 8.00, Grounded
+    80    1.333s  line 19  wait 0.4                           player at 0.00 0.00 8.00, Grounded
+   104    1.733s  line 20  stop hard_landing                  player at 0.00 0.00 8.00, Grounded
+       strip hard_landing.png: 2 rows x 8
+   104    1.733s  line 21  PASS player.rig.pelvis.Y > 0.95    player at 0.00 0.00 8.00, Grounded
+   104    1.733s  line 24  at 0 0.05 8                        player at 0.00 0.05 8.00, Airborne
+   105    1.750s  line 25  camera 0 0.15 3.5                  player at 0.00 0.05 8.00, Airborne
+   125    2.083s  line 26  wait 0.5                           player at 0.00 0.00 8.00, Grounded
+   155    2.583s  line 29  PASS player.rig.footDirR.Y > -0.25 player at 0.00 0.00 8.00, Grounded
+   155    2.583s  line 30  PASS player.rig.footDirL.Y > -0.25 player at 0.00 0.00 8.00, Grounded
+   155    2.583s  line 31  PASS player.rig.footDirR.X > 0.9   player at 0.00 0.00 8.00, Grounded
+   155    2.583s  line 34  PASS player.rig.handTwist > 0.7    player at 0.00 0.00 8.00, Grounded
+   155    2.583s  line 35  press jump                         player at 0.00 0.00 8.00, Grounded
+   156    2.600s  line 37  wait 0.05                          player at 0.00 0.13 8.00, Airborne
+   159    2.650s  line 38  PASS player.rig.kneeL.X > 0.25     player at 0.00 0.48 8.00, Airborne
+   159    2.650s  line 39  PASS player.rig.kneeR.X < 0.2      player at 0.00 0.48 8.00, Airborne
+   159    2.650s  line 42  wait 0.08                          player at 0.00 0.48 8.00, Airborne
+   164    2.733s  line 43  PASS player.rig.wrR.X > 0.0        player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 44  PASS player.rig.wrL.X > 0.12       player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 47  PASS player.rig.bodyUp.X < 0.22    player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 48  PASS player.rig.head.X < 0.18      player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 50  PASS player.rig.ankleL.X > -0.15   player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 51  PASS player.rig.ankleR.X > -0.15   player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 53  PASS player.rig.footDirR.Y > -0.55 player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 54  PASS player.rig.footDirL.Y > -0.55 player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 55  shot mid_air                       player at 0.00 0.89 8.00, Airborne
+   164    2.733s  line 57  wait 0.17                          player at 0.00 0.89 8.00, Airborne
+   174    2.900s  line 58  PASS player.rig.kneeL.X > 0.15     player at 0.00 1.09 8.00, Airborne
+   174    2.900s  line 59  PASS player.rig.hipR.Y > 1.95      player at 0.00 1.09 8.00, Airborne
+   174    2.900s  line 60  shot top                           player at 0.00 1.09 8.00, Airborne
+   187    3.117s  line 61  PASS waituntil player.State == Grounded: 13 frames player at 0.00 0.00 8.00, Grounded
+   187    3.117s  line 62  wait 0.017                         player at 0.00 0.00 8.00, Grounded
+   188    3.133s  line 63  PASS player.rig.ankleR.Y < 0.11    player at 0.00 0.00 8.00, Grounded
+   188    3.133s  line 64  PASS player.rig.ankleL.Y < 0.11    player at 0.00 0.00 8.00, Grounded
+   188    3.133s  line 67  at 0 0.05 8                        player at 0.00 0.05 8.00, Airborne
+   189    3.150s  line 68  face 1 0                           player at 0.00 0.05 8.00, Airborne
+   189    3.150s  line 69  wait 0.5                           player at 0.00 0.05 8.00, Airborne
+   219    3.650s  line 70  hold forward                       player at 0.00 0.00 8.00, Grounded
+   220    3.667s  line 71  hold run                           player at 0.01 0.00 8.00, Grounded
+   221    3.683s  line 72  wait 0.6                           player at 0.04 0.00 8.00, Grounded
+   257    4.283s  line 73  PASS player.rig.bodyUp.X < 0.3     player at 4.47 0.00 8.00, Grounded
+   257    4.283s  line 74  press jump                         player at 4.47 0.00 8.00, Grounded
+   258    4.300s  line 75  wait 0.15                          player at 4.67 0.13 8.00, Airborne
+   267    4.450s  line 76  PASS player.rig.bodyUp.X < 0.22    player at 6.54 0.95 8.00, Airborne
+   267    4.450s  line 77  shot running_leap                  player at 6.54 0.95 8.00, Airborne
+   267    4.450s  line 78  release all                        player at 6.54 0.95 8.00, Airborne
+
+Expectations: 27 passed, 0 failed.
+Done.

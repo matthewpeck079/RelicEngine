@@ -1,0 +1,29 @@
+# A shot that doesn't kill makes the body flinch as physics (Game/Ragdoll.cs, powered): the guard's hips are held
+# where he stands, the bullet shoves the part it hit, and every joint's muscle pulls back toward his animated pose;
+# after RagdollFlinchTime it blends back into the animation and he's just a guard again, still standing, still alive.
+# The test level's combat range, from behind at 5 m, one pistol shot to the shoulder.
+level test_level.json
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon1
+hold aim
+wait 0.4
+look at -103 1.45 -7.85
+press fire
+waituntil game.props.Ragdolls.Count == 1 1
+expect count.Enemy == 3                     # alive: it's a flinch, not a death
+release all
+at -102 0.05 -2.5                           # watch from the side
+face 0 -1
+camera 0 0.35 3.5
+wait 0.05
+shot flinch
+wait 0.15
+shot flinch_2
+wait 1
+expect game.props.Ragdolls.Count == 0       # recovered: animation only again
+expect count.Enemy == 3
+shot recovered
+events flinch_events

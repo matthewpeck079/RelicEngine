@@ -669,10 +669,11 @@ def previews():
         bpy.ops.render.render(write_still=True)
         log("preview", scene.render.filepath)
 
-try:
-    ob, rig = make()
-    export(ob, rig)
-    previews()
-except Exception:
-    traceback.print_exc()
-    sys.exit(1)
+if __name__ == "__main__":   # build_clips.py loads this file for make() without building
+    try:
+        ob, rig = make()
+        export(ob, rig)
+        previews()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

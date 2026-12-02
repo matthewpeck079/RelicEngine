@@ -47,7 +47,7 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 | F1 / F2 | Debug info / show colliders |
 | F3 | Dev menu: story testing, teleports, debugging (see below) |
 | F5 | Reload the level file (edit the JSON while the game runs) |
-| F6 | Next level (boat at sea / jungle / test ruins) |
+| F6 | Next level (there is one now: the big test level) |
 | Esc | Pause menu |
 
 **How it looks:** each level opens with a fade from black and a chapter title card. A light film look (vignette,
@@ -120,11 +120,11 @@ Art/
   fuzz.ps1              `pwsh Art\fuzz.ps1` lets a bot play every level with random inputs (fast, in the background),
                         checking every frame that the player never gets inside walls, flies off, falls forever or
                         hits an error. A broken rule saves the run: `dotnet run -- --replay <file>` replays it exactly.
-                        One level: `dotnet run -- --fuzz jungle_level.json --seed 4 --seconds 300`.
+                        One level: `dotnet run -- --fuzz test_level.json --seed 4 --seconds 300`.
   scenarios.ps1         `pwsh Art\scenarios.ps1` runs every scenario and compares its pictures, traces and reports
                         with Art/baselines (differences drawn in red in Art/shots/<name>/diff); `-Accept` makes
                         this run the new baselines. `dotnet run -- --diff <before> <after>` compares any two folders.
-  (map)                 `dotnet run -- --map jungle_level.json` saves Art/shots/map_jungle_level: a plan from above
+  (map)                 `dotnet run -- --map test_level.json` saves Art/shots/map_test_level: a plan from above
                         with coordinates, heights, events and where the player can get to (standing on the rim of a top counts, as in the game: the body is held up while any of it is over it) (walk / jump / ledge grab
                         / can't), plus a report: the editor's level check, which exits, checkpoints and treasure
                         can be reached, unreachable areas with coordinates, and the jump distances. See Editor/MapTool.cs.
@@ -132,8 +132,7 @@ Art/
                         grid, with its size and triangle count (models.txt lists them all).
   look.ps1              `pwsh Art\look.ps1` builds the game and takes pictures of every level, a 3x close-up
                         of the player and the pose sheet into Art/shots/latest
-  gen_jungle.py         writes jungle_level.json (python gen_jungle.py ../Content/Levels/jungle_level.json)
-  expand_jungle.py      adds the hidden hollow, atmosphere and treasures (gen_jungle.py runs it for you)
+  gen_test_level.py     writes test_level.json, the one level (python gen_test_level.py ../Content/Levels/test_level.json)
   previews/             a rendered picture of each model
 ```
 
@@ -157,33 +156,16 @@ Art/
   size, `PropDensity`), `"physicsShape": "sphere"` to make it roll. Bodies are oriented boxes and spheres, solved
   with sequential impulses and friction, two substeps a frame, and go to sleep once they settle (a resting pile
   costs nothing). Deterministic like the rest: replays and scenarios repeat exactly. Tuning: `PushSpeed`,
-  `PushForce`, `ShotImpulse`, `PropFriction`, `PropBounce` in `GameSettings.cs`. The jungle camp's crates, drums
-  and gas tank are physics props (`Art/scenarios/physics_props.txt`).
+  `PushForce`, `ShotImpulse`, `PropFriction`, `PropBounce` in `GameSettings.cs`. The test level's camp crates and barrels
+  are physics props (`Art/scenarios/physics_props.txt`).
 - **Enemy boats:** an ocean level's `enemyWaves` sets when the first boat comes, the time between boats,
   how long a crew has before they swim over to board, crew size, enemy type, and the `lanes` boats travel
   (from far out at sea to a stop near your boat). Enemy stats (health, damage, accuracy, speed) are in
   `EnemyTypes.cs`. Their shots can be blocked by cover. You have no health bar: the screen edges go red as you
   get hurt, and health comes back if you stay out of fire for a few seconds.
-- **The boat level's story:** the opening line on deck, then as long as you like to look round the salvage boat
-  in golden-afternoon light with gulls overhead: the barnacled coffin under a work lamp (it has a line), the dead
-  radio at the wheelhouse door, the uncharted island from the bow (each a line: `Art/scenarios/boat_story_beats.txt`),
-  a climb up to the wheelhouse roof by the ladder beside the door or by jumping at the red roof ledge (a line and a
-  treasure glint up there), and the crane: a ladder up its post to a railed lookout, and a beam walk out along the
-  boom to a glint at its tip (`Art/scenarios/boat_climb.txt`). Spotting the boats from the lookout starts the
-  fight (`enemyWaves.startTag`; `startAfter` 180 s starts it anyway; the roof line points at the crane, `firstBoatDelay` counts from then). Then the
-  enemy boats (`enemyWaves`, `maxBoats`), fought from the crate
-  stacks (crews aim 1.2 m above your feet, so only the tall stacks stop shots; they stop yours too, so step out
-  to shoot: `Art/scenarios/boat_cover.txt`). Each crew shouts as its boat pulls up (`enemyWaves.barks`, one per
-  row, "Mercenary: ..."; only when no other line is up), and there's a quip when the last one is beaten
-  (`doneLine`; `Art/scenarios/boat_fight_lines.txt`). Then the scripted RPG boat, with a reaction as the gunner
-  aims (`rpgAmbush.arriveLine`)
-  (`rpgAmbush`). The pilot's seaplane (`rescuePlane`) flies in as soon as the RPG boat stops. When the
-  rocket hits, the boat goes down (`sinkSeconds`): the sea climbs over the deck to `sinkTo` while you climb for the
-  crane top (`escapeHeight`); caught by the water, you're dragged under and it starts again from where you were hit;
-  safe at the top, you watch her go under, then the stand-in cutscene plays and the jungle (`nextLevel`) loads
-  (`Art/scenarios/boat_sinking.txt`; without `sinkSeconds` the rocket cuts straight to the cutscene). Scenarios can
-  run F3 story actions: `debug Enemy boats: End the boat fight`. `fireDelay` sets how long
-  the RPG man waits before firing (raise it to let the plane get closer first).
+- **The story levels** (the salvage boat, the jungle, the temple) were removed on 2026-11-30; they're in git at
+  commit efc9c9b if they're ever wanted back. Every system they used (enemy boat waves, the RPG ambush and sinking,
+  the rescue plane, look points, story lines) still works on any level.
 - **Jungle pieces:** a box with `"style": "rock"` draws as a mossy boulder, `"style": "tree"` as a tree (the box is
   the trunk; make it thin and tall), `"style": "ruin"` as old mossy stonework with block seams. Decor shapes `bush`,
   `fern`, `grass`, `lightshaft` and `waterfall` fill in the undergrowth, sunbeams and falling water.
@@ -260,11 +242,13 @@ Art/
   `groundcover` (leaf litter), `pebbles`, and `flow` (streaks moving along a stream's surface).
 - **Streams and rivers:** give the level a `waterLevel` a little below the ground, leave a gap in the ground boxes
   with a stream-bed box underneath, and set `"waveScale"` small (e.g. 0.06) so the water lies calm.
-- **The jungle level** (`jungle_level.json`) follows Uncharted's "Searching for El Dorado": clearing, waterfall and
-  stream, rock slabs, the overgrown wall and terrace, and the temple chamber. Off the path, a squeeze through the
-  rocks right of the clearing leads to a hidden hollow: an old shrine lit by a sunbeam, a second waterfall, and a cliff
-  with carved handholds up to a lookout over the canopy. Eight treasure glints are tucked away round the level.
-  `Art/gen_jungle.py` writes the level and then runs `Art/expand_jungle.py` (the hollow, atmosphere and treasures).
+- **The test level** (`test_level.json`, written by `Art/gen_test_level.py`) is the only level: every mechanic in
+  one place, each piece labelled with its size. The old Test Ruins in the middle (spawn, stepped cliff, ledge wall,
+  floating platforms); east, a measuring range (gaps 1-8 m, walls 0.5-2 m, climbable walls 1.5-4 m); north, a
+  climbing course (ledge column, side leaps, an overhanging ledge, pipe, ladder, back leap, crumbling ledges, swing
+  bar, rope, a broken stair); west, a walled combat range with three guards and cover; south, a pool, a camp of
+  physics props, a foliage patch, glints, a log to vault and a tower to look at. Signposts at the edge of the
+  middle point the way.
 - **Atmosphere** (in a level's `lighting` block, all off when left out): `groundCalm` (0-1, tones down busy ground
   textures), `moss` (0-1, big soft moss and damp-earth patches over the ground), `mist` (0-1, low mist lying on the
   ground, drifting), `mistHeight`, `mistFloor`, `mistColor`. All of them are in the editor's level settings too.
@@ -355,7 +339,7 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
   is opened the editor offers the unsaved changes back. Undo returns to the saved level; saying no keeps the
   copy in LevelBackups as `unsaved_<level>_<time>.json`.
 - **Pictures without a window:** `RelicEditor.exe --shots <folder>` saves a set of editor screenshots and
-  quits; `RelicEngine.exe --play jungle_level.json --shots <folder>` does the same for the game.
+  quits; `RelicEngine.exe --play test_level.json --shots <folder>` does the same for the game.
   `RELIC_SHOT_SPOTS="x,y,z,yaw,pitch;..."` takes the game pictures from those spots instead (yaw 0 = north, 90 = east).
 - **Replays (bug reports):** every play session is recorded. Press **F9** in the game to save it to `Recordings/`
   (next to the .exe); a crash saves one too. `dotnet run -- --replay Recordings\<file>.relicrec` plays it back
@@ -381,13 +365,17 @@ exactly what you'll play. Press Help in the editor for a one-page guide.
 - **Finding your way round the code:** CODEMAP.md (regenerated by check.ps1) lists every file, its types, what it
   reads and what uses it. `dotnet run -- --wiring Glints` shows every place a kind of thing is wired in, by layer,
   and which usual layers it's missing from: the checklist for adding a new kind of thing.
-- **Flow-field bot:** `dotnet run -- --fuzz jungle_level.json --flowbot` plays a level purposefully, the way the rats
+- **Flow-field bot:** `dotnet run -- --fuzz test_level.json --flowbot` plays a level purposefully, the way the rats
   find the player in docs/pragmatic-game-developer-tips.md: one flow field from all the targets (treasure, glints,
   ammo, then unexplored ground, then the exits) over the map tool's places to stand and the moves the player can
   make; the bot follows the arrows, jumping and grabbing ledges, and steers round enemies. Its report lists the goals
   it reached and the moves the map allows that it couldn't make. `pwsh Art\fuzz.ps1 -FlowBot` does every level.
-- **Profiler:** `dotnet run -- --profile jungle_level.json` lets the flow-field bot play with every look on and times
+- **Profiler:** `dotnet run -- --profile test_level.json` lets the flow-field bot play with every look on and times
   every part of a frame (Core/Profiler.cs): Art/shots/profile_<level>/profile.txt, worst parts and worst frames.
+  It also reports the garbage collector (allocation per frame, pause time, gen0/1/2 collections; each worst frame
+  shows its GC pause) and the `load:` parts. A level's assets load before its first frame (`GameScene.PreloadAssets`),
+  with the surface textures decoded on worker threads (`Surfaces.BeginLoad`), so nothing loads in the middle of play.
+  Note the profiler's own bot builds a flow field, so its allocation and frame 1 include the bot's work.
 - **Coverage:** `pwsh Art\coverage.ps1` runs every check under coverage and lists the code nothing ever runs
   (Art/shots/coverage/coverage.txt). It uses dotnet-coverage, a local tool (dotnet-tools.json).
 - **Tests:** `dotnet test Tests` runs the fast tests (physics, the player's moves, every level file, recordings)

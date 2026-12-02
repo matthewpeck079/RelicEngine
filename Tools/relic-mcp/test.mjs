@@ -67,9 +67,9 @@ await call("level_query", { level: "test_level", where: { climbable: true } }, h
 await call("level_map", { level: "test_level.json", attach: 1 }, (t, r) => (t.includes("S") && r.content.some((c) => c.type === "image") && fs.existsSync(path.join(root, "Art/shots/mcp_map_test_level.png"))) || "no map/png");
 await call("level_map", { level: "test_level.json", cell: 1, region: [-25, 65, 25, 105] }, has("~"));
 await call("story_events", { level: "test_level.json" }, has("Combat range", "guards["));
-const csv = fs.readdirSync(path.join(root, "Art/shots/glint_rock_grab")).find((f) => f.endsWith("_events.csv"));
-await call("events_read", { path: `Art/shots/glint_rock_grab/${csv}` }, has("kinds:", "state"));
-await call("events_read", { path: "glint_rock_grab", kind: "state" }, has("events"));
+const csv = fs.readdirSync(path.join(root, "Art/shots/jump_grab")).find((f) => f.endsWith("_events.csv"));
+await call("events_read", { path: `Art/shots/jump_grab/${csv}` }, has("kinds:", "state"));
+await call("events_read", { path: "jump_grab", kind: "state" }, has("events"));
 await call("trace_read", { path: "Art/shots/jump/running_jump.csv" }, has("peak height", "airtime"));
 await call("ai_read", {}, has("EnemyDefinition", "Mercenary", "case OnBoat", "State changes"));
 await call("player_states", {}, has("PlayerState", "Grounded", "Entered in"));
@@ -180,7 +180,7 @@ await call("level_lint", { level: "nope_level.json" }, null, { expectError: true
   pass((await rpc("prompts/get", { name: "new-level", arguments: {} })).error?.code === -32602, "prompts/get wants its required arguments");
 }
 // ---- the story across levels, and stable line ids (only ever given in a throwaway level here)
-await call("story_lint", { skip_map: true }, has("Story flow", "boat_level.json -> jungle_level.json", "jungle_level.json -> temple_level.json", "lines in"));
+await call("story_lint", { skip_map: true }, has("Story flow", "start test_level.json", "lines in"));
 {
   const lv = path.join(root, "Content", "Levels", "mcp_story_selftest.json");
   const backups = () => (fs.existsSync(path.join(root, "LevelBackups")) ? fs.readdirSync(path.join(root, "LevelBackups")).filter((f) => f.startsWith("mcp_story_selftest_")) : []);
@@ -219,8 +219,8 @@ if (!quick) {
   if (rising.every((v, i) => i === 0 || v > rising[i - 1])) passed++;
   // feel: measure the jump, then tune JumpVelocity to a target airtime (runs are deterministic: 0.75 s is at 8.75)
   await call("feel_measure", { scenario: "jump" }, (t) => /airtime = 0\.\d+/.test(t) && /peak = /.test(t) || "no measurements");
-  await call("feel_measure", { scenario: "jump", set: { JumpVelocity: 8.75 } }, has("airtime = 0.75"));
-  await call("feel_tune", { scenario: "jump", targets: { airtime: 0.75 }, params: { JumpVelocity: [6, 10] }, budget: 8 }, (t) => /airtime: wanted 0\.75, got 0\.7[3-7]/.test(t) && t.includes("settings_set JumpVelocity=") || "didn't get close", { progress: "feel" });
+  await call("feel_measure", { scenario: "jump", set: { JumpVelocity: 10 } }, has("airtime = 0.62"));   // JumpGravity -30
+  await call("feel_tune", { scenario: "jump", targets: { airtime: 0.62 }, params: { JumpVelocity: [6, 12] }, budget: 8 }, (t) => /airtime: wanted 0\.62, got 0\.6([0-4]\d*)? /.test(t) && t.includes("settings_set JumpVelocity=") || "didn't get close", { progress: "feel" });
   await call("feel_tune", { scenario: "jump", targets: { airtime: 0.7 }, params: { NotASetting: [0, 1] } }, has("isn't a number setting"), { expectError: true });
   // pictures spread over a level, and the pacing of a short bot run
   await call("level_sweep", { level: "test_level.json", count: 3 }, (t, r) => t.includes("3 of 3 pictures") && r.content.filter((c) => c.type === "image").length >= 1 || "no pictures");

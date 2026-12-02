@@ -271,6 +271,38 @@ public static class GameSettings
     public static float EnemyClimbTime = 1.3f;         // climbing up the hull and over the railing
     public static float EnemyCorpseTime = 4f;
 
+    // ---------- Ragdolls: characters' bodies as jointed physics (Game/Ragdoll.cs, Core/RigidBodies.cs joints) ----------
+    public static bool Ragdolls = true;                 // off: the old canned fall when an enemy dies
+    public static float RagdollShotImpulse = 45f;       // kg·m/s a killing shot gives the part it hits (a ~75 kg body)
+    public static float RagdollHitImpulse = 20f;        // ...and a shot that doesn't kill: the flinch
+    public static float RagdollFlinchTime = 0.4f;       // seconds a hit body reacts as physics (hips held, muscles pulling back to the pose)...
+    public static float RagdollFlinchBlend = 0.25f;     // ...then blends back into the animation over this long
+    public static float RagdollDeathTone = 0.9f;        // a dying body's muscle tone at the moment of death (0 = limp at once)...
+    public static float RagdollDeathFade = 1.4f;        // ...fading to limp over this long, arms braced to break the fall
+    // Staggering: a hit shoves the character (m/s); its legs step to catch it while the powered body sways. Shoves add up.
+    public static float StaggerPerHit = 1.1f;           // m/s of shove from a 20-damage hit (scaled by damage)
+    public static float StaggerRecovery = 3.5f;         // how fast the shove dies away (1/s): the steps catch it
+    public static float StaggerLean = 0.1f;             // how far the body leans with the shove (m at the head per m/s)
+    public static float StaggerFallSpeed = 2.4f;        // a shove past this (or one off an edge) knocks it down as a ragdoll (about 4 rifle hits in a row;
+                                                        //   a steady burst levels off near 2.95 m/s, so above that it could never fall)...
+    public static float StaggerDownTone = 0.4f;         // ...dazed: this much muscle tone at first, arms out toward the fall...
+    public static float StaggerDownFade = 0.8f;         // ...fading to limp over this long...
+    public static float StaggerDownTime = 1.6f;         // ...down at least this long (and come to rest) before getting up...
+    public static float StaggerGetUpTime = 0.8f;        // ...then back on its feet over this long
+
+    // ---------- Animation clips (Content/Animations/*.glb on the explorer's skeleton: Game/AnimationClips.cs) ----------
+    public static bool Clips = true;                    // off: every motion is posed by code, clips or not
+    public static bool ClipDemo = false;                // play Content/Animations/Demo instead (the clip_playback scenario's test clip)
+    public static float ClipBlendTime = 0.15f;          // seconds a change of motion crossfades over, when a clip is on either side
+    public static float ClipIdleArms = 0.5f;            // how much the engine's own arms replace a standing clip's (Mesh2Motion's idle arms hang frozen)
+    public static float ClipMoveArms = 0.8f;            // ...and a stride clip's (its arms fly out sideways): the engine's swing in step with the legs
+    public static float HandTwist = 0.8f;               // radians free forearms turn about their length, palms to the thighs (the model has no wrist bone; at 0 the backs of the hands faced forward)
+    public static float ClipBounce = 0.4f;              // how much of a stride clip's hip bob plays (1 = as made: the jog's hips drop 25 cm a step, up to 5 cm a frame)
+    public static int ClipSet = 0;                      // 0: Content/Animations (Mesh2Motion); 1: Animations/CMU (real motion capture) laid over it
+    public static bool FullSkeleton = true;           // the explorer on a full skeleton playing mocap clips as made, on the ground and in the air (Game/FullBody.cs)
+    public static bool ClipAsMade = false;             // play the clips without the foot and elbow corrections (to compare with the source)
+    public static float ClipJumpAmount = 0.9f;          // how strongly the jump and landing clips play (1 = as captured; the rest is the engine's calmer pose)
+
     // ---------- Story: the pilot's plane (its route lives in the level file's "rescuePlane") ----------
     public static float RescueDelay = 6f;              // seconds after the trigger before the plane shows up
     public static float PlaneCruiseSpeed = 45f;

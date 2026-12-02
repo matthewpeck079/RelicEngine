@@ -1,0 +1,28 @@
+# The second clip set (ClipSet 1): CMU's real motion capture run (Content/Animations/CMU, made by Art/mocap_clips.py
+# -- cmu) laid over the Mesh2Motion clips by name. The runner stands on the ground (the BVH's rest pose first floated
+# him 0.5 m up) and runs where the player is (the actor's start spot in the capture room first drew him 0.5 m aside).
+level test_level.json
+set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
+set FaceCamera false
+set ClipSet 1
+at -20 0.05 8
+face 1 0
+camera 90 0.08 3.6
+wait 0.4
+hold left
+wait 1
+expect player.rig.pelvis.Y > 0.85
+expect player.rig.pelvis.Y < 1.0
+expect player.rig.pelvis.Z > 7.85
+expect player.rig.pelvis.Z < 8.15
+shot cmu_run
+wait 0.15
+expect player.rig.pelvis.Z > 7.85
+expect player.rig.pelvis.Z < 8.15
+hold run
+wait 1
+expect player.rig.pelvis.Y > 0.85
+expect player.rig.pelvis.Z > 7.85
+expect player.rig.pelvis.Z < 8.15
+shot cmu_sprint
+release all

@@ -1,0 +1,3 @@
+# The speed each stride clip was made at (m/s, explorer scale): measured from the take by mocap_clips.py
+run 4.83
+sprint 4.83

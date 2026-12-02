@@ -1,0 +1,20 @@
+Scenario look_button.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   wait 0.5                           player at 0.00 0.00 8.00, Grounded
+    61    1.017s  line 5   PASS game.TestLooks.Current == null player at 0.00 0.00 8.00, Grounded
+    61    1.017s  line 6   at 40 0.05 120                     player at 40.00 0.05 120.00, Airborne
+    62    1.033s  line 7   face 0 -1                          player at 40.00 0.05 120.00, Airborne
+    62    1.033s  line 8   camera 0                           player at 40.00 0.05 120.00, Airborne
+    82    1.367s  line 9   camera free                        player at 40.00 0.00 120.00, Grounded
+    82    1.367s  line 10  wait 0.5                           player at 40.00 0.00 120.00, Grounded
+   112    1.867s  line 11  PASS game.TestLooks.Current != null player at 40.00 0.00 120.00, Grounded
+   112    1.867s  line 12  hold look                          player at 40.00 0.00 120.00, Grounded
+   113    1.883s  line 13  wait 1.5                           player at 40.00 0.00 120.00, Grounded
+   203    3.383s  line 14  release all                        player at 40.00 0.00 120.00, Grounded
+   203    3.383s  line 15  get camera.Yaw = -2.0334           player at 40.00 0.00 120.00, Grounded
+   203    3.383s  line 16  PASS camera.Yaw ~ -2.03            player at 40.00 0.00 120.00, Grounded
+   203    3.383s  line 17  shot look_tower                    player at 40.00 0.00 120.00, Grounded
+
+Expectations: 3 passed, 0 failed.
+Done.

@@ -1,0 +1,47 @@
+# Staggering (Game/Enemy.cs, Game/Ragdoll.cs): a hit shoves the character; its legs step back to catch it while the
+# powered body sways. Shoves add up: a sustained burst is more than steps can catch, and it goes down as a ragdoll,
+# dazed, arms out toward the fall; it lies until it's come to rest, then gets back up and fights on.
+# The test level's combat range: the middle guard, shot from the front at 6 m (it has 150 health: it survives this).
+level test_level.json
+at -97 0.05 0
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+expect game.TestEnemiesDown == 0
+
+# 1. One pistol shot: a step back, then he stands his ground again.
+press weapon1
+hold aim
+wait 0.4
+look at -103 1.3 0
+get count.Enemy
+press fire
+wait 0.4
+expect game.TestEnemiesDown == 0          # one shot is a stagger, not a knockdown
+release all
+wait 1.2
+
+# 2. A rifle burst: the shoves add up and he goes down.
+press weapon2
+hold aim
+wait 0.4
+look at -103 1.3 0
+hold fire
+waituntil game.TestEnemiesDown == 1 1.5
+release all
+expect game.TestEnemiesDown == 1
+expect count.Enemy == 3                    # down, not dead
+at -100 0.05 4                             # watch from the side
+face -1 -1
+camera 0 0.35 3.5
+wait 0.3
+shot down
+wait 1.8
+shot still_down
+
+# 3. He gets back up (rested and room to stand), and is a guard again.
+waituntil game.TestEnemiesBusy == 0 4
+expect game.TestEnemiesDown == 0
+expect count.Enemy == 3
+shot back_up
+events stagger_events

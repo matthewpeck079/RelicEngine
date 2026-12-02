@@ -1,0 +1,33 @@
+# The guards on a full skeleton (GameSettings.FullSkeleton, Game/FullBody.cs, Art/build_crew_full.py): Quaternius'
+# mannequin in the crew's colour, playing Mesh2Motion's rifle clips as made (copied onto it bone for bone). Between
+# shots the rifle is carried low as the clip holds it; for each shot's wind-up the arms turn about the shoulders until
+# it points at you. Shot down, the mannequin follows the ragdoll. (They used to be drawn as simple capsule figures.)
+# The test level's combat range: the middle guard, up close.
+level test_level.json
+at -101.8 0.05 2.4
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon1
+hold aim
+wait 0.3
+look at -103 1.2 0
+wait 0.2
+expect game.TestEnemiesFull == 3
+expect game.TestEnemiesFullPosed == 0
+expect game.TestEnemyFullOffset < 0.15   # drawn where the guard is (hips within 15 cm of the rig's pelvis)
+shot guard
+waituntil game.TestEnemiesWindingUp > 0 6
+wait 0.38
+shot guard_aims
+look at -103 1.3 0
+press fire
+wait 0.25
+press fire
+wait 0.25
+press fire
+waituntil game.TestEnemiesFullPosed > 0 3
+wait 0.4
+shot guard_falls
+wait 1
+shot guard_down

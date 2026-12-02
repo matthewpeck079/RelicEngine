@@ -1,16 +1,16 @@
 Scenario enemy_shot_windup.txt
 
-    31    0.517s  line 4   level boat_level.json (already open) player at 1.50 1.96 -6.25, Grounded
-    31    0.517s  line 5   at 0.26 7.78 5.63                  player at 0.26 7.78 5.63, Airborne
-    32    0.533s  line 6   wait 0.2                           player at 0.26 7.78 5.63, Grounded
-    44    0.733s  line 7   at spawn                           player at 1.50 1.96 -6.25, Airborne
-   676   11.267s  line 8   PASS waituntil game.TestEnemiesWindingUp >= 1: 631 frames player at 1.50 1.96 -6.25, Grounded
-   676   11.267s  line 9   PASS player.Health == 100          player at 1.50 1.96 -6.25, Grounded
-   676   11.267s  line 10  wait 0.3                           player at 1.50 1.96 -6.25, Grounded
-   694   11.567s  line 11  PASS game.TestEnemiesWindingUp >= 1 player at 1.50 1.96 -6.25, Grounded
-   694   11.567s  line 12  PASS player.Health == 100          player at 1.50 1.96 -6.25, Grounded
-   694   11.567s  line 13  wait 0.5                           player at 1.50 1.96 -6.25, Grounded
-   724   12.067s  line 14  events windup_events: 17 (4 state, 4 added, 3 log, 2 aim, 2 shot, 1 triggered, 1 hurt) player at 1.50 1.96 -6.25, Grounded
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -75 0.05 0                      player at -75.00 0.05 0.00, Airborne
+    32    0.533s  line 6   face -1 0                          player at -75.00 0.05 0.00, Airborne
+    32    0.533s  line 7   camera 0 0.3 5                     player at -75.00 0.05 0.00, Airborne
+   196    3.267s  line 8   PASS waituntil game.TestEnemiesWindingUp >= 1: 144 frames player at -75.00 0.00 0.00, Grounded
+   196    3.267s  line 9   PASS player.Health == 100          player at -75.00 0.00 0.00, Grounded
+   196    3.267s  line 10  wait 0.3                           player at -75.00 0.00 0.00, Grounded
+   214    3.567s  line 11  PASS game.TestEnemiesWindingUp >= 1 player at -75.00 0.00 0.00, Grounded
+   214    3.567s  line 12  PASS player.Health == 100          player at -75.00 0.00 0.00, Grounded
+   214    3.567s  line 13  wait 0.5                           player at -75.00 0.00 0.00, Grounded
+   244    4.067s  line 14  events windup_events: 8 (3 aim, 2 state, 2 shot, 1 hurt) player at -75.00 0.00 0.00, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

@@ -55,6 +55,7 @@ public sealed class Enemy : Entity, IDamageable
     float stateTimer;
     float fireTimer;
     float windup;                  // seconds left of the glint before the next shot (0: not about to fire)
+    float aimUp, aimHold;          // the rifle: 0 carried low across the body .. 1 shouldered and aimed; seconds it stays up after a shot
     float meleeTimer;
     float hitFlash;
     float facingYaw;
@@ -64,9 +65,37 @@ public sealed class Enemy : Entity, IDamageable
     Vector3 hullNormal;
     bool diedInWater;
 
+    readonly PhysicsProps? physics;   // where a ragdoll goes when it dies (null: the old canned fall)
+    Ragdoll? ragdoll;
+    Vector3 lastHitPoint, lastHitDir;
+    float flinch;                     // > 0: alive and reacting to a hit as physics (hips held)
+    float blendBack;                  // > 0: after a flinch, easing from the physics back into the animation
+    float dyingTime;                  // since death, while the body still has tone
+    RigPose brace;                    // a dying body's protective pose (arms out toward the fall)
+
+    bool CanFlinch => State is EnemyState.OnBoat or EnemyState.OnDeck;
+
+    // Staggering and being knocked down.
+    Vector3 stagger;                  // the shove still to be caught (m/s, flat): the legs step it out
+    bool down;                        // knocked down: the body is a ragdoll, lying, until it gets up
+    float downTime;
+    RigPose downPose;                 // what its weakening muscles reach for while down (arms out toward the fall)
+    float getUp;                      // > 0: getting back up, blending from lyingPose to the animation
+    RigPose lyingPose;
+
+    /// <summary>Its feet can be moved by a shove: a guard standing its ground, or one walking a deck (not on a boat).</summary>
+    bool CanStagger => (guard && State == EnemyState.OnBoat) || State == EnemyState.OnDeck;
+
+    /// <summary>Down or getting up: it can't shoot or swing.</summary>
+    public bool Busy => down || getUp > 0f;
+
+    /// <summary>Knocked down and lying (for scenarios).</summary>
+    public bool IsDown => down;
+
     public Enemy(EnemyDefinition def, PhysicsWorld world, Player player, Water? water, ShotEffects effects,
-                 Aabb boardTarget, Vector3 feet, bool guard = false)
+                 Aabb boardTarget, Vector3 feet, bool guard = false, PhysicsProps? physics = null)
     {
+        this.physics = physics;
         this.guard = guard;
         this.def = def;
         this.world = world;
@@ -147,13 +176,50 @@ public sealed class Enemy : Entity, IDamageable
     public void Remove()
     {
         world.Remove(collider);
+        ClearRagdoll();
         Destroy();
     }
 
+    void ClearRagdoll()
+    {
+        if (ragdoll != null) physics?.RemoveRagdoll(ragdoll);
+        ragdoll = null;
+    }
+
+    /// <summary>Its body as physics (null while it's alive, or with ragdolls off).</summary>
+    public Ragdoll? Ragdoll => ragdoll;
+
     public void TakeDamage(float amount, Vector3 hitPoint)
     {
-        if (State == EnemyState.Dead) return;
+        if (State == EnemyState.Dead)
+        {
+            // Shooting a body knocks it (the ragdoll), but it's already dead.
+            ragdoll?.Hit(hitPoint, ShotDirection(hitPoint) * GameSettings.RagdollShotImpulse * 0.5f);
+            return;
+        }
+        lastHitPoint = hitPoint;
+        lastHitDir = ShotDirection(hitPoint);
         health -= amount;
+        if (health > 0f && physics != null && GameSettings.Ragdolls && CanFlinch)
+        {
+            if (down)
+                ragdoll?.Hit(hitPoint, lastHitDir * GameSettings.RagdollHitImpulse);   // lying: it just takes the knock
+            else if (getUp <= 0f)
+            {
+                // A hit that doesn't kill: the body reacts as physics where it was struck, then recovers...
+                ragdoll ??= physics.AddRagdoll(simRig.Pose, simRig.Scale, velocity);
+                ragdoll.Hit(hitPoint, lastHitDir * GameSettings.RagdollHitImpulse);
+                flinch = GameSettings.RagdollFlinchTime;
+                blendBack = 0f;
+                // ...and is shoved: the legs step to catch it. Shoves add up; one too many and it goes down.
+                if (CanStagger)
+                {
+                    Vector3 push = new(lastHitDir.X, 0f, lastHitDir.Z);
+                    if (push.LengthSquared() > 1e-4f) stagger += Vector3.Normalize(push) * GameSettings.StaggerPerHit * (amount / 20f);
+                    if (stagger.Length() > GameSettings.StaggerFallSpeed) KnockDown("the shots");
+                }
+            }
+        }
         bool kill = health <= 0f;
         EventLog.Add(Name, kill ? "killed" : "hurt", FormattableString.Invariant($"{amount:0.#} damage, health {MathF.Max(0f, health):0}"));
 
@@ -178,12 +244,92 @@ public sealed class Enemy : Entity, IDamageable
     float squash;
     Vector3 knockback;
 
+    /// <summary>Which way a shot that hit here was travelling (from the player's chest).</summary>
+    Vector3 ShotDirection(Vector3 hitPoint)
+    {
+        Vector3 d = hitPoint - player.Center;
+        return d.LengthSquared() > 1e-6f ? Vector3.Normalize(d) : Facing * -1f;
+    }
+
     void Die()
     {
         diedInWater = !guard && water != null && State is EnemyState.OnBoat or EnemyState.Jumping or EnemyState.Swimming;
         SetState(EnemyState.Dead);
         world.Remove(collider);
+        // The body carries on as physics from exactly its pose, pushed by the killing shot where it hit.
+        if (physics != null && GameSettings.Ragdolls && !diedInWater)
+        {
+            // Mid-flinch the body is already physics: let go of its hips and carry on from there.
+            ragdoll ??= physics.AddRagdoll(simRig.Pose, simRig.Scale, velocity + knockback + stagger);
+            ragdoll.Unpin();
+            flinch = 0f; blendBack = 0f;
+            ragdoll.Hit(lastHitPoint, lastHitDir * GameSettings.RagdollShotImpulse);
+            // Still "conscious" for a moment: it tries to hold itself and throws its arms out toward the fall
+            // (already lying: it just holds how it lies, then goes).
+            dyingTime = 0f;
+            brace = down ? ragdoll.Pose(1f) : Ragdoll.Brace(simRig.Pose, lastHitDir);
+            ragdoll.Drive(brace, GameSettings.RagdollDeathTone);
+            down = false; getUp = 0f; stagger = Vector3.Zero;
+        }
         OnKilled?.Invoke();
+    }
+
+    /// <summary>
+    /// Off its feet: the whole body goes over as a ragdoll with what's left of the shove, dazed (some muscle tone,
+    /// arms out toward the fall, fading), and lies there until it's come to rest; then it gets up.
+    /// </summary>
+    void KnockDown(string why)
+    {
+        if (physics == null || down) return;
+        ragdoll ??= physics.AddRagdoll(simRig.Pose, simRig.Scale, velocity);
+        ragdoll.Unpin();
+        foreach (var b in ragdoll.Bodies) b.Velocity += stagger;
+        downPose = Ragdoll.Brace(simRig.Pose, stagger);
+        ragdoll.Drive(downPose, GameSettings.StaggerDownTone);
+        down = true; downTime = 0f;
+        flinch = 0f; blendBack = 0f;
+        stagger = Vector3.Zero;
+        EventLog.Add(Name, "knocked down", why);
+    }
+
+    /// <summary>Lying: the feet follow the body; once it's rested long enough and there's room, it gets up.</summary>
+    void UpdateDown(float dt)
+    {
+        if (ragdoll == null) { down = false; return; }
+        downTime += dt;
+        float k = 1f - downTime / MathF.Max(GameSettings.StaggerDownFade, 0.01f);
+        if (k > 0f) ragdoll.Drive(downPose, GameSettings.StaggerDownTone * k * k);
+        else ragdoll.Relax();
+
+        Vector3 pel = ragdoll.Center;
+        if (downTime < GameSettings.StaggerDownTime || ragdoll[Ragdoll.Part.Pelvis].Velocity.Length() > 0.6f) return;
+        // Stand up where the hips are, on whatever is under them, if there's room for a standing body.
+        if (!world.Raycast(pel + new Vector3(0f, 0.5f, 0f), -Vector3.UnitY, 3f, out float d, out _, static c => c.Solid)) return;
+        Vector3 feet = new(pel.X, pel.Y + 0.5f - d + PhysicsWorld.Skin, pel.Z);
+        if (!world.IsBoxFree(feet, R, H)) return;
+        lyingPose = ragdoll.Pose(1f);
+        Position = feet;
+        velocity = Vector3.Zero;
+        ClearRagdoll();
+        down = false;
+        getUp = GameSettings.StaggerGetUpTime;
+        EventLog.Add(Name, "getting up", FormattableString.Invariant($"at {feet.X:0.0} {feet.Y:0.0} {feet.Z:0.0}"));
+    }
+
+    /// <summary>A guard's feet, shoved: they step it out (colliding with the world); shoved off an edge, it goes down.</summary>
+    void MoveStagger(float dt)
+    {
+        if (stagger.LengthSquared() < 0.0025f) { stagger = Vector3.Zero; return; }
+        Vector3 dir = Vector3.Normalize(stagger);
+        Vector3 ahead = Position + dir * (R + 0.2f) + new Vector3(0f, 0.4f, 0f);
+        if (!world.Raycast(ahead, -Vector3.UnitY, 1.4f, out _, out _, static c => c.Solid)) { KnockDown("pushed off an edge"); return; }
+        velocity.X = stagger.X; velocity.Z = stagger.Z;
+        velocity.Y = MathF.Max(velocity.Y + GameSettings.Gravity * dt, GameSettings.MaxFallSpeed);
+        MoveResult hit = world.MoveBody(ref Position, velocity * dt, R, H);
+        if (hit.Grounded) velocity.Y = GameSettings.GroundStickVelocity;
+        if (hit.HitX) stagger.X = 0f;   // backed into something: it stops there
+        if (hit.HitZ) stagger.Z = 0f;
+        stagger *= MathF.Exp(-GameSettings.StaggerRecovery * dt);
     }
 
     // ---------------------------------------------------------------- per frame
@@ -197,6 +343,7 @@ public sealed class Enemy : Entity, IDamageable
         switch (State)
         {
             case EnemyState.OnBoat:
+                if (Busy) break;
                 FaceTowards(player.Center);
                 TryShoot(dt);
                 break;
@@ -246,18 +393,72 @@ public sealed class Enemy : Entity, IDamageable
             }
 
             case EnemyState.OnDeck:
+                if (Busy) break;
                 FaceTowards(player.Center);
                 TryMelee(dt);
                 break;
 
             case EnemyState.Dead:
                 if (diedInWater) Position.Y -= dt * 0.8f; // sink
-                if (stateTimer > GameSettings.EnemyCorpseTime) Destroy();
+                if (ragdoll != null)
+                {
+                    // The muscle tone fades (squared: it holds a moment, then goes) until the body is limp.
+                    dyingTime += dt;
+                    float k = 1f - dyingTime / MathF.Max(GameSettings.RagdollDeathFade, 0.01f);
+                    if (k > 0f) ragdoll.Drive(brace, GameSettings.RagdollDeathTone * k * k);
+                    else ragdoll.Relax();
+                }
+                if (stateTimer > GameSettings.EnemyCorpseTime) { ClearRagdoll(); Destroy(); }
                 break;
         }
 
         if (State != EnemyState.Dead)
+        {
+            if (down)
+            {
+                UpdateDown(dt);
+                // Lying: what bullets can hit is a low box round the body.
+                if (ragdoll != null) collider.Bounds = Aabb.FromCenter(ragdoll.Center, new Vector3(1.6f, 0.5f, 1.6f));
+                else collider.Bounds = Aabb.FromFeet(Position, R, H);
+                return;
+            }
             collider.Bounds = Aabb.FromFeet(Position, R, H);
+            // The body as the simulation sees it (drawing poses its own rig, between steps): a ragdoll starts from this.
+            // The rifle comes up for the wind-up (a tell you can see), stays up a moment after the shot, then lowers.
+            aimHold = MathF.Max(0f, aimHold - dt);
+            aimUp = Math.Clamp(aimUp + (windup > 0f || aimHold > 0f ? dt : -dt) / 0.3f, 0f, 1f);
+            if (physics != null) simRig.Animate(BodyInput(), dt);
+            if (getUp > 0f) getUp = MathF.Max(0f, getUp - dt);
+            else UpdateFlinch(dt);
+        }
+    }
+
+    /// <summary>
+    /// While a hit is being felt: the hips held where the animation has them, every joint's muscle pulling back toward
+    /// the animated pose at full tone. Then the drawing blends from the physics back into the animation, and the
+    /// body stops being physics.
+    /// </summary>
+    void UpdateFlinch(float dt)
+    {
+        if (ragdoll == null) return;
+        var target = simRig.Pose;
+        if (stagger.Length() > 0.6f) flinch = MathF.Max(flinch, 0.1f);   // still being shoved: the body keeps swaying
+        if (flinch > 0f)
+        {
+            flinch -= dt;
+            ragdoll.Pin(target.Pelvis);
+            ragdoll.Drive(target, 1f, stiffness: 18f);
+            if (flinch <= 0f) blendBack = GameSettings.RagdollFlinchBlend;
+            return;
+        }
+        if (blendBack > 0f)
+        {
+            ragdoll.Pin(target.Pelvis);
+            ragdoll.Drive(target, 1f, stiffness: 18f);
+            blendBack -= dt;
+            if (blendBack > 0f) return;
+        }
+        ClearRagdoll();   // back to animation only
     }
 
     void FaceTowards(Vector3 point)
@@ -311,8 +512,9 @@ public sealed class Enemy : Entity, IDamageable
     {
         if (player.IsDead) return;
 
-        Vector3 right = Vector3.Cross(Facing, Vector3.UnitY);
-        Vector3 muzzle = Position + new Vector3(0f, 1.35f, 0f) + Facing * 0.6f + right * 0.2f;
+        aimHold = 0.8f;   // keep the rifle up a moment after the shot
+        var (aimedButt, aimed) = Rifle(1f);
+        Vector3 muzzle = aimedButt + aimed * GunModels.RifleLength;   // the shot leaves the drawn muzzle
         Vector3 target = player.Center + new Vector3(0f, 0.3f, 0f);
         Vector3 toTarget = target - muzzle;
         float dist = toTarget.Length();
@@ -364,6 +566,8 @@ public sealed class Enemy : Entity, IDamageable
 
     public override void FixedUpdate(float dt)
     {
+        if (down || getUp > 0f) return;
+        if (guard && State == EnemyState.OnBoat) { MoveStagger(dt); return; }   // a guard only moves when shoved
         if (State != EnemyState.OnDeck) return;
 
         Vector3 to = player.Position - Position;
@@ -378,9 +582,10 @@ public sealed class Enemy : Entity, IDamageable
             Vector3 ahead = Position + Vector3.Normalize(wish) * (R + 0.35f) + new Vector3(0f, 0.4f, 0f);
             if (!world.Raycast(ahead, -Vector3.UnitY, 1.4f, out _, out _, static c => c.Solid)) wish = Vector3.Zero;
         }
-        velocity.X = wish.X + knockback.X;
-        velocity.Z = wish.Z + knockback.Z;
+        velocity.X = wish.X + knockback.X + stagger.X;
+        velocity.Z = wish.Z + knockback.Z + stagger.Z;
         knockback *= MathF.Exp(-8f * dt);
+        stagger *= MathF.Exp(-GameSettings.StaggerRecovery * dt);
         velocity.Y = MathF.Max(velocity.Y + GameSettings.Gravity * dt, GameSettings.MaxFallSpeed);
 
         MoveResult hit = world.MoveBody(ref Position, velocity * dt, R, H);
@@ -399,12 +604,89 @@ public sealed class Enemy : Entity, IDamageable
 
     public override void Draw3D(float alpha)
     {
+        // GameSettings.FullSkeleton: Quaternius' mannequin in the crew's colour, playing motion capture as made
+        // (Game/FullBody.cs); when physics has the body it follows the rig instead.
+        FullBody? full = GameSettings.FullSkeleton ? body ??= FullBody.For("crew_full") : null;
+        float yaw = MathF.Atan2(Facing.X, Facing.Z), dt = Clock.Delta * Juice.TimeScale;
+        Color tint = hitFlash > 0f ? Color.White : look.Shirt;
+        float rim = hitFlash > 0f ? 1.5f : GameSettings.CharacterRim;
+        if (ragdoll != null && (State == EnemyState.Dead || down))
+        {
+            // Dead or knocked down: the body is physics now; draw exactly where its parts are.
+            rig.SetPose(ragdoll.Pose(alpha));
+            if (full != null) full.DrawPosed(rig, Position, yaw, tint, rim, dt);
+            else rig.Draw(look);
+            return;
+        }
         // Same body as the player, in crew clothes. A hit flashes them white and squashes them.
+        var c = BodyInput();
+        bool armed = State is EnemyState.OnBoat or EnemyState.OnDeck;
+        rig.Animate(c, Clock.Delta * Juice.TimeScale);
+        if (getUp > 0f)
+        {
+            // Getting up: from how it lay into the standing pose (eased).
+            float w = MathUtil.SmoothStep(getUp / MathF.Max(GameSettings.StaggerGetUpTime, 0.01f));
+            rig.SetPose(RigPose.Lerp(rig.Pose, lyingPose, w));
+        }
+        else if (ragdoll != null)
+        {
+            // Flinching: the physics, then easing back to the animation.
+            float w = blendBack > 0f ? blendBack / MathF.Max(GameSettings.RagdollFlinchBlend, 0.01f) : 1f;
+            rig.SetPose(RigPose.Lerp(rig.Pose, ragdoll.Pose(alpha), w));
+        }
+        bool posed = getUp > 0f || ragdoll != null;
+        if (full == null) rig.Draw(hitFlash > 0f ? CharacterLook.Flash : look);
+        else if (posed) full.DrawPosed(rig, Position, yaw, tint, rim, dt);
+        else
+        {
+            string? loop = State switch
+            {
+                EnemyState.OnBoat => "rifle_idle", EnemyState.Jumping => "jump",
+                EnemyState.Swimming => "swim", EnemyState.Climbing => "climb", _ => null,   // on deck: walk / run by speed
+            };
+            full.DrawClip(Position, yaw, loop, FullBody.CrewGait, new Vector2(velocity.X, velocity.Z).Length(), dt, tint, rim,
+                          Rifle(1f).Aim, armed ? MathUtil.SmoothStep(aimUp) : 0f);
+        }
+        // The gun goes where the drawn hand went (a flinching body takes it along); a clip's hands also aim it.
+        var (butt, aim) = Rifle(aimUp);
+        Vector3 hand = rig.RightHand;
+        if (full != null && !posed && full.Fists() is var (rFist, lFist)) { hand = rFist; aim = Vector3.Normalize(lFist - rFist); }
+        butt += hand - GunModels.RifleHands(butt, aim).Right;
+        if (armed) GunModels.DrawRifle(butt, aim);
+        if (WindingUp) DrawWindup(butt + aim * (GunModels.RifleLength + 0.05f));
+    }
+
+    /// <summary>Scenarios: how far an elbow sticks out sideways past its shoulder while holding the rifle (m; wings).</summary>
+    internal float ElbowFlare => State is EnemyState.OnBoat or EnemyState.OnDeck ? rig.Pose.ElbowFlare : 0f;
+
+    /// <summary>
+    /// The rifle's butt and the way it points. Carried (up 0): low and slanted across the body, muzzle down to the left,
+    /// so it reads from the front and the arms hang easy. Aimed (up 1): butt in the right shoulder, tipped at the player;
+    /// shots leave its muzzle. (Always aimed, it pointed into the camera and only folded arms showed.)
+    /// </summary>
+    (Vector3 Butt, Vector3 Aim) Rifle(float up)
+    {
+        Vector3 right = Vector3.Cross(Facing, Vector3.UnitY);
+        Vector3 aimedButt = Position + new Vector3(0f, 1.4f, 0f) + right * 0.1f + Facing * 0.06f;
+        Vector3 to = player.Center + new Vector3(0f, 0.3f, 0f) - aimedButt;
+        float pitch = Math.Clamp(MathF.Atan2(to.Y, MathF.Max(Vector3.Dot(to, Facing), 0.5f)), -0.6f, 0.6f);
+        Vector3 aimed = Facing * MathF.Cos(pitch) + Vector3.UnitY * MathF.Sin(pitch);
+        Vector3 carried = Vector3.Normalize(Facing * 0.7f - Vector3.UnitY * 0.35f - right * 0.55f);
+        Vector3 carriedHand = Position + new Vector3(0f, 1.12f, 0f) + right * 0.12f + Facing * 0.2f;
+        Vector3 carriedButt = carriedHand + Vector3.UnitY * 0.05f - carried * 0.2f;   // so the hand is on the grip
+        float t = MathUtil.SmoothStep(up);
+        return (Vector3.Lerp(carriedButt, aimedButt, t), Vector3.Normalize(Vector3.Lerp(carried, aimed, t)));
+    }
+
+    /// <summary>What the body should do now (the rig works out the pose from this).</summary>
+    CharacterInput BodyInput()
+    {
         var c = new CharacterInput
         {
             Feet = Position,
             Facing = Facing,
-            Velocity = State == EnemyState.OnDeck ? velocity : Vector3.Zero,
+            Velocity = State == EnemyState.OnDeck ? velocity : stagger,   // a shoved guard's legs step it out
+            Lean = stagger * GameSettings.StaggerLean,
             WalkSpeed = 2.5f,
             RunSpeed = 6f,
             Squash = squash,
@@ -419,18 +701,14 @@ public sealed class Enemy : Entity, IDamageable
         };
 
         bool armed = State is EnemyState.OnBoat or EnemyState.OnDeck;
-        Vector3 right = Vector3.Cross(Facing, Vector3.UnitY);
-        Vector3 grip = Position + new Vector3(0f, 1.3f, 0f) + right * 0.2f;
         if (armed)
         {
-            c.RightHand = grip + Facing * 0.08f;
-            c.LeftHand = grip + Facing * 0.42f - right * 0.04f;
+            // Both hands on the rifle: the right on the grip, the left on the fore-end (within reach across the body).
+            var (butt, aim) = Rifle(aimUp);
+            (c.RightHand, c.LeftHand) = GunModels.RifleHands(butt, aim);   // the left on the fore-end, in reach both ways
+            c.GunHold = true;
         }
-
-        rig.Animate(c, Clock.Delta * Juice.TimeScale);
-        rig.Draw(hitFlash > 0f ? CharacterLook.Flash : look);
-        if (armed) DrawCylinderEx(grip, grip + Facing * 0.65f, 0.045f, 0.035f, 6, Color.DarkGray);
-        if (WindingUp) DrawWindup(grip + Facing * 0.7f);
+        return c;
     }
 
     /// <summary>The tell: a hot glint at the muzzle that swells and pulses until the shot, sized up with distance
@@ -448,6 +726,12 @@ public sealed class Enemy : Entity, IDamageable
     }
 
     readonly CharacterRig rig = new(H);
+    readonly CharacterRig simRig = new(H);   // posed each Update, never by drawing: what a ragdoll is built from (replays stay exact)
     CharacterLook? lookCache;
+    FullBody? body;   // GameSettings.FullSkeleton's body (Game/FullBody.cs)
+    /// <summary>Scenarios: the clip the full skeleton drew this enemy with ("posed": following physics); null if it didn't.</summary>
+    internal string? FullClip => GameSettings.FullSkeleton ? body?.Clip : null;
+    /// <summary>Scenarios: how far (flat) the full skeleton's hips were drawn from the old rig's pelvis.</summary>
+    internal float FullOffset => body == null ? 0f : new Vector2(body.HipsWorld.X - rig.Frame(RigBone.Hips).Head.X, body.HipsWorld.Z - rig.Frame(RigBone.Hips).Head.Z).Length();
     CharacterLook look => lookCache ??= CharacterLook.Crew(outfit, accent);
 }

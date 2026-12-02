@@ -1,0 +1,21 @@
+# Standing legs (Game/CharacterRig.cs PoseStand): still, the legs are nearly straight (knees about 6 degrees), the
+# hips tall; moving, the hips come down only as far as the feet need, a pendulum. (The hips were held at one low height
+# for the walk's longest reach: standing, the knees were bent 35 degrees, a half-sit, on the player and every guard.)
+level test_level.json
+set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
+set FaceCamera false
+at 0 0.05 8
+face 1 0
+waituntil player.State == Grounded 2
+wait 1
+get player.rig.pelvis.Y
+expect player.rig.pelvis.Y > 0.95          # about 0.96 m (the half-sit stood at about 0.94 m at most)
+camera 90 0.0 2.6
+shot standing_side
+hold left
+wait 0.7
+shot walking_side
+release all
+wait 1.2
+expect player.rig.pelvis.Y > 0.95          # tall again once stopped
+shot stopped_side

@@ -830,13 +830,24 @@ public sealed partial class Player : Entity
 
         DrawSwingRope(feet);
         rig.Animate(BodyInput(feet), Clock.Delta * Juice.TimeScale);
-        if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(rig);
+        bool rifle = GunLength > 0.45f;
+        full = GameSettings.FullSkeleton && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne ? fullBody ??= FullBody.For("explorer_full") : null;
+        heldGun = null;
+        if (full != null)
+        {
+            Vector3 aim = Vector3.Normalize(AimDir);
+            full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, Clock.Delta * Juice.TimeScale,
+                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim");
+            if (GunOut) heldGun = full.HeldGun;   // in his fists, trigger finger through the guard (FullBody.Grip)
+        }
+        else if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(rig);
         else rig.Draw(CharacterLook.Explorer);       // the simple body if the model is missing
     }
 
     // ---------------------------------------------------------------- the body (brain -> body)
 
     readonly CharacterRig rig = new(H);
+    FullBody? fullBody, full;   // the full-skeleton body; full: when it drew the player this frame (GameSettings.FullSkeleton)
 
     /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>
     public bool GunOut;
@@ -907,13 +918,39 @@ public sealed partial class Player : Entity
 
         if (GunOut && CanUseWeapons)
         {
-            // Hands on the gun: the shooting hand on the grip, the other one supporting it.
-            Vector3 muzzle = MuzzlePosition(feet);
-            Vector3 grip = muzzle - Facing * GunLength;
-            c.RightHand = grip + Facing * 0.04f;
-            c.LeftHand = GunLength > 0.45f ? grip + Facing * (GunLength * 0.62f) - Right * 0.03f
-                                           : grip + Facing * 0.02f - Right * 0.06f - new Vector3(0f, 0.02f, 0f);
+            // Both hands on the gun, elbows down.
+            var (back, aim) = GunPose(feet);
+            (c.RightHand, c.LeftHand) = GunLength > 0.45f ? GunModels.RifleHands(back, aim) : GunModels.PistolHands(back, aim, Right);
+            c.GunHold = true;
         }
         return c;
     }
+
+    /// <summary>
+    /// Where the gun is drawn and held: its back end and the way it points. A pistol is out in both hands at chest
+    /// height, arms nearly straight; a rifle's butt sits in the right shoulder. Shots still start at MuzzlePosition
+    /// (inside the drawn barrel). Held back at the muzzle point, the hand was 0.3 m from the shoulder: the arm folded,
+    /// the elbow stuck out like a wing and the gun was hidden against the chest.
+    /// </summary>
+    public (Vector3 Back, Vector3 Aim) GunPose(Vector3 feet) => GunLength > 0.45f
+        ? (feet + new Vector3(0f, 1.4f, 0f) + Right * 0.1f + Facing * 0.06f, Facing)
+        : (feet + new Vector3(0f, 1.38f, 0f) + Right * 0.12f + Facing * 0.43f, Facing);
+
+    /// <summary>Where the gun was last drawn: in the full-skeleton body's right hand when it held the pistol
+    /// (GameSettings.FullSkeleton), else GunPose. The flash and tracer come out of this barrel.</summary>
+    public (Vector3 Back, Vector3 Aim) DrawnGun(Vector3 feet) => heldGun ?? GunPose(feet);
+    (Vector3 Back, Vector3 Aim)? heldGun;
+
+    /// <summary>Where the camera aims (set by PlayerShooting): the full-skeleton body points the pistol along it.</summary>
+    public Vector3 AimDir = Vector3.UnitZ;
+
+    /// <summary>Set by PlayerShooting: seconds since the last shot, and whether the magazine is empty.</summary>
+    public float GunCycle = 10f;
+    public bool GunEmpty;
+    /// <summary>How far back the pistol's slide / the AK's bolt is (0..1): it slams back on the shot and returns;
+    /// a pistol's slide stays locked back on an empty magazine until the reload.</summary>
+    public float SlideBack => GunLength <= 0.45f && GunEmpty && GunCycle > CycleBack ? 1f
+        : GunCycle < CycleBack ? GunCycle / CycleBack : MathF.Max(0f, 1f - (GunCycle - CycleBack) / CycleReturn);
+    public float TriggerPull => GunCycle < 0.07f ? 1f : 0f;
+    const float CycleBack = 0.02f, CycleReturn = 0.05f;
 }

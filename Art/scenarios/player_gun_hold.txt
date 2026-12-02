@@ -1,0 +1,39 @@
+# The player's gun holds (Player.GunPose, Game/GunModels.cs, CharacterInput.GunHold): the pistol out in both hands at
+# chest height, arms nearly straight; the rifle's butt in the right shoulder. Elbows down, never out like wings.
+# (The hands were held back at the shot's muzzle point, 0.3 m from the shoulder: the arm folded, the elbow stuck out
+# sideways and the gun hid against the chest.) Shots still start where they did; the flash comes out of the drawn barrel.
+# Filmed from the side and front after a shot (the gun stays out; aiming locks the camera behind).
+level test_level.json
+set FaceCamera false
+set GunVisibleAfterShot 30
+at 0 0.05 8
+face 1 0
+waituntil player.State == Grounded 2
+
+press weapon1
+hold aim
+wait 0.4
+get player.rig.Pose.ElbowFlare
+expect player.rig.Pose.ElbowFlare < 0.12       # the pistol out front: elbows in line with the shoulders
+expect player.rig.handTwist < 0.05              # hands on the gun stay as placed (free hands turn palm-to-thigh)
+expect player.full.layer == pistol_aim          # the full skeleton holds it in the motion-captured two-handed stance (Game/FullBody.cs)
+shot pistol_aiming
+press fire
+wait 0.1
+release all
+camera 90 0.05 2.2
+shot pistol_side
+camera 150 0.05 2.2
+shot pistol_front
+
+press weapon2
+hold aim
+wait 0.4
+get player.rig.Pose.ElbowFlare
+expect player.rig.Pose.ElbowFlare < 0.17
+expect player.full.layer == rifle_aim           # the AK in the motion-captured two-handed hold, the same way (Game/FullBody.cs)
+press fire
+wait 0.1
+release all
+camera 90 0.05 2.4
+shot rifle_side

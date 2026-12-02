@@ -5,27 +5,53 @@ using RelicEngine.Core;
 namespace RelicEngine.Game;
 
 /// <summary>
-/// The level's real physics objects ("dynamic" boxes: crates, drums, tanks, boulders): rigid bodies (Core/RigidBodies.cs)
-/// that fall, tumble, stack and settle, that the player shoves by walking into them and bullets knock about. The
-/// player stands on them (each has a collision box that follows it) but is never shoved by them. Made by GameScene only
-/// when a level has some; the editor shows them as ordinary boxes where they start.
+/// The level's real physics: its props ("dynamic" boxes: crates, drums, tanks, boulders) and the characters'
+/// ragdolls (Game/Ragdoll.cs), all in one rigid-body world (Core/RigidBodies.cs) stepped here at the fixed rate, so a
+/// falling body tumbles over a crate and a crate lands on a body. Props fall, tumble, stack and settle, the player
+/// shoves them by walking into them and bullets knock them about; the player stands on them (each has a collision box
+/// that follows it) but is never shoved by them. The editor shows props as ordinary boxes where they start.
 /// </summary>
 public sealed class PhysicsProps : Entity
 {
     readonly RigidWorld rigid;
     readonly Player? player;
+    readonly List<RigidBody> props = new();      // the level's props (ragdoll parts share the world but aren't props)
     readonly List<Collider> looks = new();       // how each is drawn: its box at the origin (the body's turn moves it)
     Vector3[] prevPos = Array.Empty<Vector3>();
     Quaternion[] prevRot = Array.Empty<Quaternion>();
 
-    public IReadOnlyList<RigidBody> Bodies => rigid.Bodies;
+    /// <summary>The shared rigid-body world (ragdolls are made in it).</summary>
+    public RigidWorld World => rigid;
+
+    /// <summary>The characters' ragdolls in the world now.</summary>
+    public readonly List<Ragdoll> Ragdolls = new();
+
+    /// <summary>For scenarios: how high the first ragdoll's pelvis is (-1: none). Down on the ground it's about 0.15.</summary>
+    public float RagdollHeight => Ragdolls.Count > 0 ? Ragdolls[0].Center.Y : -1f;
+
+    public IReadOnlyList<RigidBody> Bodies => props;
     public int Contacts => rigid.ContactCount;
     readonly List<Vector3> starts = new();
 
     /// <summary>How far the most-moved one is from where it started (m): scenarios check pushes and knocks with it.</summary>
-    public float FarthestMoved => rigid.Bodies.Select((b, i) => Vector3.Distance(b.Position, starts[i])).DefaultIfEmpty(0f).Max();
+    public float FarthestMoved => props.Select((b, i) => Vector3.Distance(b.Position, starts[i])).DefaultIfEmpty(0f).Max();
     /// <summary>How many are still moving (not settled and asleep).</summary>
-    public int AwakeCount => rigid.Bodies.Count(b => !b.Asleep);
+    public int AwakeCount => props.Count(b => !b.Asleep);
+
+    /// <summary>A ragdoll for a character, in this world, from its rig's pose.</summary>
+    public Ragdoll AddRagdoll(in RigPose pose, float scale, Vector3 velocity)
+    {
+        var r = new Ragdoll(rigid, pose, scale, velocity);
+        Ragdolls.Add(r);
+        EventLog.Add(Name, "ragdoll", FormattableString.Invariant($"at {r.Center.X:0.0} {r.Center.Y:0.0} {r.Center.Z:0.0}"));
+        return r;
+    }
+
+    public void RemoveRagdoll(Ragdoll r)
+    {
+        r.Remove();
+        Ragdolls.Remove(r);
+    }
 
     public PhysicsProps(PhysicsWorld world, IEnumerable<BoxData> boxes, Player? player)
     {
@@ -48,6 +74,7 @@ public sealed class PhysicsProps : Entity
             body.Proxy.Data = box;
             body.Proxy.SurfaceName = box.Surface ?? "";
             rigid.Add(body);
+            props.Add(body);
             starts.Add(body.Position);
             looks.Add(new Collider
             {
@@ -65,8 +92,9 @@ public sealed class PhysicsProps : Entity
 
     void SavePrevious()
     {
-        if (prevPos.Length != rigid.Bodies.Count) { prevPos = new Vector3[rigid.Bodies.Count]; prevRot = new Quaternion[rigid.Bodies.Count]; }
-        for (int i = 0; i < rigid.Bodies.Count; i++) { prevPos[i] = rigid.Bodies[i].Position; prevRot[i] = rigid.Bodies[i].Rotation; }
+        if (prevPos.Length != props.Count) { prevPos = new Vector3[props.Count]; prevRot = new Quaternion[props.Count]; }
+        for (int i = 0; i < props.Count; i++) { prevPos[i] = props[i].Position; prevRot[i] = props[i].Rotation; }
+        foreach (var r in Ragdolls) r.SavePrevious();
     }
 
     public override void FixedUpdate(float dt)
@@ -81,7 +109,7 @@ public sealed class PhysicsProps : Entity
             Push(body, dt);
         }
         rigid.Step(dt);
-        foreach (var b in rigid.Bodies)
+        foreach (var b in props)
             if (b.Position.Y < GameSettings.KillPlaneY && !b.Asleep)
             {
                 b.Velocity = Vector3.Zero; b.AngularVelocity = Vector3.Zero; b.Asleep = true;   // fell out of the world: stays put, unseen
@@ -101,7 +129,7 @@ public sealed class PhysicsProps : Entity
         Vector3 ahead = dir * 0.12f;
         var reach = new Aabb(playerBox.Min + Vector3.Min(ahead, Vector3.Zero) + new Vector3(0f, 0.15f, 0f),
                              playerBox.Max + Vector3.Max(ahead, Vector3.Zero));
-        foreach (var b in rigid.Bodies)
+        foreach (var b in props)
         {
             Aabb box = b.Proxy.Bounds;
             if (!box.Intersects(reach) || box.Max.Y <= player.Position.Y + 0.25f) continue;   // not what you're standing on
@@ -132,9 +160,9 @@ public sealed class PhysicsProps : Entity
     /// <summary>Every body, where it is between the last two steps, with its full rotation.</summary>
     public void Draw(float alpha, WorldLighting? lighting, Camera3D camera, float maxDistance)
     {
-        for (int i = 0; i < rigid.Bodies.Count; i++)
+        for (int i = 0; i < props.Count; i++)
         {
-            var b = rigid.Bodies[i];
+            var b = props[i];
             Vector3 pos = b.Asleep ? b.Position : Vector3.Lerp(prevPos[i], b.Position, alpha);
             Quaternion rot = b.Asleep ? b.Rotation : Quaternion.Slerp(prevRot[i], b.Rotation, alpha);
             float reach = looks[i].Bounds.Size.Length() * 0.5f + (looks[i].Style == "tree" ? 7f : 0f);
@@ -155,8 +183,9 @@ public sealed class PhysicsProps : Entity
     public uint Hash(uint h)
     {
         static uint F(uint h, float v) => (h ^ (uint)BitConverter.SingleToInt32Bits(v)) * 16777619u;
-        foreach (var b in rigid.Bodies)
+        foreach (var b in props)
             h = F(F(F(F(F(F(F(h, b.Position.X), b.Position.Y), b.Position.Z), b.Rotation.X), b.Rotation.Y), b.Rotation.Z), b.Rotation.W);
+        foreach (var r in Ragdolls) h = r.Hash(h);   // none: the same hash as before ragdolls existed
         return h;
     }
 }

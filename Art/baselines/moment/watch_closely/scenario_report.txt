@@ -1,0 +1,13 @@
+Scenario watch_closely.txt
+
+    31    0.517s  line 3   debugdraw on                       player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 4   get player.Position = (0 0.001 8)  player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 5   get player.State = Grounded        player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 6   get player.Velocity = (0 -2 0)     player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 7   camera 30 0.9 6                    player at 0.00 0.00 8.00, Grounded
+    52    0.867s  line 8   shot from_above                    player at 0.00 0.00 8.00, Grounded
+    52    0.867s  line 9   camera 200 0.35 4                  player at 0.00 0.00 8.00, Grounded
+    72    1.200s  line 10  shot from_front                    player at 0.00 0.00 8.00, Grounded
+    72    1.200s  line 11  events up_to_here: 0 ()            player at 0.00 0.00 8.00, Grounded
+
+Done.

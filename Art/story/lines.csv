@@ -1,29 +1,48 @@
 ﻿id,level,kind,speaker,text,chars,seconds,trigger,where
-boat_level.cutscene.001,boat_level.json,cutscene,,The boat goes down... swim for the shore.,41,2.7,(RPG ambush cutscene),
-boat_level.say.006,boat_level.json,say,,She's going down! Get up high!,30,2.0,(RPG ambush: the sinking),
-boat_level.say.008,boat_level.json,say,,"Is that... oh, you have got to be kidding me.",45,3.0,(RPG ambush: the gunner aims),
-boat_level.bark.001-1,boat_level.json,say,Mercenary,There he is! On the salvage boat!,33,2.2,(enemy boats: barks),
-boat_level.bark.001-2,boat_level.json,say,Mercenary,The coffin's on deck! Take it!,30,2.0,(enemy boats: barks),
-boat_level.bark.001-3,boat_level.json,say,Mercenary,He's behind the crates! Flush him out!,38,2.5,(enemy boats: barks),
-boat_level.bark.001-4,boat_level.json,say,Mercenary,Nobody sails off with that relic!,33,2.2,(enemy boats: barks),
-boat_level.say.007,boat_level.json,say,,That all of them? ...Please let that be all of them.,52,3.5,(enemy boats: the fight is over),
-boat_level.start.001,boat_level.json,start,,"Four hundred years on the sea floor, and it's finally on deck. Now get it home.",79,5.3,(level start),
-boat_level.say.003,boat_level.json,say,,There... boats. Coming straight for us. Those aren't fishermen.,63,4.2,crane-lookout,0.3 8.8 5.6
-boat_level.say.001,boat_level.json,say,,"Barnacles, iron bands... and a lock nobody's opened since it went down.",71,4.7,coffin-say,-0.6 2.9 -5.5
-boat_level.say.002,boat_level.json,say,,"Good view from up here. Better from the top of that crane, though.",66,4.4,roof-say,0.0 6.0 -0.2
-boat_level.say.004,boat_level.json,say,,Radio's dead. Salt in everything... Guess we keep watch the old way.,68,4.5,radio-say,0.0 3.0 -2.9
-boat_level.say.005,boat_level.json,say,,"Not a light on that island. Not on any chart, either.",53,3.5,bow-say,0.0 3.3 8.1
-jungle_level.start,jungle_level.json,start,,"Made it ashore. No boat, no radio. The temple has to be north, past the falls.",78,5.2,(level start),
-jungle_level.say.hollow-say,jungle_level.json,say,,"A shrine, out here? Somebody wanted this found. Or didn't.",58,3.9,hollow-say,22.1 1.3 -45.0
-jungle_level.say.river-say,jungle_level.json,say,,"The bridge is long gone. Those stones, then... that vine.",57,3.8,river-say,0.0 1.5 -44.0
-jungle_level.say.river-checkpoint,jungle_level.json,say,,Still dry. Mostly.,18,1.5,river-checkpoint,8.0 1.5 -20.3
-jungle_level.say.climb-say,jungle_level.json,say,,"Dead end. Jump across, to the right.",36,2.4,climb-say,4.1 5.8 -7.3
-jungle_level.say.cliff-say,jungle_level.json,say,,"Up the old carvings... or the long way round, by the stairs.",60,4.0,cliff-say,-0.5 1.5 -9.8
-jungle_level.say.top-checkpoint,jungle_level.json,say,,There it is. The temple. El Dorado... maybe.,44,2.9,top-checkpoint,0.0 10.5 -3.8
-jungle_level.say.bridge-say,jungle_level.json,say,,This bridge has seen better centuries.,38,2.5,bridge-say,0.0 10.3 17.3
-jungle_level.say.ravine-say,jungle_level.json,say,,A bar across... or down and up the old carvings.,48,3.2,ravine-say,0.0 10.5 33.0
-jungle_level.say.temple-checkpoint,jungle_level.json,say,,Up the steps... what's left of them.,36,2.4,temple-checkpoint,0.0 10.5 46.0
-jungle_level.say.temple-door,jungle_level.json,say,,Here goes nothing.,18,1.5,temple-door,0.0 19.5 61.8
-jungle_level.cutscene.temple-door,jungle_level.json,cutscene,,Into the temple of El Dorado...,31,2.1,temple-door,0.0 19.5 61.8
-temple_level.start.001,temple_level.json,start,,"Cool air, old stone. Nobody's been in here for a long, long time.",65,4.3,(level start),
-temple_level.say.001,temple_level.json,say,,Sealed. There has to be a way through... (To be continued: the temple's insides come next.),91,6.1,inner-door-say,0.0 1.5 19.5
+,test_level.json,say,,"East. The measuring range. Gaps, walls and grabs, each with its size.",69,4.6,sign-east-say,40.0 1.5 0.0
+,test_level.json,say,,"North. The climbing course. Ledges, pipes, ladders, a bar, a rope.",66,4.4,sign-north-say,0.0 1.5 -40.0
+,test_level.json,say,,West. The combat range. Three guards behind cover.,50,3.3,sign-west-say,-40.0 1.5 0.0
+,test_level.json,say,,"South. Water and physics. Pool, props, foliage, a log, a lookout.",65,4.3,sign-south-say,0.0 1.5 40.0
+,test_level.json,say,,"Gap 1 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap1-say,62.0 1.9 -24.0
+,test_level.json,say,,"Gap 2 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap2-say,62.0 1.9 -18.0
+,test_level.json,say,,"Gap 3 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap3-say,62.0 1.9 -12.0
+,test_level.json,say,,"Gap 4 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap4-say,62.0 1.9 -6.0
+,test_level.json,say,,"Gap 5 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap5-say,62.0 1.9 0.0
+,test_level.json,say,,"Gap 6 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap6-say,62.0 1.9 6.0
+,test_level.json,say,,"Gap 7 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap7-say,62.0 1.9 12.0
+,test_level.json,say,,"Gap 8 m. A jogging jump reaches about 3.7 m, a sprinting jump about 6.4 m.",74,4.9,gap8-say,62.0 1.9 18.0
+,test_level.json,say,,Wall 0.5 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,74,4.9,wall-0.5-say,51.5 1.5 32.5
+,test_level.json,say,,Wall 0.75 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,75,5.0,wall-0.75-say,57.5 1.5 32.5
+,test_level.json,say,,Wall 1.0 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,74,4.9,wall-1.0-say,63.5 1.5 32.5
+,test_level.json,say,,Wall 1.15 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,75,5.0,wall-1.15-say,69.5 1.5 32.5
+,test_level.json,say,,Wall 1.25 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,75,5.0,wall-1.25-say,75.5 1.5 32.5
+,test_level.json,say,,Wall 1.5 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,74,4.9,wall-1.5-say,81.5 1.5 32.5
+,test_level.json,say,,Wall 1.75 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,75,5.0,wall-1.75-say,87.5 1.5 32.5
+,test_level.json,say,,Wall 2.0 m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.,74,4.9,wall-2.0-say,93.5 1.5 32.5
+,test_level.json,say,,Climbable wall 1.5 m. Jump at it to grab the top.,49,3.3,climb-1.5-say,51.5 1.5 48.5
+,test_level.json,say,,Climbable wall 2.0 m. Jump at it to grab the top.,49,3.3,climb-2.0-say,57.5 1.5 48.5
+,test_level.json,say,,Climbable wall 2.5 m. Jump at it to grab the top.,49,3.3,climb-2.5-say,63.5 1.5 48.5
+,test_level.json,say,,Climbable wall 2.75 m. Jump at it to grab the top.,50,3.3,climb-2.75-say,69.5 1.5 48.5
+,test_level.json,say,,Climbable wall 3.0 m. Jump at it to grab the top.,49,3.3,climb-3.0-say,75.5 1.5 48.5
+,test_level.json,say,,Climbable wall 3.25 m. Jump at it to grab the top.,50,3.3,climb-3.25-say,81.5 1.5 48.5
+,test_level.json,say,,Climbable wall 3.5 m. Jump at it to grab the top.,49,3.3,climb-3.5-say,87.5 1.5 48.5
+,test_level.json,say,,Climbable wall 4.0 m. Jump at it to grab the top.,49,3.3,climb-4.0-say,93.5 1.5 48.5
+,test_level.json,say,,Ledge column. Hang and press jump to hop to the ledge above (1.8 m apart).,74,4.9,hop-say,-26.0 1.5 -67.8
+,test_level.json,say,,"Side leap across a 1.5 m gap. Hang, then jump with A or D.",58,3.9,leap-1.5-say,-19.3 1.5 -67.8
+,test_level.json,say,,"Side leap across a 2.0 m gap. Hang, then jump with A or D.",58,3.9,leap-2.0-say,-15.5 1.5 -67.8
+,test_level.json,say,,"Side leap across a 2.5 m gap. Hang, then jump with A or D.",58,3.9,leap-2.5-say,-11.3 1.5 -67.8
+,test_level.json,say,,"Side leap across a 3.0 m gap. Hang, then jump with A or D.",58,3.9,leap-3.0-say,-6.5 1.5 -67.8
+,test_level.json,say,,"Overhanging ledge, 3 m up. Stand against the wall and jump.",59,3.9,overhang-say,9.0 1.5 -67.8
+,test_level.json,say,,"Pipe. Jump onto it, W/S to climb, Space alone hops up it.",57,3.8,pipe-say,18.0 1.5 -67.8
+,test_level.json,say,,"Ladder. Walk into it, W/S to climb.",35,2.3,ladder-say,26.0 1.5 -67.8
+,test_level.json,say,,"Back leap. Hang on the ledge, then jump with S to the pipe behind you.",70,4.7,backleap-say,35.0 1.5 -68.4
+,test_level.json,say,,Crumbling ledges. Each falls just after you leave it. Keep moving.,66,4.4,crumble-say,52.0 1.5 -67.8
+,test_level.json,say,,"Swing bar, 6 m gap. Jump to the bar, W/S to swing, Space to let go.",67,4.5,swing-say,-27.0 5.5 -98.5
+,test_level.json,say,,"Rope, 7 m gap. Jump to it, W/S to swing, Space to let go.",57,3.8,rope-say,-13.0 4.5 -98.5
+,test_level.json,say,,"Broken stair. Walk up, then jump and grab each 2.1 m ledge.",59,3.9,stair-say,8.0 1.5 -118.0
+,test_level.json,say,,Combat range. Chest-high cover (1.4 m) stops their shots; waist-high (1.0 m) doesn't.,85,5.7,arena-say,-54.5 1.5 0.0
+,test_level.json,say,,"Deep water. Falling in stings, then puts you back on the bank.",62,4.1,pool-say,0.0 1.5 68.0
+,test_level.json,say,,"Physics props. Walk into them to shove them, shoot them to knock them about.",76,5.1,camp-say,28.0 1.5 63.0
+,test_level.json,say,,Foliage patch. Walk in. Plants between the camera and you fade away.,68,4.5,foliage-say,-22.0 1.5 75.0
+,test_level.json,say,,"A 1 m log. Run into it to vault over, or stand against it and jump up.",70,4.7,vault-say,0.0 1.5 115.5
+,test_level.json,say,,Something up there. Hold F to look.,35,2.3,look-say,40.0 1.5 120.0

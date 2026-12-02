@@ -15,3 +15,6 @@ Art/explorer_log.txt
 __pycache__/
 kiloHearts.log
 Art/downloads/
+# Downloaded motion capture (raw sources the build scripts read; Art/mocap/SOURCES.md says where each came from)
+Art/mocap/*
+!Art/mocap/SOURCES.md

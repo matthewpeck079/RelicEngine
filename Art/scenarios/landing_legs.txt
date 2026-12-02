@@ -1,0 +1,78 @@
+# Jumping and landing with the animation clips on (Game/CharacterRigClips.cs): a real jump from motion capture
+# (Mesh2Motion's jump-start, jump-air and jump-land, Art/mocap_clips.py), not a hand-made pose. Off the ground one knee
+# drives up; in the air one knee is tucked and the other leg hangs; landing, the feet are down from the first frame and
+# the knees take it without a squat. Before: the jump's trailing foot hung 20-30 cm up behind the body for a few frames.
+level test_level.json
+set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
+set FaceCamera false
+camera 90 0.15 3.5                    # from the side
+at 0 3 8                              # a 3 m drop: a hard landing
+face 1 0
+waituntil player.State == Grounded 3
+record hard_landing every 2
+wait 0.017                            # the first frame down still shows the air pose: check the next
+expect player.rig.ankleR.Y < 0.11
+expect player.rig.ankleL.Y < 0.11
+expect player.rig.pelvis.Y < 0.93     # the knees take it (with no landing at all the hips stayed at 0.98)...
+expect player.rig.pelvis.Y > 0.82     # ...but not a squat (the whole landing clip sank them to 0.71)
+shot landed
+wait 0.4
+stop
+expect player.rig.pelvis.Y > 0.95     # and back up
+
+# A small jump on the spot: feet down straight away too.
+at 0 0.05 8
+camera 0 0.15 3.5
+wait 0.5
+# Standing, the feet lie flat (the explorer's foot, sole flat, points 11 degrees down: footDir.Y -0.18); the idle clip
+# pushed the toes into the ground (-0.48) and turned the right foot out 45 degrees.
+expect player.rig.footDirR.Y > -0.25
+expect player.rig.footDirL.Y > -0.25
+expect player.rig.footDirR.X > 0.9
+# Free hands hang palm-to-thigh, thumbs forward (the forearms turned 0.8 rad: the model has no wrist bone, and at 0 the
+# backs of the hands faced forward).
+expect player.rig.handTwist > 0.7
+press jump
+# Leaving the ground one knee drives up (the real jump; hand-posed, both legs hung straight or squatted together).
+wait 0.05
+expect player.rig.kneeL.X > 0.25
+expect player.rig.kneeR.X < 0.2
+# Mid-air the hands stay in front of the body: the leap clip's own arms swept them 30 cm behind, a "Naruto run"
+# (hand at x -0.13).
+wait 0.08
+expect player.rig.wrR.X > 0.0
+expect player.rig.wrL.X > 0.12
+# ...and the body stays fairly upright, eyes ahead: the leap clip hunched 18 degrees (bodyUp.X 0.32) with the head
+# tipped down to the ground (the head 0.27 m ahead of the feet).
+expect player.rig.bodyUp.X < 0.22
+expect player.rig.head.X < 0.18
+# ...and no foot trailing far behind, a jump not a skip: the running leap trailed one 0.5 m behind.
+expect player.rig.ankleL.X > -0.15
+expect player.rig.ankleR.X > -0.15
+# ...with the toes pointing down at most 30 degrees (the jump clip pointed them 56-71, a dancer's feet).
+expect player.rig.footDirR.Y > -0.55
+expect player.rig.footDirL.Y > -0.55
+shot mid_air
+# At the top one knee is tucked, with the hips held up (not sunk: a squat).
+wait 0.17
+expect player.rig.kneeL.X > 0.15
+expect player.rig.hipR.Y > 1.95
+shot top
+waituntil player.State == Grounded 3
+wait 0.017
+expect player.rig.ankleR.Y < 0.11
+expect player.rig.ankleL.Y < 0.11
+
+# A running leap leans in only a little (it bent 17 degrees over, bodyUp 0.29). It runs along +X.
+at 0 0.05 8
+face 1 0
+wait 0.5
+hold forward
+hold run
+wait 0.6
+expect player.rig.bodyUp.X < 0.3    # sprinting, about 15 degrees forward (the run clip alone bent 32)
+press jump
+wait 0.15
+expect player.rig.bodyUp.X < 0.22
+shot running_leap
+release all

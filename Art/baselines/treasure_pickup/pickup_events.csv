@@ -1,5 +1,5 @@
 frame,time,source,kind,detail
-31,0.517,Player#2,state,"Grounded -> Airborne at 9.00 0.05 24.60"
-35,0.583,Player#2,state,"Airborne -> Grounded at 9.00 0.00 24.60"
-53,0.883,Treasure,picked up,"1 of 8"
-53,0.883,TreasureGlint#7,removed,""
+31,0.517,Player#2,state,"Grounded -> Airborne at 25.00 0.05 110.60"
+35,0.583,Player#2,state,"Airborne -> Grounded at 25.00 0.00 110.60"
+53,0.883,Treasure,picked up,"1 of 10"
+53,0.883,TreasureGlint#10,removed,""

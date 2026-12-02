@@ -59,6 +59,7 @@ public static class ModelLibrary
     {
         if (cache.TryGetValue(name, out var cached)) return cached;
 
+        using var _ = RelicEngine.Core.Profiler.Measure("load: models");
         Entry? entry = null;
         string path = PathFor(name);
         if (File.Exists(path))
@@ -125,6 +126,30 @@ public static class ModelLibrary
 
     public static bool Has(string name) => Get(name) != null;
 
+    /// <summary>Load these now (a level's load phase), so the first frame that draws them doesn't stall on the disk.</summary>
+    public static void Preload(IEnumerable<string> names)
+    {
+        foreach (string name in names.Distinct()) Get(name);
+    }
+
+    /// <summary>
+    /// The models a level will draw: those it names, the sets its styles and plants pick from, and the characters.
+    /// shortcut: covers the named and styled models; anything drawn by name elsewhere still loads on first use.
+    /// </summary>
+    public static IEnumerable<string> UsedBy(LevelData level)
+    {
+        foreach (var b in level.Boxes)
+        {
+            if (b.Model != null) yield return b.Model;
+            if (b.Style == "tree") foreach (var m in ModelSets.Trees) yield return m;
+            if (b.Style == "rock") foreach (var m in ModelSets.RoundRocks) yield return m;
+        }
+        foreach (var d in level.Decor)
+            if (d.Model != null) yield return d.Model;
+        if (level.Foliage is { Count: > 0 })
+            foreach (var m in ModelSets.BigLeafPlants.Concat(ModelSets.Bushes)) yield return m;
+    }
+
     /// <summary>For instanced drawing (foliage): the loaded model, its box, and each material's leaf kind.</summary>
     internal static bool TryGet(string name, out Model model, out BoundingBox box, out float[] leafKinds)
     {
@@ -143,7 +168,7 @@ public static class ModelLibrary
     public static string[] Available()
         => Directory.Exists(Folder)
             ? Directory.GetFiles(Folder, "*.glb").Select(f => Path.GetFileNameWithoutExtension(f))
-                       .Where(n => !CharacterModels.Contains(n)).OrderBy(n => n).ToArray()
+                       .Where(n => !CharacterModels.Contains(n) && !n.EndsWith("_full")).OrderBy(n => n).ToArray()   // *_full: FullBody's
             : Array.Empty<string>();
 
     /// <summary>

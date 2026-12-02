@@ -1,0 +1,7 @@
+frame,time,source,kind,detail
+32,0.533,Player#2,state,"Grounded -> Airborne at 63.50 0.05 52.00"
+36,0.600,Player#2,state,"Airborne -> Grounded at 63.50 0.00 52.00"
+73,1.217,zone,triggered,"climb-2.5-say, say 'Climbable wall 2.5 m. Ju...'"
+73,1.217,story,log,"Subtitle: 'Climbable wall 2.5 m. Jump at it to grab the top.'"
+91,1.517,Player#2,state,"Grounded -> Airborne at 63.50 0.00 48.79"
+102,1.700,Player#2,state,"Airborne -> Hanging at 63.50 0.80 47.35"

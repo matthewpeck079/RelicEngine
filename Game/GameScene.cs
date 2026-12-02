@@ -137,6 +137,7 @@ public sealed partial class GameScene : Scene
     public override void Load()
     {
         Hud.Clear();
+        Surfaces.BeginLoad();   // the textures decode on worker threads while the rest of the level loads
         try
         {
             level = preloaded != null ? LevelLoader.Clone(preloaded) : LevelLoader.Load(levelFile);
@@ -188,7 +189,7 @@ public sealed partial class GameScene : Scene
         Vector3 start = spawnOverride ?? StoryState.CheckpointFor(levelFile) ?? LevelLoader.ToVector3(level.PlayerSpawn);
         player = Add(new Player(world, camera, start, spawnYaw));
         if (water != null) player.KillHeight = water.Level - GameSettings.OverboardDepth;
-        if (dynamicBoxes.Count > 0) props = Add(new PhysicsProps(world, dynamicBoxes, player));   // after the player: it pushes them
+        props = Add(new PhysicsProps(world, dynamicBoxes, player));   // after the player: it pushes them. Always made: ragdolls live in it too
         camera.Yaw = spawnYaw + MathF.PI; // start behind the player
 
         // Treasure spawns before the sparks and the gun, so a pickup's sparks start moving the frame it's picked up.
@@ -205,7 +206,7 @@ public sealed partial class GameScene : Scene
 
         // Placed enemies, pickups (PointKinds), and things that happen when the player touches something.
         foreach (var g in level.Guards)
-            Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true));
+            Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true, physics: props));
         foreach (var kind in PointKinds.All.Where(k => !k.IsTreasure))
             foreach (var a in kind.List(level))
                 Add(kind.Spawn(LevelLoader.ToVector3(a), new PointSpawn(player, shooting, OnTreasureCollected)));
@@ -284,6 +285,21 @@ public sealed partial class GameScene : Scene
         showTitleCard = spawnOverride == null && !fromRestart;
         camera.BaseFov = GameSettings.CameraFov;
         if (!controlsShown) { controlsShown = true; controlsTimer = 0f; } else controlsTimer = 999f;
+        PreloadAssets();
+    }
+
+    /// <summary>
+    /// The load phase: everything the level will draw goes to the GPU now, not on the first frame that needs it
+    /// (that frame took 0.8 s: models, the player's skinned body and the surface textures, all loaded mid-frame).
+    /// Drawing-only, so it never changes the simulation: replays and scenarios stay frame-exact.
+    /// </summary>
+    void PreloadAssets()
+    {
+        using var timing = RelicEngine.Core.Profiler.Measure("load: level assets (before the first frame)");
+        ModelLibrary.Preload(ModelLibrary.UsedBy(level));
+        foreach (string character in ModelLibrary.CharacterModels) SkinnedBody.Get(character);   // skinned: their own loader
+        if (level.Foliage is { Count: > 0 }) _ = FoliageShading.Shader;
+        Surfaces.Preload();
     }
 
     // Self-test access (RelicEditor.exe --selftest).
@@ -298,6 +314,13 @@ public sealed partial class GameScene : Scene
     LookPoints? looks;
     RpgAmbush? rpg;
     internal int TestEnemiesWindingUp => Entities.OfType<Enemy>().Count(e => e.WindingUp);
+    internal int TestEnemiesDown => Entities.OfType<Enemy>().Count(e => e.IsDown);
+    internal int TestEnemiesBusy => Entities.OfType<Enemy>().Count(e => e.Busy);
+    /// <summary>Scenarios: how many enemies the full skeleton drew last frame, and how many of them followed physics.</summary>
+    internal int TestEnemiesFull => Entities.OfType<Enemy>().Count(e => e.FullClip != null);
+    internal float TestEnemyFullOffset => Entities.OfType<Enemy>().Select(e => e.FullOffset).DefaultIfEmpty(0f).Max();
+    internal int TestEnemiesFullPosed => Entities.OfType<Enemy>().Count(e => e.FullClip == "posed");
+    internal float TestEnemyElbowFlare => Entities.OfType<Enemy>().Select(e => e.ElbowFlare).DefaultIfEmpty(0f).Max();
     internal string? LoadError => loadError;
     internal ThirdPersonCamera TestCamera => camera;
     internal PhysicsWorld TestWorld => world;
