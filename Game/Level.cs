@@ -39,6 +39,15 @@ public sealed class LevelData
     public string? Ambience { get; set; }                    // living background: "jungle" (falling leaves, butterflies, birds, mist), "sea" (gulls); null = none
     // Painted foliage (the editor's Foliage tool): per kind (FoliageTypes), a list of plants [x, y, z, size, yaw]
     public Dictionary<string, List<float[]>>? Foliage { get; set; }
+    public List<MarkerData> Markers { get; set; } = new();   // named spots: cutscene cameras, where the hero stands (Content/story.json names them)
+}
+
+/// <summary>A named spot and the way it looks: a cutscene camera, where the hero or an NPC stands.</summary>
+public sealed class MarkerData
+{
+    public string Name { get; set; } = "";
+    public float[] Position { get; set; } = new float[3];
+    public float[] Look { get; set; } = new float[] { 0f, 0f, 1f };   // unit vector: where a camera looks, the way someone stands
 }
 
 /// <summary>
@@ -63,6 +72,13 @@ public abstract class ThingData
     public string? CutsceneTextId { get; set; }        // its stable id in lines.csv
     public bool Once { get; set; } = true;             // only the first time
     public string? Collapse { get; set; }              // ...set off this collapse group (everything with that Group falls)
+    public int? Order { get; set; }                    // (checkpoints) its number in the chapter: the save keeps the furthest one (Content/story.json)
+    public string? Bark { get; set; }                  // play these lines from Content/story.json's barks (once), while you keep playing
+    public string? Hint { get; set; }                  // show this control hint from Content/story.json's hints (once)
+    public bool EndChapter { get; set; }               // the chapter is finished: save, closing cutscene, next chapter
+    public bool Kill { get; set; }                     // falling in here kills (a chasm, the sea): back to the last checkpoint
+    public string? Event { get; set; }                 // start this scripted event (Crumbling.Events: "TempleRockfall"...)
+    public string? When { get; set; }                  // (events) only while "hanging" from a ledge or "standing" on the ground
 
     // Crumbling (scripted climbing moments, Uncharted-style):
     public string? Crumble { get; set; }               // "after": falls just after the player leaves it (jumps off, climbs past)
@@ -72,7 +88,8 @@ public abstract class ThingData
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasBehavior => !string.IsNullOrWhiteSpace(Say) || Checkpoint || !string.IsNullOrWhiteSpace(GoToLevel)
-                               || !string.IsNullOrWhiteSpace(Collapse);
+                               || !string.IsNullOrWhiteSpace(Collapse) || !string.IsNullOrWhiteSpace(Bark) || !string.IsNullOrWhiteSpace(Hint)
+                               || EndChapter || Kill || !string.IsNullOrWhiteSpace(Event);
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Crumbles => Crumble is "after" or "hold" || !string.IsNullOrWhiteSpace(Group);

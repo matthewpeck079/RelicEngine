@@ -89,8 +89,12 @@ public static class Input
 
     public static void BindMouse(string action, params MouseButton[] buttons) => mouseBindings[action] = buttons;
 
+    /// <summary>Actions this says are blocked read as not held and not pressed (a cutscene has the controls).</summary>
+    public static Predicate<string>? Blocked;
+
     public static bool IsDown(string action)
     {
+        if (Blocked?.Invoke(action) == true) return false;
         if (now.FakeDown.Contains(action)) return true;
         if (bindings.TryGetValue(action, out var keys))
             foreach (var k in keys)
@@ -103,6 +107,7 @@ public static class Input
 
     public static bool IsPressed(string action)
     {
+        if (Blocked?.Invoke(action) == true) return false;
         if (now.FakePressed.Contains(action)) return true;
         if (bindings.TryGetValue(action, out var keys))
             foreach (var k in keys)

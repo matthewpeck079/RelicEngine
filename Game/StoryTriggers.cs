@@ -3,19 +3,11 @@ using RelicEngine.Core;
 
 namespace RelicEngine.Game;
 
-/// <summary>Restart points saved by checkpoint things, per level file.</summary>
-public static class StoryState
-{
-    static readonly Dictionary<string, Vector3> checkpoints = new();
-
-    public static Vector3? CheckpointFor(string levelFile) => checkpoints.TryGetValue(levelFile, out var p) ? p : null;
-    public static void SetCheckpoint(string levelFile, Vector3 feet) => checkpoints[levelFile] = feet;
-    public static void ClearCheckpoint(string levelFile) => checkpoints.Remove(levelFile);
-}
-
 /// <summary>
 /// Makes things in the level do what their properties say when the player touches them (or walks
-/// into them, for things that aren't solid): show a subtitle, save a checkpoint, go to another level.
+/// into them, for things that aren't solid): show a subtitle, save a checkpoint, go to another level,
+/// kill (a chasm), start a scripted event (Crumbling.StartEvent). Barks, hints and the chapter's end go to
+/// the StoryDirector through Fired. A zone with When = "hanging" / "standing" waits until the player is.
 /// </summary>
 public sealed class StoryTriggers : Entity
 {
@@ -57,7 +49,7 @@ public sealed class StoryTriggers : Entity
         var body = Aabb.FromFeet(player.Position, GameSettings.PlayerRadius, GameSettings.PlayerHeight);
         foreach (var z in zones)
         {
-            bool inside = body.Intersects(z.Box);
+            bool inside = body.Intersects(z.Box) && Ready(z.Thing);
             if (inside && !z.Inside && !(z.Done && z.Thing.Once)) Fire(z);
             z.Inside = inside;
         }
@@ -69,14 +61,26 @@ public sealed class StoryTriggers : Entity
         foreach (var z in zones) if (z.Thing.Tag == tag) z.Done = true;
     }
 
+    bool Ready(ThingData t) => t.When switch
+    {
+        "hanging" => player.State is PlayerState.Hanging or PlayerState.ClimbingUp,
+        "standing" => player.State == PlayerState.Grounded,
+        _ => true,
+    };
+
     /// <summary>What a zone does, in a few words (debug drawing and the event log).</summary>
     static string What(ThingData t)
     {
         var parts = new List<string>();
         if (t.Tag.Length > 0) parts.Add(t.Tag);
         if (!string.IsNullOrWhiteSpace(t.Say)) parts.Add("say \"" + (t.Say.Length > 24 ? t.Say[..24] + "..." : t.Say) + "\"");
+        if (!string.IsNullOrWhiteSpace(t.Bark)) parts.Add("bark " + t.Bark);
+        if (!string.IsNullOrWhiteSpace(t.Hint)) parts.Add("hint " + t.Hint);
+        if (!string.IsNullOrWhiteSpace(t.Event)) parts.Add("event " + t.Event + (t.When != null ? " (" + t.When + ")" : ""));
         if (!string.IsNullOrWhiteSpace(t.Collapse)) parts.Add("collapse " + t.Collapse);
-        if (t.Checkpoint) parts.Add("checkpoint");
+        if (t.Kill) parts.Add("kill");
+        if (t.EndChapter) parts.Add("end of chapter");
+        if (t.Checkpoint) parts.Add(t.Order is int o ? $"checkpoint {o}" : "checkpoint");
         if (!string.IsNullOrWhiteSpace(t.GoToLevel)) parts.Add("go to " + t.GoToLevel);
         return string.Join(", ", parts);
     }
@@ -91,6 +95,9 @@ public sealed class StoryTriggers : Entity
         if (!string.IsNullOrWhiteSpace(t.Say)) Hud.SayWhenFree(t.Say);   // one line, or a conversation; after the line showing now
         if (!string.IsNullOrWhiteSpace(t.Collapse))
             foreach (var c in Scene?.Entities.OfType<Crumbling>() ?? Enumerable.Empty<Crumbling>()) c.Collapse(t.Collapse);
+        if (!string.IsNullOrWhiteSpace(t.Event))
+            foreach (var c in Scene?.Entities.OfType<Crumbling>() ?? Enumerable.Empty<Crumbling>()) c.StartEvent(t.Event, z.Box);
+        if (t.Kill) player.TakeDamage(1e6f);
         if (t.Checkpoint)
         {
             StoryState.SetCheckpoint(levelFile, player.Position);

@@ -16,8 +16,11 @@ namespace RelicEngine.Game;
 /// </summary>
 public sealed class LauncherScene : Scene
 {
-    public enum Item { Play, Editor, Quit }
-    static readonly (Item Item, string Label)[] Items = { (Item.Play, "PLAY"), (Item.Editor, "LEVEL EDITOR"), (Item.Quit, "QUIT") };
+    public enum Item { Continue, Play, Editor, Quit }
+    // Continue (the story's save: Content/story.json's chapter and checkpoint) only when there's a save to go on from
+    readonly (Item Item, string Label)[] Items = StoryState.Save.HasSave && Story.Data.Chapters.Count > 0
+        ? new[] { (Item.Continue, "CONTINUE"), (Item.Play, "NEW GAME"), (Item.Editor, "LEVEL EDITOR"), (Item.Quit, "QUIT") }
+        : new[] { (Item.Play, Story.Data.Chapters.Count > 0 ? "NEW GAME" : "PLAY"), (Item.Editor, "LEVEL EDITOR"), (Item.Quit, "QUIT") };
 
     const float FadeIn = 0.5f, FadeOut = 0.35f, Ease = 0.15f;   // seconds: open, leave, focus change
 
@@ -32,7 +35,7 @@ public sealed class LauncherScene : Scene
 
     float time, leaving;
     bool acted, pointing;
-    readonly float[] lit = new float[Items.Length];   // 0..1 per item, easing toward 1 while it has the focus
+    readonly float[] lit = new float[4];   // 0..1 per item, easing toward 1 while it has the focus
     Vector2 lastMouse = new(-1f);
     Texture2D hero;
     readonly (Vector2 At, float Rise, float Size, float Phase)[] motes = new (Vector2, float, float, float)[48];
@@ -55,6 +58,7 @@ public sealed class LauncherScene : Scene
             motes[i] = (new Vector2(0.35f + rng.NextSingle() * 0.65f, rng.NextSingle()), 0.008f + rng.NextSingle() * 0.02f,
                         1f + rng.NextSingle() * 2.2f, rng.NextSingle() * MathF.Tau);
         Input.LockCursor(false);
+        Input.Blocked = null;   // (left from a cutscene quit through the pause menu)
         EventLog.Add("Launcher", "opened");
     }
 
@@ -113,8 +117,11 @@ public sealed class LauncherScene : Scene
         var app = EngineApp.Instance!;
         switch (item)
         {
+            case Item.Continue:
+                app.ChangeScene(StoryDirector.Continue);
+                break;
             case Item.Play:
-                app.ChangeScene(() => new GameScene(GameConfig.Current.StartLevel));
+                app.ChangeScene(() => Story.Chapter(1) != null ? StoryDirector.StartChapter(1, intro: true) : new GameScene(GameConfig.Current.StartLevel));
                 break;
             case Item.Editor:
                 // The editor is the same program opened with --editor, in its own (bigger) window.

@@ -21,6 +21,9 @@ Most things are one row in a table. Only placeable things and touch actions touc
 | An input action | a name plus a binding in `Game/GameActions.cs` | read it only through `Input` |
 | A sound | listen for an `EventLog` event in `Game/GameAudio.cs` (it only listens, never changes play); or make one in the sound lab and `sound_install` it | |
 | A story line | the text goes in the level (`say`, `startSubtitle`...) with an id in its `...Id` field | MCP `lines_export` rewrites `Art/story/lines.csv`; `story_lint` checks it |
+| A cutscene line, bark or control hint | `Content/story.json` (`cutscenes`, `barks`, `hints`), each line with an `id` | a zone uses a bark or hint with `"bark"` / `"hint"`; `story_lint` checks ids, speakers, timings and every name |
+| A chapter | a row in `Content/story.json` `chapters` (level, start marker, end zone tag, first checkpoint, intro, outro) | its level needs the `markers` the cutscenes name, checkpoint zones with `order`, and an `endChapter` zone; `story_lint` checks them all |
+| A cutscene | a list of shots in `Content/story.json` `cutscenes` (`from`/`to` markers, `time`, `fov`, `hero`, `fadeIn`/`fadeOut`, `lines`) | markers are the level's `markers` list (name, position, look); prove it with a scenario that `shot`s each shot (`Art/scenarios/story_chapter.txt`) |
 | A game-feel hit | a method in `Game/Juice.cs` (hit-stop, shake), called from where it happens | |
 
 ## A pickup (something placed at one point: treasure, hidden treasure, ammo...)
@@ -52,6 +55,17 @@ Outside C#, the relic MCP's JSON readers list point kinds by name. Add the new f
 5. Optional, and only if asked: give it its own button in the editor's event bubble. That means `EventKind`, `EventOf`,
    `EventName`, `EventColor`, `EventSentence` in `Editor/EditorItems.cs`, the options list, `SetEvent` and the
    label text in `Editor/EditorScene.Panels.cs`. Without it, it's set from the inspector.
+
+## A scripted event (a collapse that plays out as a timeline: a rockfall, a beam that becomes a bridge)
+
+1. A timeline in `Game/Crumbling.Events.cs`: an `IEnumerator<float>` that does a thing, `yield return`s the seconds
+   to wait, then does the next (`Beat`, `Shake`, `Dust`, `Fracture` = break off and fall, `Move` = carry it somewhere
+   and keep it solid, riders included). Add its name to `StartEvent`'s switch and `EventNames`, and to `EVENTS` in
+   `Tools/relic-mcp/tools/story.mjs` (story_lint checks zones against it).
+2. In the level: its pieces are boxes with `"group": "<Event>.<Piece>"`; the zone that sets it off has
+   `"event": "<Event>"` (and `"when": "hanging"` or `"standing"` if it waits for that).
+3. A property for scenarios (`public string <Name> => BeatOf("<Event>")`) and a stall in
+   `Art/gen_story_test_level.py`, then a section in `Art/scenarios/story_events.txt` that expects its last beat.
 
 ## A new kind of entity that isn't placed at one point (a boat, a plane, a scripted moment)
 
