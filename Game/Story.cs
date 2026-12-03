@@ -398,6 +398,7 @@ public sealed class StoryDirector : Entity, IStoryDebug
         shots = list;
         cutsceneId = id;
         afterCutscene = after;
+        if (afterCard == null) { card = null; cardTime = -1f; }   // a cutscene cuts the chapter card off
         Bark(null);
         Hud.Clear();
         Input.Blocked = a => !passThrough.Contains(a);
