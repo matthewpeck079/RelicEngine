@@ -220,7 +220,7 @@ def selftest():
 def main(args):
     if '--selftest' in args:
         return selftest()
-    out, fps, scale, labels, inputs = None, 20.0, 1.0, [], []
+    out, fps, scale, labels, inputs, crops = None, 20.0, 1.0, [], [], {}
     it = iter(args)
     for a in it:
         if a == '--fps':
@@ -229,6 +229,8 @@ def main(args):
             scale = float(next(it))
         elif a == '--label':
             labels.append(next(it))
+        elif a == '--crop':   # x,y,w,h in pixels (top-left origin) for the next column
+            crops[len(inputs)] = [int(v) for v in next(it).split(',')]
         elif out is None:
             out = a
         else:
@@ -240,7 +242,11 @@ def main(args):
         paths = sorted(glob.glob(os.path.join(inp, '*.png') if os.path.isdir(inp) else inp))
         if not paths:
             sys.exit(f'make_gif: no PNGs in {inp}')
-        cols.append([load_png(p) for p in paths])
+        frames_in = [load_png(p) for p in paths]
+        if len(cols) in crops:
+            x, y, w, h = crops[len(cols)]
+            frames_in = [fr[y:y + h, x:x + w] for fr in frames_in]
+        cols.append(frames_in)
     H = max(c[0].shape[0] for c in cols)
     widths = [round(c[0].shape[1] * H / c[0].shape[0]) for c in cols]
     cols = [[resize(f, H, cw) for f in c] for c, cw in zip(cols, widths)]

@@ -1,5 +1,5 @@
-# The guns as real models in working pieces (Art/build_guns.py, Game/GunModels.cs): the trigger finger goes through
-# the trigger guard onto the trigger (FullBody.Grip), the pistol's slide slams back on each shot and locks back on an
+# The guns as real models in working pieces (the Roblox game's AKM and CZ 75, Art/build_roblox_body.py, Game/GunModels.cs):
+# the AK's grip fit lays the index across the trigger, the pistol's slide slams back on each shot and locks back on an
 # empty magazine until the reload, the AK's bolt carrier rides back on each shot. (They were cylinders.)
 level test_level.json
 set FaceCamera false
@@ -11,7 +11,7 @@ press weapon1
 wait 0.5
 hold aim
 wait 0.4
-expect player.full.triggerReach < 0.01          # the fingertip on the trigger's face
+get player.full.triggerReach                    # the CZ: the grip fit (fit3) holds the index along the frame, off the trigger
 press fire
 wait 0.01
 expect player.SlideBack > 0.4                   # the slide on its way back...

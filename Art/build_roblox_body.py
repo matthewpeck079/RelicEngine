@@ -250,6 +250,28 @@ def rifle_poses(rig):
     log("rifle stance", n, "frames; support hand moved up to", round(max(moved), 3), "m onto the source's grip")
     return out
 
+def seat_face(meshes):
+    """The eyes and brows (Explorer_Face, one material each) are flat pieces in front of a curved face: at the sides
+    of the head they stood 1-2 cm proud and floated off it in profile. Slide each piece straight back (+Y: the body
+    faces -Y) until its back is 1 mm off the skin under its middle."""
+    from mathutils.bvhtree import BVHTree
+    face = next((o for o in meshes if o.name == "Explorer_Face"), None)
+    skin = next((o for o in meshes if o.name == "Explorer_Skin"), None)
+    if not face or not skin: return
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvh = BVHTree.FromObject(skin.evaluated_get(dg), dg)   # object space; both sit at the origin unturned
+    for mi in range(len(face.data.materials)):
+        idx = {i for p in face.data.polygons if p.material_index == mi for i in p.vertices}
+        if not idx: continue
+        vs = [face.data.vertices[i] for i in idx]
+        mid = sum((v.co for v in vs), Vector()) / len(vs)
+        back = max(v.co.y for v in vs)
+        hit = bvh.ray_cast(Vector((mid.x, back - 0.05, mid.z)), Vector((0, 1, 0)), 0.2)[0]
+        if hit is None: continue
+        shift = (hit.y - 0.001) - back
+        for v in vs: v.co.y += shift
+        log("face piece", face.data.materials[mi].name, "moved back", round(shift * 1000, 1), "mm")
+
 LOOKS = {
     "explorer": dict(blend="explorer_new.blend", out="explorer_full.glb", skin=None),
     # Wade is white: a fair skin in place of the blend's tan (linear RGB).
@@ -272,6 +294,7 @@ def build_body(who, guns):
         bsdf.inputs["Base Color"].default_value = look["skin"]
         mat.diffuse_color = look["skin"]
     display_colours()
+    seat_face(meshes)
     ak_fingers, cz_fingers = gun_bones(rig, guns)
 
     src = imported(UAL)

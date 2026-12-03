@@ -19,12 +19,12 @@ public sealed unsafe class FullBody
     const float FrameTime = 0.017f;   // raylib samples a glTF clip every 17 ms
     const float Fade = 0.15f;         // seconds to cross-fade when the clip changes
     // The speed each stride clip was made at (m/s): how fast its planted toes slide back, measured in Blender.
-    static readonly (string Name, float Made)[] PlayerGait = { ("idle", 0f), ("walk", 1.13f), ("jog", 6.12f), ("sprint", 7.05f) };
+    public static readonly (string Name, float Made)[] PlayerGait = { ("idle", 0f), ("walk", 1.05f), ("jog", 5.75f), ("sprint", 7.05f) };
     // With a gun out: the rifle stance's legs standing, then the upright walk, jog and sprint as made, under the hold.
     // Aiming walks at the walk's own pace (GameSettings.AimMoveSpeed 1.15), like a person: at 2.6 m/s (past the ~2 m/s
     // walk-to-run switch) only run clips fit, and Mesh2Motion's crouched gun_walk/gun_run there looked high-kneed and
     // squatting; the plain walk played 2.3 times too fast there was a goofy shuffle. (reports/Game animation production craft.md)
-    static readonly (string Name, float Made)[] GunGait = { ("rifle_aim", 0f), ("walk", 1.13f), ("jog", 6.12f), ("sprint", 7.05f) };
+    static readonly (string Name, float Made)[] GunGait = { ("rifle_aim", 0f), ("walk", 1.05f), ("jog", 5.75f), ("sprint", 7.05f) };
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
     const float JumpPushOff = 5f / 24f;               // jump_start's feet leave the ground at its frame 5 (24 fps)
     const float LandWeight = 0.3f, LandTime = 0.5f;   // all of the landing clip is a deep squat: a little of it, briefly
