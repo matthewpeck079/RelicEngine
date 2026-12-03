@@ -1,0 +1,529 @@
+"""Roblox world dump (Port/roblox/world/<Level>.tsv) -> Relic level (Content/Levels/<level>.json) + baked models.
+
+    py Art/port_roblox_level.py [Prologue ...]      (re-runnable; overwrites its own outputs)
+
+What comes out, per level:
+  Content/Models/rbx_<level>_<n>.glb   every visible part baked into meshes (exact shapes, rotations and colours),
+                                       one file per 64 m tile, drawn as decor "model" (turn 0, size = exact bounds).
+  Content/Levels/<level>.json          hidden solid boxes for collision, the models, zones, lights, spawn.
+  Content/Levels/roblox/<level>_markers.json  every named zone/marker with its Roblox name, tags and attributes, in Relic
+                                       coordinates (for the Story slice to hook), plus the transform used.
+
+Transform: relic = (roblox_studs - ORIGIN[level]) * 0.36. Both engines are right-handed, y up: no axis flip.
+0.36 m/stud: the Roblox avatar is 5 studs tall (GameSettings.lua), Relic's player 1.8 m.
+Relic boxes can't rotate, so rotated parts collide as a few axis-aligned boxes (vertical-column slices merged).
+"""
+import csv, json, math, os, struct, sys
+from collections import defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORLD = os.path.join(ROOT, 'Port', 'roblox', 'world')
+MODELS = os.path.join(ROOT, 'Content', 'Models')
+LEVELS = os.path.join(ROOT, 'Content', 'Levels')
+
+S = 0.36                      # metres per stud
+TILE = 64.0                   # metres: one model file per tile (culling)
+MAX_VERTS = 65000             # raylib meshes use 16-bit indices
+
+# Per level: origin (studs) and which terrain region it stands on, plus where the player starts.
+LEVELS_CFG = {
+    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', crop_groups=('Tower', 'Yard', 'Zones')),
+}
+
+PART_CLASSES = {'Part', 'WedgePart', 'CornerWedgePart', 'TrussPart', 'MeshPart', 'UnionOperation', 'Seat', 'SpawnLocation'}
+TERRAIN_COLORS = {896: '636466', 912: '947c5f', 1280: '6f7e3e', 1284: '6a8640', 1296: 'cfcba7', 1328: 'ebfdff',
+                  1344: '797062', 1360: '8c8268'}
+
+
+# ---------------------------------------------------------------- reading
+def read_parts(name):
+    rows = list(csv.DictReader(open(os.path.join(WORLD, name + '.tsv'), encoding='utf-8'), delimiter='\t'))
+    parts, lights = [], []
+    last_by_path = {}
+    for r in rows:
+        cls = r['class']
+        if cls in PART_CLASSES:
+            p = dict(
+                path=r['path'], name=r['path'].rsplit('/', 1)[-1], cls=cls, shape=r['shape'],
+                pos=[float(r['px']), float(r['py']), float(r['pz'])],
+                rot=[float(r[k]) for k in ('r00', 'r01', 'r02', 'r10', 'r11', 'r12', 'r20', 'r21', 'r22')],
+                size=[float(r['sx']), float(r['sy']), float(r['sz'])],
+                material=r['material'], color=r['color'] or 'a3a2a5',
+                transparency=float(r['transparency'] or 0), collide=r['cancollide'] == 'true',
+                mesh=r['meshid'], tags=r['tags'], attrs=r['attributes'])
+            parts.append(p)
+            last_by_path[r['path']] = p
+        elif cls in ('PointLight', 'SpotLight', 'SurfaceLight'):
+            # Lights sit inside a part (their own position is 0,0,0): the dump is depth-first, so it's the last one seen.
+            parent = last_by_path.get(r['path'].rsplit('/', 1)[0])
+            if parent is None: continue
+            kv = dict(x.split('=', 1) for x in r['tags'].split(';') if '=' in x)
+            if kv.get('Enabled', 'true') != 'true': continue
+            lights.append(dict(pos=parent['pos'], color=r['material'], brightness=float(kv.get('Brightness', 1)),
+                               range=float(kv.get('Range', 16)), path=r['path']))
+    return parts, lights
+
+
+# ---------------------------------------------------------------- geometry
+def mat_apply(R, v):
+    return (R[0] * v[0] + R[1] * v[1] + R[2] * v[2],
+            R[3] * v[0] + R[4] * v[1] + R[5] * v[2],
+            R[6] * v[0] + R[7] * v[1] + R[8] * v[2])
+
+
+def local_polys(shape, cls, hx, hy, hz):
+    """Convex shape as outward polygons (lists of local points), smooth: per-vertex normals or None."""
+    if cls in ('WedgePart', 'CornerWedgePart'):
+        # Roblox wedge: full bottom, tall face at +Z, slope rising from the -Z bottom edge to the +Z top edge.
+        a, b, c, d = (-hx, -hy, -hz), (hx, -hy, -hz), (hx, -hy, hz), (-hx, -hy, hz)
+        e, f = (-hx, hy, hz), (hx, hy, hz)
+        return [([a, b, c, d], None), ([d, c, f, e], None), ([a, e, f, b], None), ([a, d, e], None), ([b, f, c], None)]
+    if shape == 'Cylinder':
+        r = min(hy, hz); n = 16
+        ring = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+        polys = [([(-hx, r * c, r * s) for c, s in ring], None), ([(hx, r * c, r * s) for c, s in ring], None)]
+        for i in range(n):
+            (c0, s0), (c1, s1) = ring[i], ring[(i + 1) % n]
+            polys.append(([(-hx, r * c0, r * s0), (hx, r * c0, r * s0), (hx, r * c1, r * s1), (-hx, r * c1, r * s1)],
+                          [(0, c0, s0), (0, c0, s0), (0, c1, s1), (0, c1, s1)]))
+        return polys
+    if shape == 'Ball':
+        r = min(hx, hy, hz); nu, nv = 14, 8
+        polys = []
+        for j in range(nv):
+            t0, t1 = math.pi * j / nv - math.pi / 2, math.pi * (j + 1) / nv - math.pi / 2
+            for i in range(nu):
+                p0, p1 = 2 * math.pi * i / nu, 2 * math.pi * (i + 1) / nu
+                ns = [(math.cos(t) * math.cos(p), math.sin(t), math.cos(t) * math.sin(p)) for t, p in
+                      ((t0, p0), (t1, p0), (t1, p1), (t0, p1))]
+                polys.append(([(r * x, r * y, r * z) for x, y, z in ns], ns))
+        return polys
+    c = [(sx * hx, sy * hy, sz * hz) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    # index = 4*(x>0) + 2*(y>0) + (z>0)
+    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    return [([c[i] for i in f], None) for f in faces]
+
+
+def srgb_to_linear(c):
+    c /= 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_rgb(h):
+    h = h.lstrip('#')
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+class MeshBuilder:
+    def __init__(self):
+        self.pos, self.nrm, self.col, self.idx = [], [], [], []
+
+    def add_poly(self, pts, normals, rgba):
+        # Newell normal, then make it face away from the polygon's own centre's side of the shape (caller keeps convex).
+        n = [0.0, 0.0, 0.0]
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1])
+        ln = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+        if ln < 1e-12: return
+        n = [v / ln for v in n]
+        base = len(self.pos)
+        for k, p in enumerate(pts):
+            self.pos.append(p)
+            self.nrm.append(normals[k] if normals else n)
+            self.col.append(rgba)
+        for k in range(1, len(pts) - 1):
+            self.idx.extend((base, base + k, base + k + 1))
+
+
+def add_part(mb, p, origin):
+    hx, hy, hz = (s * 0.5 for s in p['size'])
+    R = p['rot']
+    centre = [(p['pos'][i] - origin[i]) * S for i in range(3)]
+    r, g, b = hex_rgb(p['color'])
+    rgba = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+    polys = local_polys(p['shape'], p['cls'], hx, hy, hz)
+    allpts = [v for pts, _ in polys for v in pts]
+    lc = mat_apply(R, [sum(v[i] for v in allpts) / len(allpts) for i in range(3)])
+    inner = [centre[i] + lc[i] * S for i in range(3)]      # inside the solid (a wedge's middle isn't its box's)
+    for pts, normals in polys:
+        # Outward winding: flip polygons whose Newell normal points at the shape's centre.
+        w = [tuple(centre[i] + mat_apply(R, v)[i] * S for i in range(3)) for v in pts]
+        cen = [sum(q[i] for q in w) / len(w) for i in range(3)]
+        nx = sum((w[i][1] - w[(i + 1) % len(w)][1]) * (w[i][2] + w[(i + 1) % len(w)][2]) for i in range(len(w)))
+        ny = sum((w[i][2] - w[(i + 1) % len(w)][2]) * (w[i][0] + w[(i + 1) % len(w)][0]) for i in range(len(w)))
+        nz = sum((w[i][0] - w[(i + 1) % len(w)][0]) * (w[i][1] + w[(i + 1) % len(w)][1]) for i in range(len(w)))
+        if nx * (cen[0] - inner[0]) + ny * (cen[1] - inner[1]) + nz * (cen[2] - inner[2]) < 0:
+            w.reverse()
+            if normals: normals = list(reversed(normals))
+        wn = [mat_apply(R, v) for v in normals] if normals else None
+        mb.add_poly(w, wn, rgba)
+
+
+# ---------------------------------------------------------------- GLB
+def write_glb(path, mb, name):
+    """One mesh; one primitive per <= MAX_VERTS slice (raylib: 16-bit indices). Returns (min, max)."""
+    prims, bin_parts, views, accessors = [], [], [], []
+    offset = 0
+
+    def add_view(data, target):
+        nonlocal offset
+        pad = (-len(data)) % 4
+        bin_parts.append(data + b'\0' * pad)
+        views.append(dict(buffer=0, byteOffset=offset, byteLength=len(data), target=target))
+        offset += len(data) + pad
+        return len(views) - 1
+
+    # Split the triangle list into slices that each reference < MAX_VERTS vertices (polygons never share verts).
+    tris = [mb.idx[i:i + 3] for i in range(0, len(mb.idx), 3)]
+    start = 0
+    while start < len(tris):
+        lo = min(tris[start])
+        end = start
+        while end < len(tris) and max(tris[end]) - lo < MAX_VERTS: end += 1
+        hi = max(max(t) for t in tris[start:end])
+        vs = range(lo, hi + 1)
+        P = [mb.pos[v] for v in vs]
+        mn = [min(q[i] for q in P) for i in range(3)]
+        mx = [max(q[i] for q in P) for i in range(3)]
+        pv = add_view(b''.join(struct.pack('<3f', *q) for q in P), 34962)
+        nv = add_view(b''.join(struct.pack('<3f', *mb.nrm[v]) for v in vs), 34962)
+        cv = add_view(b''.join(struct.pack('<4B', *(min(255, int(round(c * 255))) for c in mb.col[v])) for v in vs), 34962)
+        # Planar UVs from the dominant normal axis (surface textures, if a material wants one later).
+        uv = []
+        for v in vs:
+            q, n = mb.pos[v], mb.nrm[v]
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            a, b = [(q[1], q[2]), (q[0], q[2]), (q[0], q[1])][ax]
+            uv.append(struct.pack('<2f', a * 0.5, b * 0.5))
+        tv = add_view(b''.join(uv), 34962)
+        flat = [i - lo for t in tris[start:end] for i in t]
+        iv = add_view(struct.pack('<%dH' % len(flat), *flat), 34963)
+        n0 = len(accessors)
+        accessors += [
+            dict(bufferView=pv, componentType=5126, count=len(P), type='VEC3', min=mn, max=mx),
+            dict(bufferView=nv, componentType=5126, count=len(P), type='VEC3'),
+            dict(bufferView=cv, componentType=5121, normalized=True, count=len(P), type='VEC4'),
+            dict(bufferView=tv, componentType=5126, count=len(P), type='VEC2'),
+            dict(bufferView=iv, componentType=5123, count=len(flat), type='SCALAR'),
+        ]
+        prims.append(dict(attributes=dict(POSITION=n0, NORMAL=n0 + 1, COLOR_0=n0 + 2, TEXCOORD_0=n0 + 3), indices=n0 + 4, material=0))
+        start = end
+    binary = b''.join(bin_parts)
+    gltf = dict(asset=dict(version='2.0', generator='Art/port_roblox_level.py'),
+                scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0, name=name)],
+                meshes=[dict(name=name, primitives=prims)],
+                materials=[dict(name='roblox_parts', pbrMetallicRoughness=dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=0, roughnessFactor=0.9))],
+                buffers=[dict(byteLength=len(binary))], bufferViews=views, accessors=accessors)
+    js = json.dumps(gltf, separators=(',', ':')).encode()
+    js += b' ' * ((-len(js)) % 4)
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(binary)))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
+        f.write(struct.pack('<II', len(binary), 0x004E4942)); f.write(binary)
+    allp = mb.pos
+    return [min(q[i] for q in allp) for i in range(3)], [max(q[i] for q in allp) for i in range(3)]
+
+
+# ---------------------------------------------------------------- collision
+def part_planes(p, origin):
+    """The part as world-space planes n.x <= d (metres), for slicing into vertical columns."""
+    hx, hy, hz = (s * 0.5 * S for s in p['size'])
+    R = p['rot']
+    c = [(p['pos'][i] - origin[i]) * S for i in range(3)]
+    ax = [(R[0], R[3], R[6]), (R[1], R[4], R[7]), (R[2], R[5], R[8])]   # local x, y, z axes in world
+    planes = []
+    def add(n, h):
+        d = sum(n[i] * c[i] for i in range(3)) + h
+        planes.append((n, d))
+    if p['cls'] in ('WedgePart', 'CornerWedgePart'):
+        add(ax[0], hx); add(tuple(-v for v in ax[0]), hx)
+        add(tuple(-v for v in ax[1]), hy); add(ax[2], hz)
+        # slope through (y=-hy, z=-hz) and (y=+hy, z=+hz): normal (0, hz, -hy) normalised
+        ln = math.hypot(hy, hz)
+        n = tuple((ax[1][i] * hz - ax[2][i] * hy) / ln for i in range(3))
+        add(n, 0.0)
+        return planes
+    if p['shape'] == 'Cylinder':
+        r = min(hy, hz)
+        add(ax[0], hx); add(tuple(-v for v in ax[0]), hx)
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            n = tuple(ax[1][i] * math.cos(a) + ax[2][i] * math.sin(a) for i in range(3))
+            add(n, r)
+        return planes
+    if p['shape'] == 'Ball':
+        r = min(hx, hy, hz) * 0.85
+        for n in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            add(n, r)
+        return planes
+    for i, h in enumerate((hx, hy, hz)):
+        add(ax[i], h); add(tuple(-v for v in ax[i]), h)
+    return planes
+
+
+def column(planes, x, z):
+    lo, hi = -1e9, 1e9
+    for n, d in planes:
+        rhs = d - n[0] * x - n[2] * z
+        if abs(n[1]) < 1e-9:
+            if rhs < 0: return None
+        elif n[1] > 0: hi = min(hi, rhs / n[1])
+        else: lo = max(lo, rhs / n[1])
+    return (lo, hi) if hi - lo > 1e-3 else None
+
+
+def is_axis_aligned(R):
+    return all(abs(v) < 1e-3 or abs(abs(v) - 1) < 1e-3 for v in R)
+
+
+def collision_boxes(p, origin):
+    """Axis-aligned boxes (centre, size) that stand in for this part's collision, in metres."""
+    planes = part_planes(p, origin)
+    # World AABB from the planes' shape: sample corners of the local box.
+    hx, hy, hz = (s * 0.5 * S for s in p['size'])
+    R = p['rot']
+    c = [(p['pos'][i] - origin[i]) * S for i in range(3)]
+    ext = [abs(R[3 * i]) * hx + abs(R[3 * i + 1]) * hy + abs(R[3 * i + 2]) * hz for i in range(3)]
+    mn = [c[i] - ext[i] for i in range(3)]; mx = [c[i] + ext[i] for i in range(3)]
+    if p['cls'] == 'Part' and p['shape'] == 'Block' and is_axis_aligned(R):
+        return [(c, [2 * e for e in ext])]
+    if max(mx[i] - mn[i] for i in range(3)) < 0.5:
+        return []                                  # small debris: walk through it
+    vol_obb = 8 * hx * hy * hz
+    vol_aabb = (mx[0] - mn[0]) * (mx[1] - mn[1]) * (mx[2] - mn[2])
+    if p['shape'] == 'Block' and p['cls'] == 'Part' and vol_aabb <= 1.6 * vol_obb:
+        return [(c, [mx[i] - mn[i] for i in range(3)])]
+    # Slice into vertical columns and merge columns whose top and bottom match (to 0.15 m).
+    span = max(mx[0] - mn[0], mx[2] - mn[2])
+    res = max(0.3, span / 24)
+    nx = max(1, int(math.ceil((mx[0] - mn[0]) / res))); nz = max(1, int(math.ceil((mx[2] - mn[2]) / res)))
+    rx = (mx[0] - mn[0]) / nx; rz = (mx[2] - mn[2]) / nz
+    q = 0.15
+    cells = {}
+    for i in range(nx):
+        for k in range(nz):
+            iv = column(planes, mn[0] + (i + 0.5) * rx, mn[2] + (k + 0.5) * rz)
+            if iv: cells[(i, k)] = (round(iv[0] / q), round(iv[1] / q))
+    out, done = [], set()
+    for (i, k) in sorted(cells, key=lambda t: (t[1], t[0])):
+        if (i, k) in done: continue
+        v = cells[(i, k)]
+        i1 = i
+        while cells.get((i1 + 1, k)) == v and (i1 + 1, k) not in done: i1 += 1
+        k1 = k
+        while all(cells.get((ii, k1 + 1)) == v and (ii, k1 + 1) not in done for ii in range(i, i1 + 1)): k1 += 1
+        for ii in range(i, i1 + 1):
+            for kk in range(k, k1 + 1): done.add((ii, kk))
+        y0, y1 = v[0] * q, v[1] * q
+        if y1 - y0 < 0.05: y1 = y0 + 0.05
+        out.append(([mn[0] + (i + i1 + 1) * rx / 2, (y0 + y1) / 2, mn[2] + (k + k1 + 1) * rz / 2],
+                    [(i1 - i + 1) * rx, y1 - y0, (k1 - k + 1) * rz]))
+    return out
+
+
+# ---------------------------------------------------------------- terrain
+def read_terrain(region):
+    path = os.path.join(WORLD, '_terrain.txt')
+    cur = None; rows = []
+    meta = None
+    for line in open(path, encoding='utf-8'):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#'): continue
+        if line.startswith('@REGION'):
+            if cur == region: break
+            _, n, w, d, x0, z0 = line.split()
+            cur = n
+            if n == region: meta = dict(w=int(w), d=int(d), x0=float(x0), z0=float(z0))
+            continue
+        if cur != region: continue
+        row = []
+        for e in line.split(' '):
+            k = 1
+            if '*' in e: e, k = e.rsplit('*', 1); k = int(k)
+            row.extend([e] * k)
+        rows.append(row)
+    return meta, rows
+
+
+def terrain(meta, rows, origin, box):
+    """Heightmap mesh + merged collision boxes over the crop box (studs: x0, x1, z0, z1)."""
+    x0, x1, z0, z1 = box
+    i0 = max(0, int((x0 - meta['x0']) / 4)); i1 = min(meta['w'] - 1, int((x1 - meta['x0']) / 4))
+    j0 = max(0, int((z0 - meta['z0']) / 4)); j1 = min(len(rows) - 1, int((z1 - meta['z0']) / 4))
+    H, M = {}, {}
+    overhangs = 0
+    for j in range(j0, j1 + 1):
+        for i in range(i0, i1 + 1):
+            e = rows[j][i]
+            if e == '.': continue
+            f = e.split(',')
+            if f[0] == 'n': continue
+            H[(i, j)] = float(f[0]); M[(i, j)] = int(f[1])
+            if 'o' in f[2:]: overhangs += 1
+    mb = MeshBuilder()
+    # Vertices at column centres; quads between four land columns.
+    def wpos(i, j):
+        return ((meta['x0'] + 4 * i - origin[0]) * S, (H[(i, j)] - origin[1]) * S, (meta['z0'] + 4 * j - origin[2]) * S)
+
+    def vnormal(i, j):
+        # Smooth shading: central differences of the neighbouring columns (studs cancel: both axes are 4-stud steps).
+        h = H[(i, j)]
+        dx = (H.get((i + 1, j), h) - H.get((i - 1, j), h)) / 8
+        dz = (H.get((i, j + 1), h) - H.get((i, j - 1), h)) / 8
+        ln = math.sqrt(dx * dx + 1 + dz * dz)
+        return (-dx / ln, 1 / ln, -dz / ln)
+    for j in range(j0, j1):
+        for i in range(i0, i1):
+            q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+            if not all(k in H for k in q): continue
+            pts = [wpos(*k) for k in q]
+            r, g, b = hex_rgb(TERRAIN_COLORS.get(M[(i, j)], '8c8268'))
+            rgba = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+            mb.add_poly(pts, [vnormal(*k) for k in q], rgba)
+    # Collision: rectangles of columns whose heights stay within 0.25 m, topped at their highest.
+    tol = 0.25 / S
+    boxes, done = [], set()
+    for j in range(j0, j1 + 1):
+        for i in range(i0, i1 + 1):
+            if (i, j) not in H or (i, j) in done: continue
+            lo = hi = H[(i, j)]
+            ie = i
+            while (ie + 1, j) in H and (ie + 1, j) not in done and max(hi, H[(ie + 1, j)]) - min(lo, H[(ie + 1, j)]) <= tol:
+                ie += 1; lo = min(lo, H[(ie, j)]); hi = max(hi, H[(ie, j)])
+            je = j
+            while True:
+                row = [(ii, je + 1) for ii in range(i, ie + 1)]
+                if not all(k in H and k not in done for k in row): break
+                nl = min(lo, *(H[k] for k in row)); nh = max(hi, *(H[k] for k in row))
+                if nh - nl > tol: break
+                lo, hi = nl, nh; je += 1
+            for ii in range(i, ie + 1):
+                for jj in range(j, je + 1): done.add((ii, jj))
+            top = (hi - origin[1]) * S; bottom = top - 3.0
+            cx = (meta['x0'] + 4 * (i + ie) / 2 - origin[0]) * S
+            cz = (meta['z0'] + 4 * (j + je) / 2 - origin[2]) * S
+            boxes.append(([cx, (top + bottom) / 2, cz], [(ie - i + 1) * 4 * S, top - bottom, (je - j + 1) * 4 * S]))
+    return mb, boxes, H, overhangs
+
+
+# ---------------------------------------------------------------- level
+def r3(v): return [round(x, 3) for x in v]
+
+
+def look_yaw(R):
+    # Roblox CFrame looks down -Z: the look vector is -(third column).
+    lx, lz = -R[2], -R[8]
+    return math.degrees(math.atan2(lx, lz))
+
+
+def convert(name):
+    cfg = LEVELS_CFG[name]
+    origin = cfg['origin']
+    lname = name.lower()
+    parts, lights = read_parts(name)
+
+    visible = [p for p in parts if p['transparency'] < 0.5]
+    zones = [p for p in parts if p['transparency'] >= 0.5 and (p['tags'] or p['attrs'])]
+    skipped_glass = sum(1 for p in parts if 0.5 <= p['transparency'] < 1)
+
+    # --- models, one per tile
+    tiles = defaultdict(list)
+    for p in visible:
+        c = [(p['pos'][i] - origin[i]) * S for i in range(3)]
+        tiles[(math.floor(c[0] / TILE), math.floor(c[2] / TILE))].append(p)
+    for f in os.listdir(MODELS):
+        if f.startswith(f'rbx_{lname}_') and f.endswith('.glb'): os.remove(os.path.join(MODELS, f))
+    decor = []
+    n = 0
+    for key in sorted(tiles):
+        mb = MeshBuilder()
+        for p in tiles[key]: add_part(mb, p, origin)
+        if not mb.idx: continue
+        model = f'rbx_{lname}_{n:02d}'; n += 1
+        mn, mx = write_glb(os.path.join(MODELS, model + '.glb'), mb, model)
+        decor.append(dict(shape='model', model=model, position=r3([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]),
+                          size=r3([mx[i] - mn[i] for i in range(3)]), turn=0, tag=model))
+
+    # --- collision
+    boxes = []
+    for p in parts:
+        if not p['collide']: continue
+        for c, s in collision_boxes(p, origin):
+            boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag=p['name']))
+
+    # --- terrain under the playable part (crop to the groups that matter, plus a margin)
+    crop_parts = [p for p in parts if p['path'].split('/')[1] in cfg['crop_groups']]
+    xs = [p['pos'][0] for p in crop_parts]; zs = [p['pos'][2] for p in crop_parts]
+    margin = 40
+    meta, rows = read_terrain(cfg['terrain'])
+    tmb, tboxes, heights, overhangs = terrain(meta, rows, origin, (min(xs) - margin, max(xs) + margin, min(zs) - margin, max(zs) + margin))
+    tmodel = f'rbx_{lname}_terrain'
+    mn, mx = write_glb(os.path.join(MODELS, tmodel + '.glb'), tmb, tmodel)
+    decor.append(dict(shape='model', model=tmodel, position=r3([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]),
+                      size=r3([mx[i] - mn[i] for i in range(3)]), turn=0, tag=tmodel))
+    for c, s in tboxes:
+        boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag='terrain'))
+
+    # --- zones and markers
+    markers = []
+    for z in zones:
+        c = [(z['pos'][i] - origin[i]) * S for i in range(3)]
+        hx, hy, hz = (s * 0.5 * S for s in z['size'])
+        R = z['rot']
+        ext = [abs(R[3 * i]) * hx + abs(R[3 * i + 1]) * hy + abs(R[3 * i + 2]) * hz for i in range(3)]
+        b = dict(position=r3(c), size=r3([2 * e for e in ext]), solid=False, hidden=True, tag=z['name'])
+        if 'Checkpoint' in z['tags'].split(','): b['checkpoint'] = True
+        boxes.append(b)
+        markers.append(dict(name=z['name'], path=z['path'], tags=z['tags'], attributes=z['attrs'], position=r3(c),
+                            size=r3([s * S for s in z['size']]), rotation=[round(v, 4) for v in R], yaw=round(look_yaw(R), 1)))
+
+    # --- lights
+    for l in lights:
+        c = [(l['pos'][i] - origin[i]) * S for i in range(3)]
+        decor.append(dict(shape='light', position=r3(c), color='#' + l['color'].upper(), radius=round(l['range'] * S, 2),
+                          intensity=round(l['brightness'], 2)))
+
+    # --- spawn: the start checkpoint's x/z, dropped onto whatever is under it
+    sp = next(z for z in zones if z['name'] == cfg['spawn'])
+    sx, sz = [(sp['pos'][i] - origin[i]) * S for i in (0, 2)]
+    sy_top = (sp['pos'][1] - origin[1]) * S + sp['size'][1] * S / 2
+    ground = max((b['position'][1] + b['size'][1] / 2 for b in boxes if b.get('solid', True)
+                  and abs(sx - b['position'][0]) <= b['size'][0] / 2 and abs(sz - b['position'][2]) <= b['size'][2] / 2
+                  and b['position'][1] + b['size'][1] / 2 <= sy_top + 0.5), default=0.0)
+    spawn = [round(sx, 3), round(ground + 0.02, 3), round(sz, 3)]
+
+    level = dict(
+        name=name, playerSpawn=spawn, playerSpawnYawDegrees=round(look_yaw(sp['rot']), 1),
+        skyColor='#C4D0E0', skyTopColor='#7FA6D6',
+        lighting=dict(sunDirection=[-0.55, 0.45, 0.7], fogStart=120, fogEnd=900),
+    )
+    write_level(os.path.join(LEVELS, lname + '.json'), level, boxes, decor, name)
+    os.makedirs(os.path.join(LEVELS, 'roblox'), exist_ok=True)
+    with open(os.path.join(LEVELS, 'roblox', lname + '_markers.json'), 'w', encoding='utf-8') as f:
+        json.dump(dict(source=f'Port/roblox/world/{name}.tsv', metresPerStud=S, originStuds=origin,
+                       transform='relic = (roblox - originStuds) * metresPerStud; same axes (y up, right-handed)',
+                       markers=markers), f, indent=1)
+    print(f'{name}: {len(parts)} parts ({len(visible)} drawn, {skipped_glass} see-through left out), {n} tile models, '
+          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(markers)} zones; '
+          f'terrain {len(heights)} columns, {overhangs} with caves/overhangs under them (top surface only); spawn {spawn}')
+
+
+def write_level(path, level, boxes, decor, name):
+    lines = [f'// Relic level converted from the Roblox world (Port/roblox/world/{name}.tsv) by Art/port_roblox_level.py.',
+             '// Edit the converter, not this file: a rerun overwrites it. Visible parts are baked into rbx_* models;',
+             '// the hidden boxes are their collision.', '{']
+    for k, v in level.items():
+        lines.append(f'  "{k}": {json.dumps(v)},')
+    for key, items in (('boxes', boxes), ('decor', decor)):
+        lines.append(f'  "{key}": [')
+        lines += [f'    {json.dumps(it)},' for it in items]
+        lines.append('  ],')
+    lines.append('}')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
+if __name__ == '__main__':
+    for nm in sys.argv[1:] or ['Prologue']:
+        convert(nm)

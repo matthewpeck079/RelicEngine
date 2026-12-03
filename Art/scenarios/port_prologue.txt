@@ -1,0 +1,15 @@
+# The Prologue, converted from the Roblox world (Art/port_roblox_level.py): it loads, the player stands on the
+# ground at the first checkpoint, and pictures from a few angles show the tower, the yard and the war zone.
+level prologue.json
+at spawn
+wait 1
+expect player.State == Grounded
+shot player
+camera 180 0.1 5
+shot player_front
+camera 40 0.35 30
+shot tower
+camera 220 0.45 45
+shot overview_high
+camera 60 0.15 30
+shot yard_side
