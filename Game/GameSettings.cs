@@ -97,7 +97,7 @@ public static class GameSettings
 
     // ---------- Movement ----------
     // Roblox port: 1 stud = 1/2.8 m (the Roblox avatar is 5 studs = 1.8 m).
-    public static float WalkSpeed = 6.07f;           // the normal pace: an Uncharted jog (the Roblox run, 17 studs/s)
+    public static float WalkSpeed = 6.07f;           // the normal pace: a jog, 17 studs/s in the Roblox game
     public static float SlowWalkSpeed = 1.79f;       // Ctrl toggles a careful walk (the Roblox walk, 5 studs/s)
     public static float TapDistance = 3.57f;         // a tap of a move key carries you at least this far (10 studs), never over an edge...
     public static float TapTime = 1.5f;              // ...given up after this long (something in the way)
@@ -196,12 +196,12 @@ public static class GameSettings
     public static float LipPreference = 0.3f;   // a lip wins over the bare wall top when both are in reach
 
     // ---------- Camera ----------
-    public static float CameraFov = 65f;                // the Roblox game's exploring lens (Uncharted 1's)
+    public static float CameraFov = 65f;                // degrees of view while exploring (the Roblox game's)
     public static float CameraDistance = 3.21f;         // behind the upper chest at level pitch (Roblox 9 studs); looking down pulls back, up draws in (ThirdPersonCamera.FollowCurve)
     public static float CameraMinDistance = 1.2f;
     public static float CameraMaxDistance = 9f;
     public static float CameraFocusHeight = 1.6f;       // orbit point: the upper chest
-    public static float CameraFollowShoulder = 0.107f;  // m right of centre while exploring (nearly centred, like Uncharted 1)
+    public static float CameraFollowShoulder = 0.107f;  // m right of centre while exploring (the player nearly centred in the frame)
     public static float ShoulderSwapFrequency = 9f;     // X swaps shoulder; how quickly the view slides across
     // Cover (Game/PlayerCover.cs) and its camera
     public static float CoverReach = 1.29f;             // how far ahead C looks for cover (3.6 studs)
