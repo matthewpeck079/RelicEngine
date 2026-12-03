@@ -135,6 +135,7 @@ public sealed partial class GameScene : Scene
     }
 
     public override Camera3D Camera => story?.CutsceneCamera ?? camera.Camera;
+    public override bool CoverWhileLoading => true;   // black while the next level loads, then the level fades in (DrawLevelFade)
     StoryDirector? story;
     internal StoryDirector? TestStory => story;
 
@@ -154,25 +155,15 @@ public sealed partial class GameScene : Scene
 
         StoryLog.Add($"Loaded \"{level.Name}\" ({levelFile})" + (loadError != null ? " FAILED: " + loadError : ""));
 
-        ClearColor = MathUtil.ParseHexColor(level.SkyColor, Color.SkyBlue);
+        if (!LightingLooks.Apply(level)) loadError ??= $"no look called \"{level.Look}\" (LightingLooks.cs)";
         LevelLoader.BuildPhysics(level, world, drawOnly, dynamicBoxes);
         if (!fromRestart) StoryState.ClearCheckpoint(levelFile);
 
-        horizon = ClearColor;
-        skyTop = MathUtil.ParseHexColor(level.SkyTopColor, horizon);
-        var sunDir = level.Lighting?.SunDirection is { Length: 3 } sd ? new Vector3(sd[0], sd[1], sd[2]) : GameSettings.SunDirection;
-        sky = new Sky(horizon, skyTop, sunDir, MathUtil.ParseHexColor(level.Lighting?.SunColor, new Color((byte)255, (byte)242, (byte)216, (byte)255)), clouds: 0.55f);
+        SetUpLook();
         decor =new DecorRenderer(level.TileMap == null ? level.Decor : level.Decor.Concat(level.TileMap.Dressing()).ToList(), horizon);
         terrain = level.TileMap != null ? new TerrainRenderer(level.TileMap) : null;
-        if (level.Lighting is { } lightingData)
-            lighting = new WorldLighting(lightingData, horizon);
         DecorRenderer.ShowHelpers = false;
-        if (level.Lighting != null)
-        {
-            LightEngine.Configure(level);   // shadows, sky bounce, placed lights
-        }
         post = new PostProcess();           // AO, bloom, sun shafts, tone mapping (levels with lighting)
-        ModelShading.Configure(level.Lighting, horizon); // Blender models share the level's lighting
         ambience = Ambience.For(level, world, horizon);
         foliage = level.Foliage != null ? new FoliageRenderer(level) : null;
 
@@ -357,6 +348,42 @@ public sealed partial class GameScene : Scene
         camera.Yaw = yawDegrees * MathF.PI / 180f + MathF.PI;
         camera.Pitch = pitch;
         ambience?.SendFlock();
+    }
+
+    /// <summary>Sky, sun, fog and grade from the level's data (at load, and again when SetLook changes it).</summary>
+    void SetUpLook()
+    {
+        ClearColor = horizon = MathUtil.ParseHexColor(level.SkyColor, Color.SkyBlue);
+        skyTop = MathUtil.ParseHexColor(level.SkyTopColor, horizon);
+        var sunDir = level.Lighting?.SunDirection is { Length: 3 } sd ? new Vector3(sd[0], sd[1], sd[2]) : GameSettings.SunDirection;
+        sky?.Unload();
+        sky = new Sky(horizon, skyTop, sunDir, MathUtil.ParseHexColor(level.Lighting?.SunColor, new Color((byte)255, (byte)242, (byte)216, (byte)255)), clouds: 0.55f);
+        lighting?.Unload();
+        lighting = level.Lighting is { } lightingData ? new WorldLighting(lightingData, horizon) : null;
+        if (level.Lighting != null) LightEngine.Configure(level);   // shadows, sky bounce, placed lights
+        ModelShading.Configure(level.Lighting, horizon); // Blender models share the level's lighting
+        water?.SetLook(MathUtil.ParseHexColor(level.WaterDeepColor, Color.DarkBlue), MathUtil.ParseHexColor(level.WaterShallowColor, Color.Blue),
+                       horizon, level.Lighting?.FogStart, level.Lighting?.FogEnd);
+    }
+
+    /// <summary>A new chapter's lighting mid-level (LightingLooks: "Jungle", "Desert"...). False if there's no such look.</summary>
+    internal bool SetLook(string name)
+    {
+        string? was = level.Look;
+        level.Look = name;
+        if (!LightingLooks.Apply(level)) { level.Look = was; return false; }
+        SetUpLook();
+        StoryLog.Add($"Look: {name}");
+        return true;
+    }
+
+    /// <summary>The living background changes mid-level ("jungle", "sea", or null for none), like the look.</summary>
+    internal void SetAmbience(string? name)
+    {
+        ambience?.Unload();
+        level.Ambience = name;
+        ambience = Ambience.For(level, world, horizon);
+        StoryLog.Add($"Ambience: {name ?? "none"}");
     }
 
     void Restart()

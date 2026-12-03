@@ -55,6 +55,12 @@ public sealed class Ambience
         public float Phase;
     }
 
+    sealed class Firefly
+    {
+        public Vector3 Pos, Vel;
+        public float Age, Life;
+    }
+
     static readonly Color[] LeafColors =
     {
         new((byte)150, (byte)120, (byte)60, (byte)255),
@@ -71,7 +77,19 @@ public sealed class Ambience
         (new((byte)236, (byte)140, (byte)36, (byte)255), new((byte)40, (byte)26, (byte)18, (byte)255)),   // orange
         (new((byte)240, (byte)212, (byte)80, (byte)255), new((byte)60, (byte)48, (byte)20, (byte)255)),   // yellow
         (new((byte)238, (byte)236, (byte)222, (byte)255), new((byte)70, (byte)70, (byte)66, (byte)255)),  // white
+        (new((byte)70, (byte)210, (byte)160, (byte)255), new((byte)20, (byte)44, (byte)36, (byte)255)),   // teal
     };
+
+    // Fireflies blink three times in a life: (time 0-1, glow 0-1), from the Roblox game's particle curve.
+    static readonly (float T, float Glow)[] Blink =
+        { (0f, 0f), (0.08f, 0.95f), (0.2f, 0.05f), (0.38f, 0f), (0.46f, 0.9f), (0.58f, 0.05f), (0.74f, 0f), (0.82f, 0.85f), (1f, 0f) };
+
+    static float BlinkAt(float t)
+    {
+        for (int i = 1; i < Blink.Length; i++)
+            if (t <= Blink[i].T) return MathUtil.Lerp(Blink[i - 1].Glow, Blink[i].Glow, (t - Blink[i - 1].T) / (Blink[i].T - Blink[i - 1].T));
+        return 0f;
+    }
 
     static readonly Vector3 Wind = Vector3.Normalize(new Vector3(0.8f, 0f, 0.35f));
 
@@ -81,6 +99,9 @@ public sealed class Ambience
     readonly Butterfly[] butterflies;
     readonly Wisp[] wisps;
     readonly Mote[] motes;
+    readonly Firefly[] fireflies;
+    readonly List<float[]> off;
+    float flyGround, flyGroundTimer;
     readonly Gull[] gulls;
     readonly List<Bird> flock = new();
     readonly Color mistColor, horizon;
@@ -108,6 +129,8 @@ public sealed class Ambience
         butterflies = new Butterfly[sea ? 0 : GameSettings.AmbienceButterflies];
         wisps = new Wisp[sea ? 0 : GameSettings.AmbienceWisps];
         motes = new Mote[sea ? 0 : GameSettings.AmbienceMotes];
+        fireflies = new Firefly[sea ? 0 : GameSettings.AmbienceFireflies];
+        off = level.AmbienceOff;
         gulls = new Gull[sea ? GameSettings.AmbienceGulls : 0];
         gullCenter = LevelLoader.ToVector3(level.PlayerSpawn);   // over the boat
         for (int i = 0; i < gulls.Length; i++)
@@ -172,8 +195,12 @@ public sealed class Ambience
             for (int i = 0; i < butterflies.Length; i++) { butterflies[i] = new Butterfly(); SpawnButterfly(butterflies[i]); }
             for (int i = 0; i < wisps.Length; i++) { wisps[i] = new Wisp(); SpawnWisp(wisps[i], R(0f, 1f)); }
             for (int i = 0; i < motes.Length; i++) { motes[i] = new Mote(); SpawnMote(motes[i]); }
+            flyGround = GroundAt(center.X, center.Z, center.Y + 2f);
+            for (int i = 0; i < fireflies.Length; i++) { fireflies[i] = new Firefly(); SpawnFirefly(fireflies[i], R(0f, 1f)); }
         }
-        if (dt <= 0f) return;
+        // Indoors (the level's ambienceOff boxes) it all stops and nothing is drawn; things drifted out of range respawn after.
+        Off = InsideAny(off, cameraPos);
+        if (dt <= 0f || Off) return;
         time += dt;
 
         UpdateLeaves(dt);
@@ -182,6 +209,42 @@ public sealed class Ambience
         foreach (var g in gulls) g.Angle += g.Speed * dt;
         UpdateWisps(dt);
         UpdateMotes(dt);
+        UpdateFireflies(dt);
+    }
+
+    /// <summary>Is p inside any of these boxes [x0, y0, z0, x1, y1, z1] (corners either way round)?</summary>
+    public static bool InsideAny(IEnumerable<float[]> boxes, Vector3 p) => boxes.Any(b => b.Length >= 6
+        && p.X > MathF.Min(b[0], b[3]) && p.X < MathF.Max(b[0], b[3])
+        && p.Y > MathF.Min(b[1], b[4]) && p.Y < MathF.Max(b[1], b[4])
+        && p.Z > MathF.Min(b[2], b[5]) && p.Z < MathF.Max(b[2], b[5]));
+
+    /// <summary>The camera is in one of the level's ambienceOff boxes (indoors): no ambience.</summary>
+    public bool Off { get; private set; }
+    public int FirefliesGlowing => started ? fireflies.Count(f => BlinkAt(f.Age / f.Life) > 0.3f) : 0;
+
+    void SpawnFirefly(Firefly f, float age01)
+    {
+        // A box 14 x 1.7 x 14 m round the camera, low over the ground under it.
+        f.Pos = center + new Vector3(R(-7f, 7f), 0f, R(-7f, 7f));
+        f.Pos.Y = flyGround + GameSettings.AmbienceFireflyHeight + R(-0.85f, 0.85f);
+        float a = R(0f, MathF.Tau);
+        f.Vel = new Vector3(MathF.Cos(a), R(-0.3f, 0.3f), MathF.Sin(a)) * R(0.08f, 0.25f);
+        f.Life = R(4f, 7f);
+        f.Age = f.Life * age01;
+    }
+
+    void UpdateFireflies(float dt)
+    {
+        flyGroundTimer -= dt;
+        if (flyGroundTimer <= 0f) { flyGroundTimer = 0.4f; flyGround = GroundAt(center.X, center.Z, center.Y + 2f); }
+        foreach (var f in fireflies)
+        {
+            f.Age += dt;
+            f.Vel *= MathF.Exp(-0.8f * dt);                      // drag
+            f.Vel.Y += 0.022f * dt;                              // a slow rise
+            f.Pos += f.Vel * dt;
+            if (f.Age >= f.Life || Flat(f.Pos, center) > 10f) SpawnFirefly(f, 0f);
+        }
     }
 
     void SpawnLeaf(FallingLeaf l, bool anyHeight)
@@ -348,7 +411,7 @@ public sealed class Ambience
     /// <summary>Solid things (leaves, butterflies): drawn with the level's light and fog.</summary>
     public void Draw(Camera3D camera)
     {
-        if (!DevTools.Ambience || !started) return;
+        if (!DevTools.Ambience || !started || Off) return;
         Rlgl.DrawRenderBatchActive();
         Rlgl.DisableBackfaceCulling();
 
@@ -373,7 +436,7 @@ public sealed class Ambience
             if (!Culling.InView(camera, bf.Pos, 0.3f, 22f)) continue;
             Vector3 f = bf.Vel.LengthSquared() > 1e-4f ? Vector3.Normalize(new Vector3(bf.Vel.X, 0f, bf.Vel.Z)) : Vector3.UnitX;
             Vector3 right = Vector3.Cross(f, Vector3.UnitY);
-            float flap = 0.25f + 1.05f * MathF.Abs(MathF.Sin(time * 11f + bf.Phase)); // wings beat up from flat to nearly closed
+            float flap = 0.25f + 1.05f * MathF.Abs(MathF.Sin(time * 9f * MathF.PI + bf.Phase)); // wings beat up from flat to nearly closed, 9 a second
             for (int side = -1; side <= 1; side += 2)
             {
                 Vector3 wing = right * (side * MathF.Cos(flap)) + Vector3.UnitY * MathF.Sin(flap);
@@ -395,7 +458,7 @@ public sealed class Ambience
     /// <summary>See-through things (mist wisps, pollen) and the birds against the sky. Call after the solid pass.</summary>
     public void DrawTransparent(Camera3D camera)
     {
-        if (!DevTools.Ambience || !started) return;
+        if (!DevTools.Ambience || !started || Off) return;
 
         // Birds: dark shapes against the sky, paling with distance like everything else.
         Rlgl.DisableBackfaceCulling();
@@ -446,6 +509,15 @@ public sealed class Ambience
         {
             float tw = 0.3f + 0.7f * MathF.Max(0f, MathF.Sin(time * 2.3f + m.Phase * 3f));
             DrawSphereEx(m.Pos, 0.014f, 3, 4, new Color((byte)255, (byte)245, (byte)210, (byte)(120 * tw)));
+        }
+        // Fireflies: yellow-green glows low over the floor, each blinking three times before it's gone.
+        foreach (var f in fireflies)
+        {
+            float glow = BlinkAt(f.Age / f.Life);
+            if (glow < 0.02f || !Culling.InView(camera, f.Pos, 0.1f, 12f)) continue;
+            var c = new Color((byte)206, (byte)255, (byte)110, (byte)(255 * glow));
+            DrawBillboard(camera, soft, f.Pos, GameSettings.AmbienceFireflySize * 2.5f, c);   // the soft halo
+            DrawSphereEx(f.Pos, GameSettings.AmbienceFireflySize * 0.25f, 3, 4, c);          // the bright core
         }
         EndBlendMode();
         Rlgl.EnableDepthMask();

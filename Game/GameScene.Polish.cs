@@ -216,8 +216,15 @@ public sealed partial class GameScene
         string mag = shooting.Magazine.ToString(), reserve = "/ " + shooting.Reserve;
         float rw = HudStyle.Measure(reserve, 24, bold: true), mw = HudStyle.Measure(mag, 52, bold: true);
         bool empty = shooting.Magazine == 0;
+        bool low = shooting.Magazine <= shooting.CurrentWeapon.MagazineSize / 4;   // running low: the count warns before it's empty
         HudStyle.Text(reserve, right - rw, bottom - HudStyle.Px(32), 24, HudStyle.Fade(HudStyle.Dim, a), bold: true);
-        HudStyle.Text(mag, right - rw - HudStyle.Px(8) - mw, bottom - HudStyle.Px(64), 52, HudStyle.Fade(empty ? HudStyle.Danger : HudStyle.Ink, a), bold: true);
+        HudStyle.Text(mag, right - rw - HudStyle.Px(8) - mw, bottom - HudStyle.Px(64), 52, HudStyle.Fade(low ? HudStyle.Danger : HudStyle.Ink, a), bold: true);
+        if (Hud.Grenades >= 0)
+        {
+            string g = Hud.Grenades == 1 ? "1 GRENADE" : $"{Hud.Grenades} GRENADES";
+            float gw = HudStyle.Measure(g, 13, bold: true, tracking: 2.5f);
+            HudStyle.Text(g, right - gw, bottom - HudStyle.Px(110), 13, HudStyle.Fade(Hud.Grenades > 0 ? HudStyle.Dim : HudStyle.Danger, a), bold: true, tracking: 2.5f);
+        }
         string name = shooting.CurrentWeapon.Name.ToUpperInvariant();
         float nw = HudStyle.Measure(name, 15, bold: true, tracking: 3f);
         HudStyle.Text(name, right - nw, bottom - HudStyle.Px(88), 15, HudStyle.Fade(HudStyle.Gold, a), bold: true, tracking: 3f);

@@ -1,0 +1,18 @@
+# Per-area lighting (Game/LightingLooks.cs), the system the Roblox game used per chapter: the same view in the test
+# level's own light, then each ported look swapped in mid-level (GameScene.SetLook, what a level's "look" does at
+# load). The level keeps its own mist, shadows and AO through every look.
+level test_level.json
+at -36 0.05 70
+face 0.3 1
+camera 0 0.15 5
+waituntil player.State == Grounded 2
+expect scene.CoverWhileLoading == true   # the next level loads behind black, then fades in (the loading cover)
+shot own
+lighting Place
+expect level.Lighting.FogEnd ~ 176 0.5
+expect level.Look == Place
+shot place                               # the Roblox place as it loads: blue-grey haze, 16:36
+lighting Desert
+expect level.Lighting.Contrast ~ 1.22 0.01
+expect level.Lighting.SunStrength ~ 0.89 0.01
+shot desert                              # the Prologue: low gold sun through dust, colour drained a little

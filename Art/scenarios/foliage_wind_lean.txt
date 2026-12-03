@@ -1,0 +1,16 @@
+# Foliage in the breeze as the Roblox game moves it (FoliageController -> the foliage shader): every blade sways on its
+# own beat AND leans downwind while it does (the breeze from -x, a little -z), not just rocking about upright. The test
+# level's foliage patch from the side, across the wind, a moment apart; then walking through still parts it.
+level test_level.json
+at -36 0.05 76
+face 0 1
+camera 90 0.1 4
+waituntil player.State == Grounded 2
+shot lean_a
+wait 0.7
+shot lean_b
+hold forward
+wait 0.6
+release all
+expect game.foliage.MovingCount > 0      # bodies still push the plants aside, and they spring back
+shot pushed

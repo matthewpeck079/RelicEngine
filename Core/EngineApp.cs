@@ -98,6 +98,16 @@ public sealed class EngineApp
         CloseWindow();
     }
 
+    /// <summary>
+    /// The last frame before a scene change stays on screen while the next scene loads: black, for scenes that ask
+    /// (the game: it then fades in from black, so the world never flashes frozen mid-load).
+    /// shortcut: loading blocks the loop, so there's no spinner for slow loads; upgrade if levels ever load in the background.
+    /// </summary>
+    void DrawLoadingCover(Scene scene)
+    {
+        if (pendingScene != null && scene.CoverWhileLoading) DrawRectangle(0, 0, 1 << 15, 1 << 15, Color.Black);
+    }
+
     void Frame(ref float accumulator, float step, ref int frame)
     {
         var scene = this.scene!;
@@ -135,6 +145,7 @@ public sealed class EngineApp
                     BeginTextureMode(target);
                     ClearBackground(scene.ClearColor);
                     scene.Draw(alpha);
+                    DrawLoadingCover(scene);
                     EndTextureMode();
                 }
                 using (Profiler.Measure("frame: present (waits for the GPU)"))
@@ -149,6 +160,7 @@ public sealed class EngineApp
                 ClearBackground(scene.ClearColor);
                 using (Profiler.Measure("frame: draw"))
                     scene.Draw(alpha);
+                DrawLoadingCover(scene);
                 using (Profiler.Measure("frame: present (waits for the GPU)"))
                     EndDrawing();
             }

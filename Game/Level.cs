@@ -37,6 +37,8 @@ public sealed class LevelData
     public TileMapData? TileMap { get; set; }                // ground, hills, walls and holes drawn with the editor's Draw tool
     public List<float[]> AmmoPickups { get; set; } = new();  // ammo lying around: walk over it to pick it up
     public string? Ambience { get; set; }                    // living background: "jungle" (falling leaves, butterflies, birds, mist), "sea" (gulls); null = none
+    public List<float[]> AmbienceOff { get; set; } = new();  // boxes [x0, y0, z0, x1, y1, z1] where it all stops: indoors, under the hill
+    public string? Look { get; set; }                        // a lighting preset (LightingLooks: "Jungle", "Desert", "OceanNight", "Place") over sky, lighting and water
     // Painted foliage (the editor's Foliage tool): per kind (FoliageTypes), a list of plants [x, y, z, size, yaw]
     public Dictionary<string, List<float[]>>? Foliage { get; set; }
     public List<MarkerData> Markers { get; set; } = new();   // named spots: cutscene cameras, where the hero stands (Content/story.json names them)

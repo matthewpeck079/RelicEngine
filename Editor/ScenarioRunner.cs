@@ -298,6 +298,20 @@ public static class ScenarioRunner
                     Log(string.Join(' ', w) + ": " + strip.Describe());
                     break;
 
+                case "lighting":
+                    if (game == null || w.Length < 2) { error = "lighting needs a game and a name from LightingLooks.cs"; break; }
+                    if (!game.SetLook(w[1])) { error = $"no look called {w[1]} ({string.Join(", ", LightingLooks.All.Keys)})"; break; }
+                    Log($"lighting {w[1]}");
+                    wait = 2;   // the shadow cache rebuilds with the new sun
+                    break;
+
+                case "ambience":
+                    if (game == null || w.Length < 2) { error = "ambience needs a game and jungle, sea or none"; break; }
+                    game.SetAmbience(w[1] == "none" ? null : w[1]);
+                    Log($"ambience {w[1]}");
+                    wait = 1;
+                    break;
+
                 case "debugdraw":
                     DebugDraw.On = w.Length < 2 || w[1] != "off";
                     Log(string.Join(' ', w));

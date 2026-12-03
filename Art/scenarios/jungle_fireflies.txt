@@ -1,0 +1,17 @@
+# Fireflies, ported from the Roblox game's ambience (Game/Ambience.cs): blinking glows low over the floor round the
+# camera, three blinks each before they're gone, joining the leaves, butterflies, mist and pollen Relic already had.
+# The test level has no ambience, so it's switched on here (GameScene.SetAmbience).
+level test_level.json
+at -36 0.05 70
+face 0.3 1
+camera 0 0.05 3
+waituntil player.State == Grounded 2
+ambience jungle
+wait 2
+expect game.ambience.Off == false
+expect game.ambience.FirefliesGlowing >= 5
+expect game.ambience.Butterflies == 6
+shot fireflies
+set AmbienceFireflySize 0.12
+wait 0.1
+shot fireflies_big                       # twice the size, to see where they are

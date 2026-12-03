@@ -1,0 +1,18 @@
+Scenario foliage_wind_lean.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -36 0.05 76                     player at -36.00 0.05 76.00, Airborne
+    32    0.533s  line 6   face 0 1                           player at -36.00 0.05 76.00, Airborne
+    32    0.533s  line 7   camera 90 0.1 4                    player at -36.00 0.05 76.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 76.00, Grounded
+    52    0.867s  line 9   shot lean_a                        player at -36.00 0.00 76.00, Grounded
+    52    0.867s  line 10  wait 0.7                           player at -36.00 0.00 76.00, Grounded
+    94    1.567s  line 11  shot lean_b                        player at -36.00 0.00 76.00, Grounded
+    94    1.567s  line 12  hold forward                       player at -36.00 0.00 76.00, Grounded
+    95    1.583s  line 13  wait 0.6                           player at -35.99 0.00 76.00, Grounded
+   131    2.183s  line 14  release all                        player at -32.79 0.00 76.00, Grounded
+   131    2.183s  line 15  PASS game.foliage.MovingCount > 0  player at -32.79 0.00 76.00, Grounded
+   131    2.183s  line 16  shot pushed                        player at -32.79 0.00 76.00, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

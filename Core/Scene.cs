@@ -55,6 +55,9 @@ public abstract class Scene
     public virtual void Load() { }
     public virtual void Unload() { }
 
+    /// <summary>The loading cover: while the next scene loads, show black, not this scene's last frame frozen.</summary>
+    public virtual bool CoverWhileLoading => false;
+
     /// <summary>
     /// Small fingerprints of the scene's state, up to Recorder.HashParts of them (named by StateHashNames). Recordings
     /// keep them twice a frame, so a replay that goes differently says the frame, the step and the part where it

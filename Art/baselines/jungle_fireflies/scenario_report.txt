@@ -1,0 +1,19 @@
+Scenario jungle_fireflies.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -36 0.05 70                     player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 6   face 0.3 1                         player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 7   camera 0 0.05 3                    player at -36.00 0.05 70.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 70.00, Grounded
+    52    0.867s  line 9   ambience jungle                    player at -36.00 0.00 70.00, Grounded
+    53    0.883s  line 10  wait 2                             player at -36.00 0.00 70.00, Grounded
+   173    2.883s  line 11  PASS game.ambience.Off == false    player at -36.00 0.00 70.00, Grounded
+   173    2.883s  line 12  PASS game.ambience.FirefliesGlowing >= 5 player at -36.00 0.00 70.00, Grounded
+   173    2.883s  line 13  PASS game.ambience.Butterflies == 6 player at -36.00 0.00 70.00, Grounded
+   173    2.883s  line 14  shot fireflies                     player at -36.00 0.00 70.00, Grounded
+   173    2.883s  line 15  set AmbienceFireflySize 0.06 -> 0.12 player at -36.00 0.00 70.00, Grounded
+   173    2.883s  line 16  wait 0.1                           player at -36.00 0.00 70.00, Grounded
+   179    2.983s  line 17  shot fireflies_big                 player at -36.00 0.00 70.00, Grounded
+
+Expectations: 4 passed, 0 failed.
+Done.

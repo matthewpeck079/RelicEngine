@@ -10,6 +10,8 @@ namespace RelicEngine.Game;
 /// </summary>
 public static class Hud
 {
+    /// <summary>Grenades carried, shown with the ammo; -1 = this game has none (nothing shown). Set by whatever throws them.</summary>
+    public static int Grenades = -1;
 
     static string subtitle = "";
     static float subtitleTimer;
