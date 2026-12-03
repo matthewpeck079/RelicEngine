@@ -134,7 +134,8 @@ expect player.Leaps == 5
 expect player.Position.Y ~ 1.5 0.02
 
 # 10. Off the top of a drainpipe onto a ledge beside it (the Roblox climber's poleTopExit): climb the pipe, keep
-#     pushing up at its top, and the climber reaches across to the pipe-ledge 0.8 m to the right.
+#     pushing up at its top, and the climber reaches across to the pipe-ledge 0.8 m to the right; a post clips the spot
+#     straight across by 7 cm, so the hands go 0.1 m further along the ledge.
 at 18.0 0.05 2.0
 face 0 -1
 camera 0
@@ -147,6 +148,6 @@ release all
 camera 90
 wait 0.4
 stop
-expect player.Position.X ~ 18.7 0.02
+expect player.Position.X ~ 18.8 0.02
 expect player.Position.Y ~ 2.2 0.02
 shot pipe_top_side

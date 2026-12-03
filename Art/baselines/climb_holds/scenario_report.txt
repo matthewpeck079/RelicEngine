@@ -128,22 +128,22 @@ Scenario climb_holds.txt
    733   12.217s  line 132 PASS player.State == Hanging       player at 11.50 1.50 2.35, Hanging
    733   12.217s  line 133 PASS player.Leaps == 5             player at 11.50 1.50 2.35, Hanging
    733   12.217s  line 134 PASS player.Position.Y ~ 1.5       player at 11.50 1.50 2.35, Hanging
-   733   12.217s  line 138 at 18.0 0.05 2.0                   player at 18.00 0.05 2.00, Airborne
-   734   12.233s  line 139 face 0 -1                          player at 18.00 0.05 2.00, Airborne
-   734   12.233s  line 140 camera 0                           player at 18.00 0.05 2.00, Airborne
-   754   12.567s  line 141 wait 0.3                           player at 18.00 0.00 2.00, Grounded
-   772   12.867s  line 142 record pipe_top every 3: cropped round the player (285x356 px) player at 18.00 0.00 2.00, Grounded
-   772   12.867s  line 143 hold forward                       player at 18.00 0.00 2.00, Grounded
-   785   13.083s  line 144 waitfor OnPole: 12 frames          player at 18.00 0.05 0.89, OnPole
-   856   14.267s  line 145 PASS waituntil player.State == Hanging: 71 frames player at 18.00 2.06 0.89, Hanging
-   856   14.267s  line 146 release all                        player at 18.00 2.06 0.89, Hanging
-   856   14.267s  line 147 camera 90                          player at 18.00 2.06 0.89, Hanging
-   876   14.600s  line 148 wait 0.4                           player at 18.70 2.20 0.65, Hanging
-   900   15.000s  line 149 stop pipe_top                      player at 18.70 2.20 0.65, Hanging
+   733   12.217s  line 139 at 18.0 0.05 2.0                   player at 18.00 0.05 2.00, Airborne
+   734   12.233s  line 140 face 0 -1                          player at 18.00 0.05 2.00, Airborne
+   734   12.233s  line 141 camera 0                           player at 18.00 0.05 2.00, Airborne
+   754   12.567s  line 142 wait 0.3                           player at 18.00 0.00 2.00, Grounded
+   772   12.867s  line 143 record pipe_top every 3: cropped round the player (285x356 px) player at 18.00 0.00 2.00, Grounded
+   772   12.867s  line 144 hold forward                       player at 18.00 0.00 2.00, Grounded
+   785   13.083s  line 145 waitfor OnPole: 12 frames          player at 18.00 0.05 0.89, OnPole
+   856   14.267s  line 146 PASS waituntil player.State == Hanging: 71 frames player at 18.00 2.06 0.89, Hanging
+   856   14.267s  line 147 release all                        player at 18.00 2.06 0.89, Hanging
+   856   14.267s  line 148 camera 90                          player at 18.00 2.06 0.89, Hanging
+   876   14.600s  line 149 wait 0.4                           player at 18.80 2.20 0.65, Hanging
+   900   15.000s  line 150 stop pipe_top                      player at 18.80 2.20 0.65, Hanging
        strip pipe_top.png: 6 rows x 8
-   900   15.000s  line 150 PASS player.Position.X ~ 18.7      player at 18.70 2.20 0.65, Hanging
-   900   15.000s  line 151 PASS player.Position.Y ~ 2.2       player at 18.70 2.20 0.65, Hanging
-   900   15.000s  line 152 shot pipe_top_side                 player at 18.70 2.20 0.65, Hanging
+   900   15.000s  line 151 PASS player.Position.X ~ 18.8      player at 18.80 2.20 0.65, Hanging
+   900   15.000s  line 152 PASS player.Position.Y ~ 2.2       player at 18.80 2.20 0.65, Hanging
+   900   15.000s  line 153 shot pipe_top_side                 player at 18.80 2.20 0.65, Hanging
 
 Expectations: 32 passed, 0 failed.
 Done.

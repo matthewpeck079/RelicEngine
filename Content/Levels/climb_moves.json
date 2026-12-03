@@ -33,6 +33,9 @@
     // A drainpipe up the rock wall with a ledge beside its top: at the top, push up (or jump) to reach across onto it.
     {"position": [18.0, 1.85, 0.4], "size": [0.18, 3.5, 0.18], "color": "#5E6B6E", "tag": "pipe", "style": "pipe", "solid": false, "blocksCamera": false},
     {"position": [18.9, 3.8, 0.15], "size": [0.8, 0.2, 0.3], "color": "#C2B59B", "tag": "pipe-ledge", "climbable": true},
+    // A post between them (like the prologue tower's corner pier): hanging straight across would clip it by 7 cm,
+    // so the climber reaches 0.1 m further along the ledge.
+    {"position": [18.31, 3.1, 0.4], "size": [0.22, 2.2, 0.2], "color": "#8A7F70", "tag": "pipe-post"},
 
     // Behind rock-0, 2.4 m across the gap: a wall facing it with a ledge (jump + away leaps round onto it). Nothing is
     // behind rock-2, so jump + away there kicks off the wall.

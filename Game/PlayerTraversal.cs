@@ -815,8 +815,16 @@ public sealed partial class Player
                 Vector3 to = new Vector3(Position.X, 0f, Position.Z) - face;
                 float d = to.Length();
                 if (Vector3.Dot(to, n) <= 0f || d > R + 0.82f) continue;   // on the face's open side, and in reach
-                Vector3 hang = HangPosition(c, n, Position);
-                if (!world.IsBoxFree(hang, R, H)) continue;
+                // Straight across, or slid along the ledge (0.1 m steps, within reach) past a pier or post in the way.
+                Vector3 along = Vector3.Cross(n, Vector3.UnitY), hang = default;
+                bool free = false;
+                for (int k = 0; k <= 16 && !free; k++)
+                {
+                    float s = (k + 1) / 2 * 0.1f * (k % 2 == 0 ? 1f : -1f);
+                    hang = HangPosition(c, n, Position + along * s);
+                    free = new Vector2(hang.X - Position.X, hang.Z - Position.Z).Length() <= R + 0.82f + 0.4f && world.IsBoxFree(hang, R, H);
+                }
+                if (!free) continue;
                 d -= c.LedgeNormal != Vector3.Zero ? GameSettings.LipPreference : 0f;
                 if (d < bestD) { bestD = d; best = new Hold(c, n, hang); }
             }
