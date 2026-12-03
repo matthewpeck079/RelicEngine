@@ -132,3 +132,21 @@ wait 0.6
 expect player.State == Hanging
 expect player.Leaps == 5
 expect player.Position.Y ~ 1.5 0.02
+
+# 10. Off the top of a drainpipe onto a ledge beside it (the Roblox climber's poleTopExit): climb the pipe, keep
+#     pushing up at its top, and the climber reaches across to the pipe-ledge 0.8 m to the right.
+at 18.0 0.05 2.0
+face 0 -1
+camera 0
+wait 0.3
+record pipe_top every 3
+hold forward
+waitfor onpole 2
+waituntil player.State == Hanging 4
+release all
+camera 90
+wait 0.4
+stop
+expect player.Position.X ~ 18.7 0.02
+expect player.Position.Y ~ 2.2 0.02
+shot pipe_top_side

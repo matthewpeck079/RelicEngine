@@ -700,6 +700,7 @@ public sealed partial class Player
             Velocity = poleNormal * 0.8f;
             return;
         }
+        if (jumpRequested && Position.Y >= top - 0.05f && TryPoleTopLedge()) return;   // jump at the top: onto a ledge in reach
         if (jumpRequested)
         {
             Vector3 wish = WishDirection();
@@ -737,8 +738,8 @@ public sealed partial class Player
         {
             y = top;
             poleSpeed = MathF.Max(0f, poleSpeed) * 0f;
-            // At the top, pushing up: climb off onto what's there (the top of a ladder, a roof).
-            if (moveInput.Y > 0.5f && TryClimbOffTop(f)) return;
+            // At the top, pushing up: climb off onto what's there (the top of a ladder, a roof), or onto a ledge beside it.
+            if (moveInput.Y > 0.5f && (TryClimbOffTop(f) || TryPoleTopLedge())) return;
         }
         if (poleSpeed < 0f && (y <= b.Min.Y - 0.05f || world.Raycast(Position + new Vector3(0, 0.1f, 0), -Vector3.UnitY, 0.15f - poleSpeed * dt, out _, out _, c => c.Solid)))
         {
@@ -780,6 +781,45 @@ public sealed partial class Player
         climbTimer = 0f;
         ledgeNormal = poleNormal;
         State = PlayerState.ClimbingUp;
+        return true;
+    }
+
+    /// <summary>
+    /// At the top of a pipe or ladder: a ledge within reach in any direction (the Roblox climber's poleTopExit: its
+    /// face within 0.82 m, its top from 0.5 m below the hands to 0.57 m above) is reached across to and hung from.
+    /// </summary>
+    bool TryPoleTopLedge()
+    {
+        float hands = Position.Y + GameSettings.HangHandHeight;
+        Hold? best = null;
+        float bestD = float.MaxValue;
+        foreach (var c in world.Colliders)
+        {
+            if (!c.Climbable || c.Fallen || Blocked(c) || c.Bounds.Max.Y < hands - 0.5f || c.Bounds.Max.Y > hands + 0.57f) continue;
+            foreach (var n in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ })
+            {
+                if (!IsHold(c, n)) continue;
+                var b = c.Bounds;
+                Vector3 face = new(Math.Clamp(Position.X, b.Min.X, b.Max.X), 0f, Math.Clamp(Position.Z, b.Min.Z, b.Max.Z));
+                Vector3 to = new Vector3(Position.X, 0f, Position.Z) - face;
+                float d = to.Length();
+                if (Vector3.Dot(to, n) <= 0f || d > R + 0.82f) continue;   // on the face's open side, and in reach
+                Vector3 hang = HangPosition(c, n, Position);
+                if (!world.IsBoxFree(hang, R, H)) continue;
+                d -= c.LedgeNormal != Vector3.Zero ? GameSettings.LipPreference : 0f;
+                if (d < bestD) { bestD = d; best = new Hold(c, n, hang); }
+            }
+        }
+        if (best is not Hold h) return false;
+        LeaveFeature(0.5f);
+        Ledge = h.C;
+        ledgeNormal = h.N;
+        Velocity = Vector3.Zero;
+        shimmyVelocity = 0f;
+        climbHold = 0f;
+        State = PlayerState.Hanging;
+        StartMove(h.Hang, 0.3f, null, arc: 0.12f, face: -h.N);   // Roblox: 0.3 s with a 0.35-stud lift
+        Leaps++;
         return true;
     }
 
