@@ -20,6 +20,7 @@ public static class GameActions
     public const string Weapon1 = "Weapon1";
     public const string Weapon2 = "Weapon2";
     public const string NextWeapon = "NextWeapon";
+    public const string Grenade = "Grenade";
     public const string ReleaseMouse = "ReleaseMouse";
     public const string ToggleDebug = "ToggleDebug";
     public const string ToggleColliders = "ToggleColliders";
@@ -47,6 +48,7 @@ public static class GameActions
         Input.Bind(Weapon1, KeyboardKey.One);
         Input.Bind(Weapon2, KeyboardKey.Two);
         Input.Bind(NextWeapon, KeyboardKey.Q);
+        Input.Bind(Grenade, KeyboardKey.G);   // (the Roblox game also had L1; Input has no gamepad yet)
         Input.Bind(ReleaseMouse, KeyboardKey.Escape);
         Input.Bind(ToggleDebug, KeyboardKey.F1);
         Input.Bind(ToggleColliders, KeyboardKey.F2);

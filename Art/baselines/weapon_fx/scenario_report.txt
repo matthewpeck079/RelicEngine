@@ -1,0 +1,47 @@
+Scenario weapon_fx.txt
+
+    31    0.517s  line 6   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set FaceCamera True -> False       player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   set GunVisibleAfterShot 0.6 -> 30  player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 9   at -15 0.05 -66.5                  player at -15.00 0.05 -66.50, Airborne
+    32    0.533s  line 10  face 0 -1                          player at -15.00 0.05 -66.50, Airborne
+    35    0.583s  line 11  PASS waituntil player.State == Grounded: 3 frames player at -15.00 0.00 -66.50, Grounded
+    35    0.583s  line 12  press weapon2                      player at -15.00 0.00 -66.50, Grounded
+    36    0.600s  line 13  wait 0.5                           player at -15.00 0.00 -66.50, Grounded
+    66    1.100s  line 14  hold aim                           player at -15.00 0.00 -66.50, Grounded
+    67    1.117s  line 15  wait 0.4                           player at -15.00 0.00 -66.50, Grounded
+    94    1.567s  line 16  look at -15 1.4 -70: 3 frames, crosshair 0.2° off player at -15.00 0.00 -66.50, Grounded
+    94    1.567s  line 17  PASS game.effects.holes.Count == 0 player at -15.00 0.00 -66.50, Grounded
+    94    1.567s  line 18  hold fire                          player at -15.00 0.00 -66.50, Grounded
+    95    1.583s  line 19  wait 0.35                          player at -15.00 0.00 -66.50, Grounded
+   116    1.933s  line 20  shot ak_burst                      player at -15.00 0.00 -66.50, Grounded
+   116    1.933s  line 21  wait 0.35                          player at -15.00 0.00 -66.50, Grounded
+   137    2.283s  line 22  release fire                       player at -15.00 0.00 -66.50, Grounded
+   137    2.283s  line 23  PASS game.effects.casings.Count >= 5 player at -15.00 0.00 -66.50, Grounded
+   137    2.283s  line 24  PASS game.effects.holes.Count >= 5 player at -15.00 0.00 -66.50, Grounded
+   137    2.283s  line 25  PASS game.effects.puffs.Count > 10 player at -15.00 0.00 -66.50, Grounded
+   137    2.283s  line 26  wait 0.15                          player at -15.00 0.00 -66.50, Grounded
+   146    2.433s  line 27  shot ak_smoke_and_brass            player at -15.00 0.00 -66.50, Grounded
+   146    2.433s  line 28  wait 0.5                           player at -15.00 0.00 -66.50, Grounded
+   181    3.017s  line 29  look at -15 0 -68.6: 5 frames, crosshair 0.2° off player at -15.00 0.00 -66.50, Grounded
+   181    3.017s  line 30  press fire                         player at -15.00 0.00 -66.50, Grounded
+   182    3.033s  line 31  wait 0.06                          player at -15.00 0.00 -66.50, Grounded
+   186    3.100s  line 32  shot ground_spurt                  player at -15.00 0.00 -66.50, Grounded
+   186    3.100s  line 33  wait 3                             player at -15.00 0.00 -66.50, Grounded
+   366    6.100s  line 34  PASS game.effects.casings.Count == 0 player at -15.00 0.00 -66.50, Grounded
+   366    6.100s  line 35  PASS game.effects.holes.Count >= 5 player at -15.00 0.00 -66.50, Grounded
+   366    6.100s  line 36  press weapon1                      player at -15.00 0.00 -66.50, Grounded
+   367    6.117s  line 37  wait 0.5                           player at -15.00 0.00 -66.50, Grounded
+   401    6.683s  line 38  look at -14 1.2 -70: 4 frames, crosshair 0.2° off player at -15.00 0.00 -66.50, Grounded
+   401    6.683s  line 39  press fire                         player at -15.00 0.00 -66.50, Grounded
+   402    6.700s  line 40  wait 0.01                          player at -15.00 0.00 -66.50, Grounded
+   403    6.717s  line 41  shot pistol_flash                  player at -15.00 0.00 -66.50, Grounded
+   403    6.717s  line 42  release all                        player at -15.00 0.00 -66.50, Grounded
+   403    6.717s  line 43  at -15.5 0.05 -68.6                player at -15.50 0.05 -68.60, Airborne
+   404    6.733s  line 44  face 0 -1                          player at -15.50 0.05 -68.60, Airborne
+   404    6.733s  line 45  camera 40 0.1 1.4                  player at -15.50 0.05 -68.60, Airborne
+   424    7.067s  line 46  wait 0.3                           player at -15.49 0.00 -68.61, Grounded
+   442    7.367s  line 47  shot wall_holes                    player at -15.49 0.00 -68.61, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

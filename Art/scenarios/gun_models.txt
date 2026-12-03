@@ -38,8 +38,18 @@ wait 0.2
 press fire
 wait 0.2
 press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
+wait 0.2
+press fire
 wait 0.3
-expect player.GunEmpty == true
+expect player.GunEmpty == true                 # 16 in the magazine + 1 chambered
 expect player.SlideBack == 1                    # empty: locked back
 release all
 camera 100 0.3 0.9

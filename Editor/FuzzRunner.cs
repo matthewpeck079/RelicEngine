@@ -162,6 +162,7 @@ public static class FuzzRunner
             if (Input.FakeDown.Contains(GameActions.Aim) && bot.NextDouble() < 2.0 / 60) Input.FakePress(GameActions.Fire);
             if (bot.NextDouble() < 0.1 / 60) Input.FakePress(GameActions.Interact);
             if (bot.NextDouble() < 0.1 / 60) Input.FakePress(GameActions.Reload);
+            if (bot.NextDouble() < 0.05 / 60) Input.FakePress(GameActions.Grenade);
             if (p.IsDead) Input.FakeDown.Clear();
         };
     }

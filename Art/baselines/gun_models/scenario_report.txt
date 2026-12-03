@@ -37,23 +37,33 @@ Scenario gun_models.txt
    222    3.700s  line 38  press fire                         player at -20.00 0.00 8.00, Grounded
    223    3.717s  line 39  wait 0.2                           player at -20.00 0.00 8.00, Grounded
    235    3.917s  line 40  press fire                         player at -20.00 0.00 8.00, Grounded
-   236    3.933s  line 41  wait 0.3                           player at -20.00 0.00 8.00, Grounded
-   254    4.233s  line 42  PASS player.GunEmpty == true       player at -20.00 0.00 8.00, Grounded
-   254    4.233s  line 43  PASS player.SlideBack == 1         player at -20.00 0.00 8.00, Grounded
-   254    4.233s  line 44  release all                        player at -20.00 0.00 8.00, Grounded
-   254    4.233s  line 45  camera 100 0.3 0.9                 player at -20.00 0.00 8.00, Grounded
-   274    4.567s  line 46  shot pistol_locked_back            player at -20.00 0.00 8.00, Grounded
-   274    4.567s  line 47  press weapon2                      player at -20.00 0.00 8.00, Grounded
-   275    4.583s  line 48  wait 0.5                           player at -20.00 0.00 8.00, Grounded
-   305    5.083s  line 49  hold aim                           player at -20.00 0.00 8.00, Grounded
-   306    5.100s  line 50  wait 0.4                           player at -20.00 0.00 8.00, Grounded
-   330    5.500s  line 51  PASS player.full.triggerReach < 0.01 player at -20.00 0.00 8.00, Grounded
-   330    5.500s  line 52  hold fire                          player at -20.00 0.00 8.00, Grounded
-   331    5.517s  line 53  wait 0.05                          player at -20.00 0.00 8.00, Grounded
-   334    5.567s  line 54  camera 100 0.3 1.0                 player at -20.00 0.00 8.00, Grounded
-   354    5.900s  line 55  shot ak_firing                     player at -20.00 0.00 8.00, Grounded
-   354    5.900s  line 56  release all                        player at -20.00 0.00 8.00, Grounded
-   354    5.900s  line 57  PASS player.full.maxOver < 25      player at -20.00 0.00 8.00, Grounded
+   236    3.933s  line 41  wait 0.2                           player at -20.00 0.00 8.00, Grounded
+   248    4.133s  line 42  press fire                         player at -20.00 0.00 8.00, Grounded
+   249    4.150s  line 43  wait 0.2                           player at -20.00 0.00 8.00, Grounded
+   261    4.350s  line 44  press fire                         player at -20.00 0.00 8.00, Grounded
+   262    4.367s  line 45  wait 0.2                           player at -20.00 0.00 8.00, Grounded
+   274    4.567s  line 46  press fire                         player at -20.00 0.00 8.00, Grounded
+   275    4.583s  line 47  wait 0.2                           player at -20.00 0.00 8.00, Grounded
+   287    4.783s  line 48  press fire                         player at -20.00 0.00 8.00, Grounded
+   288    4.800s  line 49  wait 0.2                           player at -20.00 0.00 8.00, Grounded
+   300    5.000s  line 50  press fire                         player at -20.00 0.00 8.00, Grounded
+   301    5.017s  line 51  wait 0.3                           player at -20.00 0.00 8.00, Grounded
+   319    5.317s  line 52  PASS player.GunEmpty == true       player at -20.00 0.00 8.00, Grounded
+   319    5.317s  line 53  PASS player.SlideBack == 1         player at -20.00 0.00 8.00, Grounded
+   319    5.317s  line 54  release all                        player at -20.00 0.00 8.00, Grounded
+   319    5.317s  line 55  camera 100 0.3 0.9                 player at -20.00 0.00 8.00, Grounded
+   339    5.650s  line 56  shot pistol_locked_back            player at -20.00 0.00 8.00, Grounded
+   339    5.650s  line 57  press weapon2                      player at -20.00 0.00 8.00, Grounded
+   340    5.667s  line 58  wait 0.5                           player at -20.00 0.00 8.00, Grounded
+   370    6.167s  line 59  hold aim                           player at -20.00 0.00 8.00, Grounded
+   371    6.183s  line 60  wait 0.4                           player at -20.00 0.00 8.00, Grounded
+   395    6.583s  line 61  PASS player.full.triggerReach < 0.01 player at -20.00 0.00 8.00, Grounded
+   395    6.583s  line 62  hold fire                          player at -20.00 0.00 8.00, Grounded
+   396    6.600s  line 63  wait 0.05                          player at -20.00 0.00 8.00, Grounded
+   399    6.650s  line 64  camera 100 0.3 1.0                 player at -20.00 0.00 8.00, Grounded
+   419    6.983s  line 65  shot ak_firing                     player at -20.00 0.00 8.00, Grounded
+   419    6.983s  line 66  release all                        player at -20.00 0.00 8.00, Grounded
+   419    6.983s  line 67  PASS player.full.maxOver < 25      player at -20.00 0.00 8.00, Grounded
 
 Expectations: 8 passed, 0 failed.
 Done.

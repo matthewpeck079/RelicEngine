@@ -19,15 +19,15 @@ Scenario full_skeleton_crew.txt
    219    3.650s  line 22  shot guard_aims                    player at -101.80 0.00 2.40, Grounded
    221    3.683s  line 23  look at -103 1.3 0: 2 frames, crosshair 0.2° off player at -101.80 0.00 2.40, Grounded
    221    3.683s  line 24  press fire                         player at -101.80 0.00 2.40, Grounded
-   222    3.700s  line 25  wait 0.25                          player at -101.80 0.00 2.40, Grounded
-   237    3.950s  line 26  press fire                         player at -101.80 0.00 2.40, Grounded
-   238    3.967s  line 27  wait 0.25                          player at -101.80 0.00 2.40, Grounded
-   253    4.217s  line 28  press fire                         player at -101.80 0.00 2.40, Grounded
-   254    4.233s  line 29  PASS waituntil game.TestEnemiesFullPosed > 0: 0 frames player at -101.80 0.00 2.40, Grounded
-   254    4.233s  line 30  wait 0.4                           player at -101.80 0.00 2.40, Grounded
-   278    4.633s  line 31  shot guard_falls                   player at -101.80 0.00 2.40, Grounded
-   278    4.633s  line 32  wait 1                             player at -101.80 0.00 2.40, Grounded
-   338    5.633s  line 33  shot guard_down                    player at -101.80 0.00 2.40, Grounded
+   222    3.700s  line 25  wait 0.13                          player at -101.80 0.00 2.40, Grounded
+   230    3.833s  line 26  press fire                         player at -101.80 0.00 2.40, Grounded
+   231    3.850s  line 27  wait 0.13                          player at -101.80 0.00 2.40, Grounded
+   239    3.983s  line 28  press fire                         player at -101.80 0.00 2.40, Grounded
+   240    4.000s  line 29  PASS waituntil game.TestEnemiesFullPosed > 0: 0 frames player at -101.80 0.00 2.40, Grounded
+   240    4.000s  line 30  wait 0.4                           player at -101.80 0.00 2.40, Grounded
+   264    4.400s  line 31  shot guard_falls                   player at -101.80 0.00 2.40, Grounded
+   264    4.400s  line 32  wait 1                             player at -101.80 0.00 2.40, Grounded
+   324    5.400s  line 33  shot guard_down                    player at -101.80 0.00 2.40, Grounded
 
 Expectations: 6 passed, 0 failed.
 Done.

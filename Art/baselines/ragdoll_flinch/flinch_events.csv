@@ -3,6 +3,6 @@ frame,time,source,kind,detail
 35,0.583,Player#2,state,"Airborne -> Grounded at -108.00 0.00 -8.00"
 69,1.150,Player#2,fired,"hit Enemy#16"
 69,1.150,PhysicsProps#3,ragdoll,"at -103.0 1.0 -8.0"
-69,1.150,Enemy#16,hurt,"34 damage, health 116"
+69,1.150,Enemy#16,hurt,"26 damage, health 124"
 69,1.150,Player#2,state,"Grounded -> Airborne at -102.00 0.05 -2.50"
 74,1.233,Player#2,state,"Airborne -> Grounded at -102.00 0.00 -2.50"

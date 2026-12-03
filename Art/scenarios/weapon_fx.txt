@@ -1,0 +1,47 @@
+# Gun effects (Game/ShotEffects.cs, the Roblox game's Weapons/FX.lua): every shot has a muzzle flash (end-on star and
+# a flame along the bore, the AK venting up and right), a smoke puff that builds into wisps as the barrel heats, a
+# tracer streak flying to the hit, a case flicked out to the right that bounces on the ground and is gone after 3 s,
+# and an impact by what was hit: a stone wall gets dust, chips, sparks and a bullet hole that stays 25 s; soft ground
+# gets a spurt of soil and no hole. (Moving the scenario camera moves the aim too, so pictures come after each burst.)
+level test_level.json
+set FaceCamera false
+set GunVisibleAfterShot 30
+at -15 0.05 -66.5
+face 0 -1
+waituntil player.State == Grounded 2
+press weapon2
+wait 0.5
+hold aim
+wait 0.4
+look at -15 1.4 -70
+expect game.effects.holes.Count == 0
+hold fire
+wait 0.35
+shot ak_burst
+wait 0.35
+release fire
+expect game.effects.casings.Count >= 5        # brass in the air and on the ground
+expect game.effects.holes.Count >= 5          # the wall is pocked
+expect game.effects.puffs.Count > 10          # muzzle smoke and wall dust
+wait 0.15
+shot ak_smoke_and_brass
+wait 0.5
+look at -15 0 -68.6                           # the ground in front: soil, no hole
+press fire
+wait 0.06
+shot ground_spurt
+wait 3
+expect game.effects.casings.Count == 0        # brass gone after 3 s
+expect game.effects.holes.Count >= 5          # holes stay
+press weapon1
+wait 0.5
+look at -14 1.2 -70
+press fire
+wait 0.01
+shot pistol_flash
+release all
+at -15.5 0.05 -68.6
+face 0 -1
+camera 40 0.1 1.4
+wait 0.3
+shot wall_holes

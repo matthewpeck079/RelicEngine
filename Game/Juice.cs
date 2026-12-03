@@ -79,4 +79,7 @@ public static class Juice
 
     /// <summary>Something big and loud nearby (a rocket launch).</summary>
     public static void Boom(float strength) => Shake(strength);
+
+    /// <summary>A grenade went off this far from the player: a thump that fades with distance (none past 30 m).</summary>
+    public static void Explosion(float distance) => Shake(0.5f * MathF.Max(0f, 1f - distance / 30f));
 }
