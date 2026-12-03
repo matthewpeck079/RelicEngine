@@ -263,7 +263,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Draw
 - used by: Editor/CodeMap.cs, Editor/EditorScene.cs
 
-### Editor/MapTool.cs (615 lines)
+### Editor/MapTool.cs (670 lines)
 - class **MapTool**: "--map  [--out folder]": a plan of the level for building it without guessing (Art/shots/map_ by default).
 - enum **How**: High: can't be reached, but it's well above anywhere that can (cliff and wall tops: scenery, not a mistake).
 - class **Grid**: Places to stand ("nodes"): the tops of solid things in each square of a grid over the level, with room for the player above.

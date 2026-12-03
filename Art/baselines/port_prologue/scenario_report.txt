@@ -1,0 +1,22 @@
+Scenario port_prologue.txt
+
+    31    0.517s  line 3   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
+    31    0.517s  line 4   at spawn                           player at 1.44 0.90 -22.32, Airborne
+    32    0.533s  line 5   wait 1                             player at 1.44 0.90 -22.32, Grounded
+    92    1.533s  line 6   PASS player.State == Grounded      player at 1.44 0.90 -22.32, Grounded
+    92    1.533s  line 7   shot player                        player at 1.44 0.90 -22.32, Grounded
+    92    1.533s  line 8   camera 180 0.1 5                   player at 1.44 0.90 -22.32, Grounded
+   112    1.867s  line 9   shot player_front                  player at 1.44 0.90 -22.32, Grounded
+   112    1.867s  line 10  camera 40 0.35 30                  player at 1.44 0.90 -22.32, Grounded
+   132    2.200s  line 11  shot tower                         player at 1.44 0.90 -22.32, Grounded
+   132    2.200s  line 12  camera 220 0.45 45                 player at 1.44 0.90 -22.32, Grounded
+   152    2.533s  line 13  shot overview_high                 player at 1.44 0.90 -22.32, Grounded
+   152    2.533s  line 14  camera 60 0.15 30                  player at 1.44 0.90 -22.32, Grounded
+   172    2.867s  line 15  shot yard_side                     player at 1.44 0.90 -22.32, Grounded
+   172    2.867s  line 17  face 0 1                           player at 1.44 0.90 -22.32, Grounded
+   172    2.867s  line 18  at 5 0.9 -10                       player at 5.00 0.90 -10.00, Airborne
+   173    2.883s  line 19  camera 180 1.5 60                  player at 5.00 1.65 -10.00, Grounded
+   193    3.217s  line 20  shot overhead                      player at 5.00 1.65 -10.00, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

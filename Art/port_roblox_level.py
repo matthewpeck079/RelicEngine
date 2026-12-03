@@ -140,7 +140,8 @@ def add_part(mb, p, origin):
     hx, hy, hz = (s * 0.5 for s in p['size'])
     R = p['rot']
     centre = [(p['pos'][i] - origin[i]) * S for i in range(3)]
-    r, g, b = hex_rgb(p['color'])
+    # A MeshPart's mesh isn't here (missing_meshes.md): a magenta box of its exact bounds marks the stand-in.
+    r, g, b = hex_rgb('C040C0' if p['cls'] == 'MeshPart' else p['color'])
     rgba = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
     polys = local_polys(p['shape'], p['cls'], hx, hy, hz)
     allpts = [v for pts, _ in polys for v in pts]
@@ -583,6 +584,17 @@ def convert(name):
             if p['kind'] == 'ledge': b['climbable'] = True
             boxes.append(b)
 
+    # Roblox hand-holds sit a hair under the surface you climb onto (the shiny ledge 3.6 cm below the roof edge): Roblox
+    # finds the top by raycast, Relic climbs onto the hold's own top, so lift each hold to the top it lies against.
+    for b in boxes:
+        if not b.get('climbable') or b.get('style'): continue
+        lo = [b['position'][i] - b['size'][i] / 2 for i in range(3)]; hi = [b['position'][i] + b['size'][i] / 2 for i in range(3)]
+        lift = max((o['position'][1] + o['size'][1] / 2 for o in boxes if o is not b and o.get('solid', True)
+                    and all(o['position'][i] - o['size'][i] / 2 <= hi[i] + 0.01 and o['position'][i] + o['size'][i] / 2 >= lo[i] - 0.01 for i in (0, 2))
+                    and hi[1] < o['position'][1] + o['size'][1] / 2 <= hi[1] + 0.1 and o['position'][1] - o['size'][1] / 2 <= hi[1]), default=None)
+        if lift is not None:
+            b['size'][1] = round(lift - lo[1], 3); b['position'][1] = round((lift + lo[1]) / 2, 3)
+
     # --- terrain under the playable part (crop to the groups that matter, plus a margin)
     crop_parts = [p for p in parts if p['path'].split('/')[1] in cfg['crop_groups']]
     xs = [p['pos'][0] for p in crop_parts]; zs = [p['pos'][2] for p in crop_parts]
@@ -665,11 +677,13 @@ def write_level(path, level, boxes, decor, name):
         f.write('\n'.join(lines) + '\n')
 
 
-STORY_LEVELS = ['Prologue', 'Jungle', 'Ambushed', 'Chapter3', 'Chapter5', 'Chapter6', 'U1Coffin']
+# Only original levels are ported. Jungle, Ambushed, Chapter3, Chapter5, Chapter6 and U1Coffin recreate another game's
+# levels (Story.lua says so) and stay out: never add them here or to LEVELS_CFG.
+STORY_LEVELS = list(LEVELS_CFG)
 
 
 def mesh_report(path=os.path.join(ROOT, 'Port', 'roblox', 'missing_meshes.md')):
-    """Every MeshPart mesh id and PropSpot kit in the story levels, and whether any local file names it."""
+    """Every MeshPart mesh id and PropSpot kit in the converted levels, and whether any local file names it."""
     local = []
     for base in (os.path.join(ROOT, 'Port', 'roblox', 'art_src'), os.path.join(ROOT, 'Art')):
         for dp, _, fs in os.walk(base):
@@ -690,7 +704,7 @@ def mesh_report(path=os.path.join(ROOT, 'Port', 'roblox', 'missing_meshes.md')):
     lines = ['# Roblox meshes with no local source (Levels slice)', '',
              'Made by `py Art/port_roblox_level.py --mesh-report`. A mesh id counts as having a source if any file under',
              '`Port/roblox/art_src` or `Art/` mentions its number; none here do. Nothing was downloaded.',
-             'Each place one is used gets a stand-in of its exact bounds (tagged `standin:mesh`).', '',
+             "Each place one is used is baked as a magenta box of the part's exact bounds (its collision too).", '',
              f'{len(meshes)} mesh ids, {sum(len(v) for v in meshes.values())} parts.', '',
              '| mesh id | parts | levels | size studs (min..max of the largest side) | size m (largest) | used at (first) |',
              '|---|---|---|---|---|---|']

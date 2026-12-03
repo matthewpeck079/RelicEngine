@@ -224,8 +224,58 @@ public static class MapTool
             }
         }
         AddRims(g, world, floor, R, H);
+        MarkHolds(g, world);
         g.Reach = new How[g.H.Count];
         return g;
+    }
+
+    /// <summary>
+    /// A climbable hold flush with a top you can't grab yourself (the Roblox port's "shiny ledge" along a roof edge):
+    /// hang from the hold, pull up onto the top. Places on that top within a body's width of the hold count as grabbable.
+    /// </summary>
+    static void MarkHolds(Grid g, PhysicsWorld world)
+    {
+        const float near = 0.6f;
+        foreach (var c in world.Colliders)
+        {
+            if (!c.Climbable || !c.Solid || c.Fallen || ClimbFeature.Styles.Contains(c.Style)) continue;
+            var b = c.Bounds;
+            int x0 = Math.Max(0, (int)MathF.Floor((b.Min.X - near - g.X0) / g.Cell)), x1 = Math.Min(g.NX - 1, (int)MathF.Floor((b.Max.X + near - g.X0) / g.Cell));
+            int z0 = Math.Max(0, (int)MathF.Floor((b.Min.Z - near - g.Z0) / g.Cell)), z1 = Math.Min(g.NZ - 1, (int)MathF.Floor((b.Max.Z + near - g.Z0) / g.Cell));
+            for (int cz = z0; cz <= z1; cz++)
+                for (int cx = x0; cx <= x1; cx++)
+                    foreach (int n in g.Columns[cz * g.NX + cx])
+                        if (!g.Climb[n] && MathF.Abs(g.H[n] - b.Max.Y) < 0.1f) { g.Climb[n] = true; g.ClimbBase[n] = b.Min.Y; }
+        }
+    }
+
+    /// <summary>
+    /// Ladders and drainpipes (PlayerTraversal): reached anywhere near their foot (or partway up, from a top beside them),
+    /// they take you to every place to stand beside their top. Returns the places newly reached.
+    /// </summary>
+    static List<int> ClimbFeatures(Grid g, PhysicsWorld world)
+    {
+        const float near = 1.2f;
+        var added = new List<int>();
+        foreach (var c in world.Colliders)
+        {
+            if (!c.Climbable || c.Fallen || !(c.Style is "ladder" or "pipe")) continue;
+            var b = c.Bounds;
+            IEnumerable<int> Beside(float y0, float y1)
+            {
+                int x0 = Math.Max(0, (int)MathF.Floor((b.Min.X - near - g.X0) / g.Cell)), x1 = Math.Min(g.NX - 1, (int)MathF.Floor((b.Max.X + near - g.X0) / g.Cell));
+                int z0 = Math.Max(0, (int)MathF.Floor((b.Min.Z - near - g.Z0) / g.Cell)), z1 = Math.Min(g.NZ - 1, (int)MathF.Floor((b.Max.Z + near - g.Z0) / g.Cell));
+                for (int cz = z0; cz <= z1; cz++)
+                    for (int cx = x0; cx <= x1; cx++)
+                        foreach (int n in g.Columns[cz * g.NX + cx])
+                            if (g.H[n] >= y0 && g.H[n] <= y1) yield return n;
+            }
+            // On from below its top: standing at its foot, or anywhere beside it lower than its top.
+            if (!Beside(b.Min.Y - 0.6f, b.Max.Y - 1f).Any(n => g.Reach[n] != How.None)) continue;
+            foreach (int n in Beside(b.Max.Y - 0.5f, b.Max.Y + 0.5f))
+                if (g.Reach[n] == How.None) { g.Reach[n] = How.Climb; added.Add(n); }
+        }
+        return added;
     }
 
     /// <summary>
@@ -287,8 +337,12 @@ public static class MapTool
         // Three waves: walking only, then jumps too, then ledge grabs too. Each node remembers the hardest move needed.
         float jumpReach = MaxJump(-8f), grabReach = Enumerable.Range(10, 30).Select(i => MaxGrab(i / 10f)).Max();
         g.Reach[spawnNode] = How.Walk;
-        foreach (How wave in new[] { How.Walk, How.Jump, How.Climb })
+        // Ladders and pipes reach new ground: the climbing wave runs again from there (until nothing new).
+        var waves = new List<How> { How.Walk, How.Jump, How.Climb };
+        for (int w = 0; w < waves.Count; w++)
         {
+            How wave = waves[w];
+            if (wave == How.Climb && w > 2 && ClimbFeatures(g, world).Count == 0) break;
             var queue = new Queue<int>(Enumerable.Range(0, g.H.Count).Where(n => g.Reach[n] != How.None));
             float radius = wave == How.Walk ? cell * 1.5f : wave == How.Jump ? jumpReach : MathF.Max(jumpReach, grabReach);
             int rc = (int)MathF.Ceiling(radius / cell);
@@ -316,6 +370,7 @@ public static class MapTool
                         }
                     }
             }
+            if (wave == How.Climb && w < 20) waves.Add(How.Climb);
         }
         float highest = Enumerable.Range(0, g.H.Count).Where(n => g.Reach[n] != How.None).Select(n => g.H[n]).DefaultIfEmpty(0f).Max();
         for (int n = 0; n < g.H.Count; n++)

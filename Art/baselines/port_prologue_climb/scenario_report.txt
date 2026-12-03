@@ -1,0 +1,48 @@
+Scenario port_prologue_climb.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
+    31    0.517s  line 6   at 13.2 2.21 -1.26                 player at 13.20 2.21 -1.26, Airborne
+    32    0.533s  line 7   face -1 0                          player at 13.20 2.21 -1.26, Airborne
+    32    0.533s  line 8   camera 0                           player at 13.20 2.21 -1.26, Airborne
+    52    0.867s  line 9   wait 0.3                           player at 13.20 2.20 -1.26, Grounded
+    70    1.167s  line 10  hold forward                       player at 13.20 2.20 -1.26, Grounded
+    71    1.183s  line 11  press jump                         player at 13.19 2.20 -1.26, Grounded
+    83    1.383s  line 12  waitfor Hanging: 11 frames         player at 12.79 2.84 -1.26, Hanging
+    83    1.383s  line 13  release all                        player at 12.79 2.84 -1.26, Hanging
+    83    1.383s  line 14  PASS player.State == Hanging       player at 12.79 2.84 -1.26, Hanging
+    83    1.383s  line 15  shot ledge_hang                    player at 12.79 2.84 -1.26, Hanging
+    83    1.383s  line 16  hold forward                       player at 12.79 2.84 -1.26, Hanging
+    84    1.400s  line 17  press jump                         player at 12.79 2.84 -1.26, Hanging
+   112    1.867s  line 18  PASS waituntil player.State == Grounded: 27 frames player at 11.94 4.54 -1.26, Grounded
+   112    1.867s  line 19  release all                        player at 11.94 4.54 -1.26, Grounded
+   112    1.867s  line 20  wait 0.3                           player at 11.94 4.54 -1.26, Grounded
+   130    2.167s  line 21  PASS player.Position.Y ~ 4.5       player at 11.94 4.54 -1.26, Grounded
+   130    2.167s  line 22  shot annex_roof                    player at 11.94 4.54 -1.26, Grounded
+   130    2.167s  line 24  at 8.64 4.52 -3.4                  player at 8.64 4.52 -3.40, Airborne
+   131    2.183s  line 25  face 0 -1                          player at 8.64 4.54 -3.40, Grounded
+   131    2.183s  line 26  camera 0                           player at 8.64 4.54 -3.40, Grounded
+   151    2.517s  line 27  wait 0.3                           player at 8.64 4.54 -3.40, Grounded
+   169    2.817s  line 28  hold forward                       player at 8.64 4.54 -3.40, Grounded
+   174    2.900s  line 29  waitfor OnPole: 4 frames           player at 8.64 4.54 -3.82, OnPole
+   174    2.900s  line 30  PASS player.State == OnPole        player at 8.64 4.54 -3.82, OnPole
+   428    7.133s  line 31  PASS waituntil player.State == Grounded: 254 frames player at 8.64 14.26 -5.01, Grounded
+   428    7.133s  line 32  release all                        player at 8.64 14.26 -5.01, Grounded
+   428    7.133s  line 33  wait 0.3                           player at 8.64 14.26 -5.01, Grounded
+   446    7.433s  line 34  PASS player.Position.Y ~ 14.2      player at 8.64 14.26 -5.01, Grounded
+   446    7.433s  line 35  shot ladder_top                    player at 8.64 14.26 -5.01, Grounded
+   446    7.433s  line 38  at 7.52 14.27 -5.6                 player at 7.52 14.27 -5.60, Airborne
+   447    7.450s  line 39  face 0 1                           player at 7.52 14.27 -5.60, Airborne
+   447    7.450s  line 40  camera 0                           player at 7.52 14.27 -5.60, Airborne
+   467    7.783s  line 41  wait 0.3                           player at 7.52 14.26 -5.44, OnPole
+   485    8.083s  line 42  hold forward                       player at 7.52 14.26 -5.44, OnPole
+   486    8.100s  line 43  waitfor OnPole: 0 frames           player at 7.52 14.26 -5.44, OnPole
+   486    8.100s  line 44  PASS player.State == OnPole        player at 7.52 14.26 -5.44, OnPole
+   486    8.100s  line 45  wait 9                             player at 7.52 14.26 -5.44, OnPole
+  1026   17.100s  line 46  shot pipe_top                      player at 7.52 25.63 -5.44, OnPole
+  1026   17.100s  line 47  press jump                         player at 7.52 25.63 -5.44, OnPole
+  1058   17.633s  line 48  waitfor Hanging: 31 frames         player at 7.52 25.48 -5.39, Hanging
+  1058   17.633s  line 49  PASS player.State == Hanging       player at 7.52 25.48 -5.39, Hanging
+  1058   17.633s  line 50  shot pipe_top_hang                 player at 7.52 25.48 -5.39, Hanging
+
+Expectations: 8 passed, 0 failed.
+Done.
