@@ -14,9 +14,9 @@ shot sparkle
 expect count.TreasureGlint == 9
 expect game.treasureCollected == 1
 expect game.effects.sparks.Count >= 20
-expect camera.BaseFov < 58.5
+expect camera.BaseFov < 63.5
 wait 2
-expect camera.BaseFov ~ 60 0.3
+expect camera.BaseFov ~ 65 0.3
 expect game.effects.sparks.Count == 0
 shot after
 events pickup_events

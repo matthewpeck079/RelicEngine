@@ -1,0 +1,145 @@
+using System.Numerics;
+using RelicEngine.Core;
+
+namespace RelicEngine.Game;
+
+/// <summary>
+/// Cover, ported from the Roblox game's CoverController: walk up to something waist- to chest-high and press C. The
+/// body plants against it and the camera swings round behind you to look over it. A / D slide along it (stopping at
+/// its ends); aiming pops you out of the cover framing into the normal aim view; C again, jump, or holding away from
+/// it for a moment leaves. The player stays Grounded the whole time (cover is a hold on top of standing).
+/// Roblox planted the back against the face and looked away from it; here you face the cover, so it stands between
+/// you and what you're shooting at, and the camera never sits inside it.
+/// </summary>
+public sealed partial class Player
+{
+    Collider? cover;
+    Vector3 coverNormal, coverTangent, coverCenter;
+    float coverS, coverHalf, coverOffset, coverExitHeld;
+    bool coverRequested;
+
+    /// <summary>Planted against cover (Roblox InCover).</summary>
+    public bool InCover => cover != null;
+    /// <summary>In cover and aiming over it (Roblox CoverAim): for the body / gun to pose.</summary>
+    public bool CoverAim => InCover && IsAiming;
+    /// <summary>Outward normal of the face you're behind (Roblox CoverNormal); zero out of cover.</summary>
+    public Vector3 CoverNormal => InCover ? coverNormal : Vector3.Zero;
+    /// <summary>Something to take cover behind right now (for the prompt; refreshed each frame on the ground).</summary>
+    public bool CoverAvailable { get; private set; }
+
+    /// <summary>Cover in front of the feet along heading, or null. Rays fan out at 0, ±22, ±44 degrees.</summary>
+    Collider? FindCover(Vector3 heading, out Vector3 normal, out float along)
+    {
+        normal = Vector3.Zero;
+        along = 0f;
+        Collider? best = null;
+        float bestScore = float.MaxValue;
+        Vector3 origin = Position + new Vector3(0f, 0.9f, 0f);   // waist height
+        foreach (float off in (ReadOnlySpan<float>)[0f, 22f, -22f, 44f, -44f])
+        {
+            float a = MathF.Atan2(heading.X, heading.Z) + off * MathF.PI / 180f;
+            var dir = new Vector3(MathF.Sin(a), 0f, MathF.Cos(a));
+            if (!world.Raycast(origin, dir, GameSettings.CoverReach, out float dist, out Collider? c, static c => c.Solid && c.Visible && c.Owner == null) || c == null)
+                continue;
+            float top = c.Bounds.Max.Y - Position.Y;
+            if (top < GameSettings.CoverMinTop || top > GameSettings.CoverMaxTop) continue;
+            Vector3 n = c.Bounds.SideFaceNormal(origin);
+            if (n == Vector3.Zero) continue;
+            Vector3 hitPoint = origin + dir * dist;
+            // Nothing stacked on top (a crate under another isn't cover you can see or shoot over).
+            Vector3 above = hitPoint - n * 0.05f;
+            above.Y = c.Bounds.Max.Y + 0.02f;
+            if (world.Raycast(above, Vector3.UnitY, 1.57f, out _, out _, static c => c.Solid)) continue;
+            // The face needs room for a body (no cover on a post).
+            var t = new Vector3(n.Z, 0f, -n.X);
+            Vector3 size = c.Bounds.Size;
+            float half = (MathF.Abs(t.X) * size.X + MathF.Abs(t.Z) * size.Z) * 0.5f;
+            if (half * 2f < 0.43f) continue;
+            float score = dist + MathF.Abs(off) * 0.007f;
+            if (score >= bestScore) continue;
+            bestScore = score;
+            best = c;
+            normal = n;
+            along = Vector3.Dot(hitPoint - c.Bounds.Center, t);
+        }
+        return best;
+    }
+
+    Vector3 CoverHeading() => Wish.LengthSquared() > 0.15f * 0.15f ? Vector3.Normalize(Wish) : Facing;
+
+    Vector3 CoverSpot(float s)
+    {
+        Vector3 p = coverCenter + coverTangent * s + coverNormal * coverOffset;
+        return new Vector3(p.X, Position.Y, p.Z);
+    }
+
+    bool TryEnterCover()
+    {
+        if (FindCover(CoverHeading(), out Vector3 n, out float along) is not { } c) return false;
+        var t = new Vector3(n.Z, 0f, -n.X);
+        Vector3 size = c.Bounds.Size;
+        float half = MathF.Max((MathF.Abs(t.X) * size.X + MathF.Abs(t.Z) * size.Z) * 0.5f - 0.21f, 0f);
+        float depth = (MathF.Abs(n.X) * size.X + MathF.Abs(n.Z) * size.Z) * 0.5f;
+        Vector3 center = c.Bounds.Center;
+        float s = Math.Clamp(along, -half, half);
+        Vector3 spot = new Vector3(center.X, Position.Y, center.Z) + t * s + n * (depth + GameSettings.CoverStandOff);
+        if (!world.IsBoxFree(spot, R, H)) return false;
+
+        cover = c;
+        coverNormal = n;
+        coverTangent = t;
+        coverCenter = new Vector3(center.X, 0f, center.Z);
+        coverHalf = half;
+        coverOffset = depth + GameSettings.CoverStandOff;
+        coverS = s;
+        coverExitHeld = 0f;
+        tapFrom = null;   // a tap from before must not carry you off after leaving
+        Position = spot;
+        Velocity = Vector3.Zero;
+        facingYaw = MathF.Atan2(-n.X, -n.Z);                // facing the cover
+        camera.Yaw = MathF.Atan2(n.X, n.Z);                 // the view behind you, looking over it
+        EventLog.Add(Name, "cover", FormattableString.Invariant($"in at {Position.X:0.00} {Position.Z:0.00}"));
+        return true;
+    }
+
+    void LeaveCover(string why)
+    {
+        if (cover == null) return;
+        cover = null;
+        EventLog.Add(Name, "cover", "out: " + why);
+    }
+
+    /// <summary>One physics step in cover (instead of UpdateMovement).</summary>
+    void UpdateCover(float dt)
+    {
+        if (cover == null) return;
+        if (!world.Colliders.Contains(cover)) { LeaveCover("cover gone"); return; }
+        if (coverRequested || jumpRequested) { LeaveCover("pressed"); jumpBufferTimer = 0f; return; }
+
+        // Holding away from it for a moment steps out (and you walk off that way).
+        Vector3 wish = WishDirection();
+        coverExitHeld = Vector3.Dot(wish, coverNormal) > 0.65f ? coverExitHeld + dt : 0f;
+        if (coverExitHeld > GameSettings.CoverExitHold) { LeaveCover("stepped away"); return; }
+
+        // Slide along the face (camera-relative, so A / D read right from any angle), clamped to its ends.
+        float slide = Vector3.Dot(wish, coverTangent);
+        float s = Math.Clamp(coverS + slide * GameSettings.CoverSlideSpeed * dt, -coverHalf, coverHalf);
+        Vector3 next = CoverSpot(s);
+        if (world.IsBoxFree(next, R, H)) { coverS = s; Position = next; }
+        Velocity = (Position - PreviousPosition) / MathF.Max(dt, 1e-4f);   // the body's walk reads the slide
+        Wish = coverTangent * slide;
+        if (IsAiming)
+        {
+            var (camForward, _) = camera.FlatBasis();
+            facingYaw = MathUtil.LerpAngle(facingYaw, MathF.Atan2(camForward.X, camForward.Z), MathUtil.Damp(GameSettings.AimTurnSharpness, dt));
+        }
+        else facingYaw = MathUtil.LerpAngle(facingYaw, MathF.Atan2(-coverNormal.X, -coverNormal.Z), MathUtil.Damp(GameSettings.TurnSharpness, dt));
+    }
+
+    public override void DrawUi()
+    {
+        if (IsDead) return;
+        if (InCover) Hud.DrawPrompt("Press C to leave cover");   // (the key cap comes from "Press C ...")
+        else if (CoverAvailable) Hud.DrawPrompt("Press C to take cover");
+    }
+}

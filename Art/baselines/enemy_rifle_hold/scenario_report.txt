@@ -8,14 +8,14 @@ Scenario enemy_rifle_hold.txt
     35    0.583s  line 12  press weapon1                      player at -101.80 0.00 2.40, Grounded
     36    0.600s  line 13  hold aim                           player at -101.80 0.00 2.40, Grounded
     37    0.617s  line 14  wait 0.3                           player at -101.80 0.00 2.40, Grounded
-    61    1.017s  line 15  look at -103 1.2 0: 6 frames, crosshair 0.1° off player at -101.80 0.00 2.40, Grounded
-    61    1.017s  line 16  wait 0.2                           player at -101.80 0.00 2.40, Grounded
-    73    1.217s  line 17  PASS game.TestEnemiesWindingUp == 0 player at -101.80 0.00 2.40, Grounded
-    73    1.217s  line 18  PASS player.rig.Pose.ElbowFlare > 0 player at -101.80 0.00 2.40, Grounded
-    73    1.217s  line 19  get game.TestEnemyElbowFlare = 0.0979 player at -101.80 0.00 2.40, Grounded
-    73    1.217s  line 20  PASS game.TestEnemyElbowFlare < 0.17 player at -101.80 0.00 2.40, Grounded
-    73    1.217s  line 21  shot carried                       player at -101.80 0.00 2.40, Grounded
-   196    3.267s  line 22  PASS waituntil game.TestEnemiesWindingUp > 0: 123 frames player at -101.80 0.00 2.40, Grounded
+    67    1.117s  line 15  look at -103 1.2 0: 12 frames, crosshair 0.2° off player at -101.80 0.00 2.40, Grounded
+    67    1.117s  line 16  wait 0.2                           player at -101.80 0.00 2.40, Grounded
+    79    1.317s  line 17  PASS game.TestEnemiesWindingUp == 0 player at -101.80 0.00 2.40, Grounded
+    79    1.317s  line 18  PASS player.rig.Pose.ElbowFlare > 0 player at -101.80 0.00 2.40, Grounded
+    79    1.317s  line 19  get game.TestEnemyElbowFlare = 0.0979 player at -101.80 0.00 2.40, Grounded
+    79    1.317s  line 20  PASS game.TestEnemyElbowFlare < 0.17 player at -101.80 0.00 2.40, Grounded
+    79    1.317s  line 21  shot carried                       player at -101.80 0.00 2.40, Grounded
+   196    3.267s  line 22  PASS waituntil game.TestEnemiesWindingUp > 0: 117 frames player at -101.80 0.00 2.40, Grounded
    196    3.267s  line 23  wait 0.38                          player at -101.80 0.00 2.40, Grounded
    219    3.650s  line 24  get game.TestEnemyElbowFlare = 0.0979 player at -101.80 0.00 2.40, Grounded
    219    3.650s  line 25  PASS game.TestEnemyElbowFlare < 0.17 player at -101.80 0.00 2.40, Grounded

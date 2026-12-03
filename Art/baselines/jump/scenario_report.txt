@@ -7,7 +7,7 @@ Scenario jump.txt
     32    0.533s  line 8   camera 90 0.1 5                    player at 30.00 0.05 30.00, Airborne
     52    0.867s  line 9   hold right run                     player at 30.00 0.00 30.00, Grounded
     53    0.883s  line 10  wait 0.6                           player at 29.99 0.00 30.00, Grounded
-    89    1.483s  line 11  record running_jump every 2: cropped round the player (216x270 px) player at 25.66 0.00 30.00, Grounded
+    89    1.483s  line 11  record running_jump every 2: cropped round the player (193x242 px) player at 25.66 0.00 30.00, Grounded
     89    1.483s  line 12  trace running_jump                 player at 25.66 0.00 30.00, Grounded
     89    1.483s  line 13  press jump                         player at 25.66 0.00 30.00, Grounded
     90    1.500s  line 14  wait 0.1                           player at 25.46 0.13 30.00, Airborne

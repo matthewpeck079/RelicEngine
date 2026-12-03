@@ -1,0 +1,108 @@
+# Movement and camera numbers ported from the Roblox game (1 stud = 1/2.8 m), on the test level's open ground:
+#  1. The jog is the Roblox run (17 studs/s = 6.07 m/s); Ctrl toggles the Roblox walk (5 studs/s = 1.79 m/s).
+#  2. A tap of a move key carries you at least 3.57 m (10 studs), but never on over a drop.
+#  3. The camera's distance follows the pitch curve: 3.24 m at the resting 6 degrees down, further back looking down,
+#     close and low looking up (whiskers ease it in before the ground blocks it).
+#  4. Aiming: 2 m back, 0.75 m over the shoulder, FOV 50; X swaps the shoulder (the view slides across).
+#  5. Hanging: the climbing view widens to FOV 70.
+level test_level.json
+
+# 1: jog, then the careful walk
+at -10 0.05 20
+face 1 0
+camera 0 0.105 3.21
+waituntil player.State == Grounded 2
+trace jog
+hold forward
+wait 1
+expect player.Velocity.hlength ~ 6.07 0.05
+release all
+stop
+wait 1
+at -10 0.05 20
+waituntil player.State == Grounded 2
+press walktoggle
+wait 0.1
+hold forward
+wait 1
+expect player.Velocity.hlength ~ 1.79 0.05
+release all
+press walktoggle
+wait 0.5
+
+# 2: a tap carries 3.57 m and stops
+at -10 0.05 20
+face 1 0
+waituntil player.State == Grounded 2
+trace tap
+hold forward
+wait 0.05
+release all
+wait 1.5
+expect player.Velocity.hlength < 0.05
+expect player.Position.X > -6.43
+expect player.Position.X < -5.8
+stop
+# ...but not over the edge of the 2.5 m cliff step 0.8 m ahead
+at 0 2.55 -3.8
+face 0 1
+camera 0 0.105 3.21
+waituntil player.State == Grounded 2
+hold forward
+wait 0.05
+release all
+wait 1.5
+expect player.State == Grounded
+expect player.Position.Y ~ 2.5 0.05
+expect player.Position.Z < -3.3
+
+# 3: the pitch curve (distance from the orbit point)
+at -10 0.05 20
+face 1 0
+camera 0 0.105 3.21
+waituntil player.State == Grounded 2
+wait 1
+expect camera.currentDistance ~ 3.24 0.03
+shot rest
+camera 0 1.0 3.21
+wait 1
+expect camera.currentDistance ~ 4.01 0.05
+shot look_down
+camera 0 -0.7 3.21
+wait 1.5
+expect camera.currentDistance < 1.85
+expect camera.currentDistance > 1.6
+shot look_up
+
+# 4: aim, then swap shoulders (looking along +x, the right shoulder is +z)
+camera 0 0.105 3.21
+press weapon1
+hold aim
+wait 0.8
+expect camera.Camera.FovY ~ 50 1
+expect camera.currentDistance ~ 2 0.05
+expect camera.Camera.Target.Z ~ 20.75 0.05
+shot aim_right
+press swapshoulder
+wait 0.8
+expect camera.ShoulderSide == -1
+expect camera.Camera.Target.Z ~ 19.25 0.05
+shot aim_left
+press swapshoulder
+wait 0.8
+expect camera.Camera.Target.Z ~ 20.75 0.05
+release all
+wait 0.8
+
+# 5: hanging from the 2.5 m cliff step
+at 0 0.05 -1.4
+face 0 -1
+camera 0 0.2 5
+waituntil player.State == Grounded 2
+hold forward
+press jump
+waituntil player.State == Hanging 1.5
+release all
+wait 1
+expect camera.Camera.FovY ~ 70 1
+shot hanging

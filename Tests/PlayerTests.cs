@@ -67,7 +67,7 @@ public class PlayerTests
         var t = new TestWorld().Floor().Box(new Vector3(-5, 0, -8), new Vector3(5, GameSettings.StepHeight - 0.1f, -4)).Spawn(new Vector3(0, 0.05f, 0));
         t.Until(PlayerState.Grounded);
         t.Hold(GameActions.MoveForward);
-        t.Frames(90);
+        t.Frames(60);   // (90 at the 6.07 m/s jog runs off the far end of the 4 m step)
         Assert.True(t.Player.Position.Z < -4.5f, $"stopped at the step: z {t.Player.Position.Z}");
         Assert.InRange(t.Player.Position.Y, GameSettings.StepHeight - 0.15f, GameSettings.StepHeight);
     }

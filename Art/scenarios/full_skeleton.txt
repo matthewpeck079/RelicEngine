@@ -30,7 +30,7 @@ expect player.full.clip == jump_start
 shot jump
 waituntil player.State == Grounded 3
 wait 0.15
-expect player.full.hipsY > 0.75      # the landing clip alone sinks the hips to 0.42: only a touch of it
+expect player.full.hipsY > 0.72      # the landing clip alone sinks the hips to 0.42: only a touch of it (0.735 at the 6.07 m/s jog, the jog clip as made)
 release all
 wait 0.8
 expect player.full.clip == idle

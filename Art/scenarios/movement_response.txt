@@ -62,6 +62,6 @@ hold right
 wait 0.25
 expect player.State == Airborne
 expect player.Velocity.Z > 3             # right (with the view along +x) is +z
-expect camera.Camera.Position.Y < 3.4    # the view holds the take-off height (~3.27 here); it used to rise ~1.1 m with every jump
+expect camera.Camera.Position.Y < 3.8    # the view holds the take-off height (~3.66 here with the Roblox framing); it used to rise ~1.1 m with every jump
 waituntil player.State == Grounded 1
 release all

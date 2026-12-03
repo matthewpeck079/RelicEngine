@@ -9,18 +9,18 @@ Scenario movement_checks.txt
     52    0.867s  line 10  PASS count.Player == 1             player at 22.00 0.00 -14.00, Grounded
     52    0.867s  line 12  hold forward                       player at 22.00 0.00 -14.00, Grounded
     53    0.883s  line 13  wait 1                             player at 21.99 0.00 -14.00, Grounded
-   113    1.883s  line 14  PASS player.Velocity.hlength ~ 5.6 player at 16.54 0.00 -14.00, Grounded
-   113    1.883s  line 16  hold forward run                   player at 16.54 0.00 -14.00, Grounded
-   114    1.900s  line 17  wait 1                             player at 16.44 0.00 -14.00, Grounded
-   174    2.900s  line 18  PASS player.Velocity.hlength ~ 7.8 player at 8.65 0.00 -14.00, Grounded
-   174    2.900s  line 20  press jump                         player at 8.65 0.00 -14.00, Grounded
-   175    2.917s  line 21  wait 0.1                           player at 8.44 0.13 -14.00, Airborne
-   181    3.017s  line 22  PASS player.State == Airborne      player at 7.20 0.75 -14.00, Airborne
-   206    3.433s  line 23  PASS waituntil player.State == Grounded: 25 frames player at 2.05 0.00 -14.00, Grounded
-   206    3.433s  line 25  release all                        player at 2.05 0.00 -14.00, Grounded
-   206    3.433s  line 26  wait 0.6                           player at 2.05 0.00 -14.00, Grounded
-   242    4.033s  line 27  PASS player.Velocity.hlength < 0.1 player at 0.92 0.00 -14.00, Grounded
-   242    4.033s  line 28  PASS player.State == Grounded      player at 0.92 0.00 -14.00, Grounded
+   113    1.883s  line 14  PASS player.Velocity.hlength ~ 6.07 player at 16.11 0.00 -14.00, Grounded
+   113    1.883s  line 16  hold forward run                   player at 16.11 0.00 -14.00, Grounded
+   114    1.900s  line 17  wait 1                             player at 16.00 0.00 -14.00, Grounded
+   174    2.900s  line 18  PASS player.Velocity.hlength ~ 7.8 player at 8.20 0.00 -14.00, Grounded
+   174    2.900s  line 20  press jump                         player at 8.20 0.00 -14.00, Grounded
+   175    2.917s  line 21  wait 0.1                           player at 7.99 0.13 -14.00, Airborne
+   181    3.017s  line 22  PASS player.State == Airborne      player at 6.75 0.75 -14.00, Airborne
+   206    3.433s  line 23  PASS waituntil player.State == Grounded: 25 frames player at 1.60 0.00 -14.00, Grounded
+   206    3.433s  line 25  release all                        player at 1.60 0.00 -14.00, Grounded
+   206    3.433s  line 26  wait 0.6                           player at 1.60 0.00 -14.00, Grounded
+   242    4.033s  line 27  PASS player.Velocity.hlength < 0.1 player at 0.47 0.00 -14.00, Grounded
+   242    4.033s  line 28  PASS player.State == Grounded      player at 0.47 0.00 -14.00, Grounded
 
 Expectations: 9 passed, 0 failed.
 Done.

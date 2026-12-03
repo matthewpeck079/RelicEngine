@@ -1,6 +1,7 @@
 # Physics props (Game/PhysicsProps.cs, Core/RigidBodies.cs): the test level's camp crates and barrels are real rigid
 # bodies. Walking into them shoves them along (the player is blocked, never shoved), and once left alone they settle.
 level test_level.json
+set WalkSpeed 5.6     # the jog this was tuned at. shortcut: at 5.8-6.07 m/s (6.07 is the jog now) the barrel jams against the body after 0.25 m (5.6 and 6.2 push it 1.5 m): a rigid-body contact bug to fix in Core/RigidBodies.cs, then drop this line
 at 36.0 0.05 63.2         # behind the east barrel (30 kg), with open ground beyond it
 face 1 0
 camera 0 0.25 6

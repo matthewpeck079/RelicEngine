@@ -10,7 +10,7 @@ namespace RelicEngine.Core;
 public sealed class ThirdPersonCamera
 {
     public float Yaw;
-    public float Pitch = 0.35f;
+    public float Pitch = 0.105f;   // the Roblox camera's resting angle: 6 degrees down
     public float Distance = 5f;
 
     public float MinDistance = 1.2f;
@@ -29,7 +29,61 @@ public sealed class ThirdPersonCamera
     public float AimDistance = 2.2f;
     public float ShoulderOffset = 0.6f;
     public float AimFov = 45f;
+    public float AimSensitivity = 1f;          // look speed while aimed in, as a share of MouseSensitivity
     public float BaseFov;
+
+    // Distance, height and shoulder are curves keyed by pitch (the Roblox shoulder camera, after Naughty Dog's): looking
+    // down raises and pulls the camera back, looking up drops it in low and close. Rows: pitch (degrees, + = looking
+    // down), distance as a share of the level one, height (m), shoulder (share of the level one).
+    public static readonly float[][] FollowCurve =
+    [
+        [-52f, 0.467f, -0.196f, 1.000f],
+        [-25f, 0.711f, -0.125f, 1.067f],
+        [0f, 1.000f, 0.054f, 1.000f],
+        [35f, 1.133f, 0.304f, 0.867f],
+        [68f, 1.289f, 0.482f, 0.733f],
+    ];
+    public static readonly float[][] AimCurve =
+    [
+        [-52f, 0.786f, -0.143f, 0.928f],
+        [0f, 1.000f, -0.036f, 1.000f],
+        [68f, 1.107f, 0.107f, 1.024f],
+    ];
+    public float FollowShoulder;                // m right of centre while exploring (a touch, not over the shoulder)
+
+    // Shoulder side (1 right, -1 left), swapped by the player; the view slides across on a critically damped spring.
+    public float ShoulderSide = 1f;
+    public float ShoulderSwapFrequency = 9f;
+    float shoulderNow = 1f, shoulderVel;
+
+    // Cover and climbing framings, blended in by the game (targets 0..1).
+    public float CoverTarget, ClimbTarget;
+    public float CoverDistance = 2f, CoverHeight = 0.5f, CoverPitch = 0.14f, CoverShoulder = 0.64f, CoverFov = 66f, CoverRate = 7f;
+    public float ClimbExtraDistance = 0.71f, ClimbShoulder = 0.09f, ClimbFov = 70f, ClimbRate = 4f;
+    float coverNow, climbNow;
+
+    // Whiskers: a fan of rays round the boom that ease the view in before an obstacle actually blocks it.
+    // { yaw offset deg, pitch offset deg, share of the gap kept (0 = full pull-in, 1 = ignore) }
+    public static readonly float[][] Whiskers =
+    [
+        [18f, 0f, 0.6f], [-18f, 0f, 0.6f], [36f, 0f, 0.82f], [-36f, 0f, 0.82f], [0f, 16f, 0.7f], [0f, -16f, 0.7f],
+    ];
+    public float WhiskerIgnoreNear = 0.79f;     // hits closer than this are the hard cast's job (a wall you're hugging)
+    public float WhiskerInRate = 7f;
+
+    static (float D, float H, float S) Sample(float[][] curve, float pitchDeg)
+    {
+        if (pitchDeg <= curve[0][0]) return (curve[0][1], curve[0][2], curve[0][3]);
+        for (int i = 0; i < curve.Length - 1; i++)
+        {
+            float[] a = curve[i], b = curve[i + 1];
+            if (pitchDeg > b[0]) continue;
+            float t = MathUtil.SmoothStep((pitchDeg - a[0]) / (b[0] - a[0]));
+            return (MathUtil.Lerp(a[1], b[1], t), MathUtil.Lerp(a[2], b[2], t), MathUtil.Lerp(a[3], b[3], t));
+        }
+        float[] l = curve[^1];
+        return (l[1], l[2], l[3]);
+    }
 
     /// <summary>Keep the camera above this height (e.g. the water surface). Null = no limit.</summary>
     public float? MinHeight;
@@ -63,7 +117,8 @@ public sealed class ThirdPersonCamera
         if (d.LengthSquared() > 0.25f) sinceMouse = 0f;
         // Slight acceleration: by speed (pixels per second, so the same at any frame rate), from Input and Clock.
         float speed = d.Length() / MathF.Max(Clock.Delta, 1f / 240f);
-        float gain = MouseSensitivity * (1f + MouseAcceleration * MathF.Min(speed / MouseAccelerationSpeed, 1f));
+        float gain = MouseSensitivity * (1f + MouseAcceleration * MathF.Min(speed / MouseAccelerationSpeed, 1f))
+                     * MathUtil.Lerp(1f, AimSensitivity, AimBlend);
         Yaw -= d.X * gain;
         Pitch = Math.Clamp(Pitch + d.Y * gain, MinPitch, MaxPitch);
 
@@ -89,10 +144,15 @@ public sealed class ThirdPersonCamera
     }
 
     /// <summary>Unit vector from the focus point toward the camera.</summary>
-    public Vector3 OrbitDirection => new(
-        MathF.Cos(Pitch) * MathF.Sin(Yaw),
-        MathF.Sin(Pitch),
-        MathF.Cos(Pitch) * MathF.Cos(Yaw));
+    public Vector3 OrbitDirection => Orbit(Yaw, Pitch);
+
+    static Vector3 Orbit(float yaw, float pitch) => new(
+        MathF.Cos(pitch) * MathF.Sin(yaw),
+        MathF.Sin(pitch),
+        MathF.Cos(pitch) * MathF.Cos(yaw));
+
+    /// <summary>The shoulder the view sits over right now (1 right, -1 left, in between mid-swap).</summary>
+    public float Shoulder => shoulderNow;
 
     /// <summary>Camera-relative movement axes flattened onto the ground.</summary>
     public (Vector3 Forward, Vector3 Right) FlatBasis()
@@ -165,24 +225,40 @@ public sealed class ThirdPersonCamera
         smoothFocus = sf;
         focus = sf;
         extraNow = MathUtil.Lerp(extraNow, ExtraDistance, MathUtil.Damp(2.5f, dt));
-        Vector3 dir = OrbitDirection;
+        coverNow = MathUtil.Lerp(coverNow, CoverTarget, MathUtil.Damp(CoverRate, dt));
+        climbNow = MathUtil.Lerp(climbNow, ClimbTarget, MathUtil.Damp(ClimbRate, dt));
+        float coverT = MathUtil.SmoothStep(coverNow), climbT = MathUtil.SmoothStep(climbNow);
+        float sdt = MathF.Min(dt, 1f / 20f), w = ShoulderSwapFrequency;   // the swap spring (capped step: stable on a hitch)
+        shoulderVel += (-2f * w * shoulderVel - w * w * (shoulderNow - ShoulderSide)) * sdt;
+        shoulderNow += shoulderVel * sdt;
 
-        // Slide the focus over the right shoulder while aiming (but never into a wall).
-        if (AimBlend > 0.001f)
+        // Framing from the pitch curves, blended follow -> aim, then climbing and cover on top.
+        float pitchDeg = Pitch * 180f / MathF.PI;
+        var (fd, fh, fs) = Sample(FollowCurve, pitchDeg);
+        var (ad, ah, asx) = Sample(AimCurve, pitchDeg);
+        float baseDistance = MathUtil.Lerp((Distance + extraNow) * fd, AimDistance * ad, AimBlend) + ClimbExtraDistance * climbT;
+        float shoulderX = MathUtil.Lerp(MathUtil.Lerp(FollowShoulder * fs, ShoulderOffset * asx, AimBlend), ClimbShoulder, climbT);
+        baseDistance = MathUtil.Lerp(baseDistance, CoverDistance, coverT);
+        shoulderX = MathUtil.Lerp(shoulderX, CoverShoulder, coverT);
+        focus.Y += MathUtil.Lerp(fh, ah, AimBlend) + CoverHeight * coverT;
+        camera.FovY = MathUtil.Lerp(MathUtil.Lerp(MathUtil.Lerp(BaseFov, AimFov, AimBlend), ClimbFov, climbT), CoverFov, coverT);
+        Vector3 dir = Orbit(Yaw, Pitch + CoverPitch * coverT);   // cover tips the view down over the top
+
+        // Slide the focus over the shoulder (but never into a wall).
+        float sideOffset = shoulderX * shoulderNow;
+        if (MathF.Abs(sideOffset) > 1e-3f)
         {
             var (_, right) = FlatBasis();
-            float offset = ShoulderOffset * AimBlend;
-            if (world.Raycast(focus, right, offset, out float sideHit, out _, BlocksCamera))
+            Vector3 toSide = right * MathF.Sign(sideOffset);
+            float offset = MathF.Abs(sideOffset);
+            if (world.Raycast(focus, toSide, offset, out float sideHit, out _, BlocksCamera))
                 offset = MathF.Max(0f, sideHit - 0.15f);
-            focus += right * offset;
+            focus += toSide * offset;
         }
-
-        float baseDistance = MathUtil.Lerp(Distance + extraNow, AimDistance, AimBlend);
-        camera.FovY = MathUtil.Lerp(BaseFov, AimFov, AimBlend);
 
         // A thin cone of rays, not one: the middle ray slipped past corners while the edge of the view went into the wall.
         // All start at the focus (always in open air), so hugging a wall doesn't pull the view in.
-        float wanted = baseDistance;
+        float hard = baseDistance;
         Vector3 side = Vector3.Normalize(Vector3.Cross(dir, Vector3.UnitY)), upward = Vector3.Cross(side, dir);
         for (int i = 0; i < 5; i++)
         {
@@ -190,13 +266,27 @@ public sealed class ThirdPersonCamera
             Vector3 ray = dir * baseDistance + edge;
             float len = ray.Length();
             if (world.Raycast(focus, ray / len, len, out float hitDistance, out _, BlocksCamera))
-                wanted = MathF.Min(wanted, MathF.Max(0.3f, hitDistance * (baseDistance / len) - CollisionPadding));
+                hard = MathF.Min(hard, MathF.Max(0.3f, hitDistance * (baseDistance / len) - CollisionPadding));
         }
 
-        // Snap in instantly so we never see through walls; ease back out.
-        currentDistance = wanted < currentDistance
-            ? wanted
-            : MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(6f, dt));
+        // Whiskers (not while aiming): ease in before the boom is actually blocked.
+        float soft = baseDistance, whiskerWeight = 1f - AimBlend;
+        if (whiskerWeight > 0.01f)
+            foreach (var wk in Whiskers)
+            {
+                const float Deg = MathF.PI / 180f;
+                Vector3 wd = Orbit(Yaw + wk[0] * Deg, Math.Clamp(Pitch - wk[1] * Deg, MinPitch - 0.3f, MaxPitch + 0.3f));
+                if (world.Raycast(focus, wd, baseDistance, out float h, out _, BlocksCamera) && h > WhiskerIgnoreNear)
+                    soft = MathF.Min(soft, MathUtil.Lerp(baseDistance, h + (baseDistance - h) * wk[2], whiskerWeight));
+            }
+
+        // A hard hit snaps in at once so we never see through walls; whiskers ease in; the way back out eases.
+        float wanted = MathF.Min(hard, soft);
+        if (wanted < currentDistance)
+            currentDistance = hard <= soft ? wanted : MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(WhiskerInRate, dt));
+        else
+            currentDistance = MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(6f, dt));
+        currentDistance = MathF.Min(currentDistance, hard);
 
         Vector3 position = focus + dir * currentDistance;
         if (MinHeight is float minY && position.Y < minY) position.Y = minY;

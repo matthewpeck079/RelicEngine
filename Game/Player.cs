@@ -159,6 +159,8 @@ public sealed partial class Player : Entity
         State = PlayerState.Airborne;
         Ledge = null;
         takeoff = null;
+        tapFrom = null;
+        cover = null;
         if (OnFeature != null) LeaveFeature(0f);
     }
 
@@ -234,7 +236,16 @@ public sealed partial class Player : Entity
         }
         if (Input.IsPressed(GameActions.Drop)) dropRequested = true;
         if (Input.IsPressed(GameActions.Respawn)) Respawn();
+        bool onGround = State == PlayerState.Grounded;
+        if (Input.IsPressed(GameActions.Cover) && onGround) coverRequested = true;
+        if (Input.IsPressed(GameActions.WalkToggle) && onGround) walkToggled = !walkToggled;
+        CoverAvailable = onGround && !InCover && FindCover(CoverHeading(), out _, out _) != null;
     }
+
+    bool walkToggled;           // Ctrl: a careful walk (SlowWalkSpeed) until pressed again
+    Vector3? tapFrom;           // where the current push of the move keys started (a tap carries TapDistance from here)
+    Vector3 tapWish;
+    float tapIdle;
 
     // ---------------------------------------------------------------- physics
 
@@ -251,9 +262,15 @@ public sealed partial class Player : Entity
         featureCooldown -= dt;
         blockTimer -= dt;
         if (State is not (PlayerState.Grounded or PlayerState.Airborne)) takeoff = null;   // grabbed or climbing: no longer in a jump
+        if (InCover && (State != PlayerState.Grounded || IsDead)) LeaveCover(IsDead ? "died" : "left the ground");
 
         switch (State)
         {
+            case PlayerState.Grounded when InCover:
+                UpdateCover(dt);
+                break;
+            case PlayerState.Grounded when coverRequested && TryEnterCover():
+                break;
             case PlayerState.Grounded:
             case PlayerState.Airborne:
                 if (leapHold != null) UpdateLeapFlight(dt);   // a leap between holds (PlayerTraversal.cs)
@@ -279,6 +296,7 @@ public sealed partial class Player : Entity
         // One-shot requests are consumed by the first physics step after the press.
         jumpRequested = false;
         dropRequested = false;
+        coverRequested = false;
 
         // Lean into speeding up and slowing down (only used for drawing).
         var planar = new Vector3(Velocity.X, 0f, Velocity.Z);
@@ -348,12 +366,25 @@ public sealed partial class Player : Entity
     {
         bool grounded = State == PlayerState.Grounded;
         Vector3 wish = WishDirection();
+        // A tap carries (the Roblox game's TapDistance): once you set off you go at least that far, even if the key is let
+        // go at once. Not while aiming, not in the air, never on over an edge, given up after TapTime.
+        bool carrying = false;
+        if (wish.LengthSquared() > 0.01f) { tapFrom ??= Position; tapWish = wish; tapIdle = 0f; }
+        else if (tapFrom is Vector3 from)
+        {
+            tapIdle += dt;
+            carrying = grounded && !IsAiming && tapIdle < GameSettings.TapTime
+                && new Vector2(Position.X - from.X, Position.Z - from.Z).Length() < GameSettings.TapDistance
+                && world.Raycast(Position + Vector3.Normalize(tapWish) * 0.9f + new Vector3(0f, 0.5f, 0f), -Vector3.UnitY, 2.36f, out _, out _, static c => c.Solid);
+            if (carrying) wish = tapWish; else tapFrom = null;
+        }
         float wishAmount = MathF.Min(1f, wish.Length());
         Vector3 wishDir = wishAmount > 0.01f ? wish / wish.Length() : Vector3.Zero;
         Wish = wishDir * wishAmount;
 
         float topSpeed = IsAiming ? GameSettings.AimMoveSpeed
                        : runHeld ? GameSettings.RunSpeed
+                       : walkToggled ? GameSettings.SlowWalkSpeed
                        : GameSettings.WalkSpeed;
         if (GameSettings.FaceCamera && !IsAiming && wishAmount > 0.01f)
         {
@@ -486,6 +517,7 @@ public sealed partial class Player : Entity
             Position = stepped;
             hit = new MoveResult { Grounded = true };
         }
+        if (carrying && (hit.HitX || hit.HitZ)) tapFrom = null;   // a tap never carries you into a wall
         if (hit.HitX) Velocity.X = 0f;
         if (hit.HitZ) Velocity.Z = 0f;
         if (hit.HitCeiling && Velocity.Y > 0f) Velocity.Y = 0f;
