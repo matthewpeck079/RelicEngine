@@ -50,7 +50,7 @@ def read_parts(name):
                 size=[float(r['sx']), float(r['sy']), float(r['sz'])],
                 material=r['material'], color=r['color'] or 'a3a2a5',
                 transparency=float(r['transparency'] or 0), collide=r['cancollide'] == 'true',
-                mesh=r['meshid'], tags=r['tags'], attrs=r['attributes'])
+                mesh=r['meshid'] or '', tags=r['tags'] or '', attrs=r['attributes'] or '')
             parts.append(p)
             last_by_path[r['path']] = p
         elif cls in ('PointLight', 'SpotLight', 'SurfaceLight'):
@@ -437,6 +437,45 @@ def climb_kind(p):
     return None
 
 
+def kit_sizes():
+    """PropKit kits' sizes in studs (W, H, D) from their header comments ("~16 x 5 x 12"), and how far they sink."""
+    import re
+    text = open(os.path.join(ROOT, 'Port', 'roblox', 'src', 'ReplicatedStorage', 'Shared', 'PropKit.lua'), encoding='utf-8').read()
+    out = {}
+    for m in re.finditer(r'^\t(\w+) = \{ -- (.*)$', text, re.M):
+        name, note = m.group(1), m.group(2)
+        dims = re.search(r'~([\d.]+) x ([\d.]+) x ([\d.]+)', note)
+        tall = re.search(r'~([\d.]+) (?:studs )?(?:tall|long|across|wide)', note)
+        size = [float(v) for v in dims.groups()] if dims else ([float(tall.group(1)) * 0.4, float(tall.group(1)), float(tall.group(1)) * 0.4]
+                                                               if tall else [4.0, 4.0, 4.0])
+        sink = re.search(r'Sink = ([\d.]+)', text[m.end():m.end() + 300])
+        out[name] = (size, float(sink.group(1)) if sink else 0.0, note)
+    return out
+
+
+ROCK_KITS = {'BoulderA', 'RockCluster', 'Rubble'}
+
+
+def prop_standin(p, origin, kits):
+    """A PropSpot (PropBuilder builds a Blender kit there; its meshes aren't in this repo): a stand-in of the kit's size.
+    Rocks become Relic's own rock style; anything else a plain magenta-tinted box tagged standin:<Kit>."""
+    a = attrs_of(p)
+    kit = a.get('Kit', '?')
+    scale = float(a.get('KitScale', 1))
+    size, sink, _ = kits.get(kit, ([4.0, 4.0, 4.0], 0.0, ''))
+    R = p['rot']
+    # PropBuilder: the kit's base is the spot's bottom face, turned like the spot; Sink pushes it into the ground.
+    base = [p['pos'][i] - R[3 * i + 1] * p['size'][1] / 2 for i in range(3)]
+    w, h, d = (v * scale for v in size)
+    ext_x = abs(R[0]) * w + abs(R[2]) * d
+    ext_z = abs(R[6]) * w + abs(R[8]) * d
+    c = [(base[0] - origin[0]) * S, (base[1] - sink * scale + h / 2 - origin[1]) * S, (base[2] - origin[2]) * S]
+    b = dict(position=r3(c), size=r3([ext_x * S, h * S, ext_z * S]), tag='standin:' + kit)
+    if kit in ROCK_KITS: b.update(style='rock', color='#686860')
+    else: b['color'] = '#C040C0'
+    return b
+
+
 def story_fields(z, origin):
     """The Story slice's zone fields (story-level-schema.md in the shared notes) from the Roblox tags/attributes."""
     tags, a, f = z['tags'].split(','), attrs_of(z), {}
@@ -486,7 +525,8 @@ def convert(name):
 
     for p in parts: p['kind'] = climb_kind(p)
     visible = [p for p in parts if p['transparency'] < 0.5 and p['kind'] not in ('ladder', 'pipe')]
-    zones = [p for p in parts if p['transparency'] >= 0.5 and (p['tags'] or p['attrs'])]
+    spots = [p for p in parts if 'PropSpot' in p['tags'].split(',')]
+    zones = [p for p in parts if p['transparency'] >= 0.5 and (p['tags'] or p['attrs']) and p not in spots]
     skipped_glass = sum(1 for p in parts if 0.5 <= p['transparency'] < 1)
 
     # --- models, one per tile
@@ -534,6 +574,10 @@ def convert(name):
     for c, s in tboxes:
         boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag='terrain'))
 
+    # --- props PropBuilder makes at PropSpots (stand-ins: the kit meshes aren't here)
+    kits = kit_sizes()
+    for p in spots: boxes.append(prop_standin(p, origin, kits))
+
     # --- zones
     zone_list = []
     for z in zones:
@@ -576,7 +620,7 @@ def convert(name):
                        transform='relic = (roblox - originStuds) * metresPerStud; same axes (y up, right-handed)',
                        zones=zone_list), f, indent=1)
     print(f'{name}: {len(parts)} parts ({len(visible)} drawn, {skipped_glass} see-through left out), {n} tile models, '
-          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(zone_list)} zones, {len(markers)} markers; '
+          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(spots)} prop stand-ins, {len(zone_list)} zones, {len(markers)} markers; '
           f'terrain {len(heights)} columns, {overhangs} with caves/overhangs under them (top surface only); spawn {spawn}')
 
 
@@ -595,6 +639,54 @@ def write_level(path, level, boxes, decor, name):
         f.write('\n'.join(lines) + '\n')
 
 
+STORY_LEVELS = ['Prologue', 'Jungle', 'Ambushed', 'Chapter3', 'Chapter5', 'Chapter6', 'U1Coffin']
+
+
+def mesh_report(path=os.path.join(ROOT, 'Port', 'roblox', 'missing_meshes.md')):
+    """Every MeshPart mesh id and PropSpot kit in the story levels, and whether any local file names it."""
+    local = []
+    for base in (os.path.join(ROOT, 'Port', 'roblox', 'art_src'), os.path.join(ROOT, 'Art')):
+        for dp, _, fs in os.walk(base):
+            for f in fs:
+                if f.endswith(('.py', '.lua', '.json', '.txt', '.md')):
+                    try: local.append(open(os.path.join(dp, f), encoding='utf-8', errors='ignore').read())
+                    except OSError: pass
+    blob = '\n'.join(local)
+    meshes = defaultdict(list)
+    kits = defaultdict(list)
+    for lv in STORY_LEVELS:
+        for r in csv.DictReader(open(os.path.join(WORLD, lv + '.tsv'), encoding='utf-8'), delimiter='\t'):
+            mid = (r.get('meshid') or '').strip()
+            if mid and r['sx']:
+                meshes[mid].append((lv, r['path'], [float(r['sx']), float(r['sy']), float(r['sz'])]))
+            if 'PropSpot' in (r.get('tags') or '').split(','):
+                kits[dict(x.split('=', 1) for x in (r.get('attributes') or '').split(';') if '=' in x).get('Kit', '?')].append(lv)
+    lines = ['# Roblox meshes with no local source (Levels slice)', '',
+             'Made by `py Art/port_roblox_level.py --mesh-report`. A mesh id counts as having a source if any file under',
+             '`Port/roblox/art_src` or `Art/` mentions its number; none here do. Nothing was downloaded.',
+             'Each place one is used gets a stand-in of its exact bounds (tagged `standin:mesh`).', '',
+             f'{len(meshes)} mesh ids, {sum(len(v) for v in meshes.values())} parts.', '',
+             '| mesh id | parts | levels | size studs (min..max of the largest side) | size m (largest) | used at (first) |',
+             '|---|---|---|---|---|---|']
+    for mid, uses in sorted(meshes.items(), key=lambda kv: -len(kv[1])):
+        num = ''.join(ch for ch in mid if ch.isdigit())
+        src = 'yes' if num and num in blob else ''
+        big = [max(u[2]) for u in uses]
+        lvs = ', '.join(sorted({u[0] for u in uses}))
+        lines.append(f'| {num or mid}{" (local)" if src else ""} | {len(uses)} | {lvs} | {min(big):.1f}..{max(big):.1f} | '
+                     f'{max(big) * S:.2f} | `{uses[0][1]}` |')
+    lines += ['', '## PropKit kits at PropSpots (built at runtime by PropBuilder from uploaded Blender meshes)', '',
+              'Their Blender files are not in the repo. Stand-ins use the size in each kit\'s PropKit.lua comment x KitScale:',
+              'rock kits become Relic rocks, the rest magenta boxes tagged `standin:<Kit>`.', '', '| kit | spots | levels |', '|---|---|---|']
+    for k, lvs in sorted(kits.items(), key=lambda kv: -len(kv[1])):
+        lines.append(f'| {k} | {len(lvs)} | {", ".join(sorted(set(lvs)))} |')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+    print(f'mesh report: {len(meshes)} ids, {sum(len(v) for v in meshes.values())} parts, {sum(len(v) for v in kits.values())} prop spots -> {path}')
+
+
 if __name__ == '__main__':
+    if '--mesh-report' in sys.argv:
+        mesh_report(); sys.exit(0)
     for nm in sys.argv[1:] or ['Prologue']:
         convert(nm)
