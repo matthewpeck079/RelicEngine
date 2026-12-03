@@ -46,7 +46,11 @@ public sealed unsafe class FullBody
         public (int Index1, int Middle1, int Pinky1)[] Knuckles = new (int, int, int)[2];   // [0] left, [1] right
         public float[] Limit = null!;   // how far each joint may turn from its rest pose (degrees; see JointLimit)
         public bool[] InIndex1 = null!, InIndex2 = null!;
-        public int Spine1 = -1, Chest = -1, MiddleR = -1;
+        public int Spine1 = -1, Spine2 = -1, Chest = -1, Neck = -1, MiddleR = -1;
+        // The guns' places in the hands, fitted for the Roblox game (Art/build_roblox_body.py): a bone under the hand
+        // whose frame is the gun's own (GunModels' gun space). -1 on a model without them (the crew).
+        public int GunR = -1, GunL = -1, GunP = -1;   // the AK in the right hand, the AK in the left, the CZ in the right
+        public readonly (Vector3 T, Quaternion Q)[] GunInHand = new (Vector3, Quaternion)[3];   // each against its hand, at rest
         public int[] Toes = Array.Empty<int>();
         public int[] FistR = Array.Empty<int>(), FistL = Array.Empty<int>();   // a hand and its four fingers' joints: a held grip's middle
         public bool[] Upper = null!, InChest = null!;   // the lower spine and up (an upper-body layer's); the chest and up (what aiming bends)
@@ -122,6 +126,19 @@ public sealed unsafe class FullBody
         d.FistR = index.Where(kv => kv.Key == "DEF-hand.R" || kv.Key.StartsWith("DEF-f_") && kv.Key.EndsWith(".R")).Select(kv => kv.Value).ToArray();
         d.FistL = index.Where(kv => kv.Key == "DEF-hand.L" || kv.Key.StartsWith("DEF-f_") && kv.Key.EndsWith(".L")).Select(kv => kv.Value).ToArray();
         d.Spine1 = index["DEF-spine.001"]; d.Chest = index.GetValueOrDefault("DEF-spine.003", d.Spine1);
+        d.Spine2 = index.GetValueOrDefault("DEF-spine.002", -1); d.Neck = index.GetValueOrDefault("DEF-neck", -1);
+        int gi = 0;
+        foreach (var (gun, hand) in new[] { ("gun_rifle.R", "DEF-hand.R"), ("gun_rifle.L", "DEF-hand.L"), ("gun_pistol.R", "DEF-hand.R") })
+        {
+            int g = index.GetValueOrDefault(gun, -1), h = index.GetValueOrDefault(hand, -1);
+            if (g >= 0 && h >= 0)
+            {
+                Quaternion inv = Quaternion.Inverse(d.BindRot[h]);
+                d.GunInHand[gi] = (Vector3.Transform(d.BindPos[g] - d.BindPos[h], inv), Quaternion.Normalize(inv * d.BindRot[g]));
+            }
+            if (gi == 0) d.GunR = g; else if (gi == 1) d.GunL = g; else d.GunP = g;
+            gi++;
+        }
         d.Upper = new bool[n]; d.InChest = new bool[n];
         for (int i = 0; i < n; i++)
             for (int p = i; p >= 0; p = d.Parent[p]) { if (p == d.Spine1) d.Upper[i] = true; if (p == d.Chest) d.InChest[i] = true; }
@@ -399,7 +416,7 @@ public sealed unsafe class FullBody
             if (p < 0) continue;
             // The joint's own turn: the bone against its parent, now against at rest.
             Quaternion now = Quaternion.Inverse(lastR[p]) * lastR[b], rest = Quaternion.Inverse(d.BindRot[p]) * d.BindRot[b];
-            Quaternion turn = now * Quaternion.Inverse(rest);
+            Quaternion turn = Bend(b, now * Quaternion.Inverse(rest), rest, out _);
             float deg = 2f * MathF.Acos(Math.Clamp(MathF.Abs(turn.W), 0f, 1f)) * (180f / MathF.PI);
             float over = deg - d.Limit[b];
             usage[b] = d.Limit[b] < 360f ? deg / d.Limit[b] : 0f;
@@ -423,10 +440,10 @@ public sealed unsafe class FullBody
             if (d.Limit[b] < 360f)
             {
                 Quaternion rest = Quaternion.Inverse(d.BindRot[p]) * d.BindRot[b];
-                Quaternion turn = local * Quaternion.Inverse(rest);
+                Quaternion turn = Bend(b, local * Quaternion.Inverse(rest), rest, out Quaternion roll);
                 if (turn.W < 0f) turn = -turn;
                 float deg = 2f * MathF.Acos(Math.Clamp(turn.W, 0f, 1f)) * (180f / MathF.PI);
-                if (deg > d.Limit[b]) local = Quaternion.Slerp(Quaternion.Identity, turn, d.Limit[b] / deg) * rest;
+                if (deg > d.Limit[b]) local = Quaternion.Slerp(Quaternion.Identity, turn, d.Limit[b] / deg) * roll * rest;
             }
             fadeR2[b] = Quaternion.Normalize(fadeR2[p] * local);
             fadeT2[b] = fadeT2[p] + Vector3.Transform(offset, fadeR2[p]);
@@ -435,10 +452,24 @@ public sealed unsafe class FullBody
         Array.Copy(fadeR2, lastR, d.Bones);
     }
 
-    const float WristFlex = 70f, WristSide = 25f, WristRoll = 45f;   // degrees: toward / away from the palm, sideways, roll
+    /// <summary>A joint's turn from rest, the part its limit is about. A forearm's own roll (pronation: palm down to palm
+    /// up is about 180 degrees) is the forearm's to make, not the elbow's bend: it comes out as `roll`, the elbow's
+    /// bend is what's left. Every other joint: the whole turn (roll identity).</summary>
+    Quaternion Bend(int b, Quaternion turn, Quaternion rest, out Quaternion roll)
+    {
+        roll = Quaternion.Identity;
+        if (!d.Names[b].Contains("forearm")) return turn;
+        Vector3 axis = Vector3.Transform(Vector3.UnitY, rest);   // the bone's length, in its parent's frame (bones run along +Y)
+        roll = new Quaternion(axis * Vector3.Dot(new Vector3(turn.X, turn.Y, turn.Z), axis), turn.W);
+        if (roll.LengthSquared() < 1e-10f) { roll = Quaternion.Identity; return turn; }
+        roll = Quaternion.Normalize(roll);
+        return Quaternion.Normalize(turn * Quaternion.Inverse(roll));
+    }
+
+    const float WristFlex = 70f, WristSide = 40f, WristRoll = 45f;   // sideways: toward the little finger reaches about 40 (a support hand under a handguard uses it)   // degrees: toward / away from the palm, sideways, roll
 
     /// <summary>
-    /// A wrist is not a ball: it bends about 70 degrees toward or away from the palm but only 25 sideways (toward the
+    /// A wrist is not a ball: it bends about 70 degrees toward or away from the palm but only about 40 sideways (toward the
     /// thumb or the little finger), and the forearm does the rolling. Measures each wrist that way (returns the worst
     /// excess) and, with apply, cuts each part back to its range, turning the hand and fingers with it.
     /// </summary>
@@ -581,7 +612,8 @@ public sealed unsafe class FullBody
 
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
     /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
-    public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim")
+    public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
+                     float sinceShot = 10f)
     {
         if (grounded != wasGrounded)
         {
@@ -630,8 +662,10 @@ public sealed unsafe class FullBody
             // fist to the left; no fingers: the chest-to-hand line.
             // A rifle's chest bend is just aim's tilt from level ahead: its arms are placed by ShoulderRifle.
             bool rifle = hold == "rifle_aim" && d.FistL.Length > 0 && d.FistR.Length > 0;
+            bool fitted = rifle ? d.GunR >= 0 && d.GunL >= 0 : d.GunP >= 0;   // the gun where the Roblox game's grip fit put it
             Vector3 pivot = lastT[d.Chest];
             Vector3 has = rifle ? Vector3.UnitZ
+                        : fitted ? Vector3.Transform(Vector3.UnitZ, lastR[d.GunP])   // the CZ's barrel, in the clip's hand
                         : d.MiddleR >= 0 ? lastT[d.MiddleR] - lastT[d.HandR] : lastT[d.HandR] - pivot;
             Quaternion q = FromTo(Vector3.Normalize(has), want);
             float bend = 2f * MathF.Acos(Math.Clamp(MathF.Abs(q.W), 0f, 1f)), most = 45f * MathF.PI / 180f;
@@ -641,7 +675,8 @@ public sealed unsafe class FullBody
             Quaternion qc = Quaternion.Slerp(Quaternion.Identity, q, 0.4f);
             for (int b = 0; b < d.Bones; b++)
                 if (d.InChest[b]) { lastT[b] = pivot + Vector3.Transform(lastT[b] - pivot, qc); lastR[b] = Quaternion.Normalize(qc * lastR[b]); }
-            if (rifle) ShoulderRifle(want);
+            if (rifle && fitted) ShoulderFitted(want, sinceShot);
+            else if (rifle) ShoulderRifle(want);
             else
             {
                 Vector3 shoulders = (lastT[d.ArmR] + lastT[d.ArmL]) * 0.5f;
@@ -653,10 +688,105 @@ public sealed unsafe class FullBody
             float into = Math.Clamp(fadeT / Fade, 0f, 1f);
             FadeFrom(into, d.Upper);
             layer = hold;
-            Grip(hold == "rifle_aim");
+            heldBone = fitted ? (rifle ? d.GunR : d.GunP) : -1;
+            if (fitted) { heldModel = null; TriggerFinger(rifle, move: false); }   // the fits hold the index as the Roblox game did: on the AK's trigger, along the CZ's frame
+            else Grip(hold == "rifle_aim");
         }
-        else heldModel = null;
+        else { heldModel = null; heldBone = -1; }
         Render(feet, yaw, Color.White, GameSettings.CharacterRim);
+        // scenarios: player.full.gripErr, how far the left wrist ended from where fit23 holds the AK in the right hand from
+        // it (after every limit), and gripTurn, how far it is turned off that (degrees)
+        if (heldBone == d.GunR && d.GunR >= 0)
+        {
+            var fit = d.GunInHand[1];
+            Quaternion want = Quaternion.Normalize(lastR[d.GunR] * Quaternion.Inverse(fit.Q));
+            gripErr = Vector3.Distance(lastT[d.HandL], lastT[d.GunR] - Vector3.Transform(fit.T, want));
+            Quaternion off = want * Quaternion.Inverse(lastR[d.HandL]);
+            gripTurn = 2f * MathF.Acos(Math.Clamp(MathF.Abs(off.W), 0f, 1f)) * 180f / MathF.PI;
+        }
+    }
+
+    int heldBone = -1;   // the gun bone holding the gun this frame (fitted models), or -1
+    float gripErr, gripTurn, reachShortL, reachShortR;   // scenarios: how far each wrist stopped short of where the fit wants it (m)
+
+    /// <summary>
+    /// The AK shouldered the way the Roblox game does it (MocapBody.lua shoulderRifle), with the hands from its grip fit
+    /// (fit23): the chest bladed 30 degrees over two spine bones, the head turned back to the front; the butt in the
+    /// right shoulder's pocket (0.38 studs in front of the joint, the body's depth there), the barrel along aim, kicked
+    /// up and back after a shot; each hand where the fit holds the gun from it (its gun bone), the arms reaching there
+    /// by two-bone IK, the right elbow down and out, the left under the handguard. The fingers are the fit's, in the clip.
+    /// </summary>
+    void ShoulderFitted(Vector3 want, float sinceShot)
+    {
+        const float S = 2.7277f, Deg = MathF.PI / 180f;   // studs per metre on this body
+        if (d.Spine2 >= 0 && d.Neck >= 0)
+        {
+            Quaternion half = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -15f * Deg);   // toward his right
+            Turn(d.Spine2, half, lastT[d.Spine2]);
+            Turn(d.Chest, half, lastT[d.Chest]);
+            Turn(d.Neck, Quaternion.CreateFromAxisAngle(Vector3.UnitY, 30f * Deg), lastT[d.Neck]);
+        }
+        Vector3 shR = lastT[d.ArmR], shL = lastT[d.ArmL];
+        Vector3 inward = Flat(lastT[d.Chest] - shR, Vector3.UnitX), fwd = Flat(Vector3.Cross(Vector3.UnitY, shR - shL), Vector3.UnitZ);
+        float kick = sinceShot < 0.5f ? MathF.Exp(-sinceShot / 0.06f) : 0f;
+        Vector3 upW = Vector3.UnitY - want * want.Y;
+        upW = upW.LengthSquared() > 1e-6f ? Vector3.Normalize(upW) : Vector3.UnitZ;
+        Vector3 along = Vector3.Normalize(want + upW * MathF.Tan(3.5f * Deg * kick));
+        Vector3 pocket = shR + (inward * 0.12f - Vector3.UnitY * 0.1f + fwd * 0.38f - along * 0.06f * kick) / S;
+        Quaternion gun = GunFrame(along);
+        Vector3 back = pocket - Vector3.Transform(GunModels.RifleButt, gun);
+        Vector3 right = Vector3.Cross(along, Vector3.UnitY);
+        right = right.LengthSquared() > 1e-8f ? Vector3.Normalize(right) : -Vector3.UnitX;
+        foreach (var (upper, fore, hand, fit, pole) in new[]
+                 { (d.ArmR, d.ForearmHand[1].Forearm, d.HandR, d.GunInHand[0], right - along * 0.6f - Vector3.UnitY * 0.35f),
+                   (d.ArmL, d.ForearmHand[0].Forearm, d.HandL, d.GunInHand[1], -Vector3.UnitY - right * 0.4f) })
+        {
+            Quaternion handRot = Quaternion.Normalize(gun * Quaternion.Inverse(fit.Q));
+            Vector3 wrist = back - Vector3.Transform(fit.T, handRot);
+            // The left elbow goes where the forearm runs straight into the hand (where its knuckles point back from
+            // the wrist): under the handguard its own way, so the wrist hardly bends (the fixed pole bent it 49 degrees
+            // sideways, past its range, and the limit turned the hand off the gun).
+            int mid = d.Knuckles[hand == d.HandL ? 0 : 1].Middle1;
+            Vector3 elbowTo = pole;
+            if (hand == d.HandL && mid >= 0)
+            {
+                Vector3 len = Vector3.Normalize(Vector3.Transform(d.BindPos[mid] - d.BindPos[hand], handRot * Quaternion.Inverse(d.BindRot[hand])));
+                elbowTo = wrist - len * Vector3.Distance(lastT[fore], lastT[hand]) - lastT[upper];
+            }
+            Reach(upper, fore, hand, wrist, elbowTo);
+            if (hand == d.HandL) reachShortL = Vector3.Distance(lastT[hand], wrist); else reachShortR = Vector3.Distance(lastT[hand], wrist);
+            // The forearm rolls the hand over (pronation): all of the hand's roll about the forearm goes into it, so the
+            // wrist only bends (a wrist rolled past its range was cut back and turned the hand off the gun).
+            Vector3 axis = lastT[hand] - lastT[fore];
+            if (axis.LengthSquared() > 1e-8f)
+            {
+                axis = Vector3.Normalize(axis);
+                Quaternion straight = lastR[fore] * Quaternion.Inverse(d.BindRot[fore]) * d.BindRot[hand];
+                Quaternion turn = handRot * Quaternion.Inverse(straight);
+                var twist = new Quaternion(axis * Vector3.Dot(new Vector3(turn.X, turn.Y, turn.Z), axis), turn.W);
+                if (twist.LengthSquared() > 1e-10f) Turn(fore, Quaternion.Normalize(twist), lastT[fore]);
+            }
+            Turn(hand, Quaternion.Normalize(handRot * Quaternion.Inverse(lastR[hand])), lastT[hand]);
+        }
+    }
+
+    static Vector3 Flat(Vector3 v, Vector3 fallback)
+    {
+        v.Y = 0f;
+        return v.LengthSquared() > 1e-8f ? Vector3.Normalize(v) : fallback;
+    }
+
+    /// <summary>The right index fingertip onto the held gun's trigger (move: bend it there; else only measure how far
+    /// it is, for scenarios: player.full.triggerReach).</summary>
+    void TriggerFinger(bool rifle, bool move)
+    {
+        if (d.Index1 < 0 || d.Index2 < 0 || d.Index3 < 0 || heldBone < 0) return;
+        Quaternion g = lastR[heldBone];
+        Vector3 target = lastT[heldBone] + Vector3.Transform(rifle ? GunModels.RifleTrigger : GunModels.PistolTrigger, g);
+        Vector3 along = Vector3.Transform(Vector3.UnitZ, g);
+        if (move) { BendIndexTo(target, along); return; }
+        // fit23 lays the finger across the trigger, in the crease of its middle and end bones (the end bone's head)
+        triggerReach = Vector3.Distance(lastT[d.Index3], target);
     }
 
     string layer = "";   // scenarios: player.full.layer ("pistol_aim" / "rifle_aim" with a gun out)
@@ -668,11 +798,18 @@ public sealed unsafe class FullBody
     {
         get
         {
-            if (heldModel is not { } g) return null;
             var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw);
+            if (heldBone >= 0)   // where the hand that holds it has it, after every limit (the gun stays in the fist)
+                return (lastFeet + Vector3.Transform(lastT[heldBone], turn), Vector3.Transform(Vector3.Transform(Vector3.UnitZ, lastR[heldBone]), turn));
+            if (heldModel is not { } g) return null;
             return (lastFeet + Vector3.Transform(g.Back, turn), Vector3.Transform(g.Aim, turn));
         }
     }
+
+    /// <summary>The held gun's up (the fit can cant it a little in the hand); null when GunModels' level up is right.</summary>
+    public Vector3? HeldUp => heldBone >= 0
+        ? Vector3.Transform(Vector3.Transform(Vector3.UnitY, lastR[heldBone]), Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw))
+        : null;
 
     /// <summary>
     /// A rifle shouldered: the stock in the right shoulder's pocket, the barrel along aim. The only rifle mocap is a
@@ -759,10 +896,13 @@ public sealed unsafe class FullBody
         Vector3 back = rFist - (rifle ? GunModels.RifleHands(Vector3.Zero, along).Right : GunModels.PistolHands(Vector3.Zero, along, right).Right);
         heldModel = (back, along);
         if (d.Index1 < 0 || d.Index2 < 0 || d.Index3 < 0) return;
+        BendIndexTo(GunModels.Trigger(back, along, rifle), along);
+    }
 
-        // Two-joint reach: the knuckle and the middle joint bend so the fingertip lands on the trigger's face, the
-        // middle joint kept forward (toward the muzzle) the way a finger curls round a trigger.
-        Vector3 target = GunModels.Trigger(back, along, rifle);
+    /// <summary>Two-joint reach: the knuckle and the middle joint bend so the fingertip lands on the trigger's face, the
+    /// middle joint kept forward (toward the muzzle, `along`) the way a finger curls round a trigger.</summary>
+    void BendIndexTo(Vector3 target, Vector3 along)
+    {
         Vector3 a = lastT[d.Index1], b = lastT[d.Index2], c = lastT[d.Index3];
         Vector3 tip = c + (c - b) * 0.9f;
         float l1 = Vector3.Distance(a, b), l2 = Vector3.Distance(b, tip);

@@ -1,0 +1,77 @@
+# The Roblox game's Explorer (Art/build_roblox_body.py, Game/FullBody.cs): his own body on the full skeleton with the
+# mocap clips, and the guns held from the Roblox game's grip fits, nothing hand-placed: the CZ 75 where fit3 holds it
+# in the right hand (the index then bent onto the trigger), the AKM shouldered as MocapBody.lua does (chest bladed,
+# butt in the shoulder's pocket) with each hand where fit23 holds the gun from it.
+level test_level.json
+set FaceCamera false
+set GunVisibleAfterShot 30
+at 0 0.05 8
+face 1 0
+waituntil player.State == Grounded 2
+camera 150 0.1 3.2
+shot standing
+
+press weapon1
+hold aim
+wait 0.5
+expect player.full.layer == pistol_aim
+get player.full.triggerReach                    # fit3 holds the index along the frame, off the trigger (as in the Roblox game)
+press fire
+wait 0.3
+release all
+camera 90 0.05 2.2
+shot pistol_side
+get player.full.maxAt
+camera 150 0.05 2.2
+shot pistol_front
+camera 75 0.1 0.45 gun
+shot pistol_hands_right
+camera 105 0.2 0.45 gun
+shot pistol_hands_left
+camera 180 0.9 0.4 gun
+shot pistol_hands_above
+camera free
+
+press weapon2
+hold aim
+wait 0.5
+expect player.full.layer == rifle_aim
+get player.full.gripErr
+get player.full.gripTurn
+expect player.full.gripTurn < 2                # ...and turned the way it holds it
+get player.full.reachShortL
+get player.full.reachShortR
+expect player.full.gripErr < 0.01               # both hands on the one AK, each where its fit holds it
+get player.full.triggerReach
+expect player.full.triggerReach < 0.01          # fit23's index across the trigger
+press fire
+wait 0.3
+release all
+camera 90 0.05 2.4
+shot rifle_side
+camera 150 0.05 2.4
+shot rifle_front
+camera 30 0.1 2.4
+shot rifle_back
+camera 70 0.1 0.6 gun
+shot rifle_hands_right
+camera 110 0.15 0.6 gun
+shot rifle_hands_left
+camera 180 0.9 0.55 gun
+shot rifle_hands_above
+camera 90 -0.6 0.55 gun
+shot rifle_hands_below
+camera free
+hold aim
+wait 0.3
+press fire
+wait 0.03
+camera 90 0.05 2.4
+shot rifle_kick
+release all
+get player.full.maxOver
+expect player.full.maxOver < 25                 # no joint past its range (FullBody.JointLimit)
+
+get player.full.maxAt
+
+

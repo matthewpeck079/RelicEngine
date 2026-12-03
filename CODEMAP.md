@@ -298,7 +298,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PostProcessing
 - used by: Program.cs
 
-### Editor/ScenarioRunner.cs (642 lines)
+### Editor/ScenarioRunner.cs (646 lines)
 - class **ScenarioRunner**: "--scenario script.txt [--out folder]": plays a little script in a hidden window and saves what it was asked to look at.
 - class **Trace**: The player's state every frame, as a table, plus a short summary of what it shows.
 - class **Strip**: A motion strip: frames taken at a steady rate, laid out in rows, each with its time.
@@ -446,7 +446,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (20)
 
-### Game/FullBody.cs (868 lines)
+### Game/FullBody.cs (1008 lines)
 - class **Model3**
 - methods: readonly, Unstep, For, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
@@ -468,7 +468,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Levels, StartLevel, WindowTitle
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/LauncherScene.cs, Program.cs
 
-### Game/GameScene.cs (1011 lines)
+### Game/GameScene.cs (1012 lines)
 - class **GameScene**: Loads a level file, spawns the player and treasure, draws world + HUD.
 - methods: FromRecording, Load, TestCameraFace, ShotTurn, ShotAt, Update, Draw, StateHash, Unload
 - settings: AimCameraDistance, AimFov, AimShoulderOffset, CameraAutoTurn, CameraAutoTurnDelay, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFov, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraMaxDistance, CameraMaxPitch, CameraMinDistance, CameraMinPitch, CameraSprintPullBack, CameraZoomStep, ColorWarmth, DamageFlashTime, ... (44)
@@ -483,7 +483,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (65)
 
-### Game/GunModels.cs (99 lines)
+### Game/GunModels.cs (103 lines)
 - class **GunModels**: The guns characters hold (Player, Enemy) and where the hands and the trigger finger go on them.
 - methods: RifleHands, PistolHands, Trigger, DrawRifle, DrawPistol
 - used by: Game/Enemy.cs, Game/FullBody.cs, Game/Player.cs, Game/PlayerShooting.cs
@@ -579,11 +579,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs
 
-### Game/Player.cs (962 lines)
+### Game/Player.cs (965 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
-- settings: AimMoveSpeed, AimTurnSharpness, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, ClimbHoldTime, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (73)
+- settings: AimMoveSpeed, AimTurnSharpness, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbHoldTime, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, ... (74)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (41)
 
 ### Game/PlayerShooting.cs (257 lines)

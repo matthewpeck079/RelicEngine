@@ -250,7 +250,7 @@ public sealed class PlayerShooting : Entity
 
         Vector3 feet = player.RenderPosition(alpha);
         var (back, aim) = player.DrawnGun(feet);
-        if (player.GunLength > 0.45f) GunModels.DrawRifle(back, aim, player.SlideBack, player.TriggerPull);
-        else GunModels.DrawPistol(back, aim, player.SlideBack, player.TriggerPull);
+        if (player.GunLength > 0.45f) GunModels.DrawRifle(back, aim, player.SlideBack, player.TriggerPull, player.GunUp);
+        else GunModels.DrawPistol(back, aim, player.SlideBack, player.TriggerPull, player.GunUp);
     }
 }

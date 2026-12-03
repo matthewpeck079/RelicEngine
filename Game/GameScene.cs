@@ -329,6 +329,7 @@ public sealed partial class GameScene : Scene
 
     /// <summary>Scenario scripts: hold the camera at this yaw and pitch (radians) and distance instead of swinging behind the player.</summary>
     internal (float Yaw, float Pitch, float Distance)? ScriptCamera;
+    internal Func<Vector3>? ScriptFocus;   // scenarios ("camera ... gun"): what the held camera looks at, else the player
 
     /// <summary>Background screenshots: turn the camera round the player.</summary>
     /// <summary>Testing: point the camera so "forward" (W) is this way.</summary>
@@ -439,7 +440,7 @@ public sealed partial class GameScene : Scene
             // A jump doesn't lift the view (the whole screen bobbed 1.15 m with every hop): it holds the take-off height,
             // following only below it; landing higher or grabbing a ledge ends the jump and the view eases up.
             if (player.JumpTakeoffY is float jumpFloor && body.Y > jumpFloor) body.Y = jumpFloor;
-            Vector3 focus = body + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
+            Vector3 focus = ScriptFocus?.Invoke() ?? body + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
             // Uncharted-style camera: trails a little, swings in behind you as you run, pulls back when you sprint.
             camera.FollowSharpness = GameSettings.CameraFollowSharpness;
             camera.FollowSharpnessUp = GameSettings.CameraFollowSharpnessUp;
