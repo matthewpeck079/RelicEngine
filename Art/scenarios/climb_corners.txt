@@ -64,3 +64,20 @@ waituntil player.State == Grounded 2
 expect player.Position.Y ~ 3.0 0.02      # on top of wall-a
 expect player.Position.X ~ 3.9 0.02      # 0.1 m along the edge, clear of the post
 shot climb_past_post
+
+# 4. Drop (C) from the lip: you let go and fall, and the same edge (the lip, or the wall's bare top behind it) can't
+#    be caught again for SameLedgeBlock 0.6 s. The drop pushes you 0.71 m/s out from the wall.
+at 3.0 0.05 2.0
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+wait 0.3
+press drop
+wait 1.0
+expect player.State == Grounded
+expect player.Position.Y ~ 0 0.02
+expect player.Position.Z > 0.7          # pushed out from the wall a little

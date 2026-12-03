@@ -48,6 +48,26 @@ Scenario climb_seams.txt
    467    7.783s  line 53  PASS player.Leaps == 1             player at 2.30 1.30 0.65, Hanging
    467    7.783s  line 54  PASS player.Position.X > 2.2       player at 2.30 1.30 0.65, Hanging
    467    7.783s  line 55  shot seams_fast                    player at 2.30 1.30 0.65, Hanging
+   467    7.783s  line 58  at 24.3 0.05 2.2                   player at 24.30 0.05 2.20, Airborne
+   468    7.800s  line 59  face 0 -1                          player at 24.30 0.05 2.20, Airborne
+   468    7.800s  line 60  camera 0                           player at 24.30 0.05 2.20, Airborne
+   488    8.133s  line 61  wait 0.3                           player at 24.30 0.00 2.20, Grounded
+   506    8.433s  line 62  hold forward                       player at 24.30 0.00 2.20, Grounded
+   507    8.450s  line 63  press jump                         player at 24.30 0.00 2.19, Grounded
+   523    8.717s  line 64  waitfor Hanging: 15 frames         player at 24.30 0.50 0.65, Hanging
+   523    8.717s  line 65  release all                        player at 24.30 0.50 0.65, Hanging
+   523    8.717s  line 66  record chain every 3: cropped round the player (274x342 px) player at 24.30 0.50 0.65, Hanging
+   523    8.717s  line 67  hold right jump                    player at 24.30 0.50 0.65, Hanging
+   524    8.733s  line 68  press jump                         player at 24.30 0.50 0.65, Hanging
+   549    9.150s  line 69  PASS waituntil player.Leaps == 3: 24 frames player at 25.71 0.70 0.65, Hanging
+   556    9.267s  line 70  waitfor Airborne: 7 frames         player at 25.65 0.71 0.65, Airborne
+   576    9.600s  line 71  PASS waituntil player.State == Hanging: 20 frames player at 27.20 0.50 0.65, Hanging
+   576    9.600s  line 72  release all                        player at 27.20 0.50 0.65, Hanging
+   576    9.600s  line 73  wait 0.3                           player at 27.20 0.50 0.65, Hanging
+   594    9.900s  line 74  stop chain                         player at 27.20 0.50 0.65, Hanging
+       strip chain.png: 3 rows x 8
+   594    9.900s  line 75  PASS player.Position.X > 27.0      player at 27.20 0.50 0.65, Hanging
+   594    9.900s  line 76  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
 
-Expectations: 9 passed, 0 failed.
+Expectations: 13 passed, 0 failed.
 Done.

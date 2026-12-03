@@ -47,7 +47,7 @@ Scenario climb_holds.txt
    339    5.650s  line 52  PASS player.Position.Y ~ 2.9       player at 13.10 2.90 0.65, Hanging
    339    5.650s  line 53  shot leap_up_side                  player at 13.10 2.90 0.65, Hanging
    339    5.650s  line 54  camera 0                           player at 13.10 2.90 0.65, Hanging
-   359    5.983s  line 57  record leap_side every 2: cropped round the player (257x322 px) player at 13.10 2.90 0.65, Hanging
+   359    5.983s  line 57  record leap_side every 2: cropped round the player (251x314 px) player at 13.10 2.90 0.65, Hanging
    359    5.983s  line 58  trace leap_side                    player at 13.10 2.90 0.65, Hanging
    359    5.983s  line 59  hold right                         player at 13.10 2.90 0.65, Hanging
    360    6.000s  line 60  press jump                         player at 13.10 2.90 0.65, Hanging
@@ -63,7 +63,7 @@ Scenario climb_holds.txt
    414    6.900s  line 67  PASS player.Position.X ~ 15.4      player at 15.40 2.90 0.65, Hanging
    414    6.900s  line 68  PASS player.Position.Y ~ 2.9       player at 15.40 2.90 0.65, Hanging
    414    6.900s  line 69  shot leap_side                     player at 15.40 2.90 0.65, Hanging
-   414    6.900s  line 72  record leap_down every 2: cropped round the player (266x332 px) player at 15.40 2.90 0.65, Hanging
+   414    6.900s  line 72  record leap_down every 2: cropped round the player (251x313 px) player at 15.40 2.90 0.65, Hanging
    414    6.900s  line 73  trace leap_down                    player at 15.40 2.90 0.65, Hanging
    414    6.900s  line 74  hold back                          player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 75  press jump                         player at 15.40 2.90 0.65, Hanging
@@ -80,7 +80,7 @@ Scenario climb_holds.txt
    485    8.083s  line 83  PASS player.Position.Y ~ 1.2       player at 15.40 1.20 0.65, Hanging
    485    8.083s  line 84  shot leap_down_side                player at 15.40 1.20 0.65, Hanging
    485    8.083s  line 85  camera 0                           player at 15.40 1.20 0.65, Hanging
-   505    8.417s  line 88  record kick_off every 2: cropped round the player (258x322 px) player at 15.40 1.20 0.65, Hanging
+   505    8.417s  line 88  record kick_off every 2: cropped round the player (251x314 px) player at 15.40 1.20 0.65, Hanging
    505    8.417s  line 89  trace kick_off                     player at 15.40 1.20 0.65, Hanging
    505    8.417s  line 90  hold back                          player at 15.40 1.20 0.65, Hanging
    506    8.433s  line 91  press jump                         player at 15.40 1.20 0.65, Hanging
@@ -132,7 +132,7 @@ Scenario climb_holds.txt
    734   12.233s  line 139 face 0 -1                          player at 18.00 0.05 2.00, Airborne
    734   12.233s  line 140 camera 0                           player at 18.00 0.05 2.00, Airborne
    754   12.567s  line 141 wait 0.3                           player at 18.00 0.00 2.00, Grounded
-   772   12.867s  line 142 record pipe_top every 3: cropped round the player (285x357 px) player at 18.00 0.00 2.00, Grounded
+   772   12.867s  line 142 record pipe_top every 3: cropped round the player (285x356 px) player at 18.00 0.00 2.00, Grounded
    772   12.867s  line 143 hold forward                       player at 18.00 0.00 2.00, Grounded
    785   13.083s  line 144 waitfor OnPole: 12 frames          player at 18.00 0.05 0.89, OnPole
    856   14.267s  line 145 PASS waituntil player.State == Hanging: 71 frames player at 18.00 2.06 0.89, Hanging

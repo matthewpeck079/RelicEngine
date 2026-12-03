@@ -62,6 +62,20 @@ Scenario climb_corners.txt
    552    9.200s  line 64  PASS player.Position.Y ~ 3.0       player at 3.90 3.00 -0.46, Grounded
    552    9.200s  line 65  PASS player.Position.X ~ 3.9       player at 3.90 3.00 -0.46, Grounded
    552    9.200s  line 66  shot climb_past_post               player at 3.90 3.00 -0.46, Grounded
+   552    9.200s  line 70  at 3.0 0.05 2.0                    player at 3.00 0.05 2.00, Airborne
+   553    9.217s  line 71  face 0 -1                          player at 3.00 0.05 2.00, Airborne
+   553    9.217s  line 72  camera 0                           player at 3.00 0.05 2.00, Airborne
+   573    9.550s  line 73  wait 0.3                           player at 3.00 0.00 2.00, Grounded
+   591    9.850s  line 74  hold forward                       player at 3.00 0.00 2.00, Grounded
+   592    9.867s  line 75  press jump                         player at 3.00 0.00 1.99, Grounded
+   605   10.083s  line 76  waitfor Hanging: 12 frames         player at 3.00 1.30 0.65, Hanging
+   605   10.083s  line 77  release all                        player at 3.00 1.30 0.65, Hanging
+   605   10.083s  line 78  wait 0.3                           player at 3.00 1.30 0.65, Hanging
+   623   10.383s  line 79  press drop                         player at 3.00 1.30 0.65, Hanging
+   624   10.400s  line 80  wait 1.0                           player at 3.00 1.30 0.66, Airborne
+   684   11.400s  line 81  PASS player.State == Grounded      player at 3.00 0.00 0.86, Grounded
+   684   11.400s  line 82  PASS player.Position.Y ~ 0         player at 3.00 0.00 0.86, Grounded
+   684   11.400s  line 83  PASS player.Position.Z > 0.7       player at 3.00 0.00 0.86, Grounded
 
-Expectations: 17 passed, 0 failed.
+Expectations: 20 passed, 0 failed.
 Done.

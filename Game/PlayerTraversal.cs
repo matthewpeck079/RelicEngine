@@ -109,9 +109,14 @@ public sealed partial class Player
     Vector3 leapFrom, leapV0, flightPos;
     float leapT, leapTotal, leapFlight, leapYaw0, leapYaw1;
 
+    /// <summary>In a leap between holds (Airborne, but still climbing: the camera keeps its climbing view).</summary>
+    public bool Leaping => leapHold != null;
+
     Collider? blockedLedge;    // just let go of: not caught again for SameLedgeBlock
     float blockTimer;
-    bool Blocked(Collider c) => c == blockedLedge && blockTimer > 0f;
+    // The whole edge: the hold, and its wall's bare top behind a lip (a lip shares its wall's Data); lower rows stay free.
+    bool Blocked(Collider c) => blockTimer > 0f && blockedLedge != null
+        && (c == blockedLedge || (c.Data != null && c.Data == blockedLedge.Data && MathF.Abs(c.Bounds.Max.Y - blockedLedge.Bounds.Max.Y) < 0.05f));
 
     Vector3 HangRight => Vector3.Cross(-ledgeNormal, Vector3.UnitY);
     bool FastClimbing => fastArmed && Input.IsDown(GameActions.Jump);
@@ -352,6 +357,12 @@ public sealed partial class Player
             else next.Z = FacePlane(at.Bounds, ledgeNormal) + ledgeNormal.Z * off;
             if (world.IsBoxFree(next, R, H))
             {
+                if (MathF.Abs(next.Y - Position.Y) > 1e-3f)
+                {
+                    // Onto a hold a little higher or lower: the body eases over the step (the grab's glide), no pop.
+                    snapOffset = new Vector3(0f, Position.Y - next.Y, 0f);
+                    snapTimer = GameSettings.GrabSnapTime;
+                }
                 Position = next;
                 Ledge = at;
                 return true;

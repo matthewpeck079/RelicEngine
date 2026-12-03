@@ -593,7 +593,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, ShotForgiveness, WeaponSwitchDelay
 - used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameScene.cs, Game/Player.cs, Game/PointKinds.cs
 
-### Game/PlayerTraversal.cs (902 lines)
+### Game/PlayerTraversal.cs (913 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
 - enum **Kinds**
 - class **Player**: Uncharted-style moves beyond ledges: leaping sideways or backwards off a ledge, climbing pipes and ladders, swinging on bars and ropes.
@@ -769,9 +769,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **PhysicsTests**
 - methods: A_fast_fall_lands_on_a_thin_floor, A_fast_run_stops_at_a_thin_wall, Running_into_a_wall_at_an_angle_slides_along_it, Raycast_finds_the_nearest_box, A_body_in_the_open_is_free_and_one_overlapping_a_box_isnt
 
-### Tests/PlayerTests.cs (110 lines)
+### Tests/PlayerTests.cs (129 lines)
 - class **PlayerTests**
-- methods: Dropped_onto_the_floor_the_player_lands_and_stays_put, Holding_forward_walks_the_way_the_camera_looks, The_jump_peak_matches_the_map_tools_numbers, A_running_jump_goes_about_as_far_as_the_map_tool_says, A_step_lower_than_step_height_is_walked_up, A_low_step_is_walked_up_even_from_standing_against_it, A_wall_higher_than_a_jump_stops_the_player, Jumping_at_a_climbable_ledge_in_reach_grabs_it
+- methods: Dropped_onto_the_floor_the_player_lands_and_stays_put, Holding_forward_walks_the_way_the_camera_looks, The_jump_peak_matches_the_map_tools_numbers, A_running_jump_goes_about_as_far_as_the_map_tool_says, A_step_lower_than_step_height_is_walked_up, A_low_step_is_walked_up_even_from_standing_against_it, A_wall_higher_than_a_jump_stops_the_player, Jumping_at_a_climbable_ledge_in_reach_grabs_it, A_wall_giving_way_throws_the_climber_off_and_nothing_is_caught_for_a_moment
 - settings: PlayerRadius, StepHeight
 - used by: Game/Player.cs
 
