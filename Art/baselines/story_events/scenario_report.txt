@@ -1,0 +1,105 @@
+Scenario story_events.txt
+
+    31    0.517s  line 5   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 6   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 7   PASS game.TestCrumbling.Rockfall == none player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 10  at 24.2 1.65 -5                    player at 24.20 1.65 -5.00, Airborne
+    62    1.033s  line 11  face -1 0                          player at 24.20 1.65 -5.00, Airborne
+    62    1.033s  line 12  camera 0                           player at 24.20 1.65 -5.00, Airborne
+    82    1.367s  line 13  wait 4.5                           player at 24.20 1.60 -5.00, Grounded
+   352    5.867s  line 14  PASS game.TestCrumbling.Rockfall == waiting_for_the_doorway_to_clear player at 24.20 1.60 -5.00, Grounded
+   352    5.867s  line 15  camera 60 0.15 9                   player at 24.20 1.60 -5.00, Grounded
+   372    6.200s  line 16  shot rockfall_wall_down            player at 24.20 1.60 -5.00, Grounded
+   372    6.200s  line 17  at 19 0.05 -5                      player at 19.00 0.05 -5.00, Airborne
+   373    6.217s  line 18  wait 5                             player at 19.00 0.05 -5.00, Airborne
+   673   11.217s  line 19  PASS game.TestCrumbling.Rockfall == sealed player at 19.00 0.00 -5.00, Grounded
+   673   11.217s  line 20  camera 90 0.1 8                    player at 19.00 0.00 -5.00, Grounded
+   693   11.550s  line 21  shot rockfall_sealed               player at 19.00 0.00 -5.00, Grounded
+   693   11.550s  line 24  at 40.6 4.05 -5                    player at 40.60 4.05 -5.00, Airborne
+   694   11.567s  line 25  face 0 1                           player at 40.60 4.05 -5.00, Airborne
+   694   11.567s  line 26  camera 0                           player at 40.60 4.05 -5.00, Airborne
+   714   11.900s  line 27  wait 1.2                           player at 40.60 4.00 -5.00, Grounded
+   786   13.100s  line 28  camera 90 0.2 10                   player at 40.60 4.00 -5.00, Grounded
+   806   13.433s  line 29  shot beamfall_falling              player at 40.60 4.00 -5.00, Grounded
+   806   13.433s  line 30  wait 3.5                           player at 40.60 4.00 -5.00, Grounded
+  1016   16.933s  line 31  PASS game.TestCrumbling.BeamFall == bridge player at 40.60 4.00 -5.00, Grounded
+  1016   16.933s  line 32  shot beamfall_bridge               player at 40.60 4.00 -5.00, Grounded
+  1016   16.933s  line 33  at 40.6 4.3 3.5                    player at 40.60 4.30 3.50, Airborne
+  1025   17.083s  line 34  PASS waituntil player.State == Grounded: 8 frames player at 40.60 4.02 3.50, Grounded
+  1025   17.083s  line 35  PASS player.Position.Y ~ 4.0       player at 40.60 4.02 3.50, Grounded
+  1025   17.083s  line 38  at 51.6 0.05 -4                    player at 51.60 0.05 -4.00, Airborne
+  1026   17.100s  line 39  face 1 0                           player at 51.60 0.05 -4.00, Airborne
+  1026   17.100s  line 40  camera 0                           player at 51.60 0.05 -4.00, Airborne
+  1046   17.433s  line 41  wait 0.3                           player at 51.60 0.00 -4.00, Grounded
+  1064   17.733s  line 42  press jump                         player at 51.60 0.00 -4.00, Grounded
+  1076   17.933s  line 43  waitfor Hanging: 11 frames         player at 51.35 1.30 -4.00, Hanging
+  1076   17.933s  line 44  PASS player.State == Hanging       player at 51.35 1.30 -4.00, Hanging
+  1076   17.933s  line 45  wait 1.0                           player at 51.35 1.30 -4.00, Hanging
+  1136   18.933s  line 46  camera 200 0.25 7                  player at 51.35 1.30 -4.00, Hanging
+  1156   19.267s  line 47  shot ledgefall_stones              player at 51.35 1.30 -4.00, Hanging
+  1156   19.267s  line 48  wait 3.5                           player at 51.35 1.30 -4.00, Hanging
+  1366   22.767s  line 49  PASS game.TestCrumbling.LedgeFall == settled player at 51.35 1.30 -4.00, Hanging
+  1366   22.767s  line 50  PASS player.State == Hanging       player at 51.35 1.30 -4.00, Hanging
+  1366   22.767s  line 53  at 58.75 3.05 -4                   player at 58.75 3.05 -4.00, Airborne
+  1367   22.783s  line 54  face 1 0                           player at 58.75 3.05 -4.00, Airborne
+  1367   22.783s  line 55  camera 0                           player at 58.75 3.05 -4.00, Airborne
+  1387   23.117s  line 56  wait 0.3                           player at 58.75 3.00 -4.00, Grounded
+  1405   23.417s  line 57  hold forward                       player at 58.75 3.00 -4.00, Grounded
+  1406   23.433s  line 58  press jump                         player at 58.76 3.00 -4.00, Grounded
+  1418   23.633s  line 59  waitfor Hanging: 11 frames         player at 59.40 4.45 -4.00, Hanging
+  1418   23.633s  line 60  release all                        player at 59.40 4.45 -4.00, Hanging
+  1418   23.633s  line 61  PASS player.State == Hanging       player at 59.40 4.45 -4.00, Hanging
+  1418   23.633s  line 62  wait 0.2                           player at 59.40 4.45 -4.00, Hanging
+  1430   23.833s  line 63  PASS game.TestCrumbling.LedgeSlip != none player at 59.40 4.45 -4.00, Hanging
+  1430   23.833s  line 64  wait 1.3                           player at 59.40 4.45 -4.00, Hanging
+  1508   25.133s  line 65  camera 200 0.15 6                  player at 59.40 1.93 -4.00, Hanging
+  1528   25.467s  line 66  shot ledgeslip_slipped             player at 59.40 1.93 -4.00, Hanging
+  1528   25.467s  line 67  wait 2                             player at 59.40 1.93 -4.00, Hanging
+  1648   27.467s  line 68  PASS game.TestCrumbling.LedgeSlip == held player at 59.40 1.93 -4.00, Hanging
+  1648   27.467s  line 69  PASS player.State == Hanging       player at 59.40 1.93 -4.00, Hanging
+  1648   27.467s  line 70  PASS player.Position.Y < 4.2       player at 59.40 1.93 -4.00, Hanging
+  1648   27.467s  line 73  at 67.5 2.8 -4                     player at 67.50 2.80 -4.00, Airborne
+  1649   27.483s  line 74  face 1 0                           player at 67.50 2.80 -4.00, Airborne
+  1649   27.483s  line 75  camera 0                           player at 67.50 2.80 -4.00, Airborne
+  1669   27.817s  line 76  wait 1.2                           player at 67.50 2.26 -4.00, Airborne
+  1741   29.017s  line 77  PASS player.Position.Y < 1.5       player at 67.50 0.60 -4.00, Grounded
+  1741   29.017s  line 78  camera 270 0.2 8                   player at 67.50 0.60 -4.00, Grounded
+  1761   29.350s  line 79  shot slab_gone                     player at 67.50 0.60 -4.00, Grounded
+  1761   29.350s  line 80  wait 3.5                           player at 67.50 0.60 -4.00, Grounded
+  1971   32.850s  line 81  PASS game.TestCrumbling.SlabSlide == gone player at 67.50 0.60 -4.00, Grounded
+  1971   32.850s  line 84  at 72.4 3.05 -4                    player at 72.40 3.05 -4.00, Airborne
+  1972   32.867s  line 85  face 1 0                           player at 72.40 3.05 -4.00, Airborne
+  1972   32.867s  line 86  camera 0                           player at 72.40 3.05 -4.00, Airborne
+  1992   33.200s  line 87  wait 0.3                           player at 72.40 3.00 -4.00, Grounded
+  2010   33.500s  line 88  hold forward                       player at 72.40 3.00 -4.00, Grounded
+  2011   33.517s  line 89  hold run                           player at 72.41 3.00 -4.00, Grounded
+  2012   33.533s  line 90  wait 1.6                           player at 72.44 3.00 -4.00, Grounded
+  2108   35.133s  line 91  shot walkway_running               player at 84.67 3.00 -4.00, Grounded
+  2153   35.883s  line 92  PASS waituntil player.Position.X > 90.4: 45 frames player at 90.52 3.00 -4.00, Grounded
+  2153   35.883s  line 93  release all                        player at 90.52 3.00 -4.00, Grounded
+  2153   35.883s  line 94  wait 0.5                           player at 90.52 3.00 -4.00, Grounded
+  2183   36.383s  line 95  PASS player.Position.X > 89.5      player at 90.99 3.00 -4.00, Grounded
+  2183   36.383s  line 96  PASS player.Position.Y ~ 3.0       player at 90.99 3.00 -4.00, Grounded
+  2183   36.383s  line 97  wait 3                             player at 90.99 3.00 -4.00, Grounded
+  2363   39.383s  line 98  PASS game.TestCrumbling.Walkway == gone player at 90.99 3.00 -4.00, Grounded
+  2363   39.383s  line 101 at 99.55 0.05 -8.8                 player at 99.55 0.05 -8.80, Airborne
+  2364   39.400s  line 102 wait 0.6                           player at 99.55 0.05 -8.80, Airborne
+  2400   40.000s  line 103 PASS game.TestCrumbling.Levers == none player at 99.55 0.00 -8.80, Grounded
+  2400   40.000s  line 104 at 99.55 0.05 0.8                  player at 99.55 0.05 0.80, Airborne
+  2401   40.017s  line 105 wait 0.6                           player at 99.55 0.05 0.80, Airborne
+  2437   40.617s  line 106 PASS game.TestCrumbling.Levers != none player at 99.55 0.00 0.80, Grounded
+  2437   40.617s  line 107 wait 3.5                           player at 99.55 0.00 0.80, Grounded
+  2647   44.117s  line 108 PASS game.TestCrumbling.Levers == open player at 99.55 0.00 0.80, Grounded
+  2647   44.117s  line 109 at 104.5 0.05 -4                   player at 104.50 0.05 -4.00, Airborne
+  2648   44.133s  line 110 face 1 0                           player at 104.50 0.05 -4.00, Airborne
+  2648   44.133s  line 111 camera 0                           player at 104.50 0.05 -4.00, Airborne
+  2668   44.467s  line 112 hold forward                       player at 104.50 0.00 -4.00, Grounded
+  2669   44.483s  line 113 wait 2                             player at 104.51 0.00 -4.00, Grounded
+  2789   46.483s  line 114 release all                        player at 115.56 0.00 -4.00, Grounded
+  2789   46.483s  line 115 PASS player.Position.X > 107       player at 115.56 0.00 -4.00, Grounded
+  2789   46.483s  line 116 camera 270 0.15 6                  player at 115.56 0.00 -4.00, Grounded
+  2809   46.817s  line 117 shot vault_open                    player at 115.79 0.00 -4.00, Grounded
+  2809   46.817s  line 118 events event_log: 119 (40 log, 28 state, 26 beat, 9 finished, 8 triggered, 8 started) player at 115.79 0.00 -4.00, Grounded
+
+Expectations: 24 passed, 0 failed.
+Done.

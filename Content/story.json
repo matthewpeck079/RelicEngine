@@ -1,0 +1,122 @@
+{
+  // The story as data (Game/Story.cs plays it): who speaks, the chapters, their cutscenes, the banter while you play
+  // (barks) and the control hints. Levels hold the named markers and zones this file points at (markers: "Cam_Pro1";
+  // zones: "bark": "pro_yard", "hint": "Climb", "checkpoint": true + "order", "endChapter": true).
+  // Add a chapter = a row in chapters + its level + its markers. Add a cutscene = a list of shots between markers.
+  //
+  // Shot fields: from, to (marker names: the camera moves from -> to over time seconds, looking along each marker's
+  // look), time, ease ("inout" default, "out", "linear"), fov (default 50), hero (marker: the hero stands there facing
+  // its look), fadeIn / fadeOut (seconds), lines [{ at, who, text, hold, id }].
+  // Every line has a stable id (voice script, translation): MCP lines_export writes Art/story/lines.csv from it.
+  "cast": {
+    "Rook": { "name": "ROOK", "color": "#F2C478" },
+    "Wade": { "name": "WADE", "color": "#D6AC70" }
+  },
+  "chapters": [
+    {
+      // The prologue (an original story). The Kazakh desert, late afternoon: Rook and his old partner Wade reach an
+      // abandoned Soviet research tower where an archaeologist spent twenty years hunting a long-dead king's tomb.
+      // The front door is chained; Rook climbs the outside - annex roof, service ladder, drainpipe - to a
+      // sixth-floor balcony and finds the map in the archive.
+      "number": 1,
+      "title": "Field Station Seven",
+      "level": "story_test.json",   // shortcut: the story's own test level until the Levels slice's prologue level lands
+      "start": "Pro_Start",
+      "end": "Pro_End",
+      "firstCheckpoint": 701,
+      "intro": "Pro_Intro",
+      "outro": "Pro_Outro"
+    }
+  ],
+  "cutscenes": {
+    "Pro_Intro": [
+      {
+        // the steppe, the track, the station alone in all that grass; the truck has just pulled up
+        "from": "Cam_Pro1", "to": "Cam_Pro1b", "time": 11, "fov": 50, "hero": "Pro_Start", "fadeIn": 1.6,
+        "lines": [
+          { "at": 2.0, "who": "Wade", "text": "There she is. Field Station Seven. Last place anybody saw the Kessler survey.", "hold": 3.8, "id": "Pro_Intro.1.1" },
+          { "at": 6.2, "who": "Rook", "text": "Kessler?", "hold": 1.4, "id": "Pro_Intro.1.2" },
+          { "at": 7.8, "who": "Wade", "text": "Soviet archaeologist. Twenty years out here chasing the same dead king we are. Then one winter the station just... went quiet.", "hold": 3.2, "id": "Pro_Intro.1.3" }
+        ]
+      },
+      {
+        "from": "Cam_Pro2", "to": "Cam_Pro2b", "time": 10, "fov": 42, "hero": "Pro_Start",
+        "lines": [
+          { "at": 0.4, "who": "Rook", "text": "And you think he found the map.", "hold": 2.4, "id": "Pro_Intro.2.1" },
+          { "at": 3.0, "who": "Wade", "text": "I think he found something worth locking up. That's close enough for me.", "hold": 3.0, "id": "Pro_Intro.2.2" },
+          { "at": 6.2, "who": "Rook", "text": "You said that about Tangier.", "hold": 1.8, "id": "Pro_Intro.2.3" },
+          { "at": 8.2, "who": "Wade", "text": "Tangier was a learning experience.", "hold": 1.8, "id": "Pro_Intro.2.4" }
+        ]
+      },
+      {
+        "from": "Cam_Pro3", "to": "Cam_Pro3b", "time": 9, "fov": 48, "hero": "Pro_Start", "fadeOut": 0.8,
+        "lines": [
+          { "at": 0.4, "who": "Wade", "text": "My knees are done climbing things, kid. The front door's all yours... or whatever way in you can find.", "hold": 3.6, "id": "Pro_Intro.3.1" },
+          { "at": 4.2, "who": "Rook", "text": "Some partner.", "hold": 1.6, "id": "Pro_Intro.3.2" },
+          { "at": 6.0, "who": "Wade", "text": "Senior partner. There's a difference.", "hold": 2.4, "id": "Pro_Intro.3.3" }
+        ]
+      }
+    ],
+    "Pro_Outro": [
+      {
+        "from": "Cam_ProEnd1", "to": "Cam_ProEnd1b", "time": 10, "fov": 46, "hero": "Pro_Desk",
+        "lines": [
+          { "at": 0.4, "who": "Rook", "text": "Wade! You're going to want to see this.", "hold": 2.4, "id": "Pro_Outro.1.1" },
+          { "at": 3.0, "who": "Rook", "text": "Kessler's notes... and a map. Hand-drawn. Bearings all down the margin.", "hold": 3.2, "id": "Pro_Outro.1.2" },
+          { "at": 6.6, "who": "Wade", "text": "Well, I'll be. Twenty years, and the old man got it right.", "hold": 3.0, "id": "Pro_Outro.1.3" }
+        ]
+      },
+      {
+        "from": "Cam_ProEnd2", "to": "Cam_ProEnd2b", "time": 9.5, "fov": 38, "hero": "Pro_Desk", "fadeOut": 1.4,
+        "lines": [
+          { "at": 0.4, "who": "Rook", "text": "There's a seal in the corner. A crown, over two horses.", "hold": 2.8, "id": "Pro_Outro.2.1" },
+          { "at": 3.6, "who": "Wade", "text": "That's his mark. The king's. Roll it up careful, kid - we've got a long drive ahead of us.", "hold": 3.6, "id": "Pro_Outro.2.2" }
+        ]
+      }
+    ]
+  },
+  // banter while you play: walking into a zone with "bark": "<id>" plays its lines once, as subtitles, without
+  // taking control away. Each line stays up hold seconds, then the next one comes.
+  "barks": {
+    "pro_yard": [
+      { "who": "Wade", "text": "Watch your step. Nobody's been out here since the nineties.", "hold": 3.0, "id": "pro_yard.1" },
+      { "who": "Rook", "text": "Then nobody's going to mind if I break a window.", "hold": 2.6, "id": "pro_yard.2" }
+    ],
+    "pro_door": [
+      { "who": "Rook", "text": "Chained. From the inside. Somebody really didn't want visitors.", "hold": 3.0, "id": "pro_door.1" },
+      { "who": "Wade", "text": "East side. There's a service ladder on that shaft - looks like it still goes up.", "hold": 3.2, "id": "pro_door.2" }
+    ],
+    "pro_climb": [
+      { "who": "Wade", "text": "Easy does it. I'm not carrying you back to the truck.", "hold": 2.8, "id": "pro_climb.1" }
+    ],
+    "pro_ladder": [
+      { "who": "Wade", "text": "Six floors, kid. Don't look down.", "hold": 2.4, "id": "pro_ladder.1" },
+      { "who": "Rook", "text": "Wasn't planning to.", "hold": 1.8, "id": "pro_ladder.2" }
+    ],
+    "pro_pipe": [
+      { "who": "Rook", "text": "Ladder stops here. Drainpipe it is.", "hold": 2.4, "id": "pro_pipe.1" },
+      { "who": "Wade", "text": "That pipe's older than you are!", "hold": 2.2, "id": "pro_pipe.2" }
+    ],
+    "pro_view": [
+      { "who": "Rook", "text": "You should see the view from up here.", "hold": 2.4, "id": "pro_view.1" },
+      { "who": "Wade", "text": "I can see it just fine from down here, thank you!", "hold": 2.6, "id": "pro_view.2" }
+    ],
+    "pro_inside": [
+      { "who": "Rook", "text": "I'm in. Smells like old paper and bad decisions.", "hold": 2.8, "id": "pro_inside.1" },
+      { "who": "Wade", "text": "Sounds like my apartment!", "hold": 2.0, "id": "pro_inside.2" }
+    ]
+  },
+  // control hints: shown once, the first time you walk into a zone with "hint": "<id>"
+  "hints": {
+    "Move": { "keys": "W A S D", "text": "Move. Follow the trail east into the ruins." },
+    "Vault": { "keys": "SHIFT", "text": "Run at low walls to vault straight over them." },
+    "Clamber": { "keys": "SPACE", "text": "Jump at a chest-high block to climb onto it." },
+    "Climb": { "keys": "SPACE", "text": "Pale, chipped edges can be grabbed. Jump at one to hang from it." },
+    "ClimbUp": { "keys": "W + SPACE", "text": "Lean toward the next edge and jump to reach it. C lets go." },
+    "Gap": { "keys": "SPACE", "text": "Jump the gap at a run. Fall short and you'll grab the far edge." },
+    "Slide": { "keys": "A / D", "text": "Steer down the slide. Jump to leap off it." },
+    "Aim": { "keys": "RIGHT MOUSE", "text": "Aim. Shots land where the reticle's dot is." },
+    "Fire": { "keys": "LEFT MOUSE", "text": "Fire. Reload with R when the magazine runs dry." },
+    "Reload": { "keys": "R", "text": "Reload. If the magazine is empty the slide locks back first." }
+  }
+}

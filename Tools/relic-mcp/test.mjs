@@ -67,6 +67,7 @@ await call("level_query", { level: "test_level", where: { climbable: true } }, h
 await call("level_map", { level: "test_level.json", attach: 1 }, (t, r) => (t.includes("S") && r.content.some((c) => c.type === "image") && fs.existsSync(path.join(root, "Art/shots/mcp_map_test_level.png"))) || "no map/png");
 await call("level_map", { level: "test_level.json", cell: 1, region: [-25, 65, 25, 105] }, has("~"));
 await call("story_events", { level: "test_level.json" }, has("Combat range", "guards["));
+await call("story_events", { level: "story_test.json" }, has("markers"));
 const csv = fs.readdirSync(path.join(root, "Art/shots/jump_grab")).find((f) => f.endsWith("_events.csv"));
 await call("events_read", { path: `Art/shots/jump_grab/${csv}` }, has("kinds:", "state"));
 await call("events_read", { path: "jump_grab", kind: "state" }, has("events"));
@@ -181,6 +182,7 @@ await call("level_lint", { level: "nope_level.json" }, null, { expectError: true
 }
 // ---- the story across levels, and stable line ids (only ever given in a throwaway level here)
 await call("story_lint", { skip_map: true }, has("Story flow", "start test_level.json", "lines in"));
+await call("story_lint", { skip_map: true }, has("story.json: ", "chapters ("));
 {
   const lv = path.join(root, "Content", "Levels", "mcp_story_selftest.json");
   const backups = () => (fs.existsSync(path.join(root, "LevelBackups")) ? fs.readdirSync(path.join(root, "LevelBackups")).filter((f) => f.startsWith("mcp_story_selftest_")) : []);

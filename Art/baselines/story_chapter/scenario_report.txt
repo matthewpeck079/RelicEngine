@@ -1,0 +1,86 @@
+Scenario story_chapter.txt
+
+    31    0.517s  line 1   launcher                           no player
+    31    0.517s  line 7   wait 1.2                           no player
+   103    1.717s  line 8   PASS scene.Focus == 0              no player
+   103    1.717s  line 9   press confirm                      no player
+   126    2.100s  line 10  PASS waituntil scene.type == GameScene: 22 frames player at 0.00 0.00 0.00, Grounded
+   126    2.100s  line 11  PASS game.LevelFile == story_test.json player at 0.00 0.00 0.00, Grounded
+   126    2.100s  line 12  wait 0.4                           player at 0.00 0.00 0.00, Grounded
+   150    2.500s  line 13  PASS game.TestStory.Cutscene == Pro_Intro player at 0.00 0.00 0.00, Grounded
+   150    2.500s  line 14  PASS game.TestStory.Shot == 1      player at 0.00 0.00 0.00, Grounded
+   150    2.500s  line 15  wait 2.6                           player at 0.00 0.00 0.00, Grounded
+   306    5.100s  line 16  shot intro_shot1                   player at 0.00 0.00 0.00, Grounded
+   306    5.100s  line 17  PASS hud.Subtitle.Length > 0       player at 0.00 0.00 0.00, Grounded
+   306    5.100s  line 18  wait 8.3                           player at 0.00 0.00 0.00, Grounded
+   804   13.400s  line 19  PASS game.TestStory.Shot == 2      player at 0.00 0.00 0.00, Grounded
+   804   13.400s  line 20  wait 0.8                           player at 0.00 0.00 0.00, Grounded
+   852   14.200s  line 21  shot intro_shot2                   player at 0.00 0.00 0.00, Grounded
+   852   14.200s  line 22  wait 9.4                           player at 0.00 0.00 0.00, Grounded
+  1416   23.600s  line 23  PASS game.TestStory.Shot == 3      player at 0.00 0.00 0.00, Grounded
+  1416   23.600s  line 24  wait 1.0                           player at 0.00 0.00 0.00, Grounded
+  1476   24.600s  line 25  shot intro_shot3                   player at 0.00 0.00 0.00, Grounded
+  1476   24.600s  line 27  hold forward                       player at 0.00 0.00 0.00, Grounded
+  1477   24.617s  line 28  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+  1507   25.117s  line 29  release all                        player at 0.00 0.00 0.00, Grounded
+  1507   25.117s  line 30  PASS player.Velocity.hlength < 0.1 player at 0.00 0.00 0.00, Grounded
+  1507   25.117s  line 32  press confirm                      player at 0.00 0.00 0.00, Grounded
+  1508   25.133s  line 33  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+  1520   25.333s  line 34  press confirm                      player at 0.00 0.00 0.00, Grounded
+  1521   25.350s  line 35  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+  1533   25.550s  line 36  PASS game.TestStory.Cutscene == none player at 0.00 0.00 0.00, Grounded
+  1533   25.550s  line 37  PASS player.Position.X ~ 0         player at 0.00 0.00 0.00, Grounded
+  1533   25.550s  line 38  PASS player.Position.Z ~ 0         player at 0.00 0.00 0.00, Grounded
+  1533   25.550s  line 39  wait 1.5                           player at 0.00 0.00 0.00, Grounded
+  1623   27.050s  line 40  PASS game.TestStory.Card == Field_Station_Seven player at 0.00 0.00 0.00, Grounded
+  1623   27.050s  line 41  shot chapter_card                  player at 0.00 0.00 0.00, Grounded
+  1623   27.050s  line 42  wait 5                             player at 0.00 0.00 0.00, Grounded
+  1923   32.050s  line 44  PASS game.TestStory.WadeStage == 0 player at 0.00 0.00 0.00, Grounded
+  1923   32.050s  line 45  at -1.5 0.05 5                     player at -1.50 0.05 5.00, Airborne
+  1924   32.067s  line 46  wait 0.5                           player at -1.50 0.05 5.00, Airborne
+  1954   32.567s  line 47  PASS game.TestStory.WadeStage == 1 player at -1.50 0.00 5.00, Grounded
+  1954   32.567s  line 48  face 1 0.6                         player at -1.50 0.00 5.00, Grounded
+  1954   32.567s  line 49  camera 150 0.15 6                  player at -1.50 0.00 5.00, Grounded
+  1974   32.900s  line 50  wait 2.5                           player at -1.50 0.00 5.00, Grounded
+  2124   35.400s  line 51  shot wade_walking                  player at -1.50 0.00 5.00, Grounded
+  2124   35.400s  line 52  camera 0                           player at -1.50 0.00 5.00, Grounded
+  2144   35.733s  line 54  at 4.9 0.05 13.5                   player at 4.90 0.05 13.50, Airborne
+  2145   35.750s  line 55  wait 0.3                           player at 4.90 0.05 13.50, Airborne
+  2163   36.050s  line 56  PASS game.TestStory.SaveCheckpoint == 702 player at 4.90 0.00 13.50, Grounded
+  2163   36.050s  line 57  PASS game.TestStory.Autosaving == True player at 4.90 0.00 13.50, Grounded
+  2163   36.050s  line 58  shot autosaving                    player at 4.90 0.00 13.50, Grounded
+  2163   36.050s  line 60  PASS hud.Subtitle.Length > 0       player at 4.90 0.00 13.50, Grounded
+  2163   36.050s  line 61  PASS game.TestStory.Hint.Length > 0 player at 4.90 0.00 13.50, Grounded
+  2163   36.050s  line 62  shot bark_and_hint                 player at 4.90 0.00 13.50, Grounded
+  2163   36.050s  line 64  at 0 0.05 0                        player at 0.00 0.05 0.00, Airborne
+  2164   36.067s  line 65  wait 0.3                           player at 0.00 0.05 0.00, Airborne
+  2182   36.367s  line 66  PASS game.TestStory.SaveCheckpoint == 702 player at 0.00 0.00 0.00, Grounded
+  2182   36.367s  line 68  debug Story: Quit and Continue (reload the save) player at 0.00 0.00 0.00, Grounded
+  2182   36.367s  line 69  PASS waituntil scene.type == GameScene: 0 frames player at 0.00 0.00 0.00, Grounded
+  2182   36.367s  line 70  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+  2212   36.867s  line 71  PASS game.TestStory.SaveCheckpoint == 702 player at 5.50 0.00 13.50, Grounded
+  2212   36.867s  line 72  PASS player.Position.X ~ 5.5       player at 5.50 0.00 13.50, Grounded
+  2212   36.867s  line 73  PASS player.Position.Z ~ 13.5      player at 5.50 0.00 13.50, Grounded
+  2212   36.867s  line 74  PASS game.TestStory.Cutscene == none player at 5.50 0.00 13.50, Grounded
+  2212   36.867s  line 76  at 7.9 6.35 16.6                   player at 7.90 6.35 16.60, Airborne
+  2213   36.883s  line 77  wait 0.4                           player at 7.90 6.30 16.60, Grounded
+  2237   37.283s  line 78  PASS game.TestStory.Cutscene == Pro_Outro player at 7.90 6.30 16.60, Grounded
+  2237   37.283s  line 79  PASS game.TestStory.SaveUnlocked == 2 player at 7.90 6.30 16.60, Grounded
+  2237   37.283s  line 80  wait 3                             player at 7.90 6.30 16.60, Grounded
+  2417   40.283s  line 81  shot outro_shot1                   player at 7.90 6.30 16.60, Grounded
+  2417   40.283s  line 82  wait 8                             player at 7.90 6.30 16.60, Grounded
+  2897   48.283s  line 83  PASS game.TestStory.Shot == 2      player at 7.90 6.30 16.60, Grounded
+  2897   48.283s  line 84  wait 1                             player at 7.90 6.30 16.60, Grounded
+  2957   49.283s  line 85  shot outro_shot2                   player at 7.90 6.30 16.60, Grounded
+  2957   49.283s  line 86  wait 8.6                           player at 7.90 6.30 16.60, Grounded
+  3473   57.883s  line 87  PASS game.TestStory.Cutscene == none player at 7.90 6.30 16.60, Grounded
+  3473   57.883s  line 88  wait 1.5                           player at 7.90 6.30 16.60, Grounded
+  3563   59.383s  line 89  PASS game.TestStory.Card == Field_Station_Seven player at 7.90 6.30 16.60, Grounded
+  3563   59.383s  line 90  shot chapter_complete              player at 7.90 6.30 16.60, Grounded
+  3817   63.617s  line 91  PASS waituntil scene.type == LauncherScene: 254 frames no player
+  3817   63.617s  line 92  wait 1                             no player
+  3877   64.617s  line 93  shot launcher_continue             no player
+  3877   64.617s  line 94  events chapter_events: 120 (28 log, 24 added, 22 state, 13 line, 10 triggered, 4 autosaved, 3 walks to, 2 respawned, 2 chapter begins, 2 cutscene, 2 cutscene ended, 2 bark, 1 chose, 1 cutscene skipped, 1 hint, 1 back at the truck, 1 chapter finished, 1 opened) no player
+
+Expectations: 31 passed, 0 failed.
+Done.

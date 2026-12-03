@@ -54,6 +54,24 @@ function linesOf(file, data, root) {
   return rows;
 }
 
+const storyPath = (ctx) => path.join(ctx.root, "Content", "story.json");
+function readStory(ctx) {
+  if (!fs.existsSync(storyPath(ctx))) return { error: "Content/story.json is missing" };
+  try { return { story: parseLevelText(fs.readFileSync(storyPath(ctx), "utf8")) }; } catch (e) { return { error: `Content/story.json doesn't parse: ${e.message}` }; }
+}
+const own = (o, k) => o != null && k != null && Object.hasOwn(o, k);
+// the scripted events the game knows (keep in step with the game's own list)
+const EVENTS = ["TempleRockfall", "TempleBeamFall", "TempleLedgeFall", "TempleLedgeSlip", "TempleSlabSlide", "TempleWalkway", "Lever1", "Lever2"];
+
+/** Every line in story.json: each cutscene shot's lines and each bark, the speaker being the cast's name. */
+function storyLines(story) {
+  const rows = [];
+  const row = (l, kind, tag, idField, newId, extra) => ({ level: "story.json", kind, idField, id: l.id, newId, part: 0, speaker: story.cast?.[l.who]?.name ?? l.who ?? "", text: String(l.text ?? ""), raw: String(l.text ?? ""), tag, where: "", once: true, line: l, ...extra });
+  for (const [c, shots] of Object.entries(story.cutscenes ?? {})) (shots ?? []).forEach((s, i) => (s.lines ?? []).forEach((l, k) => rows.push(row(l, "cutscene-line", `${c} shot ${i + 1}`, ["cutscenes", c, i, k], `${c}.${i + 1}.${k + 1}`, { shot: s, next: s.lines[k + 1] }))));
+  for (const [b, lines] of Object.entries(story.barks ?? {})) (lines ?? []).forEach((l, k) => rows.push(row(l, "bark", b, ["barks", b, k], `${b}.${k + 1}`)));
+  return rows;
+}
+
 const fullId = (r) => (r.id ? (r.part ? `${r.id}-${r.part}` : r.id) : "");
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -66,7 +84,7 @@ function insertIds(text, edits) {
   const spots = [], taken = new Set();
   for (const e of edits) {
     // the RPG ambush without its own loadingText: the id goes first inside "rpgAmbush": {
-    const re = e.key ? new RegExp(`"${e.key}"\\s*:\\s*${escapeRe(JSON.stringify(e.value))}`, "g") : /"rpgAmbush"\s*:\s*\{/g;
+    const re = e.key ? new RegExp(`"${e.key}"\\s*:\\s*${escapeRe(JSON.stringify(e.value))}${e.after ?? ""}`, "g") : /"rpgAmbush"\s*:\s*\{/g;
     let found = null;
     for (const m of text.matchAll(re)) {
       const end = m.index + m[0].length;
@@ -103,7 +121,7 @@ const overlap = (a, b) => a && b && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 &&
 export default [
   {
     name: "story_lint",
-    description: "Check the story across every level as one thing: how levels lead into each other (start, goToLevel exits, missing targets, levels the story never reaches, dead ends, loops), every line said or shown (empty, too long, duplicated, speakers that look misspelt, conversations that overlap, cutscene text that can never show), whether each story zone can be reached (the map tool's reachability, which runs the game's own numbers), and the lines' ids (missing, duplicated). level: only that level's lines (the flow is always checked). skip_map: don't run the map tool (faster, no reachability).",
+    description: "Check the story across every level as one thing: how levels lead into each other (start, goToLevel exits, missing targets, levels the story never reaches, dead ends, loops), every line said or shown (empty, too long, duplicated, speakers that look misspelt, conversations that overlap, cutscene text that can never show), whether each story zone can be reached (the map tool's reachability, which runs the game's own numbers), and the lines' ids (missing, duplicated). Also Content/story.json: each chapter's level, start/end and cutscene markers, checkpoint orders, cutscene shot timing, line speakers, overlaps and hold times, bark/hint ids used by level zones, unused entries, unknown scripted events; chapter order counts as a level exit. level: only that level's lines (the flow is always checked). skip_map: don't run the map tool (faster, no reachability).",
     inputSchema: { type: "object", properties: { level: { type: "string" }, skip_map: { type: "boolean" } } },
     async run(a, ctx) {
       const cfg = gameConfig(ctx);
@@ -115,6 +133,11 @@ export default [
       // ---- how the levels lead into each other
       const exits = Object.fromEntries(files.map((f) => [f, [...new Set([...(data[f].boxes ?? []), ...(data[f].decor ?? [])].map((t) => t.goToLevel).filter(Boolean))]]));
       for (const f of files) if (data[f].rpgAmbush) { const n = data[f].rpgAmbush.nextLevel ?? rpgDefaults(ctx.root).next; if (n && !exits[f].includes(n)) exits[f].push(n); }   // the RPG ambush's cutscene leads on (the engine's default when left out)
+      const { story, error: storyError } = readStory(ctx);
+      if (storyError) P(storyError);
+      const chapters = story?.chapters ?? [];
+      chapters.forEach((ch, i) => { const n = chapters[i + 1]?.level; if (exits[ch.level] && data[n] && n !== ch.level && !exits[ch.level].includes(n)) exits[ch.level].push(n); });   // the chapter order leads on too
+      if (chapters[0]?.level) Object.assign(cfg, { start: chapters[0].level, from: "story.json's first chapter (New game)" });
       const chain = [], seen = new Set();
       const walk = (f, depth) => { if (!f || seen.has(f) || depth > 50) return; seen.add(f); chain.push(f); for (const n of exits[f] ?? []) walk(n, depth + 1); };
       if (!cfg.start || !data[cfg.start]) P(`the start level "${cfg.start}" (${cfg.from}) isn't in Content/Levels`); else walk(cfg.start, 0);
@@ -128,7 +151,8 @@ export default [
       for (const f of chain) for (const n of exits[f] ?? []) if (chain.indexOf(n) >= 0 && chain.indexOf(n) <= chain.indexOf(f)) C(`${f} leads back to ${n}: a loop in the story`);
 
       // ---- the lines
-      const rows = files.flatMap((f) => linesOf(f, data[f], ctx.root));
+      const storyRows = story ? storyLines(story) : [];
+      const rows = [...files.flatMap((f) => linesOf(f, data[f], ctx.root)), ...storyRows];
       const mine = a.level ? rows.filter((r) => r.level === a.level) : rows;
       if (a.level && !data[a.level]) throw new Error(`no level ${a.level}`);
       for (const r of mine) {
@@ -165,6 +189,44 @@ export default [
       const noId = mine.filter((r) => !r.id).length;
       if (noId) C(`${noId} of ${mine.length} lines have no id yet: lines_export with assign_ids gives them stable ones (needed for voice files and translation)`);
 
+      // ---- story.json: its chapters against their levels, its cutscenes and lines, and the level zones that point into it
+      if (story) {
+        const zonesOf = (f) => [...(data[f]?.boxes ?? []), ...(data[f]?.decor ?? [])];
+        const cuts = story.cutscenes ?? {}, used = { cutscene: new Set(), bark: new Set(), hint: new Set() };
+        chapters.forEach((ch, i) => {
+          const label = `story.json chapter ${ch.number ?? i + 1}`, lv = data[ch.level];
+          for (const c of [ch.intro, ch.outro]) if (c != null) { used.cutscene.add(c); if (!own(cuts, c)) P(`${label}: cutscene "${c}" doesn't exist`); }
+          if (!lv) return P(`${label}: its level "${ch.level}" isn't in Content/Levels`);
+          const markers = new Set((lv.markers ?? []).map((m) => m.name));
+          const marker = (name, what) => { if (name != null && !markers.has(name)) P(`${label}: ${what} marker "${name}" isn't in ${ch.level}'s markers`); };
+          marker(ch.start, "start");
+          if (!zonesOf(ch.level).some((t) => t.endChapter && t.tag != null && t.tag === ch.end)) P(`${label}: no box or decor in ${ch.level} has tag "${ch.end}" and endChapter: true (its end)`);
+          for (const c of [ch.intro, ch.outro]) if (own(cuts, c)) (cuts[c] ?? []).forEach((s, k) => { for (const f of ["from", "to", "hero"]) marker(s[f], `${c} shot ${k + 1}'s ${f}`); });
+          const cps = zonesOf(ch.level).filter((t) => t.checkpoint), orders = cps.map((t) => t.order).filter((o) => o != null);
+          for (const t of cps) if (t.order == null) P(`${ch.level}: checkpoint ${t.tag ? `"${t.tag}" ` : ""}at ${where(t)} has no order`);
+          for (const o of new Set(orders)) if (orders.filter((x) => x === o).length > 1) P(`${ch.level}: more than one checkpoint has order ${o}`);
+          if (ch.firstCheckpoint != null && !orders.includes(ch.firstCheckpoint)) (cps.length ? P : C)(`${label}: firstCheckpoint ${ch.firstCheckpoint} isn't any checkpoint's order in ${ch.level} (${cps.length ? orders.join(", ") : "it has no checkpoints"})`);
+        });
+        for (const [c, shots] of Object.entries(cuts)) {
+          if (!shots?.length) P(`story.json cutscene ${c} has no shots`);
+          (shots ?? []).forEach((s, k) => { if (!(s.time > 0)) P(`story.json ${c} shot ${k + 1}: time ${s.time} (must be above 0)`); });
+        }
+        for (const r of storyRows) {
+          const l = r.line, label = `story.json ${r.tag} "${r.raw.slice(0, 40)}${r.raw.length > 40 ? "..." : ""}"`, read = r.text.length / READ_CPS;
+          if (!own(story.cast, l.who)) P(`${label}: who "${l.who}" isn't in the cast`);
+          if (r.shot && l.at >= r.shot.time) P(`${label}: at ${l.at} s, but the shot lasts ${r.shot.time} s`);
+          if (r.next && l.at + l.hold > r.next.at) C(`${label}: still on screen until ${+(l.at + l.hold).toFixed(2)} s when the next line starts at ${r.next.at} s`);
+          if (l.hold < read) C(`${label}: hold ${l.hold} s, but reading it takes ${read.toFixed(1)} s`);
+        }
+        for (const f of files) for (const t of zonesOf(f)) {
+          const at = `${f} ${t.tag ? `"${t.tag}"` : "a zone"} at ${where(t)}`;
+          for (const k of ["bark", "hint"]) if (t[k] != null) { used[k].add(t[k]); if (!own(story[k + "s"], t[k])) P(`${at}: ${k} "${t[k]}" isn't in story.json`); }
+          if (t.event != null && !EVENTS.includes(t.event)) C(`${at}: event "${t.event}" isn't one the game knows (${EVENTS.join(", ")})`);
+        }
+        for (const [k, all] of [["cutscene", cuts], ["bark", story.barks], ["hint", story.hints]]) for (const id of Object.keys(all ?? {})) if (!used[k].has(id)) C(`story.json ${k} "${id}" is never used by a chapter or a level zone`);
+        out.push("", `story.json: ${chapters.length} chapters (${chapters.map((c) => c.level).join(", ")}), ${Object.keys(cuts).length} cutscenes, ${Object.keys(story.barks ?? {}).length} barks, ${Object.keys(story.hints ?? {}).length} hints, cast ${Object.keys(story.cast ?? {}).join(", ")}`);
+      }
+
       // ---- can players get to each story zone? (the map tool, from the game's own movement numbers)
       const reach = [];
       if (!a.skip_map) {
@@ -175,7 +237,7 @@ export default [
           await ctx.game(["--map", f, "--out", dir], { timeoutSec: 300 });
           const rep = fs.existsSync(path.join(dir, "map_report.txt")) ? fs.readFileSync(path.join(dir, "map_report.txt"), "utf8") : "";
           if (!rep) { C(`${f}: the map tool didn't run, so reachability isn't checked`); continue; }
-          const zones = [...rep.matchAll(/^\s+(yes|NO)\s+(story zone ".*?"|exit to \S+|checkpoint|sets off collapse ".*?") at (.*)$/gm)];
+          const zones = [...rep.matchAll(/^\s+(yes|NO)\s+(story zone ".*?"|exit to \S+|checkpoint|sets off collapse ".*?"|end of chapter ".*?"|sets off event ".*?") at (.*)$/gm)];
           const bad = zones.filter((m) => m[1] === "NO");
           reach.push(`  ${f}: ${zones.length - bad.length} of ${zones.length} story zones, exits and checkpoints can be reached`);
           for (const m of bad) P(`${f}: ${m[2]} at ${m[3]} can't be reached by the player (map tool)`);
@@ -184,14 +246,15 @@ export default [
       }
 
       const sp = [...speakers.entries()].sort((x, y) => y[1] - x[1]).map(([n, c]) => `${n} ${c}`).join(", ");
-      const summary = [`${mine.length} lines${a.level ? ` in ${a.level}` : ` in ${new Set(rows.map((r) => r.level)).size} levels`} (${mine.filter((r) => r.kind === "say").length} said, ${mine.filter((r) => r.kind === "start").length} opening, ${mine.filter((r) => r.kind === "cutscene").length} cutscene), about ${(mine.reduce((s, r) => s + r.text.length, 0) / READ_CPS / 60).toFixed(1)} min of reading`,
+      const n = (k) => mine.filter((r) => r.kind === k).length;
+      const summary = [`${mine.length} lines${a.level ? ` in ${a.level}` : ` in ${new Set(rows.filter((r) => r.level !== "story.json").map((r) => r.level)).size} levels and story.json`} (${n("say")} said, ${n("start")} opening, ${n("cutscene")} cutscene, ${n("cutscene-line")} in story cutscenes, ${n("bark")} barks), about ${(mine.reduce((s, r) => s + r.text.length, 0) / READ_CPS / 60).toFixed(1)} min of reading`,
         `speakers: ${sp || "(none named: lines without \"Name:\" are narration)"}`];
       return { text: [...out, "", ...summary, ...(reach.length ? ["", "Reachability:", ...reach] : []), "", problems.length || checks.length ? `${problems.length} problems, ${checks.length} to check:` : "No problems.", ...problems, ...checks].join("\n"), isError: problems.length > 0 };
     },
   },
   {
     name: "lines_export",
-    description: "Every spoken or shown line of the game in one lines.csv (Art/story/lines.csv): id, level, kind (start/say/cutscene), speaker, text, characters, seconds on screen at reading speed, where it's triggered. It's the voice-acting script and the source for translation; voice files and translations are keyed by id. assign_ids: give stable ids (<level>.<kind>.<n>; one per trigger, conversation lines get -1, -2...) to lines that have none, written into the level files (sayId / cutsceneTextId / startSubtitleId; comments kept, old files backed up to LevelBackups/). Ids, once given, never change when the text does.",
+    description: "Every spoken or shown line of the game in one lines.csv (Art/story/lines.csv): id, level, kind (start/say/cutscene, and story.json's cutscene-line/bark), speaker, text, characters, seconds on screen at reading speed, where it's triggered. It's the voice-acting script and the source for translation; voice files and translations are keyed by id. assign_ids: give stable ids (<level>.<kind>.<n>; one per trigger, conversation lines get -1, -2...) to lines that have none, written into the level files (sayId / cutsceneTextId / startSubtitleId; comments kept, old files backed up to LevelBackups/), and without level also to story.json's lines (<cutscene>.<shot>.<line>, <bark>.<n>). Ids, once given, never change when the text does.",
     inputSchema: { type: "object", properties: { assign_ids: { type: "boolean" }, level: { type: "string", description: "give ids in this level only (the export always covers every level)" } } },
     async run(a, ctx) {
       const files = allLevels(ctx);
@@ -226,15 +289,35 @@ export default [
           assigned += edits.length;
           notes.push(`${f}: gave ${edits.length} id(s), ${how}${lv.header.some((h) => /gen_\w+\.py/.test(h)) ? " - NOTE: this level is written by a script (see its header); rerunning it drops the ids unless the script writes them too" : ""}`);
         }
+        const { story } = a.level ? {} : readStory(ctx);
+        const lines = story ? storyLines(story) : [], usedIds = new Set(lines.map((r) => r.id).filter(Boolean));
+        // each id goes right after its line's "text" (and its "hold" when that comes next); never a rewrite: story.json is laid out by hand
+        const edits = lines.filter((r) => !r.id && typeof r.line.text === "string").map((r) => {
+          let id = r.newId;
+          for (let k = 2; usedIds.has(id); k++) id = `${r.newId}-${k}`;
+          usedIds.add(id);
+          return { key: "text", value: r.line.text, after: `(?:\\s*,\\s*"hold"\\s*:\\s*-?[\\d.eE+-]+)?`, idKey: "id", id, owner: r.line };
+        });
+        if (edits.length) {
+          const inserted = insertIds(fs.readFileSync(storyPath(ctx), "utf8"), edits);
+          for (const e of edits) e.owner.id = e.id;
+          if (inserted && sameData(readText(inserted), story)) {
+            fs.mkdirSync(path.join(ctx.root, "LevelBackups"), { recursive: true });
+            fs.copyFileSync(storyPath(ctx), path.join(ctx.root, "LevelBackups", `story_${stamp}.json`));
+            fs.writeFileSync(storyPath(ctx), inserted);
+            assigned += edits.length;
+            notes.push(`story.json: gave ${edits.length} id(s), only the ids added`);
+          } else notes.push(`story.json: ${edits.length} line(s) need an id, but their place in the file couldn't be found exactly, so nothing was written (add "id" by hand)`);
+        }
       }
-      const rows = files.flatMap((f) => linesOf(f, readLevel(path.join(levelsDir(ctx), f)).data, ctx.root));
+      const rows = [...files.flatMap((f) => linesOf(f, readLevel(path.join(levelsDir(ctx), f)).data, ctx.root)), ...storyLines(readStory(ctx).story ?? {})];
       const q = (s) => /[",\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s);
       const csv = ["id,level,kind,speaker,text,chars,seconds,trigger,where", ...rows.map((r) => [fullId(r), r.level, r.kind, r.speaker, r.text, r.text.length, Math.max(1.5, r.text.length / READ_CPS).toFixed(1), r.tag, r.where].map(q).join(","))];
       const outFile = path.join(ctx.root, "Art", "story", "lines.csv");
       fs.mkdirSync(path.dirname(outFile), { recursive: true });
       fs.writeFileSync(outFile, "﻿" + csv.join("\r\n") + "\r\n");   // BOM + CRLF: opens right in Excel
       const missing = rows.filter((r) => !r.id).length;
-      return { text: [`${rows.length} lines from ${files.length} levels -> Art/story/lines.csv${a.assign_ids ? `; gave ${assigned} id(s)` : ""}`, ...notes,
+      return { text: [`${rows.length} lines from ${files.length} levels and story.json -> Art/story/lines.csv${a.assign_ids ? `; gave ${assigned} id(s)` : ""}`, ...notes,
         missing ? `${missing} lines still have no id (lines_export assign_ids gives them)` : "every line has an id",
         "", ...csv.slice(0, 16), csv.length > 16 ? `... ${csv.length - 16} more rows` : ""].join("\n") };
     },

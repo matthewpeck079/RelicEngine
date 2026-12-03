@@ -19,9 +19,9 @@ namespace RelicEngine.Game;
 /// and rubble, breaks up where it lands and leaves a little rubble behind. Everything is in the level
 /// data (ThingData's Crumble, CrumbleDelay, Group, Collapse), so the editor sets it all up.
 /// </summary>
-public sealed class Crumbling : Entity, IStoryDebug
+public sealed partial class Crumbling : Entity, IStoryDebug
 {
-    enum Phase { Still, Creaking, Shaking, Falling, Landed, Gone }
+    enum Phase { Still, Creaking, Shaking, Moving, Moved, Falling, Landed, Gone }   // Moving / Moved: a scripted event carries it somewhere and it stays solid there
 
     sealed class Piece
     {
@@ -36,6 +36,10 @@ public sealed class Crumbling : Entity, IStoryDebug
         public Vector3 Offset, Velocity, Axis = Vector3.UnitX;
         public float Angle, Spin, LandY, Scale = 1f;
         public int Seed;
+        public Vector3? Push;                     // a scripted event's throw when it falls (else: away from the player)
+        public Vector3 MoveFrom, MoveBy, Moved;   // a scripted move: from where, the whole way, and where it is now (all from where it was built)
+        public float MoveTime;
+        public Func<float, float> MoveEase = t => t * t;
     }
 
     sealed class Bit
@@ -48,6 +52,7 @@ public sealed class Crumbling : Entity, IStoryDebug
 
     readonly List<Piece> pieces = new();
     readonly List<Bit> bits = new();
+    readonly LevelData level;
     readonly PhysicsWorld world;
     readonly List<Collider> drawOnly;
     readonly Player player;
@@ -57,6 +62,7 @@ public sealed class Crumbling : Entity, IStoryDebug
 
     public Crumbling(LevelData level, PhysicsWorld world, List<Collider> drawOnly, Player player, Func<WorldLighting?> lighting)
     {
+        this.level = level;
         this.world = world;
         this.drawOnly = drawOnly;
         this.player = player;
@@ -164,6 +170,11 @@ public sealed class Crumbling : Entity, IStoryDebug
                     if (rng.NextDouble() < dt * 10) Dust(p, 1);
                     if (p.Timer >= p.ShakeFor) Fall(p);
                     break;
+                case Phase.Moving:
+                    p.Timer += dt;
+                    MoveTo(p, p.MoveFrom + p.MoveBy * p.MoveEase(Math.Clamp(p.Timer / MathF.Max(p.MoveTime, 0.01f), 0f, 1f)));
+                    if (p.Timer >= p.MoveTime) p.Phase = Phase.Moved;
+                    break;
                 case Phase.Falling:
                 {
                     p.Velocity.Y += GameSettings.CrumbleGravity * dt;
@@ -184,6 +195,7 @@ public sealed class Crumbling : Entity, IStoryDebug
             }
         }
         foreach (var g in groupTimers.Keys.ToList()) groupTimers[g] += dt;
+        RunEvents(dt);
         UpdateBits(dt);
     }
 
@@ -222,7 +234,8 @@ public sealed class Crumbling : Entity, IStoryDebug
         Vector3 away = p.Bounds.Center - player.Position;
         away.Y = 0f;
         away = away.LengthSquared() > 1e-4f ? Vector3.Normalize(away) : Vector3.UnitX;
-        p.Velocity = away * (0.6f + (float)rng.NextDouble() * 0.8f) + new Vector3(0f, 0.6f, 0f);
+        p.Velocity = p.Push ?? away * (0.6f + (float)rng.NextDouble() * 0.8f) + new Vector3(0f, 0.6f, 0f);
+        if (p.Push is Vector3 push && push.LengthSquared() > 1e-4f) away = Vector3.Normalize(new Vector3(push.X, 0f, push.Z) + new Vector3(1e-3f, 0f, 0f));
         p.Axis = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, away) + new Vector3(0f, 0.15f, 0f));
         p.Spin = (25f + (float)rng.NextDouble() * 45f) * (rng.Next(2) == 0 ? 1 : -1);
         // Where it will hit: the highest solid thing under it.
@@ -424,6 +437,8 @@ public sealed class Crumbling : Entity, IStoryDebug
                 if (p.Solid[i] && !world.Colliders.Contains(c)) world.Add(c);
                 if (!p.Solid[i] && !drawOnly.Contains(c)) drawOnly.Add(c);
             }
+            MoveTo(p, Vector3.Zero);
+            p.Push = null;
             p.Phase = Phase.Still;
             p.Timer = 0f;
             p.Touched = false;
@@ -433,6 +448,7 @@ public sealed class Crumbling : Entity, IStoryDebug
             p.Scale = 1f;
         }
         groupTimers.Clear();
+        ResetEvents();
         bits.Clear();
         StoryLog.Add("Crumbling: everything put back");
     }

@@ -159,8 +159,11 @@ public sealed partial class GameScene
     {
         HudStyle.Letterbox(letterbox);
         DrawDamageOverlay(w, h);
-        DrawCrosshair(w, h);
-        DrawAmmo(w, h);
+        if (!(story?.Busy ?? false))   // a cutscene shows only the picture and its lines
+        {
+            DrawCrosshair(w, h);
+            DrawAmmo(w, h);
+        }
         DrawTreasureToast(w);
         Hud.DrawSubtitle();
         DrawControlsHint(h);

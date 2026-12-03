@@ -110,6 +110,7 @@ public sealed partial class GameScene : Scene
         if (backToEditor) start["fromEditor"] = "1";
         foreach (var (name, value) in Tunables.Changed()) start["set:" + name] = value;   // tuned numbers play back the same
         if (spawnOverride is Vector3 s) start["spawn"] = FormattableString.Invariant($"{s.X} {s.Y} {s.Z}");
+        if (StoryState.Pending is StoryBegin b) start["story"] = b.ToString();   // how the chapter began (intro or a checkpoint)
         Recorder.Start(start, GetScreenWidth(), GetScreenHeight());
     }
 
@@ -119,6 +120,7 @@ public sealed partial class GameScene : Scene
         var s = h.Start;
         if (s.TryGetValue("speed", out var sp) && int.TryParse(sp, out int speed)) DevTools.SpeedIndex = speed;
         foreach (var (key, value) in s.Where(kv => kv.Key.StartsWith("set:"))) Tunables.Set(key[4..], value);
+        StoryState.Pending = s.TryGetValue("story", out var sb) ? StoryBegin.Parse(sb) : null;
         LevelData? level = s.TryGetValue("levelJson", out var json) ? LevelLoader.FromJson(json) : null;
         Vector3? spawn = null;
         if (s.TryGetValue("spawn", out var sv))
@@ -132,7 +134,9 @@ public sealed partial class GameScene : Scene
         return new GameScene(s.GetValueOrDefault("level", GameConfig.Current.StartLevel), level, spawn, back);
     }
 
-    public override Camera3D Camera => camera.Camera;
+    public override Camera3D Camera => story?.CutsceneCamera ?? camera.Camera;
+    StoryDirector? story;
+    internal StoryDirector? TestStory => story;
 
     public override void Load()
     {
@@ -280,9 +284,11 @@ public sealed partial class GameScene : Scene
             new("Level", LevelTab),
             new("Log", LogTab),
         }, () => levelFile));
+        story = Add(new StoryDirector(level, levelFile, player, world));   // chapters, cutscenes, barks, hints, the save (Content/story.json)
+        triggers.Fired += story.OnZone;
 
         Input.LockCursor(true);
-        showTitleCard = spawnOverride == null && !fromRestart;
+        showTitleCard = spawnOverride == null && !fromRestart && story.Chapter == null;   // a chapter shows its own card
         camera.BaseFov = GameSettings.CameraFov;
         if (!controlsShown) { controlsShown = true; controlsTimer = 0f; } else controlsTimer = 999f;
         PreloadAssets();
