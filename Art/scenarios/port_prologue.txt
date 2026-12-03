@@ -13,3 +13,8 @@ camera 220 0.45 45
 shot overview_high
 camera 60 0.15 30
 shot yard_side
+# Straight down on the yard, to lay beside the Roblox plan (py Art/port_roblox_plan.py Prologue -30 40 -45 25 12).
+face 0 1
+at 5 0.9 -10
+camera 180 1.5 60
+shot overhead

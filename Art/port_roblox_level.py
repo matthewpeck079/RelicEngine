@@ -385,6 +385,7 @@ def terrain(meta, rows, origin, box):
             mb.add_poly(pts, [vnormal(*k) for k in q], rgba)
     # Collision: rectangles of columns whose heights stay within 0.25 m, topped at their highest.
     tol = 0.25 / S
+    floor = (min(H.values()) - origin[1]) * S - 3.0
     boxes, done = [], set()
     for j in range(j0, j1 + 1):
         for i in range(i0, i1 + 1):
@@ -402,7 +403,7 @@ def terrain(meta, rows, origin, box):
                 lo, hi = nl, nh; je += 1
             for ii in range(i, ie + 1):
                 for jj in range(j, je + 1): done.add((ii, jj))
-            top = (hi - origin[1]) * S; bottom = top - 3.0
+            top = (hi - origin[1]) * S; bottom = floor     # every column reaches one floor: solid ground, and it leads to the ground
             cx = (meta['x0'] + 4 * (i + ie) / 2 - origin[0]) * S
             cz = (meta['z0'] + 4 * (j + je) / 2 - origin[2]) * S
             boxes.append(([cx, (top + bottom) / 2, cz], [(ie - i + 1) * 4 * S, top - bottom, (je - j + 1) * 4 * S]))
@@ -474,6 +475,27 @@ def prop_standin(p, origin, kits):
     if kit in ROCK_KITS: b.update(style='rock', color='#686860')
     else: b['color'] = '#C040C0'
     return b
+
+
+def ground_at(x, z, below, solids):
+    """Top of the highest solid box under (x, z) whose top is no higher than `below`."""
+    best = None
+    for b in solids:
+        p, s = b['position'], b['size']
+        if abs(x - p[0]) <= s[0] / 2 and abs(z - p[2]) <= s[2] / 2:
+            top = p[1] + s[1] / 2
+            if top <= below and (best is None or top > best): best = top
+    return best
+
+
+def settle(b, solids):
+    """PropKit.settle: stand a prop on the ground under ALL of its base (the lowest point under it), so no edge floats."""
+    p, s = b['position'], b['size']
+    bottom = p[1] - s[1] / 2
+    pts = [(p[0] + dx * s[0] * 0.4, p[2] + dz * s[2] * 0.4) for dx, dz in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1))]
+    grounds = [g for g in (ground_at(x, z, bottom + max(1.0, s[1]), solids) for x, z in pts) if g is not None]
+    if grounds:
+        p[1] = round(min(grounds) + s[1] / 2 - 0.05, 3)     # a hair sunk in, like the kit's Sink
 
 
 def story_fields(z, origin):
@@ -576,7 +598,11 @@ def convert(name):
 
     # --- props PropBuilder makes at PropSpots (stand-ins: the kit meshes aren't here)
     kits = kit_sizes()
-    for p in spots: boxes.append(prop_standin(p, origin, kits))
+    solids = [b for b in boxes if b.get('solid', True)]
+    for p in spots:
+        b = prop_standin(p, origin, kits)
+        settle(b, solids)
+        boxes.append(b)
 
     # --- zones
     zone_list = []
