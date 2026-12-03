@@ -807,6 +807,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Clips, PlayerHeight, RunSpeed, WalkSpeed
 - used by: Tests/ClipTests.cs
 
+### Tests/RobloxBodyTests.cs (50 lines)
+- class **RobloxBodyTests**: The Roblox game's characters on the full skeleton (Art/build_roblox_body.py): the Explorer and Wade carry every clip FullBody plays and a bone per gun per hand where the grip fits hold it; Wade is white (a fair skin, not the blend's tan).
+- methods: Body_has_every_clip_and_the_gun_bones, Wade_is_white
+
 ### Tests/SoundFileTests.cs (55 lines)
 - class **SoundFileTests**
 - methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_sound_file_loads_and_is_real_audio
