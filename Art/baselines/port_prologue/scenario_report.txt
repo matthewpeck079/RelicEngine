@@ -15,8 +15,8 @@ Scenario port_prologue.txt
    172    2.867s  line 15  shot yard_side                     player at 1.44 0.90 -22.32, Grounded
    172    2.867s  line 17  face 0 1                           player at 1.44 0.90 -22.32, Grounded
    172    2.867s  line 18  at 5 0.9 -10                       player at 5.00 0.90 -10.00, Airborne
-   173    2.883s  line 19  camera 180 1.5 60                  player at 5.00 1.65 -10.00, Grounded
-   193    3.217s  line 20  shot overhead                      player at 5.00 1.65 -10.00, Grounded
+   173    2.883s  line 19  camera 180 1.5 60                  player at 5.00 0.90 -10.00, Grounded
+   193    3.217s  line 20  shot overhead                      player at 5.00 0.90 -10.00, Grounded
    193    3.217s  line 22  at -60 1.2 -39                     player at -60.00 1.20 -39.00, Airborne
    194    3.233s  line 23  face -0.4 -1                       player at -60.00 1.20 -39.00, Airborne
    194    3.233s  line 24  camera 20 0.3 7                    player at -60.00 1.20 -39.00, Airborne

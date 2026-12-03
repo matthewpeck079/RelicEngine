@@ -1,0 +1,82 @@
+Scenario port_prologue_models.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
+    31    0.517s  line 5   at spawn                           player at 1.44 0.90 -22.32, Airborne
+    32    0.533s  line 6   wait 0.5                           player at 1.44 0.90 -22.32, Grounded
+    62    1.033s  line 7   PASS player.State == Grounded      player at 1.44 0.90 -22.32, Grounded
+    62    1.033s  line 9   at 2.88 0.95 -8.5                  player at 2.88 0.95 -8.50, Airborne
+    63    1.050s  line 10  face 0 1                           player at 2.88 0.95 -8.50, Airborne
+    63    1.050s  line 11  camera 0 0.12 3.2                  player at 2.88 0.95 -8.50, Airborne
+    83    1.383s  line 12  wait 0.2                           player at 2.88 0.36 -8.50, Grounded
+    95    1.583s  line 13  shot window_south                  player at 2.88 0.36 -8.50, Grounded
+    95    1.583s  line 15  at -5.2 27.3 -1.8                  player at -5.20 27.30 -1.80, Airborne
+    96    1.600s  line 16  face -1 -0.2                       player at -5.20 27.30 -1.80, Airborne
+    96    1.600s  line 17  camera 0 0.1 2.4                   player at -5.20 27.30 -1.80, Airborne
+   116    1.933s  line 18  wait 0.2                           player at -5.20 27.18 -1.80, Grounded
+   128    2.133s  line 19  shot window_top_west               player at -5.20 27.18 -1.80, Grounded
+   128    2.133s  line 21  at 8.64 0.95 11                    player at 8.64 0.95 11.00, Airborne
+   129    2.150s  line 22  face 0 1                           player at 8.64 0.95 11.00, Airborne
+   129    2.150s  line 23  camera 0 0.15 4                    player at 8.64 0.95 11.00, Airborne
+   149    2.483s  line 24  wait 0.2                           player at 8.64 0.61 11.00, Grounded
+   161    2.683s  line 25  shot fence                         player at 8.64 0.61 11.00, Grounded
+   161    2.683s  line 27  at -3 0.95 -9.5                    player at -3.00 0.95 -9.50, Airborne
+   162    2.700s  line 28  face 0 1                           player at -3.00 0.95 -9.50, Airborne
+   162    2.700s  line 29  camera free                        player at -3.00 0.95 -9.50, Airborne
+   166    2.767s  line 30  look 0 -25: 4 frames, camera heading 0° player at -3.00 0.87 -9.50, Airborne
+   166    2.767s  line 31  wait 0.5                           player at -3.00 0.87 -9.50, Airborne
+   196    3.267s  line 32  shot wall_pocks                    player at -3.00 0.36 -9.50, Grounded
+   196    3.267s  line 34  at 8.64 0.95 -13                   player at 8.64 0.95 -13.00, Airborne
+   197    3.283s  line 35  face 0 1                           player at 8.64 0.95 -13.00, Airborne
+   197    3.283s  line 36  camera free                        player at 8.64 0.95 -13.00, Airborne
+   201    3.350s  line 37  look 0 -25: 4 frames, camera heading 0° player at 8.64 0.87 -13.00, Airborne
+   201    3.350s  line 38  wait 0.5                           player at 8.64 0.87 -13.00, Airborne
+   231    3.850s  line 39  shot mural                         player at 8.64 0.36 -13.00, Grounded
+   231    3.850s  line 41  at 10.8 0.95 -25.5                 player at 10.80 0.95 -25.50, Airborne
+   232    3.867s  line 42  face 0 -1                          player at 10.80 0.95 -25.50, Airborne
+   232    3.867s  line 43  camera 0 0.25 4                    player at 10.80 0.95 -25.50, Airborne
+   252    4.200s  line 44  wait 0.2                           player at 10.80 0.15 -25.50, Grounded
+   264    4.400s  line 45  shot wreck_car                     player at 10.80 0.15 -25.50, Grounded
+   264    4.400s  line 46  at -9.4 0.95 -5.2                  player at -9.40 0.95 -5.20, Airborne
+   265    4.417s  line 47  face 0 -1                          player at -9.40 0.95 -5.20, Airborne
+   265    4.417s  line 48  camera 0 0.25 4                    player at -9.40 0.95 -5.20, Airborne
+   285    4.750s  line 49  wait 0.2                           player at -9.40 0.18 -5.20, Grounded
+   297    4.950s  line 50  shot wreck_car_b                   player at -9.40 0.18 -5.20, Grounded
+   297    4.950s  line 51  at 6.5 0.95 -14                    player at 6.50 0.95 -14.00, Airborne
+   298    4.967s  line 52  face 0 -1                          player at 6.50 0.95 -14.00, Airborne
+   298    4.967s  line 53  camera 0 0.12 4                    player at 6.50 0.95 -14.00, Airborne
+   318    5.300s  line 54  wait 0.2                           player at 6.50 0.36 -14.00, Grounded
+   330    5.500s  line 55  shot pole_line                     player at 6.50 0.36 -14.00, Grounded
+   330    5.500s  line 57  at -60 1.2 -39                     player at -60.00 1.20 -39.00, Airborne
+   331    5.517s  line 58  face -0.4 -1                       player at -60.00 1.20 -39.00, Airborne
+   331    5.517s  line 59  camera 20 0.3 7                    player at -60.00 1.20 -39.00, Airborne
+   351    5.850s  line 60  wait 0.2                           player at -60.00 0.00 -39.00, Grounded
+   363    6.050s  line 61  shot boulder                       player at -60.00 0.00 -39.00, Grounded
+   363    6.050s  line 63  at -63.2 4 -45.9                   player at -63.20 4.00 -45.90, Airborne
+   364    6.067s  line 64  wait 1.2                           player at -63.20 4.00 -45.90, Airborne
+   436    7.267s  line 65  PASS player.State == Grounded      player at -63.20 2.57 -45.90, Grounded
+   436    7.267s  line 66  camera 60 0.25 5                   player at -63.20 2.57 -45.90, Grounded
+   456    7.600s  line 67  wait 0.2                           player at -63.20 2.57 -45.90, Grounded
+   468    7.800s  line 68  shot boulder_standing              player at -63.20 2.57 -45.90, Grounded
+   468    7.800s  line 69  at -1 1.2 19.5                     player at -1.00 1.20 19.50, Airborne
+   469    7.817s  line 70  face 0 1                           player at -1.00 1.20 19.50, Airborne
+   469    7.817s  line 71  camera 0 0.3 3.5                   player at -1.00 1.20 19.50, Airborne
+   489    8.150s  line 72  wait 0.2                           player at -1.00 1.01 19.50, Grounded
+   501    8.350s  line 73  shot rock_cluster                  player at -1.00 1.01 19.50, Grounded
+   501    8.350s  line 75  at 10.1 4.6 -1.8                   player at 10.10 4.60 -1.80, Airborne
+   502    8.367s  line 76  face 0 -1                          player at 10.10 4.60 -1.80, Airborne
+   502    8.367s  line 77  camera 150 0.3 5                   player at 10.10 4.60 -1.80, Airborne
+   522    8.700s  line 78  wait 0.2                           player at 10.10 4.54 -1.80, Grounded
+   534    8.900s  line 79  shot floor_annex                   player at 10.10 4.54 -1.80, Grounded
+   534    8.900s  line 80  at 8.6 14.3 -5.9                   player at 8.60 14.30 -5.90, Airborne
+   535    8.917s  line 81  face 0 1                           player at 8.60 14.30 -5.90, Airborne
+   535    8.917s  line 82  camera 200 0.25 4                  player at 8.60 14.30 -5.90, Airborne
+   555    9.250s  line 83  wait 0.2                           player at 8.60 14.26 -5.90, Grounded
+   567    9.450s  line 84  shot floor_balcony2                player at 8.60 14.26 -5.90, Grounded
+   567    9.450s  line 85  at 6.5 27.3 -2.9                   player at 6.50 27.30 -2.90, Airborne
+   568    9.467s  line 86  face -1 0                          player at 6.50 27.30 -2.90, Airborne
+   568    9.467s  line 87  camera 0 0.2 3.5                   player at 6.50 27.30 -2.90, Airborne
+   588    9.800s  line 88  wait 0.2                           player at 6.50 27.18 -2.90, Grounded
+   600   10.000s  line 89  shot floor_top                     player at 6.50 27.18 -2.90, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

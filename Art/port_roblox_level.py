@@ -24,6 +24,7 @@ LEVELS = os.path.join(ROOT, 'Content', 'Levels')
 S = 0.36                      # metres per stud
 TILE = 64.0                   # metres: one model file per tile (culling)
 MAX_VERTS = 65000             # raylib meshes use 16-bit indices
+CLEAR = 0.3                   # Roblox Transparency from which a part is drawn see-through (glass is 0.42-0.55)
 
 # Per level: origin (studs) and which terrain region it stands on, plus where the player starts.
 LEVELS_CFG = {
@@ -136,13 +137,13 @@ class MeshBuilder:
             self.idx.extend((base, base + k, base + k + 1))
 
 
-def add_part(mb, p, origin):
+def add_part(mb, p, origin, alpha=1.0):
     hx, hy, hz = (s * 0.5 for s in p['size'])
     R = p['rot']
     centre = [(p['pos'][i] - origin[i]) * S for i in range(3)]
     # A MeshPart's mesh isn't here (missing_meshes.md): a magenta box of its exact bounds marks the stand-in.
     r, g, b = hex_rgb('C040C0' if p['cls'] == 'MeshPart' else p['color'])
-    rgba = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
+    rgba = (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), alpha)
     polys = local_polys(p['shape'], p['cls'], hx, hy, hz)
     allpts = [v for pts, _ in polys for v in pts]
     lc = mat_apply(R, [sum(v[i] for v in allpts) / len(allpts) for i in range(3)])
@@ -411,6 +412,93 @@ def terrain(meta, rows, origin, box):
     return mb, boxes, H, overhangs
 
 
+def terrain_height(meta, rows, origin):
+    """Terrain surface (relic m) at relic (x, z): bilinear between column centres, like the baked mesh."""
+    def h(x, z):
+        fi = (x / S + origin[0] - meta['x0']) / 4; fj = (z / S + origin[2] - meta['z0']) / 4
+        i, j = math.floor(fi), math.floor(fj); u, v = fi - i, fj - j
+        tot = wsum = 0.0
+        for di, dj, w in ((0, 0, (1 - u) * (1 - v)), (1, 0, u * (1 - v)), (0, 1, (1 - u) * v), (1, 1, u * v)):
+            jj, ii = j + dj, i + di
+            if 0 <= jj < len(rows) and 0 <= ii < len(rows[jj]) and rows[jj][ii][0] not in '.n':
+                tot += float(rows[jj][ii].split(',')[0]) * w; wsum += w
+        return None if wsum == 0 else (tot / wsum - origin[1]) * S
+    return h
+
+
+SETTLE_GROUPS = ('Yard/Clutter', 'Yard/Truck', 'Yard/BusWreck', 'Yard/Container', 'Yard/Fence', 'Warzone/Bits',
+                 'Warzone/Craters', 'Warzone/Hedgehogs', 'Warzone/RazorWire', 'Warzone/Sandbags', 'Warzone/Wrecks')
+
+
+def settle_dressing(parts, origin, ground, groups=SETTLE_GROUPS, rigid=10.0):
+    """The yard and war-zone dressing was placed for flat ground at ~2.5 studs, but the terrain under much of it is lower
+    (up to ~0.8 m): drop each floating object onto what's under it, like PropKit.settle. Objects = parts whose boxes touch
+    (a crater, a car, a coil), moved together; touching sets wider than `rigid` m fall back to same-name sets, then single
+    parts. Never raises anything. The pole line isn't in the groups: its wires hang. Returns how many objects dropped."""
+    mine = [p for p in parts if '/'.join(p['path'].split('/')[1:3]) in groups and p['transparency'] < 1]
+    ids = {id(p) for p in mine}
+    box = {id(p): aabb(p, origin) for p in parts if p['transparency'] < 1}
+    lo = {k: [c[i] - s[i] / 2 for i in range(3)] for k, (c, s) in box.items()}
+    hi = {k: [c[i] + s[i] / 2 for i in range(3)] for k, (c, s) in box.items()}
+    # What else holds things up: every other drawn part's box (the tower's plinth, the yard's slabs), on a 2 m grid.
+    cell = defaultdict(list)
+    for p in parts:
+        k = id(p)
+        if k in ids or k not in box or p['transparency'] >= CLEAR or not p['collide']: continue
+        for gx in range(math.floor(lo[k][0] / 2), math.floor(hi[k][0] / 2) + 1):
+            for gz in range(math.floor(lo[k][2] / 2), math.floor(hi[k][2] / 2) + 1): cell[(gx, gz)].append(k)
+
+    def support(x, z, below):
+        best = ground(x, z)
+        for k in cell[(math.floor(x / 2), math.floor(z / 2))]:
+            if lo[k][0] <= x <= hi[k][0] and lo[k][2] <= z <= hi[k][2] and hi[k][1] <= below + 0.05:
+                best = hi[k][1] if best is None else max(best, hi[k][1])
+        return best
+
+    def objects(ps, same_name):
+        par = {id(p): id(p) for p in ps}
+        def find(a):
+            while par[a] != a: par[a] = par[par[a]]; a = par[a]
+            return a
+        grid = defaultdict(list)
+        for p in ps:
+            k = id(p)
+            for gx in range(math.floor(lo[k][0] / 2), math.floor(hi[k][0] / 2) + 1):
+                for gz in range(math.floor(lo[k][2] / 2), math.floor(hi[k][2] / 2) + 1): grid[(gx, gz)].append(p)
+        for ks in grid.values():
+            for a in ks:
+                for b in ks:
+                    if id(a) < id(b) and (not same_name or a['name'] == b['name']) and all(
+                            lo[id(a)][i] - 0.05 <= hi[id(b)][i] and lo[id(b)][i] - 0.05 <= hi[id(a)][i] for i in range(3)):
+                        par[find(id(a))] = find(id(b))
+        out = defaultdict(list)
+        for p in ps: out[find(id(p))].append(p)
+        return list(out.values())
+
+    def width(ps):
+        return max(max(hi[id(p)][i] for p in ps) - min(lo[id(p)][i] for p in ps) for i in (0, 2))
+
+    todo, final = objects(mine, False), []
+    for o in todo:
+        if width(o) <= rigid: final.append(o); continue
+        for o2 in objects(o, True):
+            final.extend([o2] if width(o2) <= rigid else [[p] for p in o2])
+    dropped = 0
+    for o in final:
+        bottom = min(lo[id(p)][1] for p in o)
+        gaps = []
+        for p in o:
+            k = id(p)
+            if lo[k][1] > bottom + 0.1: continue        # only the parts it stands on
+            g = support((lo[k][0] + hi[k][0]) / 2, (lo[k][2] + hi[k][2]) / 2, lo[k][1])
+            if g is not None: gaps.append(lo[k][1] - g)
+        if gaps and min(gaps) > 0.08:
+            d = (min(gaps) + 0.02) / S                     # studs; a hair into the sand
+            for p in o: p['pos'][1] -= d
+            dropped += 1
+    return dropped
+
+
 # ---------------------------------------------------------------- level
 def r3(v): return [round(x, 3) for x in v]
 
@@ -455,12 +543,15 @@ def kit_sizes():
     return out
 
 
-ROCK_KITS = {'BoulderA', 'RockCluster', 'Rubble'}
+# PropBuilder kits we have our own models for (Art/build_port_rocks.py, built at the kit's proportions).
+KIT_MODELS = {'BoulderA': 'rbx_boulder_a', 'RockCluster': 'rbx_rock_cluster'}
+KIT_COLLIDE = (0.8, 0.85)     # a rock's collision box: this share of its footprint and height (its edges are rounded off)
 
 
 def prop_standin(p, origin, kits):
-    """A PropSpot (PropBuilder builds a Blender kit there; its meshes aren't in this repo): a stand-in of the kit's size.
-    Rocks become rock-textured blocks; anything else a plain magenta box. Both tagged standin:<Kit>."""
+    """A PropSpot (PropBuilder builds a Blender kit there): the kit's box, turned to the nearest quarter turn.
+    Kits in KIT_MODELS get their model; anything else is a plain magenta stand-in box tagged standin:<Kit>.
+    Returns (box, model decor or None); the box is the collision (hidden when there's a model)."""
     a = attrs_of(p)
     kit = a.get('Kit', '?')
     scale = float(a.get('KitScale', 1))
@@ -469,14 +560,24 @@ def prop_standin(p, origin, kits):
     # PropBuilder: the kit's base is the spot's bottom face, turned like the spot; Sink pushes it into the ground.
     base = [p['pos'][i] - R[3 * i + 1] * p['size'][1] / 2 for i in range(3)]
     w, h, d = (v * scale for v in size)
-    ext_x = abs(R[0]) * w + abs(R[2]) * d
-    ext_z = abs(R[6]) * w + abs(R[8]) * d
+    # Relic models turn in quarter turns: the nearest one to the spot's yaw (its right vector), the box swapped to match.
+    turn = round(math.degrees(math.atan2(-R[6], R[0])) / 90) % 4
+    if turn % 2: w, d = d, w
     c = [(base[0] - origin[0]) * S, (base[1] - sink * scale + h / 2 - origin[1]) * S, (base[2] - origin[2]) * S]
-    b = dict(position=r3(c), size=r3([ext_x * S, h * S, ext_z * S]), tag='standin:' + kit)
-    # Rocks: a plain rock-textured block (Relic's rock models stretch into arches at a boulder's flat proportions).
-    if kit in ROCK_KITS: b.update(surface='rock', color='#686860')
-    else: b['color'] = '#C040C0'
-    return b
+    b = dict(position=r3(c), size=r3([w * S, h * S, d * S]), tag='standin:' + kit, color='#C040C0')
+    if kit not in KIT_MODELS: return b, None
+    b = dict(position=b['position'], size=b['size'], hidden=True, tag='prop:' + kit)
+    return b, dict(shape='model', model=KIT_MODELS[kit], size=b['size'][:], turn=turn, tag='prop:' + kit)
+
+
+def place_prop(b, model):
+    """After settling: the model stands on the box's bottom; the collision box shrinks inside it, same bottom."""
+    p, s = b['position'], b['size']
+    model['position'] = r3([p[0], p[1] - s[1] / 2 - s[1] * 0.08, p[2]])     # its foot a little into the sand
+    fw, fh = KIT_COLLIDE
+    bottom = p[1] - s[1] / 2
+    b['size'] = r3([s[0] * fw, s[1] * fh, s[2] * fw])
+    b['position'] = r3([p[0], bottom + b['size'][1] / 2, p[2]])
 
 
 def ground_at(x, z, below, solids):
@@ -548,10 +649,15 @@ def convert(name):
     parts, lights = read_parts(name)
 
     for p in parts: p['kind'] = climb_kind(p)
-    visible = [p for p in parts if p['transparency'] < 0.5 and p['kind'] not in ('ladder', 'pipe')]
     spots = [p for p in parts if 'PropSpot' in p['tags'].split(',')]
     zones = [p for p in parts if p['transparency'] >= 0.5 and (p['tags'] or p['attrs']) and p not in spots]
-    skipped_glass = sum(1 for p in parts if 0.5 <= p['transparency'] < 1)
+    drawn = [p for p in parts if p['transparency'] < 1 and p['kind'] not in ('ladder', 'pipe') and p not in zones and p not in spots]
+    # See-through parts (glass, shards, stains, streaks, scorch marks: Roblox Transparency >= CLEAR) go in their own model,
+    # drawn after everything solid with alpha = 1 - Transparency; the rest are opaque.
+    visible = [p for p in drawn if p['transparency'] < CLEAR]
+    clear = [p for p in drawn if p['transparency'] >= CLEAR]
+    meta, rows = read_terrain(cfg['terrain'])
+    settled = settle_dressing(parts, origin, terrain_height(meta, rows, origin))
 
     # --- models, one per tile
     tiles = defaultdict(list)
@@ -570,6 +676,14 @@ def convert(name):
         mn, mx = write_glb(os.path.join(MODELS, model + '.glb'), mb, model)
         decor.append(dict(shape='model', model=model, position=r3([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]),
                           size=r3([mx[i] - mn[i] for i in range(3)]), turn=0, tag=model))
+    if clear:
+        mb = MeshBuilder()
+        for p in clear: add_part(mb, p, origin, alpha=1.0 - p['transparency'])
+        model = f'rbx_{lname}_clear'
+        mn, mx = write_glb(os.path.join(MODELS, model + '.glb'), mb, model)
+        # A see-through colour marks it glass for DecorRenderer (the parts' own vertex alpha is what's drawn).
+        decor.append(dict(shape='model', model=model, position=r3([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]),
+                          size=r3([mx[i] - mn[i] for i in range(3)]), turn=0, color='#FFFFFF80', tag=model))
 
     # --- collision
     boxes = []
@@ -601,7 +715,6 @@ def convert(name):
     crop_parts = [p for p in parts if p['path'].split('/')[1] in cfg['crop_groups']]
     xs = [p['pos'][0] for p in crop_parts]; zs = [p['pos'][2] for p in crop_parts]
     margin = 40
-    meta, rows = read_terrain(cfg['terrain'])
     tmb, tboxes, heights, overhangs = terrain(meta, rows, origin, (min(xs) - margin, max(xs) + margin, min(zs) - margin, max(zs) + margin))
     tmodel = f'rbx_{lname}_terrain'
     mn, mx = write_glb(os.path.join(MODELS, tmodel + '.glb'), tmb, tmodel)
@@ -610,12 +723,15 @@ def convert(name):
     for c, s in tboxes:
         boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag='terrain'))
 
-    # --- props PropBuilder makes at PropSpots (stand-ins: the kit meshes aren't here)
+    # --- props PropBuilder makes at PropSpots (our own models where we have one, else stand-ins: the kit meshes aren't here)
     kits = kit_sizes()
     solids = [b for b in boxes if b.get('solid', True)]
     for p in spots:
-        b = prop_standin(p, origin, kits)
+        b, model = prop_standin(p, origin, kits)
         settle(b, solids)
+        if model:
+            place_prop(b, model)
+            decor.append(model)
         boxes.append(b)
 
     # --- zones
@@ -659,8 +775,8 @@ def convert(name):
         json.dump(dict(source=f'Port/roblox/world/{name}.tsv', metresPerStud=S, originStuds=origin,
                        transform='relic = (roblox - originStuds) * metresPerStud; same axes (y up, right-handed)',
                        zones=zone_list), f, indent=1)
-    print(f'{name}: {len(parts)} parts ({len(visible)} drawn, {skipped_glass} see-through left out), {n} tile models, '
-          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(spots)} prop stand-ins, {len(zone_list)} zones, {len(markers)} markers; '
+    print(f'{name}: {len(parts)} parts ({len(visible)} solid, {len(clear)} see-through, {settled} floating objects settled), {n} tile models, '
+          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(spots)} props, {len(zone_list)} zones, {len(markers)} markers; '
           f'terrain {len(heights)} columns, {overhangs} with caves/overhangs under them (top surface only); spawn {spawn}')
 
 
@@ -718,10 +834,11 @@ def mesh_report(path=os.path.join(ROOT, 'Port', 'roblox', 'missing_meshes.md')):
         lines.append(f'| {num or mid}{" (local)" if src else ""} | {len(uses)} | {lvs} | {min(big):.1f}..{max(big):.1f} | '
                      f'{max(big) * S:.2f} | `{uses[0][1]}` |')
     lines += ['', '## PropKit kits at PropSpots (built at runtime by PropBuilder from uploaded Blender meshes)', '',
-              'Their Blender files are not in the repo. Stand-ins use the size in each kit\'s PropKit.lua comment x KitScale:',
-              'rock kits become rock-textured blocks, the rest magenta boxes tagged `standin:<Kit>`.', '', '| kit | spots | levels |', '|---|---|---|']
+              'Their Blender files are not in the repo. Each spot gets the box of its kit\'s PropKit.lua size x KitScale:',
+              'kits with our own model (original, built from code by `Art/build_port_rocks.py`) draw it there, tagged `prop:<Kit>`;',
+              'the rest are magenta boxes tagged `standin:<Kit>`.', '', '| kit | spots | levels | model |', '|---|---|---|---|']
     for k, lvs in sorted(kits.items(), key=lambda kv: -len(kv[1])):
-        lines.append(f'| {k} | {len(lvs)} | {", ".join(sorted(set(lvs)))} |')
+        lines.append(f'| {k} | {len(lvs)} | {", ".join(sorted(set(lvs)))} | {KIT_MODELS.get(k, "stand-in box")} |')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(lines) + '\n')
     print(f'mesh report: {len(meshes)} ids, {sum(len(v) for v in meshes.values())} parts, {sum(len(v) for v in kits.values())} prop spots -> {path}')

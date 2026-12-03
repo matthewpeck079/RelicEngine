@@ -391,7 +391,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Header, Info, Button, Toggle, Choice, Tab, Close, Update, DrawPanel
 - used by: Core/DebugDraw.cs, Core/Recorder.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/ReplayRunner.cs, Game/GameScene.cs, Game/LauncherScene.cs, ... (19)
 
-### Game/DecorRenderer.cs (618 lines)
+### Game/DecorRenderer.cs (628 lines)
 - class **DecorRenderer**: Draws a level's "decor": scenery with no collision.
 - record **struct**
 - record **struct**: A leaf on a vine: where along it (0-1), which way it points, how big, what green.
@@ -579,12 +579,12 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PlayerHeight, PlayerRadius, TriggerPadding
 - used by: Game/GameScene.cs
 
-### Game/ModelLibrary.cs (509 lines)
+### Game/ModelLibrary.cs (519 lines)
 - class **ModelSets**: Which Blender models stand in for which kind of thing.
 - class **ModelLibrary**: Loads .glb models from Content/Models once and keeps them for the whole run (levels share them).
 - record **Entry**: LeafMaterial per raylib material: 0 solid, 1 leaves (lit from either side, glow when the sun is behind them), 2 foliage cards (leaves whose normals were set by hand to round the clump off: kept as they are).
 - class **ModelShading**: The shader every Blender model is drawn with: smooth sunlight and shade from the model's own normals, leaves lit from either side, and the same distance fog as the rest of the level.
-- methods: RockFor, PathFor, Has, Preload, UsedBy, TryGet, Size, Available, DrawFitted, DrawToHeight, DrawToRadius, DrawAtScale, SetSurface, Configure, ApplyLighting, SetCamera, SetWind, SetViewFades, SetRim
+- methods: RockFor, PathFor, Has, Preload, UsedBy, TryGet, Size, Available, DrawFitted, DrawToHeight, DrawToRadius, DrawAtScale, SetSurface, Configure, ApplyLighting, SetCamera, SetWind, SetViewFades, SetGlass, SetRim
 - settings: FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, LeafFlutter, SunDirection
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/Inspector.cs, Editor/ModelViewer.cs, Editor/SelfTest.cs, Game/AnimationClips.cs, Game/DecorRenderer.cs, ... (21)
 

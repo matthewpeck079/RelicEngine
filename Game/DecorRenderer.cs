@@ -24,7 +24,8 @@ namespace RelicEngine.Game;
 ///   glyphs    size (thinnest axis = the wall it's on), seed; a carved relief panel; "color" = stone
 ///   flow      size = the stream surface area (it flows toward +x); moving streaks on the water
 ///   model     model = a Blender model name, size = the box it fills, position = base center;
-///             optional "surface" (rock, stone, bark...) for a photo texture
+///             optional "surface" (rock, stone, bark...) for a photo texture;
+///             a see-through "color" (#RRGGBBAA) makes it glass: drawn after everything solid with its own vertex alpha
 /// Colors may include alpha (#RRGGBBAA) for see-through things like wet patches.
 /// Anything expensive (barnacle placement, rope curves) is worked out once at load.
 /// </summary>
@@ -153,7 +154,12 @@ public sealed class DecorRenderer
     static bool IsTransparent(DecorData d)
         => d.Shape.Equals("lightshaft", StringComparison.OrdinalIgnoreCase)
            || d.Shape.Equals("waterfall", StringComparison.OrdinalIgnoreCase)
-           || d.Shape.Equals("flow", StringComparison.OrdinalIgnoreCase);
+           || d.Shape.Equals("flow", StringComparison.OrdinalIgnoreCase)
+           || IsGlassModel(d);
+
+    /// <summary>A model with a see-through colour (#RRGGBBAA): its parts are glass, stains... (their own vertex alpha).</summary>
+    static bool IsGlassModel(DecorData d)
+        => d.Shape.Equals("model", StringComparison.OrdinalIgnoreCase) && d.Color.Length == 9 && MathUtil.ParseHexColor(d.Color, Color.Gray).A < 255;
 
     WorldLighting? lighting;
 
@@ -352,9 +358,13 @@ public sealed class DecorRenderer
                 Vector3 size = LevelLoader.ToVector3(d.Size);
                 var box = Aabb.FromCenter(pos + new Vector3(0f, size.Y * 0.5f, 0f), size);
                 int seed = d.Seed ?? NatureRenderer.SeedFrom(pos);
+                // See-through models: one side only (a thin pane's two big faces would stack), no depth written.
+                bool glass = IsGlassModel(d);
+                if (glass) { ModelShading.SetGlass(true); Rlgl.DisableDepthMask(); }
                 if (string.IsNullOrEmpty(d.Model)
-                    || !ModelLibrary.DrawFitted(d.Model, box, d.ModelTurn(seed), doubleSided: true, surface: Surfaces.Parse(d.Surface, "")))   // like box models: scans have flipped triangles (the boat's deck had holes)
+                    || !ModelLibrary.DrawFitted(d.Model, box, d.ModelTurn(seed), doubleSided: !glass, surface: Surfaces.Parse(d.Surface, "")))   // like box models: scans have flipped triangles (the boat's deck had holes)
                     NatureRenderer.ShadedBox(box, color);
+                if (glass) { Rlgl.EnableDepthMask(); ModelShading.SetGlass(false); }
                 break;
             }
 

@@ -346,6 +346,7 @@ uniform vec2 fade;        // foliage: fades out (dithered) between these distanc
 uniform vec2 nearFade;    // foliage, the game's view only: gone nearer the camera than x, whole from y; 0, 0 = never
 uniform vec4 seeThrough;  // foliage, the game's view only: the player (xyz) and a radius (w): plants in the way of the camera dissolve; w 0 = off
 uniform float rim;        // characters: soft edge light so they stand out from the scenery (0 = off)
+uniform float glassPass;  // see-through models (glass, stains) in the transparent pass: keep faint pixels (0 = off)
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
 uniform int lit;
@@ -363,7 +364,7 @@ void main()
     // Blender exports vertex colors in linear space; bring them back to display colors.
     vec3 vcol = pow(max(fragColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
     vec4 base = texture(texture0, fragTexCoord) * colDiffuse * vec4(vcol, fragColor.a);
-    if (base.a < 0.45) discard;                     // foliage cards: only the leaves, not the card around them
+    if (base.a < (glassPass > 0.5 ? 0.01 : 0.45)) discard;   // foliage cards: only the leaves, not the card around them
     bool leafy = leaf > 0.0;   // only leaves dissolve near the camera; rocks and people never
     bool seeThru = leafy || surface == 4;   // leaves and tree trunks (bark) dissolve in the camera's way: trees don't push the camera in, so a trunk could hide you
     if (fade.y > 0.0 || (leafy && nearFade.y > 0.0) || (seeThru && seeThrough.w > 0.0))
@@ -493,6 +494,15 @@ void main()
             SetShaderValue(s, GetShaderLocation(s, "nearFade"), near, ShaderUniformDataType.Vec2);
             SetShaderValue(s, GetShaderLocation(s, "seeThrough"), tube, ShaderUniformDataType.Vec4);
         }
+    }
+
+    static int glassLoc = -2;
+
+    /// <summary>The next models are see-through (vertex alpha: glass, stains), drawn after everything solid: keep faint pixels.</summary>
+    public static void SetGlass(bool on)
+    {
+        if (glassLoc == -2) glassLoc = GetShaderLocation(Shader, "glassPass");
+        SetShaderValue(Shader, glassLoc, on ? 1f : 0f, ShaderUniformDataType.Float);
     }
 
     static int rimLoc = -2;

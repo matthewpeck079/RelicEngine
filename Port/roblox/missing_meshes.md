@@ -11,10 +11,11 @@ Each place one is used is baked as a magenta box of the part's exact bounds (its
 
 ## PropKit kits at PropSpots (built at runtime by PropBuilder from uploaded Blender meshes)
 
-Their Blender files are not in the repo. Stand-ins use the size in each kit's PropKit.lua comment x KitScale:
-rock kits become rock-textured blocks, the rest magenta boxes tagged `standin:<Kit>`.
+Their Blender files are not in the repo. Each spot gets the box of its kit's PropKit.lua size x KitScale:
+kits with our own model (original, built from code by `Art/build_port_rocks.py`) draw it there, tagged `prop:<Kit>`;
+the rest are magenta boxes tagged `standin:<Kit>`.
 
-| kit | spots | levels |
-|---|---|---|
-| RockCluster | 27 | Prologue |
-| BoulderA | 13 | Prologue |
+| kit | spots | levels | model |
+|---|---|---|---|
+| RockCluster | 27 | Prologue | rbx_rock_cluster |
+| BoulderA | 13 | Prologue | rbx_boulder_a |
