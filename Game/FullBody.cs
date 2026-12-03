@@ -19,10 +19,12 @@ public sealed unsafe class FullBody
     const float FrameTime = 0.017f;   // raylib samples a glTF clip every 17 ms
     const float Fade = 0.15f;         // seconds to cross-fade when the clip changes
     // The speed each stride clip was made at (m/s): how fast its planted toes slide back, measured in Blender.
-    static readonly (string Name, float Made)[] PlayerGait = { ("idle", 0f), ("walk", 1.15f), ("jog", 6.12f), ("sprint", 7.05f) };
-    // With a gun out: the crouched, rolling gun walk and run (Mesh2Motion's rifle clips) up to aiming pace, the jog past it.
-    // (The plain walk played 2.3 times too fast at the 2.6 m/s aiming pace, under a still gun: a goofy shuffle.)
-    static readonly (string Name, float Made)[] GunGait = { ("rifle_aim", 0f), ("gun_walk", 1.13f), ("gun_run", 3.04f), ("jog", 6.12f), ("sprint", 7.05f) };
+    static readonly (string Name, float Made)[] PlayerGait = { ("idle", 0f), ("walk", 1.13f), ("jog", 6.12f), ("sprint", 7.05f) };
+    // With a gun out: the rifle stance's legs standing, then the upright walk, jog and sprint as made, under the hold.
+    // Aiming walks at the walk's own pace (GameSettings.AimMoveSpeed 1.15), like a person: at 2.6 m/s (past the ~2 m/s
+    // walk-to-run switch) only run clips fit, and Mesh2Motion's crouched gun_walk/gun_run there looked high-kneed and
+    // squatting; the plain walk played 2.3 times too fast there was a goofy shuffle. (reports/Game animation production craft.md)
+    static readonly (string Name, float Made)[] GunGait = { ("rifle_aim", 0f), ("walk", 1.13f), ("jog", 6.12f), ("sprint", 7.05f) };
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
     const float JumpPushOff = 5f / 24f;               // jump_start's feet leave the ground at its frame 5 (24 fps)
     const float LandWeight = 0.3f, LandTime = 0.5f;   // all of the landing clip is a deep squat: a little of it, briefly
@@ -38,8 +40,14 @@ public sealed unsafe class FullBody
         public int Bones, Hips, HandR = -1, HandL = -1, ArmR = -1, ArmL = -1;
         public bool[] InArm = null!;   // an upper arm or below it (what aiming turns)
         public int Index1 = -1, Index2 = -1, Index3 = -1;   // the right index finger's joints (the trigger finger)
+        public string[] Names = null!;
+        public (int Forearm, int Hand)[] ForearmHand = Array.Empty<(int, int)>();
+        public int[][] Below = null!;   // each bone and every bone below it
+        public (int Index1, int Middle1, int Pinky1)[] Knuckles = new (int, int, int)[2];   // [0] left, [1] right
+        public float[] Limit = null!;   // how far each joint may turn from its rest pose (degrees; see JointLimit)
         public bool[] InIndex1 = null!, InIndex2 = null!;
         public int Spine1 = -1, Chest = -1, MiddleR = -1;
+        public int[] Toes = Array.Empty<int>();
         public int[] FistR = Array.Empty<int>(), FistL = Array.Empty<int>();   // a hand and its four fingers' joints: a held grip's middle
         public bool[] Upper = null!, InChest = null!;   // the lower spine and up (an upper-body layer's); the chest and up (what aiming bends)
         public int[] Parent = null!, Order = null!, Driver = null!;   // Driver: the RigBone that turns it, or -1
@@ -68,6 +76,7 @@ public sealed unsafe class FullBody
         d.Anims = LoadModelAnimations(path, ref count);
         if (d.Model.MeshCount == 0 || d.Model.BoneCount == 0 || d.Anims == null || count == 0) return null;
         for (int i = 0; i < count; i++) d.Clips[new string(d.Anims[i].Name)] = i;
+        Unstep(path, d.Anims, count);
 
         int n = d.Bones = d.Model.BoneCount;
         d.Parent = new int[n]; d.Driver = new int[n]; d.BindPos = new Vector3[n]; d.BindRot = new Quaternion[n];
@@ -90,11 +99,19 @@ public sealed unsafe class FullBody
         }
         SkinnedBody.BindFrames(rigBind, d.RigBindRot, d.RigBindDir, d.RigBindSide);
         d.Hips = index["DEF-hips"];
+        d.Toes = new[] { "DEF-toe.L", "DEF-toe.R" }.Where(index.ContainsKey).Select(t => index[t]).ToArray();
         d.HandR = index.GetValueOrDefault("DEF-hand.R", -1);
         d.HandL = index.GetValueOrDefault("DEF-hand.L", -1);
         d.ArmR = index["DEF-upper_arm.R"]; d.ArmL = index["DEF-upper_arm.L"];
+        d.ForearmHand = new[] { (index["DEF-forearm.L"], index["DEF-hand.L"]), (index["DEF-forearm.R"], index["DEF-hand.R"]) };
+        foreach (var (side, s) in new[] { (0, "L"), (1, "R") })
+            d.Knuckles[side] = (index.GetValueOrDefault($"DEF-f_index.01.{s}", -1), index.GetValueOrDefault($"DEF-f_middle.01.{s}", -1),
+                                index.GetValueOrDefault($"DEF-f_pinky.01.{s}", -1));
+        d.Below = Enumerable.Range(0, n).Select(r => Enumerable.Range(0, n).Where(i => { for (int p = i; p >= 0; p = d.Parent[p]) if (p == r) return true; return false; }).ToArray()).ToArray();
         d.InArm = new bool[n];
         for (int i = 0; i < n; i++) for (int p = i; p >= 0; p = d.Parent[p]) if (p == d.ArmR || p == d.ArmL) d.InArm[i] = true;
+        d.Names = new string[n]; d.Limit = new float[n];
+        foreach (var (nm, i) in index) { d.Names[i] = nm; d.Limit[i] = JointLimit(nm); }
         d.MiddleR = index.GetValueOrDefault("DEF-f_middle.01.R", -1);
         d.Index1 = index.GetValueOrDefault("DEF-f_index.01.R", -1);
         d.Index2 = index.GetValueOrDefault("DEF-f_index.02.R", -1);
@@ -125,6 +142,75 @@ public sealed unsafe class FullBody
         return loaded[name] = d;
     }
 
+    /// <summary>
+    /// raylib 5.5's glTF loader samples a clip every 17 ms but holds each key until the next one, so a 24 fps clip came
+    /// out as runs of 2-3 identical frames: the body moved in 24 fps jerks while the world moved smoothly, and planted
+    /// feet skated. Put the in-between frames back: key k is the first frame at or after its time; every frame is
+    /// interpolated between the two keys around it (model space; keys 42 ms apart, so bone lengths hold).
+    /// </summary>
+    internal static void Unstep(string path, ModelAnimation* anims, int count)
+    {
+        var step = KeySteps(path);
+        for (int a = 0; a < count; a++)
+        {
+            ModelAnimation an = anims[a];
+            if (!step.TryGetValue(new string(an.Name), out float T) || T <= FrameTime * 1.01f) continue;
+            int frames = an.FrameCount, bones = an.BoneCount;
+            var keys = new List<Transform[]>();
+            for (int k = 0; ; k++)
+            {
+                int j = (int)MathF.Ceiling(k * T / FrameTime - 1e-3f);
+                if (j >= frames) break;
+                var key = new Transform[bones];
+                for (int b = 0; b < bones; b++) key[b] = an.FramePoses[j][b];
+                keys.Add(key);
+            }
+            // shortcut: past the last key raylib sampled (the clip's final ~40 ms) the pose holds; fine for 24 fps loops.
+            for (int j = 0; j < frames; j++)
+            {
+                float u = j * FrameTime / T;
+                int k0 = Math.Min((int)u, keys.Count - 1), k1 = Math.Min(k0 + 1, keys.Count - 1);
+                float s = k1 == k0 ? 0f : u - k0;
+                for (int b = 0; b < bones; b++)
+                {
+                    Transform p = keys[k0][b], q = keys[k1][b];
+                    an.FramePoses[j][b] = new Transform
+                    {
+                        Translation = Vector3.Lerp(p.Translation, q.Translation, s),
+                        Rotation = Quaternion.Normalize(Quaternion.Slerp(p.Rotation, q.Rotation, s)),
+                        Scale = Vector3.Lerp(p.Scale, q.Scale, s),
+                    };
+                }
+            }
+        }
+    }
+
+    /// <summary>Each clip's seconds between keys, read from the GLB's own animation samplers.</summary>
+    static Dictionary<string, float> KeySteps(string path)
+    {
+        var steps = new Dictionary<string, float>();
+        byte[] glb = File.ReadAllBytes(path);
+        if (glb.Length < 20 || BitConverter.ToUInt32(glb, 0) != 0x46546C67) return steps;   // "glTF"
+        int len = (int)BitConverter.ToUInt32(glb, 12);
+        using var doc = System.Text.Json.JsonDocument.Parse(glb.AsMemory(20, len));
+        var root = doc.RootElement;
+        if (!root.TryGetProperty("animations", out var animations)) return steps;
+        var accessors = root.GetProperty("accessors");
+        foreach (var anim in animations.EnumerateArray())
+        {
+            float best = float.MaxValue;
+            foreach (var s in anim.GetProperty("samplers").EnumerateArray())
+            {
+                var input = accessors[s.GetProperty("input").GetInt32()];
+                int n = input.GetProperty("count").GetInt32();
+                if (n > 2 && input.TryGetProperty("max", out var max) && input.TryGetProperty("min", out var min))
+                    best = MathF.Min(best, (max[0].GetSingle() - min[0].GetSingle()) / (n - 1));
+            }
+            if (best < float.MaxValue && anim.TryGetProperty("name", out var nm)) steps[nm.GetString() ?? ""] = best;
+        }
+        return steps;
+    }
+
     /// <summary>A body of its own on the shared model; null if the model is missing or unusable.</summary>
     public static FullBody? For(string name) => Load(name) is { } d ? new FullBody(d) : null;
 
@@ -143,6 +229,7 @@ public sealed unsafe class FullBody
     float hipsY;
     internal string Clip => clip;
     internal string Layer => layer;
+    internal string MaxAt => maxAt;
     /// <summary>Where the hips were last drawn, in the world (scenarios: is the body where the character is?).</summary>
     internal Vector3 HipsWorld => lastFeet + Vector3.Transform(lastT[d.Hips], Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw));
 
@@ -151,6 +238,9 @@ public sealed unsafe class FullBody
         this.d = d;
         lastT = new Vector3[d.Bones]; fromT = new Vector3[d.Bones];
         lastR = new Quaternion[d.Bones]; fromR = new Quaternion[d.Bones];
+        fadeT2 = new Vector3[d.Bones]; fadeR2 = new Quaternion[d.Bones];
+        usage = new float[d.Bones]; rawT = new Vector3[d.Bones]; rawR = new Quaternion[d.Bones];
+        carryT = new Vector3[d.Bones]; carryR = new Quaternion[d.Bones];
     }
 
     float Length(int a) => (d.Anims[a].FrameCount - 1) * FrameTime;
@@ -219,25 +309,274 @@ public sealed unsafe class FullBody
         float into = Math.Clamp(fadeT / Fade, 0f, 1f);
         for (int b = 0; b < d.Bones; b++)
         {
-            Vector3 t = sumW > 0f ? d.SumT[b] / sumW : d.BindPos[b];
-            Quaternion r = sumW > 0f ? Quaternion.Normalize(d.SumR[b]) : d.BindRot[b];
-            if (into < 1f) { t = Vector3.Lerp(fromT[b], t, into); r = Quaternion.Slerp(fromR[b], r, into); }
-            lastT[b] = t; lastR[b] = r;
+            lastT[b] = sumW > 0f ? d.SumT[b] / sumW : d.BindPos[b];
+            lastR[b] = sumW > 0f ? Quaternion.Normalize(d.SumR[b]) : d.BindRot[b];
         }
+        FadeFrom(into);
+    }
+
+    readonly Vector3[] fadeT2, carryT;
+    readonly Quaternion[] fadeR2, carryR;
+
+    /// <summary>Cross-fade from the pose last drawn (fromT/fromR) into this one (lastT/lastR), joint by joint: each
+    /// bone's turn and offset against its parent. (Fading every bone in the world on its own, a fingertip swung up to
+    /// 174 degrees against its hand for a frame or two, landing.) With `only`, just those bones fade; the rest are final.</summary>
+    void FadeFrom(float into, bool[]? only = null) => FadeFrom(into, only, fromT, fromR);
+
+    void FadeFrom(float into, bool[]? only, Vector3[] fromT, Quaternion[] fromR)
+    {
+        if (into >= 1f) return;
+        foreach (int b in d.Order)
+        {
+            int p = d.Parent[b];
+            if (only != null && !only[b]) { fadeT2[b] = lastT[b]; fadeR2[b] = lastR[b]; continue; }
+            if (p < 0)
+            {
+                fadeT2[b] = Vector3.Lerp(fromT[b], lastT[b], into);
+                fadeR2[b] = Quaternion.Slerp(fromR[b], lastR[b], into);
+                continue;
+            }
+            Quaternion fromInv = Quaternion.Inverse(fromR[p]), toInv = Quaternion.Inverse(lastR[p]);
+            Quaternion turn = Quaternion.Slerp(fromInv * fromR[b], toInv * lastR[b], into);
+            Vector3 offset = Vector3.Lerp(Vector3.Transform(fromT[b] - fromT[p], fromInv), Vector3.Transform(lastT[b] - lastT[p], toInv), into);
+            fadeR2[b] = Quaternion.Normalize(fadeR2[p] * turn);
+            fadeT2[b] = fadeT2[p] + Vector3.Transform(offset, fadeR2[p]);
+        }
+        Array.Copy(fadeT2, lastT, d.Bones);
+        Array.Copy(fadeR2, lastR, d.Bones);
+    }
+
+    /// <summary>A real forearm rolls along its length, the wrist only bends: half of each hand's roll about the
+    /// forearm goes into the forearm (whose skin runs elbow to wrist), so the wrist doesn't wring (the AK's support
+    /// hand turned palm-up measured 130 degrees at the wrist).</summary>
+    void SpreadForearmTwist()
+    {
+        foreach (var (f, h) in d.ForearmHand)
+        {
+            Vector3 axis = lastT[h] - lastT[f];
+            if (axis.LengthSquared() < 1e-8f) continue;
+            axis = Vector3.Normalize(axis);
+            Quaternion straight = lastR[f] * Quaternion.Inverse(d.BindRot[f]) * d.BindRot[h];   // the hand with no wrist turn
+            Quaternion wrist = lastR[h] * Quaternion.Inverse(straight);
+            Vector3 along = axis * Vector3.Dot(new Vector3(wrist.X, wrist.Y, wrist.Z), axis);
+            var twist = new Quaternion(along, wrist.W);
+            if (twist.LengthSquared() < 1e-10f) continue;
+            lastR[f] = Quaternion.Normalize(Quaternion.Slerp(Quaternion.Identity, Quaternion.Normalize(twist), GameSettings.ForearmTwistShare) * lastR[f]);
+        }
+    }
+
+    /// <summary>How far a joint may turn from the skeleton's rest pose, in degrees: about what a body allows, a little
+    /// over (the rest pose has the arms down and the legs straight; a joint's turn is measured against its parent).</summary>
+    static float JointLimit(string bone) => bone switch
+    {
+        _ when bone.Contains("spine") => 45f,           // each of three spine bones (the whole back over three)
+        "DEF-neck" => 45f,
+        "DEF-head" => 50f,
+        _ when bone.Contains("shoulder") => 35f,        // the collarbone
+        _ when bone.Contains("upper_arm") => 175f,
+        _ when bone.Contains("forearm") => 155f,        // the elbow
+        _ when bone.Contains("hand") => 85f,            // the wrist
+        _ when bone.Contains("f_") || bone.Contains("thumb") => 110f,
+        _ when bone.Contains("thigh") => 140f,
+        _ when bone.Contains("shin") => 155f,           // the knee
+        _ when bone.Contains("foot") => 60f,            // the ankle
+        _ when bone.Contains("toe") => 70f,
+        _ => 360f,                                       // the root and the hips: anything goes
+    };
+
+    /// <summary>Scenarios (player.full.worst / worstOver, maxOver / maxAt): the joint turned furthest past its limit
+    /// this frame, and the worst ever, with what the body was doing then.</summary>
+    string worst = "";
+    float worstOver, maxOver;
+    string maxAt = "";
+
+    void CheckJoints()
+    {
+        worstOver = -999f; worst = "";
+        for (int b = 0; b < d.Bones; b++)
+        {
+            int p = d.Parent[b];
+            if (p < 0) continue;
+            // The joint's own turn: the bone against its parent, now against at rest.
+            Quaternion now = Quaternion.Inverse(lastR[p]) * lastR[b], rest = Quaternion.Inverse(d.BindRot[p]) * d.BindRot[b];
+            Quaternion turn = now * Quaternion.Inverse(rest);
+            float deg = 2f * MathF.Acos(Math.Clamp(MathF.Abs(turn.W), 0f, 1f)) * (180f / MathF.PI);
+            float over = deg - d.Limit[b];
+            usage[b] = d.Limit[b] < 360f ? deg / d.Limit[b] : 0f;
+            if (over > worstOver) { worstOver = over; worst = $"{d.Names[b]} {deg:0}deg"; }
+        }
+        if (worstOver > maxOver) { maxOver = worstOver; maxAt = $"{worst} (limit +{worstOver:0}) in {clip}{(layer != "" ? "+" + layer : "")}"; }
+    }
+
+    /// <summary>The safety net: no joint shows past its range (JointLimit), whatever posed it (clips, blending,
+    /// aiming, grips, a ragdoll). Each joint's turn against its parent is cut back to the limit, from the hips out,
+    /// carrying everything beyond it along.</summary>
+    void ClampJoints()
+    {
+        foreach (int b in d.Order)
+        {
+            int p = d.Parent[b];
+            if (p < 0) { fadeT2[b] = lastT[b]; fadeR2[b] = lastR[b]; continue; }
+            Quaternion parentInv = Quaternion.Inverse(lastR[p]);
+            Quaternion local = parentInv * lastR[b];
+            Vector3 offset = Vector3.Transform(lastT[b] - lastT[p], parentInv);
+            if (d.Limit[b] < 360f)
+            {
+                Quaternion rest = Quaternion.Inverse(d.BindRot[p]) * d.BindRot[b];
+                Quaternion turn = local * Quaternion.Inverse(rest);
+                if (turn.W < 0f) turn = -turn;
+                float deg = 2f * MathF.Acos(Math.Clamp(turn.W, 0f, 1f)) * (180f / MathF.PI);
+                if (deg > d.Limit[b]) local = Quaternion.Slerp(Quaternion.Identity, turn, d.Limit[b] / deg) * rest;
+            }
+            fadeR2[b] = Quaternion.Normalize(fadeR2[p] * local);
+            fadeT2[b] = fadeT2[p] + Vector3.Transform(offset, fadeR2[p]);
+        }
+        Array.Copy(fadeT2, lastT, d.Bones);
+        Array.Copy(fadeR2, lastR, d.Bones);
+    }
+
+    const float WristFlex = 70f, WristSide = 25f, WristRoll = 45f;   // degrees: toward / away from the palm, sideways, roll
+
+    /// <summary>
+    /// A wrist is not a ball: it bends about 70 degrees toward or away from the palm but only 25 sideways (toward the
+    /// thumb or the little finger), and the forearm does the rolling. Measures each wrist that way (returns the worst
+    /// excess) and, with apply, cuts each part back to its range, turning the hand and fingers with it.
+    /// </summary>
+    float Wrists(bool apply)
+    {
+        float worstWrist = -999f;
+        for (int side = 0; side < 2; side++)
+        {
+            var (f, h) = d.ForearmHand[side];
+            var (idx, mid, pinky) = d.Knuckles[side];
+            if (idx < 0 || mid < 0 || pinky < 0) continue;
+            Quaternion forearmTurn = lastR[f] * Quaternion.Inverse(d.BindRot[f]);
+            Quaternion straight = forearmTurn * d.BindRot[h];          // the hand with a straight wrist
+            Quaternion wrist = lastR[h] * Quaternion.Inverse(straight);
+            if (wrist.W < 0f) wrist = -wrist;
+            Vector3 along = Vector3.Normalize(Vector3.Transform(d.BindPos[mid] - d.BindPos[h], forearmTurn));
+            Vector3 across = Vector3.Transform(d.BindPos[idx] - d.BindPos[pinky], forearmTurn);
+            across = Vector3.Normalize(across - along * Vector3.Dot(across, along));
+            Vector3 palm = Vector3.Cross(along, across);
+            // Roll about the hand's length, then the bend: toward the palm about `across`, sideways about `palm`.
+            Vector3 v = new(wrist.X, wrist.Y, wrist.Z);
+            var roll = new Quaternion(along * Vector3.Dot(v, along), wrist.W);
+            roll = roll.LengthSquared() > 1e-10f ? Quaternion.Normalize(roll) : Quaternion.Identity;
+            Quaternion bend = wrist * Quaternion.Inverse(roll);
+            if (bend.W < 0f) bend = -bend;
+            Vector3 bv = new(bend.X, bend.Y, bend.Z);
+            float bendDeg = 2f * MathF.Acos(Math.Clamp(bend.W, 0f, 1f)) * (180f / MathF.PI);
+            Vector3 bendAxis = bv.LengthSquared() > 1e-10f ? Vector3.Normalize(bv) : across;
+            float flex = bendDeg * Vector3.Dot(bendAxis, across), sideways = bendDeg * Vector3.Dot(bendAxis, palm);
+            float rollDeg = 2f * MathF.Atan2(Vector3.Dot(new Vector3(roll.X, roll.Y, roll.Z), along), roll.W) * (180f / MathF.PI);
+            float over = MathF.Max(MathF.Abs(flex) - WristFlex, MathF.Max(MathF.Abs(sideways) - WristSide, MathF.Abs(rollDeg) - WristRoll));
+            if (!apply) usage[h] = MathF.Max(MathF.Abs(flex) / WristFlex, MathF.Max(MathF.Abs(sideways) / WristSide, MathF.Abs(rollDeg) / WristRoll));
+            if (over > worstWrist) { worstWrist = over; if (!apply && over > worstOver) { worstOver = over; worst = $"{d.Names[h]} wrist {flex:0}/{sideways:0}/{rollDeg:0}deg (bend/side/roll)"; } }
+            if (!apply || over <= 0f) continue;
+            const float rad = MathF.PI / 180f;
+            Quaternion fixedWrist = Quaternion.CreateFromAxisAngle(across, Math.Clamp(flex, -WristFlex, WristFlex) * rad)
+                                  * Quaternion.CreateFromAxisAngle(palm, Math.Clamp(sideways, -WristSide, WristSide) * rad)
+                                  * Quaternion.CreateFromAxisAngle(along, Math.Clamp(rollDeg, -WristRoll, WristRoll) * rad);
+            Quaternion want = Quaternion.Normalize(fixedWrist * straight);
+            Turn(h, Quaternion.Normalize(want * Quaternion.Inverse(lastR[h])), lastT[h]);
+        }
+        return worstWrist;
+    }
+
+    // ---------------------------------------------------------------- debug views (GameSettings.ShowSkeleton, ShowRawClip)
+    readonly float[] usage;                  // each joint's bend as a share of its range, before the clamp
+    readonly Vector3[] rawT;
+    readonly Quaternion[] rawR;
+    bool hasRaw;
+
+    /// <summary>Keep the pose as the clips made it, before aiming, IK, grips, twist and clamps (ShowRawClip draws it).</summary>
+    void SnapshotRaw()
+    {
+        Array.Copy(lastT, rawT, d.Bones); Array.Copy(lastR, rawR, d.Bones);
+        hasRaw = true;
+    }
+
+    /// <summary>ShowRawClip: a blue-tinted copy 0.9 m to his right, posed as the clips made it.</summary>
+    void DrawRawGhost(Vector3 feet, float yaw)
+    {
+        if (!GameSettings.ShowRawClip || !hasRaw) return;
+        for (int b = 0; b < d.Bones; b++) d.Pose[b] = new Transform { Translation = rawT[b], Rotation = rawR[b], Scale = Vector3.One };
+        UpdateModelAnimation(d.Model, d.Blended, 0);
+        Vector3 right = Vector3.Transform(-Vector3.UnitX, Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw));
+        DrawModelEx(d.Model, feet + right * 0.9f, Vector3.UnitY, yaw * (180f / MathF.PI), Vector3.One, new Color((byte)150, (byte)180, (byte)255, (byte)255));
+    }
+
+    /// <summary>ShowSkeleton: every bone drawn over the body, through it, each joint coloured by how much of its range
+    /// it uses: green, yellow past 70%, orange past 90%, red past its limit (what the clamp cut back).</summary>
+    void DrawSkeleton(Vector3 feet, float yaw)
+    {
+        if (!GameSettings.ShowSkeleton) return;
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw);
+        Vector3 W(int b) => feet + Vector3.Transform(lastT[b], turn);
+        static Color Shade(float u) => u > 1f ? new Color((byte)235, (byte)40, (byte)40, (byte)255)
+            : u > 0.9f ? new Color((byte)255, (byte)140, (byte)0, (byte)255)
+            : u > 0.7f ? new Color((byte)240, (byte)220, (byte)40, (byte)255)
+            : new Color((byte)60, (byte)220, (byte)90, (byte)255);
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.DisableDepthTest();
+        for (int b = 0; b < d.Bones; b++)
+        {
+            int p = d.Parent[b];
+            if (p < 0 || p == d.Parent[d.Hips] && b != d.Hips) continue;
+            if (p >= 0 && b != d.Hips) DrawLine3D(W(p), W(b), Shade(usage[b]));
+            DrawSphere(W(b), b == d.Hips ? 0.012f : 0.007f, Shade(usage[b]));
+        }
+        Rlgl.DrawRenderBatchActive();
+        Rlgl.EnableDepthTest();
+    }
+
+    // Scenarios: player.full.toeSlide, how fast the planted toe (the lower one, within 4 cm of the ground) moves over
+    // the ground (m/s); 0 while neither is down. A clip played at the speed it was made at keeps this near 0.
+    // player.full.toeSlideAvg: the mean of it over every planted frame so far (one number per take).
+    Vector3 toeLocal;
+    float toeSlide, toeSlideAvg, slideSum; int slideN, slideFrame = -1, plantedToe = -1; Vector3 plantedAt;
+    void MeasureToeSlide()
+    {
+        if (d.Toes.Length == 0 || RelicEngine.Core.Clock.Frame == slideFrame) return;   // once a frame (the shadow pass draws too)
+        slideFrame = RelicEngine.Core.Clock.Frame;
+        toeSlide = 0f;
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw);
+        int low = d.Toes.MinBy(t => lastT[t].Y);
+        Vector3 at = lastFeet + Vector3.Transform(lastT[low], turn);
+        toeLocal = lastT[low];
+        if (lastT[low].Y > 0.04f) { plantedToe = -1; return; }
+        float moved = new Vector2(at.X - plantedAt.X, at.Z - plantedAt.Z).Length();
+        if (low == plantedToe && RelicEngine.Core.Clock.Delta > 0f && moved < 0.5f)   // 0.5 m in a frame: a teleport
+        {
+            toeSlide = moved / RelicEngine.Core.Clock.Delta;
+            slideSum += toeSlide; toeSlideAvg = slideSum / ++slideN;
+        }
+        plantedToe = low; plantedAt = at;
     }
 
     void Render(Vector3 feet, float yaw, Color tint, float rim)
     {
+        if (!hasRaw) SnapshotRaw();
+        SpreadForearmTwist();
+        CheckJoints();   // before the clamp: what it had to fix (scenarios watch this stay small)
+        Wrists(apply: false);
+        if (worstOver > maxOver) { maxOver = worstOver; maxAt = $"{worst} (limit +{worstOver:0}) in {clip}{(layer != "" ? "+" + layer : "")}"; }
+        ClampJoints();
+        Wrists(apply: true);
         for (int b = 0; b < d.Bones; b++) d.Pose[b] = new Transform { Translation = lastT[b], Rotation = lastR[b], Scale = Vector3.One };
         hipsY = lastT[d.Hips].Y;
         lastFeet = feet; lastYaw = yaw;
+        MeasureToeSlide();
         UpdateModelAnimation(d.Model, d.Blended, 0);
         Rlgl.DisableBackfaceCulling();
         ModelShading.SetSurface(Surface.None);
         ModelShading.SetRim(rim);
         DrawModelEx(d.Model, feet, Vector3.UnitY, yaw * (180f / MathF.PI), Vector3.One, tint);
+        DrawRawGhost(feet, yaw);
         ModelShading.SetRim(0f);
         Rlgl.EnableBackfaceCulling();
+        DrawSkeleton(feet, yaw);
+        hasRaw = false;
     }
 
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
@@ -263,7 +602,7 @@ public sealed unsafe class FullBody
         }
         else
         {
-            Gait(aim != null && d.Clips.ContainsKey("gun_walk") ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
+            Gait(aim != null && d.Clips.ContainsKey("rifle_aim") ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
             if (landT >= 0f && landT < LandTime)
             {
                 landT += dt;
@@ -272,6 +611,7 @@ public sealed unsafe class FullBody
             }
         }
         Blend(dt);
+        SnapshotRaw();   // ShowRawClip: the clips as made
         layer = "";
         if (aim is { } a && d.Clips.ContainsKey(hold))
         {
@@ -283,12 +623,15 @@ public sealed unsafe class FullBody
             Vector3 shift = baseT - d.SumT[d.Spine1] / sumW;
             for (int b = 0; b < d.Bones; b++)
                 if (d.Upper[b]) { lastT[b] = d.SumT[b] / sumW + shift; lastR[b] = Quaternion.Normalize(d.SumR[b]); }
+            SnapshotRaw();   // ShowRawClip: the clips as made
             // Bend at the chest until the line from the chest to the right hand points along aim (up, down, a little aside).
             Vector3 want = Vector3.Normalize(Vector3.Transform(a, Quaternion.CreateFromAxisAngle(Vector3.UnitY, -yaw)));
             // Turn so the gun points along aim: a pistol lies along the right hand, a rifle along the line from the right
             // fist to the left; no fingers: the chest-to-hand line.
+            // A rifle's chest bend is just aim's tilt from level ahead: its arms are placed by ShoulderRifle.
+            bool rifle = hold == "rifle_aim" && d.FistL.Length > 0 && d.FistR.Length > 0;
             Vector3 pivot = lastT[d.Chest];
-            Vector3 has = hold == "rifle_aim" && d.FistL.Length > 0 ? Mean(d.FistL) - Mean(d.FistR)
+            Vector3 has = rifle ? Vector3.UnitZ
                         : d.MiddleR >= 0 ? lastT[d.MiddleR] - lastT[d.HandR] : lastT[d.HandR] - pivot;
             Quaternion q = FromTo(Vector3.Normalize(has), want);
             float bend = 2f * MathF.Acos(Math.Clamp(MathF.Abs(q.W), 0f, 1f)), most = 45f * MathF.PI / 180f;
@@ -298,14 +641,17 @@ public sealed unsafe class FullBody
             Quaternion qc = Quaternion.Slerp(Quaternion.Identity, q, 0.4f);
             for (int b = 0; b < d.Bones; b++)
                 if (d.InChest[b]) { lastT[b] = pivot + Vector3.Transform(lastT[b] - pivot, qc); lastR[b] = Quaternion.Normalize(qc * lastR[b]); }
-            Vector3 shoulders = (lastT[d.ArmR] + lastT[d.ArmL]) * 0.5f;
-            Quaternion qa = q * Quaternion.Inverse(qc);
-            for (int b = 0; b < d.Bones; b++)
-                if (d.InArm[b]) { lastT[b] = shoulders + Vector3.Transform(lastT[b] - shoulders, qa); lastR[b] = Quaternion.Normalize(qa * lastR[b]); }
+            if (rifle) ShoulderRifle(want);
+            else
+            {
+                Vector3 shoulders = (lastT[d.ArmR] + lastT[d.ArmL]) * 0.5f;
+                Quaternion qa = q * Quaternion.Inverse(qc);
+                for (int b = 0; b < d.Bones; b++)
+                    if (d.InArm[b]) { lastT[b] = shoulders + Vector3.Transform(lastT[b] - shoulders, qa); lastR[b] = Quaternion.Normalize(qa * lastR[b]); }
+            }
             // The cross-fade into the stance (Begin) starts from the pose last drawn (Blend already faded the legs).
             float into = Math.Clamp(fadeT / Fade, 0f, 1f);
-            if (into < 1f)
-                for (int b = 0; b < d.Bones; b++) if (d.Upper[b]) { lastT[b] = Vector3.Lerp(fromT[b], lastT[b], into); lastR[b] = Quaternion.Slerp(fromR[b], lastR[b], into); }
+            FadeFrom(into, d.Upper);
             layer = hold;
             Grip(hold == "rifle_aim");
         }
@@ -328,6 +674,80 @@ public sealed unsafe class FullBody
         }
     }
 
+    /// <summary>
+    /// A rifle shouldered: the stock in the right shoulder's pocket, the barrel along aim. The only rifle mocap is a
+    /// low carry, and turning those arms to aim folded the right forearm across the chest with the elbow in a twisted
+    /// V. So the gun goes where a shooter puts it, each hand keeps its mocap grip on it (moved with the gun), and the
+    /// arms reach there by two-bone IK: the right elbow down and a little out, the left under the handguard.
+    /// </summary>
+    void ShoulderRifle(Vector3 along1)
+    {
+        Vector3 rF = Mean(d.FistR), lF = Mean(d.FistL);
+        if (Vector3.DistanceSquared(rF, lF) < 1e-6f) return;
+        Vector3 along0 = Vector3.Normalize(lF - rF);
+        Vector3 b0 = rF - GunModels.RifleHands(Vector3.Zero, along0).Right;            // where the carry has the stock
+        Vector3 inward = lastT[d.Chest] - lastT[d.ArmR]; inward.Y = 0f;
+        inward = inward.LengthSquared() > 1e-8f ? Vector3.Normalize(inward) : Vector3.UnitX;
+        Vector3 b1 = lastT[d.ArmR] + inward * 0.05f - Vector3.UnitY * 0.03f;           // the shoulder's pocket
+        Quaternion move = GunFrame(along1) * Quaternion.Inverse(GunFrame(along0));
+        Vector3 right = Vector3.Cross(along1, Vector3.UnitY);
+        right = right.LengthSquared() > 1e-8f ? Vector3.Normalize(right) : -Vector3.UnitX;
+        // Each hand held the way a shooter grips a rifle, its fingers still the mocap's: the right with its knuckles
+        // forward and a touch down, index on top (the carry clip's hand pointed down the grip, flexed 90 degrees, and
+        // folded at the wrist however the arm reached it); the left under the handguard, palm up, fingers wrapping up
+        // the far side, index forward. The fist goes on its hold, the arm reaches the wrist that puts it there, the
+        // right elbow down and out behind the grip, the left under the handguard.
+        Vector3 up1 = Vector3.UnitY - along1 * along1.Y;
+        up1 = up1.LengthSquared() > 1e-6f ? Vector3.Normalize(up1) : Vector3.UnitZ;
+        var (holdR, holdL) = GunModels.RifleHands(b1, along1);
+        foreach (var (upper, fore, hand, fist, side, hold, axis, thumbSide, pole) in new[]
+                 { (d.ArmR, d.ForearmHand[1].Forearm, d.HandR, d.FistR, 1, holdR, along1 + up1 * 0.1f, up1, right - along1 * 0.6f - Vector3.UnitY * 0.35f),
+                   (d.ArmL, d.ForearmHand[0].Forearm, d.HandL, d.FistL, 0, holdL, right * 0.8f + along1 * 0.4f + up1 * 0.2f, along1, -Vector3.UnitY - right * 0.4f) })
+        {
+            var (index1, middle1, pinky1) = d.Knuckles[side];
+            Quaternion grip;
+            if (index1 >= 0 && middle1 >= 0 && pinky1 >= 0)
+                grip = Quaternion.Normalize(SkinnedBody.FrameToFrame(d.BindPos[middle1] - d.BindPos[hand], d.BindPos[index1] - d.BindPos[pinky1],
+                                                                     Vector3.Normalize(axis), thumbSide) * d.BindRot[hand]);
+            else grip = Quaternion.Normalize(move * lastR[hand]);
+            Vector3 fistFromWrist = Vector3.Transform(Mean(fist) - lastT[hand], Quaternion.Inverse(lastR[hand]));
+            Vector3 wrist = hold - Vector3.Transform(fistFromWrist, grip);
+            Reach(upper, fore, hand, wrist, pole);
+            Turn(hand, Quaternion.Normalize(grip * Quaternion.Inverse(lastR[hand])), lastT[hand]);
+        }
+    }
+
+    static Quaternion GunFrame(Vector3 along)
+    {
+        Vector3 up = Vector3.UnitY - along * along.Y;
+        up = up.LengthSquared() > 1e-6f ? Vector3.Normalize(up) : Vector3.UnitZ;
+        Vector3 left = Vector3.Cross(up, along);
+        return Quaternion.CreateFromRotationMatrix(new Matrix4x4(left.X, left.Y, left.Z, 0f, up.X, up.Y, up.Z, 0f, along.X, along.Y, along.Z, 0f, 0f, 0f, 0f, 1f));
+    }
+
+    /// <summary>Turn a bone and everything below it by q about pivot.</summary>
+    void Turn(int root, Quaternion q, Vector3 pivot)
+    {
+        foreach (int b in d.Below[root]) { lastT[b] = pivot + Vector3.Transform(lastT[b] - pivot, q); lastR[b] = Quaternion.Normalize(q * lastR[b]); }
+    }
+
+    /// <summary>Two-bone IK: bend the upper bone and the one below it so the third's head lands on target, the
+    /// middle joint toward pole.</summary>
+    void Reach(int upper, int lower, int end, Vector3 target, Vector3 pole)
+    {
+        Vector3 a = lastT[upper], b = lastT[lower], c = lastT[end];
+        float l1 = Vector3.Distance(a, b), l2 = Vector3.Distance(b, c);
+        Vector3 to = target - a;
+        float dist = Math.Clamp(to.Length(), MathF.Abs(l1 - l2) + 1e-4f, l1 + l2 - 1e-4f);
+        Vector3 u = Vector3.Normalize(to);
+        Vector3 pv = pole - u * Vector3.Dot(pole, u);
+        pv = pv.LengthSquared() > 1e-8f ? Vector3.Normalize(pv) : -Vector3.UnitY;
+        float cosA = Math.Clamp((l1 * l1 + dist * dist - l2 * l2) / (2f * l1 * dist), -1f, 1f);
+        Vector3 b2 = a + u * (l1 * cosA) + pv * (l1 * MathF.Sqrt(1f - cosA * cosA)), c2 = a + u * dist;
+        Turn(upper, FromTo(Vector3.Normalize(b - a), Vector3.Normalize(b2 - a)), a);
+        Turn(lower, FromTo(Vector3.Normalize(lastT[end] - b2), Vector3.Normalize(c2 - b2)), b2);
+    }
+
     /// <summary>The gun in the fists (a pistol's grip in the right, along the hand; a rifle's pistol grip in the right
     /// and its handguard in the left), then the index finger through the trigger guard onto the trigger.</summary>
     void Grip(bool rifle)
@@ -347,7 +767,9 @@ public sealed unsafe class FullBody
         Vector3 tip = c + (c - b) * 0.9f;
         float l1 = Vector3.Distance(a, b), l2 = Vector3.Distance(b, tip);
         Vector3 to = target - a;
-        float dist = Math.Clamp(to.Length(), MathF.Abs(l1 - l2) + 1e-4f, l1 + l2 - 1e-4f);
+        // The middle joint bends 100 degrees at most: a trigger closer than that, the fingertip stops short of it.
+        float closest = MathF.Sqrt(l1 * l1 + l2 * l2 - 2f * l1 * l2 * MathF.Cos(80f * MathF.PI / 180f));
+        float dist = Math.Clamp(to.Length(), closest, l1 + l2 - 1e-4f);
         Vector3 u = Vector3.Normalize(to);
         Vector3 pole = along - u * Vector3.Dot(along, u);
         pole = pole.LengthSquared() > 1e-8f ? Vector3.Normalize(pole) : -Vector3.UnitY;
@@ -381,14 +803,14 @@ public sealed unsafe class FullBody
         if (loop != null) { loopT += dt; Add(loop, loopT, true, 1f); clip = loop; }
         else Gait(gait, speed, dt);
         Blend(dt);
-        if (aimWeight > 0f && d.HandR >= 0 && d.HandL >= 0 && d.ArmR >= 0 && d.ArmL >= 0)
+        SnapshotRaw();   // ShowRawClip: the clips as made
+        if (aimWeight > 0f && d.FistR.Length > 0 && d.FistL.Length > 0)
         {
+            // Raising the rifle to shoot: from the clip's carry into the shouldered hold (ShoulderRifle), joint by joint.
             Vector3 want = Vector3.Normalize(Vector3.Transform(aim, Quaternion.CreateFromAxisAngle(Vector3.UnitY, -yaw)));
-            Vector3 has = Vector3.Normalize(lastT[d.HandL] - lastT[d.HandR]);
-            Quaternion q = Quaternion.Slerp(Quaternion.Identity, FromTo(has, want), Math.Clamp(aimWeight, 0f, 1f));
-            Vector3 pivot = (lastT[d.ArmR] + lastT[d.ArmL]) * 0.5f;
-            for (int b = 0; b < d.Bones; b++)
-                if (d.InArm[b]) { lastT[b] = pivot + Vector3.Transform(lastT[b] - pivot, q); lastR[b] = Quaternion.Normalize(q * lastR[b]); }
+            Array.Copy(lastT, carryT, d.Bones); Array.Copy(lastR, carryR, d.Bones);
+            ShoulderRifle(want);
+            FadeFrom(Math.Clamp(aimWeight, 0f, 1f), d.InArm, carryT, carryR);
         }
         Render(feet, yaw, tint, rim);
     }
@@ -430,8 +852,7 @@ public sealed unsafe class FullBody
         }
         fadeT += dt;
         float into = Math.Clamp(fadeT / Fade, 0f, 1f);
-        if (into < 1f)
-            for (int b = 0; b < d.Bones; b++) { lastT[b] = Vector3.Lerp(fromT[b], lastT[b], into); lastR[b] = Quaternion.Slerp(fromR[b], lastR[b], into); }
+        FadeFrom(into);
         clip = "posed";
         Render(feet, yaw, tint, rim);
     }

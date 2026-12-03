@@ -28,7 +28,7 @@ public static class GunModels
     public static (Vector3 Right, Vector3 Left) RifleHands(Vector3 butt, Vector3 aim)
     {
         Vector3 down = Down(aim);
-        return (butt + aim * 0.28f + down * 0.09f, butt + aim * 0.60f + down * 0.035f);
+        return (butt + aim * 0.24f + down * 0.085f, butt + aim * 0.60f + down * 0.035f);   // the right low on the grip: the trigger in reach
     }
 
     /// <summary>Pistol hands: the right round the grip, the left cupped under and around it.</summary>

@@ -731,6 +731,7 @@ public sealed class Enemy : Entity, IDamageable
     FullBody? body;   // GameSettings.FullSkeleton's body (Game/FullBody.cs)
     /// <summary>Scenarios: the clip the full skeleton drew this enemy with ("posed": following physics); null if it didn't.</summary>
     internal string? FullClip => GameSettings.FullSkeleton ? body?.Clip : null;
+    internal string FullMaxAt => body?.MaxAt ?? "";
     /// <summary>Scenarios: how far (flat) the full skeleton's hips were drawn from the old rig's pelvis.</summary>
     internal float FullOffset => body == null ? 0f : new Vector2(body.HipsWorld.X - rig.Frame(RigBone.Hips).Head.X, body.HipsWorld.Z - rig.Frame(RigBone.Hips).Head.Z).Length();
     CharacterLook look => lookCache ??= CharacterLook.Crew(outfit, accent);

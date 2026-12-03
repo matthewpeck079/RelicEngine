@@ -829,14 +829,18 @@ public sealed partial class Player : Entity
         }
 
         DrawSwingRope(feet);
-        rig.Animate(BodyInput(feet), Clock.Delta * Juice.TimeScale);
+        // Draw3D runs twice a frame (the sun's shadow pass, then the screen): the body steps on once a frame, or every
+        // clip plays at double speed and the feet slide.
+        float animDt = Clock.Frame != animFrame ? Clock.Delta * Juice.TimeScale : 0f;
+        animFrame = Clock.Frame;
+        rig.Animate(BodyInput(feet), animDt);
         bool rifle = GunLength > 0.45f;
         full = GameSettings.FullSkeleton && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne ? fullBody ??= FullBody.For("explorer_full") : null;
         heldGun = null;
         if (full != null)
         {
             Vector3 aim = Vector3.Normalize(AimDir);
-            full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, Clock.Delta * Juice.TimeScale,
+            full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
                       GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim");
             if (GunOut) heldGun = full.HeldGun;   // in his fists, trigger finger through the guard (FullBody.Grip)
         }
@@ -847,6 +851,7 @@ public sealed partial class Player : Entity
     // ---------------------------------------------------------------- the body (brain -> body)
 
     readonly CharacterRig rig = new(H);
+    int animFrame = -1;          // the Clock.Frame the body last stepped on (see Draw3D)
     FullBody? fullBody, full;   // the full-skeleton body; full: when it drew the player this frame (GameSettings.FullSkeleton)
 
     /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>

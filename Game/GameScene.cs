@@ -318,6 +318,7 @@ public sealed partial class GameScene : Scene
     internal int TestEnemiesBusy => Entities.OfType<Enemy>().Count(e => e.Busy);
     /// <summary>Scenarios: how many enemies the full skeleton drew last frame, and how many of them followed physics.</summary>
     internal int TestEnemiesFull => Entities.OfType<Enemy>().Count(e => e.FullClip != null);
+    internal string TestEnemyWorstJoint => Entities.OfType<Enemy>().Select(e => e.FullMaxAt).Where(s => s != "").DefaultIfEmpty("").First();
     internal float TestEnemyFullOffset => Entities.OfType<Enemy>().Select(e => e.FullOffset).DefaultIfEmpty(0f).Max();
     internal int TestEnemiesFullPosed => Entities.OfType<Enemy>().Count(e => e.FullClip == "posed");
     internal float TestEnemyElbowFlare => Entities.OfType<Enemy>().Select(e => e.ElbowFlare).DefaultIfEmpty(0f).Max();
@@ -457,6 +458,8 @@ public sealed partial class GameScene : Scene
             // Lead the view the way you're running (not while hanging or climbing: there the wall is the subject).
             Vector3 leadVel = player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting ? player.Velocity : Vector3.Zero;
             camera.LookAhead(leadVel, GameSettings.CameraLookAhead, GameSettings.CameraLookAheadMax, GameSettings.CameraLookAheadSharpness, RelicEngine.Core.Clock.Delta);
+            // The aim view's numbers follow the settings live (a scenario's or sweep's "set" took no effect before).
+            camera.AimDistance = GameSettings.AimCameraDistance; camera.ShoulderOffset = GameSettings.AimShoulderOffset; camera.AimFov = GameSettings.AimFov;
             camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
             Vector3 f = camera.Forward;
             Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));

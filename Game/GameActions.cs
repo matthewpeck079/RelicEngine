@@ -29,6 +29,7 @@ public static class GameActions
     public const string BackToEditor = "BackToEditor";
     public const string Interact = "Interact";
     public const string Look = "Look";
+    public const string Confirm = "Confirm";   // menus (the launcher): pick the focused item
 
     public static void RegisterDefaultBindings()
     {
@@ -55,5 +56,6 @@ public static class GameActions
         Input.Bind(BackToEditor, KeyboardKey.F4);
         Input.Bind(Interact, KeyboardKey.E);
         Input.Bind(Look, KeyboardKey.F);
+        Input.Bind(Confirm, KeyboardKey.Enter, KeyboardKey.KpEnter, KeyboardKey.Space);
     }
 }

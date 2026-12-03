@@ -53,6 +53,7 @@ Scenario gun_models.txt
    334    5.567s  line 54  camera 100 0.3 1.0                 player at -20.00 0.00 8.00, Grounded
    354    5.900s  line 55  shot ak_firing                     player at -20.00 0.00 8.00, Grounded
    354    5.900s  line 56  release all                        player at -20.00 0.00 8.00, Grounded
+   354    5.900s  line 57  PASS player.full.maxOver < 25      player at -20.00 0.00 8.00, Grounded
 
-Expectations: 7 passed, 0 failed.
+Expectations: 8 passed, 0 failed.
 Done.

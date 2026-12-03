@@ -1,0 +1,26 @@
+launcher
+# The launcher: what a plain start of the game opens on (Game/LauncherScene.cs).
+wait 1.2
+expect scene.type == LauncherScene
+expect scene.Focus == 0
+shot opened
+# The keys move one focus round the menu, and it wraps.
+press back
+wait 0.3
+expect scene.Focus == 1
+shot editor_focused
+press back
+press back
+wait 0.3
+expect scene.Focus == 0
+press forward
+wait 0.3
+expect scene.Focus == 2
+press back
+wait 0.3
+# Play: fades out, then the start level opens.
+press confirm
+waituntil scene.type == GameScene 3
+expect game.LevelFile == test_level.json
+wait 0.5
+shot playing

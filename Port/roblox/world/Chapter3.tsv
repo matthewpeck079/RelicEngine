@@ -1,0 +1,97 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+Chapter3	Model		7010	19.5	0	1	0	0	0	1	0	0	0	1												PrimaryPart=
+Chapter3/Uboat/Prop3	Part	Block	7013	6	0	0	-1	0	-1	0	0	0	0	-1	0.5	5	1.4	Metal	623e28	0	0	true	true				
+Chapter3/Uboat/TowerTop	Part	Block	7026	15.6	0	1	0	0	0	1	0	0	0	1	9.6	0.5	6	Metal	343834	0	0	true	true				
+Chapter3/Uboat/Prop2	Part	Block	7013	6	0	0	-1	0	-0.5	0	-0.866	0.866	0	-0.5	0.5	5	1.4	Metal	623e28	0	0	true	true				
+Chapter3/Uboat/Periscope	Part	Block	7026	17.5	0	1	0	0	0	1	0	0	0	1	0.4	4	0.4	Metal	282a28	0	0	true	true				
+Chapter3/Uboat/DeckGun	Part	Cylinder	7048	12	0	1	0	0	0	1	0	0	0	1	4	0.5	0.5	Metal	2e302e	0	0	true	true				
+Chapter3/Uboat/Bow	Part	Ball	7065	6	0	1	0	0	0	1	0	0	0	1	9	9	9	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/Stern	Part	Ball	7019	6	0	1	0	0	0	1	0	0	0	1	9	9	9	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/Hull	Part	Cylinder	7042	6	0	1	0	0	0	1	0	0	0	1	46	10	10	Metal	3a403c	0	0	true	false				
+Chapter3/Uboat/HullSideS	Part	Block	7042	6	-5	1	0	0	0	1	0	0	0	1	46	10	1	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/DeckFwd	Part	Block	7052.5	11.2	0	1	0	0	0	1	0	0	0	1	23	0.8	7	Metal	42423e	0	0	true	true				
+Chapter3/Uboat/RimS	Part	Block	7039.5	11.6	-2.1	1	0	0	0	1	0	0	0	1	3.4	0.5	0.4	CorrodedMetal	623e28	0	0	true	false				
+Chapter3/Uboat/HatchRim	Part	Block	7039.5	11.5	0	1	0	0	0	1	0	0	0	1	4.6	0.5	4.6	CorrodedMetal	623e28	0	0	true	false				
+Chapter3/Uboat/HullSideN	Part	Block	7042	6	5	1	0	0	0	1	0	0	0	1	46	10	1	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/RimFwd	Part	Block	7041.2	11.6	0	1	0	0	0	1	0	0	0	1	0.4	0.5	4.6	CorrodedMetal	623e28	0	0	true	false				
+Chapter3/Uboat/Tower	Part	Block	7026	13.2	0	1	0	0	0	1	0	0	0	1	9	4.5	5.4	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/RimAft	Part	Block	7037.8	11.6	0	1	0	0	0	1	0	0	0	1	0.4	0.5	4.6	CorrodedMetal	623e28	0	0	true	false				
+Chapter3/Uboat/DeckAft	Part	Block	7029	11.2	0	1	0	0	0	1	0	0	0	1	18	0.8	7	Metal	42423e	0	0	true	true				
+Chapter3/Uboat/PlaneR	Part	Block	7022	8	5.2	1	0	0	0	1	0	0	0	1	4	0.3	3	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/RimN	Part	Block	7039.5	11.6	2.1	1	0	0	0	1	0	0	0	1	3.4	0.5	0.4	CorrodedMetal	623e28	0	0	true	false				
+Chapter3/Uboat/PlaneL	Part	Block	7022	8	-5.2	1	0	0	0	1	0	0	0	1	4	0.3	3	Metal	3a403c	0	0	true	true				
+Chapter3/Uboat/GunMount	Part	Block	7046	11.7	0	1	0	0	0	1	0	0	0	1	1.4	1.2	1.4	Metal	2e302e	0	0	true	true				
+Chapter3/Uboat/Prop1	Part	Block	7013	6	0	0	-1	0	0.5	0	-0.866	0.866	0	0.5	0.5	5	1.4	Metal	623e28	0	0	true	true				
+Chapter3/World/NorthCliff	Part	Block	7010	20	94	1	0	0	0	1	0	0	0	1	230	44	24	Rock	4a5242	0	0	true	true				
+Chapter3/World/FallLip	Part	Block	7081	31	0	1	0	0	0	1	0	0	0	1	6	1	46	Rock	6e7878	0	0	true	true				
+Chapter3/World/Waterfall	Part	Block	7082	15	0	1	0	0	0	1	0	0	0	1	3	34	46	Glass	aacdd7	0.45	0	true	true				
+Chapter3/World/SouthBank	Part	Block	7010	0	-60	1	0	0	0	1	0	0	0	1	230	6	56	Ground	605c40	0	0	true	true				
+Chapter3/World/NorthBank	Part	Block	7010	0	60	1	0	0	0	1	0	0	0	1	230	6	56	Ground	605c40	0	0	true	true				
+Chapter3/World/SouthCliff	Part	Block	7010	20	-94	1	0	0	0	1	0	0	0	1	230	44	24	Rock	4a5242	0	0	true	true				
+Chapter3/World/RiverRock2	Part	Block	7080	3	-8	1	0	0	0	1	0	0	0	1	8	6	8	Rock	50544a	0	0	true	true				
+Chapter3/World/RiverRock3	Part	Block	7080	3	8	1	0	0	0	1	0	0	0	1	8	6	8	Rock	50544a	0	0	true	true				
+Chapter3/World/RiverRock1	Part	Block	7080	3	-22	1	0	0	0	1	0	0	0	1	8	6	8	Rock	50544a	0	0	true	true				
+Chapter3/World/RiverRock4	Part	Block	7080	3	22	1	0	0	0	1	0	0	0	1	8	6	8	Rock	50544a	0	0	true	true				
+Chapter3/Interior/CeilingFwd	Part	Block	7053	10.6	0	1	0	0	0	1	0	0	0	1	22	0.5	6.4	Metal	2c2e2c	0	0	true	true				
+Chapter3/Interior/WallN	Part	Block	7046	7.55	3.2	1	0	0	0	1	0	0	0	1	36	6.1	0.5	Metal	383a38	0	0	true	true				
+Chapter3/Interior/CrateCover2	Part	Block	7048	5.85	2	1	0	0	0	1	0	0	0	1	2.2	2.2	2.2	WoodPlanks	544632	0	0	true	true				
+Chapter3/Interior/CeilingAft	Part	Block	7032.5	10.6	0	1	0	0	0	1	0	0	0	1	9	0.5	6.4	Metal	2c2e2c	0	0	true	true				
+Chapter3/Interior/Floor	Part	Block	7046	4.5	0	1	0	0	0	1	0	0	0	1	36	0.5	6.4	Metal	343634	0	0	true	true				
+Chapter3/Interior/FwdBulkhead	Part	Block	7064	7.55	0	1	0	0	0	1	0	0	0	1	0.6	6.1	6.4	Metal	323432	0	0	true	true				
+Chapter3/Interior/Rung2	Part	Block	7039.5	7.3	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/Rung3	Part	Block	7039.5	8.35	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/CrateCover1	Part	Block	7036	5.85	-2	1	0	0	0	1	0	0	0	1	2.2	2.2	2.2	WoodPlanks	544632	0	0	true	true				
+Chapter3/Interior/PipeCover	Part	Cylinder	7042	5.6	0	1	0	0	0	1	0	0	0	1	2.6	1.2	1.2	Metal	40423e	0	0	true	true				
+Chapter3/Interior/Rack2	Part	Block	7022	5.55	2.1	1	0	0	0	1	0	0	0	1	6.4	0.2	1.4	Metal	3a3c3a	0	0	true	true				
+Chapter3/Interior/EscapeHatch	Part	Block	7022	4.75	0	1	0	0	0	1	0	0	0	1	3.2	0.4	3.2	Metal	524e42	0	0	true	true				
+Chapter3/Interior/Rung0	Part	Block	7039.5	5.2	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/Rung6	Part	Block	7039.5	11.5	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/Rung1	Part	Block	7039.5	6.25	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/Rung4	Part	Block	7039.5	9.4	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/Lamp1	Part	Block	7032	10.2	0	1	0	0	0	1	0	0	0	1	0.5	0.3	0.5	Neon	ffdcaa	0	0	true	true				
+Chapter3/Interior/Lamp1/PointLight	PointLight		0	0	0	1	0	0	0	1	0	0	0	1				ffcd96								Brightness=3;Range=28;Enabled=true;Shadows=false
+Chapter3/Interior/Rung5	Part	Block	7039.5	10.45	0	1	0	0	0	1	0	0	0	1	0.3	0.15	2	Metal	5a564a	0	0	true	false				
+Chapter3/Interior/AftBulkN	Part	Block	7028	7.55	2.2	1	0	0	0	1	0	0	0	1	0.5	6.1	2.2	Metal	323432	0	0	true	true				
+Chapter3/Interior/AftBulkS	Part	Block	7028	7.55	-2.2	1	0	0	0	1	0	0	0	1	0.5	6.1	2.2	Metal	323432	0	0	true	true				
+Chapter3/Interior/Map	Part	Block	7059	5.33	0	1	0	0	0	1	0	0	0	1	2.6	0.05	1.3	SmoothPlastic	c4b48c	0	0	true	true				
+Chapter3/Interior/Table	Part	Block	7059	5.1	0	1	0	0	0	1	0	0	0	1	4	0.4	2.2	Wood	564836	0	0	true	true				
+Chapter3/Interior/RibPostN4	Part	Block	7056	7.55	2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/TorpCeil	Part	Block	7023	10.6	0	1	0	0	0	1	0	0	0	1	10	0.5	6.4	Metal	2c2e2c	0	0	true	true				
+Chapter3/Interior/TorpFloor	Part	Block	7023	4.5	0	1	0	0	0	1	0	0	0	1	10	0.5	6.4	Metal	343634	0	0	true	true				
+Chapter3/Interior/Lamp2	Part	Block	7046	10.2	0	1	0	0	0	1	0	0	0	1	0.5	0.3	0.5	Neon	ffdcaa	0	0	true	true				
+Chapter3/Interior/Lamp2/PointLight	PointLight		0	0	0	1	0	0	0	1	0	0	0	1				ffcd96								Brightness=3;Range=28;Enabled=true;Shadows=false
+Chapter3/Interior/Lamp3	Part	Block	7059	10.2	0	1	0	0	0	1	0	0	0	1	0.5	0.3	0.5	Neon	ffdcaa	0	0	true	true				
+Chapter3/Interior/Lamp3/PointLight	PointLight		0	0	0	1	0	0	0	1	0	0	0	1				ffcd96								Brightness=3;Range=28;Enabled=true;Shadows=false
+Chapter3/Interior/TorpAft	Part	Block	7018.5	7.55	0	1	0	0	0	1	0	0	0	1	0.6	6.1	6.4	Metal	323432	0	0	true	true				
+Chapter3/Interior/TorpWallN	Part	Block	7023	7.55	3.2	1	0	0	0	1	0	0	0	1	10	6.1	0.5	Metal	383a38	0	0	true	true				
+Chapter3/Interior/AftLintel	Part	Block	7028	9.9	0	1	0	0	0	1	0	0	0	1	0.5	1.4	2.4	Metal	323432	0	0	true	true				
+Chapter3/Interior/RibPostN5	Part	Block	7061.5	7.55	2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/TorpLamp	Part	Block	7022	10.2	0	1	0	0	0	1	0	0	0	1	0.5	0.3	0.5	Neon	ffdcaa	0	0	true	true				
+Chapter3/Interior/TorpLamp/PointLight	PointLight		0	0	0	1	0	0	0	1	0	0	0	1				ffcd96								Brightness=3;Range=28;Enabled=true;Shadows=false
+Chapter3/Interior/TorpWallS	Part	Block	7023	7.55	-3.2	1	0	0	0	1	0	0	0	1	10	6.1	0.5	Metal	383a38	0	0	true	true				
+Chapter3/Interior/RibBeam4	Part	Block	7056	10.15	0	1	0	0	0	1	0	0	0	1	0.35	0.35	5.7	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/Torpedo2	Part	Cylinder	7022	6.2	2.1	1	0	0	0	1	0	0	0	1	6.4	1.1	1.1	Metal	464c44	0	0	true	true				
+Chapter3/Interior/RibBeam5	Part	Block	7061.5	10.15	0	1	0	0	0	1	0	0	0	1	0.35	0.35	5.7	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibBeam1	Part	Block	7036.5	10.15	0	1	0	0	0	1	0	0	0	1	0.35	0.35	5.7	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/Rack1	Part	Block	7022	5.55	-2.1	1	0	0	0	1	0	0	0	1	6.4	0.2	1.4	Metal	3a3c3a	0	0	true	true				
+Chapter3/Interior/RibPostS5	Part	Block	7061.5	7.55	-2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/Torpedo1	Part	Cylinder	7022	6.2	-2.1	1	0	0	0	1	0	0	0	1	6.4	1.1	1.1	Metal	464c44	0	0	true	true				
+Chapter3/Interior/RibPostS2	Part	Block	7043	7.55	-2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibBeam2	Part	Block	7043	10.15	0	1	0	0	0	1	0	0	0	1	0.35	0.35	5.7	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibPostS3	Part	Block	7049.5	7.55	-2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibPostN1	Part	Block	7036.5	7.55	2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibPostS1	Part	Block	7036.5	7.55	-2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibPostN3	Part	Block	7049.5	7.55	2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibPostS4	Part	Block	7056	7.55	-2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/RibPostN2	Part	Block	7043	7.55	2.85	1	0	0	0	1	0	0	0	1	0.35	6	0.35	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/CorridorLamp2	Part	Block	7036	10.2	0	1	0	0	0	1	0	0	0	1	0.5	0.3	0.5	Neon	ffdcaa	0	0	true	true				
+Chapter3/Interior/CorridorLamp2/PointLight	PointLight		0	0	0	1	0	0	0	1	0	0	0	1				ffcd96								Brightness=3;Range=28;Enabled=true;Shadows=false
+Chapter3/Interior/RibBeam3	Part	Block	7049.5	10.15	0	1	0	0	0	1	0	0	0	1	0.35	0.35	5.7	Metal	3e403c	0	0	true	true				
+Chapter3/Interior/HatchWheel	Part	Block	7022	5.5	0	1	0	0	0	1	0	0	0	1	0.2	1.2	0.2	Metal	6e6450	0	0	true	true				
+Chapter3/Interior/WallS	Part	Block	7046	7.55	-3.2	1	0	0	0	1	0	0	0	1	36	6.1	0.5	Metal	383a38	0	0	true	true				
+Chapter3/Ch3_CP1	Part	Block	7048	14.6	0	0	-0.0665	0.9978	0	0.9978	0.0665	-1	0	0	6	6	6	Plastic	a3a2a5	1	0	true	false			Checkpoint	Chapter=4;Order=201
+Chapter3/Ch3_End	Part	Block	7062	8.2	0	1	0	0	0	1	0	0	0	1	6	6	6	Plastic	a3a2a5	0.8	0	true	false			ChapterEnd	Chapter=4
+Chapter3/Ch4_End	Part	Block	7022	6	0	1	0	0	0	1	0	0	0	1	5	5	5	Plastic	a3a2a5	0.85	0	true	false			ChapterEnd	Chapter=19
+Chapter3/Ch4_CP2	Part	Block	7036	7.8	0	0	0	1	0	1	0	-1	0	0	6	6	6	Plastic	a3a2a5	1	0	true	false			Checkpoint	Chapter=19;Order=1902
+Chapter3/Ch3_CP2	Part	Block	7045	7.8	0	0	0	-1	0	1	0	1	0	0	6	6	6	Plastic	a3a2a5	1	0	true	false			Checkpoint	Chapter=4;Order=202
+Chapter3/Ch4_CP1	Part	Block	7058	7.8	0	0	0	1	0	1	0	-1	0	0	6	6	6	Plastic	a3a2a5	1	0	true	false			Checkpoint	Chapter=19;Order=1901

@@ -10,6 +10,7 @@ namespace RelicEngine.Editor;
 /// Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil":
 ///   player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too)
 ///   game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length
+///   scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself
 ///   count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...)
 /// Vectors also have .length and .hlength (across the ground). Lists and arrays have .Count / .Length.
 /// </summary>
@@ -37,11 +38,13 @@ public static class Probe
             case "settings": value = null; type = typeof(GameSettings); break;
             case "clock": value = null; type = typeof(Clock); break;
             case "hud": value = null; type = typeof(Hud); break;
-            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud or count");
+            case "scene": value = EngineApp.Instance?.CurrentScene ?? throw new InvalidOperationException("no scene"); type = value.GetType(); break;
+            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud, scene or count");
         }
         for (int i = 1; i < parts.Length; i++)
         {
             string name = parts[i];
+            if (root == "scene" && i == 1 && name == "type") { value = type.Name; type = typeof(string); continue; }   // scene.type == LauncherScene
             if (value is Vector3 v3 && name is "length" or "hlength")
                 { value = name == "length" ? v3.Length() : new Vector2(v3.X, v3.Z).Length(); type = typeof(float); continue; }
             if (value is Vector2 v2 && name == "length") { value = v2.Length(); type = typeof(float); continue; }

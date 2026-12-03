@@ -1,0 +1,219 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+Expedition Veteran	Model		4110.513	3.492	-36.741	1	0	0	0	1	0	0	0	1												PrimaryPart=Expedition Veteran/HumanoidRootPart
+Expedition Veteran/LeftFoot	MeshPart		4110.142	2.978	-36.799	1	0	0	0	1	0	0	0	1	0.531	0.439	1.2	Plastic	a3a2a5	0	0	false	false	rbxassetid://105250299574804			
+Expedition Veteran/LeftFoot/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LeftFoot/LeftAnkleRigAttachment	Attachment		4110.195	3.192	-36.462	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftFoot/LeftAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.053844839334487915, 0.214430570602417, 0.33629873394966125
+Expedition Veteran/LeftFoot/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.531495213508606, 0.4390437602996826, 1.2003850936889648
+Expedition Veteran/LeftFoot/LeftFootAttachment	Attachment		4110.131	2.792	-36.695	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftFoot/LeftFootAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.010977029800415039, -0.18615484237670898, 0.10422267019748688
+Expedition Veteran/LeftFoot/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://108714292904836		Normal=;Metal=rbxassetid://136020714512202;Rough=rbxassetid://72881797810638;Alpha=Overlay
+Expedition Veteran/HumanoidRootPart	Part	Block	4110.513	6.496	-36.739	1	0	0	0	1	0	0	0	1	2	2	1	Plastic	a3a2a5	1	0	false	true				
+Expedition Veteran/HumanoidRootPart/RootRigAttachment	Attachment		4110.514	5.67	-36.658	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/HumanoidRootPart/RootRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0009706405689939857, -0.8266379237174988, 0.08161810040473938
+Expedition Veteran/HumanoidRootPart/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=2, 2, 1
+Expedition Veteran/RightHand	MeshPart		4112.485	5.985	-36.875	1	0	0	0	1	0	0	0	1	0.507	0.699	0.515	Plastic	a3a2a5	0	0	false	false	rbxassetid://77442001173846			
+Expedition Veteran/RightHand/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5070980787277222, 0.6993180513381958, 0.5146611928939819
+Expedition Veteran/RightHand/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://132119893586128		Normal=;Metal=rbxassetid://125059401542343;Rough=rbxassetid://107515605300167;Alpha=Overlay
+Expedition Veteran/RightHand/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/RightHand/RightWristRigAttachment	Attachment		4112.327	6.275	-36.752	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightHand/RightWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.1580824851989746, 0.289989709854126, 0.12239084392786026
+Expedition Veteran/RightHand/RightGripAttachment	Attachment		4112.518	5.953	-36.893	0.6676	0	-0.7445	0.7445	0	0.6676	0	-1	0												
+Expedition Veteran/RightHand/RightGripAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.03317594528198242, -0.03210899233818054, -0.018502816557884216
+Expedition Veteran/Head	MeshPart		4110.513	8.2	-36.72	1	0	0	0	1	0	0	0	1	0.627	1.125	0.781	Plastic	a3a2a5	0	0	false	true	rbxassetid://102600767942697			
+Expedition Veteran/Head/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/Head/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://135381809691218		Normal=;Metal=rbxassetid://126234649301482;Rough=rbxassetid://93040022339349;Alpha=Overlay
+Expedition Veteran/Head/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.6271899938583374, 1.1249239444732666, 0.781244158744812
+Expedition Veteran/Head/FaceFrontAttachment	Attachment		4110.51	8.232	-37.089	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/Head/FaceFrontAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.002564470749348402, 0.0323331356048584, -0.3687664866447449
+Expedition Veteran/Head/FaceCenterAttachment	Attachment		4110.497	8.267	-36.764	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/Head/FaceCenterAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.01606668345630169, 0.0674440860748291, -0.04374115541577339
+Expedition Veteran/Head/NeckRigAttachment	Attachment		4110.516	7.822	-36.627	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/Head/NeckRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0034144760575145483, -0.37807703018188477, 0.0939003974199295
+Expedition Veteran/Head/HatAttachment	Attachment		4110.482	8.744	-36.764	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/Head/HatAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.030873306095600128, 0.5442600250244141, -0.04374115541577339
+Expedition Veteran/Head/HairAttachment	Attachment		4110.482	8.744	-36.764	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/Head/HairAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.030873306095600128, 0.5442600250244141, -0.04374115541577339
+Expedition Veteran/RightFoot	MeshPart		4110.886	2.987	-36.798	1	0	0	0	1	0	0	0	1	0.541	0.458	1.199	Plastic	a3a2a5	0	0	false	false	rbxassetid://127462233382127			
+Expedition Veteran/RightFoot/RightAnkleRigAttachment	Attachment		4110.831	3.203	-36.459	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightFoot/RightAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.05557650327682495, 0.2161388397216797, 0.33953115344047546
+Expedition Veteran/RightFoot/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5409584045410156, 0.4577598571777344, 1.1989413499832153
+Expedition Veteran/RightFoot/RightFootAttachment	Attachment		4110.897	2.789	-36.702	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightFoot/RightFootAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.011435151100158691, -0.19861459732055664, 0.09677582234144211
+Expedition Veteran/RightFoot/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/RightFoot/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://102036126018565		Normal=;Metal=rbxassetid://78736084940469;Rough=rbxassetid://107951397260554;Alpha=Overlay
+Expedition Veteran/LeftLowerArm	MeshPart		4109.005	6.566	-36.576	1	0	0	0	1	0	0	0	1	0.812	0.761	0.626	Plastic	a3a2a5	0	0	false	false	rbxassetid://71180281825275			
+Expedition Veteran/LeftLowerArm/LeftWristRigAttachment	Attachment		4108.699	6.279	-36.75	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftLowerArm/LeftWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.30628538131713867, -0.2877759337425232, -0.1746920943260193
+Expedition Veteran/LeftLowerArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LeftLowerArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.811630368232727, 0.7605448961257935, 0.6263238191604614
+Expedition Veteran/LeftLowerArm/LeftElbowRigAttachment	Attachment		4109.248	6.771	-36.545	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftLowerArm/LeftElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.2433680295944214, 0.20429915189743042, 0.030772194266319275
+Expedition Veteran/LeftLowerArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://123127402955068		Normal=;Metal=rbxassetid://83432365814187;Rough=rbxassetid://79237757421604;Alpha=Overlay
+Expedition Veteran/RightLowerLeg	MeshPart		4110.83	3.811	-36.596	1	0	0	0	1	0	0	0	1	0.534	1.393	0.812	Plastic	a3a2a5	0	0	false	false	rbxassetid://100022350613592			
+Expedition Veteran/RightLowerLeg/RightAnkleRigAttachment	Attachment		4110.831	3.203	-36.459	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightLowerLeg/RightAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0004323124885559082, -0.6072051525115967, 0.13738557696342468
+Expedition Veteran/RightLowerLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5338238477706909, 1.3933135271072388, 0.8119326829910278
+Expedition Veteran/RightLowerLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/RightLowerLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://138008296436083		Normal=;Metal=rbxassetid://128170190618658;Rough=rbxassetid://86122964226910;Alpha=Overlay
+Expedition Veteran/RightLowerLeg/RightKneeRigAttachment	Attachment		4110.831	4.442	-36.669	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightLowerLeg/RightKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0004323124885559082, 0.631782054901123, -0.0729307010769844
+Expedition Veteran/LeftHand	MeshPart		4108.54	6	-36.875	1	0	0	0	1	0	0	0	1	0.503	0.734	0.514	Plastic	a3a2a5	0	0	false	false	rbxassetid://105798850583167			
+Expedition Veteran/LeftHand/LeftWristRigAttachment	Attachment		4108.698	6.279	-36.75	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftHand/LeftWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.15842080116271973, 0.2786139249801636, 0.1247706189751625
+Expedition Veteran/LeftHand/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LeftHand/LeftGripAttachment	Attachment		4108.489	5.938	-36.895	0.667	0	0.7451	-0.7451	0	0.667	0	-1	0												
+Expedition Veteran/LeftHand/LeftGripAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.05082249641418457, -0.06168733537197113, -0.02048608660697937
+Expedition Veteran/LeftHand/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5028228759765625, 0.734365701675415, 0.514293909072876
+Expedition Veteran/LeftHand/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://72100959999775		Normal=;Metal=rbxassetid://104631143968556;Rough=rbxassetid://130582659884030;Alpha=Overlay
+Expedition Veteran/RightLowerArm	MeshPart		4112.027	6.568	-36.573	1	0	0	0	1	0	0	0	1	0.817	0.758	0.623	Plastic	a3a2a5	0	0	false	false	rbxassetid://117116090260036			
+Expedition Veteran/RightLowerArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.8166155815124512, 0.75838303565979, 0.6233710050582886
+Expedition Veteran/RightLowerArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://118688879679930		Normal=;Metal=rbxassetid://80324853695820;Rough=rbxassetid://99212715819896;Alpha=Overlay
+Expedition Veteran/RightLowerArm/RightElbowRigAttachment	Attachment		4111.782	6.764	-36.542	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightLowerArm/RightElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.24478483200073242, 0.1959134340286255, 0.03092510998249054
+Expedition Veteran/RightLowerArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/RightLowerArm/RightWristRigAttachment	Attachment		4112.327	6.275	-36.752	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightLowerArm/RightWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.2999967336654663, -0.2925798296928406, -0.17910519242286682
+Expedition Veteran/LeftUpperArm	MeshPart		4109.473	7.118	-36.498	1	0	0	0	1	0	0	0	1	0.736	1.111	0.645	Plastic	a3a2a5	0	0	false	false	rbxassetid://137885001823086			
+Expedition Veteran/LeftUpperArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LeftUpperArm/LeftShoulderAttachment	Attachment		4109.642	7.566	-36.523	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftUpperArm/LeftShoulderAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.16864013671875, 0.4472072124481201, -0.025872737169265747
+Expedition Veteran/LeftUpperArm/LeftElbowRigAttachment	Attachment		4109.248	6.771	-36.545	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftUpperArm/LeftElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.22506558895111084, -0.3477499485015869, -0.047172099351882935
+Expedition Veteran/LeftUpperArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://71080884517714		Normal=;Metal=rbxassetid://88671195207446;Rough=rbxassetid://108335857698937;Alpha=Overlay
+Expedition Veteran/LeftUpperArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7358068823814392, 1.110553503036499, 0.6453497409820557
+Expedition Veteran/LeftUpperArm/LeftShoulderRigAttachment	Attachment		4109.802	7.302	-36.51	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftUpperArm/LeftShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3288622498512268, 0.1841590404510498, -0.012701570987701416
+Expedition Veteran/LeftUpperArm/LeftShoulderRigAttachment/JointRotation	Attachment		4109.802	7.302	-36.51	0	-1	0	-1	0	0	0	0	-1												
+Expedition Veteran/LeftUpperArm/LeftShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3288622498512268, 0.1841590404510498, -0.012701570987701416
+Expedition Veteran/RightUpperLeg	MeshPart		4110.62	4.383	-36.665	1	0	0	0	1	0	0	0	1	1.101	2.612	0.886	Plastic	a3a2a5	0	0	false	false	rbxassetid://126421008019222			
+Expedition Veteran/RightUpperLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://122523830997134		Normal=;Metal=rbxassetid://105955107437163;Rough=rbxassetid://112360178271442;Alpha=Overlay
+Expedition Veteran/RightUpperLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.1006821393966675, 2.6118698120117188, 0.8864743113517761
+Expedition Veteran/RightUpperLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/RightUpperLeg/RightHipRigAttachment	Attachment		4110.831	5.501	-36.686	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightUpperLeg/RightHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.21057043969631195, 1.1179289817810059, -0.020257439464330673
+Expedition Veteran/RightUpperLeg/RightKneeRigAttachment	Attachment		4110.831	4.442	-36.669	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightUpperLeg/RightKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.21057043969631195, 0.058954715728759766, -0.00391630083322525
+Expedition Veteran/Humanoid/BodyWidthScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Expedition Veteran/Humanoid/BodyProportionScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0
+Expedition Veteran/Humanoid/HeadScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Expedition Veteran/Humanoid/BodyDepthScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Expedition Veteran/Humanoid/BodyTypeScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0
+Expedition Veteran/Humanoid/BodyHeightScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Expedition Veteran/LeftLowerLeg	MeshPart		4110.195	3.81	-36.597	1	0	0	0	1	0	0	0	1	0.533	1.384	0.813	Plastic	a3a2a5	0	0	false	false	rbxassetid://120240057647389			
+Expedition Veteran/LeftLowerLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LeftLowerLeg/LeftKneeRigAttachment	Attachment		4110.196	4.44	-36.675	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftLowerLeg/LeftKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0007832944393157959, 0.6304994821548462, -0.07818715274333954
+Expedition Veteran/LeftLowerLeg/LeftAnkleRigAttachment	Attachment		4110.196	3.192	-36.462	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftLowerLeg/LeftAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0007832944393157959, -0.6174401044845581, 0.13453716039657593
+Expedition Veteran/LeftLowerLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5331697463989258, 1.3840811252593994, 0.8131054639816284
+Expedition Veteran/LeftLowerLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://139766574795082		Normal=;Metal=rbxassetid://102282862581893;Rough=rbxassetid://113870617132540;Alpha=Overlay
+Expedition Veteran/RightUpperArm	MeshPart		4111.553	7.108	-36.518	1	0	0	0	1	0	0	0	1	0.765	1.096	0.693	Plastic	a3a2a5	0	0	false	false	rbxassetid://89744538360405			
+Expedition Veteran/RightUpperArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7652448415756226, 1.0960044860839844, 0.6925028562545776
+Expedition Veteran/RightUpperArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://119167368835810		Normal=;Metal=rbxassetid://135269625323416;Rough=rbxassetid://72433475310155;Alpha=Overlay
+Expedition Veteran/RightUpperArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/RightUpperArm/RightShoulderRigAttachment	Attachment		4111.222	7.308	-36.509	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightUpperArm/RightShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.3308236002922058, 0.20073235034942627, 0.009572789072990417
+Expedition Veteran/RightUpperArm/RightShoulderRigAttachment/JointRotation	Attachment		4111.222	7.308	-36.509	0	1	0	-1	0	0	0	0	1												
+Expedition Veteran/RightUpperArm/RightShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.3308236002922058, 0.20073235034942627, 0.009572789072990417
+Expedition Veteran/RightUpperArm/RightShoulderAttachment	Attachment		4111.39	7.559	-36.523	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightUpperArm/RightShoulderAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.16286593675613403, 0.45126330852508545, -0.005143836140632629
+Expedition Veteran/RightUpperArm/RightElbowRigAttachment	Attachment		4111.782	6.764	-36.542	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/RightUpperArm/RightElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.22945678234100342, -0.34400641918182373, -0.024065956473350525
+Expedition Veteran/InitialPoses/LeftUpperArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.71141094, 1.54006732, 0.229166389, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftUpperArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.711691558, 1.17182374, 0.140364289, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/Head_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00246101688, 1.69121754, 0.0241027549, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/Head_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00246101688, 1.69121754, 0.0241027549, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftLowerArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.553927839, -0.531908989, -0.0344705284, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftLowerArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.553927839, -0.531908989, -0.0344705284, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftUpperArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.711691558, 1.17182374, 0.140364289, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftLowerArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-1.26533878, 1.00815833, 0.19469586, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftHand_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.549653411, -0.492075086, -0.205464274, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightUpperArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.708130896, 1.54594445, 0.23085396, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftHand_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-1.81499219, 0.516083241, -0.010768421, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftHand_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.549653411, -0.492075086, -0.205464274, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightLowerArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.26841128, 1.00120568, 0.197215214, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightLowerArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.560280383, -0.54473877, -0.0336387455, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightUpperArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.707850277, 1.17770088, 0.142051876, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightUpperArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.707850277, 1.17770088, 0.142051876, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightHand_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.544781566, -0.488493264, -0.210030288, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LowerTorso_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, 0, 0, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightHand_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.544781566, -0.488493264, -0.210030288, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightUpperLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.317141354, -0.261038542, 0.0538417734, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightHand_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.81319284, 0.512712419, -0.0128150806, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightLowerArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.560280383, -0.54473877, -0.0336387455, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LowerTorso_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.000970640569, -0.0927463025, 0.0816181004, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightLowerLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.317141354, -1.32001281, 0.0701829121, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftLowerLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.317383319, -1.32224107, 0.0642211586, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightLowerLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.05897427, 0.0163411386, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LowerTorso_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, 0, 0, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftUpperLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.318353951, -0.173362091, -0.0305142663, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftUpperLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.318353951, -0.173362091, -0.0305142663, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightUpperLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.316170722, -0.168292239, -0.027776327, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftUpperLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.317383319, -0.266108394, 0.0511038341, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightUpperLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.316170722, -0.168292239, -0.027776327, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightFoot_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.23898721, 0.210316271, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftFoot_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.24793959, 0.212724313, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightFoot_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.23898721, 0.210316271, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftFoot_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.317383319, -2.57018065, 0.276945472, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/RightLowerLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.05897427, 0.0163411386, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/LeftLowerLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.05613267, 0.0131173246, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/RightFoot_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.317141354, -2.55900002, 0.28049919, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftLowerLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.05613267, 0.0131173246, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/UpperTorso_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.000690013519, 0.460989892, 0.00718399137, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/Head_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00274164393, 2.05946112, 0.112904847, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/UpperTorso_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00028062702, 0.368243605, 0.0888020918, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Expedition Veteran/InitialPoses/LeftFoot_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.24793959, 0.212724313, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/InitialPoses/UpperTorso_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.000690013519, 0.460989892, 0.00718399137, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Expedition Veteran/LowerTorso	MeshPart		4110.511	5.677	-36.685	1	0	0	0	1	0	0	0	1	1.289	0.741	0.987	Plastic	a3a2a5	0	0	false	true	rbxassetid://104005221388905			
+Expedition Veteran/LowerTorso/RootRigAttachment	Attachment		4110.514	5.67	-36.658	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/RootRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0035939603112637997, -0.007259264588356018, 0.027358487248420715
+Expedition Veteran/LowerTorso/WaistCenterAttachment	Attachment		4110.513	5.868	-36.695	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/WaistCenterAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0024775941856205463, 0.1906261146068573, -0.010153528302907944
+Expedition Veteran/LowerTorso/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LowerTorso/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://71779456152711		Normal=;Metal=rbxassetid://108336521340577;Rough=rbxassetid://89006720017739;Alpha=Overlay
+Expedition Veteran/LowerTorso/WaistBackAttachment	Attachment		4110.522	5.897	-36.214	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/WaistBackAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.01120311301201582, 0.2197435349225998, 0.4712635278701782
+Expedition Veteran/LowerTorso/WaistFrontAttachment	Attachment		4110.504	5.838	-37.177	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/WaistFrontAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.006247924640774727, 0.161508709192276, -0.4915705919265747
+Expedition Veteran/LowerTorso/WaistRigAttachment	Attachment		4110.514	6.131	-36.651	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/WaistRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.002903946675360203, 0.45373064279556274, 0.03454247862100601
+Expedition Veteran/LowerTorso/LeftHipRigAttachment	Attachment		4110.196	5.496	-36.688	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/LeftHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.3147599995136261, -0.18062135577201843, -0.003155779093503952
+Expedition Veteran/LowerTorso/RightHipRigAttachment	Attachment		4110.831	5.501	-36.686	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LowerTorso/RightHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3197646737098694, -0.17555150389671326, -0.00041783973574638367
+Expedition Veteran/LowerTorso/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.2889349460601807, 0.7405495643615723, 0.9869810342788696
+Expedition Veteran/LeftUpperLeg	MeshPart		4110.183	5.033	-36.668	1	0	0	0	1	0	0	0	1	0.656	1.234	0.881	Plastic	a3a2a5	0	0	false	false	rbxassetid://131026687637674			
+Expedition Veteran/LeftUpperLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/LeftUpperLeg/LeftHipRigAttachment	Attachment		4110.196	5.496	-36.688	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftUpperLeg/LeftHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.01312151551246643, 0.4632357358932495, -0.02005995437502861
+Expedition Veteran/LeftUpperLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://138123645403636		Normal=;Metal=rbxassetid://126338515906690;Rough=rbxassetid://70781415152566;Alpha=Overlay
+Expedition Veteran/LeftUpperLeg/LeftKneeRigAttachment	Attachment		4110.196	4.44	-36.675	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/LeftUpperLeg/LeftKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.01312151551246643, -0.5928969383239746, -0.006942629814147949
+Expedition Veteran/LeftUpperLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.656282901763916, 1.2337889671325684, 0.8814682960510254
+Expedition Veteran/UpperTorso	MeshPart		4110.163	6.975	-36.643	1	0	0	0	1	0	0	0	1	2.243	1.929	1.12	Plastic	a3a2a5	0	0	false	true	rbxassetid://106504516095204			
+Expedition Veteran/UpperTorso/BodyFrontAttachment	Attachment		4110.495	7.014	-37.178	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/BodyFrontAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.33228927850723267, 0.038297295570373535, -0.5345609784126282
+Expedition Veteran/UpperTorso/BodyBackAttachment	Attachment		4110.526	7.179	-36.121	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/BodyBackAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.36358073353767395, 0.20392560958862305, 0.5223855972290039
+Expedition Veteran/UpperTorso/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://125736472071074		Normal=;Metal=rbxassetid://96488242157350;Rough=rbxassetid://103660586526916;Alpha=Overlay
+Expedition Veteran/UpperTorso/LeftCollarAttachment	Attachment		4110.05	7.762	-36.581	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/LeftCollarAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.11276262998580933, 0.786297082901001, 0.062268540263175964
+Expedition Veteran/UpperTorso/RightCollarAttachment	Attachment		4110.979	7.755	-36.598	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/RightCollarAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.8158799409866333, 0.7793269157409668, 0.04472804069519043
+Expedition Veteran/UpperTorso/NeckAttachment	Attachment		4110.51	7.892	-36.617	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/NeckAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3476223051548004, 0.9171015024185181, 0.025888361036777496
+Expedition Veteran/UpperTorso/LeftShoulderRigAttachment	Attachment		4109.802	7.302	-36.51	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/LeftShoulderRigAttachment/JointRotation	Attachment		4109.802	7.302	-36.51	-1	0	0	0	1	0	0	0	-1												
+Expedition Veteran/UpperTorso/LeftShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.36045020818710327, 0.3271181583404541, 0.1329030990600586
+Expedition Veteran/UpperTorso/LeftShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.36045020818710327, 0.3271181583404541, 0.1329030990600586
+Expedition Veteran/UpperTorso/RightShoulderRigAttachment	Attachment		4111.222	7.308	-36.509	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/RightShoulderRigAttachment/JointRotation	Attachment		4111.222	7.308	-36.509	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/RightShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.059091567993164, 0.33299529552459717, 0.13459067046642303
+Expedition Veteran/UpperTorso/RightShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.059091567993164, 0.33299529552459717, 0.13459067046642303
+Expedition Veteran/UpperTorso/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Expedition Veteran/UpperTorso/WaistRigAttachment	Attachment		4110.514	6.131	-36.651	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/WaistRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3512413501739502, -0.8447055816650391, -0.007461197674274445
+Expedition Veteran/UpperTorso/NeckRigAttachment	Attachment		4110.516	7.822	-36.627	1	0	0	0	1	0	0	0	1												
+Expedition Veteran/UpperTorso/NeckRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3537023663520813, 0.846511960029602, 0.016641557216644287
+Expedition Veteran/UpperTorso/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=2.243454694747925, 1.9289610385894775, 1.120261549949646

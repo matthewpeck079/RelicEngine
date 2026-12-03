@@ -1,0 +1,34 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+U1TitleMap	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1											Assistant:8de53f6f-3c68-4668-a447-51b958a2d2bd	PrimaryPart=
+U1TitleMap/U1Title_Tape_Gold	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Tape_Gold/U1Title_Tape_Gold_Mesh.001	MeshPart		-3.824	-9153.418	-5169.211	1	0	0	0	1	0	0	0	1	12.426	0.11	1.805	Plastic	a3a2a5	0	0	false	true	rbxassetid://135251143084497			
+U1TitleMap/U1Title_Map_Gold	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_Gold/U1Title_Map_Gold_Mesh.001	MeshPart		-1.59	-9153.604	-5175.653	1	0	0	0	1	0	0	0	1	15.073	0.198	4.64	Plastic	a3a2a5	0	0	false	true	rbxassetid://127076903655638			
+U1TitleMap/U1Title_Map_ParchmentLight	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_ParchmentLight/U1Title_Map_ParchmentLight_Mesh.001	MeshPart		-8.593	-9153.746	-5170.402	1	0	0	0	1	0	0	0	1	23.577	0.002	21.458	Plastic	a3a2a5	0	0	false	true	rbxassetid://70845717927373			
+U1TitleMap/U1Title_Title_Shadow	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Title_Shadow/U1Title_Title_Shadow_Mesh.001	MeshPart		-3.441	-9153.553	-5167.426	1	0	0	0	1	0	0	0	1	16.75	0.236	2.45	Plastic	a3a2a5	0	0	false	true	rbxassetid://81188819970140			
+U1TitleMap/U1Title_Map_SeaWash	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_SeaWash/U1Title_Map_SeaWash_Mesh.001	MeshPart		-4.211	-9153.746	-5174.627	1	0	0	0	1	0	0	0	1	46.092	0.001	23.388	Plastic	a3a2a5	0	0	false	true	rbxassetid://116115985977306			
+U1TitleMap/U1Title_Tape_Highlight	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Tape_Highlight/U1Title_Tape_Highlight_Mesh.001	MeshPart		-3.734	-9153.36	-5169.238	1	0	0	0	1	0	0	0	1	11.42	0.025	1.91	Plastic	a3a2a5	0	0	false	true	rbxassetid://96259053549744			
+U1TitleMap/U1Title_Map_Ink	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_Ink/U1Title_Map_Ink_Mesh.001	MeshPart		-4.084	-9153.873	-5171	1	0	0	0	1	0	0	0	1	48.55	0.86	29.317	Plastic	a3a2a5	0	0	false	true	rbxassetid://72683826207894			
+U1TitleMap/U1Title_Map_InkSoft	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_InkSoft/U1Title_Map_InkSoft_Mesh.001	MeshPart		-4.568	-9153.622	-5171.029	1	0	0	0	1	0	0	0	1	46.492	0.238	27.053	Plastic	a3a2a5	0	0	false	true	rbxassetid://79756483085031			
+U1TitleMap/U1Title_Tape_Shadow	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Tape_Shadow/U1Title_Tape_Shadow_Mesh.001	MeshPart		-3.824	-9153.493	-5169.332	1	0	0	0	1	0	0	0	1	12.364	0.08	1.805	Plastic	a3a2a5	0	0	false	true	rbxassetid://75322281166553			
+U1TitleMap/U1Title_Map_LandHigh	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_LandHigh/U1Title_Map_LandHigh_Mesh.001	MeshPart		-12.532	-9153.607	-5172.708	1	0	0	0	1	0	0	0	1	5.519	0.05	17.427	Plastic	a3a2a5	0	0	false	true	rbxassetid://99562504313657			
+U1TitleMap/U1Title_Map_Land	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_Land/U1Title_Map_Land_Mesh.001	MeshPart		-10.775	-9153.688	-5174.453	1	0	0	0	1	0	0	0	1	35.098	0.09	21.5	Plastic	a3a2a5	0	0	false	true	rbxassetid://79729823430888			
+U1TitleMap/U1Title_Map_Parchment	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_Parchment/U1Title_Map_Parchment_Mesh.001	MeshPart		-3.831	-9153.862	-5171	1	0	0	0	1	0	0	0	1	46.196	0.22	28.189	Plastic	a3a2a5	0	0	false	true	rbxassetid://81148041623545			
+U1TitleMap/U1Title_Map_ParchmentDark	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_ParchmentDark/U1Title_Map_ParchmentDark_Mesh.001	MeshPart		-3.527	-9153.744	-5171.898	1	0	0	0	1	0	0	0	1	47.822	0.006	25.195	Plastic	a3a2a5	0	0	false	true	rbxassetid://137344978739011			
+U1TitleMap/U1Title_Title_White	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Title_White/U1Title_Title_White_Mesh.001	MeshPart		-3.311	-9153.442	-5167.276	1	0	0	0	1	0	0	0	1	16.75	0.304	2.45	Plastic	a3a2a5	0	0	false	true	rbxassetid://92962895107215			
+U1TitleMap/U1Title_Tape_Ink	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Tape_Ink/U1Title_Tape_Ink_Mesh.001	MeshPart		-4.173	-9153.283	-5169.469	1	0	0	0	1	0	0	0	1	11.936	0.044	1.678	Plastic	a3a2a5	0	0	false	true	rbxassetid://106960133366274			
+U1TitleMap/U1Title_Map_Crease	Model		-3.824	-9153.753	-5171.003	1	0	0	0	1	0	0	0	1												PrimaryPart=
+U1TitleMap/U1Title_Map_Crease/U1Title_Map_Crease_Mesh.001	MeshPart		-4.844	-9153.737	-5171.003	1	0	0	0	1	0	0	0	1	41.89	0.036	24.008	Plastic	a3a2a5	0	0	false	true	rbxassetid://86515139472309			

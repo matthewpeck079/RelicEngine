@@ -1,0 +1,8 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+TraversalTest/BlockAuto	Part	Block	40	1	-70	1	0	0	0	1	0	0	0	1	4	2	4	Concrete	787874	0	0	true	true				
+TraversalTest/BlockHigh	Part	Block	60	2.4	-70	1	0	0	0	1	0	0	0	1	4	4.8	4	Concrete	787874	0	0	true	true				
+TraversalTest/BlockClamber	Part	Block	50	1.9	-70	1	0	0	0	1	0	0	0	1	4	3.8	4	Concrete	787874	0	0	true	true				
+TraversalTest/RopePole	Part	Block	77	7	-70	1	0	0	0	1	0	0	0	1	0.7	14	0.7	Plastic	50463c	0	0	true	true				
+TraversalTest/RopeBeam	Part	Block	78.7	14	-70	1	0	0	0	1	0	0	0	1	3.4	0.4	0.4	Plastic	50463c	0	0	true	true				
+TraversalTest/TestRopeAnchor	Part	Block	80	14	-70	1	0	0	0	1	0	0	0	1	0.8	0.8	0.8	Plastic	c8b478	0	0	true	true			RopeAnchor	
+TraversalTest/RopeFloor	Part	Block	154	-0.5	-50	1	0	0	0	1	0	0	0	1	44	1	44	Concrete	5a5a56	0	0	true	true				

@@ -21,4 +21,34 @@ public class SoundFileTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    /// <summary>The real recordings (Art/import_real_sounds.py): every file loads in raylib, is 44.1 kHz 16-bit, isn't
+    /// silent or clipped, and every sound the game plays has one.</summary>
+    [Fact]
+    public void Every_sound_file_loads_and_is_real_audio()
+    {
+        string dir = Path.Combine(AppContext.BaseDirectory, "Content", "Sounds");
+        var files = Directory.GetFiles(dir, "*.wav");
+        Assert.NotEmpty(files);
+        foreach (string name in new[] { "step", "stepstone", "jump", "land", "grab", "climb", "shot", "enemyshot", "hit", "hurt", "pickup", "bed_jungle", "bed_sea" })
+            Assert.True(GameAudio.OverrideFiles(dir, name).Count > 0, $"no file for {name}");
+        foreach (string f in files)
+        {
+            var wave = Raylib_cs.Raylib.LoadWave(f);
+            try
+            {
+                Assert.True(wave.SampleCount > 0, f);
+                Assert.Equal(44100u, wave.SampleRate);
+                Assert.Equal(16u, wave.SampleSize);
+                short peak = 0;
+                unsafe
+                {
+                    var s = (short*)wave.Data;
+                    for (long i = 0; i < wave.SampleCount; i++) peak = Math.Max(peak, Math.Abs(s[i] == short.MinValue ? short.MaxValue : s[i]));
+                }
+                Assert.InRange(peak / 32767f, 0.05f, 0.995f);
+            }
+            finally { Raylib_cs.Raylib.UnloadWave(wave); }
+        }
+    }
 }

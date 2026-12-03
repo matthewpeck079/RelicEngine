@@ -1,0 +1,255 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+BlenderImports/Blender_TempleBase	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:df6f70bd-362d-4823-bc67-0adb154c93b6	PrimaryPart=;BlenderAssetId=117802940845758;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_TempleBase/AccessDoor_Bands_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_Bands_Node/AccessDoor_Bands	MeshPart		7599.318	4.184	37.953	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.308	0.169	0.01	Plastic	a3a2a5	0	0	true	false	rbxassetid://130610440680174			
+BlenderImports/Blender_TempleBase/AccessDoor_LockBox_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_LockBox_Node/AccessDoor_LockBox	MeshPart		7599.238	4.28	37.839	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.029	0.04	0.007	Plastic	a3a2a5	0	0	true	false	rbxassetid://72808922168364			
+BlenderImports/Blender_TempleBase/AccessDoor_Plate_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_Plate_Node/AccessDoor_Plate	MeshPart		7599.319	4.33	37.952	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.117	0.023	0.002	Plastic	a3a2a5	0	0	true	false	rbxassetid://125001657531954			
+BlenderImports/Blender_TempleBase/TempleBase_Moss_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/TempleBase_Moss_Node/TempleBase_Moss	MeshPart		7599.935	4.199	38.908	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	10.293	2.595	12.865	Plastic	a3a2a5	0	0	true	false	rbxassetid://130438223085264			
+BlenderImports/Blender_TempleBase/AccessDoor_LockScreen_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_LockScreen_Node/AccessDoor_LockScreen	MeshPart		7599.242	4.284	37.836	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.021	0.013	0.001	Plastic	a3a2a5	0	0	true	false	rbxassetid://91407109805330			
+BlenderImports/Blender_TempleBase/TempleBase_Moulding_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/TempleBase_Moulding_Node/TempleBase_Moulding	MeshPart		7600	4.689	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	10.719	1.589	13.06	Plastic	a3a2a5	0	0	true	false	rbxassetid://133808553546819			
+BlenderImports/Blender_TempleBase/AccessFrame_Hazard_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessFrame_Hazard_Node/AccessFrame_Hazard	MeshPart		7599.265	4.199	37.99	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.409	0.399	0.001	Plastic	a3a2a5	0	0	true	false	rbxassetid://123865098386874			
+BlenderImports/Blender_TempleBase/AccessFrame_Jambs_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessFrame_Jambs_Node/AccessFrame_Jambs	MeshPart		7599.258	4.194	37.995	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.408	0.408	0.017	Plastic	a3a2a5	0	0	true	false	rbxassetid://136129919217170			
+BlenderImports/Blender_TempleBase/AccessDoor_Slab_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_Slab_Node/AccessDoor_Slab	MeshPart		7599.292	4.182	37.971	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.358	0.383	0.063	Plastic	a3a2a5	0	0	true	false	rbxassetid://80417005822928			
+BlenderImports/Blender_TempleBase/AccessFrame_Brackets_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessFrame_Brackets_Node/AccessFrame_Brackets	MeshPart		7599.404	4.184	38.126	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.021	0.36	0.083	Plastic	a3a2a5	0	0	true	false	rbxassetid://110487475310620			
+BlenderImports/Blender_TempleBase/AccessDoor_HingeArms_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_HingeArms_Node/AccessDoor_HingeArms	MeshPart		7599.421	4.182	38.087	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.072	0.296	0.031	Plastic	a3a2a5	0	0	true	false	rbxassetid://113562604424372			
+BlenderImports/Blender_TempleBase/TempleBase_StoneLight_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/TempleBase_StoneLight_Node/TempleBase_StoneLight	MeshPart		7599.983	3.873	38.982	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	10.468	2.73	12.861	Plastic	a3a2a5	0	0	true	false	rbxassetid://92467760467511			
+BlenderImports/Blender_TempleBase/AccessFrame_Pin_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessFrame_Pin_Node/AccessFrame_Pin	MeshPart		7599.435	4.183	38.105	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.028	0.373	0.028	Plastic	a3a2a5	0	0	true	false	rbxassetid://82942030172926			
+BlenderImports/Blender_TempleBase/AccessDoor_Chrome_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/AccessDoor_Chrome_Node/AccessDoor_Chrome	MeshPart		7599.288	4.186	37.95	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.338	0.291	0.09	Plastic	a3a2a5	0	0	true	false	rbxassetid://99021839393027			
+BlenderImports/Blender_TempleBase/TempleBase_Paving_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/TempleBase_Paving_Node/TempleBase_Paving	MeshPart		7598.01	5.449	36.122	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	3.348	0.102	12.685	Plastic	a3a2a5	0	0	true	false	rbxassetid://90150386937386			
+BlenderImports/Blender_TempleBase/TempleBase_StoneDark_Node	Model		7600	3.99	39	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_TempleBase/TempleBase_StoneDark_Node/TempleBase_StoneDark	MeshPart		7599.985	3.872	38.978	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	10.468	2.745	12.863	Plastic	a3a2a5	0	0	true	false	rbxassetid://123622334364033			
+BlenderImports/Blender_AccessDoor	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:19e18bce-d807-4f06-96e1-0986c2a8de91	PrimaryPart=;BlenderAssetId=83659908280882;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_AccessDoor/AccessDoor_Slab_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Slab_Node/AccessDoor_Slab	MeshPart		7583.952	6.251	53.017	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	7.013	7.503	1.24	Plastic	a3a2a5	0	0	true	false	rbxassetid://80417005822928			
+BlenderImports/Blender_AccessDoor/AccessFrame_Hazard_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Hazard_Node/AccessFrame_Hazard	MeshPart		7583.416	6.592	53.388	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	8.008	7.817	0.016	Plastic	a3a2a5	0	0	true	false	rbxassetid://123865098386874			
+BlenderImports/Blender_AccessDoor/AccessDoor_LockScreen2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_LockScreen2_Node/AccessDoor_LockScreen2	MeshPart		7582.958	8.249	50.384	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.408	0.261	0.016	Plastic	a3a2a5	0	0	true	false	rbxassetid://91407109805330			
+BlenderImports/Blender_AccessDoor/AccessDoor_Bands_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Bands_Node/AccessDoor_Bands	MeshPart		7584.463	6.292	52.666	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	6.035	3.303	0.196	Plastic	a3a2a5	0	0	true	false	rbxassetid://130610440680174			
+BlenderImports/Blender_AccessDoor/AccessDoor_HingeArms2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_HingeArms2_Node/AccessDoor_HingeArms2	MeshPart		7586.481	6.251	55.306	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.419	5.79	0.603	Plastic	a3a2a5	0	0	true	false	rbxassetid://113562604424372			
+BlenderImports/Blender_AccessDoor/AccessFrame_Jambs_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Jambs_Node/AccessFrame_Jambs	MeshPart		7583.275	6.496	53.485	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	7.992	7.992	0.326	Plastic	a3a2a5	0	0	true	false	rbxassetid://136129919217170			
+BlenderImports/Blender_AccessDoor/AccessFrame_Pin_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Pin_Node/AccessFrame_Pin	MeshPart		7586.747	6.272	55.647	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.555	7.299	0.555	Plastic	a3a2a5	0	0	true	false	rbxassetid://82942030172926			
+BlenderImports/Blender_AccessDoor/AccessDoor_Plate_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Plate_Node/AccessDoor_Plate	MeshPart		7584.482	9.146	52.652	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.283	0.449	0.049	Plastic	a3a2a5	0	0	true	false	rbxassetid://125001657531954			
+BlenderImports/Blender_AccessDoor/AccessFrame_Brackets_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Brackets_Node/AccessFrame_Brackets	MeshPart		7586.143	6.292	56.064	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.408	7.054	1.631	Plastic	a3a2a5	0	0	true	false	rbxassetid://110487475310620			
+BlenderImports/Blender_AccessDoor/AccessFrame_Jambs2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Jambs2_Node/AccessFrame_Jambs2	MeshPart		7583.275	6.496	53.485	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	7.992	7.992	0.326	Plastic	a3a2a5	0	0	true	false	rbxassetid://136129919217170			
+BlenderImports/Blender_AccessDoor/AccessDoor_Slab2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Slab2_Node/AccessDoor_Slab2	MeshPart		7583.952	6.251	53.017	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	7.013	7.503	1.24	Plastic	a3a2a5	0	0	true	false	rbxassetid://80417005822928			
+BlenderImports/Blender_AccessDoor/AccessDoor_LockBox_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_LockBox_Node/AccessDoor_LockBox	MeshPart		7582.892	8.168	50.431	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.571	0.775	0.147	Plastic	a3a2a5	0	0	true	false	rbxassetid://72808922168364			
+BlenderImports/Blender_AccessDoor/AccessDoor_HingeArms_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_HingeArms_Node/AccessDoor_HingeArms	MeshPart		7586.481	6.251	55.306	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.419	5.79	0.603	Plastic	a3a2a5	0	0	true	false	rbxassetid://113562604424372			
+BlenderImports/Blender_AccessDoor/AccessFrame_Brackets2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Brackets2_Node/AccessFrame_Brackets2	MeshPart		7586.143	6.292	56.064	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.408	7.054	1.631	Plastic	a3a2a5	0	0	true	false	rbxassetid://110487475310620			
+BlenderImports/Blender_AccessDoor/AccessFrame_Pin2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Pin2_Node/AccessFrame_Pin2	MeshPart		7586.747	6.272	55.647	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.555	7.299	0.555	Plastic	a3a2a5	0	0	true	false	rbxassetid://82942030172926			
+BlenderImports/Blender_AccessDoor/AccessDoor_Bands2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Bands2_Node/AccessDoor_Bands2	MeshPart		7584.463	6.292	52.666	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	6.035	3.303	0.196	Plastic	a3a2a5	0	0	true	false	rbxassetid://130610440680174			
+BlenderImports/Blender_AccessDoor/AccessDoor_Chrome_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Chrome_Node/AccessDoor_Chrome	MeshPart		7583.868	6.333	52.615	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	6.63	5.708	1.77	Plastic	a3a2a5	0	0	true	false	rbxassetid://99021839393027			
+BlenderImports/Blender_AccessDoor/AccessDoor_Plate2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Plate2_Node/AccessDoor_Plate2	MeshPart		7584.482	9.146	52.652	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.283	0.449	0.049	Plastic	a3a2a5	0	0	true	false	rbxassetid://125001657531954			
+BlenderImports/Blender_AccessDoor/AccessDoor_Chrome2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_Chrome2_Node/AccessDoor_Chrome2	MeshPart		7583.868	6.333	52.615	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	6.63	5.708	1.77	Plastic	a3a2a5	0	0	true	false	rbxassetid://99021839393027			
+BlenderImports/Blender_AccessDoor/AccessDoor_LockScreen_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_LockScreen_Node/AccessDoor_LockScreen	MeshPart		7582.958	8.249	50.384	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.408	0.261	0.016	Plastic	a3a2a5	0	0	true	false	rbxassetid://91407109805330			
+BlenderImports/Blender_AccessDoor/AccessFrame_Hazard2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessFrame_Hazard2_Node/AccessFrame_Hazard2	MeshPart		7583.416	6.592	53.388	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	8.008	7.817	0.016	Plastic	a3a2a5	0	0	true	false	rbxassetid://123865098386874			
+BlenderImports/Blender_AccessDoor/AccessDoor_LockBox2_Node	Model		7597.802	2.5	73.185	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AccessDoor/AccessDoor_LockBox2_Node/AccessDoor_LockBox2	MeshPart		7582.892	8.168	50.431	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.571	0.775	0.147	Plastic	a3a2a5	0	0	true	false	rbxassetid://72808922168364			
+BlenderImports/Blender_AncientTree	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:e5f46dd8-23f0-4d77-bf6b-1d0653f3d32a	PrimaryPart=;BlenderAssetId=134789572810435;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_AncientTree/AncientTree_Epiphytes_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_Epiphytes_Node/AncientTree_Epiphytes	MeshPart		7612.813	18.348	52.748	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	5.066	1.363	5.768	Plastic	a3a2a5	0	0	true	false	rbxassetid://91766253638580			
+BlenderImports/Blender_AncientTree/AccessFrame_Brackets_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessFrame_Brackets_Node/AccessFrame_Brackets	MeshPart		7612.279	2.727	52.252	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.017	0.293	0.068	Plastic	a3a2a5	0	0	true	false	rbxassetid://110487475310620			
+BlenderImports/Blender_AncientTree/AccessDoor_Chrome_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_Chrome_Node/AccessDoor_Chrome	MeshPart		7612.185	2.728	52.109	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.275	0.237	0.073	Plastic	a3a2a5	0	0	true	false	rbxassetid://99021839393027			
+BlenderImports/Blender_AncientTree/AncientTree_CanopyB_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_CanopyB_Node/AncientTree_CanopyB	MeshPart		7612.681	19.1	52.836	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	9.337	2.799	10.13	Plastic	a3a2a5	0	0	true	false	rbxassetid://124251830562234			
+BlenderImports/Blender_AncientTree/AncientTree_Buttress_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_Buttress_Node/AncientTree_Buttress	MeshPart		7612.651	3.723	53.051	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	6.335	2.445	6.095	Plastic	a3a2a5	0	0	true	false	rbxassetid://114447974984874			
+BlenderImports/Blender_AncientTree/AccessDoor_Plate_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_Plate_Node/AccessDoor_Plate	MeshPart		7612.21	2.845	52.111	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.095	0.019	0.002	Plastic	a3a2a5	0	0	true	false	rbxassetid://125001657531954			
+BlenderImports/Blender_AncientTree/AccessDoor_Slab_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_Slab_Node/AccessDoor_Slab	MeshPart		7612.188	2.725	52.126	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.291	0.311	0.051	Plastic	a3a2a5	0	0	true	false	rbxassetid://80417005822928			
+BlenderImports/Blender_AncientTree/AncientTree_CanopyA_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_CanopyA_Node/AncientTree_CanopyA	MeshPart		7613.056	18.968	52.961	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	11.245	2.934	10.332	Plastic	a3a2a5	0	0	true	false	rbxassetid://111389464881289			
+BlenderImports/Blender_AncientTree/AccessDoor_Bands_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_Bands_Node/AccessDoor_Bands	MeshPart		7612.209	2.727	52.111	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.25	0.137	0.008	Plastic	a3a2a5	0	0	true	false	rbxassetid://130610440680174			
+BlenderImports/Blender_AncientTree/AncientTree_Branches_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_Branches_Node/AncientTree_Branches	MeshPart		7612.801	17.583	52.917	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	7.573	3.959	7.229	Plastic	a3a2a5	0	0	true	false	rbxassetid://76593025659988			
+BlenderImports/Blender_AncientTree/AccessDoor_HingeArms_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_HingeArms_Node/AccessDoor_HingeArms	MeshPart		7612.293	2.725	52.221	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.059	0.24	0.025	Plastic	a3a2a5	0	0	true	false	rbxassetid://113562604424372			
+BlenderImports/Blender_AncientTree/AccessFrame_Jambs_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessFrame_Jambs_Node/AccessFrame_Jambs	MeshPart		7612.16	2.735	52.145	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.332	0.332	0.014	Plastic	a3a2a5	0	0	true	false	rbxassetid://136129919217170			
+BlenderImports/Blender_AncientTree/AccessDoor_LockScreen_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_LockScreen_Node/AccessDoor_LockScreen	MeshPart		7612.147	2.808	52.016	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.017	0.011	0.001	Plastic	a3a2a5	0	0	true	false	rbxassetid://91407109805330			
+BlenderImports/Blender_AncientTree/AccessFrame_Pin_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessFrame_Pin_Node/AccessFrame_Pin	MeshPart		7612.304	2.726	52.235	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.023	0.303	0.023	Plastic	a3a2a5	0	0	true	false	rbxassetid://82942030172926			
+BlenderImports/Blender_AncientTree/AncientTree_Trunk_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_Trunk_Node/AncientTree_Trunk	MeshPart		7612.765	9.667	52.971	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.529	14.195	1.367	Plastic	a3a2a5	0	0	true	false	rbxassetid://86400976315853			
+BlenderImports/Blender_AncientTree/AccessDoor_LockBox_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessDoor_LockBox_Node/AccessDoor_LockBox	MeshPart		7612.144	2.804	52.018	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.024	0.032	0.006	Plastic	a3a2a5	0	0	true	false	rbxassetid://72808922168364			
+BlenderImports/Blender_AncientTree/AccessFrame_Hazard_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AccessFrame_Hazard_Node/AccessFrame_Hazard	MeshPart		7612.166	2.739	52.141	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.332	0.324	0.001	Plastic	a3a2a5	0	0	true	false	rbxassetid://123865098386874			
+BlenderImports/Blender_AncientTree/AncientTree_Lianas_Node	Model		7612.763	2.569	52.962	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_AncientTree/AncientTree_Lianas_Node/AncientTree_Lianas	MeshPart		7612.92	12.567	53.294	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	6.035	13.086	6.439	Plastic	a3a2a5	0	0	true	false	rbxassetid://125007135279139			
+BlenderImports/Blender_ColumnTall	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:1bd8d4c5-d2af-4803-b785-c57490d7d791	PrimaryPart=;BlenderAssetId=128305670783286;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_ColumnTall/AccessDoor_Plate_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_Plate_Node/AccessDoor_Plate	MeshPart		7591.773	9.486	51.021	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.361	0.071	0.008	Plastic	a3a2a5	0	0	true	false	rbxassetid://125001657531954			
+BlenderImports/Blender_ColumnTall/AccessDoor_Slab_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_Slab_Node/AccessDoor_Slab	MeshPart		7591.689	9.028	51.078	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.108	1.186	0.196	Plastic	a3a2a5	0	0	true	false	rbxassetid://80417005822928			
+BlenderImports/Blender_ColumnTall/AccessFrame_Jambs_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessFrame_Jambs_Node/AccessFrame_Jambs	MeshPart		7591.582	9.067	51.152	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.263	1.263	0.052	Plastic	a3a2a5	0	0	true	false	rbxassetid://136129919217170			
+BlenderImports/Blender_ColumnTall/AccessFrame_Hazard_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessFrame_Hazard_Node/AccessFrame_Hazard	MeshPart		7591.604	9.082	51.137	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.266	1.235	0.003	Plastic	a3a2a5	0	0	true	false	rbxassetid://123865098386874			
+BlenderImports/Blender_ColumnTall/ColumnTall_Carving_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/ColumnTall_Carving_Node/ColumnTall_Carving	MeshPart		7593.841	6.986	54.27	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.331	3.478	2.331	Plastic	a3a2a5	0	0	true	false	rbxassetid://130954273999439			
+BlenderImports/Blender_ColumnTall/ColumnTall_Vines_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/ColumnTall_Vines_Node/ColumnTall_Vines	MeshPart		7593.883	6.482	54.259	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.439	7.627	2.425	Plastic	a3a2a5	0	0	true	false	rbxassetid://85005703936044			
+BlenderImports/Blender_ColumnTall/AccessDoor_LockBox_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_LockBox_Node/AccessDoor_LockBox	MeshPart		7591.521	9.331	50.669	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.09	0.122	0.023	Plastic	a3a2a5	0	0	true	false	rbxassetid://72808922168364			
+BlenderImports/Blender_ColumnTall/AccessFrame_Brackets_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessFrame_Brackets_Node/AccessFrame_Brackets	MeshPart		7592.035	9.034	51.56	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.064	1.115	0.258	Plastic	a3a2a5	0	0	true	false	rbxassetid://110487475310620			
+BlenderImports/Blender_ColumnTall/AccessDoor_Bands_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_Bands_Node/AccessDoor_Bands	MeshPart		7591.77	9.034	51.023	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.954	0.522	0.031	Plastic	a3a2a5	0	0	true	false	rbxassetid://130610440680174			
+BlenderImports/Blender_ColumnTall/ColumnTall_StoneDark_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/ColumnTall_StoneDark_Node/ColumnTall_StoneDark	MeshPart		7593.878	9.411	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.837	9.926	2.821	Plastic	a3a2a5	0	0	true	false	rbxassetid://138511277732861			
+BlenderImports/Blender_ColumnTall/AccessDoor_Chrome_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_Chrome_Node/AccessDoor_Chrome	MeshPart		7591.676	9.041	51.015	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.048	0.902	0.28	Plastic	a3a2a5	0	0	true	false	rbxassetid://99021839393027			
+BlenderImports/Blender_ColumnTall/AccessFrame_Pin_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessFrame_Pin_Node/AccessFrame_Pin	MeshPart		7592.131	9.031	51.494	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.088	1.154	0.088	Plastic	a3a2a5	0	0	true	false	rbxassetid://82942030172926			
+BlenderImports/Blender_ColumnTall/AccessDoor_HingeArms_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_HingeArms_Node/AccessDoor_HingeArms	MeshPart		7592.089	9.028	51.44	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.224	0.915	0.095	Plastic	a3a2a5	0	0	true	false	rbxassetid://113562604424372			
+BlenderImports/Blender_ColumnTall/ColumnTall_Moss_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/ColumnTall_Moss_Node/ColumnTall_Moss	MeshPart		7593.878	8.632	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.638	11.736	2.638	Plastic	a3a2a5	0	0	true	false	rbxassetid://86849941319561			
+BlenderImports/Blender_ColumnTall/AccessDoor_LockScreen_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/AccessDoor_LockScreen_Node/AccessDoor_LockScreen	MeshPart		7591.532	9.344	50.662	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.064	0.041	0.003	Plastic	a3a2a5	0	0	true	false	rbxassetid://91407109805330			
+BlenderImports/Blender_ColumnTall/ColumnTall_Stone_Node	Model		7593.878	8.435	54.266	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_ColumnTall/ColumnTall_Stone_Node/ColumnTall_Stone	MeshPart		7593.871	8.303	54.262	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	2.841	11.606	2.854	Plastic	a3a2a5	0	0	true	false	rbxassetid://70936250533749			
+BlenderImports/Blender_Pistol	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:3d5a4202-3675-4ec6-9481-6ba729bc123d	PrimaryPart=;BlenderAssetId=97311926597080;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_Pistol/P_Trigger_Node	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Pistol/P_Trigger_Node/P_Trigger	MeshPart		7595.984	3.346	63.011	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.023	0.104	0.055	Plastic	a3a2a5	0	0	true	false	rbxassetid://98155338301305			
+BlenderImports/Blender_Pistol/P_Barrel_Node	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Pistol/P_Barrel_Node/P_Barrel	MeshPart		7595.759	3.551	63.165	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.083	0.104	0.615	Plastic	a3a2a5	0	0	true	false	rbxassetid://131542767014454			
+BlenderImports/Blender_Pistol/P_Frame_Node	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Pistol/P_Frame_Node/P_Frame	MeshPart		7595.986	3.181	63.01	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.143	0.572	1.08	Plastic	a3a2a5	0	0	true	false	rbxassetid://109424757406516			
+BlenderImports/Blender_Pistol/P_Switch_Node	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Pistol/P_Switch_Node/P_Switch	MeshPart		7596.346	3.546	62.749	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.109	0.1	0.05	Plastic	a3a2a5	0	0	true	false	rbxassetid://81603983757280			
+BlenderImports/Blender_Pistol/P_Mag_Node	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Pistol/P_Mag_Node/P_Mag	MeshPart		7596.321	2.97	62.779	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.129	0.94	0.419	Plastic	a3a2a5	0	0	true	false	rbxassetid://80579673989899			
+BlenderImports/Blender_Pistol/P_Slide_Node	Model		7596.036	3.252	62.976	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Pistol/P_Slide_Node/P_Slide	MeshPart		7595.924	3.56	63.053	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.14	0.215	0.988	Plastic	a3a2a5	0	0	true	false	rbxassetid://97035184813526			
+BlenderImports/Blender_Rifle	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:64aff532-e564-4a5d-aeec-b15fe440a2cc	PrimaryPart=;BlenderAssetId=131784992142986;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_Rifle/M4_Stock_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Stock_Node/M4_Stock	MeshPart		7605.019	3.29	62.302	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.127	0.351	0.529	Plastic	a3a2a5	0	0	true	false	rbxassetid://136147890305629			
+BlenderImports/Blender_Rifle/M4_Bolt_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Bolt_Node/M4_Bolt	MeshPart		7604.13	3.432	62.892	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.077	0.077	0.433	Plastic	a3a2a5	0	0	true	false	rbxassetid://81055534721755			
+BlenderImports/Blender_Rifle/M4_Trigger_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Trigger_Node/M4_Trigger	MeshPart		7604.286	3.132	62.806	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.019	0.065	0.038	Plastic	a3a2a5	0	0	true	false	rbxassetid://125229824844417			
+BlenderImports/Blender_Rifle/M4_Magazine Cartridges_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Magazine Cartridges_Node/M4_Magazine Cartridges	MeshPart		7603.986	3.111	63.014	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.069	0.067	0.183	Plastic	a3a2a5	0	0	true	false	rbxassetid://126758828678653			
+BlenderImports/Blender_Rifle/M4_Charging Handle_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Charging Handle_Node/M4_Charging Handle	MeshPart		7604.502	3.468	62.671	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.197	0.043	0.221	Plastic	a3a2a5	0	0	true	false	rbxassetid://138756884218373			
+BlenderImports/Blender_Rifle/M4_Upper Receiver_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Upper Receiver_Node/M4_Upper Receiver	MeshPart		7604.139	3.441	62.881	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.188	0.221	0.962	Plastic	a3a2a5	0	0	true	false	rbxassetid://137127814842356			
+BlenderImports/Blender_Rifle/M4_Barrel_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Barrel_Node/M4_Barrel	MeshPart		7603.024	3.504	63.676	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.081	0.279	0.625	Plastic	a3a2a5	0	0	true	false	rbxassetid://126387346041381			
+BlenderImports/Blender_Rifle/M4_Lower Receiver_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Lower Receiver_Node/M4_Lower Receiver	MeshPart		7604.236	3.186	62.842	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.161	0.288	0.798	Plastic	a3a2a5	0	0	true	false	rbxassetid://136400488730968			
+BlenderImports/Blender_Rifle/M4_Magazine_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Magazine_Node/M4_Magazine	MeshPart		7603.969	2.805	63.025	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.108	0.61	0.26	Plastic	a3a2a5	0	0	true	false	rbxassetid://99963697048462			
+BlenderImports/Blender_Rifle/M4_Rear Sight_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Rear Sight_Node/M4_Rear Sight	MeshPart		7604.413	3.611	62.719	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.088	0.127	0.115	Plastic	a3a2a5	0	0	true	false	rbxassetid://128330387008095			
+BlenderImports/Blender_Rifle/M4_Buffer Tube_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Buffer Tube_Node/M4_Buffer Tube	MeshPart		7604.812	3.374	62.443	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.131	0.131	0.644	Plastic	a3a2a5	0	0	true	false	rbxassetid://101665296490023			
+BlenderImports/Blender_Rifle/M4_Pistol Grip_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Pistol Grip_Node/M4_Pistol Grip	MeshPart		7604.479	3.006	62.672	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.096	0.325	0.22	Plastic	a3a2a5	0	0	true	false	rbxassetid://122514883327332			
+BlenderImports/Blender_Rifle/M4_Handguard_Node	Model		7604.246	3.249	62.833	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_Rifle/M4_Handguard_Node/M4_Handguard	MeshPart		7603.506	3.427	63.344	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.221	0.25	0.606	Plastic	a3a2a5	0	0	true	false	rbxassetid://112889501274098			
+BlenderImports/Blender_VaultFrame	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677											Assistant:d341e537-23ee-441e-99b9-e4cad39e66e6	PrimaryPart=;BlenderAssetId=111987514141156;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true
+BlenderImports/Blender_VaultFrame/FrameRing_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/FrameRing_Node/FrameRing	MeshPart		7577.964	5.201	60.079	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	5.402	5.402	0.864	Plastic	a3a2a5	0	0	true	false	rbxassetid://100854120985683			
+BlenderImports/Blender_VaultFrame/AccessDoor_Chrome_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_Chrome_Node/AccessDoor_Chrome	MeshPart		7569.001	7.74	46.27	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	4.392	3.781	1.172	Plastic	a3a2a5	0	0	true	false	rbxassetid://99021839393027			
+BlenderImports/Blender_VaultFrame/AccessFrame_Jambs_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessFrame_Jambs_Node/AccessFrame_Jambs	MeshPart		7568.608	7.848	46.846	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	5.294	5.294	0.216	Plastic	a3a2a5	0	0	true	false	rbxassetid://136129919217170			
+BlenderImports/Blender_VaultFrame/FrameBolts_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/FrameBolts_Node/FrameBolts	MeshPart		7578.335	5.201	59.823	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	5.402	5.402	0.092	Plastic	a3a2a5	0	0	true	false	rbxassetid://122342529548972			
+BlenderImports/Blender_VaultFrame/AccessDoor_LockScreen_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_LockScreen_Node/AccessDoor_LockScreen	MeshPart		7568.399	9.009	44.792	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.27	0.173	0.011	Plastic	a3a2a5	0	0	true	false	rbxassetid://91407109805330			
+BlenderImports/Blender_VaultFrame/HingeBrackets_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/HingeBrackets_Node/HingeBrackets	MeshPart		7579.707	5.201	61.535	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.648	4.727	2.08	Plastic	a3a2a5	0	0	true	false	rbxassetid://106714581429320			
+BlenderImports/Blender_VaultFrame/AccessDoor_Slab_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_Slab_Node/AccessDoor_Slab	MeshPart		7569.057	7.686	46.537	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	4.646	4.97	0.821	Plastic	a3a2a5	0	0	true	false	rbxassetid://80417005822928			
+BlenderImports/Blender_VaultFrame/AccessFrame_Hazard_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessFrame_Hazard_Node/AccessFrame_Hazard	MeshPart		7568.702	7.911	46.782	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	5.305	5.178	0.011	Plastic	a3a2a5	0	0	true	false	rbxassetid://123865098386874			
+BlenderImports/Blender_VaultFrame/AccessFrame_Pin_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessFrame_Pin_Node/AccessFrame_Pin	MeshPart		7570.908	7.699	48.279	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.367	4.835	0.367	Plastic	a3a2a5	0	0	true	false	rbxassetid://82942030172926			
+BlenderImports/Blender_VaultFrame/AccessDoor_Bands_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_Bands_Node/AccessDoor_Bands	MeshPart		7569.396	7.713	46.304	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	3.997	2.188	0.13	Plastic	a3a2a5	0	0	true	false	rbxassetid://130610440680174			
+BlenderImports/Blender_VaultFrame/AccessDoor_Plate_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_Plate_Node/AccessDoor_Plate	MeshPart		7569.409	9.603	46.294	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	1.512	0.297	0.032	Plastic	a3a2a5	0	0	true	false	rbxassetid://125001657531954			
+BlenderImports/Blender_VaultFrame/HingePin_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/HingePin_Node/HingePin	MeshPart		7580.501	5.201	60.856	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.594	4.964	0.594	Plastic	a3a2a5	0	0	true	false	rbxassetid://131210612525471			
+BlenderImports/Blender_VaultFrame/AccessFrame_Brackets_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessFrame_Brackets_Node/AccessFrame_Brackets	MeshPart		7570.508	7.713	48.554	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.27	4.673	1.08	Plastic	a3a2a5	0	0	true	false	rbxassetid://110487475310620			
+BlenderImports/Blender_VaultFrame/AccessDoor_LockBox_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_LockBox_Node/AccessDoor_LockBox	MeshPart		7568.354	8.955	44.823	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.378	0.513	0.097	Plastic	a3a2a5	0	0	true	false	rbxassetid://72808922168364			
+BlenderImports/Blender_VaultFrame/AccessDoor_HingeArms_Node	Model		7578.231	5.201	59.895	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677												PrimaryPart=
+BlenderImports/Blender_VaultFrame/AccessDoor_HingeArms_Node/AccessDoor_HingeArms	MeshPart		7570.732	7.686	48.052	0.5677	0	-0.8232	0	1	0	0.8232	0	0.5677	0.94	3.835	0.4	Plastic	a3a2a5	0	0	true	false	rbxassetid://113562604424372			
+BlenderImports/Climber_Blender	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1											Assistant:80f57290-f135-43b9-b841-d5afad9a4ba2	PrimaryPart=;BlenderAssetId=125963984882378;BlenderSource=C:/Users/mpeck/Documents/RobloxImports;Gallery=true;LayerModel=Blender_GLB
+BlenderImports/Climber_Blender/holster_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/holster_Node/holster	MeshPart		7621.999	5.557	52.926	1	0	0	0	1	0	0	0	1	0.492	1.434	0.792	Plastic	a3a2a5	0	0	true	false	rbxassetid://138691484960219			
+BlenderImports/Climber_Blender/knee_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/knee_Node/knee	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	0.694	0.744	0.741	Plastic	a3a2a5	0	0	true	false	rbxassetid://105831109434483			
+BlenderImports/Climber_Blender/pack_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/pack_Node/pack	MeshPart		7622	5.758	52.866	1	0	0	0	1	0	0	0	1	2.04	2.556	0.978	Plastic	a3a2a5	0	0	true	false	rbxassetid://100796972625547			
+BlenderImports/Climber_Blender/forearm_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/forearm_Node/forearm	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	0.612	6	0.565	Plastic	a3a2a5	0	0	true	false	rbxassetid://108254315080069			
+BlenderImports/Climber_Blender/thigh_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/thigh_Node/thigh	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	1.083	6	1.13	Plastic	a3a2a5	0	0	true	false	rbxassetid://86540099534981			
+BlenderImports/Climber_Blender/hand_r_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/hand_r_Node/hand_r	MeshPart		7622.063	5.524	52.93	1	0	0	0	1	0	0	0	1	0.638	0.6	0.351	Plastic	a3a2a5	0	0	true	false	rbxassetid://123094247690693			
+BlenderImports/Climber_Blender/belly_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/belly_Node/belly	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	1.791	6	1.206	Plastic	a3a2a5	0	0	true	false	rbxassetid://139806899836111			
+BlenderImports/Climber_Blender/strap_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/strap_Node/strap	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	0.276	6	0.072	Plastic	a3a2a5	0	0	true	false	rbxassetid://93191224910588			
+BlenderImports/Climber_Blender/elbow_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/elbow_Node/elbow	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	0.577	0.576	0.577	Plastic	a3a2a5	0	0	true	false	rbxassetid://119957904013191			
+BlenderImports/Climber_Blender/shin_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/shin_Node/shin	MeshPart		7622	5.5	52.886	1	0	0	0	1	0	0	0	1	0.73	6	0.866	Plastic	a3a2a5	0	0	true	false	rbxassetid://115306126915683			
+BlenderImports/Climber_Blender/belt_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/belt_Node/belt	MeshPart		7621.999	5.409	52.958	1	0	0	0	1	0	0	0	1	1.958	0.567	1.437	Plastic	a3a2a5	0	0	true	false	rbxassetid://81275570595263			
+BlenderImports/Climber_Blender/upper_arm_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/upper_arm_Node/upper_arm	MeshPart		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1	0.836	6	0.812	Plastic	a3a2a5	0	0	true	false	rbxassetid://107151238933668			
+BlenderImports/Climber_Blender/head_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/head_Node/head	MeshPart		7622	5.323	52.977	1	0	0	0	1	0	0	0	1	1.392	1.866	1.482	Plastic	a3a2a5	0	0	true	false	rbxassetid://75995253486895			
+BlenderImports/Climber_Blender/hand_l_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/hand_l_Node/hand_l	MeshPart		7621.936	5.524	52.932	1	0	0	0	1	0	0	0	1	0.638	0.6	0.351	Plastic	a3a2a5	0	0	true	false	rbxassetid://102442363179151			
+BlenderImports/Climber_Blender/pelvis_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/pelvis_Node/pelvis	MeshPart		7621.999	5.499	52.924	1	0	0	0	1	0	0	0	1	1.955	1.068	1.328	Plastic	a3a2a5	0	0	true	false	rbxassetid://117860858862248			
+BlenderImports/Climber_Blender/torso_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/torso_Node/torso	MeshPart		7622	5.5	52.973	1	0	0	0	1	0	0	0	1	2.56	6	1.4	Plastic	a3a2a5	0	0	true	false	rbxassetid://79627120827355			
+BlenderImports/Climber_Blender/boot_Node	Model		7621.999	5.5	52.926	1	0	0	0	1	0	0	0	1												PrimaryPart=
+BlenderImports/Climber_Blender/boot_Node/boot	MeshPart		7622	5.542	53.05	1	0	0	0	1	0	0	0	1	0.792	0.78	1.428	Plastic	a3a2a5	0	0	true	false	rbxassetid://71620781489592			

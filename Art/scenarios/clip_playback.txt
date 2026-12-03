@@ -22,7 +22,7 @@ shot idle_clip_looking               # a quarter of the loop on: the head has tu
 
 # 2. Walking: there's no walk clip, so the legs and arms are coded; standing again, the clip blends back in.
 hold forward
-wait 1
+wait 1.5                             # (1 when the shadow pass stepped the body twice a frame)
 expect player.rig.wrR.Y < 1.0
 shot walking_coded
 release all

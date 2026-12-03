@@ -1,0 +1,28 @@
+Scenario launcher.txt
+
+    31    0.517s  line 1   launcher                           no player
+    31    0.517s  line 3   wait 1.2                           no player
+   103    1.717s  line 4   PASS scene.type == LauncherScene   no player
+   103    1.717s  line 5   PASS scene.Focus == 0              no player
+   103    1.717s  line 6   shot opened                        no player
+   103    1.717s  line 8   press back                         no player
+   104    1.733s  line 9   wait 0.3                           no player
+   122    2.033s  line 10  PASS scene.Focus == 1              no player
+   122    2.033s  line 11  shot editor_focused                no player
+   122    2.033s  line 12  press back                         no player
+   123    2.050s  line 13  press back                         no player
+   124    2.067s  line 14  wait 0.3                           no player
+   142    2.367s  line 15  PASS scene.Focus == 0              no player
+   142    2.367s  line 16  press forward                      no player
+   143    2.383s  line 17  wait 0.3                           no player
+   161    2.683s  line 18  PASS scene.Focus == 2              no player
+   161    2.683s  line 19  press back                         no player
+   162    2.700s  line 20  wait 0.3                           no player
+   180    3.000s  line 22  press confirm                      no player
+   203    3.383s  line 23  PASS waituntil scene.type == GameScene: 22 frames player at 0.00 0.00 8.00, Grounded
+   203    3.383s  line 24  PASS game.LevelFile == test_level.json player at 0.00 0.00 8.00, Grounded
+   203    3.383s  line 25  wait 0.5                           player at 0.00 0.00 8.00, Grounded
+   233    3.883s  line 26  shot playing                       player at 0.00 0.00 8.00, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

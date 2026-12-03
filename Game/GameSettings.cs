@@ -231,7 +231,7 @@ public static class GameSettings
     public static float CameraCollisionPadding = 0.25f;
 
     // ---------- Aiming & shooting (per-weapon numbers live in Weapons.cs) ----------
-    public static float AimMoveSpeed = 2.6f;
+    public static float AimMoveSpeed = 1.15f;           // the mocap walk's own pace (FullBody.GunGait); 2.6 was a run's
     public static float AimTurnSharpness = 25f;
     public static float AimBlendSharpness = 12f;
     public static float AimCameraDistance = 2.2f;
@@ -299,7 +299,10 @@ public static class GameSettings
     public static float HandTwist = 0.8f;               // radians free forearms turn about their length, palms to the thighs (the model has no wrist bone; at 0 the backs of the hands faced forward)
     public static float ClipBounce = 0.4f;              // how much of a stride clip's hip bob plays (1 = as made: the jog's hips drop 25 cm a step, up to 5 cm a frame)
     public static int ClipSet = 0;                      // 0: Content/Animations (Mesh2Motion); 1: Animations/CMU (real motion capture) laid over it
-    public static bool FullSkeleton = true;           // the explorer on a full skeleton playing mocap clips as made, on the ground and in the air (Game/FullBody.cs)
+    public static float ForearmTwistShare = 0.7f;       // how much of a hand's roll the forearm takes (Game/FullBody.cs; 0 = all at the wrist)
+    public static bool ShowSkeleton = false;            // debug: draw the full skeleton over the body, joints coloured by how much of their range they use
+    public static bool ShowRawClip = false;             // debug: a blue copy beside him posed as the clips made it (no aiming, IK, grips or clamps)
+    public static bool FullSkeleton = true;         // the explorer on a full skeleton playing mocap clips as made, on the ground and in the air (Game/FullBody.cs)
     public static bool ClipAsMade = false;             // play the clips without the foot and elbow corrections (to compare with the source)
     public static float ClipJumpAmount = 0.9f;          // how strongly the jump and landing clips play (1 = as captured; the rest is the engine's calmer pose)
 

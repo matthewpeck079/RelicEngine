@@ -14,6 +14,7 @@ namespace RelicEngine.Editor;
 ///
 /// One command a line; # starts a comment. Times are in seconds, distances in meters.
 ///   level test_level.json       load a level (the first one is loaded before the script starts)
+///   launcher                    open the launcher (as the first line: the script starts there instead of a level)
 ///   at 3 0.05 -2  |  at spawn   stand the player's feet here, still
 ///   face 0 1                    turn the player to face this way (x z)
 ///   camera 180 0.25 3           hold the camera this many degrees round the player (0 behind, 90 their left,
@@ -60,6 +61,9 @@ public static class ScenarioRunner
     /// <summary>The level the script starts in, so the game can open straight into it.</summary>
     public static string? FirstLevel(string path)
         => Lines(path).Select(l => l.Words).FirstOrDefault(w => w[0] == "level" && w.Length > 1)?[1];
+
+    /// <summary>A script whose first line is "launcher" starts in the launcher (Game/LauncherScene.cs), not a level.</summary>
+    public static bool StartsInLauncher(string path) => Lines(path).FirstOrDefault().Words?[0] == "launcher";
 
     static IEnumerable<(int Number, string[] Words)> Lines(string path) => Parse(File.ReadAllLines(path));
 
@@ -187,6 +191,15 @@ public static class ScenarioRunner
                     yield return SettleFrames;
                     spawn = Game()?.TestPlayer?.Position ?? spawn;
                     Log($"level {file}");
+                    break;
+
+                case "launcher":
+                    if (app.CurrentScene is not LauncherScene)
+                    {
+                        app.ChangeScene(() => new LauncherScene());
+                        yield return 2;
+                    }
+                    Log("launcher");
                     break;
 
                 case "at":

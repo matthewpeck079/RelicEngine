@@ -1,0 +1,42 @@
+Edit-mode scene settings of the Roblox place (read 2026-12-03). Scripts such as JungleAtmosphere.lua and
+StoryClient.lua change lighting per chapter at runtime; these are only the starting values.
+
+Lighting (Technology: Future, from @RBX_OriginalTechnologyOnFileLoad = 3)
+  ClockTime = 16.6
+  GeographicLatitude = 0
+  Ambient = 0.27451, 0.27451, 0.27451
+  OutdoorAmbient = 0.517647, 0.52549, 0.556863
+  Brightness = 2.6
+  ColorShift_Top = 0, 0, 0
+  ColorShift_Bottom = 0, 0, 0
+  EnvironmentDiffuseScale = 0.6
+  EnvironmentSpecularScale = 0.6
+  ExposureCompensation = 0
+  FogColor = 0.752941, 0.752941, 0.752941
+  FogStart = 0
+  FogEnd = 100000
+  GlobalShadows = true
+  ShadowSoftness = 0.2
+Sky (Roblox default skybox textures, no custom ids)
+  SunAngularSize = 21
+  MoonAngularSize = 11
+  CelestialBodiesShown = true
+  StarCount = 3000
+Atmosphere
+  Density = 0.34
+  Offset = 0.18
+  Color = 0.768627, 0.815686, 0.878431
+  Decay = 0.439216, 0.478431, 0.556863
+  Glare = 0.25
+  Haze = 1.5
+Terrain water
+  WaterColor = 0.0470588, 0.329412, 0.360784
+  WaterReflectance = 1
+  WaterTransparency = 0.3
+  WaterWaveSize = 0.15
+  WaterWaveSpeed = 10
+  Decoration = true (grass blades on Grass/LeafyGrass)
+Terrain cells = 11361844 (heightmap in _terrain.txt)
+Terrain material colors: WoodPlanks=ac946c, Basalt=4b4a4a, Slate=585956, CrackedLava=ff1843, Concrete=989898, Limestone=fff3c0, Pavement=8f9087, Brick=8a6149, Cobblestone=868676, Rock=636466, Sandstone=947c5f, Grass=6f7e3e, LeafyGrass=6a8640, Sand=cfcba7, Snow=ebfdff, Mud=797062, Ground=8c8268, Asphalt=505454, Salt=fffffe, Ice=ccd2df, Glacier=dde4e5
+Workspace.Gravity = 196.2 studs/s^2
+SoundService: no Sound instances.

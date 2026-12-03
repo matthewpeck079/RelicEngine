@@ -16,7 +16,8 @@ ART = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.normpath(os.path.join(ART, "..", "Content", "Models"))
 SRC = glob.glob(os.path.join(ART, "mocap", "quaternius", "**", "AnimationLibrary_Godot_Standard.glb"), recursive=True)
 CLIPS = {   # game name: Quaternius action
-    "idle": "Idle_Loop", "walk": "Walk_Loop", "jog": "Jog_Fwd_Loop", "sprint": "Sprint_Loop",
+    # walk: the upright one (Walk_Loop is a hunched, head-down, bent-knee shuffle on the mannequin itself).
+    "idle": "Idle_Loop", "walk": "Walk_Formal_Loop", "jog": "Jog_Fwd_Loop", "sprint": "Sprint_Loop",
     "jump_start": "Jump_Start", "jump": "Jump_Loop", "land": "Jump_Land",
     "pistol_aim": "Pistol_Aim_Neutral",   # the upper body's two-handed pistol stance, laid over the legs' clip
     "rifle_aim": "rifle_hold",            # the AK's: Mesh2Motion's rifle-idle, copied onto the Quaternius skeleton first
@@ -28,7 +29,10 @@ COPIED = {"rifle_hold": "rifle-idle", "rifle_walk_src": "rifle-walk", "rifle_run
 # Feet keep the source's own rest angle, so they copy its turn from rest rather than its exact angle: Quaternius'
 # foot slopes down from a high ankle, the explorer's boot is flat under a low one, and pointing the boot like the
 # source's foot sank its toes 4 cm into the ground.
-AS_TURN = ("DEF-foot.L", "DEF-toe.L", "DEF-foot.R", "DEF-toe.R")
+AS_TURN = ("DEF-foot.L", "DEF-toe.L", "DEF-foot.R", "DEF-toe.R",
+           # The collarbones too: the explorer's lie at another angle from the mannequin's, and copying the exact angle
+           # swung them 20-30 degrees up standing (54 aiming), carrying the shoulder joints off the body.
+           "DEF-shoulder.L", "DEF-shoulder.R")
 # The Survival Character's (Epic) finger bones -> Quaternius'.
 FINGERS = {}
 for s, S in (("l", "L"), ("r", "R")):

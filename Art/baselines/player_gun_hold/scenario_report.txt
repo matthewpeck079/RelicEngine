@@ -9,7 +9,7 @@ Scenario player_gun_hold.txt
     35    0.583s  line 13  press weapon1                      player at 0.00 0.00 8.00, Grounded
     36    0.600s  line 14  hold aim                           player at 0.00 0.00 8.00, Grounded
     37    0.617s  line 15  wait 0.4                           player at 0.00 0.00 8.00, Grounded
-    61    1.017s  line 16  get player.rig.Pose.ElbowFlare = 0.0437 player at 0.00 0.00 8.00, Grounded
+    61    1.017s  line 16  get player.rig.Pose.ElbowFlare = 0.0377 player at 0.00 0.00 8.00, Grounded
     61    1.017s  line 17  PASS player.rig.Pose.ElbowFlare < 0.12 player at 0.00 0.00 8.00, Grounded
     61    1.017s  line 18  PASS player.rig.handTwist < 0.05   player at 0.00 0.00 8.00, Grounded
     61    1.017s  line 19  PASS player.full.layer == pistol_aim player at 0.00 0.00 8.00, Grounded
@@ -24,7 +24,7 @@ Scenario player_gun_hold.txt
    108    1.800s  line 29  press weapon2                      player at 0.00 0.00 8.00, Grounded
    109    1.817s  line 30  hold aim                           player at 0.00 0.00 8.00, Grounded
    110    1.833s  line 31  wait 0.4                           player at 0.00 0.00 8.00, Grounded
-   134    2.233s  line 32  get player.rig.Pose.ElbowFlare = 0.0572 player at 0.00 0.00 8.00, Grounded
+   134    2.233s  line 32  get player.rig.Pose.ElbowFlare = 0.0656 player at 0.00 0.00 8.00, Grounded
    134    2.233s  line 33  PASS player.rig.Pose.ElbowFlare < 0.17 player at 0.00 0.00 8.00, Grounded
    134    2.233s  line 34  PASS player.full.layer == rifle_aim player at 0.00 0.00 8.00, Grounded
    134    2.233s  line 35  press fire                         player at 0.00 0.00 8.00, Grounded

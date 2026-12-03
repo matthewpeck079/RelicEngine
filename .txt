@@ -1,0 +1,60 @@
+[Lighting]
+ClockTime=16.6 (TimeOfDay 16:36:00)
+GeographicLatitude=0
+Ambient=#464646
+OutdoorAmbient=#84868e
+Brightness=2.6
+ColorShift_Bottom=#000000
+ColorShift_Top=#000000
+EnvironmentDiffuseScale=0.6
+EnvironmentSpecularScale=0.6
+ExposureCompensation=0
+FogColor=#c0c0c0
+FogStart=0
+FogEnd=100000
+GlobalShadows=true
+ShadowSoftness=0.2
+LightingStyle=Soft
+Technology=NOT READABLE from plugin context; attribute RBX_OriginalTechnologyOnFileLoad=3 (3 = Future), RBX_LightingTechnologyUnifiedMigration=true
+[Sky]
+SkyboxBk=rbxasset://textures/sky/sky512_bk.tex
+SkyboxDn=rbxasset://textures/sky/sky512_dn.tex
+SkyboxFt=rbxasset://textures/sky/sky512_ft.tex
+SkyboxLf=rbxasset://textures/sky/sky512_lf.tex
+SkyboxRt=rbxasset://textures/sky/sky512_rt.tex
+SkyboxUp=rbxasset://textures/sky/sky512_up.tex
+CelestialBodiesShown=true
+StarCount=3000
+SunAngularSize=21
+MoonAngularSize=11
+SunTextureId=rbxasset://sky/sun.jpg
+MoonTextureId=rbxasset://sky/moon.jpg
+[Atmosphere]
+Density=0.34
+Offset=0.18
+Color=#c4d0e0
+Decay=#707a8e
+Glare=0.25
+Haze=1.5
+(Lighting has only Sky and Atmosphere as children; no ColorCorrection/Bloom/etc.)
+[Workspace]
+Gravity=196.2
+FallenPartsDestroyHeight=-150
+StreamingEnabled=true
+AirDensity=0.0012
+GlobalWind=7.550866603851318, 0, 2.642803192138672
+[Terrain]
+HasVoxels=true, Terrain:CountCells()=11361844 (ReadVoxels on a 1024x512x1024 box rejected as too large; terrain NOT dumped)
+WaterColor=#0c545c
+WaterReflectance=1
+WaterTransparency=0.3
+WaterWaveSize=0.15
+WaterWaveSpeed=10
+Decoration=true
+MaxExtents=-32000,-32000,-32000 .. 32000,32000,32000
+[SoundService]
+AmbientReverb=NoReverb
+DistanceFactor=3.33
+DopplerScale=1
+RolloffScale=1
+No Sound instances under SoundService or directly in Workspace (ambient sounds, if any, are Sound rows in the per-child tsv files).

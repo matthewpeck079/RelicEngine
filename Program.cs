@@ -5,7 +5,8 @@ using RelicEngine.Game;
 using static Raylib_cs.Raylib;
 
 // One program, two tools: RelicEngine.exe is the game, RelicEditor.exe (the same file, renamed by
-// build-exe.bat) is the level editor. "--editor" also opens the editor.
+// build-exe.bat) is the level editor. "--editor" also opens the editor. The game opens on its launcher
+// (Game/LauncherScene.cs): Play, Level editor, Quit. "--launcher" opens it too (with --set, say).
 //
 // Tools (all run without a window and quit, except --replay --show):
 //   --shots <folder> [--play level.json]    pictures of the editor, or of a level
@@ -110,6 +111,10 @@ Recorder.Enabled = selftest == null && scenario == null && map == null && models
 bool editor = selftest != null || map != null
               || play == null && poses == null && models == null && recording == null
                  && (args.Contains("--editor") || exeName.Contains("Editor", StringComparison.OrdinalIgnoreCase));
+// A plain start of the game (no tool, level or editor) opens the launcher (Game/LauncherScene.cs); so does a
+// scenario whose first line is "launcher". Recording starts in GameScene, so replays never include it.
+bool launcher = args.Length == 0 && !editor || args.Contains("--launcher") && shots == null && play == null
+                || scenario != null && ScenarioRunner.StartsInLauncher(scenario);
 
 // The fuzz bot plays in a small window: drawing is most of a frame's cost, and nobody looks at it.
 // (The camera follows the player while drawing, so drawing can't be skipped.)
@@ -157,6 +162,7 @@ try
         if (poses != null) return new PoseSheetScene();
         if (models != null) return new ModelViewerScene(Arg("--only"));
         if (recording != null) return GameScene.FromRecording(recording);
+        if (launcher) return new LauncherScene();
         return editor ? new EditorScene() : new GameScene(play ?? GameConfig.Current.StartLevel);
     });
 }

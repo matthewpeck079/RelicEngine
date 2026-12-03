@@ -14,6 +14,9 @@ shot standing
 hold forward
 wait 1
 expect player.full.clip == jog
+# The planted foot stays put (FullBody.Unstep, Player.Draw3D's once-a-frame step): before, raylib held each 24 fps
+# key for 2-3 frames and the shadow pass stepped the clip a second time each frame; the foot skated at 4.7 m/s.
+expect player.full.toeSlideAvg < 0.6
 shot jogging
 hold run
 wait 1
@@ -32,14 +35,24 @@ release all
 wait 0.8
 expect player.full.clip == idle
 
-# Walking with a gun out (aiming paces at 2.6 m/s): the crouched mocap gun walk/run under the hold, not the plain
-# walk played 2.3 times too fast (a goofy shuffle under a still gun).
+# Walking while aiming: the upright mocap walk under the hold, at the walk's own pace (AimMoveSpeed 1.15). Before, the
+# 2.6 m/s aim pace was a run's: the crouched Mesh2Motion gun run, high-kneed and squatting (and before that, the plain
+# walk played 2.3 times too fast, a goofy shuffle under a still gun).
 press weapon1
 hold aim
 wait 0.3
 hold forward
 wait 1
-expect player.full.clip == gun_run
+expect player.full.clip == walk
 expect player.full.layer == pistol_aim
+get player.full.hipsY
+expect player.full.hipsY > 0.85             # upright, not crouched
+get player.full.toeSlideAvg
+expect player.full.toeSlideAvg < 0.6        # still planted over everything so far
 shot gun_walk
 release all
+
+# No joint bends past a human range (FullBody.JointLimit; the clamp catches the rest): what had to be cut back over
+# this whole run stays small (a finger fading out of a grip overshoots ~20 for a frame; the clamp cuts it). (Collarbones swung 54 degrees up, fingertips 174 in cross-fades, the AK's support
+# wrist 130 and its trigger finger 138, before.)
+expect player.full.maxOver < 25

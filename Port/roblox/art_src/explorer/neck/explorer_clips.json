@@ -1,0 +1,51 @@
+{
+ "idle": {
+  "frames": 61,
+  "length": 2.5,
+  "bones": 49
+ },
+ "walk": {
+  "frames": 33,
+  "length": 1.3333333333333333,
+  "bones": 51,
+  "speed": 2.868
+ },
+ "jog": {
+  "frames": 23,
+  "length": 0.9166666666666666,
+  "bones": 51,
+  "speed": 6.943
+ },
+ "sprint": {
+  "frames": 17,
+  "length": 0.6666666666666666,
+  "bones": 51,
+  "speed": 8.78
+ },
+ "jump_start": {
+  "frames": 33,
+  "length": 1.3333333333333333,
+  "bones": 49,
+  "pushoff": 0.25
+ },
+ "jump": {
+  "frames": 61,
+  "length": 2.5,
+  "bones": 47
+ },
+ "land": {
+  "frames": 31,
+  "length": 1.25,
+  "bones": 51
+ },
+ "pistol_idle": {
+  "frames": 41,
+  "length": 1.6666666666666667,
+  "bones": 38
+ },
+ "pistol_aim": {
+  "frames": 5,
+  "length": 0.16666666666666666,
+  "bones": 38
+ }
+}

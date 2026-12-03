@@ -1,0 +1,219 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+Old Companion	Model		4110.513	3.492	-36.741	1	0	0	0	1	0	0	0	1												PrimaryPart=Old Companion/HumanoidRootPart
+Old Companion/LowerTorso	MeshPart		4110.511	5.672	-36.702	1	0	0	0	1	0	0	0	1	1.265	0.733	0.958	Plastic	a3a2a5	0	0	false	true	rbxassetid://117717468280737			
+Old Companion/LowerTorso/WaistBackAttachment	Attachment		4110.519	5.892	-36.256	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/WaistBackAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.007624790538102388, 0.22049032151699066, 0.44630613923072815
+Old Companion/LowerTorso/WaistCenterAttachment	Attachment		4110.517	5.831	-36.716	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/WaistCenterAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.006355055142194033, 0.1586000919342041, -0.013494273647665977
+Old Companion/LowerTorso/RootRigAttachment	Attachment		4110.515	5.697	-36.702	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/RootRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.004212822765111923, 0.02535279095172882, 0.0005639269948005676
+Old Companion/LowerTorso/LeftHipRigAttachment	Attachment		4110.18	5.494	-36.734	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/LeftHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.3304373025894165, -0.1779317408800125, -0.031774476170539856
+Old Companion/LowerTorso/WaistFrontAttachment	Attachment		4110.516	5.769	-37.176	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/WaistFrontAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00508531928062439, 0.09670987725257874, -0.4732946753501892
+Old Companion/LowerTorso/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://85774914329112		Normal=;Metal=rbxassetid://117499348191202;Rough=rbxassetid://94236374501491;Alpha=Overlay
+Old Companion/LowerTorso/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LowerTorso/WaistRigAttachment	Attachment		4110.514	6.139	-36.681	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/WaistRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.003469897899776697, 0.4671594500541687, 0.02158264070749283
+Old Companion/LowerTorso/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.2650188207626343, 0.7333632707595825, 0.9576897621154785
+Old Companion/LowerTorso/RightHipRigAttachment	Attachment		4110.849	5.504	-36.725	1	0	0	0	1	0	0	0	1												
+Old Companion/LowerTorso/RightHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3384791612625122, -0.1676856279373169, -0.02311328612267971
+Old Companion/Head	MeshPart		4110.514	8.139	-36.749	1	0	0	0	1	0	0	0	1	0.624	1.091	0.774	Plastic	a3a2a5	0	0	false	true	rbxassetid://75543925234219			
+Old Companion/Head/NeckRigAttachment	Attachment		4110.516	7.774	-36.641	1	0	0	0	1	0	0	0	1												
+Old Companion/Head/NeckRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00190665852278471, -0.36486196517944336, 0.10772877931594849
+Old Companion/Head/FaceCenterAttachment	Attachment		4110.523	8.208	-36.785	1	0	0	0	1	0	0	0	1												
+Old Companion/Head/FaceCenterAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.009270462207496166, 0.0687713623046875, -0.03683578595519066
+Old Companion/Head/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://121349476480192		Normal=;Metal=rbxassetid://120089000381676;Rough=rbxassetid://112237201853570;Alpha=Overlay
+Old Companion/Head/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/Head/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.6243297457695007, 1.0911508798599243, 0.773645281791687
+Old Companion/Head/HairAttachment	Attachment		4110.532	8.683	-36.785	1	0	0	0	1	0	0	0	1												
+Old Companion/Head/HairAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.018364734947681427, 0.5441927909851074, -0.03683578595519066
+Old Companion/Head/FaceFrontAttachment	Attachment		4110.511	8.19	-37.113	1	0	0	0	1	0	0	0	1												
+Old Companion/Head/FaceFrontAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.0028876664582639933, 0.051093339920043945, -0.3646928071975708
+Old Companion/Head/HatAttachment	Attachment		4110.532	8.683	-36.785	1	0	0	0	1	0	0	0	1												
+Old Companion/Head/HatAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.018364734947681427, 0.5441927909851074, -0.03683578595519066
+Old Companion/Humanoid/BodyHeightScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Old Companion/Humanoid/BodyWidthScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Old Companion/Humanoid/HeadScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Old Companion/Humanoid/BodyDepthScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1
+Old Companion/Humanoid/BodyTypeScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0
+Old Companion/Humanoid/BodyProportionScale	NumberValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0
+Old Companion/RightFoot	MeshPart		4110.877	2.924	-36.757	1	0	0	0	1	0	0	0	1	0.536	0.48	1.131	Plastic	a3a2a5	0	0	false	false	rbxassetid://114632743390558			
+Old Companion/RightFoot/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://107633947758068		Normal=;Metal=rbxassetid://106983434973590;Rough=rbxassetid://91063835900272;Alpha=Overlay
+Old Companion/RightFoot/RightFootAttachment	Attachment		4110.901	2.737	-36.679	1	0	0	0	1	0	0	0	1												
+Old Companion/RightFoot/RightFootAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.024021267890930176, -0.1865389347076416, 0.07825403660535812
+Old Companion/RightFoot/RightAnkleRigAttachment	Attachment		4110.849	3.148	-36.459	1	0	0	0	1	0	0	0	1												
+Old Companion/RightFoot/RightAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.027738898992538452, 0.22371172904968262, 0.2978954315185547
+Old Companion/RightFoot/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5362668633460999, 0.47951722145080566, 1.1314303874969482
+Old Companion/RightFoot/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftFoot	MeshPart		4110.157	2.919	-36.759	1	0	0	0	1	0	0	0	1	0.538	0.472	1.132	Plastic	a3a2a5	0	0	false	false	rbxassetid://139572165390395			
+Old Companion/LeftFoot/LeftAnkleRigAttachment	Attachment		4110.18	3.146	-36.46	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftFoot/LeftAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.02326539158821106, 0.2267446517944336, 0.29887375235557556
+Old Companion/LeftFoot/LeftFootAttachment	Attachment		4110.136	2.74	-36.67	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftFoot/LeftFootAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.020945996046066284, -0.17910122871398926, 0.08849227428436279
+Old Companion/LeftFoot/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftFoot/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5380240678787231, 0.4723086357116699, 1.1324375867843628
+Old Companion/LeftFoot/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://78844870182330		Normal=;Metal=rbxassetid://110540800784492;Rough=rbxassetid://135022547507083;Alpha=Overlay
+Old Companion/RightHand	MeshPart		4112.616	6.143	-36.962	1	0	0	0	1	0	0	0	1	0.524	0.557	0.488	Plastic	a3a2a5	0	0	false	false	rbxassetid://90557789795785			
+Old Companion/RightHand/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://93276378305497		Normal=;Metal=rbxassetid://90846797068243;Rough=rbxassetid://139538572205325;Alpha=Overlay
+Old Companion/RightHand/RightGripAttachment	Attachment		4112.647	6.081	-37.05	0.6085	0	-0.7935	0.7935	0	0.6085	0	-1	0												
+Old Companion/RightHand/RightGripAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.030958175659179688, -0.06162405014038086, -0.08805921673774719
+Old Companion/RightHand/RightWristRigAttachment	Attachment		4112.407	6.347	-36.826	1	0	0	0	1	0	0	0	1												
+Old Companion/RightHand/RightWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.20888328552246094, 0.20419269800186157, 0.1362048089504242
+Old Companion/RightHand/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5237958431243896, 0.5573076009750366, 0.4877092242240906
+Old Companion/RightHand/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftHand	MeshPart		4108.412	6.134	-36.957	1	0	0	0	1	0	0	0	1	0.529	0.543	0.488	Plastic	a3a2a5	0	0	false	false	rbxassetid://110105878211743			
+Old Companion/LeftHand/LeftWristRigAttachment	Attachment		4108.616	6.351	-36.823	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftHand/LeftWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.2039121389389038, 0.21686559915542603, 0.13464587926864624
+Old Companion/LeftHand/LeftGripAttachment	Attachment		4108.356	6.099	-37.007	0.6045	0	0.7966	-0.7966	0	0.6045	0	-1	0												
+Old Companion/LeftHand/LeftGripAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.0562741756439209, -0.035408735275268555, -0.049796029925346375
+Old Companion/LeftHand/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.529044508934021, 0.5430706739425659, 0.4880306124687195
+Old Companion/LeftHand/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftHand/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://128051490827148		Normal=;Metal=rbxassetid://125185262307558;Rough=rbxassetid://116351225887155;Alpha=Overlay
+Old Companion/RightLowerArm	MeshPart		4112.091	6.593	-36.649	1	0	0	0	1	0	0	0	1	0.772	0.696	0.621	Plastic	a3a2a5	0	0	false	false	rbxassetid://112468627838640			
+Old Companion/RightLowerArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://72199060147338		Normal=;Metal=rbxassetid://134038550213383;Rough=rbxassetid://107521966245298;Alpha=Overlay
+Old Companion/RightLowerArm/RightWristRigAttachment	Attachment		4112.408	6.347	-36.826	1	0	0	0	1	0	0	0	1												
+Old Companion/RightLowerArm/RightWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.3166999816894531, -0.24652278423309326, -0.17629659175872803
+Old Companion/RightLowerArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7718576192855835, 0.6963541507720947, 0.6208640336990356
+Old Companion/RightLowerArm/RightElbowRigAttachment	Attachment		4111.83	6.79	-36.573	1	0	0	0	1	0	0	0	1												
+Old Companion/RightLowerArm/RightElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.2605133056640625, 0.19613194465637207, 0.07636326551437378
+Old Companion/RightLowerArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/RightUpperArm	MeshPart		4111.59	7.094	-36.567	1	0	0	0	1	0	0	0	1	0.835	1.082	0.657	Plastic	a3a2a5	0	0	false	false	rbxassetid://115175149779156			
+Old Companion/RightUpperArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://116176745540646		Normal=;Metal=rbxassetid://112822889228489;Rough=rbxassetid://87797054543555;Alpha=Overlay
+Old Companion/RightUpperArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.8349663019180298, 1.0818296670913696, 0.6570329666137695
+Old Companion/RightUpperArm/RightElbowRigAttachment	Attachment		4111.83	6.79	-36.573	1	0	0	0	1	0	0	0	1												
+Old Companion/RightUpperArm/RightElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.24026751518249512, -0.30462849140167236, -0.005685716867446899
+Old Companion/RightUpperArm/RightShoulderAttachment	Attachment		4111.371	7.519	-36.562	1	0	0	0	1	0	0	0	1												
+Old Companion/RightUpperArm/RightShoulderAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.21914350986480713, 0.424723744392395, 0.005248203873634338
+Old Companion/RightUpperArm/RightShoulderRigAttachment	Attachment		4111.204	7.29	-36.556	1	0	0	0	1	0	0	0	1												
+Old Companion/RightUpperArm/RightShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.3864195942878723, 0.1955549716949463, 0.011465877294540405
+Old Companion/RightUpperArm/RightShoulderRigAttachment/JointRotation	Attachment		4111.204	7.29	-36.556	0	1	0	-1	0	0	0	0	1												
+Old Companion/RightUpperArm/RightShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.3864195942878723, 0.1955549716949463, 0.011465877294540405
+Old Companion/RightUpperArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftLowerArm	MeshPart		4108.906	6.607	-36.643	1	0	0	0	1	0	0	0	1	0.79	0.712	0.6	Plastic	a3a2a5	0	0	false	false	rbxassetid://83690903544379			
+Old Companion/LeftLowerArm/LeftWristRigAttachment	Attachment		4108.616	6.351	-36.823	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftLowerArm/LeftWristRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.2894970178604126, -0.25560951232910156, -0.17996585369110107
+Old Companion/LeftLowerArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7896952629089355, 0.712290346622467, 0.6002058982849121
+Old Companion/LeftLowerArm/LeftElbowRigAttachment	Attachment		4109.192	6.788	-36.581	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftLowerArm/LeftElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.2868291139602661, 0.18171703815460205, 0.06201190501451492
+Old Companion/LeftLowerArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftLowerArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://122822807440094		Normal=;Metal=rbxassetid://108447117794442;Rough=rbxassetid://126698569867678;Alpha=Overlay
+Old Companion/RightLowerLeg	MeshPart		4110.85	3.746	-36.613	1	0	0	0	1	0	0	0	1	0.536	1.308	0.843	Plastic	a3a2a5	0	0	false	false	rbxassetid://82558852082007			
+Old Companion/RightLowerLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://120288732916580		Normal=;Metal=rbxassetid://89139867247916;Rough=rbxassetid://102543435639881;Alpha=Overlay
+Old Companion/RightLowerLeg/RightAnkleRigAttachment	Attachment		4110.849	3.148	-36.459	1	0	0	0	1	0	0	0	1												
+Old Companion/RightLowerLeg/RightAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.001008063554763794, -0.598696231842041, 0.15347816050052643
+Old Companion/RightLowerLeg/RightKneeRigAttachment	Attachment		4110.849	4.343	-36.673	1	0	0	0	1	0	0	0	1												
+Old Companion/RightLowerLeg/RightKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.001008063554763794, 0.5971533060073853, -0.060235217213630676
+Old Companion/RightLowerLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5360661745071411, 1.307641863822937, 0.8425958156585693
+Old Companion/RightLowerLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftLowerLeg	MeshPart		4110.185	3.761	-36.613	1	0	0	0	1	0	0	0	1	0.535	1.346	0.842	Plastic	a3a2a5	0	0	false	false	rbxassetid://106270487202439			
+Old Companion/LeftLowerLeg/LeftAnkleRigAttachment	Attachment		4110.18	3.146	-36.46	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftLowerLeg/LeftAnkleRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.004482477903366089, -0.6154417991638184, 0.15288716554641724
+Old Companion/LeftLowerLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.5346219539642334, 1.3419337272644043, 0.8423463702201843
+Old Companion/LeftLowerLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://84044529307582		Normal=;Metal=rbxassetid://81243499135375;Rough=rbxassetid://94309194633094;Alpha=Overlay
+Old Companion/LeftLowerLeg/LeftKneeRigAttachment	Attachment		4110.18	4.337	-36.674	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftLowerLeg/LeftKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.004482477903366089, 0.5757405757904053, -0.061902739107608795
+Old Companion/LeftLowerLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/InitialPoses/RightUpperArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.689298153, 1.15058708, 0.124859758, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightUpperArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.689298153, 1.15058708, 0.124859758, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightLowerArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.626687109, -0.500183463, -0.0171515942, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/UpperTorso_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.000742924633, 0.441806644, 0.0210187137, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightLowerArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.31704092, 1.10489929, 0.168119475, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/RightHand_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.89425421, 0.662244558, -0.0845403746, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/UpperTorso_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.000742924633, 0.441806644, 0.0210187137, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightLowerArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.626687109, -0.500183463, -0.0171515942, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LowerTorso_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00179859612, 0.0126890829, 0.039392598, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LowerTorso_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, 0, 0, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightHand_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.577213287, -0.442654729, -0.252659857, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LowerTorso_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, 0, 0, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightHand_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.577213287, -0.442654729, -0.252659857, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightUpperLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.336064935, -0.180349335, 0.0157153849, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LeftUpperLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.334650129, -0.203284532, -0.0323384032, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightUpperLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.334266335, -0.193038419, -0.0236772131, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftUpperLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.332851529, -0.190595448, 0.00705419527, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/RightUpperLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.334266335, -0.193038419, -0.0236772131, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftLowerLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.332851529, -1.34777379, 0.066651158, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/RightLowerLeg_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.336064935, -1.3412019, 0.0679142177, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LeftUpperLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.334650129, -0.203284532, -0.0323384032, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftLowerLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.1571784, 0.0595969632, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightLowerLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.16085255, 0.0521988347, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftLowerLeg_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.1571784, 0.0595969632, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightLowerLeg_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.16085255, 0.0521988347, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftFoot_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.19118237, 0.214789897, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/RightFoot_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.336064935, -2.53705144, 0.281627595, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LeftFoot_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.332851529, -2.53895617, 0.281441063, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/RightFoot_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.19584954, 0.213713378, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/UpperTorso_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00105567148, 0.454495728, 0.0604113117, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/RightFoot_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.19584954, 0.213713378, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftFoot_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0, -1.19118237, 0.214789897, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/Head_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00141210516, 1.63506699, 0.0397772864, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/Head_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00246777665, 2.08956265, 0.100188598, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/Head_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.00141210516, 1.63506699, 0.0397772864, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftUpperArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.715581954, 1.14443779, 0.122131668, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftUpperArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.714526296, 1.59893358, 0.18254298, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LeftLowerArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-1.32027495, 1.1036278, 0.160295933, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LeftUpperArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.715581954, 1.14443779, 0.122131668, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftLowerArm_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.605748653, -0.495305777, -0.0222470462, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftLowerArm_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.605748653, -0.495305777, -0.0222470462, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftHand_Original	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.576326132, -0.43732655, -0.241977751, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/InitialPoses/LeftHand_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-1.89660108, 0.66630125, -0.0816818252, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/RightUpperArm_Composited	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.690353811, 1.60508275, 0.185271069, 1, 1.22464685e-16, -1.22464685e-16, -1.22464685e-16, 1, -1.22464685e-16, 1.22464685e-16, 1.22464685e-16, 1
+Old Companion/InitialPoses/LeftHand_Initial	CFrameValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.576326132, -0.43732655, -0.241977751, 1, 1.4997599e-32, 0, 1.4997599e-32, 1, 0, 0, 0, 1
+Old Companion/UpperTorso	MeshPart		4109.749	6.954	-36.689	1	0	0	0	1	0	0	0	1	3.017	2.057	1.063	Plastic	a3a2a5	0	0	false	true	rbxassetid://129902221927571			
+Old Companion/UpperTorso/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/UpperTorso/RightShoulderRigAttachment	Attachment		4111.203	7.29	-36.556	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/RightShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.4547876119613647, 0.3354107141494751, 0.1331297606229782
+Old Companion/UpperTorso/RightShoulderRigAttachment/JointRotation	Attachment		4111.203	7.29	-36.556	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/RightShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.4547876119613647, 0.3354107141494751, 0.1331297606229782
+Old Companion/UpperTorso/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=3.0166916847229004, 2.0565857887268066, 1.0633994340896606
+Old Companion/UpperTorso/LeftShoulderRigAttachment	Attachment		4109.798	7.284	-36.559	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/LeftShoulderRigAttachment/JointRotation	Attachment		4109.798	7.284	-36.559	-1	0	0	0	1	0	0	0	-1												
+Old Companion/UpperTorso/LeftShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.04990750551223755, 0.32926154136657715, 0.13040167093276978
+Old Companion/UpperTorso/LeftShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.04990750551223755, 0.32926154136657715, 0.13040167093276978
+Old Companion/UpperTorso/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://84346293145149		Normal=;Metal=rbxassetid://115029394405120;Rough=rbxassetid://122350981963622;Alpha=Overlay
+Old Companion/UpperTorso/NeckRigAttachment	Attachment		4110.516	7.774	-36.641	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/NeckRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7669015526771545, 0.8198906183242798, 0.04804728925228119
+Old Companion/UpperTorso/BodyBackAttachment	Attachment		4110.521	7.111	-36.158	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/BodyBackAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7717518210411072, 0.15718138217926025, 0.5307015180587769
+Old Companion/UpperTorso/LeftCollarAttachment	Attachment		4110.048	7.713	-36.631	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/LeftCollarAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.29980888962745667, 0.758792519569397, 0.05800298601388931
+Old Companion/UpperTorso/BodyFrontAttachment	Attachment		4110.503	6.94	-37.181	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/BodyFrontAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.754948079586029, -0.0139390230178833, -0.4916142225265503
+Old Companion/UpperTorso/NeckAttachment	Attachment		4110.501	7.803	-36.628	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/NeckAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7530621886253357, 0.8483585119247437, 0.06049363315105438
+Old Companion/UpperTorso/RightCollarAttachment	Attachment		4110.964	7.714	-36.646	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/RightCollarAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=1.2152016162872314, 0.7593883275985718, 0.042785562574863434
+Old Companion/UpperTorso/WaistRigAttachment	Attachment		4110.514	6.139	-36.681	1	0	0	0	1	0	0	0	1												
+Old Companion/UpperTorso/WaistRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7654894590377808, -0.8151763081550598, 0.008270002901554108
+Old Companion/LeftUpperArm	MeshPart		4109.454	7.091	-36.558	1	0	0	0	1	0	0	0	1	0.792	1.084	0.637	Plastic	a3a2a5	0	0	false	false	rbxassetid://130437699151099			
+Old Companion/LeftUpperArm/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.7917017936706543, 1.0840399265289307, 0.6370069980621338
+Old Companion/LeftUpperArm/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://120463302417053		Normal=;Metal=rbxassetid://71083020133310;Rough=rbxassetid://85895479403720;Alpha=Overlay
+Old Companion/LeftUpperArm/LeftElbowRigAttachment	Attachment		4109.192	6.788	-36.581	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftUpperArm/LeftElbowRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.2611072063446045, -0.3031597137451172, -0.022951871156692505
+Old Companion/LeftUpperArm/LeftShoulderRigAttachment	Attachment		4109.798	7.284	-36.559	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftUpperArm/LeftShoulderRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.34464144706726074, 0.19214606285095215, -0.0007048249244689941
+Old Companion/LeftUpperArm/LeftShoulderRigAttachment/JointRotation	Attachment		4109.798	7.284	-36.559	0	-1	0	-1	0	0	0	0	-1												
+Old Companion/LeftUpperArm/LeftShoulderRigAttachment/JointRotation/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.34464144706726074, 0.19214606285095215, -0.0007048249244689941
+Old Companion/LeftUpperArm/LeftShoulderAttachment	Attachment		4109.659	7.526	-36.581	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftUpperArm/LeftShoulderAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.2054140567779541, 0.4347188472747803, -0.02292095124721527
+Old Companion/LeftUpperArm/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/RightUpperLeg	MeshPart		4110.823	4.309	-36.696	1	0	0	0	1	0	0	0	1	0.688	2.691	0.886	Plastic	a3a2a5	0	0	false	false	rbxassetid://121779566611022			
+Old Companion/RightUpperLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://99182945892245		Normal=;Metal=rbxassetid://87714718212011;Rough=rbxassetid://86400199084057;Alpha=Overlay
+Old Companion/RightUpperLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/RightUpperLeg/RightHipRigAttachment	Attachment		4110.849	5.504	-36.725	1	0	0	0	1	0	0	0	1												
+Old Companion/RightUpperLeg/RightHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.025751560926437378, 1.1953691244125366, -0.02915867231786251
+Old Companion/RightUpperLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.6884141564369202, 2.691220760345459, 0.8860459327697754
+Old Companion/RightUpperLeg/RightKneeRigAttachment	Attachment		4110.849	4.343	-36.673	1	0	0	0	1	0	0	0	1												
+Old Companion/RightUpperLeg/RightKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.025751560926437378, 0.03451657295227051, 0.023040160536766052
+Old Companion/HumanoidRootPart	Part	Block	4110.513	6.494	-36.741	1	0	0	0	1	0	0	0	1	2	2	1	Plastic	a3a2a5	1	0	false	true				
+Old Companion/HumanoidRootPart/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=2, 2, 1
+Old Companion/HumanoidRootPart/RootRigAttachment	Attachment		4110.515	5.697	-36.702	1	0	0	0	1	0	0	0	1												
+Old Companion/HumanoidRootPart/RootRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.0017985961167141795, -0.796715497970581, 0.03939259797334671
+Old Companion/LeftUpperLeg	MeshPart		4110.186	4.979	-36.69	1	0	0	0	1	0	0	0	1	0.659	1.315	0.896	Plastic	a3a2a5	0	0	false	false	rbxassetid://114790879153879			
+Old Companion/LeftUpperLeg/OriginalSize	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=0.6586205959320068, 1.310967206954956, 0.8958160877227783
+Old Companion/LeftUpperLeg/SurfaceAppearance	SurfaceAppearance		0	0	0	1	0	0	0	1	0	0	0	1										rbxassetid://107176146100661		Normal=;Metal=rbxassetid://94288164423880;Rough=rbxassetid://128332386043845;Alpha=Overlay
+Old Companion/LeftUpperLeg/LeftHipRigAttachment	Attachment		4110.18	5.494	-36.734	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftUpperLeg/LeftHipRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.00573575496673584, 0.5147590041160583, -0.04415060579776764
+Old Companion/LeftUpperLeg/AvatarPartScaleType	StringValue		0	0	0	1	0	0	0	1	0	0	0	1												Value=Classic
+Old Companion/LeftUpperLeg/LeftKneeRigAttachment	Attachment		4110.18	4.337	-36.674	1	0	0	0	1	0	0	0	1												
+Old Companion/LeftUpperLeg/LeftKneeRigAttachment/OriginalPosition	Vector3Value		0	0	0	1	0	0	0	1	0	0	0	1												Value=-0.00573575496673584, -0.6424193382263184, 0.015446357429027557

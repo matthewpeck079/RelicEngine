@@ -30,7 +30,7 @@ public static class HudStyle
     static string? folder;
 
     static readonly int[] Codepoints = Enumerable.Range(32, 95).Concat(Enumerable.Range(0xA0, 0x60))
-        .Concat(new[] { 0x2014, 0x2013, 0x2026, 0x2022, 0x00B7, 0x2018, 0x2019, 0x201C, 0x201D }).ToArray();
+        .Concat(new[] { 0x2014, 0x2013, 0x2026, 0x2022, 0x00B7, 0x2018, 0x2019, 0x201C, 0x201D, 0x2191, 0x2193 }).ToArray();
 
     static Font Get(Face face, int size)
     {

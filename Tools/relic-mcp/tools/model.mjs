@@ -207,6 +207,62 @@ export default [
     },
   },
   {
+    name: "anim_catalog",
+    description: "Every real mocap clip we have (Quaternius UAL1 and UAL2, Mesh2Motion in Art/mocap), to pick a new move from real motion: " +
+      "source, seconds, loop, ground speed m/s (hips travel, or an in-place clip's planted-toe slide) and lint scores (foot slide cm, below ground cm, " +
+      "joint degrees past a human range, jerk). query = words to match in clip or file names (any word). Built once into Art/mocap/catalog.json (refresh to rebuild, ~5 min). " +
+      "Then anim_strip to see one.",
+    inputSchema: { type: "object", properties: { query: { type: "string" }, refresh: { type: "boolean" }, max: { type: "integer", description: "rows (default 80)" } } },
+    async run(a, ctx) {
+      const json = path.join(ctx.root, "Art", "mocap", "catalog.json");
+      if (a.refresh || !fs.existsSync(json)) {
+        const r = await blender(ctx, path.join(ctx.root, "Art", "anim_catalog.py"), ["list"], { timeoutSec: 1500 });
+        if (!fs.existsSync(json)) return { text: `catalogue failed\n${tail(r, 40)}`, isError: true };
+      }
+      const rows = JSON.parse(fs.readFileSync(json, "utf8"));
+      const words = (a.query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+      const hit = rows.filter((r) => !words.length || words.some((w) => `${r.clip} ${r.source}`.toLowerCase().includes(w)));
+      const line = (r) => `${path.basename(r.source).padEnd(34)} ${r.clip.padEnd(30)} ${String(r.seconds).padStart(5)}s ${r.loop ? "loop" : "    "} ` +
+        `${String(r.speed).padStart(5)} m/s  slide ${r.slide_cm}  below ${r.below_cm}  ${r.joint_over > 0 ? `joint +${r.joint_over} ${r.joint_at.split(" ")[0]}` : "joints ok"}  jerk ${r.jerk}`;
+      return { text: `${hit.length} of ${rows.length} clips${words.length ? ` matching ${words.join("/")}` : ""}\n` + hit.slice(0, a.max ?? 80).map(line).join("\n") };
+    },
+  },
+  {
+    name: "anim_strip",
+    description: "See a mocap clip on its own skeleton: Blender films it (side, front or back) as one strip of evenly spaced frames, with a ground plane. " +
+      "clip = its name from anim_catalog (source found there), or give source (a .glb/.fbx path) for any file, e.g. Content/Models/explorer_full.glb to see a fitted clip.",
+    inputSchema: { type: "object", required: ["clip"], properties: {
+      clip: { type: "string" }, source: { type: "string" }, tiles: { type: "integer", description: "default 8" },
+      view: { type: "string", enum: ["side", "front", "back"] } } },
+    async run(a, ctx) {
+      let src = a.source ? ctx.inRoot(a.source) : null;
+      if (!src) {
+        const json = path.join(ctx.root, "Art", "mocap", "catalog.json");
+        if (!fs.existsSync(json)) throw new Error("no catalogue yet: run anim_catalog first, or give source");
+        const row = JSON.parse(fs.readFileSync(json, "utf8")).find((r) => r.clip.toLowerCase() === a.clip.toLowerCase());
+        if (!row) throw new Error(`no clip ${a.clip} in the catalogue`);
+        src = path.join(ctx.root, "Art", row.source);
+      }
+      const out = path.join(ctx.root, "Art", "shots", "anim_catalog", `${ctx.safeName(a.clip)}_${a.view ?? "side"}.png`);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      const r = await blender(ctx, path.join(ctx.root, "Art", "anim_catalog.py"), ["sheet", src, a.clip, out, String(a.tiles ?? 8), a.view ?? "side"], { timeoutSec: 600 });
+      const ok = fs.existsSync(out) && r.code === 0;
+      return { text: ok ? (r.stdout.match(/^\[catalog\] wrote .*/m) ?? [""])[0] : tail(r, 30), images: ok ? [out] : [], isError: !ok };
+    },
+  },
+  {
+    name: "anim_lint",
+    description: "Score clips for what makes motion read as fake (Art/anim_lint.py in Blender): foot slide on planted feet, feet below ground, the worst joint past a human range, " +
+      "jerk (sudden acceleration changes of hips and hands), balance (standing clips: centre of mass outside the feet), loop seam. model = a Content/Models name or a path; clips = which (default all).",
+    inputSchema: { type: "object", required: ["model"], properties: { model: { type: "string" }, clips: { type: "array", items: { type: "string" } }, loop: { type: "boolean" } } },
+    async run(a, ctx) {
+      const f = /\.(fbx|bvh)$/i.test(a.model) ? ctx.inRoot(a.model) : modelFile(ctx, a.model);
+      const r = await blender(ctx, path.join(ctx.root, "Art", "anim_lint.py"), [f, ...(a.clips ?? []), ...(a.loop ? ["--loop"] : [])], { timeoutSec: 900 });
+      const lines = (r.stdout.match(/^\[lint\].*/gm) ?? []);
+      return { text: lines.length ? lines.join("\n") : tail(r, 30), isError: !lines.length };
+    },
+  },
+  {
     name: "anim_rig",
     description: "How characters are animated, from the code: procedural IK posing in Game/CharacterRig.cs (no animation clips). The CharacterMotion and RigBone enums, the CharacterInput fields the brain fills in, every method with its line, what each motion does (switch cases), the tunable constants, and the bone names Game/SkinnedBody.cs maps onto the skinned model.",
     inputSchema: { type: "object", properties: {} },

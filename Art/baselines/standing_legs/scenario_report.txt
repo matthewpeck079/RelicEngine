@@ -7,7 +7,7 @@ Scenario standing_legs.txt
     32    0.533s  line 8   face 1 0                           player at 0.00 0.05 8.00, Airborne
     35    0.583s  line 9   PASS waituntil player.State == Grounded: 3 frames player at 0.00 0.00 8.00, Grounded
     35    0.583s  line 10  wait 1                             player at 0.00 0.00 8.00, Grounded
-    95    1.583s  line 11  get player.rig.pelvis.Y = 0.9785   player at 0.00 0.00 8.00, Grounded
+    95    1.583s  line 11  get player.rig.pelvis.Y = 0.9764   player at 0.00 0.00 8.00, Grounded
     95    1.583s  line 12  PASS player.rig.pelvis.Y > 0.95    player at 0.00 0.00 8.00, Grounded
     95    1.583s  line 13  camera 90 0.0 2.6                  player at 0.00 0.00 8.00, Grounded
    115    1.917s  line 14  shot standing_side                 player at 0.00 0.00 8.00, Grounded

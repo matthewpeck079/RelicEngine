@@ -26,10 +26,10 @@ Scenario landing_legs.txt
    155    2.583s  line 31  PASS player.rig.footDirR.X > 0.9   player at 0.00 0.00 8.00, Grounded
    155    2.583s  line 34  PASS player.rig.handTwist > 0.7    player at 0.00 0.00 8.00, Grounded
    155    2.583s  line 35  press jump                         player at 0.00 0.00 8.00, Grounded
-   156    2.600s  line 37  wait 0.05                          player at 0.00 0.13 8.00, Airborne
-   159    2.650s  line 38  PASS player.rig.kneeL.X > 0.25     player at 0.00 0.48 8.00, Airborne
-   159    2.650s  line 39  PASS player.rig.kneeR.X < 0.2      player at 0.00 0.48 8.00, Airborne
-   159    2.650s  line 42  wait 0.08                          player at 0.00 0.48 8.00, Airborne
+   156    2.600s  line 37  wait 0.1                           player at 0.00 0.13 8.00, Airborne
+   162    2.700s  line 38  PASS player.rig.kneeL.X > 0.25     player at 0.00 0.75 8.00, Airborne
+   162    2.700s  line 39  PASS player.rig.kneeR.X < 0.2      player at 0.00 0.75 8.00, Airborne
+   162    2.700s  line 42  wait 0.03                          player at 0.00 0.75 8.00, Airborne
    164    2.733s  line 43  PASS player.rig.wrR.X > 0.0        player at 0.00 0.89 8.00, Airborne
    164    2.733s  line 44  PASS player.rig.wrL.X > 0.12       player at 0.00 0.89 8.00, Airborne
    164    2.733s  line 47  PASS player.rig.bodyUp.X < 0.22    player at 0.00 0.89 8.00, Airborne

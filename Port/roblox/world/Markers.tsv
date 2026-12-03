@@ -1,0 +1,121 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+Markers	Model		1100.992	40.373	1481.073	1	0	0	0	1	0	0	0	1												PrimaryPart=
+Markers/Cam_Amb_Radio1	Part	Block	-17	16.8	-2991	0.8866	0.1205	-0.4466	0	0.9655	0.2605	0.4626	-0.231	0.856	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_BoatTo	Part	Block	3963.5	0	5.5	-1	0	0	0	1	0	0	0	-1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Amb_Start	Part	Block	8	14.2	-3000	0	-0.0111	0.9999	0	0.9999	0.0111	-1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch5_Wall1b	Part	Block	8018	10	-8	-0.9363	0.0068	0.3511	0	0.9998	-0.0195	-0.3511	-0.0183	-0.9362	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Pro_WadeTruck	Part	Block	-6002.2	2.5	5939.5	-0.6402	0	-0.7682	0	1	0	0.7682	0	-0.6402	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Title1	Part	Block	3984	7.5	2.675	0.0172	-0.0983	-0.995	0	0.9952	-0.0983	0.9999	0.0017	0.0171	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch3_Wide1b	Part	Block	7062	18	-28	-0.7863	-0.1514	0.599	0	0.9695	0.245	-0.6178	0.1927	-0.7623	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch6_Ante1	Part	Block	8192	6	8	0.2747	0.0659	-0.9593	0	0.9976	0.0685	0.9615	-0.0188	0.2741	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Pro2b	Part	Block	-5997.4	6.9	5947.4	0.9823	-0.0044	0.1871	0	0.9997	0.0234	-0.1871	-0.023	0.9821	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Creek_Sound	Part	Block	4556	0.5	-110	1	0	0	0	1	0	0	0	1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch3_Inside2b	Part	Block	7048	7.9	2.2	0.1961	0.1129	-0.9741	0	0.9934	0.1151	0.9806	-0.0226	0.1948	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch5_FortStart	Part	Block	8000	3.2	32	-1	0	0	0	0.9979	-0.0642	0	-0.0642	-0.9979	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Deck1b	Part	Block	18	20	-2988	0.3939	-0.1431	0.9079	0	0.9878	0.1556	-0.9191	-0.0613	0.3891	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Outro1b	Part	Block	7036	8.8	2.2	0.3443	-0.1166	0.9316	0	0.9923	0.1242	-0.9389	-0.0428	0.3416	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Reveal1	Part	Block	-2	22.5	-2991	0.7474	-0.3444	0.5681	0	0.8551	0.5184	-0.6644	-0.3875	0.6391	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Outro2	Part	Block	7042	9.2	2.2	0.1552	-0.0971	0.9831	0	0.9952	0.0983	-0.9879	-0.0153	0.1545	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Rescue1b	Part	Block	40	20	-2952	0.6508	0.1416	-0.7459	0	0.9825	0.1865	0.7593	-0.1214	0.6394	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Intro1	Part	Block	3956	9.5	16	0.359	0.1327	-0.9239	0	0.9898	0.1421	0.9333	-0.051	0.3553	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Pro_Start	Part	Block	-5996	6.4	5938	-1	0	0	0	1	0	0	0	-1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch5_Gate1	Part	Block	8000	9	16	-1	0	0	0	0.9993	0.0384	0	0.0384	-0.9993	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch3_Wide1	Part	Block	7086	32	-42	-0.6743	-0.2558	0.6928	0	0.9381	0.3464	-0.7385	0.2336	-0.6325	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Title2	Part	Block	4166	36	-0.117	-0.0248	0.0597	-0.9979	0	0.9982	0.0597	0.9997	0.0015	-0.0248	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Pro2	Part	Block	-5998.8	7.1	5948.5	0.9998	-0.0009	0.021	0	0.9991	0.0421	-0.0211	-0.042	0.9989	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch6_Ante1b	Part	Block	8200	5.5	-6	-0.1961	0.048	-0.9794	0	0.9988	0.049	0.9806	0.0096	-0.1959	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch3_Inside2	Part	Block	7046	8.2	2.6	0.1961	0.1175	-0.9735	0	0.9928	0.1198	0.9806	-0.0235	0.1947	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_Altar	Part	Block	4704	6.2	2	0.0665	-0.1089	-0.9918	0	0.994	-0.1091	0.9978	0.0073	0.0661	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch5_Court1	Part	Block	8000	9	50	-1	0	0	0	0.9836	0.1803	0	0.1803	-0.9836	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Outro1	Part	Block	7040	9	-2.2	-0.2149	-0.0949	0.972	0	0.9953	0.0972	-0.9766	0.0209	-0.2138	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Coffin1	Part	Block	2	18.6	-2990	0.6402	-0.1449	0.7544	0	0.9821	0.1886	-0.7682	-0.1207	0.6287	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Outro2b	Part	Block	7038	8.6	-2.2	-0.2149	-0.0949	0.972	0	0.9953	0.0972	-0.9766	0.0209	-0.2138	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Forest1b	Part	Block	-2999.8	0.8	2972	0.9999	0.0028	0.0122	0	0.9743	-0.2253	-0.0125	0.2253	0.9742	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_Start	Part	Block	3974	4.504	8.518	0	0	-1	0	1	0	1	0	0	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Amb_Rescue1	Part	Block	-24	26	-2956	0.3494	0.147	-0.9254	0	0.9876	0.1568	0.937	-0.0548	0.3451	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch5_Outro1	Part	Block	8000	7	52	-1	0	0	0	0.992	0.1263	0	0.1263	-0.992	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Pro_WadeDoor	Part	Block	-5994	2.5	5976	-0.9487	0	0.3162	0	1	0	-0.3162	0	-0.9487	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_End1	Part	Block	4594	1.5	-6	-0.3939	0.1776	-0.9018	0	0.9812	0.1932	0.9191	0.0761	-0.3865	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Ch3_InsideHero	Part	Block	7058	7.8	0	0	0	-1	0	1	0	1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch6_Door1	Part	Block	8224	5.5	-3	-0.1843	0.0603	-0.981	0	0.9981	0.0613	0.9829	0.0113	-0.1839	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Pro3b	Part	Block	-5994	8.1	5934	-0.9959	0.0607	0.0672	0	0.7419	-0.6705	-0.0905	-0.6678	-0.7388	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Ch1_BoatVia2	Part	Block	3945	-1.5	-66	1	0	0	0	1	0	0	0	1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch3_Inside1b	Part	Block	7042	8.2	-2.6	-0.1512	0.0802	-0.9852	0	0.9967	0.0811	0.9885	0.0123	-0.1507	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Radio1b	Part	Block	-16	16.4	-2989	0.9782	0.0304	-0.2053	0	0.9892	0.1466	0.2075	-0.1434	0.9677	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Wide1b	Part	Block	108	25	-2864	0.7831	-0.0286	0.6212	0	0.9989	0.046	-0.6219	-0.036	0.7823	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Inside1b	Part	Block	7042	8	2.4	0.1961	-0.016	0.9804	0	0.9999	0.0163	-0.9806	-0.0032	0.1961	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Building4Collapse	Part	Block	381.5	14	-90	1	0	0	0	1	0	0	0	1	45	1	56	Plastic	ff7828	1	0	true	false			Marker	Length=1224;Note=Box over Building 4's roof (its footprint). The collapse pivots Length studs below its centre; walls are its edges.
+Markers/Cam_Forest1	Part	Block	-2999.5	0.75	3038	0.9915	0.0048	0.13	0	0.9993	-0.0372	-0.1301	0.0368	0.9908	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch5_Start	Part	Block	8000	3.2	-38	-1	0	0	0	0.9999	-0.0103	0	-0.0103	-0.9999	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Hit1b	Part	Block	62	24	-3032	-0.5882	-0.1462	0.7954	0	0.9835	0.1808	-0.8087	0.1063	-0.5785	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_BoatFrom	Part	Block	3952.314	-1.5	-141.5	-0.9898	0	0.1427	0	1	0	-0.1427	0	-0.9898	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Pro_WadeGate	Part	Block	-6002	2.5	5954	-0.9991	0	-0.0434	0	1	0	0.0434	0	-0.9991	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch5_Outro1b	Part	Block	8012	6.2	56	-0.7071	-0.0554	0.7049	0	0.9969	0.0783	-0.7071	0.0554	-0.7049	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch3_DeckHero	Part	Block	7046	14.6	0	0	-0.0854	0.9963	0	0.9963	0.0854	-1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_End2	Part	Block	4695	8.5	-10	-0.2484	-0.0481	-0.9675	0	0.9988	-0.0496	0.9687	-0.0123	-0.2481	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Pro3	Part	Block	-5992.5	7.5	5930	-0.9943	0.0637	0.0854	0	0.8016	-0.5978	-0.1065	-0.5944	-0.7971	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch6_Door1b	Part	Block	8230	6	5	0.4472	0.1422	-0.8831	0	0.9873	0.159	0.8944	-0.0711	0.4415	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch3_Inside1	Part	Block	7030	8.4	-2.4	-0.0854	0.0566	-0.9947	0	0.9984	0.0568	0.9963	0.0049	-0.0853	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_BoatVia1	Part	Block	3948.5	-1.5	-114	1	0	0	0	1	0	0	0	1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Amb_Gun1	Part	Block	-19	17.5	-2990	0.7863	0.1747	-0.5926	0	0.9592	0.2828	0.6178	-0.2224	0.7542	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Inside1	Part	Block	7050	8.2	-2.4	-0.1322	-0.0218	0.991	0	0.9998	0.022	-0.9912	0.0029	-0.1321	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Deck1	Part	Block	24	23	-2985	0.4036	-0.1856	0.8959	0	0.9792	0.2029	-0.9149	-0.0819	0.3952	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_BoatVia4	Part	Block	3951	0	-4	1	0	0	0	1	0	0	0	1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Amb_Hit1	Part	Block	26	30	-3040	-0.8321	0.2691	-0.4851	0	0.8745	0.4851	0.5547	0.4036	-0.7276	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch5_CourtHero	Part	Block	8000	3	72	-1	0	0	0	0.9943	-0.1065	0	-0.1065	-0.9943	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_ForestVia2	Part	Block	-2998.6	0.75	3006	0.9898	0	0.1423	0	1	0	-0.1423	0	0.9898	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Intro3	Part	Block	3969	7	12	0.206	0	-0.9785	0	1	0	0.9785	0	0.206	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Ch3_Start	Part	Block	7048	14.6	0	0	-0.0665	0.9978	0	0.9978	0.0665	-1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch5_Outro2	Part	Block	7992	6.6	56	-0.7894	0.0643	-0.6106	0	0.9945	0.1047	0.6139	0.0826	-0.785	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Pro_Desk	Part	Block	-6012.4	79.4	6001.4	-0.6703	0	0.7421	0	1	0	-0.7421	0	-0.6703	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Title2b	Part	Block	4170	35	-6.29	-0.039	0.0477	-0.9981	0	0.9989	0.0477	0.9992	0.0019	-0.039	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch3_Sub1b	Part	Block	7052	15	5	0.359	-0.1327	0.9239	0	0.9898	0.1421	-0.9333	-0.051	0.3553	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch6_Vault1	Part	Block	8244	5	-5	-0.5812	0	-0.8137	0	1	0	0.8137	0	-0.5812	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_ProEnd1b	Part	Block	-6010	81.5	5997	-0.7863	-0.167	0.5948	0	0.9628	0.2704	-0.6178	0.2126	-0.757	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Jungle_Hold	Part	Block	3974	4.504	8.518	0	0	-1	0	1	0	1	0	0	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch4_Bank1b	Part	Block	7014	8	-26	-0.6805	-0.0574	-0.7305	0	0.9969	-0.0783	0.7328	-0.0533	-0.6784	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_DeckRev1	Part	Block	-38	21	-3000	0	0.156	-0.9878	0	0.9878	0.156	1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Attack1b	Part	Block	18	20	-2982	0.4138	0.0875	-0.9062	0	0.9954	0.0961	0.9104	-0.0398	0.4119	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/SignEnemyFloor	Part	Block	422.5	2.5	-141.5	1	0	0	0	1	0	0	0	1	17	6	16	Plastic	ff7828	1	0	true	false			Marker	Note=The floor behind the neon sign on Building 6 (top at y -1): where the enemies the player shoots from the sign stand. The sign is their cover from the player and the player's cover from them.
+Markers/Cam_ForestVia1	Part	Block	-3001.6	0.75	3022	0.9829	0	-0.1843	0	1	0	0.1843	0	0.9829	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch5_Plane1	Part	Block	8018	12	-48	-0.774	-0.1308	0.6196	0	0.9784	0.2065	-0.6332	0.1598	-0.7573	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Amb_HelmHero	Part	Block	-6	14.2	-2986	0.8944	0.0033	-0.4472	0	1	0.0075	0.4472	-0.0067	0.8944	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Intro3b	Part	Block	3973	6.5	10	0.2026	-0.011	-0.9792	0	0.9999	-0.0113	0.9793	0.0023	0.2026	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Pro_WadeBelow	Part	Block	-5958	2.5	5980	-0.4061	0.809	0.4249	0	0.465	-0.8853	-0.9138	-0.3596	-0.1889	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch5_Outro2b	Part	Block	8008	5.6	60	-0.7593	-0.0563	0.6484	0	0.9963	0.0864	-0.6508	0.0656	-0.7564	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch3_Sub1	Part	Block	7054	17	9	0.5408	-0.1966	0.8179	0	0.9723	0.2337	-0.8412	-0.1264	0.5258	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Title3b	Part	Block	4318	8	-9.007	-0.1807	-0.1828	-0.9664	0	0.9826	-0.1858	0.9835	-0.0336	-0.1775	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_ProEnd1	Part	Block	-6008.5	82	5995.5	-0.7719	-0.1671	0.6134	0	0.9648	0.2629	-0.6357	0.2029	-0.7448	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch6_Vault1b	Part	Block	8246	4.2	5	0.7071	-0.0795	-0.7026	0	0.9937	-0.1124	0.7071	0.0795	0.7026	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch4_Bank1	Part	Block	7006	9	-32	-0.6644	-0.031	-0.7468	0	0.9991	-0.0415	0.7474	-0.0276	-0.6638	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Wide1	Part	Block	150	44	-2886	0.6051	-0.117	0.7875	0	0.9891	0.147	-0.7962	-0.0889	0.5985	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_DeckRev1b	Part	Block	-36	19.5	-3006	-0.1843	0.1346	-0.9736	0	0.9906	0.1369	0.9829	0.0252	-0.1826	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch1_BoatVia3	Part	Block	3943.5	-1.5	-30	1	0	0	0	1	0	0	0	1	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Amb_Attack1	Part	Block	32	30	-2964	0.3649	0.139	-0.9206	0	0.9888	0.1493	0.9311	-0.0545	0.3608	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch5_Plane1b	Part	Block	7982	9	-44	-0.7071	0.0828	-0.7022	0	0.9931	0.117	0.7071	0.0828	-0.7022	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_ProEnd2	Part	Block	-6013.6	80.7	6001.4	-0.7474	-0.3092	0.588	0	0.8851	0.4655	-0.6643	0.3479	-0.6615	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Intro1b	Part	Block	3964	7.5	12	0.2499	0.0694	-0.9658	0	0.9974	0.0717	0.9683	-0.0179	0.2492	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Amb_RailHero	Part	Block	14	14.2	-2991	0.1948	0.0408	-0.98	0	0.9991	0.0416	0.9808	-0.0081	0.1947	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch6_Start	Part	Block	8196	4	0	0	0	-1	0	1	0	1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Pro1b	Part	Block	-6024	8	5882	-0.9799	-0.0684	-0.1872	0	0.9393	-0.3432	0.1993	-0.3363	-0.9204	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Title3	Part	Block	4300	7	-13.842	-0.1958	-0.1485	-0.9693	0	0.9885	-0.1515	0.9807	-0.0297	-0.1935	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch3_Bank1b	Part	Block	7012	7	-28	-0.6823	-0.0533	-0.7291	0	0.9973	-0.0729	0.7311	-0.0497	-0.6805	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch6_Vault2	Part	Block	8248	5.5	-4	-0.8	0.1177	-0.5883	0	0.9806	0.1961	0.6	0.1569	-0.7845	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_End1b	Part	Block	4598	1	5	0.204	0.1189	-0.9717	0	0.9926	0.1215	0.979	-0.0248	0.2024	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Ch4_TorpHero	Part	Block	7030	7.8	0	0	-0.158	0.9874	0	0.9874	0.158	-1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Reveal1b	Part	Block	-14	21	-2992.5	0.8824	0.2652	-0.3887	0	0.826	0.5636	0.4706	-0.4973	0.7288	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Amb_Coffin1b	Part	Block	-19	18.2	-2987	0.8222	0.0993	-0.5605	0	0.9847	0.1744	0.5692	-0.1434	0.8096	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Building5Collapse	Part	Block	435.5	16	-90	1	0	0	0	1	0	0	0	1	45	1	60	Plastic	ff7828	1	0	true	false			Marker	Length=1232;Note=Box over Building 5's roof. It sinks straight down (rocking a little on its base, Length studs below).
+Markers/Cam_ForestVia3	Part	Block	-3000.9	0.75	2990	0.9981	-0.0002	-0.061	0	1	-0.0028	0.061	0.0028	0.9981	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch5_Wall1	Part	Block	8000	14	-20	-1	0	0	0	0.9988	0.0499	0	0.0499	-0.9988	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Amb_CoffinHero	Part	Block	-14.6	14.2	-2995.6	0.6912	0.0227	-0.7223	0	0.9995	0.0314	0.7226	-0.0217	0.6909	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Intro2	Part	Block	3979	6.2	11.5	0.7474	-0.0767	0.6599	0	0.9933	0.1155	-0.6644	-0.0863	0.7424	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Pro1	Part	Block	-6046	10	5830	-0.9653	-0.0687	-0.252	0	0.9648	-0.263	0.2612	-0.2538	-0.9313	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Ch6_VaultHero	Part	Block	8246	4	0	0	-0.1961	-0.9806	0	0.9806	-0.1961	1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Ch3_Bank1	Part	Block	7006	8	-34	-0.6866	-0.0293	-0.7264	0	0.9992	-0.0404	0.727	-0.0277	-0.6861	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_Title1b	Part	Block	3996	8.5	3.755	0.0103	-0.1111	-0.9938	0	0.9938	-0.1111	0.9999	0.0011	0.0102	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_ProEnd2b	Part	Block	-6014.2	80.3	6001.8	-0.7876	-0.2815	0.5482	0	0.8895	0.4568	-0.6162	0.3598	-0.7006	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Ch6_Vault2b	Part	Block	8245	4.5	4	0.5547	0.0346	-0.8313	0	0.9991	0.0416	0.8321	-0.0231	0.5542	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Ch4_Start	Part	Block	7058	7.8	0	0	0	1	0	1	0	-1	0	0	1	1	1	Plastic	a3a2a5	1	0	true	false				
+Markers/Cam_End2b	Part	Block	4702	10	8	0.2425	0.0147	-0.97	0	0.9999	0.0152	0.9701	-0.0037	0.2425	1	1	2	Plastic	a3a2a5	1	0	true	false			Marker	
+Markers/Cam_Amb_Gun1b	Part	Block	-17.5	17	-2988.5	0.9258	0.0772	-0.3702	0	0.9789	0.2042	0.3781	-0.1891	0.9062	1	1	1	Plastic	a3a2a5	1	0	true	false				

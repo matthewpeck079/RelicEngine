@@ -1,0 +1,41 @@
+# Debug views for animation work (Game/FullBody.cs):
+#   ShowSkeleton: every bone drawn over the body, joints coloured by how much of their range they use (green, yellow
+#                 past 70%, orange past 90%, red past the limit: what the clamp cut back).
+#   ShowRawClip:  a blue copy 0.9 m to his right, posed as the clips made it, before aiming, IK, grips and clamps,
+#                 so what the engine changes shows at a glance.
+level test_level.json
+set FaceCamera false
+set GunVisibleAfterShot 60
+set ShowSkeleton true
+set ShowRawClip true
+at -20 0.05 8
+face 1 0
+waituntil player.State == Grounded 2
+camera 150 0.2 3.0
+wait 0.5
+expect player.full.clip == idle
+shot idle
+press weapon2
+wait 0.6
+hold aim
+wait 0.5
+hold fire
+wait 0.1
+release all
+wait 0.3
+expect player.full.layer == rifle_aim
+camera 150 0.2 3.0
+shot ak
+camera 100 0.25 2.6
+shot ak_side
+press weapon1
+wait 0.6
+hold aim
+wait 0.4
+press fire
+wait 0.1
+release all
+wait 0.3
+expect player.full.layer == pistol_aim
+camera 150 0.2 3.0
+shot pistol

@@ -10,29 +10,29 @@ Scenario clip_playback.txt
     32    0.533s  line 11  camera 150 0.15 3.2                player at 0.00 0.05 8.00, Airborne
     52    0.867s  line 12  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 8.00, Grounded
     52    0.867s  line 13  wait 0.5                           player at 0.00 0.00 8.00, Grounded
-    82    1.367s  line 16  get player.rig.wrR.Y = 1.1742      player at 0.00 0.00 8.00, Grounded
+    82    1.367s  line 16  get player.rig.wrR.Y = 1.1639      player at 0.00 0.00 8.00, Grounded
     82    1.367s  line 17  PASS player.rig.wrR.Y > 1.01       player at 0.00 0.00 8.00, Grounded
     82    1.367s  line 18  PASS player.rig.wrL.Y > 1.01       player at 0.00 0.00 8.00, Grounded
     82    1.367s  line 19  shot idle_clip                     player at 0.00 0.00 8.00, Grounded
     82    1.367s  line 20  wait 0.25                          player at 0.00 0.00 8.00, Grounded
     97    1.617s  line 21  shot idle_clip_looking             player at 0.00 0.00 8.00, Grounded
     97    1.617s  line 24  hold forward                       player at 0.00 0.00 8.00, Grounded
-    98    1.633s  line 25  wait 1                             player at -0.01 0.00 7.99, Grounded
-   158    2.633s  line 26  PASS player.rig.wrR.Y < 1.0        player at -4.72 0.00 5.27, Grounded
-   158    2.633s  line 27  shot walking_coded                 player at -4.72 0.00 5.27, Grounded
-   158    2.633s  line 28  release all                        player at -4.72 0.00 5.27, Grounded
-   158    2.633s  line 29  wait 1.2                           player at -4.72 0.00 5.27, Grounded
-   230    3.833s  line 30  PASS player.rig.wrR.Y > 1.01       player at -4.93 0.00 5.15, Grounded
-   230    3.833s  line 33  press jump                         player at -4.93 0.00 5.15, Grounded
-   231    3.850s  line 34  wait 0.05                          player at -4.93 0.13 5.15, Airborne
-   234    3.900s  line 35  shot jump_crossfade                player at -4.93 0.48 5.15, Airborne
-   262    4.367s  line 36  PASS waituntil player.State == Grounded: 28 frames player at -4.93 0.00 5.15, Grounded
-   262    4.367s  line 37  wait 1                             player at -4.93 0.00 5.15, Grounded
-   322    5.367s  line 40  set Clips True -> False            player at -4.93 0.00 5.15, Grounded
-   322    5.367s  line 41  wait 0.2                           player at -4.93 0.00 5.15, Grounded
-   334    5.567s  line 42  get player.rig.wrR.Y = 0.9152      player at -4.93 0.00 5.15, Grounded
-   334    5.567s  line 43  PASS player.rig.wrR.Y < 0.99       player at -4.93 0.00 5.15, Grounded
-   334    5.567s  line 44  shot idle_coded                    player at -4.93 0.00 5.15, Grounded
+    98    1.633s  line 25  wait 1.5                           player at -0.01 0.00 7.99, Grounded
+   188    3.133s  line 26  PASS player.rig.wrR.Y < 1.0        player at -7.15 0.00 3.87, Grounded
+   188    3.133s  line 27  shot walking_coded                 player at -7.15 0.00 3.87, Grounded
+   188    3.133s  line 28  release all                        player at -7.15 0.00 3.87, Grounded
+   188    3.133s  line 29  wait 1.2                           player at -7.15 0.00 3.87, Grounded
+   260    4.333s  line 30  PASS player.rig.wrR.Y > 1.01       player at -7.36 0.00 3.75, Grounded
+   260    4.333s  line 33  press jump                         player at -7.36 0.00 3.75, Grounded
+   261    4.350s  line 34  wait 0.05                          player at -7.36 0.13 3.75, Airborne
+   264    4.400s  line 35  shot jump_crossfade                player at -7.36 0.48 3.75, Airborne
+   292    4.867s  line 36  PASS waituntil player.State == Grounded: 28 frames player at -7.36 0.00 3.75, Grounded
+   292    4.867s  line 37  wait 1                             player at -7.36 0.00 3.75, Grounded
+   352    5.867s  line 40  set Clips True -> False            player at -7.36 0.00 3.75, Grounded
+   352    5.867s  line 41  wait 0.2                           player at -7.36 0.00 3.75, Grounded
+   364    6.067s  line 42  get player.rig.wrR.Y = 0.9257      player at -7.36 0.00 3.75, Grounded
+   364    6.067s  line 43  PASS player.rig.wrR.Y < 0.99       player at -7.36 0.00 3.75, Grounded
+   364    6.067s  line 44  shot idle_coded                    player at -7.36 0.00 3.75, Grounded
 
 Expectations: 7 passed, 0 failed.
 Done.

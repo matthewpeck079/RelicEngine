@@ -12,12 +12,12 @@ Scenario enemy_rifle_hold.txt
     61    1.017s  line 16  wait 0.2                           player at -101.80 0.00 2.40, Grounded
     73    1.217s  line 17  PASS game.TestEnemiesWindingUp == 0 player at -101.80 0.00 2.40, Grounded
     73    1.217s  line 18  PASS player.rig.Pose.ElbowFlare > 0 player at -101.80 0.00 2.40, Grounded
-    73    1.217s  line 19  get game.TestEnemyElbowFlare = 0.069 player at -101.80 0.00 2.40, Grounded
+    73    1.217s  line 19  get game.TestEnemyElbowFlare = 0.0979 player at -101.80 0.00 2.40, Grounded
     73    1.217s  line 20  PASS game.TestEnemyElbowFlare < 0.17 player at -101.80 0.00 2.40, Grounded
     73    1.217s  line 21  shot carried                       player at -101.80 0.00 2.40, Grounded
    196    3.267s  line 22  PASS waituntil game.TestEnemiesWindingUp > 0: 123 frames player at -101.80 0.00 2.40, Grounded
    196    3.267s  line 23  wait 0.38                          player at -101.80 0.00 2.40, Grounded
-   219    3.650s  line 24  get game.TestEnemyElbowFlare = 0.069 player at -101.80 0.00 2.40, Grounded
+   219    3.650s  line 24  get game.TestEnemyElbowFlare = 0.0979 player at -101.80 0.00 2.40, Grounded
    219    3.650s  line 25  PASS game.TestEnemyElbowFlare < 0.17 player at -101.80 0.00 2.40, Grounded
    219    3.650s  line 26  shot aimed                         player at -101.80 0.00 2.40, Grounded
 

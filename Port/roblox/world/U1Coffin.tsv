@@ -1,0 +1,18 @@
+path	class	shape	px	py	pz	r00	r01	r02	r10	r11	r12	r20	r21	r22	sx	sy	sz	material	color	transparency	reflectance	anchored	cancollide	meshid	textureid	tags	attributes
+U1Coffin	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757											Assistant:2ab745b4-d538-4ac3-b5c3-1ca888853ae0	PrimaryPart=
+U1Coffin/CoffinBand01_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinBand01_Node/CoffinBand01	MeshPart		-39.86	9.319	-3027.372	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	5.72	0.16	0.1	Plastic	a3a2a5	0	0	false	true	rbxassetid://78165702032804			
+U1Coffin/CoffinDiaryPages_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinDiaryPages_Node/CoffinDiaryPages	MeshPart		-39.312	8.569	-3026.327	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	0.92	0.6	0.13	Plastic	a3a2a5	0	0	false	true	rbxassetid://117614700847994			
+U1Coffin/CoffinLid_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinLid_Node/CoffinLid	MeshPart		-39.079	9.594	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	6	0.35	2.5	Plastic	a3a2a5	0	0	false	true	rbxassetid://93193660369919			
+U1Coffin/CoffinBase_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinBase_Node/CoffinBase	MeshPart		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	5.6	2.4	2.2	Plastic	a3a2a5	0	0	false	true	rbxassetid://100209504407856			
+U1Coffin/CoffinBand02_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinBand02_Node/CoffinBand02	MeshPart		-38.194	9.719	-3025.845	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	5.72	0.16	0.1	Plastic	a3a2a5	0	0	false	true	rbxassetid://135415170423420			
+U1Coffin/CoffinBand00_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinBand00_Node/CoffinBand00	MeshPart		-38.298	9.319	-3025.939	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	5.72	0.16	0.1	Plastic	a3a2a5	0	0	false	true	rbxassetid://78165702032804			
+U1Coffin/CoffinBand03_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinBand03_Node/CoffinBand03	MeshPart		-39.964	9.719	-3027.467	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	5.72	0.16	0.1	Plastic	a3a2a5	0	0	false	true	rbxassetid://135415170423420			
+U1Coffin/CoffinDiaryCover_Node	Model		-39.079	8.219	-3026.656	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757												PrimaryPart=
+U1Coffin/CoffinDiaryCover_Node/CoffinDiaryCover	MeshPart		-39.349	8.569	-3026.361	0.6757	0	0.7372	0	1	0	-0.7372	0	0.6757	1.05	0.72	0.18	Plastic	a3a2a5	0	0	false	true	rbxassetid://135136540416279			

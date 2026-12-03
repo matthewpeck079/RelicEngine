@@ -34,12 +34,12 @@ expect player.rig.footDirR.X > 0.9
 expect player.rig.handTwist > 0.7
 press jump
 # Leaving the ground one knee drives up (the real jump; hand-posed, both legs hung straight or squatted together).
-wait 0.05
+wait 0.1                             # (0.05 when the shadow pass stepped the clips twice a frame)
 expect player.rig.kneeL.X > 0.25
 expect player.rig.kneeR.X < 0.2
 # Mid-air the hands stay in front of the body: the leap clip's own arms swept them 30 cm behind, a "Naruto run"
 # (hand at x -0.13).
-wait 0.08
+wait 0.03                             # the same moment of the jump as before (0.13 s after the press)
 expect player.rig.wrR.X > 0.0
 expect player.rig.wrL.X > 0.12
 # ...and the body stays fairly upright, eyes ahead: the leap clip hunched 18 degrees (bodyUp.X 0.32) with the head
