@@ -21,10 +21,10 @@ waituntil game.TestEnemiesWindingUp > 0 6
 wait 0.38
 shot guard_aims
 look at -103 1.3 0
+press fire                                # quick shots: the CZ's 26 damage shoves less than the old 34
+wait 0.13
 press fire
-wait 0.25
-press fire
-wait 0.25
+wait 0.13
 press fire
 waituntil game.TestEnemiesFullPosed > 0 3
 wait 0.4

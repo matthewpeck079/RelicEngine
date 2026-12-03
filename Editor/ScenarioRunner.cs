@@ -225,12 +225,22 @@ public static class ScenarioRunner
                     Log(string.Join(' ', w));
                     break;
 
+                case "body":   // "body wade_full": another full-skeleton character plays the player's moves (films a companion)
+                    if (player == null || w.Length < 2) { error = "body needs a model name (e.g. wade_full)"; break; }
+                    player.BodyModel = w[1];
+                    Log(string.Join(' ', w));
+                    break;
+
                 case "camera":
                     if (game == null || player == null) { error = "no game here"; break; }
-                    if (w.Length > 1 && w[1] == "free") { game.ScriptCamera = null; Log("camera free"); break; }
-                    if (Numbers(w, 1) is not float[] cam) { error = "camera needs degrees [pitch] [distance], or free"; break; }
-                    float pitch = w.Length > 2 && Numbers(w, 2) is float[] c2 ? c2[1] : game.TestCamera.Pitch;
-                    float distance = w.Length > 3 && Numbers(w, 3) is float[] c3 ? c3[2] : game.TestCamera.Distance;
+                    if (w.Length > 1 && w[1] == "free") { game.ScriptCamera = null; game.ScriptFocus = null; Log("camera free"); break; }
+                    // "... gun": round the middle of the held gun (close-ups of the hands on it), else the player
+                    bool onGun = w[^1] == "gun";
+                    game.ScriptFocus = onGun ? () => { var (b, a) = player.DrawnGun(player.Position); return b + a * (player.GunLength > 0.45f ? 0.35f : 0.05f); } : null;
+                    string[] cw = onGun ? w[..^1] : w;
+                    if (Numbers(cw, 1) is not float[] cam) { error = "camera needs degrees [pitch] [distance], or free"; break; }
+                    float pitch = cw.Length > 2 && Numbers(cw, 2) is float[] c2 ? c2[1] : game.TestCamera.Pitch;
+                    float distance = cw.Length > 3 && Numbers(cw, 3) is float[] c3 ? c3[2] : game.TestCamera.Distance;
                     // The direction the camera looks: the player's facing turned round by this much.
                     float look = MathF.Atan2(player.Facing.X, player.Facing.Z) + cam[0] * MathF.PI / 180f;
                     game.ScriptCamera = (MathF.Atan2(-MathF.Sin(look), -MathF.Cos(look)), pitch, distance);

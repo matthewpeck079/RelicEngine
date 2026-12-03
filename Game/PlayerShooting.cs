@@ -23,7 +23,7 @@ public sealed class PlayerShooting : Entity
         {
             Definition = definition;
             TracerColor = MathUtil.ParseHexColor(definition.TracerColor, Color.Yellow);
-            Magazine = definition.MagazineSize;
+            Magazine = definition.MagazineSize + 1;   // a full magazine and one in the chamber
             Reserve = definition.StartingReserve;
         }
     }
@@ -36,7 +36,16 @@ public sealed class PlayerShooting : Entity
 
     int current;
     float cooldown;
-    float reloadTimer;
+    float reloadTimer, reloadLength;
+    bool reloadFromEmpty;
+    float bloom;               // extra hip-fire spread from shots in a row (degrees)
+    float grenadeCooldown;
+
+    // Shared by every gun (the Roblox game's Weapons/Config.lua): each shot opens the hip-fire cone, which settles back.
+    const float BloomPerShot = 0.55f * 1.15f, BloomMax = 3.5f, BloomRecover = 5f;
+
+    /// <summary>Grenades left this life (a death restarts the level, and with it the count).</summary>
+    public int GrenadesLeft { get; private set; } = Grenade.PerLife;
     float aimBlend;
     float gunVisibleTimer;
 
@@ -47,11 +56,11 @@ public sealed class PlayerShooting : Entity
     public int Magazine => slots[current].Magazine;
     public int Reserve => slots[current].Reserve;
     public bool IsReloading => reloadTimer > 0f;
-    public float ReloadProgress => IsReloading ? 1f - reloadTimer / CurrentWeapon.ReloadTime : 0f;
+    public float ReloadProgress => IsReloading ? 1f - reloadTimer / reloadLength : 0f;
 
     /// <summary>Current spread in degrees, for sizing the crosshair.</summary>
     public float CurrentSpreadDegrees
-        => MathUtil.Lerp(CurrentWeapon.HipSpreadDegrees, CurrentWeapon.AimSpreadDegrees, aimBlend);
+        => MathUtil.Lerp(CurrentWeapon.HipSpreadDegrees + bloom * 1.25f, CurrentWeapon.AimSpreadDegrees, aimBlend);
 
     public PlayerShooting(Player player, ThirdPersonCamera camera, PhysicsWorld world, ShotEffects effects)
     {
@@ -59,6 +68,7 @@ public sealed class PlayerShooting : Entity
         this.camera = camera;
         this.world = world;
         this.effects = effects;
+        effects.World = world;   // brass and chips bounce on the level
         foreach (var def in Weapons.Loadout) slots.Add(new WeaponSlot(def));
     }
 
@@ -72,6 +82,8 @@ public sealed class PlayerShooting : Entity
         camera.AimBlend = aimBlend;
 
         cooldown = MathF.Max(0f, cooldown - dt);
+        grenadeCooldown = MathF.Max(0f, grenadeCooldown - dt);
+        bloom = MathF.Max(0f, bloom - BloomRecover * dt);
         HitMarkerTimer -= dt;
         gunVisibleTimer -= dt;
         player.GunOut = aimBlend >= 0.3f || gunVisibleTimer > 0f;
@@ -85,6 +97,7 @@ public sealed class PlayerShooting : Entity
         if (Input.IsPressed(GameActions.Weapon1)) SwitchTo(0);
         if (Input.IsPressed(GameActions.Weapon2)) SwitchTo(1);
         if (Input.IsPressed(GameActions.NextWeapon)) SwitchTo((current + 1) % slots.Count);
+        if (canUse && Input.IsPressed(GameActions.Grenade)) ThrowGrenade();
 
         if (IsReloading)
         {
@@ -131,14 +144,15 @@ public sealed class PlayerShooting : Entity
     void StartReload()
     {
         var slot = slots[current];
-        if (slot.Magazine >= slot.Definition.MagazineSize || slot.Reserve <= 0) return;
-        reloadTimer = slot.Definition.ReloadTime;
+        if (slot.Magazine > slot.Definition.MagazineSize || slot.Reserve <= 0) return;   // full and one chambered
+        reloadFromEmpty = slot.Magazine == 0;
+        reloadTimer = reloadLength = reloadFromEmpty && slot.Definition.ReloadEmptyTime > 0f ? slot.Definition.ReloadEmptyTime : slot.Definition.ReloadTime;
     }
 
     void FinishReload()
     {
         var slot = slots[current];
-        int needed = slot.Definition.MagazineSize - slot.Magazine;
+        int needed = slot.Definition.MagazineSize + (reloadFromEmpty ? 0 : 1) - slot.Magazine;   // a round still chambered stays: +1
         int taken = Math.Min(needed, slot.Reserve);
         slot.Magazine += taken;
         slot.Reserve -= taken;
@@ -166,6 +180,7 @@ public sealed class PlayerShooting : Entity
         //    we can't hit things between the camera and the character.
         Vector3 camPos = camera.Camera.Position;
         Vector3 dir = ApplySpread(camera.Forward, CurrentSpreadDegrees * MathF.PI / 180f);
+        bloom = MathF.Min(bloom + BloomPerShot, BloomMax);
         float skip = MathF.Max(0f, Vector3.Dot(player.Center - camPos, dir));
         Vector3 rayStart = camPos + dir * skip;
         Vector3 aimPoint = world.Raycast(rayStart, dir, def.Range, out float aimDist, out _)
@@ -211,17 +226,22 @@ public sealed class PlayerShooting : Entity
         }
 
         bool hitTarget = hit?.Owner is IDamageable;
-        EventLog.Add(player.Name, "fired", hitTarget ? $"hit {(hit!.Owner as Entity)?.Name ?? "a target"}" : hit != null ? "hit the level" : "hit nothing");
+        bool headshot = hitTarget && def.HeadDamage > 0f && end.Y > hit!.Bounds.Max.Y - 0.25f;   // the top 25 cm of the box
+        EventLog.Add(player.Name, "fired", hitTarget ? $"hit {(hit!.Owner as Entity)?.Name ?? "a target"}{(headshot ? " in the head" : "")}" : hit != null ? "hit the level" : "hit nothing");
         DebugDraw.Line(muzzle, end, hitTarget ? DebugDraw.Good : DebugDraw.Note, 0.5f);
         DebugDraw.Line(rayStart, aimPoint, DebugDraw.Info, 0.5f);   // what the crosshair was over
         // The flash and tracer come out of the drawn barrel's end (the shot itself started at the muzzle point, inside it).
         var (back, aim) = player.DrawnGun(player.Position);
-        Vector3 tip = back + aim * (player.GunLength > 0.45f ? GunModels.RifleLength : GunModels.PistolLength);
-        effects.Shot(Vector3.Dot(end - tip, shotDir) > 0f ? tip : muzzle, end, slot.TracerColor, hit != null, -shotDir, hitTarget);
+        bool rifle = player.GunLength > 0.45f;
+        Vector3 tip = back + aim * (rifle ? GunModels.RifleLength : GunModels.PistolLength);
+        Vector3 right = Vector3.Cross(aim, Vector3.UnitY);
+        right = right.LengthSquared() > 1e-6f ? Vector3.Normalize(right) : player.Right;
+        Vector3 port = back + aim * (rifle ? 0.45f : 0.07f) + Vector3.Cross(right, aim) * 0.015f;   // the ejection port, on top of the receiver / slide
+        effects.Fire(def.Fx ?? GunFx.Pistol, Vector3.Dot(end - tip, shotDir) > 0f ? tip : muzzle, aim, end, slot.TracerColor, hit, port, right);
 
         if (hit?.Owner is IDamageable target)
         {
-            target.TakeDamage(def.Damage, end);
+            target.TakeDamage(headshot ? def.HeadDamage : def.Damage, end);
             HitMarkerTimer = GameSettings.HitMarkerTime;
         }
         else if (hit?.Owner is RigidBody body) PhysicsProps.Shot(body, shotDir, end);   // a crate jumps when you shoot it
@@ -229,6 +249,19 @@ public sealed class PlayerShooting : Entity
         float recoil = def.RecoilDegrees * MathF.PI / 180f;
         if (IsAiming) recoil *= GameSettings.AimRecoilMultiplier;
         camera.AddRecoil(recoil * (0.7f + Clock.Random.NextSingle() * 0.6f));
+        if (def.RecoilSideDegrees > 0f) camera.Yaw += (Clock.Random.NextSingle() * 2f - 1f) * def.RecoilSideDegrees * MathF.PI / 180f;
+    }
+
+    /// <summary>G: lob a grenade along the camera from just in front of the head (the Roblox game's GrenadeClient).</summary>
+    void ThrowGrenade()
+    {
+        if (grenadeCooldown > 0f || GrenadesLeft <= 0 || Scene == null) return;
+        grenadeCooldown = Grenade.Cooldown;
+        GrenadesLeft--;
+        Vector3 look = camera.Forward;
+        Vector3 head = player.Position + new Vector3(0f, GameSettings.PlayerHeight - 0.15f, 0f);
+        var grenade = Scene.Add(new Grenade(world, effects, player, head + look * 1.2f * 0.357f, Vector3.Normalize(look + new Vector3(0f, 0.28f, 0f))));
+        EventLog.Add(player.Name, "threw a grenade", $"{grenade.Name}, {GrenadesLeft} left");
     }
 
     static Vector3 ApplySpread(Vector3 dir, float radians)
@@ -250,7 +283,7 @@ public sealed class PlayerShooting : Entity
 
         Vector3 feet = player.RenderPosition(alpha);
         var (back, aim) = player.DrawnGun(feet);
-        if (player.GunLength > 0.45f) GunModels.DrawRifle(back, aim, player.SlideBack, player.TriggerPull);
-        else GunModels.DrawPistol(back, aim, player.SlideBack, player.TriggerPull);
+        if (player.GunLength > 0.45f) GunModels.DrawRifle(back, aim, player.SlideBack, player.TriggerPull, player.GunUp);
+        else GunModels.DrawPistol(back, aim, player.SlideBack, player.TriggerPull, player.GunUp);
     }
 }

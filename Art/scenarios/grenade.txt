@@ -1,0 +1,59 @@
+# Grenades (Game/Grenades.cs, the Roblox game's Mk-NDI): G lobs one along the camera from in front of the head; it
+# bounces off the level and goes off after a fixed 2.3 s fuse, hurting everything shootable within 6 m (95 at the
+# centre, falling off with distance squared; the thrower takes half). Four per life, 0.6 s apart. The blast: a
+# bright ball swelling to 5.7 m and fading, a big dark cloud, fire, and a screen shake. Here three are thrown at a
+# guard 5 m away behind his rock (150 health): the first two bring him down, the corpse is cleared.
+level test_level.json
+set EnemyCorpseTime 0.5
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+expect game.TestEnemies == 3
+expect game.shooting.GrenadesLeft == 4
+look at -103 0 -8
+press grenade
+wait 0.1
+expect count.Grenade == 1
+expect game.shooting.GrenadesLeft == 3
+camera 0 0.35 4
+shot grenade_flying
+press grenade                                  # too soon: 0.6 s between throws
+wait 0.1
+expect count.Grenade == 1
+wait 0.5
+press grenade
+wait 0.1
+expect count.Grenade == 2
+wait 0.5
+press grenade
+wait 0.1
+expect game.shooting.GrenadesLeft == 1
+waituntil game.effects.Explosions == 1 3
+wait 0.05
+shot explosion
+wait 0.25
+shot explosion_cloud
+waituntil count.Grenade == 0 3
+expect game.effects.Explosions == 3
+wait 1
+shot after
+expect game.TestEnemies == 2                   # the guard died and was cleared away
+expect player.Health == 100                    # 6 m away: out of the blast
+get player.Health
+at -15 0.05 -66.5                              # the last one at a wall 3.5 m away: it bounces back, too close
+face 0 -1
+camera free
+wait 1                                         # the camera catches up
+look at -15 1.4 -70
+press grenade
+wait 0.7
+press grenade                                  # none left
+wait 0.1
+expect game.shooting.GrenadesLeft == 0
+expect count.Grenade == 1
+waituntil game.effects.Explosions == 4 3
+get player.Health
+expect player.Health < 90                      # your own grenade still bites (half damage)
+expect player.Health > 40
+events grenade_events

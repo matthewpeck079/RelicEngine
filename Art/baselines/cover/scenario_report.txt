@@ -19,28 +19,23 @@ Scenario cover.txt
    533    8.883s  line 20  press weapon2                      player at -71.00 0.05 -4.00, Airborne
    534    8.900s  line 21  hold aim                           player at -71.00 0.03 -4.00, Airborne
    535    8.917s  line 22  wait 0.4                           player at -71.00 0.02 -4.00, Airborne
-   564    9.400s  line 23  look at -103 1.3 -8: 5 frames, crosshair 0.2° off player at -71.00 0.00 -4.00, Grounded
-   564    9.400s  line 24  hold fire                          player at -71.00 0.00 -4.00, Grounded
-   565    9.417s  line 25  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
-   607   10.117s  line 26  release fire                       player at -71.00 0.00 -4.00, Grounded
-   607   10.117s  line 27  wait 0.4                           player at -71.00 0.00 -4.00, Grounded
-   634   10.567s  line 28  look at -103 1.3 -8: 3 frames, crosshair 0.2° off player at -71.00 0.00 -4.00, Grounded
-   634   10.567s  line 29  hold fire                          player at -71.00 0.00 -4.00, Grounded
-   635   10.583s  line 30  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
-   677   11.283s  line 31  release fire                       player at -71.00 0.00 -4.00, Grounded
-   677   11.283s  line 32  wait 0.4                           player at -71.00 0.00 -4.00, Grounded
-   704   11.733s  line 33  look at -103 1.3 -8: 3 frames, crosshair 0.2° off player at -71.00 0.00 -4.00, Grounded
-   704   11.733s  line 34  hold fire                          player at -71.00 0.00 -4.00, Grounded
-   705   11.750s  line 35  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
-   747   12.450s  line 36  release fire                       player at -71.00 0.00 -4.00, Grounded
-   747   12.450s  line 37  wait 0.4                           player at -71.00 0.00 -4.00, Grounded
-   774   12.900s  line 38  look at -103 1.3 -8: 3 frames, crosshair 0.2° off player at -71.00 0.00 -4.00, Grounded
-   774   12.900s  line 39  hold fire                          player at -71.00 0.00 -4.00, Grounded
-   775   12.917s  line 40  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
-   817   13.617s  line 41  release all                        player at -71.00 0.00 -4.00, Grounded
-   817   13.617s  line 42  wait 5                             player at -71.00 0.00 -4.00, Grounded
-  1117   18.617s  line 43  PASS count.Enemy <= 2              player at -71.00 0.00 -4.00, Grounded
-  1117   18.617s  line 44  events cover_events: 85 (25 fired, 19 aim, 18 shot, 11 hurt, 5 state, 3 ragdoll, 1 knocked down, 1 getting up, 1 killed, 1 removed) player at -71.00 0.00 -4.00, Grounded
+   561    9.350s  line 23  look at -103 1.3 -8: 2 frames, crosshair 0.2° off player at -71.00 0.00 -4.00, Grounded
+   561    9.350s  line 24  hold fire                          player at -71.00 0.00 -4.00, Grounded
+   562    9.367s  line 25  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
+   604   10.067s  line 26  release fire                       player at -71.00 0.00 -4.00, Grounded
+   604   10.067s  line 27  wait 0.4                           player at -71.00 0.00 -4.00, Grounded
+   630   10.500s  line 28  look at -103 1.3 -8: 2 frames, crosshair 0.0° off player at -71.00 0.00 -4.00, Grounded
+   630   10.500s  line 29  hold fire                          player at -71.00 0.00 -4.00, Grounded
+   631   10.517s  line 30  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
+   673   11.217s  line 31  release fire                       player at -71.00 0.00 -4.00, Grounded
+   673   11.217s  line 32  wait 0.4                           player at -71.00 0.00 -4.00, Grounded
+   699   11.650s  line 33  look at -103 1.3 -8: 2 frames, crosshair 0.0° off player at -71.00 0.00 -4.00, Grounded
+   699   11.650s  line 34  hold fire                          player at -71.00 0.00 -4.00, Grounded
+   700   11.667s  line 35  wait 0.7                           player at -71.00 0.00 -4.00, Grounded
+   742   12.367s  line 36  release all                        player at -71.00 0.00 -4.00, Grounded
+   742   12.367s  line 37  wait 5                             player at -71.00 0.00 -4.00, Grounded
+  1042   17.367s  line 38  PASS count.Enemy <= 2              player at -71.00 0.00 -4.00, Grounded
+  1042   17.367s  line 39  events cover_events: 70 (19 fired, 18 aim, 16 shot, 6 hurt, 5 state, 2 ragdoll, 1 knocked down, 1 getting up, 1 killed, 1 removed) player at -71.00 0.00 -4.00, Grounded
 
 Expectations: 6 passed, 0 failed.
 Done.

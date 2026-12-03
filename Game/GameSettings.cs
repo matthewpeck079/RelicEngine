@@ -327,8 +327,6 @@ public static class GameSettings
     public static float MuzzleRight = 0.22f;
     public static float WeaponSwitchDelay = 0.2f;
     public static float GunVisibleAfterShot = 0.6f;    // seconds the gun stays out after hip-firing
-    public static float TracerLifetime = 0.06f;
-    public static int ImpactSparkCount = 8;
     public static float HitMarkerTime = 0.15f;
 
     // ---------- Player health ----------

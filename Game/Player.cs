@@ -827,15 +827,17 @@ public sealed partial class Player : Entity
         animFrame = Clock.Frame;
         rig.Animate(BodyInput(feet), animDt);
         bool rifle = GunLength > 0.45f;
-        full = GameSettings.FullSkeleton && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne ? fullBody ??= FullBody.For("explorer_full") : null;
-        heldGun = null;
-        if (full != null)
+        if (fullBodyOf != BodyModel) { fullBody = null; fullBodyOf = BodyModel; }
+        full = GameSettings.FullSkeleton ? fullBody ??= FullBody.For(BodyModel) : null;
+        heldGun = null; GunUp = null;
+        if (full != null && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne)
         {
             Vector3 aim = Vector3.Normalize(AimDir);
             full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
-                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim");
-            if (GunOut) heldGun = full.HeldGun;   // in his fists, trigger finger through the guard (FullBody.Grip)
+                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle);
+            if (GunOut) { heldGun = full.HeldGun; GunUp = full.HeldUp; }   // in his hands where the grip fit holds it
         }
+        else if (full != null) full.DrawPosed(rig, feet, facingYaw, Color.White, GameSettings.CharacterRim, animDt);   // climbing, dead: the rig's pose, same body
         else if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(rig);
         else rig.Draw(CharacterLook.Explorer);       // the simple body if the model is missing
     }
@@ -844,6 +846,9 @@ public sealed partial class Player : Entity
 
     readonly CharacterRig rig = new(H);
     int animFrame = -1;          // the Clock.Frame the body last stepped on (see Draw3D)
+    /// <summary>Which full-skeleton body draws the player (scenarios: "body wade_full" films Wade on the player's moves).</summary>
+    public string BodyModel = "explorer_full";
+    string fullBodyOf = "explorer_full";
     FullBody? fullBody, full;   // the full-skeleton body; full: when it drew the player this frame (GameSettings.FullSkeleton)
 
     /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>
@@ -937,6 +942,8 @@ public sealed partial class Player : Entity
     /// (GameSettings.FullSkeleton), else GunPose. The flash and tracer come out of this barrel.</summary>
     public (Vector3 Back, Vector3 Aim) DrawnGun(Vector3 feet) => heldGun ?? GunPose(feet);
     (Vector3 Back, Vector3 Aim)? heldGun;
+    /// <summary>The held gun's up, when the hand cants it (FullBody.HeldUp); null: level.</summary>
+    public Vector3? GunUp;
 
     /// <summary>Where the camera aims (set by PlayerShooting): the full-skeleton body points the pistol along it.</summary>
     public Vector3 AimDir = Vector3.UnitZ;

@@ -349,7 +349,7 @@ def main():
     for a in list(bpy.data.actions):
         if a.name not in CLIPS: bpy.data.actions.remove(a)
 
-    out = os.path.join(MODELS, "explorer_full.glb")
+    out = os.path.join(MODELS, "explorer_fab_full.glb")   # the player is now the Roblox Explorer (build_roblox_body.py writes explorer_full.glb)
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_animations=True,
                               export_animation_mode='NLA_TRACKS', export_skins=True, export_apply=False)
     log("wrote", out, os.path.getsize(out) // 1024, "KB")

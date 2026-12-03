@@ -9,7 +9,7 @@ import bpy, bmesh, math, os, sys, traceback
 from mathutils import Matrix, Vector
 
 ART = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(os.path.join(ART, "..", "Content", "Models", "Guns"))
+OUT = os.path.normpath(os.path.join(ART, "..", "Content", "Models", "Guns_old"))   # the game's guns are now the Roblox AKM and CZ 75 (build_roblox_body.py -- guns)
 os.makedirs(OUT, exist_ok=True)
 
 def log(*a): print("[guns]", *a); sys.stdout.flush()
