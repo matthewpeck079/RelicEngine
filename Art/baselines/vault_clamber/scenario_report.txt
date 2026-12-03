@@ -17,163 +17,185 @@ Scenario vault_clamber.txt
    125    2.083s  line 21  PASS waituntil player.State == Grounded: 24 frames player at 32.00 0.00 121.39, Grounded
    125    2.083s  line 22  PASS player.Position.Z > 120.6     player at 32.00 0.00 121.39, Grounded
    125    2.083s  line 23  PASS player.Position.Y ~ 0         player at 32.00 0.00 121.39, Grounded
-   125    2.083s  line 24  PASS player.Velocity.hlength > 7   player at 32.00 0.00 121.39, Grounded
-   125    2.083s  line 25  wait 0.4                           player at 32.00 0.00 121.39, Grounded
-   149    2.483s  line 26  release all                        player at 32.00 0.00 124.51, Grounded
-   149    2.483s  line 27  wait 0.3                           player at 32.00 0.00 124.51, Grounded
-   167    2.783s  line 28  stop thin_vault_side, thin_vault   player at 32.00 0.00 124.98, Grounded
+   125    2.083s  line 24  get player.Velocity.hlength = 7.8  player at 32.00 0.00 121.39, Grounded
+   125    2.083s  line 25  PASS player.Velocity.hlength > 7   player at 32.00 0.00 121.39, Grounded
+   125    2.083s  line 26  wait 0.4                           player at 32.00 0.00 121.39, Grounded
+   149    2.483s  line 27  release all                        player at 32.00 0.00 124.51, Grounded
+   149    2.483s  line 28  wait 0.3                           player at 32.00 0.00 124.51, Grounded
+   167    2.783s  line 29  stop thin_vault_side, thin_vault   player at 32.00 0.00 124.98, Grounded
        strip thin_vault_side.png: 8 rows x 8
        trace thin_vault.csv: 114 frames. Grounded 0.78s -> Vaulting 0.40s -> Grounded 0.72s
        peak 0.44 m above the start, airborne 0.00s, moved 11.97 m across, top speed 8.22 m/s, ended 0 m up
-   167    2.783s  line 29  shot thin_vault_after_side         player at 32.00 0.00 124.98, Grounded
-   167    2.783s  line 30  set FaceCamera False -> True       player at 32.00 0.00 124.98, Grounded
-   167    2.783s  line 31  at 32 0.05 113                     player at 32.00 0.05 113.00, Airborne
-   168    2.800s  line 32  face 0 1                           player at 32.00 0.05 113.00, Airborne
-   168    2.800s  line 33  camera 0 0.3 6                     player at 32.00 0.05 113.00, Airborne
-   188    3.133s  line 34  PASS waituntil player.State == Grounded: 0 frames player at 32.00 0.00 113.00, Grounded
-   188    3.133s  line 35  record thin_vault_behind every 2: cropped round the player (195x244 px) player at 32.00 0.00 113.00, Grounded
-   188    3.133s  line 36  hold forward run                   player at 32.00 0.00 113.00, Grounded
-   236    3.933s  line 37  PASS waituntil player.State == Vaulting: 47 frames player at 32.00 0.00 118.70, Vaulting
-   236    3.933s  line 38  wait 0.15                          player at 32.00 0.00 118.70, Vaulting
-   245    4.083s  line 39  shot thin_vault_over_behind        player at 32.00 0.44 119.82, Vaulting
-   260    4.333s  line 40  PASS waituntil player.State == Grounded: 15 frames player at 32.00 0.00 121.39, Grounded
-   260    4.333s  line 41  PASS player.Vaults == 2            player at 32.00 0.00 121.39, Grounded
-   260    4.333s  line 42  wait 0.4                           player at 32.00 0.00 121.39, Grounded
-   284    4.733s  line 43  release all                        player at 32.00 0.00 124.51, Grounded
-   284    4.733s  line 44  stop thin_vault_behind             player at 32.00 0.00 124.51, Grounded
+   167    2.783s  line 30  shot thin_vault_after_side         player at 32.00 0.00 124.98, Grounded
+   167    2.783s  line 31  set FaceCamera False -> True       player at 32.00 0.00 124.98, Grounded
+   167    2.783s  line 32  at 32 0.05 113                     player at 32.00 0.05 113.00, Airborne
+   168    2.800s  line 33  face 0 1                           player at 32.00 0.05 113.00, Airborne
+   168    2.800s  line 34  camera 0 0.3 6                     player at 32.00 0.05 113.00, Airborne
+   188    3.133s  line 35  PASS waituntil player.State == Grounded: 0 frames player at 32.00 0.00 113.00, Grounded
+   188    3.133s  line 36  record thin_vault_behind every 2: cropped round the player (195x244 px) player at 32.00 0.00 113.00, Grounded
+   188    3.133s  line 37  hold forward run                   player at 32.00 0.00 113.00, Grounded
+   236    3.933s  line 38  PASS waituntil player.State == Vaulting: 47 frames player at 32.00 0.00 118.70, Vaulting
+   236    3.933s  line 39  wait 0.15                          player at 32.00 0.00 118.70, Vaulting
+   245    4.083s  line 40  shot thin_vault_over_behind        player at 32.00 0.44 119.82, Vaulting
+   260    4.333s  line 41  PASS waituntil player.State == Grounded: 15 frames player at 32.00 0.00 121.39, Grounded
+   260    4.333s  line 42  PASS player.Vaults == 2            player at 32.00 0.00 121.39, Grounded
+   260    4.333s  line 43  wait 0.4                           player at 32.00 0.00 121.39, Grounded
+   284    4.733s  line 44  release all                        player at 32.00 0.00 124.51, Grounded
+   284    4.733s  line 45  stop thin_vault_behind             player at 32.00 0.00 124.51, Grounded
        strip thin_vault_behind.png: 6 rows x 8
-   284    4.733s  line 47  set FaceCamera True -> False       player at 32.00 0.00 124.51, Grounded
-   284    4.733s  line 48  at 57.5 0.05 22                    player at 57.50 0.05 22.00, Airborne
-   285    4.750s  line 49  face 0 1                           player at 57.50 0.05 22.00, Airborne
-   285    4.750s  line 50  camera 90 0.1 5                    player at 57.50 0.05 22.00, Airborne
-   305    5.083s  line 51  PASS waituntil player.State == Grounded: 0 frames player at 57.50 0.00 22.00, Grounded
-   305    5.083s  line 52  record clamber_auto_side every 2: cropped round the player (238x297 px) player at 57.50 0.00 22.00, Grounded
-   305    5.083s  line 53  trace clamber_auto                 player at 57.50 0.00 22.00, Grounded
-   305    5.083s  line 54  hold right run                     player at 57.50 0.00 22.00, Grounded
-   346    5.767s  line 55  PASS waituntil player.State == Vaulting: 40 frames player at 57.50 0.02 26.79, Vaulting
-   346    5.767s  line 56  PASS player.VaultWasClamber == True player at 57.50 0.02 26.79, Vaulting
-   382    6.367s  line 57  PASS waituntil player.State == Grounded: 36 frames player at 57.50 0.76 28.48, Grounded
-   382    6.367s  line 58  PASS player.Position.Y ~ 0.75      player at 57.50 0.76 28.48, Grounded
-   382    6.367s  line 59  PASS player.Position.Z > 28.2      player at 57.50 0.76 28.48, Grounded
-   382    6.367s  line 60  wait 0.3                           player at 57.50 0.76 28.48, Grounded
-   400    6.667s  line 61  release all                        player at 57.50 0.76 30.62, Grounded
-   400    6.667s  line 62  wait 0.3                           player at 57.50 0.76 30.62, Grounded
-   418    6.967s  line 63  stop clamber_auto_side, clamber_auto player at 57.50 0.76 31.10, Grounded
+   284    4.733s  line 48  set FaceCamera True -> False       player at 32.00 0.00 124.51, Grounded
+   284    4.733s  line 49  at 57.5 0.05 22                    player at 57.50 0.05 22.00, Airborne
+   285    4.750s  line 50  face 0 1                           player at 57.50 0.05 22.00, Airborne
+   285    4.750s  line 51  camera 90 0.1 5                    player at 57.50 0.05 22.00, Airborne
+   305    5.083s  line 52  PASS waituntil player.State == Grounded: 0 frames player at 57.50 0.00 22.00, Grounded
+   305    5.083s  line 53  record clamber_auto_side every 2: cropped round the player (238x297 px) player at 57.50 0.00 22.00, Grounded
+   305    5.083s  line 54  trace clamber_auto                 player at 57.50 0.00 22.00, Grounded
+   305    5.083s  line 55  hold right run                     player at 57.50 0.00 22.00, Grounded
+   346    5.767s  line 56  PASS waituntil player.State == Vaulting: 40 frames player at 57.50 0.02 26.79, Vaulting
+   346    5.767s  line 57  PASS player.VaultWasClamber == True player at 57.50 0.02 26.79, Vaulting
+   382    6.367s  line 58  PASS waituntil player.State == Grounded: 36 frames player at 57.50 0.76 28.48, Grounded
+   382    6.367s  line 59  PASS player.Position.Y ~ 0.75      player at 57.50 0.76 28.48, Grounded
+   382    6.367s  line 60  PASS player.Position.Z > 28.2      player at 57.50 0.76 28.48, Grounded
+   382    6.367s  line 61  wait 0.3                           player at 57.50 0.76 28.48, Grounded
+   400    6.667s  line 62  release all                        player at 57.50 0.76 30.62, Grounded
+   400    6.667s  line 63  wait 0.3                           player at 57.50 0.76 30.62, Grounded
+   418    6.967s  line 64  stop clamber_auto_side, clamber_auto player at 57.50 0.76 31.10, Grounded
        strip clamber_auto_side.png: 7 rows x 8
        trace clamber_auto.csv: 113 frames. Grounded 0.67s -> Vaulting 0.60s -> Grounded 0.62s
        peak 0.76 m above the start, airborne 0.00s, moved 9.08 m across, top speed 7.80 m/s, ended +0.76 m up
-   418    6.967s  line 64  set FaceCamera False -> True       player at 57.50 0.76 31.10, Grounded
-   418    6.967s  line 65  at 57.5 0.05 22                    player at 57.50 0.05 22.00, Airborne
-   419    6.983s  line 66  face 0 1                           player at 57.50 0.05 22.00, Airborne
-   419    6.983s  line 67  camera 0 0.3 6                     player at 57.50 0.05 22.00, Airborne
-   439    7.317s  line 68  PASS waituntil player.State == Grounded: 0 frames player at 57.50 0.00 22.00, Grounded
-   439    7.317s  line 69  record clamber_auto_behind every 2: cropped round the player (197x246 px) player at 57.50 0.00 22.00, Grounded
-   439    7.317s  line 70  hold forward run                   player at 57.50 0.00 22.00, Grounded
-   480    8.000s  line 71  PASS waituntil player.State == Vaulting: 40 frames player at 57.50 0.02 26.79, Vaulting
-   480    8.000s  line 72  wait 0.25                          player at 57.50 0.02 26.79, Vaulting
-   495    8.250s  line 73  shot clamber_auto_behind           player at 57.50 0.38 27.78, Vaulting
-   516    8.600s  line 74  PASS waituntil player.State == Grounded: 21 frames player at 57.50 0.76 28.48, Grounded
-   516    8.600s  line 75  PASS player.Vaults == 4            player at 57.50 0.76 28.48, Grounded
-   516    8.600s  line 76  release all                        player at 57.50 0.76 28.48, Grounded
-   516    8.600s  line 77  wait 0.3                           player at 57.50 0.76 28.48, Grounded
-   534    8.900s  line 78  stop clamber_auto_behind           player at 57.50 0.76 28.53, Grounded
+   418    6.967s  line 65  set FaceCamera False -> True       player at 57.50 0.76 31.10, Grounded
+   418    6.967s  line 66  at 57.5 0.05 22                    player at 57.50 0.05 22.00, Airborne
+   419    6.983s  line 67  face 0 1                           player at 57.50 0.05 22.00, Airborne
+   419    6.983s  line 68  camera 0 0.3 6                     player at 57.50 0.05 22.00, Airborne
+   439    7.317s  line 69  PASS waituntil player.State == Grounded: 0 frames player at 57.50 0.00 22.00, Grounded
+   439    7.317s  line 70  record clamber_auto_behind every 2: cropped round the player (197x246 px) player at 57.50 0.00 22.00, Grounded
+   439    7.317s  line 71  hold forward run                   player at 57.50 0.00 22.00, Grounded
+   480    8.000s  line 72  PASS waituntil player.State == Vaulting: 40 frames player at 57.50 0.02 26.79, Vaulting
+   480    8.000s  line 73  wait 0.25                          player at 57.50 0.02 26.79, Vaulting
+   495    8.250s  line 74  shot clamber_auto_behind           player at 57.50 0.38 27.78, Vaulting
+   516    8.600s  line 75  PASS waituntil player.State == Grounded: 21 frames player at 57.50 0.76 28.48, Grounded
+   516    8.600s  line 76  PASS player.Vaults == 4            player at 57.50 0.76 28.48, Grounded
+   516    8.600s  line 77  release all                        player at 57.50 0.76 28.48, Grounded
+   516    8.600s  line 78  wait 0.3                           player at 57.50 0.76 28.48, Grounded
+   534    8.900s  line 79  stop clamber_auto_behind           player at 57.50 0.76 28.53, Grounded
        strip clamber_auto_behind.png: 6 rows x 8
-   534    8.900s  line 81  set FaceCamera True -> False       player at 57.50 0.76 28.53, Grounded
-   534    8.900s  line 82  at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
-   535    8.917s  line 83  face 0 1                           player at 81.50 0.05 22.00, Airborne
-   535    8.917s  line 84  camera 90 0.1 5                    player at 81.50 0.05 22.00, Airborne
-   555    9.250s  line 85  PASS waituntil player.State == Grounded: 0 frames player at 81.50 0.00 22.00, Grounded
-   555    9.250s  line 86  record clamber_jump_side every 2: cropped round the player (252x315 px) player at 81.50 0.00 22.00, Grounded
-   555    9.250s  line 87  trace clamber_jump                 player at 81.50 0.00 22.00, Grounded
-   555    9.250s  line 88  hold right run                     player at 81.50 0.00 22.00, Grounded
-   596    9.933s  line 89  PASS waituntil player.Position.Z > 26.8: 40 frames player at 81.50 0.00 26.86, Grounded
-   596    9.933s  line 90  press jump                         player at 81.50 0.00 26.86, Grounded
-   597    9.950s  line 91  PASS waituntil player.State == Vaulting: 0 frames player at 81.50 0.00 26.92, Vaulting
-   597    9.950s  line 92  PASS player.VaultWasClamber == True player at 81.50 0.00 26.92, Vaulting
-   597    9.950s  line 93  PASS player.Vaults == 5            player at 81.50 0.00 26.92, Vaulting
-   597    9.950s  line 94  wait 0.4                           player at 81.50 0.00 26.92, Vaulting
-   621   10.350s  line 95  shot clamber_jump_mid_side         player at 81.50 0.70 27.66, Vaulting
-   654   10.900s  line 96  PASS waituntil player.State == Grounded: 33 frames player at 81.50 1.50 28.48, Grounded
-   654   10.900s  line 97  PASS player.Position.Y ~ 1.5       player at 81.50 1.50 28.48, Grounded
-   654   10.900s  line 98  release all                        player at 81.50 1.50 28.48, Grounded
-   654   10.900s  line 99  wait 0.4                           player at 81.50 1.50 28.48, Grounded
-   678   11.300s  line 100 stop clamber_jump_side, clamber_jump player at 81.50 1.50 28.53, Grounded
+   534    8.900s  line 82  set FaceCamera True -> False       player at 57.50 0.76 28.53, Grounded
+   534    8.900s  line 83  at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
+   535    8.917s  line 84  face 0 1                           player at 81.50 0.05 22.00, Airborne
+   535    8.917s  line 85  camera 90 0.1 5                    player at 81.50 0.05 22.00, Airborne
+   555    9.250s  line 86  PASS waituntil player.State == Grounded: 0 frames player at 81.50 0.00 22.00, Grounded
+   555    9.250s  line 87  record clamber_jump_side every 2: cropped round the player (252x315 px) player at 81.50 0.00 22.00, Grounded
+   555    9.250s  line 88  trace clamber_jump                 player at 81.50 0.00 22.00, Grounded
+   555    9.250s  line 89  hold right run                     player at 81.50 0.00 22.00, Grounded
+   596    9.933s  line 90  PASS waituntil player.Position.Z > 26.8: 40 frames player at 81.50 0.00 26.86, Grounded
+   596    9.933s  line 91  press jump                         player at 81.50 0.00 26.86, Grounded
+   597    9.950s  line 92  PASS waituntil player.State == Vaulting: 0 frames player at 81.50 0.00 26.92, Vaulting
+   597    9.950s  line 93  PASS player.VaultWasClamber == True player at 81.50 0.00 26.92, Vaulting
+   597    9.950s  line 94  PASS player.Vaults == 5            player at 81.50 0.00 26.92, Vaulting
+   597    9.950s  line 95  wait 0.4                           player at 81.50 0.00 26.92, Vaulting
+   621   10.350s  line 96  shot clamber_jump_mid_side         player at 81.50 0.70 27.66, Vaulting
+   654   10.900s  line 97  PASS waituntil player.State == Grounded: 33 frames player at 81.50 1.50 28.48, Grounded
+   654   10.900s  line 98  PASS player.Position.Y ~ 1.5       player at 81.50 1.50 28.48, Grounded
+   654   10.900s  line 99  release all                        player at 81.50 1.50 28.48, Grounded
+   654   10.900s  line 100 wait 0.4                           player at 81.50 1.50 28.48, Grounded
+   678   11.300s  line 101 stop clamber_jump_side, clamber_jump player at 81.50 1.50 28.53, Grounded
        strip clamber_jump_side.png: 8 rows x 8
        trace clamber_jump.csv: 123 frames. Grounded 0.68s -> Vaulting 0.95s -> Grounded 0.42s
        peak 1.50 m above the start, airborne 0.00s, moved 6.52 m across, top speed 7.80 m/s, ended +1.50 m up
-   678   11.300s  line 101 set FaceCamera False -> True       player at 81.50 1.50 28.53, Grounded
-   678   11.300s  line 102 at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
-   679   11.317s  line 103 face 0 1                           player at 81.50 0.05 22.00, Airborne
-   679   11.317s  line 104 camera 0 0.3 6                     player at 81.50 0.05 22.00, Airborne
-   699   11.650s  line 105 PASS waituntil player.State == Grounded: 0 frames player at 81.50 0.00 22.00, Grounded
-   699   11.650s  line 106 record clamber_jump_behind every 2: cropped round the player (200x250 px) player at 81.50 0.00 22.00, Grounded
-   699   11.650s  line 107 hold forward run                   player at 81.50 0.00 22.00, Grounded
-   740   12.333s  line 108 PASS waituntil player.Position.Z > 26.8: 40 frames player at 81.50 0.00 26.86, Grounded
-   740   12.333s  line 109 press jump                         player at 81.50 0.00 26.86, Grounded
-   741   12.350s  line 110 PASS waituntil player.State == Vaulting: 0 frames player at 81.50 0.00 26.92, Vaulting
-   741   12.350s  line 111 wait 0.4                           player at 81.50 0.00 26.92, Vaulting
-   765   12.750s  line 112 shot clamber_jump_mid_behind       player at 81.50 0.70 27.66, Vaulting
-   798   13.300s  line 113 PASS waituntil player.State == Grounded: 33 frames player at 81.50 1.50 28.48, Grounded
-   798   13.300s  line 114 PASS player.Vaults == 6            player at 81.50 1.50 28.48, Grounded
-   798   13.300s  line 115 release all                        player at 81.50 1.50 28.48, Grounded
-   798   13.300s  line 116 wait 0.3                           player at 81.50 1.50 28.48, Grounded
-   816   13.600s  line 117 stop clamber_jump_behind           player at 81.50 1.50 28.53, Grounded
+   678   11.300s  line 102 set FaceCamera False -> True       player at 81.50 1.50 28.53, Grounded
+   678   11.300s  line 103 at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
+   679   11.317s  line 104 face 0 1                           player at 81.50 0.05 22.00, Airborne
+   679   11.317s  line 105 camera 0 0.3 6                     player at 81.50 0.05 22.00, Airborne
+   699   11.650s  line 106 PASS waituntil player.State == Grounded: 0 frames player at 81.50 0.00 22.00, Grounded
+   699   11.650s  line 107 record clamber_jump_behind every 2: cropped round the player (200x250 px) player at 81.50 0.00 22.00, Grounded
+   699   11.650s  line 108 hold forward run                   player at 81.50 0.00 22.00, Grounded
+   740   12.333s  line 109 PASS waituntil player.Position.Z > 26.8: 40 frames player at 81.50 0.00 26.86, Grounded
+   740   12.333s  line 110 press jump                         player at 81.50 0.00 26.86, Grounded
+   741   12.350s  line 111 PASS waituntil player.State == Vaulting: 0 frames player at 81.50 0.00 26.92, Vaulting
+   741   12.350s  line 112 wait 0.4                           player at 81.50 0.00 26.92, Vaulting
+   765   12.750s  line 113 shot clamber_jump_mid_behind       player at 81.50 0.70 27.66, Vaulting
+   798   13.300s  line 114 PASS waituntil player.State == Grounded: 33 frames player at 81.50 1.50 28.48, Grounded
+   798   13.300s  line 115 PASS player.Vaults == 6            player at 81.50 1.50 28.48, Grounded
+   798   13.300s  line 116 release all                        player at 81.50 1.50 28.48, Grounded
+   798   13.300s  line 117 wait 0.3                           player at 81.50 1.50 28.48, Grounded
+   816   13.600s  line 118 stop clamber_jump_behind           player at 81.50 1.50 28.53, Grounded
        strip clamber_jump_behind.png: 8 rows x 8
-   816   13.600s  line 120 set FaceCamera True -> False       player at 81.50 1.50 28.53, Grounded
-   816   13.600s  line 121 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
-   817   13.617s  line 122 face 0 1                           player at 87.50 0.05 22.00, Airborne
-   817   13.617s  line 123 camera 90 0.1 5                    player at 87.50 0.05 22.00, Airborne
-   837   13.950s  line 124 PASS waituntil player.State == Grounded: 0 frames player at 87.50 0.00 22.00, Grounded
-   837   13.950s  line 125 record too_high_side every 2: cropped round the player (253x316 px) player at 87.50 0.00 22.00, Grounded
-   837   13.950s  line 126 hold right run                     player at 87.50 0.00 22.00, Grounded
-   878   14.633s  line 127 PASS waituntil player.Position.Z > 26.8: 40 frames player at 87.50 0.00 26.86, Grounded
-   878   14.633s  line 128 press jump                         player at 87.50 0.00 26.86, Grounded
-   879   14.650s  line 129 wait 0.1                           player at 87.50 0.13 27.06, Airborne
-   885   14.750s  line 130 PASS player.State == Airborne      player at 87.50 0.75 27.65, Airborne
-   885   14.750s  line 131 PASS player.Vaults == 6            player at 87.50 0.75 27.65, Airborne
-   910   15.167s  line 132 PASS waituntil player.State == Grounded: 25 frames player at 87.50 0.00 27.65, Grounded
-   910   15.167s  line 133 PASS player.Position.Y ~ 0         player at 87.50 0.00 27.65, Grounded
-   910   15.167s  line 134 release all                        player at 87.50 0.00 27.65, Grounded
-   910   15.167s  line 135 wait 0.3                           player at 87.50 0.00 27.65, Grounded
-   928   15.467s  line 136 stop too_high_side                 player at 87.50 0.00 27.65, Grounded
+   816   13.600s  line 121 set FaceCamera True -> False       player at 81.50 1.50 28.53, Grounded
+   816   13.600s  line 122 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
+   817   13.617s  line 123 face 0 1                           player at 87.50 0.05 22.00, Airborne
+   817   13.617s  line 124 camera 90 0.1 5                    player at 87.50 0.05 22.00, Airborne
+   837   13.950s  line 125 PASS waituntil player.State == Grounded: 0 frames player at 87.50 0.00 22.00, Grounded
+   837   13.950s  line 126 record too_high_side every 2: cropped round the player (253x316 px) player at 87.50 0.00 22.00, Grounded
+   837   13.950s  line 127 trace too_high                     player at 87.50 0.00 22.00, Grounded
+   837   13.950s  line 128 hold right run                     player at 87.50 0.00 22.00, Grounded
+   878   14.633s  line 129 PASS waituntil player.Position.Z > 26.8: 40 frames player at 87.50 0.00 26.86, Grounded
+   878   14.633s  line 130 press jump                         player at 87.50 0.00 26.86, Grounded
+   879   14.650s  line 131 wait 0.1                           player at 87.50 0.13 27.06, Airborne
+   885   14.750s  line 132 PASS player.State == Airborne      player at 87.50 0.75 27.65, Airborne
+   885   14.750s  line 133 PASS player.Vaults == 6            player at 87.50 0.75 27.65, Airborne
+   885   14.750s  line 134 shot too_high_jump_side            player at 87.50 0.75 27.65, Airborne
+   910   15.167s  line 135 PASS waituntil player.State == Grounded: 25 frames player at 87.50 0.00 27.65, Grounded
+   910   15.167s  line 136 PASS player.Position.Y ~ 0         player at 87.50 0.00 27.65, Grounded
+   910   15.167s  line 137 release all                        player at 87.50 0.00 27.65, Grounded
+   910   15.167s  line 138 wait 0.3                           player at 87.50 0.00 27.65, Grounded
+   928   15.467s  line 139 stop too_high_side, too_high       player at 87.50 0.00 27.65, Grounded
        strip too_high_side.png: 6 rows x 8
-   928   15.467s  line 140 set FaceCamera False -> False      player at 87.50 0.00 27.65, Grounded
-   928   15.467s  line 141 at -13 3.05 115                    player at -13.00 3.05 115.00, Airborne
-   929   15.483s  line 142 face 0 1                           player at -13.00 3.05 115.00, Airborne
-   929   15.483s  line 143 camera 90 0.1 6                    player at -13.00 3.05 115.00, Airborne
-   949   15.817s  line 144 PASS waituntil player.State == Grounded: 0 frames player at -13.00 3.00 115.00, Grounded
-   949   15.817s  line 145 record vault_fall_side every 2: cropped round the player (215x269 px) player at -13.00 3.00 115.00, Grounded
-   949   15.817s  line 146 trace vault_fall                   player at -13.00 3.00 115.00, Grounded
-   949   15.817s  line 147 hold right run                     player at -13.00 3.00 115.00, Grounded
-   987   16.450s  line 148 PASS waituntil player.State == Vaulting: 37 frames player at -13.00 3.00 119.40, Vaulting
-   987   16.450s  line 149 PASS player.Vaults == 7            player at -13.00 3.00 119.40, Vaulting
-   987   16.450s  line 150 PASS player.VaultWasClamber == False player at -13.00 3.00 119.40, Vaulting
-  1008   16.800s  line 151 PASS waituntil player.State == Airborne: 21 frames player at -13.00 3.10 122.09, Airborne
-  1008   16.800s  line 152 PASS player.Position.Z > 121       player at -13.00 3.10 122.09, Airborne
-  1008   16.800s  line 153 PASS player.Position.Y > 2.5       player at -13.00 3.10 122.09, Airborne
-  1028   17.133s  line 154 PASS waituntil player.State == Grounded: 20 frames player at -13.00 0.00 124.69, Grounded
-  1028   17.133s  line 155 PASS player.Position.Y ~ 0         player at -13.00 0.00 124.69, Grounded
-  1028   17.133s  line 156 release all                        player at -13.00 0.00 124.69, Grounded
-  1028   17.133s  line 157 wait 0.4                           player at -13.00 0.00 124.69, Grounded
-  1052   17.533s  line 158 stop vault_fall_side, vault_fall   player at -13.00 0.00 125.16, Grounded
+       trace too_high.csv: 91 frames. Grounded 0.68s -> Airborne 0.52s -> Grounded 0.32s
+       peak 1.11 m above the start, airborne 0.52s, moved 5.64 m across, top speed 12.38 m/s, ended 0 m up
+   928   15.467s  line 140 set FaceCamera False -> True       player at 87.50 0.00 27.65, Grounded
+   928   15.467s  line 141 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
+   929   15.483s  line 142 face 0 1                           player at 87.50 0.05 22.00, Airborne
+   929   15.483s  line 143 camera 0 0.3 6                     player at 87.50 0.05 22.00, Airborne
+   949   15.817s  line 144 PASS waituntil player.State == Grounded: 0 frames player at 87.50 0.00 22.00, Grounded
+   949   15.817s  line 145 record too_high_behind every 2: cropped round the player (199x248 px) player at 87.50 0.00 22.00, Grounded
+   949   15.817s  line 146 hold forward run                   player at 87.50 0.00 22.00, Grounded
+   990   16.500s  line 147 PASS waituntil player.Position.Z > 26.8: 40 frames player at 87.50 0.00 26.86, Grounded
+   990   16.500s  line 148 press jump                         player at 87.50 0.00 26.86, Grounded
+   991   16.517s  line 149 wait 0.15                          player at 87.50 0.13 27.06, Airborne
+  1000   16.667s  line 150 shot too_high_jump_behind          player at 87.50 0.95 27.65, Airborne
+  1022   17.033s  line 151 PASS waituntil player.State == Grounded: 22 frames player at 87.50 0.00 27.65, Grounded
+  1022   17.033s  line 152 PASS player.Vaults == 6            player at 87.50 0.00 27.65, Grounded
+  1022   17.033s  line 153 release all                        player at 87.50 0.00 27.65, Grounded
+  1022   17.033s  line 154 wait 0.3                           player at 87.50 0.00 27.65, Grounded
+  1040   17.333s  line 155 stop too_high_behind               player at 87.50 0.00 27.65, Grounded
+       strip too_high_behind.png: 6 rows x 8
+  1040   17.333s  line 159 set FaceCamera True -> False       player at 87.50 0.00 27.65, Grounded
+  1040   17.333s  line 160 at -13 3.05 115                    player at -13.00 3.05 115.00, Airborne
+  1041   17.350s  line 161 face 0 1                           player at -13.00 3.05 115.00, Airborne
+  1041   17.350s  line 162 camera 90 0.1 6                    player at -13.00 3.05 115.00, Airborne
+  1061   17.683s  line 163 PASS waituntil player.State == Grounded: 0 frames player at -13.00 3.00 115.00, Grounded
+  1061   17.683s  line 164 record vault_fall_side every 2: cropped round the player (211x263 px) player at -13.00 3.00 115.00, Grounded
+  1061   17.683s  line 165 trace vault_fall                   player at -13.00 3.00 115.00, Grounded
+  1061   17.683s  line 166 hold right run                     player at -13.00 3.00 115.00, Grounded
+  1099   18.317s  line 167 PASS waituntil player.State == Vaulting: 37 frames player at -13.00 3.00 119.40, Vaulting
+  1099   18.317s  line 168 PASS player.Vaults == 7            player at -13.00 3.00 119.40, Vaulting
+  1099   18.317s  line 169 PASS player.VaultWasClamber == False player at -13.00 3.00 119.40, Vaulting
+  1120   18.667s  line 170 PASS waituntil player.State == Airborne: 21 frames player at -13.00 3.10 122.09, Airborne
+  1120   18.667s  line 171 PASS player.Position.Z > 121       player at -13.00 3.10 122.09, Airborne
+  1120   18.667s  line 172 PASS player.Position.Y > 2.5       player at -13.00 3.10 122.09, Airborne
+  1140   19.000s  line 173 PASS waituntil player.State == Grounded: 20 frames player at -13.00 0.00 124.69, Grounded
+  1140   19.000s  line 174 PASS player.Position.Y ~ 0         player at -13.00 0.00 124.69, Grounded
+  1140   19.000s  line 175 release all                        player at -13.00 0.00 124.69, Grounded
+  1140   19.000s  line 176 wait 0.4                           player at -13.00 0.00 124.69, Grounded
+  1164   19.400s  line 177 stop vault_fall_side, vault_fall   player at -13.00 0.00 125.16, Grounded
        strip vault_fall_side.png: 7 rows x 8
        trace vault_fall.csv: 103 frames. Grounded 0.62s -> Vaulting 0.35s -> Airborne 0.33s -> Grounded 0.42s
        peak 0.34 m above the start, airborne 0.33s, moved 10.15 m across, top speed 7.80 m/s, ended -3.00 m up
-  1052   17.533s  line 159 set FaceCamera False -> True       player at -13.00 0.00 125.16, Grounded
-  1052   17.533s  line 160 at -13 3.05 115                    player at -13.00 3.05 115.00, Airborne
-  1053   17.550s  line 161 face 0 1                           player at -13.00 3.05 115.00, Airborne
-  1053   17.550s  line 162 camera 0 0.3 6                     player at -13.00 3.05 115.00, Airborne
-  1073   17.883s  line 163 PASS waituntil player.State == Grounded: 0 frames player at -13.00 3.00 115.00, Grounded
-  1073   17.883s  line 164 record vault_fall_behind every 2: cropped round the player (196x245 px) player at -13.00 3.00 115.00, Grounded
-  1073   17.883s  line 165 hold forward run                   player at -13.00 3.00 115.00, Grounded
-  1111   18.517s  line 166 PASS waituntil player.State == Vaulting: 37 frames player at -13.00 3.00 119.40, Vaulting
-  1132   18.867s  line 167 PASS waituntil player.State == Airborne: 21 frames player at -13.00 3.10 122.09, Airborne
-  1132   18.867s  line 168 shot vault_fall_behind             player at -13.00 3.10 122.09, Airborne
-  1152   19.200s  line 169 PASS waituntil player.State == Grounded: 20 frames player at -13.00 0.00 124.69, Grounded
-  1152   19.200s  line 170 release all                        player at -13.00 0.00 124.69, Grounded
-  1152   19.200s  line 171 wait 0.3                           player at -13.00 0.00 124.69, Grounded
-  1170   19.500s  line 172 stop vault_fall_behind             player at -13.00 0.00 125.16, Grounded
+  1164   19.400s  line 178 set FaceCamera False -> True       player at -13.00 0.00 125.16, Grounded
+  1164   19.400s  line 179 at -13 3.05 115                    player at -13.00 3.05 115.00, Airborne
+  1165   19.417s  line 180 face 0 1                           player at -13.00 3.05 115.00, Airborne
+  1165   19.417s  line 181 camera 0 0.3 6                     player at -13.00 3.05 115.00, Airborne
+  1185   19.750s  line 182 PASS waituntil player.State == Grounded: 0 frames player at -13.00 3.00 115.00, Grounded
+  1185   19.750s  line 183 record vault_fall_behind every 2: cropped round the player (196x245 px) player at -13.00 3.00 115.00, Grounded
+  1185   19.750s  line 184 hold forward run                   player at -13.00 3.00 115.00, Grounded
+  1223   20.383s  line 185 PASS waituntil player.State == Vaulting: 37 frames player at -13.00 3.00 119.40, Vaulting
+  1244   20.733s  line 186 PASS waituntil player.State == Airborne: 21 frames player at -13.00 3.10 122.09, Airborne
+  1244   20.733s  line 187 shot vault_fall_behind             player at -13.00 3.10 122.09, Airborne
+  1264   21.067s  line 188 PASS waituntil player.State == Grounded: 20 frames player at -13.00 0.00 124.69, Grounded
+  1264   21.067s  line 189 release all                        player at -13.00 0.00 124.69, Grounded
+  1264   21.067s  line 190 wait 0.3                           player at -13.00 0.00 124.69, Grounded
+  1282   21.367s  line 191 stop vault_fall_behind             player at -13.00 0.00 125.16, Grounded
        strip vault_fall_behind.png: 6 rows x 8
 
-Expectations: 54 passed, 0 failed.
+Expectations: 58 passed, 0 failed.
 Done.
