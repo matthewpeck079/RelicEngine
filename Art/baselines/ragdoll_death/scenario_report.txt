@@ -23,14 +23,14 @@ Scenario ragdoll_death.txt
    185    3.083s  line 25  shot falling                       player at -102.00 0.00 -2.50, Grounded
    185    3.083s  line 26  wait 0.25                          player at -102.00 0.00 -2.50, Grounded
    200    3.333s  line 27  shot falling_2                     player at -102.00 0.00 -2.50, Grounded
-   200    3.333s  line 28  wait 2.5                           player at -102.00 0.00 -2.50, Grounded
-   350    5.833s  line 29  get game.props.RagdollHeight = 0.6931 player at -102.00 0.00 -2.50, Grounded
-   350    5.833s  line 30  PASS game.props.RagdollHeight < 1.2 player at -102.00 0.00 -2.50, Grounded
-   350    5.833s  line 31  PASS game.props.RagdollHeight > 0.02 player at -102.00 0.00 -2.50, Grounded
-   350    5.833s  line 32  shot lying                         player at -102.00 0.00 -2.50, Grounded
-   350    5.833s  line 33  wait 2                             player at -102.00 0.00 -2.50, Grounded
-   470    7.833s  line 34  PASS game.props.Ragdolls.Count == 0 player at -102.00 0.00 -2.50, Grounded
-   470    7.833s  line 35  events ragdoll_events: 38 (13 fired, 9 hurt, 5 state, 4 aim, 4 shot, 1 ragdoll, 1 killed, 1 removed) player at -102.00 0.00 -2.50, Grounded
+   200    3.333s  line 28  wait 2.2                           player at -102.00 0.00 -2.50, Grounded
+   332    5.533s  line 29  get game.props.RagdollHeight = 0.4986 player at -102.00 0.00 -2.50, Grounded
+   332    5.533s  line 30  PASS game.props.RagdollHeight < 1.2 player at -102.00 0.00 -2.50, Grounded
+   332    5.533s  line 31  PASS game.props.RagdollHeight > 0.02 player at -102.00 0.00 -2.50, Grounded
+   332    5.533s  line 32  shot lying                         player at -102.00 0.00 -2.50, Grounded
+   332    5.533s  line 33  wait 2                             player at -102.00 0.00 -2.50, Grounded
+   452    7.533s  line 34  PASS game.props.Ragdolls.Count == 0 player at -102.00 0.00 -2.50, Grounded
+   452    7.533s  line 35  events ragdoll_events: 37 (13 fired, 6 hurt, 5 state, 5 aim, 5 shot, 1 ragdoll, 1 killed, 1 removed) player at -102.00 0.00 -2.50, Grounded
 
 Expectations: 8 passed, 0 failed.
 Done.
