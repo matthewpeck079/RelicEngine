@@ -225,6 +225,12 @@ public static class ScenarioRunner
                     Log(string.Join(' ', w));
                     break;
 
+                case "body":   // "body wade_full": another full-skeleton character plays the player's moves (films a companion)
+                    if (player == null || w.Length < 2) { error = "body needs a model name (e.g. wade_full)"; break; }
+                    player.BodyModel = w[1];
+                    Log(string.Join(' ', w));
+                    break;
+
                 case "camera":
                     if (game == null || player == null) { error = "no game here"; break; }
                     if (w.Length > 1 && w[1] == "free") { game.ScriptCamera = null; game.ScriptFocus = null; Log("camera free"); break; }

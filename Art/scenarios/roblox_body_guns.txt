@@ -15,7 +15,7 @@ press weapon1
 hold aim
 wait 0.5
 expect player.full.layer == pistol_aim
-get player.full.triggerReach                    # fit3 holds the index along the frame, off the trigger (as in the Roblox game)
+get player.full.triggerReach                    # fit3 rests the index along the frame, off the trigger (as the Roblox game held it)
 press fire
 wait 0.3
 release all
@@ -26,7 +26,7 @@ camera 150 0.05 2.2
 shot pistol_front
 camera 75 0.1 0.45 gun
 shot pistol_hands_right
-camera 105 0.2 0.45 gun
+camera 140 0.05 0.45 gun
 shot pistol_hands_left
 camera 180 0.9 0.4 gun
 shot pistol_hands_above
@@ -75,3 +75,34 @@ expect player.full.maxOver < 25                 # no joint past its range (FullB
 get player.full.maxAt
 
 
+# Aiming up and down: the hold keeps both hands where the fits put them.
+camera free
+press weapon1
+hold aim
+look 0 -35
+wait 0.5
+expect player.full.layer == pistol_aim
+shot pistol_aim_up
+look 0 70
+wait 0.5
+shot pistol_aim_down
+look 0 -35
+press weapon2
+wait 0.5
+look 0 -35
+wait 0.5
+expect player.full.gripErr < 0.01
+expect player.full.gripTurn < 2
+get player.full.reachShortL
+expect player.full.reachShortL < 0.01
+shot rifle_aim_up
+look 0 70
+wait 0.5
+expect player.full.gripErr < 0.01
+expect player.full.gripTurn < 2
+get player.full.reachShortL
+expect player.full.reachShortL < 0.01
+shot rifle_aim_down
+release all
+get player.full.maxOver
+expect player.full.maxOver < 25

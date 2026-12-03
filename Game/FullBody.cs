@@ -689,7 +689,7 @@ public sealed unsafe class FullBody
             FadeFrom(into, d.Upper);
             layer = hold;
             heldBone = fitted ? (rifle ? d.GunR : d.GunP) : -1;
-            if (fitted) { heldModel = null; TriggerFinger(rifle, move: false); }   // the fits hold the index as the Roblox game did: on the AK's trigger, along the CZ's frame
+            if (fitted) { heldModel = null; TriggerFinger(rifle, move: false); }   // as the Roblox game held them: fit23 lays the index across the AK's trigger, fit3 rests it along the CZ's frame (the trigger is too close to that knuckle to curl onto)
             else Grip(hold == "rifle_aim");
         }
         else { heldModel = null; heldBone = -1; }
@@ -784,7 +784,7 @@ public sealed unsafe class FullBody
         Quaternion g = lastR[heldBone];
         Vector3 target = lastT[heldBone] + Vector3.Transform(rifle ? GunModels.RifleTrigger : GunModels.PistolTrigger, g);
         Vector3 along = Vector3.Transform(Vector3.UnitZ, g);
-        if (move) { BendIndexTo(target, along); return; }
+        if (move) BendIndexTo(target, along, crease: true);
         // fit23 lays the finger across the trigger, in the crease of its middle and end bones (the end bone's head)
         triggerReach = Vector3.Distance(lastT[d.Index3], target);
     }
@@ -901,10 +901,10 @@ public sealed unsafe class FullBody
 
     /// <summary>Two-joint reach: the knuckle and the middle joint bend so the fingertip lands on the trigger's face, the
     /// middle joint kept forward (toward the muzzle, `along`) the way a finger curls round a trigger.</summary>
-    void BendIndexTo(Vector3 target, Vector3 along)
+    void BendIndexTo(Vector3 target, Vector3 along, bool crease = false)
     {
         Vector3 a = lastT[d.Index1], b = lastT[d.Index2], c = lastT[d.Index3];
-        Vector3 tip = c + (c - b) * 0.9f;
+        Vector3 tip = crease ? c : c + (c - b) * 0.9f;   // crease: the trigger in the bend of the middle and end bones (fit23's way)
         float l1 = Vector3.Distance(a, b), l2 = Vector3.Distance(b, tip);
         Vector3 to = target - a;
         // The middle joint bends 100 degrees at most: a trigger closer than that, the fingertip stops short of it.

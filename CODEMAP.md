@@ -298,7 +298,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PostProcessing
 - used by: Program.cs
 
-### Editor/ScenarioRunner.cs (646 lines)
+### Editor/ScenarioRunner.cs (652 lines)
 - class **ScenarioRunner**: "--scenario script.txt [--out folder]": plays a little script in a hidden window and saves what it was asked to look at.
 - class **Trace**: The player's state every frame, as a table, plus a short summary of what it shows.
 - class **Strip**: A motion strip: frames taken at a steady rate, laid out in rows, each with its time.
@@ -585,7 +585,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs
 
-### Game/Player.cs (965 lines)
+### Game/Player.cs (969 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun

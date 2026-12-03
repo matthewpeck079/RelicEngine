@@ -835,7 +835,8 @@ public sealed partial class Player : Entity
         animFrame = Clock.Frame;
         rig.Animate(BodyInput(feet), animDt);
         bool rifle = GunLength > 0.45f;
-        full = GameSettings.FullSkeleton ? fullBody ??= FullBody.For("explorer_full") : null;
+        if (fullBodyOf != BodyModel) { fullBody = null; fullBodyOf = BodyModel; }
+        full = GameSettings.FullSkeleton ? fullBody ??= FullBody.For(BodyModel) : null;
         heldGun = null; GunUp = null;
         if (full != null && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne)
         {
@@ -853,6 +854,9 @@ public sealed partial class Player : Entity
 
     readonly CharacterRig rig = new(H);
     int animFrame = -1;          // the Clock.Frame the body last stepped on (see Draw3D)
+    /// <summary>Which full-skeleton body draws the player (scenarios: "body wade_full" films Wade on the player's moves).</summary>
+    public string BodyModel = "explorer_full";
+    string fullBodyOf = "explorer_full";
     FullBody? fullBody, full;   // the full-skeleton body; full: when it drew the player this frame (GameSettings.FullSkeleton)
 
     /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>

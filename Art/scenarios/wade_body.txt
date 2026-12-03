@@ -1,0 +1,32 @@
+# Wade, the Explorer's older partner (Port/roblox/art_src/explorer/explorer_wade.blend, Art/build_roblox_body.py):
+# his own body on the full skeleton, playing the same mocap clips. Wade is white. Filmed on the player's moves
+# ("body wade_full"); the story places him in a level (the Story slice's PrologueWade).
+level test_level.json
+set FaceCamera false
+at -20 0.05 8
+face -1 0
+body wade_full
+waituntil player.State == Grounded 2
+wait 0.3
+expect player.full.clip == idle
+camera 160 0.15 2.4
+shot wade_front
+camera 90 0.1 2.6
+shot wade_side
+camera 0 0.15 4
+record wade_walk every 4
+hold forward
+wait 1.6
+expect player.full.clip == jog
+release all
+wait 0.8
+stop
+set GunVisibleAfterShot 30
+press weapon1
+wait 0.2
+press fire
+wait 0.5
+release all
+camera 140 0.1 2.4
+shot wade_pistol
+expect player.full.layer == pistol_aim
