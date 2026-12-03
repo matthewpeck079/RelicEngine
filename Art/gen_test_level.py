@@ -94,7 +94,7 @@ for i, g in enumerate((1, 2, 3, 4, 5, 6, 7, 8)):
 for i, h in enumerate((0.5, 0.75, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0)):
     x0 = 50 + i * 6
     box(x0, x0 + 3, 0, h, 28, 31, STONE, f"wall-{h}")
-    zone(x0, x0 + 3, 31, 34, f"Wall {h} m. Vaults and mantles go up to 1.15 m; a jump lands on about 1 m.", f"wall-{h}-say")
+    zone(x0, x0 + 3, 31, 34, f"Wall {h} m. Run into it up to 0.9 m to climb onto it; press jump at it up to 1.57 m.", f"wall-{h}-say")
 
 # Climbable walls: what a jump can grab.
 for i, h in enumerate((1.5, 2.0, 2.5, 2.75, 3.0, 3.25, 3.5, 4.0)):
@@ -218,9 +218,12 @@ hub_glints = [[x, surface_below(x, y, z), z] for x, y, z in hub_treasure]
 
 # Logs and low walls to vault.
 box(-6, 6, 0, 1.0, 120, 121.2, "#6B5640", "vault-log", model="fallen_log")
-zone(-6, 6, 112, 119, "A 1 m log. Run into it to vault over, or stand against it and jump up.", "vault-say")
+zone(-6, 6, 112, 119, "A 1 m log. Press jump at it to climb up onto it.", "vault-say")
 box(14, 18, 0, 0.6, 120, 121, STONE, "vault-wall-0.6")
 box(22, 26, 0, 0.9, 120, 121, STONE, "vault-wall-0.9")
+box(30, 34, 0, 0.7, 120, 120.3, STONE, "vault-wall-thin")        # thin enough (VaultMaxDepth 0.86) to vault over; the rest are climbed onto
+box(-16, -10, 0, 3.0, 114, 121, STONE, "vault-drop-walk")        # a 3 m high walk with a low parapet at its end:
+box(-16, -10, 3.0, 3.6, 120.7, 121, STONE, "vault-drop-parapet")  # vaulting it is a drop past VaultMaxDrop, into a fall
 
 # The tower and its lookout spot ("Hold F to look").
 box(58, 62, 0, 22, 128, 132, "#9B8B70", "tower", style="ruin")

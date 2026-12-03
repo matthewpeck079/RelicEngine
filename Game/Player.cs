@@ -450,6 +450,8 @@ public sealed partial class Player : Entity
             }
         }
 
+        if (TryVault(wishDir, wishAmount, dt)) return;   // a low wall ahead: over it or onto it (PlayerVault.cs)
+
         // Jump (with coyote time and jump buffering for forgiving controls). Same height as always,
         // so every ledge that was reachable still is.
         if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f) && landingTimer <= 0f)
@@ -484,10 +486,6 @@ public sealed partial class Player : Entity
             Position = stepped;
             hit = new MoveResult { Grounded = true };
         }
-        // Too high to step up but low enough to vault (and you're pushing into it): over it, or up onto it.
-        else if (grounded && (hit.HitX || hit.HitZ) && wishAmount > 0.5f && speed > 0.1f
-                 && Vector3.Dot(wishDir, planar / speed) > 0.7f && TryStartVault(planar, speed))
-            return;
         if (hit.HitX) Velocity.X = 0f;
         if (hit.HitZ) Velocity.Z = 0f;
         if (hit.HitCeiling && Velocity.Y > 0f) Velocity.Y = 0f;
