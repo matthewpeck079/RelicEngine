@@ -661,6 +661,7 @@ public static class LevelLoader
             });
         }
         LedgeLips.Add(world);   // climbable things grow the stone lips you hang from
+        world.MarkAllStatic();  // the level stays put: the physics files it in its grid (crumbling takes pieces out, never moves them)
     }
 
     /// <summary>The boxes and scenery that do something when the player touches them.</summary>

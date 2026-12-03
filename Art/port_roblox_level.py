@@ -27,7 +27,7 @@ MAX_VERTS = 65000             # raylib meshes use 16-bit indices
 
 # Per level: origin (studs) and which terrain region it stands on, plus where the player starts.
 LEVELS_CFG = {
-    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', crop_groups=('Tower', 'Yard', 'Zones')),
+    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', start_marker='Pro_Start', crop_groups=('Tower', 'Yard', 'Zones')),
 }
 
 PART_CLASSES = {'Part', 'WedgePart', 'CornerWedgePart', 'TrussPart', 'MeshPart', 'UnionOperation', 'Seat', 'SpawnLocation'}
@@ -286,6 +286,8 @@ def collision_boxes(p, origin):
     c = [(p['pos'][i] - origin[i]) * S for i in range(3)]
     ext = [abs(R[3 * i]) * hx + abs(R[3 * i + 1]) * hy + abs(R[3 * i + 2]) * hz for i in range(3)]
     mn = [c[i] - ext[i] for i in range(3)]; mx = [c[i] + ext[i] for i in range(3)]
+    if min(ext) < 0.01:
+        return []                                  # paper-thin (ink, decals): nothing to bump into
     if p['cls'] == 'Part' and p['shape'] == 'Block' and is_axis_aligned(R):
         return [(c, [2 * e for e in ext])]
     if max(mx[i] - mn[i] for i in range(3)) < 0.5:
@@ -411,6 +413,65 @@ def terrain(meta, rows, origin, box):
 def r3(v): return [round(x, 3) for x in v]
 
 
+def aabb(p, origin):
+    """Centre and size (metres) of the axis-aligned box round a part."""
+    c = [(p['pos'][i] - origin[i]) * S for i in range(3)]
+    h = [s * 0.5 * S for s in p['size']]
+    R = p['rot']
+    return c, [2 * sum(abs(R[3 * i + j]) * h[j] for j in range(3)) for i in range(3)]
+
+
+CLIMBABLE_NAMES = {'rock', 'shinyledge'}       # Roblox GameSettings.ClimbableNames: only these parts can be grabbed
+
+
+def attrs_of(p):
+    return dict(x.split('=', 1) for x in p['attrs'].split(';') if '=' in x)
+
+
+def climb_kind(p):
+    tags = p['tags'].split(',')
+    if 'ClimbLadder' in tags: return 'ladder'
+    if 'ClimbPole' in tags: return 'pipe'
+    name = ''.join(ch for ch in p['name'].lower() if ch not in ' _-')
+    if name in CLIMBABLE_NAMES and attrs_of(p).get('NoClimb') != 'true': return 'ledge'
+    return None
+
+
+def story_fields(z, origin):
+    """The Story slice's zone fields (story-level-schema.md in the shared notes) from the Roblox tags/attributes."""
+    tags, a, f = z['tags'].split(','), attrs_of(z), {}
+    if 'Checkpoint' in tags:
+        f['checkpoint'] = True
+        if 'Order' in a: f['order'] = int(a['Order'])
+    if 'BarkZone' in tags and 'Bark' in a: f['bark'] = a['Bark']
+    if 'HintZone' in tags and 'Hint' in a: f['hint'] = a['Hint']
+    if 'ChapterEnd' in tags: f['endChapter'] = True
+    if 'KillZone' in tags: f['kill'] = True
+    if 'LookZone' in tags and 'Look' in a:
+        v = [float(x) for x in a['Look'].split(',')]
+        f['lookAt'] = r3([(v[i] - origin[i]) * S for i in range(3)])
+    if 'EventTrigger' in tags and 'Event' in a:
+        f['event'] = a['Event']
+        if a.get('RequireClimbing') == 'true': f['when'] = 'hanging'
+        elif a.get('RequireGrounded') == 'true': f['when'] = 'standing'
+    return f
+
+
+def level_markers(origin, box):
+    """Markers.tsv parts standing in this level's area (studs x0, x1, z0, z1): name, position, look (unit)."""
+    rows = csv.DictReader(open(os.path.join(WORLD, 'Markers.tsv'), encoding='utf-8'), delimiter='\t')
+    out = []
+    for r in rows:
+        if r['class'] != 'Part': continue
+        x, z = float(r['px']), float(r['pz'])
+        if not (box[0] <= x <= box[1] and box[2] <= z <= box[3]): continue
+        pos = [float(r['px']), float(r['py']), float(r['pz'])]
+        look = [-float(r['r02']), -float(r['r12']), -float(r['r22'])]
+        out.append(dict(name=r['path'].rsplit('/', 1)[-1], position=r3([(pos[i] - origin[i]) * S for i in range(3)]),
+                        look=[round(v, 4) for v in look]))
+    return out
+
+
 def look_yaw(R):
     # Roblox CFrame looks down -Z: the look vector is -(third column).
     lx, lz = -R[2], -R[8]
@@ -423,7 +484,8 @@ def convert(name):
     lname = name.lower()
     parts, lights = read_parts(name)
 
-    visible = [p for p in parts if p['transparency'] < 0.5]
+    for p in parts: p['kind'] = climb_kind(p)
+    visible = [p for p in parts if p['transparency'] < 0.5 and p['kind'] not in ('ladder', 'pipe')]
     zones = [p for p in parts if p['transparency'] >= 0.5 and (p['tags'] or p['attrs'])]
     skipped_glass = sum(1 for p in parts if 0.5 <= p['transparency'] < 1)
 
@@ -448,9 +510,16 @@ def convert(name):
     # --- collision
     boxes = []
     for p in parts:
+        if p['kind'] in ('ladder', 'pipe'):
+            # Relic's own ladders and drainpipes (PlayerTraversal): a visible box of that style.
+            c, s = aabb(p, origin)
+            boxes.append(dict(position=r3(c), size=r3(s), color='#' + p['color'].upper(), style=p['kind'], climbable=True, tag=p['name']))
+            continue
         if not p['collide']: continue
         for c, s in collision_boxes(p, origin):
-            boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag=p['name']))
+            b = dict(position=r3(c), size=r3(s), hidden=True, tag=p['name'])
+            if p['kind'] == 'ledge': b['climbable'] = True
+            boxes.append(b)
 
     # --- terrain under the playable part (crop to the groups that matter, plus a margin)
     crop_parts = [p for p in parts if p['path'].split('/')[1] in cfg['crop_groups']]
@@ -465,17 +534,15 @@ def convert(name):
     for c, s in tboxes:
         boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag='terrain'))
 
-    # --- zones and markers
-    markers = []
+    # --- zones
+    zone_list = []
     for z in zones:
-        c = [(z['pos'][i] - origin[i]) * S for i in range(3)]
-        hx, hy, hz = (s * 0.5 * S for s in z['size'])
+        c, s = aabb(z, origin)
         R = z['rot']
-        ext = [abs(R[3 * i]) * hx + abs(R[3 * i + 1]) * hy + abs(R[3 * i + 2]) * hz for i in range(3)]
-        b = dict(position=r3(c), size=r3([2 * e for e in ext]), solid=False, hidden=True, tag=z['name'])
-        if 'Checkpoint' in z['tags'].split(','): b['checkpoint'] = True
+        b = dict(position=r3(c), size=r3(s), solid=False, hidden=True, tag=z['name'])
+        b.update(story_fields(z, origin))
         boxes.append(b)
-        markers.append(dict(name=z['name'], path=z['path'], tags=z['tags'], attributes=z['attrs'], position=r3(c),
+        zone_list.append(dict(name=z['name'], path=z['path'], tags=z['tags'], attributes=z['attrs'], position=r3(c),
                             size=r3([s * S for s in z['size']]), rotation=[round(v, 4) for v in R], yaw=round(look_yaw(R), 1)))
 
     # --- lights
@@ -493,8 +560,12 @@ def convert(name):
                   and b['position'][1] + b['size'][1] / 2 <= sy_top + 0.5), default=0.0)
     spawn = [round(sx, 3), round(ground + 0.02, 3), round(sz, 3)]
 
+    markers = level_markers(origin, (min(xs) - margin, max(xs) + margin, min(zs) - margin, max(zs) + margin))
+    yaw = look_yaw(sp['rot'])
+    start = next((m for m in markers if m['name'] == cfg.get('start_marker')), None)
+    if start: yaw = math.degrees(math.atan2(start['look'][0], start['look'][2]))   # the story's own start facing
     level = dict(
-        name=name, playerSpawn=spawn, playerSpawnYawDegrees=round(look_yaw(sp['rot']), 1),
+        name=name, playerSpawn=spawn, playerSpawnYawDegrees=round(yaw, 1), markers=markers,
         skyColor='#C4D0E0', skyTopColor='#7FA6D6',
         lighting=dict(sunDirection=[-0.55, 0.45, 0.7], fogStart=120, fogEnd=900),
     )
@@ -503,9 +574,9 @@ def convert(name):
     with open(os.path.join(LEVELS, 'roblox', lname + '_markers.json'), 'w', encoding='utf-8') as f:
         json.dump(dict(source=f'Port/roblox/world/{name}.tsv', metresPerStud=S, originStuds=origin,
                        transform='relic = (roblox - originStuds) * metresPerStud; same axes (y up, right-handed)',
-                       markers=markers), f, indent=1)
+                       zones=zone_list), f, indent=1)
     print(f'{name}: {len(parts)} parts ({len(visible)} drawn, {skipped_glass} see-through left out), {n} tile models, '
-          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(markers)} zones; '
+          f'{len(boxes)} boxes ({len(tboxes)} terrain), {len(lights)} lights, {len(zone_list)} zones, {len(markers)} markers; '
           f'terrain {len(heights)} columns, {overhangs} with caves/overhangs under them (top surface only); spawn {spawn}')
 
 

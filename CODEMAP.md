@@ -83,13 +83,13 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Lerp, SmoothStep, Damp, ClampSafe, MoveTowards, MoveTowardsF, LerpAngle, Component, Shade, LerpColor, ParseHexColor
 - used by: Core/Physics.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, Editor/EditorUi.cs, Game/Ambience.cs, Game/CharacterRig.cs, ... (33)
 
-### Core/Physics.cs (236 lines)
+### Core/Physics.cs (403 lines)
 - record **struct**: Axis-aligned bounding box.
 - class **Collider**: A static solid box in the world.
 - struct **MoveResult**
 - class **PhysicsWorld**: Simple, predictable box physics.
-- methods: Aabb, FromCenter, FromFeet, Intersects, Contains, Raycast, SideFaceNormal, Add, Remove, Clear, ColliderAt, IsBoxFree, MoveBody
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Profiler.cs, Core/RigidBodies.cs, Core/ThirdPersonCamera.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorThumbnails.cs, Editor/FlowBot.cs, Editor/GymSession.cs, ... (44)
+- methods: Aabb, FromCenter, FromFeet, Intersects, Contains, Raycast, SideFaceNormal, Add, Remove, Clear, MarkAllStatic, ColliderAt, IsBoxFree, MoveBody
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Profiler.cs, Core/RigidBodies.cs, Core/ThirdPersonCamera.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorThumbnails.cs, Editor/FlowBot.cs, Editor/GymSession.cs, ... (45)
 
 ### Core/Profiler.cs (119 lines)
 - class **Profiler**: How long each part of a frame takes: the engine's phases, every kind of entity, and each part of drawing a level.
@@ -269,7 +269,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Grid**: Places to stand ("nodes"): the tops of solid things in each square of a grid over the level, with room for the player above.
 - methods: Prepare, Attach, MaxJump, MaxGrab, Centre, Position, NodeNear, NodeAt, Area, MoveBetween, Surfaces, Analyse
 - settings: ApexBand, ApexFloat, FallGravityMultiplier, FixedTimestep, JumpCarry, JumpGravity, JumpVelocity, KillPlaneY, LedgeGrabMaxHeight, LedgeGrabMinHeight, LedgeGrabReach, LipSpacing, MaxFallSpeed, OverboardDepth, PlayerHeight, PlayerRadius, RunJumpBoost, RunSpeed, StepHeight
-- used by: Editor/CodeMap.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/GymSession.cs, Program.cs, Tests/MapToolTests.cs, Tests/PlayerTests.cs, Tests/TunablesTests.cs
+- used by: Editor/CodeMap.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/GymSession.cs, Program.cs, Tests/MapToolTests.cs, Tests/PhysicsGridTests.cs, Tests/PlayerTests.cs, Tests/TunablesTests.cs
 
 ### Editor/ModelViewer.cs (167 lines)
 - class **ModelViewerScene**: "--models  [--only name]": every model (and the player) on its own, well lit with the game's model shader, on a 1 m grid.
@@ -517,7 +517,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: LipClearBelow, LipDepth, LipHeight, LipMinLength, LipSpacing
 - used by: Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/MapTool.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Level.cs, Game/LevelDrawing.cs
 
-### Game/Level.cs (675 lines)
+### Game/Level.cs (676 lines)
 - class **LevelData**: Levels are JSON files: add content by editing data, not code.
 - class **ThingData**: What every placed thing (boxes and scenery) can have: collision, climbing, which way it faces, and things that happen when the player touches it (a subtitle, a checkpoint, going to another level).
 - class **TileMapData**: An enemy placed in a level: stands where it's put and shoots at the player.
@@ -528,7 +528,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **RescuePlaneData**: The pilot's seaplane.
 - methods: MaterialColor, ToGrid, FromGrid, CellAt, ToBoxes, Dressing, Square, UsesSize, UsesPoints, UsesRadius, Bounds, ModelTurn, CopyAtmosphereFrom, PathFor, Load, Snapshot, FromSnapshot, FromJson, RecordingJson, Clone, ToJson, ProjectLevelFolder, Save, Backup, WriteTo, ToVector3, BuildPhysics, Behaviors
 - settings: EnemyBoardingTime, EnemyBoatInterval, EnemyCrewPerBoat, FirstEnemyBoatDelay, LevelFolder, PropDensity, RescueDelay
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, Editor/EditorSession.cs, ... (40)
+- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (41)
 
 ### Game/LevelDrawing.cs (165 lines)
 - class **LevelDrawing**: Draws a level's boxes the way they look in the game (models, rocks, trees, ruins, plain boxes).
@@ -761,6 +761,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 ### Tests/MapToolTests.cs (41 lines)
 - class **MapToolTests**
 - methods: The_map_counts_standing_on_the_rim_of_a_box, A_rim_with_no_room_for_the_body_is_not_a_place_to_stand
+
+### Tests/PhysicsGridTests.cs (76 lines)
+- class **PhysicsGridTests**: PhysicsWorld's grid (static colliders filed in 4 m columns) answers exactly like checking every collider.
+- methods: Rays_boxes_and_moves_match_the_plain_loop, Taking_a_collider_out_takes_it_out_of_the_grid
 
 ### Tests/PhysicsTests.cs (65 lines)
 - class **PhysicsTests**
