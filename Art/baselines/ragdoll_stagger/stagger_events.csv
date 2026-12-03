@@ -18,5 +18,5 @@ frame,time,source,kind,detail
 237,3.950,Enemy#16,shot,"missed"
 256,4.267,Enemy#18,shot,"hit the player"
 256,4.267,Player#2,hurt,"6 damage, health 94"
-299,4.983,Enemy#17,getting up,"at -105.1 0.0 -0.1"
+299,4.983,Enemy#17,getting up,"at -105.2 0.0 -0.1"
 330,5.500,Enemy#16,aim,"winding up a shot"

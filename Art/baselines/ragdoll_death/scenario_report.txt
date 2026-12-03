@@ -24,7 +24,7 @@ Scenario ragdoll_death.txt
    185    3.083s  line 26  wait 0.25                          player at -102.00 0.00 -2.50, Grounded
    200    3.333s  line 27  shot falling_2                     player at -102.00 0.00 -2.50, Grounded
    200    3.333s  line 28  wait 2.2                           player at -102.00 0.00 -2.50, Grounded
-   332    5.533s  line 29  get game.props.RagdollHeight = 0.4986 player at -102.00 0.00 -2.50, Grounded
+   332    5.533s  line 29  get game.props.RagdollHeight = 0.4958 player at -102.00 0.00 -2.50, Grounded
    332    5.533s  line 30  PASS game.props.RagdollHeight < 1.2 player at -102.00 0.00 -2.50, Grounded
    332    5.533s  line 31  PASS game.props.RagdollHeight > 0.02 player at -102.00 0.00 -2.50, Grounded
    332    5.533s  line 32  shot lying                         player at -102.00 0.00 -2.50, Grounded

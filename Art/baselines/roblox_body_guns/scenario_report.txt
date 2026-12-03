@@ -1,0 +1,73 @@
+Scenario roblox_body_guns.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set FaceCamera True -> False       player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set GunVisibleAfterShot 0.6 -> 30  player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   at 0 0.05 8                        player at 0.00 0.05 8.00, Airborne
+    32    0.533s  line 9   face 1 0                           player at 0.00 0.05 8.00, Airborne
+    35    0.583s  line 10  PASS waituntil player.State == Grounded: 3 frames player at 0.00 0.00 8.00, Grounded
+    35    0.583s  line 11  camera 150 0.1 3.2                 player at 0.00 0.00 8.00, Grounded
+    55    0.917s  line 12  shot standing                      player at 0.00 0.00 8.00, Grounded
+    55    0.917s  line 14  press weapon1                      player at 0.00 0.00 8.00, Grounded
+    56    0.933s  line 15  hold aim                           player at 0.00 0.00 8.00, Grounded
+    57    0.950s  line 16  wait 0.5                           player at 0.00 0.00 8.00, Grounded
+    87    1.450s  line 17  PASS player.full.layer == pistol_aim player at 0.00 0.00 8.00, Grounded
+    87    1.450s  line 18  get player.full.triggerReach = 0.0569 player at 0.00 0.00 8.00, Grounded
+    87    1.450s  line 19  press fire                         player at 0.00 0.00 8.00, Grounded
+    88    1.467s  line 20  wait 0.3                           player at 0.00 0.00 8.00, Grounded
+   106    1.767s  line 21  release all                        player at 0.00 0.00 8.00, Grounded
+   106    1.767s  line 22  camera 90 0.05 2.2                 player at 0.00 0.00 8.00, Grounded
+   126    2.100s  line 23  shot pistol_side                   player at 0.00 0.00 8.00, Grounded
+   126    2.100s  line 24  get player.full.maxAt = DEF-f_index.03.L 131deg (limit +21) in idle player at 0.00 0.00 8.00, Grounded
+   126    2.100s  line 25  camera 150 0.05 2.2                player at 0.00 0.00 8.00, Grounded
+   146    2.433s  line 26  shot pistol_front                  player at 0.00 0.00 8.00, Grounded
+   146    2.433s  line 27  camera 75 0.1 0.45 gun             player at 0.00 0.00 8.00, Grounded
+   166    2.767s  line 28  shot pistol_hands_right            player at 0.00 0.00 8.00, Grounded
+   166    2.767s  line 29  camera 105 0.2 0.45 gun            player at 0.00 0.00 8.00, Grounded
+   186    3.100s  line 30  shot pistol_hands_left             player at 0.00 0.00 8.00, Grounded
+   186    3.100s  line 31  camera 180 0.9 0.4 gun             player at 0.00 0.00 8.00, Grounded
+   206    3.433s  line 32  shot pistol_hands_above            player at 0.00 0.00 8.00, Grounded
+   206    3.433s  line 33  camera free                        player at 0.00 0.00 8.00, Grounded
+   206    3.433s  line 35  press weapon2                      player at 0.00 0.00 8.00, Grounded
+   207    3.450s  line 36  hold aim                           player at 0.00 0.00 8.00, Grounded
+   208    3.467s  line 37  wait 0.5                           player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 38  PASS player.full.layer == rifle_aim player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 39  get player.full.gripErr = 0        player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 40  get player.full.gripTurn = 0       player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 41  PASS player.full.gripTurn < 2      player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 42  get player.full.reachShortL = 0    player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 43  get player.full.reachShortR = 0    player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 44  PASS player.full.gripErr < 0.01    player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 45  get player.full.triggerReach = 0.0006 player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 46  PASS player.full.triggerReach < 0.01 player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 47  press fire                         player at 0.00 0.00 8.00, Grounded
+   239    3.983s  line 48  wait 0.3                           player at 0.00 0.00 8.00, Grounded
+   257    4.283s  line 49  release all                        player at 0.00 0.00 8.00, Grounded
+   257    4.283s  line 50  camera 90 0.05 2.4                 player at 0.00 0.00 8.00, Grounded
+   277    4.617s  line 51  shot rifle_side                    player at 0.00 0.00 8.00, Grounded
+   277    4.617s  line 52  camera 150 0.05 2.4                player at 0.00 0.00 8.00, Grounded
+   297    4.950s  line 53  shot rifle_front                   player at 0.00 0.00 8.00, Grounded
+   297    4.950s  line 54  camera 30 0.1 2.4                  player at 0.00 0.00 8.00, Grounded
+   317    5.283s  line 55  shot rifle_back                    player at 0.00 0.00 8.00, Grounded
+   317    5.283s  line 56  camera 70 0.1 0.6 gun              player at 0.00 0.00 8.00, Grounded
+   337    5.617s  line 57  shot rifle_hands_right             player at 0.00 0.00 8.00, Grounded
+   337    5.617s  line 58  camera 110 0.15 0.6 gun            player at 0.00 0.00 8.00, Grounded
+   357    5.950s  line 59  shot rifle_hands_left              player at 0.00 0.00 8.00, Grounded
+   357    5.950s  line 60  camera 180 0.9 0.55 gun            player at 0.00 0.00 8.00, Grounded
+   377    6.283s  line 61  shot rifle_hands_above             player at 0.00 0.00 8.00, Grounded
+   377    6.283s  line 62  camera 90 -0.6 0.55 gun            player at 0.00 0.00 8.00, Grounded
+   397    6.617s  line 63  shot rifle_hands_below             player at 0.00 0.00 8.00, Grounded
+   397    6.617s  line 64  camera free                        player at 0.00 0.00 8.00, Grounded
+   397    6.617s  line 65  hold aim                           player at 0.00 0.00 8.00, Grounded
+   398    6.633s  line 66  wait 0.3                           player at 0.00 0.00 8.00, Grounded
+   416    6.933s  line 67  press fire                         player at 0.00 0.00 8.00, Grounded
+   417    6.950s  line 68  wait 0.03                          player at 0.00 0.00 8.00, Grounded
+   419    6.983s  line 69  camera 90 0.05 2.4                 player at 0.00 0.00 8.00, Grounded
+   439    7.317s  line 70  shot rifle_kick                    player at 0.00 0.00 8.00, Grounded
+   439    7.317s  line 71  release all                        player at 0.00 0.00 8.00, Grounded
+   439    7.317s  line 72  get player.full.maxOver = 20.9381  player at 0.00 0.00 8.00, Grounded
+   439    7.317s  line 73  PASS player.full.maxOver < 25      player at 0.00 0.00 8.00, Grounded
+   439    7.317s  line 75  get player.full.maxAt = DEF-f_index.03.L 131deg (limit +21) in idle player at 0.00 0.00 8.00, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

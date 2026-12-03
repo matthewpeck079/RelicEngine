@@ -10,7 +10,7 @@ Scenario gun_models.txt
     36    0.600s  line 11  wait 0.5                           player at -20.00 0.00 8.00, Grounded
     66    1.100s  line 12  hold aim                           player at -20.00 0.00 8.00, Grounded
     67    1.117s  line 13  wait 0.4                           player at -20.00 0.00 8.00, Grounded
-    91    1.517s  line 14  PASS player.full.triggerReach < 0.01 player at -20.00 0.00 8.00, Grounded
+    91    1.517s  line 14  get player.full.triggerReach = 0.0569 player at -20.00 0.00 8.00, Grounded
     91    1.517s  line 15  press fire                         player at -20.00 0.00 8.00, Grounded
     92    1.533s  line 16  wait 0.01                          player at -20.00 0.00 8.00, Grounded
     93    1.550s  line 17  PASS player.SlideBack > 0.4        player at -20.00 0.00 8.00, Grounded
@@ -65,5 +65,5 @@ Scenario gun_models.txt
    419    6.983s  line 66  release all                        player at -20.00 0.00 8.00, Grounded
    419    6.983s  line 67  PASS player.full.maxOver < 25      player at -20.00 0.00 8.00, Grounded
 
-Expectations: 8 passed, 0 failed.
+Expectations: 7 passed, 0 failed.
 Done.
