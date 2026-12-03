@@ -1,6 +1,6 @@
 # What the Roblox game's fight HUD told you, in Relic's own HUD (GameScene.Polish.cs DrawAmmo): the round count
-# warns in red once a quarter of the magazine or less is left, and grenades carried show with the ammo (Hud.Grenades;
-# -1, the default, means this game has none and nothing is shown).
+# warns in red once a quarter of the magazine or less is left, and grenades carried show with the ammo (Hud.Grenades,
+# set each frame from the player's count; -1 would mean the game has none and show nothing).
 level test_level.json
 at -36 0.05 70
 face 0 1
@@ -9,8 +9,8 @@ waituntil player.State == Grounded 2
 press weapon2
 hold aim
 wait 0.6
-expect hud.Grenades == -1
-shot aiming                           # the ammo as before, white: no grenade line
+expect hud.Grenades == 4
+shot aiming                           # the ammo, white, with "4 GRENADES" above it
 hold fire
 waituntil game.shooting.Magazine <= 6 6
 release fire

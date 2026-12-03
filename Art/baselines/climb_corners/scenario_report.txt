@@ -10,7 +10,7 @@ Scenario climb_corners.txt
     82    1.367s  line 12  PASS player.State == Hanging       player at 1.20 1.30 0.65, Hanging
     82    1.367s  line 13  PASS player.Position.Y ~ 1.3       player at 1.20 1.30 0.65, Hanging
     82    1.367s  line 14  shot inside_before                 player at 1.20 1.30 0.65, Hanging
-    82    1.367s  line 15  record inside every 3: cropped round the player (342x427 px) player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 15  record inside every 3: cropped round the player (359x449 px) player at 1.20 1.30 0.65, Hanging
     82    1.367s  line 16  trace inside_shimmy                player at 1.20 1.30 0.65, Hanging
     82    1.367s  line 17  hold left                          player at 1.20 1.30 0.65, Hanging
    200    3.333s  line 18  PASS waituntil player.Corners == 1: 117 frames player at 0.35 1.30 0.65, Hanging

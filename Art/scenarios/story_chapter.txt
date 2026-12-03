@@ -1,5 +1,5 @@
 launcher
-# A chapter's whole flow (Content/story.json, Game/Story.cs) on the story's test level (the prologue's stand-in):
+# A chapter's whole flow (Content/story.json, Game/Story.cs) on the real prologue level (prologue.json):
 # New game -> the opening cutscene (camera between markers, lines, fades, press twice to skip) -> the chapter card ->
 # a checkpoint autosaves -> banter and a hint -> quit and Continue puts you back at that checkpoint -> the end zone:
 # the closing cutscene, CHAPTER 1 COMPLETE, back to the launcher, which now offers Continue.
@@ -8,7 +8,7 @@ wait 1.2
 expect scene.Focus == 0
 press confirm
 waituntil scene.type == GameScene 3
-expect game.LevelFile == story_test.json
+expect game.LevelFile == prologue.json
 wait 0.4
 expect game.TestStory.Cutscene == Pro_Intro
 expect game.TestStory.Shot == 1
@@ -34,15 +34,15 @@ wait 0.2
 press confirm
 wait 0.2
 expect game.TestStory.Cutscene == none
-expect player.Position.X ~ 0 0.3
-expect player.Position.Z ~ 0 0.3
+expect player.Position.X ~ 1.44 0.3
+expect player.Position.Z ~ -22.32 0.3
 wait 1.5
 expect game.TestStory.Card == Field_Station_Seven
 shot chapter_card
 wait 5
 # Wade waits by the truck; reaching the gate sends him to the chained door
 expect game.TestStory.WadeStage == 0
-at -1.5 0.05 5
+at -0.72 1.0 -16.56
 wait 0.5
 expect game.TestStory.WadeStage == 1
 face 1 0.6
@@ -51,7 +51,7 @@ wait 2.5
 shot wade_walking
 camera 0
 # a checkpoint: the save keeps the furthest one
-at 4.9 0.05 13.5
+at 15.12 1.0 -1.26
 wait 0.3
 expect game.TestStory.SaveCheckpoint == 702
 expect game.TestStory.Autosaving == True
@@ -61,7 +61,7 @@ expect hud.Subtitle.Length > 0
 expect game.TestStory.Hint.Length > 0
 shot bark_and_hint
 # a checkpoint behind you doesn't move the save back
-at 0 0.05 0
+at 1.44 1.0 -22.32
 wait 0.3
 expect game.TestStory.SaveCheckpoint == 702
 # quit and Continue: the save is read again and you're back at checkpoint 702
@@ -69,11 +69,11 @@ debug Story: Quit and Continue
 waituntil scene.type == GameScene 3
 wait 0.5
 expect game.TestStory.SaveCheckpoint == 702
-expect player.Position.X ~ 5.5 0.35
-expect player.Position.Z ~ 13.5 0.3
+expect player.Position.X ~ 15.12 1.0
+expect player.Position.Z ~ -1.26 1.5
 expect game.TestStory.Cutscene == none
 # the end of the chapter: the closing cutscene on the roof
-at 7.9 6.35 16.6
+at -6.1 27.4 -0.2
 wait 0.4
 expect game.TestStory.Cutscene == Pro_Outro
 expect game.TestStory.SaveUnlocked == 2

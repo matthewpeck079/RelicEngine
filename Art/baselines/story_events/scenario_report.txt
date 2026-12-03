@@ -95,11 +95,11 @@ Scenario story_events.txt
   2648   44.133s  line 111 camera 0                           player at 104.50 0.05 -4.00, Airborne
   2668   44.467s  line 112 hold forward                       player at 104.50 0.00 -4.00, Grounded
   2669   44.483s  line 113 wait 2                             player at 104.51 0.00 -4.00, Grounded
-  2789   46.483s  line 114 release all                        player at 115.56 0.00 -4.00, Grounded
-  2789   46.483s  line 115 PASS player.Position.X > 107       player at 115.56 0.00 -4.00, Grounded
-  2789   46.483s  line 116 camera 270 0.15 6                  player at 115.56 0.00 -4.00, Grounded
-  2809   46.817s  line 117 shot vault_open                    player at 115.79 0.00 -4.00, Grounded
-  2809   46.817s  line 118 events event_log: 119 (40 log, 28 state, 26 beat, 9 finished, 8 triggered, 8 started) player at 115.79 0.00 -4.00, Grounded
+  2789   46.483s  line 114 release all                        player at 116.46 0.00 -4.00, Grounded
+  2789   46.483s  line 115 PASS player.Position.X > 107       player at 116.46 0.00 -4.00, Grounded
+  2789   46.483s  line 116 camera 270 0.15 6                  player at 116.46 0.00 -4.00, Grounded
+  2809   46.817s  line 117 shot vault_open                    player at 116.74 0.00 -4.00, Grounded
+  2809   46.817s  line 118 events event_log: 119 (40 log, 28 state, 26 beat, 9 finished, 8 triggered, 8 started) player at 116.74 0.00 -4.00, Grounded
 
 Expectations: 24 passed, 0 failed.
 Done.

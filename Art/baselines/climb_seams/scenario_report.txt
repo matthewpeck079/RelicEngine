@@ -7,67 +7,67 @@ Scenario climb_seams.txt
     52    0.867s  line 8   wait 0.3                           player at 24.50 0.00 2.20, Grounded
     70    1.167s  line 9   hold forward                       player at 24.50 0.00 2.20, Grounded
     71    1.183s  line 10  press jump                         player at 24.50 0.00 2.19, Grounded
-    87    1.450s  line 11  waitfor Hanging: 15 frames         player at 24.50 0.50 0.65, Hanging
-    87    1.450s  line 12  release all                        player at 24.50 0.50 0.65, Hanging
-    87    1.450s  line 13  PASS player.Position.Y ~ 0.5       player at 24.50 0.50 0.65, Hanging
-    87    1.450s  line 14  wait 0.3                           player at 24.50 0.50 0.65, Hanging
-   105    1.750s  line 17  record shimmy every 4: cropped round the player (274x343 px) player at 24.50 0.50 0.65, Hanging
-   105    1.750s  line 18  trace shimmy                       player at 24.50 0.50 0.65, Hanging
-   105    1.750s  line 19  hold right                         player at 24.50 0.50 0.65, Hanging
-   106    1.767s  line 20  wait 3                             player at 24.50 0.50 0.65, Hanging
-   286    4.767s  line 21  stop shimmy, shimmy                player at 25.84 0.70 0.65, Hanging
+    86    1.433s  line 11  waitfor Hanging: 14 frames         player at 24.50 0.50 0.65, Hanging
+    86    1.433s  line 12  release all                        player at 24.50 0.50 0.65, Hanging
+    86    1.433s  line 13  PASS player.Position.Y ~ 0.5       player at 24.50 0.50 0.65, Hanging
+    86    1.433s  line 14  wait 0.3                           player at 24.50 0.50 0.65, Hanging
+   104    1.733s  line 17  record shimmy every 4: cropped round the player (287x358 px) player at 24.50 0.50 0.65, Hanging
+   104    1.733s  line 18  trace shimmy                       player at 24.50 0.50 0.65, Hanging
+   104    1.733s  line 19  hold right                         player at 24.50 0.50 0.65, Hanging
+   105    1.750s  line 20  wait 3                             player at 24.50 0.50 0.65, Hanging
+   285    4.750s  line 21  stop shimmy, shimmy                player at 25.84 0.70 0.65, Hanging
        strip shimmy.png: 6 rows x 8
        trace shimmy.csv: 181 frames. Hanging 3.02s
        peak 0.20 m above the start, airborne 0.00s, moved 1.34 m across, top speed 0.00 m/s, ended +0.20 m up
-   286    4.767s  line 22  PASS player.Position.X > 25.5      player at 25.84 0.70 0.65, Hanging
-   286    4.767s  line 23  PASS player.Position.Y ~ 0.7       player at 25.84 0.70 0.65, Hanging
-   286    4.767s  line 27  press jump                         player at 25.84 0.70 0.65, Hanging
-   287    4.783s  line 28  PASS waituntil player.Leaps == 1: 0 frames player at 25.84 0.70 0.65, Hanging
-   295    4.917s  line 29  waitfor Airborne: 8 frames         player at 25.77 0.71 0.65, Airborne
-   322    5.367s  line 30  PASS waituntil player.State == Hanging: 27 frames player at 27.20 0.50 0.65, Hanging
-   322    5.367s  line 31  release all                        player at 27.20 0.50 0.65, Hanging
-   322    5.367s  line 32  PASS player.Position.X ~ 27.2      player at 27.20 0.50 0.65, Hanging
-   322    5.367s  line 33  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
-   322    5.367s  line 34  shot seam_leap                     player at 27.20 0.50 0.65, Hanging
-   322    5.367s  line 39  at 1.0 0.05 2.0                    player at 1.00 0.05 2.00, Airborne
-   323    5.383s  line 40  face 0 -1                          player at 1.00 0.05 2.00, Airborne
-   323    5.383s  line 41  camera 0                           player at 1.00 0.05 2.00, Airborne
-   343    5.717s  line 42  wait 0.3                           player at 1.00 0.00 2.00, Grounded
-   361    6.017s  line 43  hold forward                       player at 1.00 0.00 2.00, Grounded
-   362    6.033s  line 44  press jump                         player at 1.00 0.00 1.99, Grounded
-   375    6.250s  line 45  waitfor Hanging: 12 frames         player at 1.00 1.30 0.65, Hanging
-   375    6.250s  line 46  release all                        player at 1.00 1.30 0.65, Hanging
-   375    6.250s  line 47  trace fast                         player at 1.00 1.30 0.65, Hanging
-   375    6.250s  line 48  hold right jump                    player at 1.00 1.30 0.65, Hanging
-   376    6.267s  line 49  press jump                         player at 1.00 1.30 0.65, Hanging
-   377    6.283s  line 50  wait 1.5                           player at 1.00 1.30 0.65, Hanging
-   467    7.783s  line 51  stop fast                          player at 2.30 1.30 0.65, Hanging
+   285    4.750s  line 22  PASS player.Position.X > 25.5      player at 25.84 0.70 0.65, Hanging
+   285    4.750s  line 23  PASS player.Position.Y ~ 0.7       player at 25.84 0.70 0.65, Hanging
+   285    4.750s  line 27  press jump                         player at 25.84 0.70 0.65, Hanging
+   286    4.767s  line 28  PASS waituntil player.Leaps == 1: 0 frames player at 25.84 0.70 0.65, Hanging
+   294    4.900s  line 29  waitfor Airborne: 8 frames         player at 25.77 0.71 0.65, Airborne
+   321    5.350s  line 30  PASS waituntil player.State == Hanging: 27 frames player at 27.20 0.50 0.65, Hanging
+   321    5.350s  line 31  release all                        player at 27.20 0.50 0.65, Hanging
+   321    5.350s  line 32  PASS player.Position.X ~ 27.2      player at 27.20 0.50 0.65, Hanging
+   321    5.350s  line 33  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
+   321    5.350s  line 34  shot seam_leap                     player at 27.20 0.50 0.65, Hanging
+   321    5.350s  line 39  at 1.0 0.05 2.0                    player at 1.00 0.05 2.00, Airborne
+   322    5.367s  line 40  face 0 -1                          player at 1.00 0.05 2.00, Airborne
+   322    5.367s  line 41  camera 0                           player at 1.00 0.05 2.00, Airborne
+   342    5.700s  line 42  wait 0.3                           player at 1.00 0.00 2.00, Grounded
+   360    6.000s  line 43  hold forward                       player at 1.00 0.00 2.00, Grounded
+   361    6.017s  line 44  press jump                         player at 1.00 0.00 1.99, Grounded
+   374    6.233s  line 45  waitfor Hanging: 12 frames         player at 1.00 1.30 0.65, Hanging
+   374    6.233s  line 46  release all                        player at 1.00 1.30 0.65, Hanging
+   374    6.233s  line 47  trace fast                         player at 1.00 1.30 0.65, Hanging
+   374    6.233s  line 48  hold right jump                    player at 1.00 1.30 0.65, Hanging
+   375    6.250s  line 49  press jump                         player at 1.00 1.30 0.65, Hanging
+   376    6.267s  line 50  wait 1.5                           player at 1.00 1.30 0.65, Hanging
+   466    7.767s  line 51  stop fast                          player at 2.30 1.30 0.65, Hanging
        trace fast.csv: 92 frames. Hanging 1.53s
        peak 0.00 m above the start, airborne 0.00s, moved 1.30 m across, top speed 0.00 m/s, ended 0 m up
-   467    7.783s  line 52  release all                        player at 2.30 1.30 0.65, Hanging
-   467    7.783s  line 53  PASS player.Leaps == 1             player at 2.30 1.30 0.65, Hanging
-   467    7.783s  line 54  PASS player.Position.X > 2.2       player at 2.30 1.30 0.65, Hanging
-   467    7.783s  line 55  shot seams_fast                    player at 2.30 1.30 0.65, Hanging
-   467    7.783s  line 58  at 24.3 0.05 2.2                   player at 24.30 0.05 2.20, Airborne
-   468    7.800s  line 59  face 0 -1                          player at 24.30 0.05 2.20, Airborne
-   468    7.800s  line 60  camera 0                           player at 24.30 0.05 2.20, Airborne
-   488    8.133s  line 61  wait 0.3                           player at 24.30 0.00 2.20, Grounded
-   506    8.433s  line 62  hold forward                       player at 24.30 0.00 2.20, Grounded
-   507    8.450s  line 63  press jump                         player at 24.30 0.00 2.19, Grounded
-   523    8.717s  line 64  waitfor Hanging: 15 frames         player at 24.30 0.50 0.65, Hanging
-   523    8.717s  line 65  release all                        player at 24.30 0.50 0.65, Hanging
-   523    8.717s  line 66  record chain every 3: cropped round the player (274x342 px) player at 24.30 0.50 0.65, Hanging
-   523    8.717s  line 67  hold right jump                    player at 24.30 0.50 0.65, Hanging
-   524    8.733s  line 68  press jump                         player at 24.30 0.50 0.65, Hanging
-   549    9.150s  line 69  PASS waituntil player.Leaps == 3: 24 frames player at 25.71 0.70 0.65, Hanging
-   556    9.267s  line 70  waitfor Airborne: 7 frames         player at 25.65 0.71 0.65, Airborne
-   576    9.600s  line 71  PASS waituntil player.State == Hanging: 20 frames player at 27.20 0.50 0.65, Hanging
-   576    9.600s  line 72  release all                        player at 27.20 0.50 0.65, Hanging
-   576    9.600s  line 73  wait 0.3                           player at 27.20 0.50 0.65, Hanging
-   594    9.900s  line 74  stop chain                         player at 27.20 0.50 0.65, Hanging
+   466    7.767s  line 52  release all                        player at 2.30 1.30 0.65, Hanging
+   466    7.767s  line 53  PASS player.Leaps == 1             player at 2.30 1.30 0.65, Hanging
+   466    7.767s  line 54  PASS player.Position.X > 2.2       player at 2.30 1.30 0.65, Hanging
+   466    7.767s  line 55  shot seams_fast                    player at 2.30 1.30 0.65, Hanging
+   466    7.767s  line 58  at 24.3 0.05 2.2                   player at 24.30 0.05 2.20, Airborne
+   467    7.783s  line 59  face 0 -1                          player at 24.30 0.05 2.20, Airborne
+   467    7.783s  line 60  camera 0                           player at 24.30 0.05 2.20, Airborne
+   487    8.117s  line 61  wait 0.3                           player at 24.30 0.00 2.20, Grounded
+   505    8.417s  line 62  hold forward                       player at 24.30 0.00 2.20, Grounded
+   506    8.433s  line 63  press jump                         player at 24.30 0.00 2.19, Grounded
+   521    8.683s  line 64  waitfor Hanging: 14 frames         player at 24.30 0.50 0.65, Hanging
+   521    8.683s  line 65  release all                        player at 24.30 0.50 0.65, Hanging
+   521    8.683s  line 66  record chain every 3: cropped round the player (291x363 px) player at 24.30 0.50 0.65, Hanging
+   521    8.683s  line 67  hold right jump                    player at 24.30 0.50 0.65, Hanging
+   522    8.700s  line 68  press jump                         player at 24.30 0.50 0.65, Hanging
+   547    9.117s  line 69  PASS waituntil player.Leaps == 3: 24 frames player at 25.71 0.70 0.65, Hanging
+   554    9.233s  line 70  waitfor Airborne: 7 frames         player at 25.65 0.71 0.65, Airborne
+   574    9.567s  line 71  PASS waituntil player.State == Hanging: 20 frames player at 27.20 0.50 0.65, Hanging
+   574    9.567s  line 72  release all                        player at 27.20 0.50 0.65, Hanging
+   574    9.567s  line 73  wait 0.3                           player at 27.20 0.50 0.65, Hanging
+   592    9.867s  line 74  stop chain                         player at 27.20 0.50 0.65, Hanging
        strip chain.png: 3 rows x 8
-   594    9.900s  line 75  PASS player.Position.X > 27.0      player at 27.20 0.50 0.65, Hanging
-   594    9.900s  line 76  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
+   592    9.867s  line 75  PASS player.Position.X > 27.0      player at 27.20 0.50 0.65, Hanging
+   592    9.867s  line 76  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
 
 Expectations: 13 passed, 0 failed.
 Done.

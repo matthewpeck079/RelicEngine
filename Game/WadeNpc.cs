@@ -18,7 +18,6 @@ public sealed class WadeNpc : Entity
 {
     const float Stud = 0.36f;   // the level converter's scale (port-levels: relic = (studs - origin) * 0.36)
     const float WalkSpeed = 3.4f * Stud;   // an unhurried older man
-    static readonly (string Name, float Made)[] Gait = { ("idle", 0f), ("walk", 1.13f) };
 
     readonly Dictionary<string, MarkerData> markers;
     readonly Player player;
@@ -114,7 +113,7 @@ public sealed class WadeNpc : Entity
     {
         if (!bodyTried) { bodyTried = true; body = FullBody.For("wade_full") ?? FullBody.For("explorer_full"); }
         if (body == null) return;
-        body.DrawClip(Vector3.Lerp(prevFeet, feet, alpha), yaw, null, Gait, speed, animDt, Color.White, 0f);
+        body.DrawClip(Vector3.Lerp(prevFeet, feet, alpha), yaw, null, FullBody.PlayerGait, speed, animDt, Color.White, GameSettings.CharacterRim);
         animDt = 0f;
     }
 }

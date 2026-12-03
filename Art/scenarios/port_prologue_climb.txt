@@ -44,6 +44,6 @@ wait 0.3
 hold forward
 waitfor onpole 2
 expect player.State == OnPole
-wait 9
-expect player.Position.Y > 25.5
+waituntil player.State == Grounded 14
+expect player.Position.Y ~ 27.2 0.2
 shot pipe_top

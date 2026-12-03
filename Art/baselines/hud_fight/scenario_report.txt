@@ -8,14 +8,14 @@ Scenario hud_fight.txt
     52    0.867s  line 9   press weapon2                      player at -36.00 0.00 70.00, Grounded
     53    0.883s  line 10  hold aim                           player at -36.00 0.00 70.00, Grounded
     54    0.900s  line 11  wait 0.6                           player at -36.00 0.00 70.00, Grounded
-    90    1.500s  line 12  PASS hud.Grenades == -1            player at -36.00 0.00 70.00, Grounded
+    90    1.500s  line 12  PASS hud.Grenades == 4             player at -36.00 0.00 70.00, Grounded
     90    1.500s  line 13  shot aiming                        player at -36.00 0.00 70.00, Grounded
     90    1.500s  line 14  hold fire                          player at -36.00 0.00 70.00, Grounded
-   252    4.200s  line 15  PASS waituntil game.shooting.Magazine <= 6: 161 frames player at -36.00 0.00 70.00, Grounded
-   252    4.200s  line 16  release fire                       player at -36.00 0.00 70.00, Grounded
-   252    4.200s  line 17  wait 0.2                           player at -36.00 0.00 70.00, Grounded
-   264    4.400s  line 18  shot low                           player at -36.00 0.00 70.00, Grounded
-   264    4.400s  line 19  release all                        player at -36.00 0.00 70.00, Grounded
+   259    4.317s  line 15  PASS waituntil game.shooting.Magazine <= 6: 168 frames player at -36.00 0.00 70.00, Grounded
+   259    4.317s  line 16  release fire                       player at -36.00 0.00 70.00, Grounded
+   259    4.317s  line 17  wait 0.2                           player at -36.00 0.00 70.00, Grounded
+   271    4.517s  line 18  shot low                           player at -36.00 0.00 70.00, Grounded
+   271    4.517s  line 19  release all                        player at -36.00 0.00 70.00, Grounded
 
 Expectations: 3 passed, 0 failed.
 Done.

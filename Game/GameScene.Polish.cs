@@ -123,10 +123,12 @@ public sealed partial class GameScene
         sceneTime += realDt;
         controlsTimer += realDt;
         treasureToast = MathF.Max(0f, treasureToast - realDt);
-        letterbox = MathUtil.MoveTowardsF(letterbox, Hud.InConversation ? 1f : 0f, realDt * 2.2f);
+        // (a cutscene draws its own cinema bars: the HUD's letterbox stays out of their way)
+        letterbox = MathUtil.MoveTowardsF(letterbox, Hud.InConversation && !(story?.Busy ?? false) ? 1f : 0f, realDt * 2.2f);
 
         if (shooting != null && player != null)
         {
+            Hud.Grenades = shooting.GrenadesLeft;
             // The crosshair only while aiming; ammo while the gun is in use, then it fades away.
             crosshairAlpha = MathUtil.MoveTowardsF(crosshairAlpha, shooting.IsAiming && player.CanUseWeapons ? 1f : 0f, realDt * 7f);
             string weapon = shooting.CurrentWeapon.Name;
@@ -163,8 +165,8 @@ public sealed partial class GameScene
         {
             DrawCrosshair(w, h);
             DrawAmmo(w, h);
+            DrawTreasureToast(w);
         }
-        DrawTreasureToast(w);
         Hud.DrawSubtitle();
         DrawControlsHint(h);
         if (loadError != null) HudStyle.Text("Level failed to load: " + loadError, HudStyle.Px(24), HudStyle.Px(80), 20, HudStyle.Danger);

@@ -21,6 +21,6 @@ wait 0.3
 # Play: fades out, then the start level opens.
 press confirm
 waituntil scene.type == GameScene 3
-expect game.LevelFile == story_test.json
+expect game.LevelFile == prologue.json
 wait 0.5
 shot playing

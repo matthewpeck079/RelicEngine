@@ -27,7 +27,7 @@ MAX_VERTS = 65000             # raylib meshes use 16-bit indices
 
 # Per level: origin (studs) and which terrain region it stands on, plus where the player starts.
 LEVELS_CFG = {
-    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', start_marker='Pro_Start', crop_groups=('Tower', 'Yard', 'Zones')),
+    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', start_marker='Pro_Start', crop_groups=('Tower', 'Yard', 'Zones'), look='Desert'),
 }
 
 PART_CLASSES = {'Part', 'WedgePart', 'CornerWedgePart', 'TrussPart', 'MeshPart', 'UnionOperation', 'Seat', 'SpawnLocation'}
@@ -649,7 +649,7 @@ def convert(name):
     start = next((m for m in markers if m['name'] == cfg.get('start_marker')), None)
     if start: yaw = math.degrees(math.atan2(start['look'][0], start['look'][2]))   # the story's own start facing
     level = dict(
-        name=name, playerSpawn=spawn, playerSpawnYawDegrees=round(yaw, 1), markers=markers,
+        name=name, look=cfg.get('look', 'Place'), playerSpawn=spawn, playerSpawnYawDegrees=round(yaw, 1), markers=markers,
         skyColor='#C4D0E0', skyTopColor='#7FA6D6',
         lighting=dict(sunDirection=[-0.55, 0.45, 0.7], fogStart=120, fogEnd=900),
     )

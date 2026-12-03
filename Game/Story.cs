@@ -436,8 +436,18 @@ public sealed class StoryDirector : Entity, IStoryDebug
         var at = LevelLoader.ToVector3(m.Position);
         // Roblox markers for people sit at the hip (the root part); the feet go on whatever is under it
         if (world.Raycast(at + new Vector3(0f, 0.3f, 0f), -Vector3.UnitY, 3.5f, out float d, out _, c => c.Solid)) at.Y += 0.3f - d;
+        // Roblox anchored the hero there, touching furniture or not. Here a body overlapping a desk's edge is pushed up
+        // onto it, so back away from what he faces until he stands clear (at most 0.6 m).
+        var look = LevelLoader.ToVector3(m.Look);
+        var back = new Vector3(-look.X, 0f, -look.Z);
+        if (back.LengthSquared() > 1e-4f)
+        {
+            back = Vector3.Normalize(back);
+            for (int i = 1; i <= 6 && !world.IsBoxFree(at + new Vector3(0f, 0.05f, 0f), GameSettings.PlayerRadius, GameSettings.PlayerHeight - 0.05f); i++)
+                at += back * 0.1f;
+        }
         player.TeleportTo(at);
-        player.FaceDirection(LevelLoader.ToVector3(m.Look));
+        player.FaceDirection(look);
     }
 
     static float Ease(string? name, float t) => name?.ToLowerInvariant() switch

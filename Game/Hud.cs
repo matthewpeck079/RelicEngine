@@ -154,6 +154,7 @@ public static class Hud
     /// <summary>"Press E to pick up": a key cap and the words, fading in under the middle of the screen.</summary>
     public static void DrawPrompt(string text)
     {
+        if (RelicEngine.Core.Input.Blocked != null) return;   // a cutscene has the controls: no "Press E" over it
         promptAlpha = MathF.Min(1f, promptAlpha + RelicEngine.Core.Clock.Delta * 14f);   // (Update fades it out when it stops being drawn)
         float a = promptAlpha;
         const float size = 24f;

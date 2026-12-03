@@ -8,7 +8,7 @@ Scenario grenade.txt
     35    0.583s  line 11  PASS waituntil player.State == Grounded: 3 frames player at -108.00 0.00 -8.00, Grounded
     35    0.583s  line 12  PASS game.TestEnemies == 3         player at -108.00 0.00 -8.00, Grounded
     35    0.583s  line 13  PASS game.shooting.GrenadesLeft == 4 player at -108.00 0.00 -8.00, Grounded
-    43    0.717s  line 14  look at -103 0 -8: 8 frames, crosshair 0.2° off player at -108.00 0.00 -8.00, Grounded
+    43    0.717s  line 14  look at -103 0 -8: 8 frames, crosshair 0.1° off player at -108.00 0.00 -8.00, Grounded
     43    0.717s  line 15  press grenade                      player at -108.00 0.00 -8.00, Grounded
     44    0.733s  line 16  wait 0.1                           player at -108.00 0.00 -8.00, Grounded
     50    0.833s  line 17  PASS count.Grenade == 1            player at -108.00 0.00 -8.00, Grounded
@@ -42,18 +42,18 @@ Scenario grenade.txt
    345    5.750s  line 45  face 0 -1                          player at -15.00 0.05 -66.50, Airborne
    345    5.750s  line 46  camera free                        player at -15.00 0.05 -66.50, Airborne
    345    5.750s  line 47  wait 1                             player at -15.00 0.05 -66.50, Airborne
-   414    6.900s  line 48  look at -15 1.4 -70: 9 frames, crosshair 0.2° off player at -15.00 0.00 -66.50, Grounded
-   414    6.900s  line 49  press grenade                      player at -15.00 0.00 -66.50, Grounded
-   415    6.917s  line 50  wait 0.7                           player at -15.00 0.00 -66.50, Grounded
-   457    7.617s  line 51  press grenade                      player at -15.00 0.00 -66.50, Grounded
-   458    7.633s  line 52  wait 0.1                           player at -15.00 0.00 -66.50, Grounded
-   464    7.733s  line 53  PASS game.shooting.GrenadesLeft == 0 player at -15.00 0.00 -66.50, Grounded
-   464    7.733s  line 54  PASS count.Grenade == 1            player at -15.00 0.00 -66.50, Grounded
-   552    9.200s  line 55  PASS waituntil game.effects.Explosions == 4: 88 frames player at -15.00 0.00 -66.50, Grounded
-   552    9.200s  line 56  get player.Health = 70.543         player at -15.00 0.00 -66.50, Grounded
-   552    9.200s  line 57  PASS player.Health < 90            player at -15.00 0.00 -66.50, Grounded
-   552    9.200s  line 58  PASS player.Health > 40            player at -15.00 0.00 -66.50, Grounded
-   552    9.200s  line 59  events grenade_events: 36 (5 state, 4 threw a grenade, 4 added, 4 exploded, 4 removed, 3 hurt, 3 aim, 2 ragdoll, 2 shot, 1 knocked down, 1 getting up, 1 killed, 1 triggered, 1 log) player at -15.00 0.00 -66.50, Grounded
+   415    6.917s  line 48  look at -15 1.4 -70: 10 frames, crosshair 0.1° off player at -15.00 0.00 -66.50, Grounded
+   415    6.917s  line 49  press grenade                      player at -15.00 0.00 -66.50, Grounded
+   416    6.933s  line 50  wait 0.7                           player at -15.00 0.00 -66.50, Grounded
+   458    7.633s  line 51  press grenade                      player at -15.00 0.00 -66.50, Grounded
+   459    7.650s  line 52  wait 0.1                           player at -15.00 0.00 -66.50, Grounded
+   465    7.750s  line 53  PASS game.shooting.GrenadesLeft == 0 player at -15.00 0.00 -66.50, Grounded
+   465    7.750s  line 54  PASS count.Grenade == 1            player at -15.00 0.00 -66.50, Grounded
+   553    9.217s  line 55  PASS waituntil game.effects.Explosions == 4: 88 frames player at -15.00 0.00 -66.50, Grounded
+   553    9.217s  line 56  get player.Health = 68.6831        player at -15.00 0.00 -66.50, Grounded
+   553    9.217s  line 57  PASS player.Health < 90            player at -15.00 0.00 -66.50, Grounded
+   553    9.217s  line 58  PASS player.Health > 40            player at -15.00 0.00 -66.50, Grounded
+   553    9.217s  line 59  events grenade_events: 36 (5 state, 4 threw a grenade, 4 added, 4 exploded, 4 removed, 3 hurt, 3 aim, 2 ragdoll, 2 shot, 1 knocked down, 1 getting up, 1 killed, 1 triggered, 1 log) player at -15.00 0.00 -66.50, Grounded
 
 Expectations: 18 passed, 0 failed.
 Done.

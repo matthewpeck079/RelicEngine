@@ -20,7 +20,7 @@
       // sixth-floor balcony and finds the map in the archive.
       "number": 1,
       "title": "Field Station Seven",
-      "level": "story_test.json",   // shortcut: the story's own test level until the Levels slice's prologue level lands
+      "level": "prologue.json",
       "start": "Pro_Start",
       "end": "Pro_End",
       "firstCheckpoint": 701,
