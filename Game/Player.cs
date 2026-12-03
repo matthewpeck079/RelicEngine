@@ -737,7 +737,7 @@ public sealed partial class Player : Entity
             if (TryLeapFromHang()) return;
             // Climb onto the top if there's room, otherwise hop up toward the next ledge.
             if (!TryStartClimbUp())
-                LetGo(new Vector3(0f, GameSettings.LedgeJumpUpVelocity, 0f), GameSettings.LedgeHopRegrabDelay);
+                LetGo(new Vector3(0f, 8f, 0f), GameSettings.LedgeHopRegrabDelay);
             return;
         }
 

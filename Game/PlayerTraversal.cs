@@ -97,7 +97,7 @@ public sealed partial class Player
 
     void LeapSide(Vector3 dir, Vector3 face)
     {
-        LetGo(dir * GameSettings.SideLeapSpeed + new Vector3(0f, GameSettings.SideLeapUp, 0f), GameSettings.LedgeHopRegrabDelay);
+        LetGo(dir * GameSettings.PoleSideJump + new Vector3(0f, GameSettings.PoleSideJumpUp, 0f), GameSettings.LedgeHopRegrabDelay);
         FaceDirection(face);
         leapTimer = GameSettings.LeapLockTime;
         Leaps++;
@@ -105,7 +105,7 @@ public sealed partial class Player
 
     void LeapBack(Vector3 away)
     {
-        LetGo(away * GameSettings.BackLeapSpeed + new Vector3(0f, GameSettings.BackLeapUp, 0f), GameSettings.LedgeHopRegrabDelay);
+        LetGo(away * GameSettings.EjectOut + new Vector3(0f, GameSettings.EjectUp, 0f), GameSettings.LedgeHopRegrabDelay);
         FaceDirection(away);   // turn round in the air to grab what's behind
         leapTimer = GameSettings.LeapLockTime;
         Leaps++;
@@ -281,11 +281,12 @@ public sealed partial class Player
             regrabCooldown = GameSettings.LedgeHopRegrabDelay;
             if (back > 0.55f && back >= MathF.Abs(side))
             {
-                Velocity = poleNormal * GameSettings.BackLeapSpeed + new Vector3(0f, GameSettings.BackLeapUp, 0f);
+                // Kick off backwards (the Roblox climber's pole kick-off is its wall kick-off).
+                Velocity = poleNormal * GameSettings.EjectOut + new Vector3(0f, GameSettings.EjectUp, 0f);
                 FaceDirection(poleNormal);
             }
             else if (MathF.Abs(side) > 0.55f)
-                Velocity = right * MathF.Sign(side) * GameSettings.SideLeapSpeed + new Vector3(0f, GameSettings.SideLeapUp, 0f);
+                Velocity = right * MathF.Sign(side) * GameSettings.PoleSideJump + poleNormal * 1.07f + new Vector3(0f, GameSettings.PoleSideJumpUp, 0f);
             else
             {
                 // Straight up: a quick hop up the pipe (it's grabbed again higher up), or to a ledge above.

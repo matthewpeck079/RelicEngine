@@ -32,7 +32,7 @@ public sealed partial class Player
         var b = c.Bounds;
         float top = b.Max.Y;
         float rise = top - Position.Y;
-        if (rise <= GameSettings.StepHeight || rise > GameSettings.VaultMaxHeight) return false;
+        if (rise <= GameSettings.StepHeight || rise > GameSettings.AutoClamberHeight) return false;
 
         // How deep it is along the way we're going (from where we meet it to where we'd come out of its box).
         Vector3 entry = probe + dir * (hitDist + 0.01f);
@@ -48,7 +48,7 @@ public sealed partial class Player
         if (depth <= GameSettings.VaultMaxDepth)
         {
             // Over: land on the far side, a body's width past it, on ground no higher than a step and not a long drop.
-            Vector3 land = entry + dir * (depth + R + GameSettings.VaultLandGap);
+            Vector3 land = entry + dir * (depth + R + GameSettings.VaultLandOut);
             if (!world.Raycast(new Vector3(land.X, top + 0.6f, land.Z), -Vector3.UnitY, top + 0.6f - (Position.Y - 2.5f), out float down, out _, static k => k.Solid))
                 return false;
             float groundY = top + 0.6f - down;
@@ -74,7 +74,7 @@ public sealed partial class Player
         vaultPlant = new Vector3(entry.X + dir.X * 0.12f, top, entry.Z + dir.Z * 0.12f);
         vaultExitSpeed = MathF.Max(speed, GameSettings.WalkSpeed * 0.8f);
         vaultTimer = 0f;
-        vaultDuration = over ? GameSettings.VaultTime : GameSettings.MantleTime;
+        vaultDuration = over ? 0.42f : GameSettings.ClamberTimeLow;
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(dir.X, dir.Z);
         Vaults++;

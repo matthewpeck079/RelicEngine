@@ -109,13 +109,29 @@ public static class GameSettings
     public static float RunJumpBoost = 1.25f;          // running jumps launch forward this much faster (keeps the 6.3 m running jump now there's no apex hang)
     public static float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height
     public static float StepHeight = 0.4f;             // low steps are walked up without jumping
-    // ---------- Vaulting (Game/PlayerVault.cs) ----------
-    public static float VaultMinSpeed = 1.5f;          // running into something at least this fast (m/s) vaults it...
-    public static float VaultMaxHeight = 1.15f;        // ...if its top is above a step and no higher than this above the feet
-    public static float VaultMaxDepth = 1.6f;          // no deeper than this: over it; deeper: mantle up onto it
-    public static float VaultLandGap = 0.35f;          // land this far past its far side
-    public static float VaultTime = 0.42f;             // seconds for a vault...
-    public static float MantleTime = 0.38f;            // ...and for a mantle
+    // ---------- Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter) ----------
+    public static float AutoClamberHeight = 0.91f;     // walking / running into something up to this high (above a step) goes over or onto it...
+    public static float ClamberHeight = 1.57f;         // ...and jump pressed at it, up to this (chest high)
+    public static float VaultMaxDepth = 0.86f;         // no deeper than this: over it; deeper: clamber up onto it
+    public static float ClamberMinDepth = 0.39f;       // narrower than this there's nowhere to stand on it
+    public static float VaultFaceDot = 0.6f;           // only fairly head-on (about 53 degrees or less off straight at it)
+    public static float VaultReach = 0.86f;            // jump pressed: it's looked for this far ahead of the body's middle...
+    public static float VaultReachPerSpeed = 0.07f;    // ...plus this much per m/s you're moving
+    public static float AutoReachWalk = 0.57f; // walking / running into one starts this far from its face
+    public static float AutoReachRun = 1.04f;
+    public static float AutoRunSpeed = 3.2f;           // "running": faster than this (m/s)
+    public static float AutoPushTime = 0.12f;          // at a walk you push into it this long first (brushing past a low wall doesn't climb it)
+    public static float AutoMinPush = 0.35f;           // how far the stick has to be pushed toward it
+    public static float VaultMinSpeed = 2.5f;  // m/s across: you keep the speed you came in with, within these
+    public static float VaultMaxSpeed = 8.6f;
+    public static float VaultClear = 0.64f;            // the body's middle goes this far over the top on the way over
+    public static float VaultGravity = 53.6f;          // m/s²: how snappy the hop up and the drop down are
+    public static float VaultLandOut = 0.36f; // you come down this far past the far side (+ per m/s)
+    public static float VaultLandOutPerSpeed = 0.04f;
+    public static float VaultMaxDrop = 2.5f;           // the far side may be this much lower; more, or no ground, and you vault into a fall
+    public static float ClamberTimeLow = 0.55f;  // seconds: a just-too-high-to-step one .. a chest-high one
+    public static float ClamberTimeHigh = 0.92f;
+    public static float ClamberStandIn = 0.46f;        // you end up standing this far onto the top
     public static float LandingSoftSpeed = 12f;        // landing faster than this (m/s down) staggers you (9 made every hop off a 1 m box a hard landing)...
     public static float LandingHardSpeed = 18f;        // ...the most at this speed
     public static float LandingMinTime = 0.12f;
@@ -143,27 +159,73 @@ public static class GameSettings
     public static float LedgeGrabReach = 0.65f;         // how far in front of the body we probe
     public static float LedgeGrabMaxUpwardSpeed = 2.5f; // only grab near the top of a jump or when falling
     public static float HangHandHeight = 1.7f;          // hands above feet while hanging
-    public static float LedgeEdgeMargin = 0.25f;        // how close to a ledge's end you can shimmy
-    public static float ShimmySpeed = 2.2f;
-    public static float ShimmyAcceleration = 12f;       // shimmying eases in and out
-    public static float GrabSnapTime = 0.12f;           // the body glides into the hang instead of teleporting
-    public static float ClimbUpTime = 0.45f;
-    public static float ClimbHoldTime = 0.2f;           // hanging, holding toward the wall this long climbs on top (as jump does)
-    public static float ClimbUpInset = 0.15f;           // how far onto the ledge you end up
-    public static float LedgeRegrabCooldown = 0.35f;
-    public static float LedgeJumpUpVelocity = 8f;       // hop straight up from a hang to the ledge above
+    // The hang and its moves are the Roblox game's ClimbConfig (Port/roblox), studs turned into meters at 2.8 studs
+    // per meter (its 5-stud avatar is this 1.8 m body). Seconds and degrees are as they were.
+    public static float LedgeEdgeMargin = 0.2f;         // how close to a ledge's end you can shimmy (the leading hand stays on it)
+    public static float ShimmySpeed = 0.46f;            // average along a ledge: heavy, deliberate hand over hand
+    public static float ShimmyAcceleration = 2.1f;      // shimmying eases in and out
+    public static float ShimmyStepTolerance = 0.32f;    // shimmying carries on onto the next hold if its top is within this
+    public static float StickThreshold = 0.45f;         // how far the stick is pushed before a climbing move counts it
+    public static float GrabSnapTime = 0.14f;           // the body glides into the hang instead of teleporting
+    public static float ClimbUpTime = 0.8f;             // hanging: up onto the top
+    public static float ClimbHoldTime = 0.18f;          // hanging, holding up this long climbs (on top, or to a hold above)
+    public static float ClimbUpInset = 0.11f;           // how far onto the ledge you end up
+    public static float LedgeRegrabCooldown = 0.2f;     // after a drop
+    public static float LedgeDropPush = 0.71f;          // a drop lets go out from the wall at this speed (m/s)
     public static float LedgeHopRegrabDelay = 0.1f;
     public static float LedgeLostRegrabDelay = 0.12f;   // a ledge crumbled under the hands: grab the next one after this
+    public static float SameLedgeBlock = 0.6f;          // after letting go, the same hold can't be caught again for this long
+    public static float ShakeOffPush = 2.14f;           // the wall gives way (Player.ShakeOff): thrown out at this speed...
+    public static float ShakeOffRegrab = 1.2f;          // ...and nothing can be caught for this long
+    public static float CornerProbe = 0.46f;            // shimmying into a wall this close ahead turns the inside corner onto it
+    public static float CornerTime = 0.32f;
 
-    // ---------- Traversal: leaps, pipes, ladders, swing bars and ropes ----------
-    public static float SideLeapSpeed = 4.6f;          // hanging + jump + left/right: sideways speed...
-    public static float SideLeapUp = 5.4f;             // ...and upward speed (about 2.4 m across to a ledge at the same height)
-    public static float BackLeapSpeed = 5.2f;          // hanging + jump + away from the wall
-    public static float BackLeapUp = 6f;
-    public static float LeapLockTime = 0.45f;          // after a leap the arc is fixed (no steering) for this long
+    // ---------- Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig) ----------
+    public static float StepMin = 0.43f;          // a hold this far above / below is climbed to without a jump...
+    public static float StepMax = 1.07f;
+    public static float StepTime = 0.55f;     // ...taking this long up / down
+    public static float StepDownTime = 0.5f;
+    public static float StepSideMin = 0.46f;   // a hold this far to the side (past the end of this one)...
+    public static float StepSideMax = 1.0f;
+    public static float StepSideRise = 0.36f;// ...and up to this much higher or lower is stepped across to
+    public static float StepSideTime = 0.52f;
+    public static float AutoLeapTime = 0.35f;           // reaching toward a hold further off this long leaps to it on its own
+    public static float JumpUpMin = 0.43f;    // jump + up: a hold this far above
+    public static float JumpUpReach = 1.86f;
+    public static float LeapDownMin = 0.43f; // jump + down: a hold this far below
+    public static float LeapDownReach = 1.96f;
+    public static float SideJumpMin = 0.64f;  // jump + sideways: a hold this far along the wall...
+    public static float SideJumpReach = 2.5f;
+    public static float SideJumpRise = 0.93f; // ...up to this much higher or lower
+    public static float SideJumpDrop = 0.93f;
+    public static float SideJumpShimmyFirst = 0.71f;    // a ledge carrying on this far the way you push is shimmied, not leapt off
+    public static float LeapMinDistance = 0.54f;        // closer holds are shimmied or stepped to
+    public static float LeapAimCone = 60f;              // degrees off the stick a hold can be and still be leapt to
+    public static float LeapAimWeight = 3f;             // how much being off the stick counts against a hold (0 = nearest wins)
+    public static float LeapGravity = 13.6f;            // m/s²: a leap is a real jump under this, landing on the hold
+    public static float LeapPush = 0.07f;               // seconds the push off the hold takes to reach full speed
+    public static float LeapHopPerMeter = 0.1f;         // a leap rises this much per meter it goes sideways...
+    public static float LeapHopMin = 0.09f;     // ...at least / at most this (m)
+    public static float LeapHopMax = 0.57f;
+    public static float LeapUpOvershoot = 0.02f;        // leaping up tops out this far over the hold, so the hands meet it as you stop rising
+    public static float LeapAnticipation = 0.14f;       // the wind-up before a leap leaves the wall...
+    public static float LeapLoad = 0.07f;               // ...loading this far the other way first
+    public static float ChainDelay = 0.08f;             // jump held: the next leap goes once the hands have held this long
+    public static float FastShimmy = 2f;                // jump held: shimmy this much faster...
+    public static float FastClimb = 1.35f;              // ...and every climbing move plays this much faster
+    public static float EjectReach = 4.64f;             // jump + away: a hold this far behind you, facing you, is leapt to (turning round)...
+    public static float EjectOut = 7.86f;           // ...otherwise you kick off the wall: out and up (m/s; about 1.3 m high)
+    public static float EjectUp = 7.6f;
+    public static float EjectAnticipation = 0.12f;      // the crouch against the wall before a kick-off
+    public static float EjectCarryTime = 0.45f;         // the kick-off's arc is fixed (no steering) for this long
+
+    // ---------- Traversal: pipes, ladders, swing bars and ropes ----------
+    public static float LeapLockTime = 0.45f;          // after a jump off a pipe or swing the arc is fixed (no steering) for this long
+    public static float PoleSideJump = 7.1f;  // jump + sideways off a pipe or ladder (m/s); + away kicks off (EjectOut)
+    public static float PoleSideJumpUp = 6f;
     public static float PoleGap = 0.05f;               // body to pipe / ladder
-    public static float PoleClimbSpeed = 2.2f;         // up a pipe or ladder (m/s)
-    public static float PoleSlideSpeed = 3.6f;         // down
+    public static float PoleClimbSpeed = 1.79f;        // up a pipe or ladder (m/s)
+    public static float PoleSlideSpeed = 2.5f;         // down
     public static float PoleHopVelocity = 7f;          // jump with no direction on a pipe: a quick hop up it
     public static float SwingGrabReach = 0.6f;         // hands this close to a bar or rope grab it
     public static float SwingBodyLength = 1.1f;        // from the hands to the body's middle (the pendulum's weight)
