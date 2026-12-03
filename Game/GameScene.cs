@@ -453,10 +453,10 @@ public sealed partial class GameScene : Scene
             else if (player.State == PlayerState.Hanging && !DevTools.MenuOpen)
                 // Hanging: square up behind you, facing the wall, so "up" on the stick reads as up the wall (never against the mouse).
                 camera.AutoTurn(player.Facing * 7f, GameSettings.CameraClimbTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);
-            bool climbing = player.State is PlayerState.Hanging or PlayerState.ClimbingUp or PlayerState.OnPole;
+            bool climbing = player.State is PlayerState.Hanging or PlayerState.ClimbingUp or PlayerState.OnPole || player.Leaping;
             camera.ClimbLift(climbing ? GameSettings.CameraClimbLift : 0f, GameSettings.CameraClimbLiftSharpness, RelicEngine.Core.Clock.Delta);
             // Lead the view the way you're running (not while hanging or climbing: there the wall is the subject).
-            Vector3 leadVel = player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting ? player.Velocity : Vector3.Zero;
+            Vector3 leadVel = player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting && !player.Leaping ? player.Velocity : Vector3.Zero;
             camera.LookAhead(leadVel, GameSettings.CameraLookAhead, GameSettings.CameraLookAheadMax, GameSettings.CameraLookAheadSharpness, RelicEngine.Core.Clock.Delta);
             // The aim view's numbers follow the settings live (a scenario's or sweep's "set" took no effect before).
             camera.AimDistance = GameSettings.AimCameraDistance; camera.ShoulderOffset = GameSettings.AimShoulderOffset; camera.AimFov = GameSettings.AimFov;

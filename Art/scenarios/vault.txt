@@ -1,8 +1,10 @@
-# Vaulting (Game/PlayerVault.cs): running into something knee- to waist-high takes you over it, or up onto it
-# if it's too deep to clear. Pushing into it from a standstill doesn't: you need the run-up (and a jump still works).
+# Vaulting and clambering (Game/PlayerVault.cs, the Roblox game's Vault.lua): running or walking into something up
+# to AutoClamberHeight (0.91 m) goes over it if it's thin, or up onto it if it's deeper (all three here are deeper
+# than VaultMaxDepth 0.86 m: vault_clamber.txt has the vault over a thin wall); a jump pressed at one up to
+# ClamberHeight (1.57 m) does it instead of a jump.
 debugdraw on
 
-# 1. Mantle: the test level's 0.8 m step is 2 m deep, so running into it climbs up onto it.
+# 1. Clamber at a run: the test level's 0.8 m step is 2 m deep, so running into it climbs up onto it.
 level test_level.json
 at 4 0.05 0.5
 face 0 1
@@ -12,6 +14,7 @@ record mantle every 2
 hold forward run
 waituntil player.State == Vaulting 2
 expect player.Vaults == 1
+expect player.VaultWasClamber == True
 waituntil player.State == Grounded 1
 release all
 wait 0.3
@@ -19,35 +22,45 @@ stop
 expect player.Position.Y ~ 0.8 0.05       # on top of the step
 shot mantle_top
 
-# 2. Vault: the test level's fallen log (1 m high, 1.2 m deep) in the south. Over it in one move, still running.
+# 2. From a standstill against the 0.6 m wall (1 m deep, x 14-18 at z 120): walking into it climbs onto it once
+# you've pushed for AutoPushTime (0.12 s).
+at 16 0.05 119.645        # touching the wall's face at z 120
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record walk_clamber every 2
+trace walk_clamber
+hold forward
+wait 0.05
+expect player.State == Grounded            # not yet: still pushing
+waituntil player.State == Vaulting 0.5
+expect player.Vaults == 2
+expect player.VaultWasClamber == True
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 0.6 0.05
+release all
+wait 0.3
+stop
+shot walk_clamber_top
+
+# 3. The fallen log (1 m high, 1.2 m deep): too high to climb by running into it, so a run stops at it; a jump
+# pressed at it then climbs up onto it.
 at 0 0.05 112
 face 0 1
 camera 0 0.3 6
 waituntil player.State == Grounded 2
-record vault every 2
-trace vault
+record log every 2
 hold forward run
-waituntil player.State == Vaulting 3
-expect player.Vaults == 2                 # the mantle in part 1, then this one
-waituntil player.State == Grounded 1
-expect player.Position.Z > 121.6          # landed past the log's far side
-expect player.Position.Y ~ 0 0.05
-expect player.Velocity.hlength > 5        # came out of it still running
-release all
-wait 0.5
-stop
-shot vault_over
-
-# 3. Standing pressed against the log: pushing on doesn't vault (it needs a run-up); a jump still gets you on top.
-at 0 0.05 119.645         # touching the log (face at z 120): any gap is a run-up at GroundAcceleration 60
-face 0 1
-camera 0 0.3 6
-waituntil player.State == Grounded 2
-hold forward
-wait 1
-expect player.Vaults == 2                 # still just the two
-expect player.Position.Z < 119.7          # still on the near side
+wait 1.6
+expect player.Vaults == 2                 # ran into it: nothing
+expect player.Position.Z < 119.7          # stopped against it
 press jump
-wait 0.6
+waituntil player.State == Vaulting 0.3
+expect player.Vaults == 3
+expect player.VaultWasClamber == True
+waituntil player.State == Grounded 2
 release all
-expect player.Position.Y ~ 1 0.05          # jumped up onto the log
+wait 0.3
+stop
+expect player.Position.Y ~ 1 0.05         # up on the log
+shot log_top

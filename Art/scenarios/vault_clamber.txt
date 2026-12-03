@@ -1,0 +1,191 @@
+# Vault and clamber (Game/PlayerVault.cs, the Roblox game's Vault.lua): each case filmed from the side (traced, so
+# feel_measure has numbers) and from behind. Running into something up to AutoClamberHeight (0.91 m) goes over it if
+# it's thin (VaultMaxDepth 0.86 m), or up onto it if it's deeper; a jump pressed at one up to ClamberHeight (1.57 m)
+# does it instead of the jump; anything higher, and jump is just a jump.
+level test_level.json
+debugdraw on
+
+# 1. Vault over the thin wall (0.7 m high, 0.3 m deep, x 30-34 at z 120) at a run: down the far side still running.
+set FaceCamera false
+at 32 0.05 113
+face 0 1
+camera 90 0.1 5           # from the side: "right" runs the way the player faces
+waituntil player.State == Grounded 2
+record thin_vault_side every 2
+trace thin_vault
+hold right run
+waituntil player.State == Vaulting 3
+expect player.Vaults == 1
+expect player.VaultWasClamber == False
+expect player.Position.Z < 120               # started ahead of the wall, not from against it
+waituntil player.State == Grounded 1
+expect player.Position.Z > 120.6             # came down past the far side
+expect player.Position.Y ~ 0 0.05
+get player.Velocity.hlength                  # the exit speed: min(vh, recent + 0.71) = 7.8
+expect player.Velocity.hlength > 7           # still running (it went in at 7.8 m/s)
+wait 0.4
+release all
+wait 0.3
+stop
+shot thin_vault_after_side
+set FaceCamera true
+at 32 0.05 113
+face 0 1
+camera 0 0.3 6            # from behind
+waituntil player.State == Grounded 2
+record thin_vault_behind every 2
+hold forward run
+waituntil player.State == Vaulting 3
+wait 0.15
+shot thin_vault_over_behind
+waituntil player.State == Grounded 1
+expect player.Vaults == 2
+wait 0.4
+release all
+stop
+
+# 2. Clamber onto the 0.75 m plain wall (3 m deep, x 56-59, face at z 28) by running into it.
+set FaceCamera false
+at 57.5 0.05 22
+face 0 1
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+record clamber_auto_side every 2
+trace clamber_auto
+hold right run
+waituntil player.State == Vaulting 3
+expect player.VaultWasClamber == True
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 0.75 0.05         # standing on top
+expect player.Position.Z > 28.2
+wait 0.3
+release all
+wait 0.3
+stop
+set FaceCamera true
+at 57.5 0.05 22
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record clamber_auto_behind every 2
+hold forward run
+waituntil player.State == Vaulting 3
+wait 0.25
+shot clamber_auto_behind
+waituntil player.State == Grounded 2
+expect player.Vaults == 4
+release all
+wait 0.3
+stop
+
+# 3. Jump pressed at the 1.5 m plain wall (x 80-83, face at z 28): a clamber up onto it, not a jump.
+set FaceCamera false
+at 81.5 0.05 22
+face 0 1
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+record clamber_jump_side every 2
+trace clamber_jump
+hold right run
+waituntil player.Position.Z > 26.8 2         # within VaultReach + speed * VaultReachPerSpeed (1.41 m) of the face
+press jump
+waituntil player.State == Vaulting 0.3
+expect player.VaultWasClamber == True
+expect player.Vaults == 5
+wait 0.4
+shot clamber_jump_mid_side
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 1.5 0.05
+release all
+wait 0.4
+stop
+set FaceCamera true
+at 81.5 0.05 22
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record clamber_jump_behind every 2
+hold forward run
+waituntil player.Position.Z > 26.8 2
+press jump
+waituntil player.State == Vaulting 0.3
+wait 0.4
+shot clamber_jump_mid_behind
+waituntil player.State == Grounded 2
+expect player.Vaults == 6
+release all
+wait 0.3
+stop
+
+# 4. Jump pressed at the 1.75 m plain wall (x 86-89): too high to clamber, so it's a plain jump that bumps into it.
+set FaceCamera false
+at 87.5 0.05 22
+face 0 1
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+record too_high_side every 2
+trace too_high
+hold right run
+waituntil player.Position.Z > 26.8 2
+press jump
+wait 0.1
+expect player.State == Airborne
+expect player.Vaults == 6                    # no clamber
+shot too_high_jump_side
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 0 0.05             # back down at its foot
+release all
+wait 0.3
+stop
+set FaceCamera true
+at 87.5 0.05 22
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record too_high_behind every 2
+hold forward run
+waituntil player.Position.Z > 26.8 2
+press jump
+wait 0.15
+shot too_high_jump_behind
+waituntil player.State == Grounded 2
+expect player.Vaults == 6
+release all
+wait 0.3
+stop
+
+# 5. Vault into a fall: the 3 m high walk's parapet (0.6 m high, 0.3 m deep, at z 120.7-121): nothing to land on
+# within VaultMaxDrop (2.5 m), so over it and down into a fall, then a roll on the ground.
+set FaceCamera false
+at -13 3.05 115
+face 0 1
+camera 90 0.1 6
+waituntil player.State == Grounded 2
+record vault_fall_side every 2
+trace vault_fall
+hold right run
+waituntil player.State == Vaulting 3
+expect player.Vaults == 7
+expect player.VaultWasClamber == False
+waituntil player.State == Airborne 1         # came out of it falling
+expect player.Position.Z > 121
+expect player.Position.Y > 2.5
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 0 0.05
+release all
+wait 0.4
+stop
+set FaceCamera true
+at -13 3.05 115
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record vault_fall_behind every 2
+hold forward run
+waituntil player.State == Vaulting 3
+waituntil player.State == Airborne 1
+shot vault_fall_behind
+waituntil player.State == Grounded 2
+release all
+wait 0.3
+stop

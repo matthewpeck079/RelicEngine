@@ -15,9 +15,9 @@ Scenario ledge_grab_standing.txt
    161    2.683s  line 16  PASS player.State == Hanging       player at 9.00 1.30 -69.25, Hanging
    161    2.683s  line 17  shot hanging_from_standing         player at 9.00 1.30 -69.25, Hanging
    161    2.683s  line 18  press jump                         player at 9.00 1.30 -69.25, Hanging
-   189    3.150s  line 19  PASS waituntil player.State == Grounded: 27 frames player at 9.00 3.00 -70.10, Grounded
-   189    3.150s  line 20  wait 0.3                           player at 9.00 3.00 -70.10, Grounded
-   207    3.450s  line 21  PASS player.Position.Y ~ 3.0       player at 9.00 3.00 -70.10, Grounded
+   210    3.500s  line 19  PASS waituntil player.State == Grounded: 48 frames player at 9.00 3.00 -70.06, Grounded
+   210    3.500s  line 20  wait 0.3                           player at 9.00 3.00 -70.06, Grounded
+   228    3.800s  line 21  PASS player.Position.Y ~ 3.0       player at 9.00 3.00 -70.06, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

@@ -4,118 +4,268 @@ using RelicEngine.Core;
 namespace RelicEngine.Game;
 
 /// <summary>
-/// Vaulting: running into something knee- to waist-high (a log, a boulder, a low wall) takes you over it in one
-/// move, a hand planted on top, instead of stopping dead. If it's too deep to clear, you mantle up onto it.
-/// It only starts when you're moving into it, it's too tall to step up, and there's room to come down.
-/// The numbers are in GameSettings ("Vaulting").
+/// Vaulting and clambering on foot (the Roblox game's Vault.lua): something low ahead is gone over in one move
+/// instead of stopping dead at it.
+///   VAULT    thin (VaultMaxDepth or less) with room behind: a hand on the top, over, and down the far side still
+///            running at the speed you came in (or over and into a fall, if there's nothing to land on in reach).
+///   CLAMBER  deeper, with room to stand on it: up onto the top.
+/// Up to AutoClamberHeight it starts just by running into it (looked for ahead, before you reach it; at a walk you
+/// push toward it for AutoPushTime first); up to ClamberHeight a jump pressed at it does it instead of the jump.
+/// Any solid level box counts. The body follows a keyed path (the speeds and timings are Vault.lua's); there is no
+/// vault / clamber mocap clip yet, so it draws as the air pose. The numbers are in GameSettings ("Vaulting").
 /// </summary>
 public sealed partial class Player
 {
-    float vaultTimer, vaultDuration;
-    Vector3 vaultStart, vaultEnd, vaultDir, vaultPlant;
-    float vaultTop, vaultExitSpeed;
-    bool vaultOver;   // true: over and down the far side; false: a mantle up onto the top
+    // ClimbConfig numbers that aren't settings (studs / 2.8). Its VaultBodyHalf and ClamberBodyHalf are Relic's body
+    // radius R, and "the body's middle" (Roblox's root part, which the Lua's heights are for) is Center, H/2 up.
+    static readonly float[] KneeProbes = { 0.25f, 0.54f };   // VaultKneeProbes 0.7, 1.5: looked along for a face ahead
+    const float VaultMinHeight = 0.73f;                       // VaultMinHeight 2.05: the clamber time's low end
+    const float VaultSpeedMemory = 10.7f;                     // VaultSpeedMemory 30 studs/s²: how fast the run's speed is forgotten
+    const float ClamberPullBelow = 0.27f;                     // ClamberPullBelow 0.75: chest high, the hop gets the middle this far under the top
+    const float ClamberHipsOver = 0.5f;                       // ClamberHipsOver 1.4: then the middle this far over it
+    const float ClamberKneeIn = 0.18f, ClamberKneel = 0.62f;  // ClamberKneeIn 0.5, ClamberKneel 0.62: kneeling on the top
 
-    /// <summary>How many vaults and mantles have been made (for scenarios and the self-test).</summary>
+    float vaultTimer, vaultDuration;
+    Vector3 vaultStart, vaultDir, vaultPlant, vaultExit;
+    bool vaultFall;                 // over and into a fall: comes out of it in the air
+    Key[] vaultX = [], vaultY = []; // along vaultDir from vaultStart, and the feet's height, against time
+    float vaultRecent, vaultPush;   // how fast you've been going just now (fades); how long you've pushed into one at a walk
+
+    /// <summary>How many vaults and clambers have been made (for scenarios and the self-test).</summary>
     public int Vaults { get; private set; }
 
-    /// <summary>On the ground, moving at `speed` along `dir`, just blocked by something: vault it if it's the right size.</summary>
-    bool TryStartVault(Vector3 dir, float speed)
+    /// <summary>The last one was a clamber (up onto it) rather than a vault over it (for scenarios).</summary>
+    public bool VaultWasClamber { get; private set; }
+
+    record struct Plan(bool Over, float Fd, float Top, float Depth, float LandX, float? LandY, float StandX);
+
+    /// <summary>
+    /// Every on-foot movement step, before the jump: a jump pressed at something low ahead, or running / walking into
+    /// something lower still, goes over or onto it instead. True when it started (this step is over).
+    /// </summary>
+    bool TryVault(Vector3 wishDir, float wishAmount, float dt)
     {
-        if (speed < GameSettings.VaultMinSpeed || IsAiming || IsDead || landingTimer > 0f) return false;
-        dir = Vector3.Normalize(new Vector3(dir.X, 0f, dir.Z));
+        float speed = new Vector2(Velocity.X, Velocity.Z).Length();
+        vaultRecent = MathF.Max(speed, vaultRecent - VaultSpeedMemory * dt);
+        if (State != PlayerState.Grounded || IsAiming || IsDead || landingTimer > 0f) { vaultPush = 0f; return false; }
 
-        // What's in front of the shins.
-        Vector3 probe = Position + new Vector3(0f, GameSettings.StepHeight * 0.5f, 0f);
-        if (!world.Raycast(probe, dir, R + 0.6f, out float hitDist, out Collider? c, static k => k.Solid && k.Owner == null && !k.Fallen) || c == null)
-            return false;
-        var b = c.Bounds;
-        float top = b.Max.Y;
-        float rise = top - Position.Y;
-        if (rise <= GameSettings.StepHeight || rise > GameSettings.VaultMaxHeight) return false;
+        if (jumpBufferTimer > 0f)
+        {
+            Vector3 dir = wishAmount > 0.2f ? wishDir : Facing;
+            vaultPush = 0f;
+            if (!Scan(dir, speed, GameSettings.ClamberHeight, GameSettings.VaultReach + speed * GameSettings.VaultReachPerSpeed, out var jp)) return false;
+            jumpBufferTimer = 0f;   // the press became this move, not a jump
+            BeginVault(jp, dir, wishAmount > 0.3f);
+            return true;
+        }
 
-        // How deep it is along the way we're going (from where we meet it to where we'd come out of its box).
-        Vector3 entry = probe + dir * (hitDist + 0.01f);
+        if (wishAmount < GameSettings.AutoMinPush) { vaultPush = 0f; return false; }
+        bool running = speed > GameSettings.AutoRunSpeed;
+        float reach = running ? GameSettings.AutoReachRun + speed * GameSettings.VaultReachPerSpeed * 0.5f : GameSettings.AutoReachWalk;
+        if (!Scan(wishDir, speed, GameSettings.AutoClamberHeight, reach, out var plan)) { vaultPush = 0f; return false; }
+        vaultPush += dt;
+        if (!running && vaultPush < GameSettings.AutoPushTime) return false;
+        BeginVault(plan, wishDir, wishAmount > 0.3f);
+        return true;
+    }
+
+    /// <summary>What's ahead along flat unit `dir` within `reach` of the body's middle, up to `maxH` high: a vault or a clamber.</summary>
+    bool Scan(Vector3 dir, float speed, float maxH, float reach, out Plan plan)
+    {
+        plan = default;
+        float feet = Position.Y;
+        // 1. a face in front, at knee height, fairly head-on
+        float fd = float.MaxValue;
+        Collider? front = null;
+        Vector3 probe = default;
+        foreach (float k in KneeProbes)
+        {
+            Vector3 o = new(Position.X, feet + k, Position.Z);
+            if (world.Raycast(o, dir, reach, out float d, out Collider? c, static c => c.Solid && c.Owner == null && !c.Fallen) && d < fd)
+                (fd, front, probe) = (d, c, o);
+        }
+        if (front == null) return false;
+        Vector3 n = front.Bounds.SideFaceNormal(probe);
+        if (n == Vector3.Zero || Vector3.Dot(dir, -n) < GameSettings.VaultFaceDot) return false;   // glancing along it
+
+        // 2. its top: above a step, no higher than this move goes
+        var b = front.Bounds;
+        float top = b.Max.Y, h = top - feet;
+        if (h <= GameSettings.StepHeight || h > maxH + 0.02f) return false;
+
+        // 3. how deep it is along the way you're going, from the face
+        Vector3 flat = new(Position.X, 0f, Position.Z), fp = flat + dir * fd;
         float depth = float.MaxValue;
-        if (MathF.Abs(dir.X) > 1e-3f) depth = MathF.Min(depth, ((dir.X > 0 ? b.Max.X : b.Min.X) - entry.X) / dir.X);
-        if (MathF.Abs(dir.Z) > 1e-3f) depth = MathF.Min(depth, ((dir.Z > 0 ? b.Max.Z : b.Min.Z) - entry.Z) / dir.Z);
+        if (MathF.Abs(dir.X) > 1e-3f) depth = MathF.Min(depth, ((dir.X > 0 ? b.Max.X : b.Min.X) - fp.X) / dir.X);
+        if (MathF.Abs(dir.Z) > 1e-3f) depth = MathF.Min(depth, ((dir.Z > 0 ? b.Max.Z : b.Min.Z) - fp.Z) / dir.Z);
         depth = MathF.Max(0f, depth);
 
-        // Room over the top: a body standing on it just past the near edge.
-        Vector3 onTop = new(entry.X + dir.X * MathF.Min(R + 0.1f, depth * 0.5f), top + PhysicsWorld.Skin, entry.Z + dir.Z * MathF.Min(R + 0.1f, depth * 0.5f));
-        Vector3 end;
-        bool over;
+        // VAULT: thin, nothing past it at the height you go over, somewhere to come down (or a drop into a fall)
         if (depth <= GameSettings.VaultMaxDepth)
         {
-            // Over: land on the far side, a body's width past it, on ground no higher than a step and not a long drop.
-            Vector3 land = entry + dir * (depth + R + GameSettings.VaultLandGap);
-            if (!world.Raycast(new Vector3(land.X, top + 0.6f, land.Z), -Vector3.UnitY, top + 0.6f - (Position.Y - 2.5f), out float down, out _, static k => k.Solid))
-                return false;
-            float groundY = top + 0.6f - down;
-            if (groundY > Position.Y + GameSettings.StepHeight || groundY < Position.Y - 2.5f) return false;
-            end = new Vector3(land.X, groundY + PhysicsWorld.Skin, land.Z);
-            over = true;
-            // The body clears the top at its middle, so that space must be free too (a body's height above it).
-            if (!world.IsBoxFree(new Vector3(entry.X + dir.X * depth * 0.5f, top + 0.08f, entry.Z + dir.Z * depth * 0.5f), R, H)) return false;
+            float landX = fd + depth + R + GameSettings.VaultLandOut + speed * GameSettings.VaultLandOutPerSpeed;
+            Vector3 lp = flat + dir * landX;
+            Vector3 over = new Vector3(fp.X, top + 0.21f, fp.Z) + dir * 0.02f;
+            if (!world.Raycast(over, dir, landX - fd + 0.21f, out _, out _, static c => c.Solid))
+            {
+                float down = top + 0.21f - (feet - GameSettings.VaultMaxDrop);
+                bool hitGround = world.Raycast(new Vector3(lp.X, top + 0.21f, lp.Z), -Vector3.UnitY, down, out float gd, out _, static c => c.Solid);
+                float? landY = hitGround ? top + 0.21f - gd : null;
+                if ((landY == null || landY < top - 0.36f)
+                    && SlabFree(fp, dir, 0.21f, depth + 0.21f, top + 0.07f, top + 1.21f)
+                    && (landY == null || world.IsBoxFree(new Vector3(lp.X, landY.Value + PhysicsWorld.Skin, lp.Z), R, H)))
+                {
+                    plan = new Plan(true, fd, top, depth, landX, landY, 0f);
+                    return true;
+                }
+            }
+        }
+        // CLAMBER: room to stand on the top
+        if (depth < GameSettings.ClamberMinDepth) return false;
+        float standX = fd + MathF.Min(GameSettings.ClamberStandIn, depth - 0.16f);
+        Vector3 sp = flat + dir * standX;
+        if (!world.IsBoxFree(new Vector3(sp.X, top + PhysicsWorld.Skin, sp.Z), R, H) || !SlabFree(fp, dir, 0.21f, standX - fd, top + 0.07f, top + 1.21f))
+            return false;
+        plan = new Plan(false, fd, top, depth, 0f, null, standX);
+        return true;
+    }
+
+    /// <summary>Nothing solid in a strip from `back` before to `fwd` past flat point p along dir, from y0 to y1 (a body's width).</summary>
+    bool SlabFree(Vector3 p, Vector3 dir, float back, float fwd, float y0, float y1)
+    {
+        for (float s = -back; ; s = MathF.Min(s + 0.2f, fwd))
+        {
+            Vector3 q = p + dir * s;
+            if (!world.IsBoxFree(new Vector3(q.X, y0, q.Z), 0.29f, y1 - y0)) return false;
+            if (s >= fwd) return true;
+        }
+    }
+
+    void BeginVault(Plan p, Vector3 dir, bool pushing)
+    {
+        float F = H * 0.5f;   // the Lua's heights are the body's middle; these are the feet
+        float G = GameSettings.VaultGravity, T = p.Top, fd = p.Fd, y0 = Position.Y;
+        float vAlong = Math.Clamp(Vector3.Dot(Velocity, dir), 0f, GameSettings.VaultMaxSpeed);
+        float vh = Math.Clamp(MathF.Max(vAlong, vaultRecent), GameSettings.VaultMinSpeed, GameSettings.VaultMaxSpeed);
+        vaultFall = false;
+        if (p.Over)
+        {
+            float x1 = MathF.Max(fd - R, 0f), x2 = fd + p.Depth + R, xL = p.LandX;
+            float yc = MathF.Max(T + GameSettings.VaultClear - F, y0 + 0.09f);
+            float t1 = MathF.Max(x1 / vh, MathF.Sqrt(2f * (yc - y0) / G));
+            float t2 = MathF.Max((x2 - x1) / vh, 0.06f);
+            float t3, yE, vyE;
+            if (p.LandY is float landY)
+            {
+                yE = landY + PhysicsWorld.Skin;
+                t3 = MathF.Max((xL - x2) / vh, MathF.Sqrt(2f * MathF.Max(yc - yE, 0.018f) / G));
+                vyE = 2f * (yE - yc) / t3;
+            }
+            else
+            {
+                // nothing to land on in reach: over and down into a fall
+                t3 = MathF.Max((xL - x2) / vh, 0.08f);
+                yE = yc - 0.5f * G * t3 * t3;
+                vyE = -G * t3;
+                vaultFall = true;
+            }
+            float D = t1 + t2 + t3, s1 = x1 / t1, s2 = (x2 - x1) / t2, s3 = (xL - x2) / t3;
+            vaultX = Tame(new(0f, 0f, vAlong), new(t1, x1, (s1 + s2) * 0.5f), new(t1 + t2, x2, (s2 + s3) * 0.5f), new(D, xL, s3));
+            vaultY = Tame(new(0f, y0, 2f * (yc - y0) / t1), new(t1, yc, 0f), new(t1 + t2, yc, 0f), new(D, yE, vyE));
+            vaultDuration = D;
+            vaultExit = dir * (pushing ? MathF.Min(vh, vaultRecent + 0.71f) : vh * 0.4f) + (vaultFall ? Vector3.UnitY * vyE : Vector3.Zero);
         }
         else
         {
-            // Mantle: up onto it, a little way in from the edge.
-            end = onTop;
-            over = false;
+            float h = T - y0;
+            float Tc = MathUtil.Lerp(GameSettings.ClamberTimeLow, GameSettings.ClamberTimeHigh,
+                                     Math.Clamp((h - VaultMinHeight) / (GameSettings.ClamberHeight - VaultMinHeight), 0f, 1f));
+            float x1 = MathF.Max(fd - R, 0f), tApp = MathF.Max(x1 / vh - 0.08f, 0f);
+            float yA = T - ClamberPullBelow - F, yB = MathF.Max(T + ClamberHipsOver - F, y0);
+            float x2 = fd + ClamberKneeIn, y2 = MathF.Max(T + F * ClamberKneel - F, yB + 0.036f);
+            float x3 = p.StandX, y3 = T + PhysicsWorld.Skin;
+            // (slopes in m/s: the Lua's studs/s / 2.8)
+            if (yA > y0 + 0.018f)
+            {
+                // chest high: hands on the top, a hop that pulls the chest up to it, the hips over, knee up, stand
+                float tA = tApp + 0.3f * Tc, tB = tA + 0.3f * Tc, t2 = tB + 0.2f * Tc, t3 = t2 + 0.24f * Tc;
+                vaultX = Tame(new(0f, 0f, vAlong), new(tA, x1, 0.18f), new(tB, x1 + 0.054f, 0.54f), new(t2, x2, 1.07f), new(t3, x3, 0.18f));
+                vaultY = Tame(new(0f, y0, 0f), new(tA, yA, (yB - y0) / tB), new(tB, yB, (y2 - yA) / (t2 - tA)), new(t2, y2, (y3 - yB) / (t3 - tB)), new(t3, y3, 0f));
+                vaultDuration = t3;
+            }
+            else
+            {
+                // waist high or lower: a hand on it and step straight up
+                float tB = tApp + 0.32f * Tc, t2 = tB + 0.3f * Tc, t3 = t2 + 0.38f * Tc;
+                vaultX = Tame(new(0f, 0f, vAlong), new(tB, x1 + 0.054f, 0.71f), new(t2, x2, 1.07f), new(t3, x3, 0.18f));
+                vaultY = Tame(new(0f, y0, 1.5f * (yB - y0) / tB), new(tB, yB, (y2 - y0) / t2), new(t2, y2, (y3 - yB) / (t3 - tB)), new(t3, y3, 0f));
+                vaultDuration = t3;
+            }
+            vaultExit = dir * (pushing ? MathF.Min(vh, 2.14f) : 0f);   // (6 studs/s)
         }
-        if (!world.IsBoxFree(end, R, H) || !world.IsBoxFree(onTop, R, H * 0.9f)) return false;
 
+        Vector3 fpFlat = new Vector3(Position.X, 0f, Position.Z) + dir * fd;
+        vaultPlant = new Vector3(fpFlat.X, T, fpFlat.Z) + dir * (p.Over ? MathF.Min(0.16f, p.Depth * 0.4f) : 0.2f);
         vaultStart = Position;
-        vaultEnd = end;
         vaultDir = dir;
-        vaultTop = top;
-        vaultOver = over;
-        vaultPlant = new Vector3(entry.X + dir.X * 0.12f, top, entry.Z + dir.Z * 0.12f);
-        vaultExitSpeed = MathF.Max(speed, GameSettings.WalkSpeed * 0.8f);
         vaultTimer = 0f;
-        vaultDuration = over ? GameSettings.VaultTime : GameSettings.MantleTime;
+        vaultPush = 0f;
+        VaultWasClamber = !p.Over;
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(dir.X, dir.Z);
         Vaults++;
         State = PlayerState.Vaulting;
-        return true;
     }
 
     void UpdateVault(float dt)
     {
-        Vector3 before = Position;
-        vaultTimer += dt;
-        float t = Math.Clamp(vaultTimer / vaultDuration, 0f, 1f);
+        vaultTimer = MathF.Min(vaultTimer + dt, vaultDuration);
+        var (x, vx) = Sample(vaultX, vaultTimer);
+        var (y, vy) = Sample(vaultY, vaultTimer);
+        Position = new Vector3(vaultStart.X + vaultDir.X * x, y, vaultStart.Z + vaultDir.Z * x);
+        Velocity = vaultDir * vx + Vector3.UnitY * vy;   // for the body's pose and the camera
+        if (vaultTimer < vaultDuration) return;
 
-        if (vaultOver)
-        {
-            // Up to just above the top by 40%, along it, then down the far side; across steadily (it's a running move).
-            float across = MathUtil.SmoothStep(t * 0.85f + 0.15f * t * t);
-            float clear = vaultTop + 0.08f;
-            float y = t < 0.4f
-                ? MathUtil.Lerp(vaultStart.Y, clear, MathUtil.SmoothStep(t / 0.4f))
-                : MathUtil.Lerp(clear, vaultEnd.Y, MathUtil.SmoothStep((t - 0.4f) / 0.6f));
-            Position = new Vector3(MathUtil.Lerp(vaultStart.X, vaultEnd.X, across), y, MathUtil.Lerp(vaultStart.Z, vaultEnd.Z, across));
-        }
-        else
-        {
-            // Mantle: up first, then onto it (like the climb-up from a hang, but quicker and from the ground).
-            float up = MathUtil.SmoothStep(t / 0.65f);
-            float forward = MathUtil.SmoothStep((t - 0.35f) / 0.65f);
-            Position = new Vector3(MathUtil.Lerp(vaultStart.X, vaultEnd.X, forward), MathUtil.Lerp(vaultStart.Y, vaultEnd.Y, up),
-                                   MathUtil.Lerp(vaultStart.Z, vaultEnd.Z, forward));
-        }
-        Velocity = (Position - before) / MathF.Max(dt, 1e-4f);   // for the body's pose and the camera
+        Velocity = vaultExit;
+        if (vaultFall) { State = PlayerState.Airborne; return; }
+        Velocity.Y = GameSettings.GroundStickVelocity;
+        State = PlayerState.Grounded;
+        coyoteTimer = GameSettings.CoyoteTime;
+    }
 
-        if (t >= 1f)
+    // ---- a keyed path (Vault.lua's sample / tame): piecewise cubic Hermite through (time, value, slope per second)
+
+    struct Key(float t, float p, float m)
+    {
+        public float T = t, P = p, M = m;
+    }
+
+    static (float P, float D) Sample(Key[] k, float t)
+    {
+        int n = k.Length;
+        if (t <= k[0].T) return (k[0].P, k[0].M);
+        if (t >= k[n - 1].T) return (k[n - 1].P, k[n - 1].M);
+        int i = 0;
+        while (i < n - 2 && k[i + 1].T < t) i++;
+        Key a = k[i], b = k[i + 1];
+        float h = b.T - a.T, s = (t - a.T) / h, s2 = s * s, s3 = s2 * s;
+        float p = (2 * s3 - 3 * s2 + 1) * a.P + (s3 - 2 * s2 + s) * h * a.M + (3 * s2 - 2 * s3) * b.P + (s3 - s2) * h * b.M;
+        float d = ((6 * s2 - 6 * s) * a.P + (3 * s2 - 4 * s + 1) * h * a.M + (6 * s - 6 * s2) * b.P + (3 * s2 - 2 * s) * h * b.M) / h;
+        return (p, d);
+    }
+
+    /// <summary>No overshoot between keys: a slope never points against its segment, or runs past 3x its average.</summary>
+    static Key[] Tame(params Key[] k)
+    {
+        for (int i = 0; i < k.Length - 1; i++)
         {
-            Position = vaultEnd;
-            // Keep running: come out of it at the speed you went in (a mantle comes out at a walk).
-            Velocity = vaultDir * (vaultOver ? vaultExitSpeed : GameSettings.WalkSpeed * 0.5f);
-            Velocity.Y = GameSettings.GroundStickVelocity;
-            State = PlayerState.Grounded;
-            coyoteTimer = GameSettings.CoyoteTime;
+            float avg = (k[i + 1].P - k[i].P) / (k[i + 1].T - k[i].T);
+            for (int j = i; j <= i + 1; j++)
+            {
+                if (MathF.Abs(avg) < 1e-5f || k[j].M * avg < 0f) k[j].M = 0f;
+                else if (MathF.Abs(k[j].M) > 3f * MathF.Abs(avg)) k[j].M = 3f * avg;
+            }
         }
+        return k;
     }
 }

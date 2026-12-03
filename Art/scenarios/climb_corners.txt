@@ -1,0 +1,83 @@
+# Shimmying round corners (Game/PlayerTraversal.cs, the Roblox climber's turnTo): the L of climbable walls in
+# climb_moves.json. Both walls are 3 m high, so their top edges grow lips (top 3.0, hang feet at 1.3).
+level climb_moves.json
+
+# 1. Inside corner: hang on wall-a's lip next to wall-b and shimmy left into it: the body turns onto wall-b's lip.
+at 1.2 0.05 1.0
+face 0 -1
+camera 0
+wait 0.3
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+expect player.Position.Y ~ 1.3 0.02
+shot inside_before
+record inside every 3
+trace inside_shimmy
+hold left
+waituntil player.Corners == 1 4
+wait 0.4
+release all
+stop
+expect player.State == Hanging
+expect player.Facing.X ~ -1 0.02         # now facing wall-b (its face looks +x)
+expect player.Position.X ~ 0.652 0.02    # hanging off wall-b's lip, 0.3 m out from the wall
+expect player.Position.Y ~ 1.3 0.02
+shot inside_after
+camera 90
+shot inside_side
+
+# 2. Outside corner: hang on wall-a's lip near its east end and shimmy right: round the end onto its east face.
+at 5.0 0.05 1.0
+face 0 -1
+camera 0
+wait 0.3
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+record outside every 3
+hold right
+waituntil player.Corners == 2 5
+wait 0.4
+release all
+stop
+expect player.State == Hanging
+expect player.Facing.X ~ -1 0.02         # facing west, at wall-a's east face
+expect player.Position.X ~ 6.652 0.02
+expect player.Position.Z < 0             # round the corner, along the east face
+shot outside_after
+camera 90
+shot outside_side
+
+# 3. Climb up where an invisible post on the top clips the spot straight in by 7 cm: you stand up beside it instead.
+at 4.0 0.05 2.0
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+expect player.Position.X ~ 4.0 0.02
+press jump
+waituntil player.State == Grounded 2
+expect player.Position.Y ~ 3.0 0.02      # on top of wall-a
+expect player.Position.X ~ 3.9 0.02      # 0.1 m along the edge, clear of the post
+shot climb_past_post
+
+# 4. Drop (C) from the lip: you let go and fall, and the same edge (the lip, or the wall's bare top behind it) can't
+#    be caught again for SameLedgeBlock 0.6 s. The drop pushes you 0.71 m/s out from the wall.
+at 3.0 0.05 2.0
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+wait 0.3
+press drop
+wait 1.0
+expect player.State == Grounded
+expect player.Position.Y ~ 0 0.02
+expect player.Position.Z > 0.7          # pushed out from the wall a little

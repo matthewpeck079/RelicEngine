@@ -106,4 +106,23 @@ public class PlayerTests
         TestWorld.Press(GameActions.Jump);
         Assert.True(t.Until(PlayerState.Hanging, 120) >= 0, $"ended {t.Player.State} at {t.Player.Position}");
     }
+
+    [Fact]
+    public void A_wall_giving_way_throws_the_climber_off_and_nothing_is_caught_for_a_moment()
+    {
+        // Hanging from a climbable block; ShakeOff (a scripted collapse) throws you out and blocks re-grabbing it.
+        var t = new TestWorld().Floor().Box(new Vector3(-3, 0, -3), new Vector3(3, 2f, -1.2f), climbable: true).Spawn(new Vector3(0, 0.05f, 0));
+        t.Until(PlayerState.Grounded);
+        t.Player.FaceDirection(-Vector3.UnitZ);
+        t.Hold(GameActions.MoveForward);
+        t.Frames(10);
+        TestWorld.Press(GameActions.Jump);
+        Assert.True(t.Until(PlayerState.Hanging, 120) >= 0, $"never hung: {t.Player.State}");
+        t.Hold();
+        t.Frames(30);
+        t.Player.ShakeOff();
+        Assert.Equal(PlayerState.Airborne, t.Player.State);
+        Assert.True(t.Player.Velocity.Z > 2f, $"thrown out at {t.Player.Velocity}");
+        Assert.True(t.Until(PlayerState.Hanging, 60) < 0, "caught the wall again straight away");
+    }
 }

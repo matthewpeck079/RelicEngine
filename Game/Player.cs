@@ -249,13 +249,15 @@ public sealed partial class Player : Entity
         regrabCooldown -= dt;
         leapTimer -= dt;
         featureCooldown -= dt;
+        blockTimer -= dt;
         if (State is not (PlayerState.Grounded or PlayerState.Airborne)) takeoff = null;   // grabbed or climbing: no longer in a jump
 
         switch (State)
         {
             case PlayerState.Grounded:
             case PlayerState.Airborne:
-                UpdateMovement(dt);
+                if (leapHold != null) UpdateLeapFlight(dt);   // a leap between holds (PlayerTraversal.cs)
+                else UpdateMovement(dt);
                 break;
             case PlayerState.Hanging:
                 UpdateHanging(dt);
@@ -448,6 +450,8 @@ public sealed partial class Player : Entity
             }
         }
 
+        if (TryVault(wishDir, wishAmount, dt)) return;   // a low wall ahead: over it or onto it (PlayerVault.cs)
+
         // Jump (with coyote time and jump buffering for forgiving controls). Same height as always,
         // so every ledge that was reachable still is.
         if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f) && landingTimer <= 0f)
@@ -482,10 +486,6 @@ public sealed partial class Player : Entity
             Position = stepped;
             hit = new MoveResult { Grounded = true };
         }
-        // Too high to step up but low enough to vault (and you're pushing into it): over it, or up onto it.
-        else if (grounded && (hit.HitX || hit.HitZ) && wishAmount > 0.5f && speed > 0.1f
-                 && Vector3.Dot(wishDir, planar / speed) > 0.7f && TryStartVault(planar, speed))
-            return;
         if (hit.HitX) Velocity.X = 0f;
         if (hit.HitZ) Velocity.Z = 0f;
         if (hit.HitCeiling && Velocity.Y > 0f) Velocity.Y = 0f;
@@ -564,7 +564,7 @@ public sealed partial class Player : Entity
         Vector3 pull = Vector3.Zero;
         foreach (var c in world.Colliders)
         {
-            if (!c.Climbable || c.Fallen) continue;
+            if (!c.Climbable || c.Fallen || Blocked(c)) continue;
             float rel = c.Bounds.Max.Y - Position.Y;
             if (rel < GameSettings.LedgeGrabMinHeight - 0.2f || rel > GameSettings.LedgeGrabMaxHeight + 0.6f) continue;
             // The nearest point of its top edge, flat.
@@ -646,7 +646,7 @@ public sealed partial class Player : Entity
 
         foreach (var c in world.Colliders)
         {
-            if (!c.Climbable) continue;
+            if (!c.Climbable || Blocked(c)) continue;
 
             float top = c.Bounds.Max.Y;
             float rel = top - Position.Y;
@@ -713,52 +713,7 @@ public sealed partial class Player : Entity
         return result;
     }
 
-    void UpdateHanging(float dt)
-    {
-        if (Ledge == null) { State = PlayerState.Airborne; return; }
-
-        // The ledge crumbled away under the hands: fall (and catch the next ledge down if there is one).
-        if (!world.Colliders.Contains(Ledge))
-        {
-            LetGo(new Vector3(0f, -1f, 0f), GameSettings.LedgeLostRegrabDelay);
-            LedgeLost++;
-            return;
-        }
-
-        if (dropRequested)
-        {
-            LetGo(Vector3.Zero, GameSettings.LedgeRegrabCooldown);
-            return;
-        }
-
-        if (jumpRequested)
-        {
-            // With a direction: leap sideways, or away from the wall (to what's behind).
-            if (TryLeapFromHang()) return;
-            // Climb onto the top if there's room, otherwise hop up toward the next ledge.
-            if (!TryStartClimbUp())
-                LetGo(new Vector3(0f, GameSettings.LedgeJumpUpVelocity, 0f), GameSettings.LedgeHopRegrabDelay);
-            return;
-        }
-
-        // Holding toward the wall climbs on top too, once the hands have settled and only if there's room
-        // (no room: nothing happens; hopping up to the next ledge stays on jump). Diagonals still shimmy.
-        float toWall = Vector3.Dot(WishDirection(), -ledgeNormal);
-        climbHold = snapTimer <= 0f && toWall > 0.8f ? climbHold + dt : 0f;
-        if (climbHold >= GameSettings.ClimbHoldTime && TryStartClimbUp()) return;
-
-        // Shimmy sideways along the edge (camera-relative, so A/D feel right from any angle).
-        Vector3 right = Vector3.Cross(-ledgeNormal, Vector3.UnitY);
-        float side = Vector3.Dot(WishDirection(), right);
-        float targetShimmy = MathF.Abs(side) > 0.1f ? MathF.Sign(side) * MathF.Min(1f, MathF.Abs(side)) * GameSettings.ShimmySpeed : 0f;
-        shimmyVelocity = MathUtil.MoveTowardsF(shimmyVelocity, targetShimmy, GameSettings.ShimmyAcceleration * dt);
-        if (MathF.Abs(shimmyVelocity) > 0.001f)
-        {
-            Vector3 next = HangPosition(Ledge, ledgeNormal, Position + right * shimmyVelocity * dt);
-            if (world.IsBoxFree(next, R, H) && Vector3.DistanceSquared(next, Position) > 1e-8f) Position = next;
-            else shimmyVelocity = 0f;   // reached the end of the ledge
-        }
-    }
+    // Hanging (shimmy, corners, steps, leaps, drop): UpdateHanging is in PlayerTraversal.cs.
 
     void LetGo(Vector3 velocity, float cooldown)
     {
@@ -777,7 +732,12 @@ public sealed partial class Player : Entity
         float lip = Ledge.LedgeNormal != Vector3.Zero ? GameSettings.LipDepth : 0f;   // reach over the lip onto the wall
         Vector3 end = Position - ledgeNormal * (2f * R + PhysicsWorld.Skin * 2f + GameSettings.ClimbUpInset + lip);
         end.Y = Ledge.Bounds.Max.Y + PhysicsWorld.Skin;
-        if (!world.IsBoxFree(end, R, H)) return false;
+        // No room straight in (a post, an invisible blocker at the edge): stand up a little along the edge instead.
+        Vector3 along = Vector3.Cross(ledgeNormal, Vector3.UnitY);
+        float[] nudges = { 0f, 0.1f, -0.1f, 0.2f, -0.2f, 0.3f, -0.3f, 0.4f, -0.4f };
+        int free = Array.FindIndex(nudges, s => world.IsBoxFree(end + along * s, R, H));
+        if (free < 0) return false;
+        end += along * nudges[free];
 
         climbStart = Position;
         climbEnd = end;

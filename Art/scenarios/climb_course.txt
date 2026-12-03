@@ -14,7 +14,7 @@ release all
 wait 0.3
 expect player.Position.Y ~ 6 0.1
 shot ladder_top
-# 2. Side leap: grab the first leap ledge (top 2.2 m), then jump with D to the one 1.5 m to the right.
+# 2. Side leap: grab the first leap ledge (top 2.2 m), then jump with D: a leap (ClimbConfig: up to 2.5 m along the wall) lands on the one 1.5 m to the right.
 at -21 0.05 -67
 face 0 -1
 camera 0
@@ -33,4 +33,5 @@ waitfor hanging 2
 release all
 expect player.State == Hanging
 expect player.Position.X > -18.6           # on the next ledge (x -18.5 to -16.5)
+wait 0.3
 shot side_leap

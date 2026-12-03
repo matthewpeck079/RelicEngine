@@ -70,45 +70,483 @@ public sealed partial class Player
     Vector3 swingPivot, swingDir;
     float swingAngle, swingSpeed, ropeLength, swingLength;
 
-    /// <summary>How many leaps (side / back) have been made, for the self-test.</summary>
+    /// <summary>How many leaps (between holds, kick-offs, off pipes and swings) have been made, for the self-test.</summary>
     public int Leaps { get; private set; }
 
-    // ---------------------------------------------------------------- leaping off ledges
+    /// <summary>How many corners were turned while shimmying (inside and outside), for scenarios.</summary>
+    public int Corners { get; private set; }
 
-    /// <summary>Jump while hanging, with a direction: sideways or away from the wall. True if it leapt.</summary>
-    bool TryLeapFromHang()
+    /// <summary>How many short climbs between close holds (up, down, across) were made, for scenarios.</summary>
+    public int Steps { get; private set; }
+
+    /// <summary>The wall gives way under you (a scripted collapse): thrown off whatever you hold, and nothing can be
+    /// caught for a moment, so you don't just grab the lower holds of the same wall.</summary>
+    public void ShakeOff()
     {
-        Vector3 wish = WishDirection();
-        if (wish.LengthSquared() < 0.25f) return false;
-        Vector3 right = Vector3.Cross(-ledgeNormal, Vector3.UnitY);
-        float side = Vector3.Dot(wish, right), back = Vector3.Dot(wish, ledgeNormal);
-        if (back > 0.55f && back >= MathF.Abs(side))
-        {
-            LeapBack(ledgeNormal);
-            return true;
-        }
-        if (MathF.Abs(side) > 0.55f)
-        {
-            LeapSide(right * MathF.Sign(side), -ledgeNormal);
-            return true;
-        }
-        return false;
+        if (State == PlayerState.Hanging && !moving) Release(ledgeNormal * GameSettings.ShakeOffPush, GameSettings.ShakeOffRegrab, block: true);
+        else if (State == PlayerState.OnPole) { LeaveFeature(GameSettings.ShakeOffRegrab); State = PlayerState.Airborne; Velocity = poleNormal * GameSettings.ShakeOffPush; regrabCooldown = GameSettings.ShakeOffRegrab; }
     }
 
-    void LeapSide(Vector3 dir, Vector3 face)
+    // ---------------------------------------------------------------- hanging (the Roblox game's ClimbController)
+    // A hold is a climbable box's face (or a lip). Shimmying runs on across holds that meet, turns corners, steps to
+    // close holds without a jump, and leaps (a real jump that lands on the hold) to ones further off: toward the stick,
+    // after reaching for AutoLeapTime, or at once on jump. Jump + away kicks off the wall, or leaps to a hold behind.
+
+    readonly record struct Hold(Collider C, Vector3 N, Vector3 Hang);
+
+    // A short scripted move while hanging (corner turn, step, a leap's wind-up, a hop): the body glides there.
+    bool moving;
+    Vector3 moveFrom, moveTo;
+    float moveT, moveTime, moveArc, yawFrom, yawTo;
+    Action? moveDone;
+    float sinceMove = 99f;     // since the last move ended (a jump pressed during one waits ChainDelay after it)
+    bool jumpPending, fastArmed;
+    Hold? reachHold;           // reaching toward a hold too far to step to: leap once it's been AutoLeapTime
+    float reachT;
+
+    // A leap in flight (State Airborne): a push off, then free flight under LeapGravity onto the hold.
+    Hold? leapHold;
+    Vector3 leapFrom, leapV0, flightPos;
+    float leapT, leapTotal, leapFlight, leapYaw0, leapYaw1;
+
+    /// <summary>In a leap between holds (Airborne, but still climbing: the camera keeps its climbing view).</summary>
+    public bool Leaping => leapHold != null;
+
+    Collider? blockedLedge;    // just let go of: not caught again for SameLedgeBlock
+    float blockTimer;
+    // The whole edge: the hold, and its wall's bare top behind a lip (a lip shares its wall's Data); lower rows stay free.
+    bool Blocked(Collider c) => blockTimer > 0f && blockedLedge != null
+        && (c == blockedLedge || (c.Data != null && c.Data == blockedLedge.Data && MathF.Abs(c.Bounds.Max.Y - blockedLedge.Bounds.Max.Y) < 0.05f));
+
+    Vector3 HangRight => Vector3.Cross(-ledgeNormal, Vector3.UnitY);
+    bool FastClimbing => fastArmed && Input.IsDown(GameActions.Jump);
+
+    void UpdateHanging(float dt)
     {
-        LetGo(dir * GameSettings.SideLeapSpeed + new Vector3(0f, GameSettings.SideLeapUp, 0f), GameSettings.LedgeHopRegrabDelay);
-        FaceDirection(face);
-        leapTimer = GameSettings.LeapLockTime;
-        Leaps++;
+        if (Ledge == null) { State = PlayerState.Airborne; return; }
+        if (!Input.IsDown(GameActions.Jump)) fastArmed = false;
+        if (jumpRequested) fastArmed = true;   // holding jump (pressed while climbing) is the fast way
+        float pace = FastClimbing ? GameSettings.FastClimb : 1f;
+
+        // The ledge crumbled away under the hands: fall (and catch the next ledge down if there is one).
+        if (!world.Colliders.Contains(Ledge))
+        {
+            moving = false;
+            LetGo(new Vector3(0f, -1f, 0f), GameSettings.LedgeLostRegrabDelay);
+            LedgeLost++;
+            return;
+        }
+
+        if (moving)
+        {
+            if (Vector3.DistanceSquared(Position, flightPos) > 1e-6f) moving = false;   // teleported mid-move
+            else
+            {
+                if (jumpRequested) jumpPending = true;
+                StepMove(dt * pace);
+                return;
+            }
+        }
+        sinceMove += dt;
+
+        if (dropRequested)
+        {
+            Release(ledgeNormal * GameSettings.LedgeDropPush, GameSettings.LedgeRegrabCooldown, block: true);
+            return;
+        }
+        if (jumpRequested || (jumpPending && sinceMove >= GameSettings.ChainDelay))
+        {
+            jumpPending = false;
+            HangJump();
+            return;
+        }
+
+        Vector3 right = HangRight;
+        float along = Vector3.Dot(WishDirection(), right), vertical = moveInput.Y;
+        float th = GameSettings.StickThreshold;
+        bool mostlyVertical = MathF.Abs(vertical) > 0.6f && MathF.Abs(vertical) > MathF.Abs(along) * 1.2f;
+
+        // Jump held: once the hands have held a moment, on to the next hold the stick points at.
+        if (FastClimbing && sinceMove >= GameSettings.ChainDelay && MathF.Max(MathF.Abs(along), MathF.Abs(vertical)) > th
+            && FindLeap(along, vertical) is Hold chain)
+        {
+            StartLeap(chain);
+            return;
+        }
+
+        // Up / down, held a moment: over the top, a step to a close hold, or reach for one further off.
+        if (mostlyVertical)
+        {
+            shimmyVelocity = 0f;
+            climbHold += dt;
+            if (climbHold < GameSettings.ClimbHoldTime) return;
+            if (vertical > 0f && snapTimer <= 0f && TryStartClimbUp()) return;
+            Hold? step = vertical > 0f ? FindHold(ledgeNormal, along, 1f, (u, dv, _) => dv >= GameSettings.StepMin && dv <= GameSettings.StepMax && MathF.Abs(u) <= 0.64f)
+                                       : FindHold(ledgeNormal, along, -1f, (u, dv, _) => dv <= -GameSettings.StepMin && dv >= -GameSettings.StepMax && MathF.Abs(u) <= 0.64f);
+            if (step is Hold s) { StepTo(s, vertical > 0f ? GameSettings.StepTime : GameSettings.StepDownTime); return; }
+            Reach(FindLeap(along, vertical) ?? (vertical > 0f ? FindUp() : FindDown()), dt);
+            return;
+        }
+        climbHold = 0f;
+
+        // Shimmy along the hold, round corners and across onto holds that meet it.
+        bool shimmying = MathF.Abs(along) > th && MathF.Abs(along) >= MathF.Abs(vertical) * 0.6f;
+        if (!shimmying) { reachHold = null; reachT = 0f; }
+        else if (reachHold is Hold reaching)
+        {
+            // Reaching toward a hold: keep reaching while the stick stays that way.
+            if (MathF.Sign(along) == MathF.Sign(Vector3.Dot(reaching.Hang - Position, right))) { Reach(reaching, dt); return; }
+            reachHold = null;
+        }
+        float fast = FastClimbing ? GameSettings.FastShimmy : 1f;
+        float target = shimmying ? MathF.Sign(along) * MathF.Min(1f, MathF.Abs(along)) * GameSettings.ShimmySpeed * fast : 0f;
+        shimmyVelocity = MathUtil.MoveTowardsF(shimmyVelocity, target, GameSettings.ShimmyAcceleration * fast * dt);
+        if (MathF.Abs(shimmyVelocity) > 1e-4f && (ShimmyStep(shimmyVelocity * dt) || moving)) return;
+        if (!shimmying) return;
+
+        // Blocked: across a small gap with a step, or reach for a hold further off (unless this one carries on).
+        shimmyVelocity = 0f;
+        float side = MathF.Sign(along);
+        if (FindHold(ledgeNormal, side, 0f, (u, dv, _) => side * u > 0.1f && side * u <= GameSettings.StepSideMax && MathF.Abs(dv) <= GameSettings.StepSideRise) is Hold across)
+        {
+            StepTo(across, GameSettings.StepSideTime);
+            return;
+        }
+        if (!LedgeCarriesOn(side, GameSettings.SideJumpShimmyFirst)) Reach(FindLeap(along, vertical), dt);
     }
 
-    void LeapBack(Vector3 away)
+    /// <summary>Reach toward a hold (null: stop reaching); held long enough, leap to it.</summary>
+    void Reach(Hold? h, float dt)
     {
-        LetGo(away * GameSettings.BackLeapSpeed + new Vector3(0f, GameSettings.BackLeapUp, 0f), GameSettings.LedgeHopRegrabDelay);
-        FaceDirection(away);   // turn round in the air to grab what's behind
-        leapTimer = GameSettings.LeapLockTime;
+        if (h is not Hold hold) { reachHold = null; reachT = 0f; return; }
+        if (reachHold is not Hold r || r.C != hold.C) reachT = 0f;
+        reachHold = hold;
+        reachT += dt;
+        if (reachT >= GameSettings.AutoLeapTime) StartLeap(hold);
+    }
+
+    /// <summary>Jump while hanging (the Roblox climber's doJump): away / down, sideways, up, or a hop.</summary>
+    void HangJump()
+    {
+        Vector3 right = HangRight;
+        float along = Vector3.Dot(WishDirection(), right), vertical = moveInput.Y, th = GameSettings.StickThreshold;
+        bool away = Vector3.Dot(WishDirection(), ledgeNormal) > 0.6f;
+        if (vertical < -th || away)
+        {
+            // A hold behind you facing you: leap round to it. Else leap down to one below, else kick off the wall.
+            if (FindEject() is Hold behind) { StartLeap(behind); return; }
+            if (vertical < -th && (FindLeap(along, vertical) ?? FindDown()) is Hold below) { StartLeap(below); return; }
+            KickOff();
+            return;
+        }
+        if (MathF.Abs(along) > th && MathF.Abs(along) > vertical)
+        {
+            if (FindLeap(along, vertical) is Hold sideways) { StartLeap(sideways); return; }
+            if (LedgeCarriesOn(MathF.Sign(along), GameSettings.SideJumpShimmyFirst)) return;   // keep shimmying
+        }
+        if (TryStartClimbUp()) return;
+        if ((vertical > th ? FindLeap(along, vertical) ?? FindUp() : FindUp()) is Hold above) { StartLeap(above); return; }
+        // Nothing in reach: a little hop on the spot.
+        StartMove(Position, 0.36f, null, arc: 0.21f);
+    }
+
+    /// <summary>The Roblox climber's findLeapToward: every hold in reach, scored by distance times how far off the stick it is.</summary>
+    Hold? FindLeap(float along, float vertical)
+    {
+        if (MathF.Abs(along) < 1e-3f && MathF.Abs(vertical) < 1e-3f) return null;
+        var aim = Vector2.Normalize(new Vector2(along, vertical));
+        float cone = MathF.Cos(GameSettings.LeapAimCone * MathF.PI / 180f);
+        return FindHold(ledgeNormal, aim.X, aim.Y, (u, dv, _) =>
+        {
+            float r = dv > 0f ? GameSettings.JumpUpReach : GameSettings.LeapDownReach;
+            float e = u / GameSettings.SideJumpReach, f = dv / r;
+            bool inReach = e * e + f * f <= 1f || (MathF.Abs(u) <= GameSettings.SideJumpReach && dv >= -GameSettings.SideJumpDrop && dv <= GameSettings.SideJumpRise);
+            float d = MathF.Sqrt(u * u + dv * dv);
+            return inReach && d >= GameSettings.LeapMinDistance && (u * aim.X + dv * aim.Y) / d >= cone;
+        }, aimScore: true);
+    }
+
+    Hold? FindUp() => FindHold(ledgeNormal, 0f, 1f, (u, dv, _) => dv >= GameSettings.JumpUpMin && dv <= GameSettings.JumpUpReach && MathF.Abs(u) <= 0.64f);
+    Hold? FindDown() => FindHold(ledgeNormal, 0f, -1f, (u, dv, _) => dv <= -GameSettings.LeapDownMin && dv >= -GameSettings.LeapDownReach && MathF.Abs(u) <= 0.64f);
+
+    /// <summary>A hold behind you (across a gap, its face toward you): the nearest, preferring one about level.</summary>
+    Hold? FindEject() =>
+        FindHold(-ledgeNormal, 0f, 0f, (u, dv, depth) => MathF.Abs(u) <= 0.7f && depth >= GameSettings.LeapMinDistance && depth <= GameSettings.EjectReach
+                                                          && dv >= -2.5f && dv <= 1.07f, behind: true);
+
+    /// <summary>
+    /// The best hold (other than this one) with a face along `n`, scored by distance (and, with aimScore, how far off
+    /// the aim it is), where ok(u, dv, depth) passes: u along the wall (+ = right), dv up, depth out from our wall.
+    /// A hold is tried at its end nearest the hands and, aiming up or down, where the aim's line crosses it.
+    /// </summary>
+    Hold? FindHold(Vector3 n, float aimX, float aimY, Func<float, float, float, bool> ok, bool aimScore = false, bool behind = false)
+    {
+        Vector3 right = HangRight;
+        float hands = Position.Y + GameSettings.HangHandHeight;
+        Hold? best = null;
+        float bestScore = float.MaxValue;
+        foreach (var c in world.Colliders)
+        {
+            if (c == Ledge || !IsHold(c, n)) continue;
+            var b = c.Bounds;
+            float a = Vector3.Dot(b.Min - Position, right), z = Vector3.Dot(b.Max - Position, right);
+            float u0 = MathF.Min(a, z), u1 = MathF.Max(a, z), dv = b.Max.Y - hands;
+            if (u1 < -GameSettings.SideJumpReach - 1f || u0 > GameSettings.SideJumpReach + 1f || MathF.Abs(dv) > 3f) continue;
+            float m = MathF.Min(GameSettings.LedgeEdgeMargin, (u1 - u0) / 2f);
+            for (int k = 0; k < 2; k++)
+            {
+                if (k == 1 && MathF.Abs(aimY) <= 0.2f) break;
+                float u = Math.Clamp(k == 0 ? 0f : dv * aimX / aimY, u0 + m, u1 - m);
+                Vector3 hang = HangPosition(c, n, Position + right * u);
+                float depth = Vector3.Dot(hang - Position, ledgeNormal);
+                if (behind ? depth < 0f : MathF.Abs(depth) > 0.6f) continue;   // on this wall (give or take), or across the gap behind
+                if (!ok(u, dv, depth) || !world.IsBoxFree(hang, R, H)) continue;
+                float d = MathF.Sqrt(u * u + dv * dv + (behind ? depth * depth : 0f));
+                float score = aimScore ? d * (1f + GameSettings.LeapAimWeight * (1f - (u * aimX + dv * aimY) / MathF.Max(d, 1e-3f))) : d;
+                if (c.LedgeNormal != Vector3.Zero) score -= GameSettings.LipPreference;   // the stone lip, not the bare wall
+                if (score < bestScore) { bestScore = score; best = new Hold(c, n, hang); }
+            }
+        }
+        return best;
+    }
+
+    bool IsHold(Collider c, Vector3 n) =>
+        c.Climbable && !c.Fallen && !Blocked(c) && (c.LedgeNormal == Vector3.Zero || Vector3.Dot(c.LedgeNormal, n) > 0.9f);
+
+    /// <summary>Where a face of a box is, along its normal (an axis).</summary>
+    static float FacePlane(Aabb b, Vector3 n) => n.X != 0f ? (n.X > 0f ? b.Max.X : b.Min.X) : (n.Z > 0f ? b.Max.Z : b.Min.Z);
+
+    /// <summary>The hold (this one, or one that meets it about level, on the same wall) under point p.</summary>
+    Collider? HoldAt(Vector3 p, float topY)
+    {
+        Collider? found = null;
+        float plane = FacePlane(Ledge!.Bounds, ledgeNormal);
+        foreach (var c in world.Colliders)
+        {
+            if (!IsHold(c, ledgeNormal)) continue;
+            var b = c.Bounds;
+            if (MathF.Abs(b.Max.Y - topY) > GameSettings.ShimmyStepTolerance || MathF.Abs(FacePlane(b, ledgeNormal) - plane) > 0.15f) continue;
+            float x = ledgeNormal.X != 0f ? p.Z : p.X, lo = ledgeNormal.X != 0f ? b.Min.Z : b.Min.X, hi = ledgeNormal.X != 0f ? b.Max.Z : b.Max.X;
+            if (x < lo || x > hi) continue;
+            if (c == Ledge) return c;
+            found ??= c;
+        }
+        return found;
+    }
+
+    bool LedgeCarriesOn(float side, float distance)
+        => HoldAt(Position + HangRight * side * (distance + GameSettings.LedgeEdgeMargin), Ledge!.Bounds.Max.Y) != null;
+
+    /// <summary>
+    /// One shimmy step along the wall: on along this hold or one that meets it (the leading hand must still be on one),
+    /// or round an inside corner (a wall ahead with a hold on it) or an outside one (the hold wraps round its end).
+    /// False if blocked.
+    /// </summary>
+    bool ShimmyStep(float step)
+    {
+        Vector3 right = HangRight;
+        float side = MathF.Sign(step), top = Ledge!.Bounds.Max.Y;
+        Vector3 want = Position + right * step;
+        Collider? at = HoldAt(want, top);
+        if (at != null && HoldAt(want + right * side * GameSettings.LedgeEdgeMargin, top) != null)
+        {
+            Vector3 next = want;
+            next.Y = at.Bounds.Max.Y - GameSettings.HangHandHeight;
+            float off = R + PhysicsWorld.Skin * 2f;
+            if (ledgeNormal.X != 0f) next.X = FacePlane(at.Bounds, ledgeNormal) + ledgeNormal.X * off;
+            else next.Z = FacePlane(at.Bounds, ledgeNormal) + ledgeNormal.Z * off;
+            if (world.IsBoxFree(next, R, H))
+            {
+                if (MathF.Abs(next.Y - Position.Y) > 1e-3f)
+                {
+                    // Onto a hold a little higher or lower: the body eases over the step (the grab's glide), no pop.
+                    snapOffset = new Vector3(0f, Position.Y - next.Y, 0f);
+                    snapTimer = GameSettings.GrabSnapTime;
+                }
+                Position = next;
+                Ledge = at;
+                return true;
+            }
+        }
+        return TurnCorner(side, inside: true) || TurnCorner(side, inside: false);
+    }
+
+    /// <summary>
+    /// Round a corner onto a hold about level with this one. Inside: a wall right ahead whose hold faces back at you.
+    /// Outside: past the end of this hold, one facing the way you're going, with wall under it, carrying on at least
+    /// 0.36 m (so it never wraps onto the little side face of a rock).
+    /// </summary>
+    bool TurnCorner(float side, bool inside)
+    {
+        Vector3 right = HangRight, n2 = inside ? -right * side : right * side;
+        float top = Ledge!.Bounds.Max.Y;
+        Vector3 hint = inside ? Position + right * side * (R + GameSettings.CornerProbe)
+                              : Position + right * side * (R + 0.3f) - ledgeNormal * (R + 0.36f);
+        Hold? best = null;
+        float bestD = float.MaxValue;
+        foreach (var c in world.Colliders)
+        {
+            if (!IsHold(c, n2) || (inside && c == Ledge)) continue;
+            var b = c.Bounds;
+            if (MathF.Abs(b.Max.Y - top) > GameSettings.ShimmyStepTolerance) continue;
+            Vector3 hang = HangPosition(c, n2, hint);
+            hang.Y = b.Max.Y - GameSettings.HangHandHeight;
+            Vector3 to = hang - Position;
+            float ahead = Vector3.Dot(to, right * side), back = Vector3.Dot(to, -ledgeNormal);
+            // Inside: the new face is just ahead (a lip's face can be a little behind the body's middle: lips overlap there).
+            float toFace = ((n2.X != 0f ? Position.X : Position.Z) - FacePlane(b, n2)) * (n2.X + n2.Z);
+            if (inside ? (toFace < -0.1f || toFace > R + GameSettings.CornerProbe || MathF.Abs(back) > 0.6f)
+                       : (ahead <= 0f || back < 0.1f || to.Length() > 1.6f)) continue;
+            if (!inside)
+            {
+                float span = ledgeNormal.X != 0f ? b.Size.X : b.Size.Z;   // how far it runs along its face, back from the corner
+                if (span < 0.36f + GameSettings.LedgeEdgeMargin) continue;
+                Vector3 grip = hang + new Vector3(0f, GameSettings.HangHandHeight, 0f) - n2 * (R + 0.1f);
+                if (!world.Raycast(grip + n2 * 0.18f - new Vector3(0f, 0.43f, 0f), -n2, 0.5f, out _, out _, k => k.Solid)) continue;
+            }
+            if (!world.IsBoxFree(hang, R, H)) continue;
+            // The stone lip, not the bare wall top behind it (it sticks out LipDepth further, so it's that much further off).
+            float d = to.Length() - (c.LedgeNormal != Vector3.Zero ? GameSettings.LipDepth + GameSettings.LipPreference : 0f);
+            if (d < bestD) { bestD = d; best = new Hold(c, n2, hang); }
+        }
+        if (best is not Hold h) return false;
+        Ledge = h.C;
+        ledgeNormal = h.N;
+        shimmyVelocity = 0f;
+        StartMove(h.Hang, GameSettings.CornerTime, null, face: -h.N);
+        Corners++;
+        EventLog.Add(Name, "corner", inside ? "inside" : "outside");
+        return true;
+    }
+
+    /// <summary>A short climb to a close hold, no jump (up, down or across a small gap).</summary>
+    void StepTo(Hold h, float time)
+    {
+        Ledge = h.C;
+        ledgeNormal = h.N;
+        reachHold = null;
+        Steps++;
+        StartMove(h.Hang, time, null);
+    }
+
+    void StartMove(Vector3 to, float time, Action? done, float arc = 0f, Vector3? face = null)
+    {
+        moving = true;
+        moveFrom = Position;
+        moveTo = to;
+        moveT = 0f;
+        moveTime = MathF.Max(time, 1e-3f);
+        moveArc = arc;
+        moveDone = done;
+        yawFrom = facingYaw;
+        yawTo = face is Vector3 f ? MathF.Atan2(f.X, f.Z) : facingYaw;
+        flightPos = Position;
+    }
+
+    void StepMove(float dt)
+    {
+        moveT += dt;
+        float a = Math.Clamp(moveT / moveTime, 0f, 1f), s = MathUtil.SmoothStep(a);
+        Position = Vector3.Lerp(moveFrom, moveTo, s) + new Vector3(0f, MathF.Sin(MathF.PI * a) * moveArc, 0f);
+        facingYaw = MathUtil.LerpAngle(yawFrom, yawTo, s);
+        flightPos = Position;
+        if (a < 1f) return;
+        moving = false;
+        sinceMove = 0f;
+        var done = moveDone;
+        moveDone = null;
+        done?.Invoke();
+    }
+
+    /// <summary>Leap to a hold: a wind-up against the jump, then the flight (FixedUpdate runs UpdateLeapFlight).</summary>
+    void StartLeap(Hold h)
+    {
+        reachHold = null;
+        reachT = 0f;
         Leaps++;
+        // Load the other way along the wall (never into it: the body would stick in the wall); a leap straight out dips.
+        Vector3 away = h.Hang - Position;
+        away -= ledgeNormal * Vector3.Dot(away, ledgeNormal);
+        Vector3 load = away.LengthSquared() > 0.01f ? -Vector3.Normalize(away) : -Vector3.UnitY;
+        StartMove(Position + load * GameSettings.LeapLoad, GameSettings.LeapAnticipation, () => BeginFlight(h));
+    }
+
+    void BeginFlight(Hold h)
+    {
+        // The Roblox climber's startFlight: rise as high as the distance calls for (or just over the hold), under one
+        // constant gravity, landing exactly on the hold after a short push off.
+        Vector3 d = h.Hang - Position;
+        float across = new Vector2(d.X, d.Z).Length(), g = GameSettings.LeapGravity, tp = GameSettings.LeapPush;
+        float top = MathF.Max(Math.Clamp(GameSettings.LeapHopPerMeter * across, GameSettings.LeapHopMin, GameSettings.LeapHopMax), d.Y + GameSettings.LeapUpOvershoot);
+        float flight = MathF.Sqrt(2f * top / g) + MathF.Sqrt(2f * (top - d.Y) / g);
+        leapV0 = (d + Vector3.UnitY * (0.5f * g * flight * flight)) / (flight + tp / 2f);
+        leapFrom = Position;
+        leapFlight = flight;
+        leapTotal = tp + flight;
+        leapT = 0f;
+        leapYaw0 = facingYaw;
+        leapYaw1 = MathF.Atan2(-h.N.X, -h.N.Z);
+        leapHold = h;
+        flightPos = Position;
+        Ledge = null;
+        State = PlayerState.Airborne;
+        regrabCooldown = leapTotal;   // nothing else is caught on the way: it lands on the hold
+        EventLog.Add(Name, "leap", FormattableString.Invariant($"to {h.C.Tag ?? "hold"} {d.Length():0.00} m in {leapTotal:0.00} s"));
+    }
+
+    /// <summary>A leap in the air: follow the arc; on landing, hang from the hold. Anything in the way ends it as a fall.</summary>
+    void UpdateLeapFlight(float dt)
+    {
+        var h = leapHold!.Value;
+        if (IsDead || h.C.Fallen || Vector3.DistanceSquared(Position, flightPos) > 1e-6f) { leapHold = null; return; }
+        leapT = MathF.Min(leapT + dt * (FastClimbing ? GameSettings.FastClimb : 1f), leapTotal);
+        float tp = GameSettings.LeapPush, g = GameSettings.LeapGravity;
+        Vector3 p, v;
+        if (leapT < tp) { p = leapFrom + leapV0 * (leapT * leapT / (2f * tp)); v = leapV0 * (leapT / tp); }
+        else
+        {
+            float f = leapT - tp;
+            p = leapFrom + leapV0 * (tp / 2f + f) - Vector3.UnitY * (0.5f * g * f * f);
+            v = leapV0 - Vector3.UnitY * (g * f);
+        }
+        if (leapT >= leapTotal) p = h.Hang;
+        if (!world.IsBoxFree(p, R, H)) { leapHold = null; Velocity = v; regrabCooldown = 0f; return; }   // hit something: just fall
+        Position = flightPos = p;
+        Velocity = v;
+        facingYaw = MathUtil.LerpAngle(leapYaw0, leapYaw1, MathUtil.SmoothStep(leapT / leapTotal));
+        if (leapT < leapTotal) return;
+        // Caught it.
+        leapHold = null;
+        Ledge = h.C;
+        ledgeNormal = h.N;
+        Velocity = Vector3.Zero;
+        shimmyVelocity = 0f;
+        climbHold = 0f;
+        sinceMove = 0f;
+        State = PlayerState.Hanging;
+    }
+
+    /// <summary>Jump away with nothing to leap to: crouch against the wall, then kick off it, turning to face out.</summary>
+    void KickOff()
+    {
+        Vector3 n = ledgeNormal;
+        StartMove(Position - Vector3.UnitY * 0.05f, GameSettings.EjectAnticipation, () =>
+        {
+            Release(n * GameSettings.EjectOut + Vector3.UnitY * GameSettings.EjectUp, GameSettings.RegrabDelay, block: true);
+            FaceDirection(n);
+            leapTimer = GameSettings.EjectCarryTime;
+            Leaps++;
+        });
+    }
+
+    /// <summary>Let go of the hold (block: it can't be caught again for SameLedgeBlock).</summary>
+    void Release(Vector3 velocity, float regrab, bool block)
+    {
+        if (block) { blockedLedge = Ledge; blockTimer = GameSettings.SameLedgeBlock; }
+        moving = false;
+        jumpPending = false;
+        reachHold = null;
+        LetGo(velocity, regrab);
     }
 
     // ---------------------------------------------------------------- grabbing pipes, ladders, bars, ropes
@@ -129,6 +567,7 @@ public sealed partial class Player
                 if (fromGround && (Position.Y < b.Min.Y - 0.3f || Position.Y > b.Max.Y - 1.2f)) continue;
                 Vector3 to = new(Position.X - c.X, 0f, Position.Z - c.Z);
                 Vector3 n;
+                float gap;   // body middle to its surface
                 if (f.Kind == ClimbFeature.Kinds.Ladder)
                 {
                     Vector3 axis = f.LadderNormalAxis, along = new(axis.Z, 0f, axis.X);
@@ -136,17 +575,18 @@ public sealed partial class Player
                     if (MathF.Abs(Vector3.Dot(to, along)) > halfWidth + 0.1f) continue;
                     float s = Vector3.Dot(to, axis);
                     n = axis * (s >= 0f ? 1f : -1f);
-                    if (MathF.Abs(s) > f.HalfThick + R + (fromGround ? 0.25f : 0.5f)) continue;
+                    gap = MathF.Abs(s) - f.HalfThick;
                 }
                 else
                 {
                     float d = to.Length();
-                    if (d > f.HalfThick + R + (fromGround ? 0.25f : 0.5f)) continue;
                     n = d > 1e-3f ? to / d : -Facing;
+                    gap = d - f.HalfThick;
                 }
-                // Heading toward it (or facing it).
+                if (gap > R + (fromGround ? 0.25f : 0.5f)) continue;
+                // Heading toward it (or facing it), or right on it (the Roblox climber's findPole: within a stud, any way).
                 Vector3 toward = -n;
-                if (Vector3.Dot(Facing, toward) < 0.2f && Vector3.Dot(new Vector3(Velocity.X, 0, Velocity.Z), toward) < 0.5f) continue;
+                if (gap > 0.36f && Vector3.Dot(Facing, toward) < 0.2f && Vector3.Dot(new Vector3(Velocity.X, 0, Velocity.Z), toward) < 0.5f) continue;
                 if (fromGround && Vector3.Dot(WishDirection(), toward) < 0.6f) continue;
                 AttachPole(f, n);
                 return true;
@@ -271,6 +711,7 @@ public sealed partial class Player
             Velocity = poleNormal * 0.8f;
             return;
         }
+        if (jumpRequested && Position.Y >= top - 0.05f && TryPoleTopLedge()) return;   // jump at the top: onto a ledge in reach
         if (jumpRequested)
         {
             Vector3 wish = WishDirection();
@@ -281,11 +722,12 @@ public sealed partial class Player
             regrabCooldown = GameSettings.LedgeHopRegrabDelay;
             if (back > 0.55f && back >= MathF.Abs(side))
             {
-                Velocity = poleNormal * GameSettings.BackLeapSpeed + new Vector3(0f, GameSettings.BackLeapUp, 0f);
+                // Kick off backwards (the Roblox climber's pole kick-off is its wall kick-off).
+                Velocity = poleNormal * GameSettings.EjectOut + new Vector3(0f, GameSettings.EjectUp, 0f);
                 FaceDirection(poleNormal);
             }
             else if (MathF.Abs(side) > 0.55f)
-                Velocity = right * MathF.Sign(side) * GameSettings.SideLeapSpeed + new Vector3(0f, GameSettings.SideLeapUp, 0f);
+                Velocity = right * MathF.Sign(side) * GameSettings.PoleSideJump + poleNormal * 1.07f + new Vector3(0f, GameSettings.PoleSideJumpUp, 0f);
             else
             {
                 // Straight up: a quick hop up the pipe (it's grabbed again higher up), or to a ledge above.
@@ -307,8 +749,8 @@ public sealed partial class Player
         {
             y = top;
             poleSpeed = MathF.Max(0f, poleSpeed) * 0f;
-            // At the top, pushing up: climb off onto what's there (the top of a ladder, a roof).
-            if (moveInput.Y > 0.5f && TryClimbOffTop(f)) return;
+            // At the top, pushing up: climb off onto what's there (the top of a ladder, a roof), or onto a ledge beside it.
+            if (moveInput.Y > 0.5f && (TryClimbOffTop(f) || TryPoleTopLedge())) return;
         }
         if (poleSpeed < 0f && (y <= b.Min.Y - 0.05f || world.Raycast(Position + new Vector3(0, 0.1f, 0), -Vector3.UnitY, 0.15f - poleSpeed * dt, out _, out _, c => c.Solid)))
         {
@@ -350,6 +792,53 @@ public sealed partial class Player
         climbTimer = 0f;
         ledgeNormal = poleNormal;
         State = PlayerState.ClimbingUp;
+        return true;
+    }
+
+    /// <summary>
+    /// At the top of a pipe or ladder: a ledge within reach in any direction (the Roblox climber's poleTopExit: its
+    /// face within 0.82 m, its top from 0.5 m below the hands to 0.57 m above) is reached across to and hung from.
+    /// </summary>
+    bool TryPoleTopLedge()
+    {
+        float hands = Position.Y + GameSettings.HangHandHeight;
+        Hold? best = null;
+        float bestD = float.MaxValue;
+        foreach (var c in world.Colliders)
+        {
+            if (!c.Climbable || c.Fallen || Blocked(c) || c.Bounds.Max.Y < hands - 0.5f || c.Bounds.Max.Y > hands + 0.57f) continue;
+            foreach (var n in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ })
+            {
+                if (!IsHold(c, n)) continue;
+                var b = c.Bounds;
+                Vector3 face = new(Math.Clamp(Position.X, b.Min.X, b.Max.X), 0f, Math.Clamp(Position.Z, b.Min.Z, b.Max.Z));
+                Vector3 to = new Vector3(Position.X, 0f, Position.Z) - face;
+                float d = to.Length();
+                if (Vector3.Dot(to, n) <= 0f || d > R + 0.82f) continue;   // on the face's open side, and in reach
+                // Straight across, or slid along the ledge (0.1 m steps, within reach) past a pier or post in the way.
+                Vector3 along = Vector3.Cross(n, Vector3.UnitY), hang = default;
+                bool free = false;
+                for (int k = 0; k <= 16 && !free; k++)
+                {
+                    float s = (k + 1) / 2 * 0.1f * (k % 2 == 0 ? 1f : -1f);
+                    hang = HangPosition(c, n, Position + along * s);
+                    free = new Vector2(hang.X - Position.X, hang.Z - Position.Z).Length() <= R + 0.82f + 0.4f && world.IsBoxFree(hang, R, H);
+                }
+                if (!free) continue;
+                d -= c.LedgeNormal != Vector3.Zero ? GameSettings.LipPreference : 0f;
+                if (d < bestD) { bestD = d; best = new Hold(c, n, hang); }
+            }
+        }
+        if (best is not Hold h) return false;
+        LeaveFeature(0.5f);
+        Ledge = h.C;
+        ledgeNormal = h.N;
+        Velocity = Vector3.Zero;
+        shimmyVelocity = 0f;
+        climbHold = 0f;
+        State = PlayerState.Hanging;
+        StartMove(h.Hang, 0.3f, null, arc: 0.12f, face: -h.N);   // Roblox: 0.3 s with a 0.35-stud lift
+        Leaps++;
         return true;
     }
 
