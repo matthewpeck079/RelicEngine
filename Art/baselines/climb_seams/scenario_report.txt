@@ -1,0 +1,53 @@
+Scenario climb_seams.txt
+
+    31    0.517s  line 4   level climb_moves.json (already open) player at 3.00 0.00 4.00, Grounded
+    31    0.517s  line 5   at 24.5 0.05 2.2                   player at 24.50 0.05 2.20, Airborne
+    32    0.533s  line 6   face 0 -1                          player at 24.50 0.05 2.20, Airborne
+    32    0.533s  line 7   camera 0                           player at 24.50 0.05 2.20, Airborne
+    52    0.867s  line 8   wait 0.3                           player at 24.50 0.00 2.20, Grounded
+    70    1.167s  line 9   hold forward                       player at 24.50 0.00 2.20, Grounded
+    71    1.183s  line 10  press jump                         player at 24.50 0.00 2.19, Grounded
+    87    1.450s  line 11  waitfor Hanging: 15 frames         player at 24.50 0.50 0.65, Hanging
+    87    1.450s  line 12  release all                        player at 24.50 0.50 0.65, Hanging
+    87    1.450s  line 13  PASS player.Position.Y ~ 0.5       player at 24.50 0.50 0.65, Hanging
+    87    1.450s  line 14  wait 0.3                           player at 24.50 0.50 0.65, Hanging
+   105    1.750s  line 17  record shimmy every 4: cropped round the player (274x343 px) player at 24.50 0.50 0.65, Hanging
+   105    1.750s  line 18  trace shimmy                       player at 24.50 0.50 0.65, Hanging
+   105    1.750s  line 19  hold right                         player at 24.50 0.50 0.65, Hanging
+   106    1.767s  line 20  wait 3                             player at 24.50 0.50 0.65, Hanging
+   286    4.767s  line 21  stop shimmy, shimmy                player at 25.84 0.70 0.65, Hanging
+       strip shimmy.png: 6 rows x 8
+       trace shimmy.csv: 181 frames. Hanging 3.02s
+       peak 0.20 m above the start, airborne 0.00s, moved 1.34 m across, top speed 0.00 m/s, ended +0.20 m up
+   286    4.767s  line 22  PASS player.Position.X > 25.5      player at 25.84 0.70 0.65, Hanging
+   286    4.767s  line 23  PASS player.Position.Y ~ 0.7       player at 25.84 0.70 0.65, Hanging
+   286    4.767s  line 27  press jump                         player at 25.84 0.70 0.65, Hanging
+   287    4.783s  line 28  PASS waituntil player.Leaps == 1: 0 frames player at 25.84 0.70 0.65, Hanging
+   295    4.917s  line 29  waitfor Airborne: 8 frames         player at 25.77 0.71 0.65, Airborne
+   322    5.367s  line 30  PASS waituntil player.State == Hanging: 27 frames player at 27.20 0.50 0.65, Hanging
+   322    5.367s  line 31  release all                        player at 27.20 0.50 0.65, Hanging
+   322    5.367s  line 32  PASS player.Position.X ~ 27.2      player at 27.20 0.50 0.65, Hanging
+   322    5.367s  line 33  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
+   322    5.367s  line 34  shot seam_leap                     player at 27.20 0.50 0.65, Hanging
+   322    5.367s  line 39  at 1.0 0.05 2.0                    player at 1.00 0.05 2.00, Airborne
+   323    5.383s  line 40  face 0 -1                          player at 1.00 0.05 2.00, Airborne
+   323    5.383s  line 41  camera 0                           player at 1.00 0.05 2.00, Airborne
+   343    5.717s  line 42  wait 0.3                           player at 1.00 0.00 2.00, Grounded
+   361    6.017s  line 43  hold forward                       player at 1.00 0.00 2.00, Grounded
+   362    6.033s  line 44  press jump                         player at 1.00 0.00 1.99, Grounded
+   375    6.250s  line 45  waitfor Hanging: 12 frames         player at 1.00 1.30 0.65, Hanging
+   375    6.250s  line 46  release all                        player at 1.00 1.30 0.65, Hanging
+   375    6.250s  line 47  trace fast                         player at 1.00 1.30 0.65, Hanging
+   375    6.250s  line 48  hold right jump                    player at 1.00 1.30 0.65, Hanging
+   376    6.267s  line 49  press jump                         player at 1.00 1.30 0.65, Hanging
+   377    6.283s  line 50  wait 1.5                           player at 1.00 1.30 0.65, Hanging
+   467    7.783s  line 51  stop fast                          player at 2.30 1.30 0.65, Hanging
+       trace fast.csv: 92 frames. Hanging 1.53s
+       peak 0.00 m above the start, airborne 0.00s, moved 1.30 m across, top speed 0.00 m/s, ended 0 m up
+   467    7.783s  line 52  release all                        player at 2.30 1.30 0.65, Hanging
+   467    7.783s  line 53  PASS player.Leaps == 1             player at 2.30 1.30 0.65, Hanging
+   467    7.783s  line 54  PASS player.Position.X > 2.2       player at 2.30 1.30 0.65, Hanging
+   467    7.783s  line 55  shot seams_fast                    player at 2.30 1.30 0.65, Hanging
+
+Expectations: 9 passed, 0 failed.
+Done.

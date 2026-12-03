@@ -1,0 +1,134 @@
+# Climbing between rocks (Game/PlayerTraversal.cs, the Roblox climber's stepTo / leapTo / kickOff): the rock wall in
+# climb_moves.json. Rocks are 0.6 m wide; a hang's feet are 1.7 m under the rock's top, 0.652 m out from the wall.
+# Vertical moves are started with the camera behind (forward = up), then filmed side-on.
+level climb_moves.json
+
+# 1. A standing jump catches rock-0 (top 2.2).
+at 11.5 0.05 2.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+expect player.Position.Y ~ 0.5 0.02
+
+# 2. Step up (no jump): rock-1 is 0.8 m above (and 0.4 m right), within StepMin..StepMax (0.43-1.07 m). Takes StepTime 0.55 s.
+record step_up every 2
+hold forward
+waituntil player.Steps == 1 1
+release all
+camera 90
+wait 0.5
+stop
+expect player.State == Hanging
+expect player.Position.Y ~ 1.3 0.02
+shot step_up_side
+camera 0
+
+# 3. Step across: shimmy to rock-1's end, then rock-2 is 0.8 m on (StepSideMax 1.0 m): stepped across, no jump.
+record step_across every 2
+hold right
+waituntil player.Steps == 2 3
+release all
+wait 0.7
+stop
+expect player.Position.X ~ 13.1 0.02
+expect player.Position.Y ~ 1.3 0.02
+shot step_across
+
+# 4. Reach, then leap up: rock-3 is 1.6 m above rock-2, too far to step. Holding up reaches for it; after AutoLeapTime
+#    (0.35 s) the climber leaps on their own: a wind-up, then a real jump that lands on the rock.
+record leap_up every 2
+trace leap_up
+hold forward
+waituntil player.Leaps == 1 2
+release all
+camera 90
+waituntil player.State == Hanging 2
+wait 0.3
+stop
+expect player.Position.Y ~ 2.9 0.02
+shot leap_up_side
+camera 0
+
+# 5. Side leap: jump + right from rock-3 to rock-4, 2.3 m along the wall (SideJumpReach 2.5 m).
+record leap_side every 2
+trace leap_side
+hold right
+press jump
+waituntil player.Leaps == 2 1
+release all
+waitfor airborne 1
+waituntil player.State == Hanging 2
+wait 0.3
+stop
+expect player.Position.X ~ 15.4 0.02
+expect player.Position.Y ~ 2.9 0.02
+shot leap_side
+
+# 6. Leap down: jump + back (down / away from the wall) from rock-4. Nothing behind, so it leaps to rock-5, 1.7 m below.
+record leap_down every 2
+trace leap_down
+hold back
+press jump
+waituntil player.Leaps == 3 1
+release all
+camera 90
+waitfor airborne 1
+waituntil player.State == Hanging 2
+wait 0.3
+stop
+expect player.Position.Y ~ 1.2 0.02
+shot leap_down_side
+camera 0
+
+# 7. Kick off: jump + back from rock-5, with nothing behind or below: crouch, then kick off the wall, turning to face out.
+record kick_off every 2
+trace kick_off
+hold back
+press jump
+waituntil player.Leaps == 4 1
+release all
+wait 0.05
+expect player.Facing.Z ~ 1 0.02        # turned to face out from the wall
+camera 90
+waituntil player.State == Grounded 3
+stop
+expect player.Position.Z > 2.5
+shot kick_off_side
+
+# 8. Eject round to a hold behind: hang on rock-0; 2.4 m behind it the eject-wall has a ledge facing back.
+#    Jump + back leaps across the gap onto it, turning round in the air.
+at 11.5 0.05 2.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+record eject every 2
+trace eject
+hold back
+press jump
+waituntil player.Leaps == 5 1
+release all
+camera 90
+waitfor airborne 1
+waituntil player.State == Hanging 2
+wait 0.3
+stop
+expect player.Facing.Z ~ 1 0.02          # now facing the eject-wall
+expect player.Position.Z ~ 2.348 0.02
+expect player.Position.Y ~ 1.5 0.02
+shot eject_side
+
+# 9. Jump with nothing in reach (no room on top, nothing above): a little hop on the spot; still hanging.
+camera 0
+press jump
+wait 0.6
+expect player.State == Hanging
+expect player.Leaps == 5
+expect player.Position.Y ~ 1.5 0.02

@@ -171,6 +171,7 @@ public static class GameSettings
     public static float ClimbHoldTime = 0.18f;          // hanging, holding up this long climbs (on top, or to a hold above)
     public static float ClimbUpInset = 0.11f;           // how far onto the ledge you end up
     public static float LedgeRegrabCooldown = 0.2f;     // after a drop
+    public static float RegrabDelay = 0.3f;             // after a kick-off
     public static float LedgeDropPush = 0.71f;          // a drop lets go out from the wall at this speed (m/s)
     public static float LedgeHopRegrabDelay = 0.1f;
     public static float LedgeLostRegrabDelay = 0.12f;   // a ledge crumbled under the hands: grab the next one after this

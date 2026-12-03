@@ -1,0 +1,67 @@
+Scenario climb_corners.txt
+
+    31    0.517s  line 3   level climb_moves.json (already open) player at 3.00 0.00 4.00, Grounded
+    31    0.517s  line 6   at 1.2 0.05 1.0                    player at 1.20 0.05 1.00, Airborne
+    32    0.533s  line 7   face 0 -1                          player at 1.20 0.05 1.00, Airborne
+    32    0.533s  line 8   camera 0                           player at 1.20 0.05 1.00, Airborne
+    52    0.867s  line 9   wait 0.3                           player at 1.20 0.00 1.00, Grounded
+    70    1.167s  line 10  press jump                         player at 1.20 0.00 1.00, Grounded
+    82    1.367s  line 11  waitfor Hanging: 11 frames         player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 12  PASS player.State == Hanging       player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 13  PASS player.Position.Y ~ 1.3       player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 14  shot inside_before                 player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 15  record inside every 3: cropped round the player (342x427 px) player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 16  trace inside_shimmy                player at 1.20 1.30 0.65, Hanging
+    82    1.367s  line 17  hold left                          player at 1.20 1.30 0.65, Hanging
+   200    3.333s  line 18  PASS waituntil player.Corners == 1: 117 frames player at 0.35 1.30 0.65, Hanging
+   200    3.333s  line 19  wait 0.4                           player at 0.35 1.30 0.65, Hanging
+   224    3.733s  line 20  release all                        player at 0.65 1.30 0.65, Hanging
+   224    3.733s  line 21  stop inside, inside_shimmy         player at 0.65 1.30 0.65, Hanging
+       strip inside.png: 6 rows x 8
+       trace inside_shimmy.csv: 142 frames. Hanging 2.37s
+       peak 0.00 m above the start, airborne 0.00s, moved 0.55 m across, top speed 0.00 m/s, ended 0 m up
+   224    3.733s  line 22  PASS player.State == Hanging       player at 0.65 1.30 0.65, Hanging
+   224    3.733s  line 23  PASS player.Facing.X ~ -1          player at 0.65 1.30 0.65, Hanging
+   224    3.733s  line 24  PASS player.Position.X ~ 0.652     player at 0.65 1.30 0.65, Hanging
+   224    3.733s  line 25  PASS player.Position.Y ~ 1.3       player at 0.65 1.30 0.65, Hanging
+   224    3.733s  line 26  shot inside_after                  player at 0.65 1.30 0.65, Hanging
+   224    3.733s  line 27  camera 90                          player at 0.65 1.30 0.65, Hanging
+   244    4.067s  line 28  shot inside_side                   player at 0.65 1.30 0.65, Hanging
+   244    4.067s  line 31  at 5.0 0.05 1.0                    player at 5.00 0.05 1.00, Airborne
+   245    4.083s  line 32  face 0 -1                          player at 5.00 0.05 1.00, Airborne
+   245    4.083s  line 33  camera 0                           player at 5.00 0.05 1.00, Airborne
+   265    4.417s  line 34  wait 0.3                           player at 5.00 0.00 1.00, Grounded
+   283    4.717s  line 35  press jump                         player at 5.00 0.00 1.00, Grounded
+   295    4.917s  line 36  waitfor Hanging: 11 frames         player at 5.00 1.30 0.65, Hanging
+   295    4.917s  line 37  PASS player.State == Hanging       player at 5.00 1.30 0.65, Hanging
+   295    4.917s  line 38  record outside every 3: cropped round the player (337x422 px) player at 5.00 1.30 0.65, Hanging
+   295    4.917s  line 39  hold right                         player at 5.00 1.30 0.65, Hanging
+   406    6.767s  line 40  PASS waituntil player.Corners == 2: 110 frames player at 5.80 1.30 0.65, Hanging
+   406    6.767s  line 41  wait 0.4                           player at 5.80 1.30 0.65, Hanging
+   430    7.167s  line 42  release all                        player at 6.65 1.30 -0.20, Hanging
+   430    7.167s  line 43  stop outside                       player at 6.65 1.30 -0.20, Hanging
+       strip outside.png: 6 rows x 8
+   430    7.167s  line 44  PASS player.State == Hanging       player at 6.65 1.30 -0.20, Hanging
+   430    7.167s  line 45  PASS player.Facing.X ~ -1          player at 6.65 1.30 -0.20, Hanging
+   430    7.167s  line 46  PASS player.Position.X ~ 6.652     player at 6.65 1.30 -0.20, Hanging
+   430    7.167s  line 47  PASS player.Position.Z < 0         player at 6.65 1.30 -0.20, Hanging
+   430    7.167s  line 48  shot outside_after                 player at 6.65 1.30 -0.20, Hanging
+   430    7.167s  line 49  camera 90                          player at 6.65 1.30 -0.20, Hanging
+   450    7.500s  line 50  shot outside_side                  player at 6.65 1.30 -0.20, Hanging
+   450    7.500s  line 53  at 4.0 0.05 2.0                    player at 4.00 0.05 2.00, Airborne
+   451    7.517s  line 54  face 0 -1                          player at 4.00 0.05 2.00, Airborne
+   451    7.517s  line 55  camera 0                           player at 4.00 0.05 2.00, Airborne
+   471    7.850s  line 56  wait 0.3                           player at 4.00 0.00 2.00, Grounded
+   489    8.150s  line 57  hold forward                       player at 4.00 0.00 2.00, Grounded
+   490    8.167s  line 58  press jump                         player at 4.00 0.00 1.99, Grounded
+   503    8.383s  line 59  waitfor Hanging: 12 frames         player at 4.00 1.30 0.65, Hanging
+   503    8.383s  line 60  release all                        player at 4.00 1.30 0.65, Hanging
+   503    8.383s  line 61  PASS player.Position.X ~ 4.0       player at 4.00 1.30 0.65, Hanging
+   503    8.383s  line 62  press jump                         player at 4.00 1.30 0.65, Hanging
+   552    9.200s  line 63  PASS waituntil player.State == Grounded: 48 frames player at 3.90 3.00 -0.46, Grounded
+   552    9.200s  line 64  PASS player.Position.Y ~ 3.0       player at 3.90 3.00 -0.46, Grounded
+   552    9.200s  line 65  PASS player.Position.X ~ 3.9       player at 3.90 3.00 -0.46, Grounded
+   552    9.200s  line 66  shot climb_past_post               player at 3.90 3.00 -0.46, Grounded
+
+Expectations: 17 passed, 0 failed.
+Done.

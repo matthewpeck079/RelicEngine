@@ -1,0 +1,44 @@
+// Relic Engine level file: the climbing moves ported from the Roblox game (Game/PlayerTraversal.cs), each laid out at
+// the distances its ClimbConfig numbers allow. Written by hand for Art/scenarios/climb_*.txt.
+// position = box center, size = full width/height/depth, all in meters.
+{
+  "name": "Climb Moves",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [3, 0, 4],
+  "playerSpawnYawDegrees": 180,
+  "boxes": [
+    {"position": [12.0, -0.5, 2.0], "size": [60, 1, 40], "color": "#6E8B4E", "tag": "ground"},
+
+    // Corners: an L of two climbable walls 3 m high. Their top edges grow lips: the inside corner where they meet,
+    // the outside corner round the east end of wall-a.
+    {"position": [3.0, 1.5, -1.0], "size": [6, 3, 2], "color": "#9B8B70", "tag": "corner-wall-a", "climbable": true},
+    {"position": [-1.0, 1.5, 2.0], "size": [2, 3, 8], "color": "#8E8478", "tag": "corner-wall-b", "climbable": true},
+    // An invisible post on wall-a's top (like the Roblox levels' window blockers): straight in from a hang at x 4 it
+    // clips the standing body by 7 cm, so the climb-up stands a little to the side of it.
+    {"position": [4.32, 3.75, -0.5], "size": [0.08, 1.5, 0.2], "color": "#888888", "tag": "invisible-post", "hidden": true},
+
+    // Rocks on a plain wall (faces +z), 0.6 m wide, sticking 0.3 m out:
+    //   rock-0 (top 2.2) is jumped to from the ground; rock-1 is 0.8 m above it and 0.4 m right, out of a standing jump's reach (a step up); rock-2 0.8 m across from
+    //   rock-1's end (a step across); rock-3 1.6 m above rock-2 (too far to step: reach, then leap up); rock-4 2.3 m
+    //   right of rock-3 (a side leap); rock-5 1.7 m below rock-4 (jump + down leaps down to it).
+    {"position": [16.0, 3.0, -0.5], "size": [12, 6, 1], "color": "#8A7F70", "tag": "rock-wall"},
+    {"position": [11.5, 2.1, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "rock-0", "climbable": true},
+    {"position": [12.2, 2.9, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "rock-1", "climbable": true},
+    {"position": [13.2, 2.9, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "rock-2", "climbable": true},
+    {"position": [13.2, 4.5, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "rock-3", "climbable": true},
+    {"position": [15.5, 4.5, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "rock-4", "climbable": true},
+    {"position": [15.5, 2.8, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "rock-5", "climbable": true},
+
+    // Behind rock-0, 2.4 m across the gap: a wall facing it with a ledge (jump + away leaps round onto it). Nothing is
+    // behind rock-2, so jump + away there kicks off the wall.
+    {"position": [11.5, 2.5, 3.5], "size": [5, 5, 1], "color": "#8A7F70", "tag": "eject-wall"},
+    {"position": [11.5, 3.1, 2.85], "size": [0.8, 0.2, 0.3], "color": "#C2B59B", "tag": "eject-ledge", "climbable": true},
+
+    // Holds that meet: three ledges end to end, the middle one 0.2 m higher. Shimmying runs across all three.
+    {"position": [27.0, 2.0, -0.5], "size": [6, 4, 1], "color": "#8A7F70", "tag": "seam-wall"},
+    {"position": [24.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-1", "climbable": true},
+    {"position": [26.25, 2.3, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-2", "climbable": true},
+    {"position": [27.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-3", "climbable": true}
+  ]
+}
