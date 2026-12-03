@@ -10,18 +10,15 @@ public class LookTests
     [Fact]
     public void A_look_replaces_sky_light_and_grade_but_keeps_the_levels_atmosphere()
     {
-        var l = new LevelData { Look = "jungle", Lighting = new LightingData { Mist = 0.4f, Moss = 0.3f, Shadows = false } };
+        var l = new LevelData { Look = "desert", Ambience = "sea", Lighting = new LightingData { Mist = 0.4f, Moss = 0.3f, Shadows = false } };
         Assert.True(LightingLooks.Apply(l));
-        var k = LightingLooks.All["Jungle"];
+        var k = LightingLooks.All["Desert"];
         Assert.Equal(k.Horizon, l.SkyColor);
         Assert.Equal(k.FogEnd, l.Lighting!.FogEnd);
         Assert.Equal(k.Saturation, l.Lighting.Saturation);
         Assert.Equal(0.4f, l.Lighting.Mist);
         Assert.False(l.Lighting.Shadows);
-        Assert.Equal("jungle", l.Ambience);   // the jungle's air-life comes with it...
-        var sea = new LevelData { Look = "Jungle", Ambience = "sea" };
-        LightingLooks.Apply(sea);
-        Assert.Equal("sea", sea.Ambience);    // ...but never over a level's own
+        Assert.Equal("sea", l.Ambience);   // lighting only: the level's ambience is its own
     }
 
     [Fact]

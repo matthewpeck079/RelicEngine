@@ -1,38 +1,19 @@
-# The fight HUD from the Roblox game (Game/CombatHud.cs): no health bar. A hit blinks the screen pale; being hurt drains
-# the colour out of the picture and closes dark red in from the edges, then it all bleeds back out of fire. The ammo
-# plate (gun name for a moment, a drawn pistol, rounds large, reserve small) only shows with the gun up or just used.
+# What the Roblox game's fight HUD told you, in Relic's own HUD (GameScene.Polish.cs DrawAmmo): the round count
+# warns in red once a quarter of the magazine or less is left, and grenades carried show with the ammo (Hud.Grenades;
+# -1, the default, means this game has none and nothing is shown).
 level test_level.json
 at -36 0.05 70
 face 0 1
 camera 0 0.25 4
 waituntil player.State == Grounded 2
-expect game.combat.Hurt < 0.01
-shot unhurt                           # no red at all (the film look's vignette only)
-press weapon1
+press weapon2
 hold aim
 wait 0.6
-shot aiming                           # the plate: PISTOL, the pistol drawn, rounds and reserve
-press fire
-wait 0.05
-shot fired                            # the rounds pulse larger as they change
+expect hud.Grenades == -1
+shot aiming                           # the ammo as before, white: no grenade line
+hold fire
+waituntil game.shooting.Magazine <= 6 6
+release fire
+wait 0.2
+shot low                              # a quarter of the magazine or less left: the count is red
 release all
-wait 3.5
-expect game.ammoAlpha < 0.05          # gone again once the gun's put away
-# Hurt without a fight: the same 100 health is a quarter of 400 (no refill while it's watched).
-set PlayerRegenRate 0
-set PlayerMaxHealth 400
-wait 1.5
-expect game.combat.Hurt > 0.9
-shot hurt                             # grey picture, heavy red edges
-set PlayerMaxHealth 100
-wait 2
-expect game.combat.Hurt < 0.05
-shot healed
-# A real hit: out in the open in front of the combat range's guards.
-at -75 0.05 0
-face -1 0
-camera 0 0.3 5
-waituntil player.Health < 100 10
-wait 0.05                             # the HUD sees it the next frame
-expect game.combat.HitFlash > 0.1          # lost health / 18: one guard's round is a light blink
-shot hit                              # the pale blink

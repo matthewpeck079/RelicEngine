@@ -10,6 +10,8 @@ namespace RelicEngine.Game;
 /// </summary>
 public static class Hud
 {
+    /// <summary>Grenades carried, shown with the ammo; -1 = this game has none (nothing shown). Set by whatever throws them.</summary>
+    public static int Grenades = -1;
 
     static string subtitle = "";
     static float subtitleTimer;
@@ -128,7 +130,6 @@ public static class Hud
     /// </summary>
     public static void DrawSubtitle()
     {
-        subtitleTop = float.MaxValue;
         if (subtitle.Length == 0) return;
         float a = Math.Clamp(subtitleAge / 0.18f, 0f, 1f) * Math.Clamp(subtitleTimer / 0.3f, 0f, 1f);
         if (a <= 0.01f) return;
@@ -142,7 +143,6 @@ public static class Hud
         float widest = lines.Max(l => HudStyle.Measure(l, size)) + nameW;
         float y = h * 0.84f - (lines.Count - 1) * lineH + (1f - a) * HudStyle.Px(6);
         float x = (w - widest) / 2;
-        subtitleTop = y - HudStyle.Px(10);
         HudStyle.Panel(new Rectangle(x - HudStyle.Px(22), y - HudStyle.Px(10), widest + HudStyle.Px(44), lines.Count * lineH + HudStyle.Px(14)), a * 0.85f);
         if (name.Length > 0) HudStyle.Text(name, x, y, size, HudStyle.Fade(HudStyle.Gold, a), bold: true);
         for (int i = 0; i < lines.Count; i++)
@@ -150,17 +150,13 @@ public static class Hud
     }
 
     static float promptAlpha;
-    static float subtitleTop = float.MaxValue;   // where the subtitle drawn last frame starts (the prompt keeps above it)
 
-    /// <summary>
-    /// "Press E to pick up": the key in gold and the words, one line at the bottom middle of the screen, no panel (the
-    /// Roblox game's prompt). Above the subtitle when one is up.
-    /// </summary>
+    /// <summary>"Press E to pick up": a key cap and the words, fading in under the middle of the screen.</summary>
     public static void DrawPrompt(string text)
     {
         promptAlpha = MathF.Min(1f, promptAlpha + RelicEngine.Core.Clock.Delta * 14f);   // (Update fades it out when it stops being drawn)
         float a = promptAlpha;
-        const float size = 20f;
+        const float size = 24f;
         // "Press E to pick up" -> [E] Pick up, "Hold F to look" -> [F] Hold to look
         string key = "E", words = text;
         int sp = text.IndexOf(' ');
@@ -173,10 +169,12 @@ public static class Hud
         }
         words = char.ToUpperInvariant(words[0]) + words[1..];
         int w = GetScreenWidth(), h = GetScreenHeight();
-        // The key ends 8 left of the middle, the words start 8 right of it (Roblox: 112 up from the bottom, 34 tall).
-        float cy = MathF.Min(h - HudStyle.Px(129), subtitleTop - HudStyle.Px(30)) + (1f - a) * HudStyle.Px(6);
-        float ty = cy - HudStyle.Px(size) * 0.62f, mid = w / 2f;
-        HudStyle.Text(key, mid - HudStyle.Px(8) - HudStyle.Measure(key, size, bold: true), ty, size, HudStyle.Fade(HudStyle.Gold, a), bold: true);
-        HudStyle.Text(words, mid + HudStyle.Px(8), ty, size, HudStyle.Fade(HudStyle.Ink, a), bold: true);
+        float tw = HudStyle.Measure(words, size, bold: true);
+        float capW = HudStyle.Px(size) * 1.45f + HudStyle.Px(6);
+        float total = capW + HudStyle.Px(12) + tw;
+        float x = (w - total) / 2, cy = h * 0.66f + (1f - a) * HudStyle.Px(8);
+        HudStyle.Panel(new Rectangle(x - HudStyle.Px(14), cy - HudStyle.Px(26), total + HudStyle.Px(28), HudStyle.Px(52)), a * 0.7f, 26f);
+        float kw = HudStyle.KeyCap(key, x, cy, size * 0.8f, a);
+        HudStyle.Text(words, x + kw + HudStyle.Px(12), cy - HudStyle.Px(size) * 0.62f, size, HudStyle.Fade(HudStyle.Ink, a), bold: true);
     }
 }

@@ -366,9 +366,17 @@ public sealed partial class GameScene : Scene
         level.Look = name;
         if (!LightingLooks.Apply(level)) { level.Look = was; return false; }
         SetUpLook();
-        ambience ??= Ambience.For(level, world, horizon);
         StoryLog.Add($"Look: {name}");
         return true;
+    }
+
+    /// <summary>The living background changes mid-level ("jungle", "sea", or null for none), like the look.</summary>
+    internal void SetAmbience(string? name)
+    {
+        ambience?.Unload();
+        level.Ambience = name;
+        ambience = Ambience.For(level, world, horizon);
+        StoryLog.Add($"Ambience: {name ?? "none"}");
     }
 
     void Restart()
@@ -614,7 +622,7 @@ public sealed partial class GameScene : Scene
     protected override void EndWorldPass(float alpha)
     {
         if (post == null || PostProcess.Capturing != post) return;
-        post.End(Camera, SunDirection, SunColorRgb, combat.Grade(level.Lighting ?? PlainLook), toneMap: level.Lighting != null);
+        post.End(Camera, SunDirection, SunColorRgb, level.Lighting ?? PlainLook, toneMap: level.Lighting != null);
         if (GameSettings.FilmLook) HudStyle.FilmLook(GameSettings.VignetteStrength, GameSettings.ColorWarmth, Input.Headless ? 0f : GameSettings.FilmGrain);
     }
 
@@ -711,7 +719,21 @@ public sealed partial class GameScene : Scene
         if (player.FallBackFade > 0f)
             DrawRectangle(0, 0, w, h, new Color((byte)0, (byte)0, (byte)0, (byte)(255 * Math.Clamp(player.FallBackFade, 0f, 1f))));
 
-        combat.DrawDamage(w, h);   // the colour drain itself is in the post-process grade (EndWorldPass)
+        float hurt = 1f - player.Health / GameSettings.PlayerMaxHealth;
+        float flash = player.DamageFlash / GameSettings.DamageFlashTime;
+        float edge = Math.Clamp(hurt * 1.1f + flash * 0.4f, 0f, 1f);
+        if (edge > 0.01f)
+        {
+            var red = new Color((byte)140, (byte)10, (byte)6, (byte)(190 * edge));
+            var clear = new Color((byte)140, (byte)10, (byte)6, (byte)0);
+            int bw = w / 3, bh = h / 3;
+            DrawRectangleGradientH(0, 0, bw, h, red, clear);
+            DrawRectangleGradientH(w - bw, 0, bw, h, clear, red);
+            DrawRectangleGradientV(0, 0, w, bh, red, clear);
+            DrawRectangleGradientV(0, h - bh, w, bh, clear, red);
+        }
+        if (hurt > 0.5f)
+            DrawRectangle(0, 0, w, h, new Color((byte)120, (byte)0, (byte)0, (byte)(90 * (hurt - 0.5f) * 2f)));
 
         if (player.IsDead)
         {

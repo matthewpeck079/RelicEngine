@@ -20,7 +20,6 @@ public sealed partial class GameScene
     int lastMagazine = -1;
     string lastWeapon = "";
     float treasureToast;
-    readonly CombatHud combat = new();
     static bool controlsShown;
     float controlsTimer;
 
@@ -125,7 +124,6 @@ public sealed partial class GameScene
         controlsTimer += realDt;
         treasureToast = MathF.Max(0f, treasureToast - realDt);
         letterbox = MathUtil.MoveTowardsF(letterbox, Hud.InConversation ? 1f : 0f, realDt * 2.2f);
-        if (player != null) combat.Update(realDt, player.Health, GameSettings.PlayerMaxHealth);
 
         if (shooting != null && player != null)
         {
@@ -209,7 +207,34 @@ public sealed partial class GameScene
 
     void DrawAmmo(int w, int h)
     {
-        if (shooting != null && player != null) combat.DrawAmmo(w, h, shooting, ammoAlpha);
+        if (shooting == null || player == null || ammoAlpha <= 0.01f) return;
+        float a = ammoAlpha;
+        float right = w - HudStyle.Px(56), bottom = h - HudStyle.Px(64) + (1f - a) * HudStyle.Px(12);
+        string mag = shooting.Magazine.ToString(), reserve = "/ " + shooting.Reserve;
+        float rw = HudStyle.Measure(reserve, 24, bold: true), mw = HudStyle.Measure(mag, 52, bold: true);
+        bool empty = shooting.Magazine == 0;
+        bool low = shooting.Magazine <= shooting.CurrentWeapon.MagazineSize / 4;   // running low: the count warns before it's empty
+        HudStyle.Text(reserve, right - rw, bottom - HudStyle.Px(32), 24, HudStyle.Fade(HudStyle.Dim, a), bold: true);
+        HudStyle.Text(mag, right - rw - HudStyle.Px(8) - mw, bottom - HudStyle.Px(64), 52, HudStyle.Fade(low ? HudStyle.Danger : HudStyle.Ink, a), bold: true);
+        if (Hud.Grenades >= 0)
+        {
+            string g = Hud.Grenades == 1 ? "1 GRENADE" : $"{Hud.Grenades} GRENADES";
+            float gw = HudStyle.Measure(g, 13, bold: true, tracking: 2.5f);
+            HudStyle.Text(g, right - gw, bottom - HudStyle.Px(110), 13, HudStyle.Fade(Hud.Grenades > 0 ? HudStyle.Dim : HudStyle.Danger, a), bold: true, tracking: 2.5f);
+        }
+        string name = shooting.CurrentWeapon.Name.ToUpperInvariant();
+        float nw = HudStyle.Measure(name, 15, bold: true, tracking: 3f);
+        HudStyle.Text(name, right - nw, bottom - HudStyle.Px(88), 15, HudStyle.Fade(HudStyle.Gold, a), bold: true, tracking: 3f);
+        // A thin line under it all, like a brass plate edge.
+        DrawRectangleGradientH((int)(right - HudStyle.Px(180)), (int)bottom, HudStyle.Px(180), Math.Max(1, HudStyle.Px(1.5f)),
+                               HudStyle.Fade(HudStyle.Gold, 0f), HudStyle.Fade(HudStyle.Gold, 0.7f * a));
+        if (empty && !shooting.IsReloading)
+        {
+            string hint = shooting.Reserve > 0 ? "Reload" : "Out of ammo";
+            float x = right - HudStyle.Measure(hint, 18, bold: true) - (shooting.Reserve > 0 ? HudStyle.Px(40) : 0);
+            if (shooting.Reserve > 0) HudStyle.KeyCap("R", right - HudStyle.Px(30), bottom + HudStyle.Px(26), 15, a);
+            HudStyle.Text(hint, x, bottom + HudStyle.Px(14), 18, HudStyle.Fade(HudStyle.Danger, a), bold: true);
+        }
     }
 
     void DrawTreasureToast(int w)

@@ -258,9 +258,9 @@ Art/
   `"ambience": "sea"` is just gulls, circling high over the player's spawn (the boat) on long glides.
   `"ambienceOff": [[x0, y0, z0, x1, y1, z1]]` lists boxes (indoors) where it all stops while the camera is inside.
   Counts and timings are in `GameSettings` (Ambience section); the F3 menu can turn it off.
-- **Looks:** `"look": "Jungle"` (or `Desert`, `OceanNight`, `Place`) puts the Roblox game's chapter lighting over a
-  level's sky, sun, fog, grade and water at load (Game/LightingLooks.cs, with how each number was converted). The
-  Jungle look brings the jungle ambience. `lighting Jungle` in a scenario swaps one in mid-level.
+- **Looks (per-area lighting):** `"look": "Desert"` (or `Place`) puts a named look over a level's sky, sun, fog, grade and
+  water at load (Game/LightingLooks.cs, with how each Roblox number was converted). `GameScene.SetLook` swaps one
+  mid-level; in a scenario, `lighting Desert`. `ambience jungle` (or `sea`, `none`) in a scenario switches the ambience.
 - **Wind:** grass, ferns and bushes sway (rooted at the ground, gusting), leaves on every tree and plant quiver, and
   vines (`liana`) swing gently, with leaves along them and strands hanging off. Strengths are in `GameSettings` (Wind).
 - **Ground patches:** a flat `cylinder` with `"outline": false` (paths, wet patches, foam) is drawn with a soft, uneven

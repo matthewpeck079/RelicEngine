@@ -5,34 +5,17 @@ Scenario hud_fight.txt
     32    0.533s  line 6   face 0 1                           player at -36.00 0.05 70.00, Airborne
     32    0.533s  line 7   camera 0 0.25 4                    player at -36.00 0.05 70.00, Airborne
     52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 70.00, Grounded
-    52    0.867s  line 9   PASS game.combat.Hurt < 0.01       player at -36.00 0.00 70.00, Grounded
-    52    0.867s  line 10  shot unhurt                        player at -36.00 0.00 70.00, Grounded
-    52    0.867s  line 11  press weapon1                      player at -36.00 0.00 70.00, Grounded
-    53    0.883s  line 12  hold aim                           player at -36.00 0.00 70.00, Grounded
-    54    0.900s  line 13  wait 0.6                           player at -36.00 0.00 70.00, Grounded
-    90    1.500s  line 14  shot aiming                        player at -36.00 0.00 70.00, Grounded
-    90    1.500s  line 15  press fire                         player at -36.00 0.00 70.00, Grounded
-    91    1.517s  line 16  wait 0.05                          player at -36.00 0.00 70.00, Grounded
-    94    1.567s  line 17  shot fired                         player at -36.00 0.00 70.00, Grounded
-    94    1.567s  line 18  release all                        player at -36.00 0.00 70.00, Grounded
-    94    1.567s  line 19  wait 3.5                           player at -36.00 0.00 70.00, Grounded
-   304    5.067s  line 20  PASS game.ammoAlpha < 0.05         player at -36.00 0.00 70.00, Grounded
-   304    5.067s  line 22  set PlayerRegenRate 20 -> 0        player at -36.00 0.00 70.00, Grounded
-   304    5.067s  line 23  set PlayerMaxHealth 100 -> 400     player at -36.00 0.00 70.00, Grounded
-   304    5.067s  line 24  wait 1.5                           player at -36.00 0.00 70.00, Grounded
-   394    6.567s  line 25  PASS game.combat.Hurt > 0.9        player at -36.00 0.00 70.00, Grounded
-   394    6.567s  line 26  shot hurt                          player at -36.00 0.00 70.00, Grounded
-   394    6.567s  line 27  set PlayerMaxHealth 400 -> 100     player at -36.00 0.00 70.00, Grounded
-   394    6.567s  line 28  wait 2                             player at -36.00 0.00 70.00, Grounded
-   514    8.567s  line 29  PASS game.combat.Hurt < 0.05       player at -36.00 0.00 70.00, Grounded
-   514    8.567s  line 30  shot healed                        player at -36.00 0.00 70.00, Grounded
-   514    8.567s  line 32  at -75 0.05 0                      player at -75.00 0.05 0.00, Airborne
-   515    8.583s  line 33  face -1 0                          player at -75.00 0.05 0.00, Airborne
-   515    8.583s  line 34  camera 0 0.3 5                     player at -75.00 0.05 0.00, Airborne
-   580    9.667s  line 35  PASS waituntil player.Health < 100: 45 frames player at -75.00 0.00 0.00, Grounded
-   580    9.667s  line 36  wait 0.05                          player at -75.00 0.00 0.00, Grounded
-   583    9.717s  line 37  PASS game.combat.HitFlash > 0.1    player at -75.00 0.00 0.00, Grounded
-   583    9.717s  line 38  shot hit                           player at -75.00 0.00 0.00, Grounded
+    52    0.867s  line 9   press weapon2                      player at -36.00 0.00 70.00, Grounded
+    53    0.883s  line 10  hold aim                           player at -36.00 0.00 70.00, Grounded
+    54    0.900s  line 11  wait 0.6                           player at -36.00 0.00 70.00, Grounded
+    90    1.500s  line 12  PASS hud.Grenades == -1            player at -36.00 0.00 70.00, Grounded
+    90    1.500s  line 13  shot aiming                        player at -36.00 0.00 70.00, Grounded
+    90    1.500s  line 14  hold fire                          player at -36.00 0.00 70.00, Grounded
+   252    4.200s  line 15  PASS waituntil game.shooting.Magazine <= 6: 161 frames player at -36.00 0.00 70.00, Grounded
+   252    4.200s  line 16  release fire                       player at -36.00 0.00 70.00, Grounded
+   252    4.200s  line 17  wait 0.2                           player at -36.00 0.00 70.00, Grounded
+   264    4.400s  line 18  shot low                           player at -36.00 0.00 70.00, Grounded
+   264    4.400s  line 19  release all                        player at -36.00 0.00 70.00, Grounded
 
-Expectations: 7 passed, 0 failed.
+Expectations: 3 passed, 0 failed.
 Done.

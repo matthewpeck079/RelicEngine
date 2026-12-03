@@ -295,6 +295,13 @@ public static class ScenarioRunner
                     wait = 2;   // the shadow cache rebuilds with the new sun
                     break;
 
+                case "ambience":
+                    if (game == null || w.Length < 2) { error = "ambience needs a game and jungle, sea or none"; break; }
+                    game.SetAmbience(w[1] == "none" ? null : w[1]);
+                    Log($"ambience {w[1]}");
+                    wait = 1;
+                    break;
+
                 case "debugdraw":
                     DebugDraw.On = w.Length < 2 || w[1] != "off";
                     Log(string.Join(' ', w));

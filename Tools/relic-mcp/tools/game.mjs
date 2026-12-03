@@ -9,7 +9,7 @@ const SCENARIO_LANG = `Script language (one command a line, # comment; seconds a
   hold forward back left right run jump drop aim fire reload interact (or any GameActions name) | release <action|all> | press jump
   wait 0.5 | waitfor grounded 3 (state, max seconds) | shot name | record name every 3 [full] | trace name | stop | events name
   get player.Position | expect player.State == Hanging | expect player.Position.Y ~ 2.3 0.1 | expect count.Enemy == 0 | waituntil player.State == Grounded 3
-  debugdraw on|off | set JumpVelocity 8.2 | lighting Jungle (a look from Game/LightingLooks.cs, swapped in mid-level)
+  debugdraw on|off | set JumpVelocity 8.2 | lighting Desert (a look from Game/LightingLooks.cs, swapped in mid-level) | ambience jungle|sea|none
 Values (probe_names lists them): player.State/Position/Velocity.hlength/Health, game.LevelFile, camera.Yaw, level.Name, settings.X, clock.Now, count.<Type>.
 Movement is camera-relative: use "camera 0" so forward = the way the player faces.`;
 

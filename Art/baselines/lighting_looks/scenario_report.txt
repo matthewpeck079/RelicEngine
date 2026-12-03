@@ -9,18 +9,12 @@ Scenario lighting_looks.txt
     52    0.867s  line 10  shot own                           player at -36.00 0.00 70.00, Grounded
     52    0.867s  line 11  lighting Place                     player at -36.00 0.00 70.00, Grounded
     54    0.900s  line 12  PASS level.Lighting.FogEnd ~ 176   player at -36.00 0.00 70.00, Grounded
-    54    0.900s  line 13  shot place                         player at -36.00 0.00 70.00, Grounded
-    54    0.900s  line 14  lighting Jungle                    player at -36.00 0.00 70.00, Grounded
-    56    0.933s  line 15  PASS level.Lighting.Saturation ~ 1.22 player at -36.00 0.00 70.00, Grounded
-    56    0.933s  line 16  PASS level.Ambience == jungle      player at -36.00 0.00 70.00, Grounded
-    56    0.933s  line 17  shot jungle                        player at -36.00 0.00 70.00, Grounded
-    56    0.933s  line 18  lighting Desert                    player at -36.00 0.00 70.00, Grounded
-    58    0.967s  line 19  PASS level.Lighting.Contrast ~ 1.26 player at -36.00 0.00 70.00, Grounded
-    58    0.967s  line 20  shot desert                        player at -36.00 0.00 70.00, Grounded
-    58    0.967s  line 21  lighting OceanNight                player at -36.00 0.00 70.00, Grounded
-    60    1.000s  line 22  PASS level.Lighting.SunStrength ~ 0.37 player at -36.00 0.00 70.00, Grounded
-    60    1.000s  line 23  shot ocean_night                   player at -36.00 0.00 70.00, Grounded
-    60    1.000s  line 24  PASS level.Look == OceanNight      player at -36.00 0.00 70.00, Grounded
+    54    0.900s  line 13  PASS level.Look == Place           player at -36.00 0.00 70.00, Grounded
+    54    0.900s  line 14  shot place                         player at -36.00 0.00 70.00, Grounded
+    54    0.900s  line 15  lighting Desert                    player at -36.00 0.00 70.00, Grounded
+    56    0.933s  line 16  PASS level.Lighting.Contrast ~ 1.22 player at -36.00 0.00 70.00, Grounded
+    56    0.933s  line 17  PASS level.Lighting.SunStrength ~ 0.89 player at -36.00 0.00 70.00, Grounded
+    56    0.933s  line 18  shot desert                        player at -36.00 0.00 70.00, Grounded
 
-Expectations: 8 passed, 0 failed.
+Expectations: 6 passed, 0 failed.
 Done.
