@@ -253,14 +253,14 @@ public static class MapTool
     /// Ladders and drainpipes (PlayerTraversal): reached anywhere near their foot (or partway up, from a top beside them),
     /// they take you to every place to stand beside their top. Returns the places newly reached.
     /// </summary>
-    static List<int> ClimbFeatures(Grid g, PhysicsWorld world)
+    static List<int> ClimbFeatures(Grid g, LevelData level)
     {
         const float near = 1.2f;
         var added = new List<int>();
-        foreach (var c in world.Colliders)
+        foreach (var box in level.Boxes)
         {
-            if (!c.Climbable || c.Fallen || !(c.Style is "ladder" or "pipe")) continue;
-            var b = c.Bounds;
+            if (!(box.Style is "ladder" or "pipe")) continue;   // drawn-only boxes, not in the physics: PlayerTraversal finds them by style
+            var b = box.Bounds();
             IEnumerable<int> Beside(float y0, float y1)
             {
                 int x0 = Math.Max(0, (int)MathF.Floor((b.Min.X - near - g.X0) / g.Cell)), x1 = Math.Min(g.NX - 1, (int)MathF.Floor((b.Max.X + near - g.X0) / g.Cell));
@@ -342,7 +342,7 @@ public static class MapTool
         for (int w = 0; w < waves.Count; w++)
         {
             How wave = waves[w];
-            if (wave == How.Climb && w > 2 && ClimbFeatures(g, world).Count == 0) break;
+            if (wave == How.Climb && w > 2 && ClimbFeatures(g, level).Count == 0) break;
             var queue = new Queue<int>(Enumerable.Range(0, g.H.Count).Where(n => g.Reach[n] != How.None));
             float radius = wave == How.Walk ? cell * 1.5f : wave == How.Jump ? jumpReach : MathF.Max(jumpReach, grabReach);
             int rc = (int)MathF.Ceiling(radius / cell);

@@ -460,7 +460,7 @@ ROCK_KITS = {'BoulderA', 'RockCluster', 'Rubble'}
 
 def prop_standin(p, origin, kits):
     """A PropSpot (PropBuilder builds a Blender kit there; its meshes aren't in this repo): a stand-in of the kit's size.
-    Rocks become Relic's own rock style; anything else a plain magenta-tinted box tagged standin:<Kit>."""
+    Rocks become rock-textured blocks; anything else a plain magenta box. Both tagged standin:<Kit>."""
     a = attrs_of(p)
     kit = a.get('Kit', '?')
     scale = float(a.get('KitScale', 1))
@@ -473,7 +473,8 @@ def prop_standin(p, origin, kits):
     ext_z = abs(R[6]) * w + abs(R[8]) * d
     c = [(base[0] - origin[0]) * S, (base[1] - sink * scale + h / 2 - origin[1]) * S, (base[2] - origin[2]) * S]
     b = dict(position=r3(c), size=r3([ext_x * S, h * S, ext_z * S]), tag='standin:' + kit)
-    if kit in ROCK_KITS: b.update(style='rock', color='#686860')
+    # Rocks: a plain rock-textured block (Relic's rock models stretch into arches at a boulder's flat proportions).
+    if kit in ROCK_KITS: b.update(surface='rock', color='#686860')
     else: b['color'] = '#C040C0'
     return b
 
@@ -574,9 +575,10 @@ def convert(name):
     boxes = []
     for p in parts:
         if p['kind'] in ('ladder', 'pipe'):
-            # Relic's own ladders and drainpipes (PlayerTraversal): a visible box of that style.
+            # Relic's own ladders and drainpipes (PlayerTraversal), marked like the test level's: drawn, not solid.
             c, s = aabb(p, origin)
-            boxes.append(dict(position=r3(c), size=r3(s), color='#' + p['color'].upper(), style=p['kind'], climbable=True, tag=p['name']))
+            boxes.append(dict(position=r3(c), size=r3(s), color='#' + p['color'].upper(), style=p['kind'], solid=False,
+                              blocksCamera=False, tag=p['name']))
             continue
         if not p['collide']: continue
         for c, s in collision_boxes(p, origin):
@@ -717,7 +719,7 @@ def mesh_report(path=os.path.join(ROOT, 'Port', 'roblox', 'missing_meshes.md')):
                      f'{max(big) * S:.2f} | `{uses[0][1]}` |')
     lines += ['', '## PropKit kits at PropSpots (built at runtime by PropBuilder from uploaded Blender meshes)', '',
               'Their Blender files are not in the repo. Stand-ins use the size in each kit\'s PropKit.lua comment x KitScale:',
-              'rock kits become Relic rocks, the rest magenta boxes tagged `standin:<Kit>`.', '', '| kit | spots | levels |', '|---|---|---|']
+              'rock kits become rock-textured blocks, the rest magenta boxes tagged `standin:<Kit>`.', '', '| kit | spots | levels |', '|---|---|---|']
     for k, lvs in sorted(kits.items(), key=lambda kv: -len(kv[1])):
         lines.append(f'| {k} | {len(lvs)} | {", ".join(sorted(set(lvs)))} |')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:

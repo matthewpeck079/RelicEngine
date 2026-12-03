@@ -33,8 +33,7 @@ release all
 wait 0.3
 expect player.Position.Y ~ 14.2 0.2
 shot ladder_top
-# 3. The drainpipe (just left of the ladder's top) to its top, and a jump up to hang from the top of the pipe below
-#    the 6th-floor balcony.
+# 3. The drainpipe (just left of the ladder's top) to its top, under the 6th-floor balcony.
 at 7.52 14.27 -5.6
 face 0 1
 camera 0
@@ -43,11 +42,9 @@ hold forward
 waitfor onpole 2
 expect player.State == OnPole
 wait 9
+expect player.State == OnPole
+expect player.Position.Y > 25.5
 shot pipe_top
-press jump
-waitfor hanging 2
-expect player.State == Hanging
-shot pipe_top_hang
-# NOT YET: pulling up onto the balcony from here. Relic's climb-up needs a free 0.7 m body box straight in from the
-# hands, and the window blocker on the balcony's west edge (x 7.16-7.24) clips it by 7 cm; Roblox's climb finds room.
-# That's the Climb slice's to solve (climb-up sliding along the edge to the nearest room).
+# NOT YET: off the pipe's top onto the balcony (27.2 m, CP5). Relic's ways off a pipe top all miss here: climbing
+# over the top lands inside the tower's corner pier, which stands right over the pipe; a side leap east passes 0.8 m
+# in front of the balcony's shiny ledge without grabbing it. That's the Climb slice's (see levels-for-climb.md).

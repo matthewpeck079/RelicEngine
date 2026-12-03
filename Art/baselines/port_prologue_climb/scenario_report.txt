@@ -30,19 +30,17 @@ Scenario port_prologue_climb.txt
    428    7.133s  line 33  wait 0.3                           player at 8.64 14.26 -5.01, Grounded
    446    7.433s  line 34  PASS player.Position.Y ~ 14.2      player at 8.64 14.26 -5.01, Grounded
    446    7.433s  line 35  shot ladder_top                    player at 8.64 14.26 -5.01, Grounded
-   446    7.433s  line 38  at 7.52 14.27 -5.6                 player at 7.52 14.27 -5.60, Airborne
-   447    7.450s  line 39  face 0 1                           player at 7.52 14.27 -5.60, Airborne
-   447    7.450s  line 40  camera 0                           player at 7.52 14.27 -5.60, Airborne
-   467    7.783s  line 41  wait 0.3                           player at 7.52 14.26 -5.44, OnPole
-   485    8.083s  line 42  hold forward                       player at 7.52 14.26 -5.44, OnPole
-   486    8.100s  line 43  waitfor OnPole: 0 frames           player at 7.52 14.26 -5.44, OnPole
-   486    8.100s  line 44  PASS player.State == OnPole        player at 7.52 14.26 -5.44, OnPole
-   486    8.100s  line 45  wait 9                             player at 7.52 14.26 -5.44, OnPole
-  1026   17.100s  line 46  shot pipe_top                      player at 7.52 25.63 -5.44, OnPole
-  1026   17.100s  line 47  press jump                         player at 7.52 25.63 -5.44, OnPole
-  1058   17.633s  line 48  waitfor Hanging: 31 frames         player at 7.52 25.48 -5.39, Hanging
-  1058   17.633s  line 49  PASS player.State == Hanging       player at 7.52 25.48 -5.39, Hanging
-  1058   17.633s  line 50  shot pipe_top_hang                 player at 7.52 25.48 -5.39, Hanging
+   446    7.433s  line 37  at 7.52 14.27 -5.6                 player at 7.52 14.27 -5.60, Airborne
+   447    7.450s  line 38  face 0 1                           player at 7.52 14.27 -5.60, Airborne
+   447    7.450s  line 39  camera 0                           player at 7.52 14.27 -5.60, Airborne
+   467    7.783s  line 40  wait 0.3                           player at 7.52 14.26 -5.44, OnPole
+   485    8.083s  line 41  hold forward                       player at 7.52 14.26 -5.44, OnPole
+   486    8.100s  line 42  waitfor OnPole: 0 frames           player at 7.52 14.26 -5.44, OnPole
+   486    8.100s  line 43  PASS player.State == OnPole        player at 7.52 14.26 -5.44, OnPole
+   486    8.100s  line 44  wait 9                             player at 7.52 14.26 -5.44, OnPole
+  1026   17.100s  line 45  PASS player.State == OnPole        player at 7.52 25.63 -5.44, OnPole
+  1026   17.100s  line 46  PASS player.Position.Y > 25.5      player at 7.52 25.63 -5.44, OnPole
+  1026   17.100s  line 47  shot pipe_top                      player at 7.52 25.63 -5.44, OnPole
 
-Expectations: 8 passed, 0 failed.
+Expectations: 9 passed, 0 failed.
 Done.

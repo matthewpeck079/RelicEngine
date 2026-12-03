@@ -230,7 +230,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - enum **Style**
 - class **Popup**
 - methods: Hex, Fade, LoadFonts, Title, MeasureTitle, DrawIcon, Caps, MeasureCaps, Text, MonoText, Measure, MeasureMono, Wrap, Fit, BeginFrame, Block, Hover, Fill, Outline, RoundFill, RoundLine, Shadow, ScrollBar, SectionHeader, Button, IconButton, PaletteButton, Toggle, Number, TextField, ... (44)
-- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, ... (29)
+- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, ... (30)
 
 ### Editor/Fingerprint.cs (25 lines)
 - class **Fingerprint**: Where the player is, how fast and in what state, every frame of play, folded into one number (FNV-1a).
@@ -758,9 +758,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Levels, It_loads_and_has_something_to_stand_on_at_the_start, Everything_it_points_at_exists, A_level_carried_in_a_recording_comes_back_exactly, Saving_and_loading_keeps_everything
 - settings: PlayerHeight, PlayerRadius
 
-### Tests/MapToolTests.cs (41 lines)
+### Tests/MapToolTests.cs (79 lines)
 - class **MapToolTests**
-- methods: The_map_counts_standing_on_the_rim_of_a_box, A_rim_with_no_room_for_the_body_is_not_a_place_to_stand
+- methods: The_map_counts_standing_on_the_rim_of_a_box, A_rim_with_no_room_for_the_body_is_not_a_place_to_stand, A_ladder_takes_the_map_to_the_top_of_what_it_climbs, A_hold_flush_with_a_top_makes_that_top_grabbable
 
 ### Tests/PhysicsGridTests.cs (76 lines)
 - class **PhysicsGridTests**: PhysicsWorld's grid (static colliders filed in 4 m columns) answers exactly like checking every collider.

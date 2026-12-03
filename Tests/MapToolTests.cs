@@ -37,4 +37,42 @@ public class MapToolTests
         var g = MapTool.Surfaces(new LevelData(), world, (-5f, -5f, 5f, 5f), 0.5f);
         Assert.Null(g.NodeAt(new Vector3(2.25f, 1f, 1.25f), below: 0.1f, above: 0.1f));
     }
+
+    // A 6 m block nobody can jump or grab onto: only the ladder up its face (a drawn-only box) gets you on top.
+    // And a 2.5 m block with no climbable edge of its own but a climbable hold flush with its top (the Roblox port's
+    // "shiny ledge"): hang from the hold, pull up onto the top.
+    static bool Reached(LevelData level, Vector3 at)
+    {
+        var world = new PhysicsWorld();
+        LevelLoader.BuildPhysics(level, world);
+        var g = MapTool.Analyse(level, world, (-12f, -12f, 12f, 12f), out _);
+        var n = g.NodeAt(at, below: 0.1f, above: 0.1f);
+        return n is int i && g.Reach[i] is not (MapTool.How.None or MapTool.How.High);
+    }
+
+    static LevelData Yard(params BoxData[] extra)
+    {
+        var level = new LevelData { PlayerSpawn = new[] { 0f, 0f, 6f } };
+        level.Boxes.Add(new BoxData { Position = new[] { 0f, -0.5f, 0f }, Size = new[] { 24f, 1f, 24f } });
+        level.Boxes.AddRange(extra);
+        return level;
+    }
+
+    [Fact]
+    public void A_ladder_takes_the_map_to_the_top_of_what_it_climbs()
+    {
+        var block = new BoxData { Position = new[] { 0f, 3f, -4f }, Size = new[] { 4f, 6f, 4f } };
+        var ladder = new BoxData { Position = new[] { 0f, 3f, -1.94f }, Size = new[] { 0.6f, 6f, 0.12f }, Style = "ladder", Solid = false };
+        Assert.False(Reached(Yard(block), new Vector3(0f, 6f, -4f)));
+        Assert.True(Reached(Yard(block, ladder), new Vector3(0f, 6f, -4f)));
+    }
+
+    [Fact]
+    public void A_hold_flush_with_a_top_makes_that_top_grabbable()
+    {
+        var block = new BoxData { Position = new[] { 0f, 1.25f, -4f }, Size = new[] { 4f, 2.5f, 4f } };
+        var hold = new BoxData { Position = new[] { 0f, 2.41f, -1.93f }, Size = new[] { 4f, 0.18f, 0.14f }, Climbable = true, Hidden = true };
+        Assert.False(Reached(Yard(block), new Vector3(0f, 2.5f, -4f)));
+        Assert.True(Reached(Yard(block, hold), new Vector3(0f, 2.5f, -4f)));
+    }
 }

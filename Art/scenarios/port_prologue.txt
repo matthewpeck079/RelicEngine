@@ -18,3 +18,8 @@ face 0 1
 at 5 0.9 -10
 camera 180 1.5 60
 shot overhead
+# A prop stand-in up close: PropBuilder's BoulderA kit (its mesh isn't in the repo) as a Relic rock, settled on the sand.
+at -60 1.2 -39
+face -0.4 -1
+camera 20 0.3 7
+shot boulder_standin

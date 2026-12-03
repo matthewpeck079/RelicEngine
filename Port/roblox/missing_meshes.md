@@ -12,7 +12,7 @@ Each place one is used is baked as a magenta box of the part's exact bounds (its
 ## PropKit kits at PropSpots (built at runtime by PropBuilder from uploaded Blender meshes)
 
 Their Blender files are not in the repo. Stand-ins use the size in each kit's PropKit.lua comment x KitScale:
-rock kits become Relic rocks, the rest magenta boxes tagged `standin:<Kit>`.
+rock kits become rock-textured blocks, the rest magenta boxes tagged `standin:<Kit>`.
 
 | kit | spots | levels |
 |---|---|---|
