@@ -485,7 +485,15 @@ public sealed class RigidWorld
             Aabb reach = new(box.Min - new Vector3(0.05f), box.Max + new Vector3(0.05f));
             foreach (int k in StaticsNear(reach)) Collide(a, statics[k].Bounds, dt, Vector3.Zero);
             if (!a.IgnoreObstacles)
-                foreach (var (ob, ov) in Obstacles) if (ob.Intersects(reach)) Collide(a, ob, dt, ov);
+                foreach (var (ob, ov) in Obstacles)
+                    if (ob.Intersects(reach))
+                    {
+                        int first = contacts.Count;
+                        Collide(a, ob, dt, ov);
+                        // An obstacle (the player) never presses things down from its feet: a prop tipped by a push lifts
+                        // its near bottom edge into the bottom of the player's box, and that contact's friction pinned it.
+                        for (int k = contacts.Count - 1; k >= first; k--) if (contacts[k].Normal.Y < -0.5f) contacts.RemoveAt(k);
+                    }
         }
         for (int i = 0; i < Bodies.Count; i++)
             for (int j = i + 1; j < Bodies.Count; j++)
