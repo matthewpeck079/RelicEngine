@@ -85,6 +85,9 @@ public static class GameSettings
     public static int AmbienceWisps = 18;              // low wisps of mist
     public static float AmbienceWispAlpha = 0.17f;
     public static int AmbienceMotes = 45;              // pollen hanging in the air
+    public static int AmbienceFireflies = 60;          // blinking glow-bugs low over the floor round the camera
+    public static float AmbienceFireflyHeight = 0.7f;  // ...this high over the ground under the camera (m)
+    public static float AmbienceFireflySize = 0.06f;   // (m) how big each glow is
     public static float AmbienceFirstFlock = 7f;       // seconds until the first birds fly over
     public static float AmbienceFlockGapMin = 20f;     // then a flock every this many seconds or so
     public static float AmbienceFlockGapMax = 38f;

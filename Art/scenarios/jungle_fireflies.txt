@@ -1,0 +1,17 @@
+# The jungle's air-life from the Roblox game (JungleAtmosphere -> Game/Ambience.cs): blinking fireflies low over the
+# floor round the camera, three blinks each before they're gone, joining the leaves, butterflies (nine wingbeats a
+# second, teal ones too), mist and pollen Relic already had. The Jungle look turns it on in the test level.
+level test_level.json
+at -36 0.05 70
+face 0.3 1
+camera 0 0.05 3
+waituntil player.State == Grounded 2
+lighting Jungle
+wait 2
+expect game.ambience.Off == false
+expect game.ambience.FirefliesGlowing >= 5
+expect game.ambience.Butterflies == 6
+shot fireflies_day
+lighting OceanNight
+wait 0.5
+shot fireflies_night                     # the same glows under moonlight, where they read best

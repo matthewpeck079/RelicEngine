@@ -1,0 +1,10 @@
+# The interaction prompt as the Roblox game draws it (Hud.DrawPrompt): one line at the bottom middle, the key in gold
+# just left of centre and the words just right of it, no panel. The test level's glint on the ground at (25, 0, 110).
+level test_level.json
+at 25 0.05 110.6
+face 0 -1
+camera 0 0.2 4
+waituntil player.State == Grounded 2
+wait 0.3
+expect count.TreasureGlint == 10
+shot prompt

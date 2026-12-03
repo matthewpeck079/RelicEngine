@@ -1,0 +1,13 @@
+Scenario prompt_bottom.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   at 25 0.05 110.6                   player at 25.00 0.05 110.60, Airborne
+    32    0.533s  line 5   face 0 -1                          player at 25.00 0.05 110.60, Airborne
+    32    0.533s  line 6   camera 0 0.2 4                     player at 25.00 0.05 110.60, Airborne
+    52    0.867s  line 7   PASS waituntil player.State == Grounded: 0 frames player at 25.00 0.00 110.60, Grounded
+    52    0.867s  line 8   wait 0.3                           player at 25.00 0.00 110.60, Grounded
+    70    1.167s  line 9   PASS count.TreasureGlint == 10     player at 25.00 0.00 110.60, Grounded
+    70    1.167s  line 10  shot prompt                        player at 25.00 0.00 110.60, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

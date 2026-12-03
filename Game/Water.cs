@@ -147,6 +147,17 @@ void main()
     /// <summary>Raise or lower the sea (a sinking boat: the water climbs over its deck).</summary>
     public void SetLevel(float y) => level = y;
 
+    /// <summary>The water's colours and fog (at load, and when the level's look changes).</summary>
+    public void SetLook(Color deep, Color shallow, Color horizon, float? fogStart, float? fogEnd)
+    {
+        SetShaderValue(shader, GetShaderLocation(shader, "deepColor"), ToVector3(deep), ShaderUniformDataType.Vec3);
+        SetShaderValue(shader, GetShaderLocation(shader, "shallowColor"), ToVector3(shallow), ShaderUniformDataType.Vec3);
+        SetShaderValue(shader, GetShaderLocation(shader, "horizonColor"), ToVector3(horizon), ShaderUniformDataType.Vec3);
+        // The level's own fog when it has one, so far water fades exactly like the land on it (islands don't float).
+        SetShaderValue(shader, GetShaderLocation(shader, "fogStart"), fogStart ?? GameSettings.FogStart, ShaderUniformDataType.Float);
+        SetShaderValue(shader, GetShaderLocation(shader, "fogEnd"), fogEnd ?? GameSettings.FogEnd, ShaderUniformDataType.Float);
+    }
+
     public Water(float level, Color deep, Color shallow, Color horizon, float levelWaveScale = 1f, float? fogStart = null, float? fogEnd = null)
     {
         this.level = level;
@@ -156,14 +167,8 @@ void main()
         timeLoc = GetShaderLocation(shader, "time");
         cameraLoc = GetShaderLocation(shader, "cameraPos");
         waveScaleLoc = GetShaderLocation(shader, "waveScale");
-
-        SetShaderValue(shader, GetShaderLocation(shader, "deepColor"), ToVector3(deep), ShaderUniformDataType.Vec3);
-        SetShaderValue(shader, GetShaderLocation(shader, "shallowColor"), ToVector3(shallow), ShaderUniformDataType.Vec3);
-        SetShaderValue(shader, GetShaderLocation(shader, "horizonColor"), ToVector3(horizon), ShaderUniformDataType.Vec3);
         SetShaderValue(shader, GetShaderLocation(shader, "sunDir"), GameSettings.SunDirection, ShaderUniformDataType.Vec3);
-        // The level's own fog when it has one, so far water fades exactly like the land on it (islands don't float).
-        SetShaderValue(shader, GetShaderLocation(shader, "fogStart"), fogStart ?? GameSettings.FogStart, ShaderUniformDataType.Float);
-        SetShaderValue(shader, GetShaderLocation(shader, "fogEnd"), fogEnd ?? GameSettings.FogEnd, ShaderUniformDataType.Float);
+        SetLook(deep, shallow, horizon, fogStart, fogEnd);
 
         nearMesh = GenMeshPlane(
             GameSettings.WaterNearSize, GameSettings.WaterNearSize,

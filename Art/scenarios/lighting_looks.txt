@@ -1,0 +1,24 @@
+# The Roblox game's lighting per chapter as Relic looks (Game/LightingLooks.cs): the same view in the test level's own
+# light, then each look swapped in mid-level (GameScene.SetLook, what a level's "look" does at load). Compare the
+# pictures with the notes in LightingLooks.cs. The level keeps its own mist, shadows and AO through every look.
+level test_level.json
+at -36 0.05 70
+face 0.3 1
+camera 0 0.15 5
+waituntil player.State == Grounded 2
+expect scene.CoverWhileLoading == true   # the next level loads behind black, then fades in (the loading cover)
+shot own
+lighting Place
+expect level.Lighting.FogEnd ~ 176 0.5
+shot place                               # the Roblox place as it loads: blue-grey haze, 16:36
+lighting Jungle
+expect level.Lighting.Saturation ~ 1.22 0.01
+expect level.Ambience == jungle          # the jungle's air-life comes with its light
+shot jungle                              # late sun through the canopy, warm haze, lifted greens
+lighting Desert
+expect level.Lighting.Contrast ~ 1.26 0.01
+shot desert                              # low gold sun through dust, colour drained a little
+lighting OceanNight
+expect level.Lighting.SunStrength ~ 0.37 0.01
+shot ocean_night                         # moonlight and cold blue haze
+expect level.Look == OceanNight

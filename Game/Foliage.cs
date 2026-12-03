@@ -177,7 +177,9 @@ void main()
         float bend = sway * h * h / (h + 0.35);
         float t = worldTime + rnd * 6.0;
         float gust = 0.6 + 0.4 * sin(worldTime * 0.37 + root.x * 0.05 + root.z * 0.03);
-        vec2 wave = vec2(sin(t * 1.25 + wp.x * 0.31 + wp.z * 0.17), 0.55 * sin(t * 1.05 + wp.z * 0.27 - wp.x * 0.11))
+        // Blades lean downwind as they sway (the breeze is from -x, a little -z), not just rock about upright.
+        vec2 wave = vec2(0.916, 0.401) * 0.55
+                  + vec2(sin(t * 1.25 + wp.x * 0.31 + wp.z * 0.17), 0.55 * sin(t * 1.05 + wp.z * 0.27 - wp.x * 0.11))
                   + 0.3 * vec2(sin(t * 3.1 + wp.x * 1.3 + wp.z * 0.9), sin(t * 2.7 + wp.z * 1.4 + wp.x * 0.4));
         disp.xz += wave * bend * gust;
     }
