@@ -18,13 +18,13 @@ Scenario movement_response.txt
    176    2.933s  line 27  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
    176    2.933s  line 28  hold forward                       player at -10.00 0.00 20.00, Grounded
    177    2.950s  line 29  wait 1                             player at -9.99 0.00 20.00, Grounded
-   237    3.950s  line 30  release forward                    player at -4.54 0.00 20.00, Grounded
-   237    3.950s  line 31  hold right                         player at -4.54 0.00 20.00, Grounded
-   238    3.967s  line 32  wait 0.15                          player at -4.46 0.00 20.01, Grounded
-   247    4.117s  line 33  PASS player.Velocity.X < 1         player at -4.21 0.00 20.56, Grounded
-   247    4.117s  line 34  PASS player.Velocity.Z > 3         player at -4.21 0.00 20.56, Grounded
-   247    4.117s  line 35  release all                        player at -4.21 0.00 20.56, Grounded
-   247    4.117s  line 36  wait 0.5                           player at -4.21 0.00 20.56, Grounded
+   237    3.950s  line 30  release forward                    player at -4.11 0.00 20.00, Grounded
+   237    3.950s  line 31  hold right                         player at -4.11 0.00 20.00, Grounded
+   238    3.967s  line 32  wait 0.15                          player at -4.02 0.00 20.01, Grounded
+   247    4.117s  line 33  PASS player.Velocity.X < 1         player at -3.73 0.00 20.54, Grounded
+   247    4.117s  line 34  PASS player.Velocity.Z > 3         player at -3.73 0.00 20.54, Grounded
+   247    4.117s  line 35  release all                        player at -3.73 0.00 20.54, Grounded
+   247    4.117s  line 36  wait 0.5                           player at -3.73 0.00 20.54, Grounded
    277    4.617s  line 39  at -10 3.05 20                     player at -10.00 3.05 20.00, Airborne
    278    4.633s  line 40  face 1 0                           player at -10.00 3.05 20.00, Airborne
    278    4.633s  line 41  camera 0 0.3 6                     player at -10.00 3.05 20.00, Airborne
@@ -42,16 +42,16 @@ Scenario movement_response.txt
    397    6.617s  line 55  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
    397    6.617s  line 56  hold forward                       player at -10.00 0.00 20.00, Grounded
    398    6.633s  line 57  wait 1                             player at -9.99 0.00 20.00, Grounded
-   458    7.633s  line 58  press jump                         player at -4.54 0.00 20.00, Grounded
-   459    7.650s  line 59  wait 0.05                          player at -4.43 0.13 20.00, Airborne
-   462    7.700s  line 60  release forward                    player at -4.07 0.48 20.00, Airborne
-   462    7.700s  line 61  hold right                         player at -4.07 0.48 20.00, Airborne
-   463    7.717s  line 62  wait 0.25                          player at -3.96 0.58 20.00, Airborne
-   478    7.967s  line 63  PASS player.State == Airborne      player at -3.07 1.06 20.62, Airborne
-   478    7.967s  line 64  PASS player.Velocity.Z > 3         player at -3.07 1.06 20.62, Airborne
-   478    7.967s  line 65  PASS camera.Camera.Position.Y < 3.4 player at -3.07 1.06 20.62, Airborne
-   490    8.167s  line 66  PASS waituntil player.State == Grounded: 12 frames player at -3.07 0.00 21.35, Grounded
-   490    8.167s  line 67  release all                        player at -3.07 0.00 21.35, Grounded
+   458    7.633s  line 58  press jump                         player at -4.11 0.00 20.00, Grounded
+   459    7.650s  line 59  wait 0.05                          player at -3.98 0.13 20.00, Airborne
+   462    7.700s  line 60  release forward                    player at -3.60 0.48 20.00, Airborne
+   462    7.700s  line 61  hold right                         player at -3.60 0.48 20.00, Airborne
+   463    7.717s  line 62  wait 0.25                          player at -3.47 0.58 20.00, Airborne
+   478    7.967s  line 63  PASS player.State == Airborne      player at -2.43 1.06 20.64, Airborne
+   478    7.967s  line 64  PASS player.Velocity.Z > 3         player at -2.43 1.06 20.64, Airborne
+   478    7.967s  line 65  PASS camera.Camera.Position.Y < 3.8 player at -2.43 1.06 20.64, Airborne
+   490    8.167s  line 66  PASS waituntil player.State == Grounded: 12 frames player at -2.42 0.00 21.43, Grounded
+   490    8.167s  line 67  release all                        player at -2.42 0.00 21.43, Grounded
 
 Expectations: 15 passed, 0 failed.
 Done.

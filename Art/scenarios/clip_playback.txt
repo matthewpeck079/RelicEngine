@@ -2,6 +2,7 @@
 # over the coded animation, and the code takes back over where there's no clip. The demo idle (Art/build_clips.py,
 # Content/Animations/Demo/idle.glb: hands on hips, breathing, looking left and right) on the test level's start.
 level test_level.json
+set WalkSpeed 5.6                          # the coded jog this was tuned at (at 6.07 its arm swing lifts the wrist to 1.03 m)
 set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
 set ClipDemo true
 set ClipIdleArms 0                         # this idle's arms are the point (hands on hips): play them as made

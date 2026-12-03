@@ -96,7 +96,11 @@ public static class GameSettings
     public static float PlayerHeight = 1.8f;
 
     // ---------- Movement ----------
-    public static float WalkSpeed = 5.6f;            // the normal pace: an Uncharted jog
+    // Roblox port: 1 stud = 1/2.8 m (the Roblox avatar is 5 studs = 1.8 m).
+    public static float WalkSpeed = 6.07f;           // the normal pace: an Uncharted jog (the Roblox run, 17 studs/s)
+    public static float SlowWalkSpeed = 1.79f;       // Ctrl toggles a careful walk (the Roblox walk, 5 studs/s)
+    public static float TapDistance = 3.57f;         // a tap of a move key carries you at least this far (10 studs), never over an edge...
+    public static float TapTime = 1.5f;              // ...given up after this long (something in the way)
     public static float RunSpeed = 7.8f;             // Shift: sprint
     public static float GroundAcceleration = 60f;      // speeding up (30 and 40 felt sluggish and heavy off the mark)
     public static float GroundDeceleration = 60f;      // slowing down / stopping (30 slid a metre after a sprint: icy)
@@ -192,11 +196,27 @@ public static class GameSettings
     public static float LipPreference = 0.3f;   // a lip wins over the bare wall top when both are in reach
 
     // ---------- Camera ----------
-    public static float CameraFov = 60f;
-    public static float CameraDistance = 3.8f;          // closer, over-the-shoulder (5 felt distant)
+    public static float CameraFov = 65f;                // the Roblox game's exploring lens (Uncharted 1's)
+    public static float CameraDistance = 3.21f;         // behind the upper chest at level pitch (Roblox 9 studs); looking down pulls back, up draws in (ThirdPersonCamera.FollowCurve)
     public static float CameraMinDistance = 1.2f;
     public static float CameraMaxDistance = 9f;
-    public static float CameraFocusHeight = 1.5f;
+    public static float CameraFocusHeight = 1.6f;       // orbit point: the upper chest
+    public static float CameraFollowShoulder = 0.107f;  // m right of centre while exploring (nearly centred, like Uncharted 1)
+    public static float ShoulderSwapFrequency = 9f;     // X swaps shoulder; how quickly the view slides across
+    // Cover (Game/PlayerCover.cs) and its camera
+    public static float CoverReach = 1.29f;             // how far ahead C looks for cover (3.6 studs)
+    public static float CoverStandOff = 0.45f;          // feet this far out from the face (1.25 studs)
+    public static float CoverMinTop = 0.43f;            // cover's top this far above the feet at least (waist high)...
+    public static float CoverMaxTop = 2.21f;            // ...and at most (never the side of a building)
+    public static float CoverSlideSpeed = 1.29f;        // A / D along it (3.6 studs/s)
+    public static float CoverExitHold = 0.22f;          // holding away from it this long steps out
+    public static float CoverCameraDistance = 2f;
+    public static float CoverCameraHeight = 0.5f;       // lifted over the top...
+    public static float CoverCameraPitch = 0.14f;       // ...and tipped down (8 degrees)
+    public static float CoverCameraShoulder = 0.64f;
+    public static float CoverFov = 66f;
+    public static float ClimbFov = 70f;                 // climbing pulls back and widens to read the wall
+    public static float ClimbCameraExtraDistance = 0.71f;
     public static float CameraFollowSharpness = 20f;    // how tightly the view follows sideways (lower = more lag; 12 felt floaty)
     public static float CameraFollowSharpnessUp = 9f;   // ...and up and down (4.5 left the view drifting after every step and jump)
     public static bool FaceCamera = true;               // the camera stays behind you: the mouse turns it and the body steps round to keep its back to it (false: you face where you run)
@@ -222,8 +242,8 @@ public static class GameSettings
     public static float TitleCardTime = 4.5f;           // the chapter title when a level starts (seconds)
     public static float AmmoHudLinger = 3f;             // ammo stays on screen this long after the gun was last used
     public static float ControlsHintTime = 9f;          // the key hints the first time you play
-    public static float CameraMinPitch = -0.35f;
-    public static float CameraMaxPitch = 1.25f;
+    public static float CameraMinPitch = -0.91f;        // look up to 52 degrees (the camera drops in low)...
+    public static float CameraMaxPitch = 1.19f;         // ...and down to 68
     public static float MouseSensitivity = 0.0025f;
     public static float MouseAcceleration = 0.35f;      // a fast flick turns up to this much further (0 = none); slow moves are exact...
     public static float MouseAccelerationSpeed = 1500f; // ...fully on at this mouse speed (pixels per second)
@@ -234,9 +254,10 @@ public static class GameSettings
     public static float AimMoveSpeed = 1.15f;           // the mocap walk's own pace (FullBody.GunGait); 2.6 was a run's
     public static float AimTurnSharpness = 25f;
     public static float AimBlendSharpness = 12f;
-    public static float AimCameraDistance = 2.2f;
-    public static float AimShoulderOffset = 0.65f;
-    public static float AimFov = 45f;
+    public static float AimCameraDistance = 2f;         // the Roblox aim shot: 5.6 studs back...
+    public static float AimShoulderOffset = 0.75f;      // ...2.1 studs over the shoulder
+    public static float AimFov = 50f;
+    public static float AimLookSensitivity = 0.55f;     // look speed while aimed in, as a share of the normal
     public static float AimRecoilMultiplier = 0.6f;    // aiming in steadies the recoil
     public static float MuzzleHeight = 1.35f;          // above the feet
     public static float MuzzleForward = 0.55f;

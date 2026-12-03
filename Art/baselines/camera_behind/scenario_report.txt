@@ -3,7 +3,7 @@ Scenario camera_behind.txt
     31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
     31    0.517s  line 4   at spawn                           player at 0.00 0.00 8.00, Airborne
     32    0.533s  line 5   wait 0.3                           player at 0.00 0.00 8.00, Grounded
-    50    0.833s  line 7   record turn every 3: cropped round the player (291x364 px) player at 0.00 0.00 8.00, Grounded
+    50    0.833s  line 7   record turn every 3: cropped round the player (345x431 px) player at 0.00 0.00 8.00, Grounded
     58    0.967s  line 8   look 90: 8 frames, camera heading 90° player at 0.00 0.00 8.00, Grounded
     58    0.967s  line 9   wait 0.6                           player at 0.00 0.00 8.00, Grounded
     94    1.567s  line 10  stop turn                          player at 0.00 0.00 8.00, Grounded

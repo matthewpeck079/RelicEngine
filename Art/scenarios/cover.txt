@@ -33,7 +33,12 @@ wait 0.4
 look at -103 1.3 -8
 hold fire
 wait 0.7
+release fire
+wait 0.4
+look at -103 1.3 -8      # a fourth burst: the wider Roblox aim lens (FOV 50) landed 5 of 8 needed hits in three
+hold fire
+wait 0.7
 release all
-wait 5                   # a body lies there 4 s (EnemyCorpseTime), then goes
+wait 5                  # a body lies there 4 s (EnemyCorpseTime), then goes
 expect count.Enemy <= 2  # at least one of the three guards is down
 events cover_events

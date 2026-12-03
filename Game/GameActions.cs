@@ -30,6 +30,9 @@ public static class GameActions
     public const string Interact = "Interact";
     public const string Look = "Look";
     public const string Confirm = "Confirm";   // menus (the launcher): pick the focused item
+    public const string Cover = "Cover";               // on the ground (C also drops from a hang)
+    public const string WalkToggle = "WalkToggle";     // on the ground (Ctrl also drops from a hang)
+    public const string SwapShoulder = "SwapShoulder";
 
     public static void RegisterDefaultBindings()
     {
@@ -57,5 +60,8 @@ public static class GameActions
         Input.Bind(Interact, KeyboardKey.E);
         Input.Bind(Look, KeyboardKey.F);
         Input.Bind(Confirm, KeyboardKey.Enter, KeyboardKey.KpEnter, KeyboardKey.Space);
+        Input.Bind(Cover, KeyboardKey.C);
+        Input.Bind(WalkToggle, KeyboardKey.LeftControl);
+        Input.Bind(SwapShoulder, KeyboardKey.X);
     }
 }

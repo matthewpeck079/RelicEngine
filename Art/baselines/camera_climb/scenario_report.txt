@@ -17,8 +17,8 @@ Scenario camera_climb.txt
    177    2.950s  line 18  PASS waituntil player.State == Grounded: 39 frames player at -0.00 2.50 -3.50, Grounded
    177    2.950s  line 19  release all                        player at -0.00 2.50 -3.50, Grounded
    177    2.950s  line 20  wait 2                             player at -0.00 2.50 -3.50, Grounded
-   297    4.950s  line 21  PASS camera.liftNow < 0.1          player at -0.00 2.50 -3.50, Grounded
-   297    4.950s  line 22  shot climb_top                     player at -0.00 2.50 -3.50, Grounded
+   297    4.950s  line 21  PASS camera.liftNow < 0.1          player at -0.00 2.50 -4.41, Grounded
+   297    4.950s  line 22  shot climb_top                     player at -0.00 2.50 -4.41, Grounded
 
 Expectations: 7 passed, 0 failed.
 Done.

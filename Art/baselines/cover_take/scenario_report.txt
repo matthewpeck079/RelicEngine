@@ -1,0 +1,66 @@
+Scenario cover_take.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -70.5 0.05 -8.3                 player at -70.50 0.05 -8.30, Airborne
+    32    0.533s  line 7   face -1 0                          player at -70.50 0.05 -8.30, Airborne
+    32    0.533s  line 8   camera 0 0.1 4                     player at -70.50 0.05 -8.30, Airborne
+    52    0.867s  line 9   PASS waituntil player.State == Grounded: 0 frames player at -70.50 0.00 -8.30, Grounded
+    52    0.867s  line 10  camera free                        player at -70.50 0.00 -8.30, Grounded
+    52    0.867s  line 11  wait 0.2                           player at -70.50 0.00 -8.30, Grounded
+    64    1.067s  line 12  PASS player.CoverAvailable == True player at -70.50 0.00 -8.30, Grounded
+    64    1.067s  line 13  shot approach                      player at -70.50 0.00 -8.30, Grounded
+    64    1.067s  line 16  press cover                        player at -70.50 0.00 -8.30, Grounded
+    65    1.083s  line 17  wait 0.6                           player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 18  PASS player.InCover == True        player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 19  PASS player.Position.X ~ -71.15    player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 20  PASS player.Position.Z ~ -8.3      player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 21  PASS player.Facing.X ~ -1          player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 22  PASS camera.Yaw ~ 1.571            player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 23  PASS camera.Camera.FovY ~ 66       player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 24  shot in_cover                      player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 27  record slide every 3: cropped round the player (428x535 px) player at -71.15 0.00 -8.30, Grounded
+   101    1.683s  line 28  hold right                         player at -71.15 0.00 -8.30, Grounded
+   102    1.700s  line 29  wait 1                             player at -71.15 0.00 -8.32, Grounded
+   162    2.700s  line 30  PASS player.InCover == True        player at -71.15 0.00 -9.61, Grounded
+   162    2.700s  line 31  PASS player.Position.Z ~ -9.59     player at -71.15 0.00 -9.61, Grounded
+   162    2.700s  line 32  PASS player.Position.X ~ -71.15    player at -71.15 0.00 -9.61, Grounded
+   162    2.700s  line 33  wait 1                             player at -71.15 0.00 -9.61, Grounded
+   222    3.700s  line 34  PASS player.Position.Z ~ -9.79     player at -71.15 0.00 -9.79, Grounded
+   222    3.700s  line 35  stop slide                         player at -71.15 0.00 -9.79, Grounded
+       strip slide.png: 5 rows x 8
+   222    3.700s  line 36  release all                        player at -71.15 0.00 -9.79, Grounded
+   222    3.700s  line 37  shot at_the_end                    player at -71.15 0.00 -9.79, Grounded
+   222    3.700s  line 40  press weapon2                      player at -71.15 0.00 -9.79, Grounded
+   223    3.717s  line 41  hold aim                           player at -71.15 0.00 -9.79, Grounded
+   224    3.733s  line 42  wait 0.6                           player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 43  PASS player.CoverAim == True       player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 44  PASS camera.coverNow < 0.1         player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 45  PASS camera.Camera.FovY ~ 50       player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 46  PASS player.Position.X ~ -71.15    player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 47  shot popped_out                    player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 48  release all                        player at -71.15 0.00 -9.79, Grounded
+   260    4.333s  line 49  wait 0.6                           player at -71.15 0.00 -9.79, Grounded
+   296    4.933s  line 50  PASS camera.Camera.FovY ~ 66       player at -71.15 0.00 -9.79, Grounded
+   296    4.933s  line 53  hold back                          player at -71.15 0.00 -9.79, Grounded
+   297    4.950s  line 54  wait 0.15                          player at -71.15 0.00 -9.79, Grounded
+   306    5.100s  line 55  PASS player.InCover == True        player at -71.15 0.00 -9.79, Grounded
+   306    5.100s  line 56  wait 0.2                           player at -71.15 0.00 -9.79, Grounded
+   318    5.300s  line 57  PASS player.InCover == False       player at -70.68 0.00 -9.79, Grounded
+   318    5.300s  line 58  wait 0.5                           player at -70.68 0.00 -9.79, Grounded
+   348    5.800s  line 59  release all                        player at -68.53 0.00 -9.79, Grounded
+   348    5.800s  line 60  PASS player.Position.X > -70.5     player at -68.53 0.00 -9.79, Grounded
+   348    5.800s  line 63  hold forward                       player at -68.53 0.00 -9.79, Grounded
+   349    5.817s  line 64  wait 1                             player at -68.47 0.00 -9.79, Grounded
+   409    6.817s  line 65  release all                        player at -71.25 0.00 -9.79, Grounded
+   409    6.817s  line 66  wait 0.2                           player at -71.25 0.00 -9.79, Grounded
+   421    7.017s  line 67  PASS player.CoverAvailable == True player at -71.25 0.00 -9.79, Grounded
+   421    7.017s  line 68  press cover                        player at -71.25 0.00 -9.79, Grounded
+   422    7.033s  line 69  wait 0.3                           player at -71.15 0.00 -9.79, Grounded
+   440    7.333s  line 70  PASS player.InCover == True        player at -71.15 0.00 -9.79, Grounded
+   440    7.333s  line 71  press cover                        player at -71.15 0.00 -9.79, Grounded
+   441    7.350s  line 72  wait 0.3                           player at -71.15 0.00 -9.79, Grounded
+   459    7.650s  line 73  PASS player.InCover == False       player at -71.15 0.00 -9.79, Grounded
+   459    7.650s  line 74  events cover_take_events: 18 (6 aim, 6 shot, 4 cover, 2 state) player at -71.15 0.00 -9.79, Grounded
+
+Expectations: 23 passed, 0 failed.
+Done.

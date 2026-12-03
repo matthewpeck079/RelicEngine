@@ -6,32 +6,32 @@ Scenario climb_course.txt
     32    0.533s  line 7   camera 0                           player at 26.00 0.05 -67.00, Airborne
     52    0.867s  line 8   wait 0.3                           player at 26.00 0.00 -67.00, Grounded
     70    1.167s  line 9   hold forward                       player at 26.00 0.00 -67.00, Grounded
-    97    1.617s  line 10  waitfor OnPole: 26 frames          player at 26.00 0.00 -69.48, OnPole
-    97    1.617s  line 11  PASS player.State == OnPole        player at 26.00 0.00 -69.48, OnPole
-   251    4.183s  line 12  PASS waituntil player.State == Grounded: 154 frames player at 26.00 6.00 -70.70, Grounded
-   251    4.183s  line 13  release all                        player at 26.00 6.00 -70.70, Grounded
-   251    4.183s  line 14  wait 0.3                           player at 26.00 6.00 -70.70, Grounded
-   269    4.483s  line 15  PASS player.Position.Y ~ 6         player at 26.00 6.00 -70.70, Grounded
-   269    4.483s  line 16  shot ladder_top                    player at 26.00 6.00 -70.70, Grounded
-   269    4.483s  line 18  at -21 0.05 -67                    player at -21.00 0.05 -67.00, Airborne
-   270    4.500s  line 19  face 0 -1                          player at -21.00 0.05 -67.00, Airborne
-   270    4.500s  line 20  camera 0                           player at -21.00 0.05 -67.00, Airborne
-   290    4.833s  line 21  wait 0.3                           player at -21.00 0.00 -67.00, Grounded
-   308    5.133s  line 22  hold forward                       player at -21.00 0.00 -67.00, Grounded
-   309    5.150s  line 23  press jump                         player at -21.00 0.00 -67.01, Grounded
-   339    5.650s  line 24  waitfor Hanging: 29 frames         player at -21.00 0.50 -69.25, Hanging
-   339    5.650s  line 25  release all                        player at -21.00 0.50 -69.25, Hanging
-   339    5.650s  line 26  PASS player.State == Hanging       player at -21.00 0.50 -69.25, Hanging
-   339    5.650s  line 27  PASS player.Position.X < -19.9     player at -21.00 0.50 -69.25, Hanging
-   339    5.650s  line 28  hold right                         player at -21.00 0.50 -69.25, Hanging
-   340    5.667s  line 29  wait 0.6                           player at -21.00 0.50 -69.25, Hanging
-   376    6.267s  line 30  press jump                         player at -20.25 0.50 -69.25, Hanging
-   377    6.283s  line 31  wait 0.2                           player at -20.21 0.54 -69.25, Airborne
-   400    6.667s  line 32  waitfor Hanging: 11 frames         player at -18.25 0.50 -69.25, Hanging
-   400    6.667s  line 33  release all                        player at -18.25 0.50 -69.25, Hanging
-   400    6.667s  line 34  PASS player.State == Hanging       player at -18.25 0.50 -69.25, Hanging
-   400    6.667s  line 35  PASS player.Position.X > -18.6     player at -18.25 0.50 -69.25, Hanging
-   400    6.667s  line 36  shot side_leap                     player at -18.25 0.50 -69.25, Hanging
+    96    1.600s  line 10  waitfor OnPole: 25 frames          player at 26.00 0.00 -69.48, OnPole
+    96    1.600s  line 11  PASS player.State == OnPole        player at 26.00 0.00 -69.48, OnPole
+   249    4.150s  line 12  PASS waituntil player.State == Grounded: 153 frames player at 26.00 6.00 -70.70, Grounded
+   249    4.150s  line 13  release all                        player at 26.00 6.00 -70.70, Grounded
+   249    4.150s  line 14  wait 0.3                           player at 26.00 6.00 -70.70, Grounded
+   267    4.450s  line 15  PASS player.Position.Y ~ 6         player at 26.00 6.00 -70.70, Grounded
+   267    4.450s  line 16  shot ladder_top                    player at 26.00 6.00 -70.70, Grounded
+   267    4.450s  line 18  at -21 0.05 -67                    player at -21.00 0.05 -67.00, Airborne
+   268    4.467s  line 19  face 0 -1                          player at -21.00 0.05 -67.00, Airborne
+   268    4.467s  line 20  camera 0                           player at -21.00 0.05 -67.00, Airborne
+   288    4.800s  line 21  wait 0.3                           player at -21.00 0.00 -67.00, Grounded
+   306    5.100s  line 22  hold forward                       player at -21.00 0.00 -67.00, Grounded
+   307    5.117s  line 23  press jump                         player at -21.00 0.00 -67.01, Grounded
+   336    5.600s  line 24  waitfor Hanging: 28 frames         player at -21.00 0.50 -69.25, Hanging
+   336    5.600s  line 25  release all                        player at -21.00 0.50 -69.25, Hanging
+   336    5.600s  line 26  PASS player.State == Hanging       player at -21.00 0.50 -69.25, Hanging
+   336    5.600s  line 27  PASS player.Position.X < -19.9     player at -21.00 0.50 -69.25, Hanging
+   336    5.600s  line 28  hold right                         player at -21.00 0.50 -69.25, Hanging
+   337    5.617s  line 29  wait 0.6                           player at -21.00 0.50 -69.25, Hanging
+   373    6.217s  line 30  press jump                         player at -20.25 0.50 -69.25, Hanging
+   374    6.233s  line 31  wait 0.2                           player at -20.21 0.54 -69.25, Airborne
+   397    6.617s  line 32  waitfor Hanging: 11 frames         player at -18.25 0.50 -69.25, Hanging
+   397    6.617s  line 33  release all                        player at -18.25 0.50 -69.25, Hanging
+   397    6.617s  line 34  PASS player.State == Hanging       player at -18.25 0.50 -69.25, Hanging
+   397    6.617s  line 35  PASS player.Position.X > -18.6     player at -18.25 0.50 -69.25, Hanging
+   397    6.617s  line 36  shot side_leap                     player at -18.25 0.50 -69.25, Hanging
 
 Expectations: 7 passed, 0 failed.
 Done.

@@ -13,9 +13,9 @@ Scenario treasure_pickup.txt
     62    1.033s  line 14  PASS count.TreasureGlint == 9      player at 25.00 0.00 110.60, Grounded
     62    1.033s  line 15  PASS game.treasureCollected == 1   player at 25.00 0.00 110.60, Grounded
     62    1.033s  line 16  PASS game.effects.sparks.Count >= 20 player at 25.00 0.00 110.60, Grounded
-    62    1.033s  line 17  PASS camera.BaseFov < 58.5         player at 25.00 0.00 110.60, Grounded
+    62    1.033s  line 17  PASS camera.BaseFov < 63.5         player at 25.00 0.00 110.60, Grounded
     62    1.033s  line 18  wait 2                             player at 25.00 0.00 110.60, Grounded
-   182    3.033s  line 19  PASS camera.BaseFov ~ 60           player at 25.00 0.00 110.60, Grounded
+   182    3.033s  line 19  PASS camera.BaseFov ~ 65           player at 25.00 0.00 110.60, Grounded
    182    3.033s  line 20  PASS game.effects.sparks.Count == 0 player at 25.00 0.00 110.60, Grounded
    182    3.033s  line 21  shot after                         player at 25.00 0.00 110.60, Grounded
    182    3.033s  line 22  events pickup_events: 4 (2 state, 1 picked up, 1 removed) player at 25.00 0.00 110.60, Grounded

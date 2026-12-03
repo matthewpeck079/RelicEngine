@@ -425,6 +425,7 @@ public sealed partial class GameScene : Scene
         }
 
         camera.HandleInput();
+        if (Input.IsPressed(GameActions.SwapShoulder)) camera.ShoulderSide = -camera.ShoulderSide;
         base.Update(dt);
 
         if (clickToLock) Input.LockCursor(true);
@@ -460,6 +461,12 @@ public sealed partial class GameScene : Scene
             camera.LookAhead(leadVel, GameSettings.CameraLookAhead, GameSettings.CameraLookAheadMax, GameSettings.CameraLookAheadSharpness, RelicEngine.Core.Clock.Delta);
             // The aim view's numbers follow the settings live (a scenario's or sweep's "set" took no effect before).
             camera.AimDistance = GameSettings.AimCameraDistance; camera.ShoulderOffset = GameSettings.AimShoulderOffset; camera.AimFov = GameSettings.AimFov;
+            camera.AimSensitivity = GameSettings.AimLookSensitivity; camera.FollowShoulder = GameSettings.CameraFollowShoulder; camera.ShoulderSwapFrequency = GameSettings.ShoulderSwapFrequency;
+            camera.CoverDistance = GameSettings.CoverCameraDistance; camera.CoverHeight = GameSettings.CoverCameraHeight; camera.CoverPitch = GameSettings.CoverCameraPitch;
+            camera.CoverShoulder = GameSettings.CoverCameraShoulder; camera.CoverFov = GameSettings.CoverFov;
+            camera.ClimbFov = GameSettings.ClimbFov; camera.ClimbExtraDistance = GameSettings.ClimbCameraExtraDistance;
+            camera.CoverTarget = player.InCover && !player.IsAiming ? 1f : 0f;
+            camera.ClimbTarget = climbing && !player.IsAiming ? 1f : 0f;
             camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
             Vector3 f = camera.Forward;
             Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
