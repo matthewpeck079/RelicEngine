@@ -556,6 +556,7 @@ public sealed partial class Player
                 if (fromGround && (Position.Y < b.Min.Y - 0.3f || Position.Y > b.Max.Y - 1.2f)) continue;
                 Vector3 to = new(Position.X - c.X, 0f, Position.Z - c.Z);
                 Vector3 n;
+                float gap;   // body middle to its surface
                 if (f.Kind == ClimbFeature.Kinds.Ladder)
                 {
                     Vector3 axis = f.LadderNormalAxis, along = new(axis.Z, 0f, axis.X);
@@ -563,17 +564,18 @@ public sealed partial class Player
                     if (MathF.Abs(Vector3.Dot(to, along)) > halfWidth + 0.1f) continue;
                     float s = Vector3.Dot(to, axis);
                     n = axis * (s >= 0f ? 1f : -1f);
-                    if (MathF.Abs(s) > f.HalfThick + R + (fromGround ? 0.25f : 0.5f)) continue;
+                    gap = MathF.Abs(s) - f.HalfThick;
                 }
                 else
                 {
                     float d = to.Length();
-                    if (d > f.HalfThick + R + (fromGround ? 0.25f : 0.5f)) continue;
                     n = d > 1e-3f ? to / d : -Facing;
+                    gap = d - f.HalfThick;
                 }
-                // Heading toward it (or facing it).
+                if (gap > R + (fromGround ? 0.25f : 0.5f)) continue;
+                // Heading toward it (or facing it), or right on it (the Roblox climber's findPole: within a stud, any way).
                 Vector3 toward = -n;
-                if (Vector3.Dot(Facing, toward) < 0.2f && Vector3.Dot(new Vector3(Velocity.X, 0, Velocity.Z), toward) < 0.5f) continue;
+                if (gap > 0.36f && Vector3.Dot(Facing, toward) < 0.2f && Vector3.Dot(new Vector3(Velocity.X, 0, Velocity.Z), toward) < 0.5f) continue;
                 if (fromGround && Vector3.Dot(WishDirection(), toward) < 0.6f) continue;
                 AttachPole(f, n);
                 return true;
