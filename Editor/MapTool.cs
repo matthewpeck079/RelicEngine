@@ -423,6 +423,8 @@ public static class MapTool
             if (b.Checkpoint) { Zone(b, "checkpoint"); count++; }
             if (!string.IsNullOrWhiteSpace(b.Say)) { Zone(b, $"story zone \"{(b.Say.Length > 40 ? b.Say[..40] + "..." : b.Say)}\""); count++; }
             if (!string.IsNullOrWhiteSpace(b.Collapse)) { Zone(b, $"sets off collapse \"{b.Collapse}\""); count++; }
+            if (b.EndChapter) { Zone(b, $"end of chapter \"{b.Tag}\""); count++; }
+            if (!string.IsNullOrWhiteSpace(b.Event)) { Zone(b, $"sets off event \"{b.Event}\""); count++; }
         }
         foreach (var k in PointKinds.All)
             foreach (var t in k.List(level)) { Point(t, k.Word); count++; }

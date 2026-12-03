@@ -263,7 +263,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Draw
 - used by: Editor/CodeMap.cs, Editor/EditorScene.cs
 
-### Editor/MapTool.cs (615 lines)
+### Editor/MapTool.cs (617 lines)
 - class **MapTool**: "--map  [--out folder]": a plan of the level for building it without guessing (Art/shots/map_ by default).
 - enum **How**: High: can't be reached, but it's well above anywhere that can (cliff and wall tops: scenery, not a mistake).
 - class **Grid**: Places to stand ("nodes"): the tops of solid things in each square of a grid over the level, with room for the player above.
@@ -512,7 +512,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: HitStopHit, HitStopKill, PickupHitStop, ScreenShake, ShakeMaxOffset, ShakeRecovery
 - used by: Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Player.cs, Game/RpgAmbush.cs
 
-### Game/LauncherScene.cs (272 lines)
+### Game/LauncherScene.cs (273 lines)
 - class **LauncherScene**: The launcher: what a plain start of the game opens on (Program.cs).
 - enum **Item**
 - methods: Load, Unload, Update, Draw
@@ -673,7 +673,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Sky**: The sky behind everything: colour by how high you look (not by screen position, so looking up and down is right), a sun disc and glow where the level's sun is, and drifting clouds on a high layer, lit from the sun's side.
 - methods: Draw, Unload
 
-### Game/Story.cs (594 lines)
+### Game/Story.cs (612 lines)
 - class **StoryData**
 - class **CastData**
 - class **ChapterData**
@@ -682,8 +682,8 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **HintData**
 - class **Story**
 - class **StorySave**: The save (the Roblox game's DataStore entry, same fields): chapter, furthest checkpoint, unlocked, done, found.
-- methods: Chapter, ForLevel, Say, StoryBegin, ToString, Parse, CheckpointFor, SetCheckpoint, ClearCheckpoint, Write, Reload, StartChapter, Continue, FinishChapter, OnZone, Play, FixedUpdate, DrawUi
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, ... (29)
+- methods: Chapter, ForLevel, Say, StoryBegin, ToString, Parse, CheckpointFor, SetCheckpoint, ClearCheckpoint, Write, Reload, StartChapter, Continue, FinishChapter, OnZone, Play, FixedUpdate, Update, DrawUi
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, ... (30)
 
 ### Game/StoryTriggers.cs (118 lines)
 - class **StoryTriggers**: Makes things in the level do what their properties say when the player touches them (or walks into them, for things that aren't solid): show a subtitle, save a checkpoint, go to another level, kill (a chasm), start a scripted event (Crumbling.StartEvent).
@@ -822,6 +822,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 ### Tests/SoundFileTests.cs (55 lines)
 - class **SoundFileTests**
 - methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_sound_file_loads_and_is_real_audio
+
+### Tests/StorySaveTests.cs (48 lines)
+- class **StorySaveTests**: The story's save file on disk (background runs use memory, so only this proves the file works).
+- methods: The_save_file_is_written_read_back_and_a_broken_one_is_never_overwritten
 
 ### Tests/TestWorld.cs (60 lines)
 - class **TestWorld**: A player in a tiny world, stepped exactly like the engine steps it, with no window.

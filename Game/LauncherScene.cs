@@ -59,6 +59,7 @@ public sealed class LauncherScene : Scene
                         1f + rng.NextSingle() * 2.2f, rng.NextSingle() * MathF.Tau);
         Input.LockCursor(false);
         Input.Blocked = null;   // (left from a cutscene quit through the pause menu)
+        StoryState.Playing = 0;
         EventLog.Add("Launcher", "opened");
     }
 

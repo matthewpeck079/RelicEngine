@@ -137,6 +137,7 @@ export default [
       if (storyError) P(storyError);
       const chapters = story?.chapters ?? [];
       chapters.forEach((ch, i) => { const n = chapters[i + 1]?.level; if (exits[ch.level] && data[n] && n !== ch.level && !exits[ch.level].includes(n)) exits[ch.level].push(n); });   // the chapter order leads on too
+      if (chapters[0]?.level) Object.assign(cfg, { start: chapters[0].level, from: "story.json's first chapter (New game)" });
       const chain = [], seen = new Set();
       const walk = (f, depth) => { if (!f || seen.has(f) || depth > 50) return; seen.add(f); chain.push(f); for (const n of exits[f] ?? []) walk(n, depth + 1); };
       if (!cfg.start || !data[cfg.start]) P(`the start level "${cfg.start}" (${cfg.from}) isn't in Content/Levels`); else walk(cfg.start, 0);
@@ -236,7 +237,7 @@ export default [
           await ctx.game(["--map", f, "--out", dir], { timeoutSec: 300 });
           const rep = fs.existsSync(path.join(dir, "map_report.txt")) ? fs.readFileSync(path.join(dir, "map_report.txt"), "utf8") : "";
           if (!rep) { C(`${f}: the map tool didn't run, so reachability isn't checked`); continue; }
-          const zones = [...rep.matchAll(/^\s+(yes|NO)\s+(story zone ".*?"|exit to \S+|checkpoint|sets off collapse ".*?") at (.*)$/gm)];
+          const zones = [...rep.matchAll(/^\s+(yes|NO)\s+(story zone ".*?"|exit to \S+|checkpoint|sets off collapse ".*?"|end of chapter ".*?"|sets off event ".*?") at (.*)$/gm)];
           const bad = zones.filter((m) => m[1] === "NO");
           reach.push(`  ${f}: ${zones.length - bad.length} of ${zones.length} story zones, exits and checkpoints can be reached`);
           for (const m of bad) P(`${f}: ${m[2]} at ${m[3]} can't be reached by the player (map tool)`);

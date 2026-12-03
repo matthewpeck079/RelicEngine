@@ -132,7 +132,13 @@ public static class StoryState
 
     public static StorySave Save => save ??= Read();
 
-    static bool InMemory => Input.Headless;
+    /// <summary>Tests: true forces the file (and SavePath) even in a background run.</summary>
+    public static bool? UseFile;
+    static bool InMemory => !(UseFile ?? !Input.Headless);
+
+    /// <summary>The chapter a New game / Continue started in this run: only then does the game save (an editor test-play
+    /// or a replay of a chapter level never writes over the player's save).</summary>
+    public static int Playing;
 
     static StorySave Read()
     {
@@ -260,6 +266,7 @@ public sealed class StoryDirector : Entity, IStoryDebug
     {
         var ch = Story.Chapter(number) ?? throw new InvalidOperationException($"no chapter {number} in story.json");
         StoryState.Pending = new StoryBegin(number, intro, checkpoint);
+        StoryState.Playing = number;
         var s = StoryState.Save;
         s.Chapter = number;
         if (intro) s.Checkpoint = 0;
@@ -310,11 +317,14 @@ public sealed class StoryDirector : Entity, IStoryDebug
         ending = true;
         int n = Chapter.Number;
         var next = Story.Chapter(n + 1);
-        var s = StoryState.Save;
-        s.Done[n.ToString()] = true;
-        s.Unlocked = Math.Max(s.Unlocked, n + 1);
-        if (next != null) { s.Chapter = n + 1; s.Checkpoint = 0; }
-        Autosave();
+        if (Saving)
+        {
+            var s = StoryState.Save;
+            s.Done[n.ToString()] = true;
+            s.Unlocked = Math.Max(s.Unlocked, n + 1);
+            if (next != null) { s.Chapter = n + 1; s.Checkpoint = 0; }
+            Autosave();
+        }
         StoryLog.Add($"Chapter {n} finished" + (next != null ? $"; chapter {n + 1} unlocked" : ""));
         EventLog.Add("Story", "chapter finished", n.ToString());
         Bark(null);
@@ -337,6 +347,8 @@ public sealed class StoryDirector : Entity, IStoryDebug
     }
     Action? afterCard;
 
+    bool Saving => Chapter != null && StoryState.Playing == Chapter.Number;
+
     void Autosave()
     {
         bool ok = StoryState.Write();
@@ -348,8 +360,7 @@ public sealed class StoryDirector : Entity, IStoryDebug
 
     public void OnZone(ThingData t)
     {
-        if (t.Checkpoint && t.Order is int order && Chapter != null && StoryState.Save.Chapter == Chapter.Number
-            && order > StoryState.Save.Checkpoint && !ending)
+        if (t.Checkpoint && t.Order is int order && Saving && order > StoryState.Save.Checkpoint && !ending)
         {
             // only ever forward; the save keeps the chapter and the furthest checkpoint
             StoryState.Save.Chapter = Chapter.Number;
@@ -468,15 +479,22 @@ public sealed class StoryDirector : Entity, IStoryDebug
         else if (bark != null) UpdateBark(dt);
     }
 
+    /// <summary>Press twice to skip: the first press arms it for 2 s. (Read once a frame: a frame can hold 0 or 2 physics steps.)</summary>
+    public override void Update(float dt)
+    {
+        if (!InCutscene) { skipArmed = -1f; return; }
+        if (skipArmed >= 0f && (skipArmed += dt) > 2f) skipArmed = -1f;
+        if (!Input.IsPressed(GameActions.Confirm)) return;
+        if (skipArmed < 0f) { skipArmed = 0f; return; }
+        EventLog.Add("Story", "cutscene skipped", cutsceneId);
+        black = 1f;
+        FadeTo(1f, 1f);
+        skipArmed = -1f;
+        EndCutscene();
+    }
+
     void UpdateCutscene(float dt)
     {
-        // press twice to skip: the first press arms it for 2 s
-        if (skipArmed >= 0f && (skipArmed += dt) > 2f) skipArmed = -1f;
-        if (Input.IsPressed(GameActions.Confirm))
-        {
-            if (skipArmed >= 0f) { EventLog.Add("Story", "cutscene skipped", cutsceneId); black = 1f; FadeTo(1f, 1f); skipArmed = -1f; EndCutscene(); return; }
-            skipArmed = 0f;
-        }
         var s = shots![shot];
         shotTime += dt;
         while (nextLine < s.Lines.Count && shotTime >= s.Lines[nextLine].At)

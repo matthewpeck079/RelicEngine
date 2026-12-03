@@ -25,7 +25,7 @@ Scenario story_chapter.txt
   1507   25.117s  line 29  release all                        player at 0.00 0.00 0.00, Grounded
   1507   25.117s  line 30  PASS player.Velocity.hlength < 0.1 player at 0.00 0.00 0.00, Grounded
   1507   25.117s  line 32  press confirm                      player at 0.00 0.00 0.00, Grounded
-  1508   25.133s  line 33  wait 0.2                           player at 0.00 -0.00 0.00, Airborne
+  1508   25.133s  line 33  wait 0.2                           player at 0.00 0.00 0.00, Grounded
   1520   25.333s  line 34  press confirm                      player at 0.00 0.00 0.00, Grounded
   1521   25.350s  line 35  wait 0.2                           player at 0.00 0.00 0.00, Grounded
   1533   25.550s  line 36  PASS game.TestStory.Cutscene == none player at 0.00 0.00 0.00, Grounded
