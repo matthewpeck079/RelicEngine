@@ -33,7 +33,10 @@ release all
 wait 0.3
 expect player.Position.Y ~ 14.2 0.2
 shot ladder_top
-# 3. The drainpipe (just left of the ladder's top) to its top, under the 6th-floor balcony.
+# 3. The drainpipe (just left of the ladder's top), held up to its top under the 6th-floor balcony. With the Climb
+#    slice's pole-top reach (claude/port-climb-1bd01c, b05ee2c: it slides past the tower's corner pier) the same hold
+#    carries on over onto the balcony, Grounded at 27.18 (checked on a merge of the two branches). After that merge,
+#    tighten this to: expect player.State == Grounded / expect player.Position.Y ~ 27.2 0.2.
 at 7.52 14.27 -5.6
 face 0 1
 camera 0
@@ -42,9 +45,5 @@ hold forward
 waitfor onpole 2
 expect player.State == OnPole
 wait 9
-expect player.State == OnPole
 expect player.Position.Y > 25.5
 shot pipe_top
-# NOT YET: off the pipe's top onto the balcony (27.2 m, CP5). Relic's ways off a pipe top all miss here: climbing
-# over the top lands inside the tower's corner pier, which stands right over the pipe; a side leap east passes 0.8 m
-# in front of the balcony's shiny ledge without grabbing it. That's the Climb slice's (see levels-for-climb.md).

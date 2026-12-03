@@ -50,10 +50,10 @@ and Relic's player 1.8 m (PORT.md's 0.28 was wrong). Origins per level are in th
   (cos 0.95 with the direction to it, tilted up 15° at a 36 m tower); a transposed rotation would point it away.
 
 ## Missing / lost (Prologue)
-- **Off the drainpipe's top onto the 6th-floor balcony (CP5, the end of the tower)** fails in play: climbing over
-  the top lands inside the tower's corner pier, which stands right over the pipe, and a side leap passes 0.8 m in
-  front of the balcony's shiny ledge without grabbing it. Roblox's pole-to-ledge reach does it. Climb slice's; the
-  repro is the end of port_prologue_climb.txt and the shared note levels-for-climb.md.
+- **Off the drainpipe's top onto the 6th-floor balcony (CP5)**: not on this branch alone (the climb-over lands in the
+  tower's corner pier). Fixed by the Climb slice's pole-top reach (claude/port-climb-1bd01c, b05ee2c): on a merge of
+  the two branches the drainpipe leg ends Grounded on the balcony at 27.18 m (Art/shots/port_prologue_climb_merged_balcony.png).
+  After merging, tighten the end of port_prologue_climb.txt as its comment says.
 - **Glass collides but isn't drawn**: the see-through panes are left out of the baked models but keep their
   collision, so they're invisible walls where the Roblox windows were.
 - **See-through parts** (358: glass, smoke) are left out of the baked models.
