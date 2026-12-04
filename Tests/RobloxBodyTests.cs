@@ -31,11 +31,29 @@ public class RobloxBodyTests
         var g = Gltf(file);
         var clips = g.GetProperty("animations").EnumerateArray().Select(a => a.GetProperty("name").GetString()).ToHashSet();
         foreach (string c in new[] { "idle", "walk", "jog", "sprint", "jump_start", "jump", "land", "pistol_aim", "rifle_aim",
-                                         "strafe_left", "strafe_right", "walk_back" })
+                                         "strafe_left", "strafe_right", "walk_back",
+                                         "ledge_hang", "ledge_climb_up", "ladder_climb", "pipe_climb", "wall_climb" })
             Assert.Contains(c, clips);
         var nodes = g.GetProperty("nodes").EnumerateArray().Select(n => n.TryGetProperty("name", out var s) ? s.GetString() : "").ToHashSet();
         foreach (string b in new[] { "gun_rifle.R", "gun_rifle.L", "gun_pistol.R", "DEF-f_index.03.R", "DEF-toe.L" })
             Assert.Contains(b, nodes);
+    }
+
+    /// <summary>Where each climbing clip grips (build_roblox_body.climb_marks) sits beside the body for the game: the lip
+    /// the hang's fingers lie on, the climb-up's move onto the ledge, and the on-the-spot climbs' speeds.</summary>
+    [Theory]
+    [InlineData("explorer_full_climb.json")]
+    [InlineData("wade_full_climb.json")]
+    public void Climb_places_sit_beside_the_body(string file)
+    {
+        string? p = null;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null && p == null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "Content", "Models", file))) p = Path.Combine(dir.FullName, "Content", "Models", file);
+        var j = JsonDocument.Parse(File.ReadAllText(p ?? throw new FileNotFoundException(file))).RootElement;
+        Assert.InRange(j.GetProperty("ledge_hang").GetProperty("lip")[2].GetDouble(), 1.9, 2.4);   // hands above the head
+        Assert.InRange(j.GetProperty("ledge_climb_up").GetProperty("end_move")[2].GetDouble(), 1.8, 2.4);   // up onto the ledge
+        foreach (string c in new[] { "ladder_climb", "pipe_climb", "wall_climb" })
+            Assert.InRange(j.GetProperty(c).GetProperty("speed").GetDouble(), 0.2, 1.0);
     }
 
     /// <summary>Each gun part is the colour the Roblox game gave it (swap_*.lua, Color3.fromRGB), not the blend's own.</summary>

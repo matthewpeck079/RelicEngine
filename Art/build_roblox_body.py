@@ -8,7 +8,8 @@
 # the CZ 75 (cz/out/cz75.blend); the grips fitted in Blender for the Roblox game: explorer/akgrip/fit23.json (both
 # hands on the AKM) and explorer/grip/fit3.json (the right hand on the CZ). Every clip is Quaternius' Universal
 # Animation Library (CC0, Art/mocap/quaternius) or Mesh2Motion's (CC0: rifle-idle, as the Roblox game played it;
-# strafe-left for the cover side-steps; walk-backwards for walk_back).
+# strafe-left for the cover side-steps; walk-backwards for walk_back; ledge-hang, ledge-climb-up, climb-ladder,
+# climb-pipe and climb-wall for climbing, whose grip places go to <body>_climb.json).
 #
 # How (the user's animation recipe):
 # - The skeleton was fitted into the body for the Roblox game (same bones, same rest frames as the source), so each
@@ -568,9 +569,16 @@ STRAFE_SRC = "strafe-left"   # Mesh2Motion (CC0): it steps to the character's ri
 STRAFES = ("strafe_left", "strafe_right")
 BACK_SRC = "walk-backwards"   # Mesh2Motion (CC0): backing up while aiming (walk_back)
 
-def strafe_poses(rig, src):
+# Climbing (Mesh2Motion, CC0): game name -> source file. All play on the spot except the climb-up, which carries the
+# body up and onto the ledge (travel kept: copy_clip takes a clip's first-to-last hip travel out as loop drift).
+CLIMBS = {"ledge_hang": "ledge-hang", "ledge_climb_up": "ledge-climb-up", "ladder_climb": "climb-ladder",
+          "pipe_climb": "climb-pipe", "wall_climb": "climb-wall"}
+TRAVELS = {"ledge_climb_up"}
+
+def strafe_poses(rig, src, travel=False):
     """Mesh2Motion's side-step copied bone for bone (build_crew_full.copy_clip: each bone's turn from rest onto the
-    matching bone, the feet their turn only, the hips their place, the loop's drift taken out): as made."""
+    matching bone, the feet their turn only, the hips their place, the loop's drift taken out): as made. With travel,
+    the hips' first-to-last travel (the clip's real move, not a loop's drift) is put back."""
     sys.path.insert(0, os.path.dirname(MOCAP))
     import build_crew_full as bcf
     path = os.path.join(MOCAP, "mesh2motion", src + ".glb")
@@ -580,6 +588,12 @@ def strafe_poses(rig, src):
     objs = imported(path)
     s_arm = next(o for o in objs if o.type == 'ARMATURE')
     src_hips = (s_arm.matrix_world @ s_arm.data.bones["pelvis"].head_local).z
+    drift = Vector()
+    if travel:
+        sc = bpy.context.scene
+        f0, f1 = (int(round(x)) for x in s_arm.animation_data.action.frame_range)
+        at = lambda f: (sc.frame_set(f), s_arm.matrix_world @ s_arm.pose.bones["pelvis"].head)[1].copy()
+        drift = at(f1) - at(f0)
     for o in objs: bpy.data.objects.remove(o)
     for a in [a for a in bpy.data.actions if a.users == 0 and a.name != src]: bpy.data.actions.remove(a)
     ratio = (rig.matrix_world @ rig.data.bones["DEF-hips"].head_local).z / src_hips
@@ -591,7 +605,7 @@ def strafe_poses(rig, src):
     for i in range(n):
         sc.frame_set(i)
         m = hips.matrix.copy()
-        hips.matrix = Matrix.LocRotScale(m.translation * ratio, m.to_quaternion(), None)
+        hips.matrix = Matrix.LocRotScale((m.translation + drift * (i / max(1, n - 1))) * ratio, m.to_quaternion(), None)
         bpy.context.view_layer.update()
         poses.append({pb.name: pb.matrix_basis.copy() for pb in rig.pose.bones})
     set_action(rig, None)
@@ -621,6 +635,99 @@ def made_speed(rig, act):
         d = (b[s] - a[s]).xy
         speeds.append(d.length * fps); way -= Vector((d.x, d.y, 0))
     return (sum(speeds) / len(speeds) if speeds else 0.0), way.xy.normalized()
+
+def climb_marks(rig, act, game):
+    """Where a baked climbing clip's hands grip, from the body's root (metres; left, forward, up: the body faces -Y,
+    +X is its left), for placing him on a ledge, rung or pipe. The grip is the middle finger's curl (the middle of its
+    knuckle, two joints and tip): the rung or lip sits in it. On the spot loops (ladder, pipe, wall) the gripping hand
+    slides down as the body climbs, so the climb is how far it slides (the lower of the two hands' downward moves each
+    frame); a grab (hand) or step (foot) is where it starts sliding, its height in the climb's frame (height + the
+    climb so far) one rung's."""
+    set_action(rig, act)
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    f0, f1 = (int(round(x)) for x in act.frame_range)
+    pb = rig.pose.bones
+    body = lambda v: [round(v.x, 3), round(-v.y, 3), round(v.z, 3)]
+    rows = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        r = {}
+        for s in "LR":
+            ms = [pb[f"DEF-f_middle.0{k}.{s}"] for k in (1, 2, 3)]
+            pts = [m.head for m in ms] + [ms[-1].tail]
+            r["g" + s] = sum(pts, Vector()) / 4
+            r["f" + s] = pb[f"DEF-foot.{s}"].head.copy()
+        r["hips"] = pb["DEF-hips"].head.copy()
+        r["chest"] = pb["DEF-spine.003"].head.copy()
+        rows.append(r)
+    set_action(rig, None)
+    n = len(rows)
+    out = dict(frames=n, seconds=round((n - 1) / fps, 3))
+    if game in ("ledge_hang", "ledge_climb_up"):
+        g0 = (rows[0]["gL"] + rows[0]["gR"]) / 2
+        out["grip"] = body(g0)
+        # The lip the fingers lie on at the first frame: its edge under the knuckles, its top under the fingers (each
+        # finger's lowest joint, less half a finger's thickness).
+        set_action(rig, act); sc.frame_set(f0)
+        F = [(f, s) for f in ("index", "middle", "ring", "pinky") for s in "LR"]
+        top = sum(min(min(pb[f"DEF-f_{f}.0{k}.{s}"].head.z for k in (2, 3)), pb[f"DEF-f_{f}.03.{s}"].tail.z) for f, s in F) / len(F) - 0.01
+        edge = sum(-pb[f"DEF-f_{f}.01.{s}"].head.y for f, s in F) / len(F)
+        # How far forward his body reaches below the lip (knee, chest, a hat's brim): a wall flush under the lip cuts
+        # into him by front - lip forward, so the game can stand him off it.
+        dg = bpy.context.evaluated_depsgraph_get()
+        front = Vector((0, -1e9, 0))
+        for o in [o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)]:
+            e = o.evaluated_get(dg); me = e.to_mesh()
+            for v in me.vertices:
+                p = e.matrix_world @ v.co
+                if p.z < top and -p.y > front.y: front = Vector((p.x, -p.y, p.z))
+            e.to_mesh_clear()
+        set_action(rig, None)
+        out["lip"] = [0.0, round(edge, 3), round(top, 3)]
+        out["body_front"] = [round(front.x, 3), round(front.y, 3), round(front.z, 3)]   # the furthest forward, under the lip
+        out["hands_apart"] = round((rows[0]["gL"] - rows[0]["gR"]).length, 3)
+        out["feet"] = body((rows[0]["fL"] + rows[0]["fR"]) / 2)   # the ankles, at the first frame
+        out["hips_sway_cm"] = round(100 * max((r["hips"] - rows[0]["hips"]).length for r in rows), 1) if game == "ledge_hang" else None
+        held = lambda s: next((i for i, r in enumerate(rows) if (r["g" + s] - rows[0]["g" + s]).length > 0.05), n)
+        if game == "ledge_hang":   # how far the gripping hands wander in the loop (the source's: 0.6 cm)
+            out["grip_drift_cm"] = round(100 * max((r["g" + s] - rows[0]["g" + s]).length for s in "LR" for r in rows), 1)
+        else:
+            del out["hips_sway_cm"]
+            out["hand_leaves_seconds"] = {s: round(held(s) / fps, 3) for s in "LR"}   # 5 cm from where it gripped
+        if game == "ledge_climb_up":
+            rest_ankle = rig.data.bones["DEF-foot.L"].head_local.z
+            end = rows[-1]
+            out["end_move"] = body(end["hips"] - rows[0]["hips"])                 # the root's move, start to end
+            out["ledge_top"] = round((end["fL"].z + end["fR"].z) / 2 - rest_ankle, 3)   # standing on it at the end
+        return out
+    def climb(keys):
+        """The total climb over the clip and each frame's climb so far, from the lower downward move of `keys`."""
+        so_far, up = [0.0], 0.0
+        for a, b in zip(rows, rows[1:]):
+            up += max(0.0, -min(b[k].z - a[k].z for k in keys)); so_far.append(up)
+        return up, so_far
+    up, so_far = climb(("gL", "gR"))
+    rate = up / max(1, n - 1)
+    def contacts(k):
+        """Where hands (k "g") or feet (k "f") take hold: [seconds, side, height in the climb's frame]."""
+        out_ = []
+        for s in "LR":
+            down = [i for i in range(1, n) if rows[i][k + s].z - rows[i - 1][k + s].z < -0.5 * rate]
+            starts = [i for i in down if i - 1 not in down]
+            out_ += [(i - 1, s, rows[i - 1][k + s].z + so_far[i - 1]) for i in starts]
+        out_.sort()
+        out_ = [g for j, g in enumerate(out_) if j == 0 or g[1] != out_[j - 1][1]]   # one pausing mid-slide is one hold
+        return [[round(i / fps, 3), s, round(z, 3)] for i, s, z in out_]
+    grabs = contacts("g")
+    held = [rows[i]["g" + s] for i in range(1, n) for s in "LR" if rows[i]["g" + s].z - rows[i - 1]["g" + s].z < -0.5 * rate]
+    grip = sum(held, Vector()) / max(1, len(held))
+    mean = lambda k: sum((r[k] for r in rows), Vector()) / n
+    out.update(climb_per_loop=round(up, 3), speed=round(up * fps / max(1, n - 1), 3),
+               grip=body(grip), hands_apart=round(sum(abs(r["gL"].x - r["gR"].x) for r in rows) / n, 3),
+               hips_behind_grip=round(mean("hips").y - grip.y, 3), chest_behind_grip=round(mean("chest").y - grip.y, 3),
+               grabs=grabs, grab_gaps=[round(b[2] - a[2], 3) for a, b in zip(grabs, grabs[1:])], steps=contacts("f"))
+    return out
 
 LOOKS = {
     "explorer": dict(blend="explorer_new.blend", out="explorer_full.glb", skin=None),
@@ -699,9 +806,17 @@ def build_body(who, guns):
     assert way.y > 0.9, f"walk_back should carry the body backward (+Y), it goes {tuple(way)}"
     log("walk_back (Mesh2Motion", BACK_SRC + ") made at", round(speed, 3), "m/s, the body going", tuple(round(v, 2) for v in way))
     made.append("walk_back")
+    # Climbing, copied the same way and played as made; where each grips goes beside the model for the game.
+    marks = {"_about": "metres from the root, [left, forward, up]; build_roblox_body.climb_marks says how each is measured"}
+    for game, src in CLIMBS.items():
+        act = bake(rig, game, strafe_poses(rig, src, travel=game in TRAVELS))
+        marks[game] = climb_marks(rig, act, game)
+        log(game, "(Mesh2Motion", src + ")", json.dumps(marks[game]))
+        made.append(game)
+    with open(os.path.join(MODELS, look["out"].replace(".glb", "_climb.json")), "w") as f: json.dump(marks, f, indent=1)
     log("clips", " ".join(made))
     for a in list(bpy.data.actions):
-        if a.name not in CLIPS and a.name not in STRAFES and a.name not in ("rifle_aim", "walk_back"):
+        if a.name not in CLIPS and a.name not in STRAFES and a.name not in CLIMBS and a.name not in ("rifle_aim", "walk_back"):
             bpy.data.actions.remove(a)
     for pb in rig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     out = os.path.join(MODELS, look["out"])
