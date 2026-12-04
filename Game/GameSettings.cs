@@ -273,7 +273,7 @@ public static class GameSettings
     public static float CameraMinDistance = 1.2f;
     public static float CameraMaxDistance = 9f;
     public static float CameraFocusHeight = 1.6f;       // orbit point: the upper chest
-    public static float CameraFollowShoulder = 0.107f;  // m right of centre while exploring (the player nearly centred in the frame)
+    public static float CameraFollowShoulder = 0.4f;    // m right of centre while exploring: he stands a little left, room ahead (0.107, the Roblox game's, nearly centred him)
     public static float ShoulderSwapFrequency = 9f;     // X swaps shoulder; how quickly the view slides across
     // Cover (Game/PlayerCover.cs) and its camera
     public static float CoverReach = 1.29f;             // how far ahead C looks for cover (3.6 studs)
@@ -291,9 +291,14 @@ public static class GameSettings
     public static float ClimbCameraExtraDistance = 0.71f;
     public static float CameraFollowSharpness = 20f;    // how tightly the view follows sideways (lower = more lag; 12 felt floaty)
     public static float CameraFollowSharpnessUp = 9f;   // ...and up and down (4.5 left the view drifting after every step and jump)
-    // (The mouse alone steers the view; not aiming, you turn and run where you press, like GTA. The body locked with its
-    // back to the camera, strafing at 5.2 and backing up at 4.3 on the forward jog, went at the user's choice.)
-    public static float CameraAutoTurnDelay = 1.2f;     // hanging: seconds after you last moved the mouse before the view squares up
+    // (Not aiming, you turn and run where you press, like GTA; the body locked with its back to the camera, strafing at
+    // 5.2 and backing up at 4.3 on the forward jog, went at the user's choice. The camera works like Uncharted's:)
+    public static float CameraFollowTurn = 1.1f;        // rad/s at most the view pans with you while the mouse is left alone, by how far across it you run (none running straight at it)
+    public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse before the view follows on its own (running, or squaring up while hanging)
+    public static float CameraRestPitch = 0.105f;       // the slightly-down angle (6 degrees) the view settles back to while you run with the mouse left alone...
+    public static float CameraPitchSettle = 1.2f;       // ...this quickly
+    public static float CameraCollisionEaseOut = 2.5f;  // how quickly the view eases back out once a wall behind it is gone...
+    public static float CameraCollisionInSpeed = 15f;   // ...and how fast (m/s) it pulls in at most when one comes behind it (a snap read as a cut)
     public static float CameraSprintPullBack = 0.7f;    // meters further back while sprinting
     public static float CameraLookAhead = 0.08f;        // the view leads this many seconds of your running speed (0.14 drifted)...
     public static float CameraLookAheadMax = 0.7f;      // ...at most this far (m)...

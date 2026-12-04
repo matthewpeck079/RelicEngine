@@ -1,0 +1,153 @@
+# The camera works like Uncharted's (the user: "make the camera work like uncharted"; Core/ThirdPersonCamera.cs SoftFollow):
+#  1. Left alone (no mouse for CameraAutoTurnDelay 1.2 s), the view pans with him by how far across it he runs, at
+#     most CameraFollowTurn 1.1 rad/s: running across it, it comes round behind him; running straight at it, nothing.
+#  2. Any mouse move takes over at once; the follow waits the delay again before it resumes.
+#  3. Running with the mouse left alone, the pitch settles back to CameraRestPitch (6 degrees down).
+#  4. He stands a little left of centre (CameraFollowShoulder 0.4 m), with room ahead.
+#  5. A wall behind the view pulls it in at once and it eases back out slowly (CameraCollisionEaseOut); its distance
+#     never jumps in a frame.
+# The films are the game camera itself, whole frames (what the player sees), the mouse left alone unless it says.
+level test_level.json
+
+# 1: across the view. The view looks along +z; he runs along +x, across it.
+at -25 0.05 20
+face 1 0
+camera 90 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+get camera.Yaw
+record across every 6 full
+hold left
+wait 1.0
+expect camera.Yaw > 0.5                          # panned 0.7 rad round with him within 1 s (holding the side, it
+# keeps panning at about 1.1 rad/s: he curves round in a wide circle, as in Uncharted)
+wait 1.5
+expect camera.Yaw > 2
+stop
+release all
+wait 0.8
+
+# 1: straight at the camera: he turns round and runs at it; the view doesn't turn
+at -25 0.05 20
+face 1 0
+camera 180 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+get camera.Yaw
+record at_camera every 6 full
+hold back
+wait 2.0
+expect camera.Yaw ~ 1.5708 0.01                  # turned round and ran straight at the view: it didn't turn
+stop
+release all
+wait 0.8
+
+# 2: the mouse takes over at once, and the follow waits before it resumes
+at -25 0.05 20
+face 1 0
+camera 90 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+hold left
+wait 2.0
+look 20
+expect camera.SinceMouse < 0.05
+get camera.Yaw
+wait 1.0
+expect camera.Yaw ~ 1.4651 0.002                 # the mouse has it: no drift for the delay (1.2 s)...
+wait 1.5
+expect camera.Yaw > 1.8                           # ...then it follows again
+release all
+wait 0.8
+
+# 3: looked well down, then running: the pitch settles back
+at -25 0.05 20
+face 1 0
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+look 0 35
+expect camera.Pitch > 0.65                       # looked 41 degrees down...
+hold forward
+wait 4.0
+expect camera.Pitch < 0.16                       # ...running, settled back near the 6 degrees at rest
+release all
+wait 0.8
+
+# 5: backing up to a wall: he stands 4 m out from the 2.5 m cliff step's face, facing away from it, the view between
+# them; he runs at the view (it pulls in against the wall), then away (it eases back out)
+at 0 0.05 1
+face 0 1
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record wall every 4 full
+hold back
+wait 1.5
+expect camera.currentDistance < 0.5              # pulled right in against the wall...
+release all
+wait 0.5
+hold forward
+wait 0.6
+expect camera.currentDistance < 1.2              # ...easing back out slowly as he leaves it...
+wait 0.6
+expect camera.currentDistance > 2.5              # ...and out
+release all
+wait 1.0
+stop
+expect camera.distanceStepMax < 0.26             # and never a jump of more than 0.25 m in a frame (CollisionInSpeed; cuts by
+# a script or a respawn don't count)
+
+# Films of the game camera, the mouse left alone: jog, curve left, 180 turn, sprint, stop, aim.
+at -25 0.05 20
+face 1 0
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record jog_forward every 6 full
+hold forward
+wait 1.5
+stop
+record curve_left every 6 full
+hold left
+wait 2.0
+stop
+release all
+wait 0.8
+at -25 0.05 20
+face 1 0
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+hold forward
+wait 1.2
+record turn_180 every 6 full
+release forward
+hold back
+wait 1.6
+stop
+release all
+wait 0.8
+at -25 0.05 20
+face 1 0
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record sprint every 6 full
+hold forward run
+wait 2.2
+stop
+record stop every 6 full
+release all
+wait 1.0
+stop
+press weapon1
+record aim every 6 full
+hold aim
+wait 0.4
+hold forward left
+wait 1.5
+release forward left
+wait 0.4
+stop
+release all

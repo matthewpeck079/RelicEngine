@@ -174,7 +174,6 @@ public sealed class ThirdPersonCamera
     /// <summary>Swings the view in behind something moving this way (call each frame; does nothing for a while after the mouse moves).</summary>
     public void AutoTurn(Vector3 velocity, float rate, float delay, float dt)
     {
-        sinceMouse += dt;
         var flat = new Vector3(velocity.X, 0f, velocity.Z);
         if (sinceMouse < delay || AimBlend > 0.01f || flat.LengthSquared() < 9f) return;
         float target = MathF.Atan2(-flat.X, -flat.Z);   // the yaw that looks the way it's going
@@ -183,6 +182,34 @@ public sealed class ThirdPersonCamera
         float speed01 = Math.Clamp((flat.Length() - 3f) / 4f, 0f, 1f);
         Yaw += Math.Clamp(diff, -rate * dt * speed01, rate * dt * speed01);
     }
+
+    /// <summary>
+    /// Uncharted's exploring camera, only while the mouse is left alone (it waits `delay` s after the mouse last moved,
+    /// then eases in over 0.6 s; any mouse move takes over at once). The view pans with him by how far across it he's
+    /// running, at most `rate` rad/s: going away it comes round behind him, coming toward it pans to keep him (never
+    /// spinning round), straight at it or away from it, nothing. Turning on the spot doesn't move it (it goes by his
+    /// travel, not his facing). The pitch settles back to `restPitch`, so the ground ahead is in view again after a look
+    /// up or down. Not while aiming or in cover (they frame over the shoulder).
+    /// </summary>
+    public void SoftFollow(Vector3 velocity, float rate, float delay, float restPitch, float pitchSettle, float dt)
+    {
+        if (AimBlend > 0.01f || CoverTarget > 0f) return;
+        float ease = MathUtil.SmoothStep(Math.Clamp((sinceMouse - delay) / 0.6f, 0f, 1f));
+        var flat = new Vector3(velocity.X, 0f, velocity.Z);
+        float moving = Math.Clamp((flat.Length() - 1f) / 4f, 0f, 1f);   // a walk barely, a jog fully
+        if (ease <= 0f || moving <= 0f) return;
+        float d = MathF.IEEERemainder(MathF.Atan2(-flat.X, -flat.Z) - Yaw, MathF.Tau);   // off the view that looks his way
+        float most = rate * dt * ease * moving * MathF.Abs(MathF.Sin(d));
+        // In behind him; only clearly coming at the view (past about 115 degrees) does it pan to keep facing him. (Split at
+        // 90, running straight across held the view at the split: input is by the view, so a held sideways key keeps
+        // him exactly across it; panning behind him, holding a side curves him round in a wide circle, as in Uncharted.)
+        float toward = MathF.Abs(d) <= 2f ? d : d > 0f ? d - MathF.PI : d + MathF.PI;
+        Yaw += Math.Clamp(toward, -most, most);
+        Pitch = MathUtil.Lerp(Pitch, restPitch, MathUtil.Damp(pitchSettle * ease * moving, dt));
+    }
+
+    /// <summary>Scenarios: seconds since the mouse last moved the view.</summary>
+    public float SinceMouse => sinceMouse;
 
     // Look-ahead: the view leads a little the way the player is going, so you see more of where you're heading.
     Vector3 leadNow;
@@ -202,8 +229,20 @@ public sealed class ThirdPersonCamera
         leadNow = Vector3.Lerp(leadNow, flat, MathUtil.Damp(sharpness, dt));
     }
 
+    public float CollisionEaseOut = 2.5f;   // how quickly the view eases back out once a wall behind it is gone
+    public float CollisionInSpeed = 15f;    // m/s the view pulls in at most when a wall comes behind it (0.25 m a frame)
+    float sinceBlocked = 99f;               // seconds since a wall last pulled the view in
+    float yawWas, pitchWas;
+    float distanceStep, distanceStepMax;    // scenarios: how far the view's distance moved this frame, and the most it ever has (m)
+
     public void Follow(Vector3 focus, PhysicsWorld world, float dt)
     {
+        sinceMouse += dt;
+        float distanceWas = currentDistance;
+        bool teleported = smoothFocus is not Vector3 was || Vector3.Distance(was, focus) > 4f;   // (or the first frame)
+        bool cut = MathF.Abs(MathF.IEEERemainder(Yaw - yawWas, MathF.Tau)) + MathF.Abs(Pitch - pitchWas) > 0.15f;   // a cut to a new angle (a script, a respawn)
+        yawWas = Yaw; pitchWas = Pitch;
+        if (teleported || cut) sinceBlocked = 99f;   // a new shot: no slow easing out from the last one's wall
         if (liftNow > 1e-3f)
         {
             // Never lift into an overhang: stop short of whatever is above.
@@ -283,10 +322,16 @@ public sealed class ThirdPersonCamera
         // A hard hit snaps in at once so we never see through walls; whiskers ease in; the way back out eases.
         float wanted = MathF.Min(hard, soft);
         if (wanted < currentDistance)
-            currentDistance = hard <= soft ? wanted : MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(WhiskerInRate, dt));
-        else
-            currentDistance = MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(6f, dt));
-        currentDistance = MathF.Min(currentDistance, hard);
+            // In fast but not in one frame (a snap read as a cut), and never so slowly it's behind most of the padding:
+            // the view stays in front of the wall.
+            currentDistance = hard <= soft ? MathF.Max(wanted, currentDistance - CollisionInSpeed * dt)
+                                           : MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(WhiskerInRate, dt));
+        else   // (out slowly after a wall, like a camera operator stepping back; a zoom or a pitch change as before)
+            currentDistance = MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(sinceBlocked < 1.5f ? CollisionEaseOut : 6f, dt));
+        sinceBlocked = wanted < baseDistance - 0.05f ? 0f : sinceBlocked + dt;
+        currentDistance = MathF.Min(currentDistance, hard + CollisionPadding * 0.8f);
+        distanceStep = MathF.Abs(currentDistance - distanceWas);
+        if (!teleported && !cut && dt > 0f) distanceStepMax = MathF.Max(distanceStepMax, distanceStep);
 
         Vector3 position = focus + dir * currentDistance;
         if (MinHeight is float minY && position.Y < minY) position.Y = minY;

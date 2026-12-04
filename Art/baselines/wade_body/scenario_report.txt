@@ -19,7 +19,7 @@ Scenario wade_body.txt
    210    3.500s  line 20  release all                        player at -28.24 0.00 8.00, Grounded
    210    3.500s  line 21  wait 0.8                           player at -28.24 0.00 8.00, Grounded
    258    4.300s  line 22  stop wade_walk                     player at -29.58 0.00 8.00, Grounded
-       strip wade_walk.png: 5 rows x 8, worst one-frame flash -0.4
+       strip wade_walk.png: 5 rows x 8, worst one-frame flash -0.5
    258    4.300s  line 23  set GunVisibleAfterShot 0.6 -> 30  player at -29.58 0.00 8.00, Grounded
    258    4.300s  line 24  press weapon1                      player at -29.58 0.00 8.00, Grounded
    259    4.317s  line 25  wait 0.2                           player at -29.58 0.00 8.00, Grounded

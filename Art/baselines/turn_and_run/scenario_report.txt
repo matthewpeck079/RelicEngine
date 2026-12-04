@@ -24,7 +24,7 @@ Scenario turn_and_run.txt
    224    3.733s  line 35  PASS player.full.toeSlideRecent < 0.6 player at -23.86 0.00 20.06, Grounded
    224    3.733s  line 36  PASS camera.Yaw ~ -1.5708          player at -23.86 0.00 20.06, Grounded
    224    3.733s  line 37  stop back_turn, back_turn          player at -23.86 0.00 20.06, Grounded
-       strip back_turn.png: 5 rows x 8, worst one-frame flash -1.0
+       strip back_turn.png: 5 rows x 8, worst one-frame flash -0.9
        trace back_turn.csv: 99 frames. Grounded 1.65s
        peak 0.00 m above the start, airborne 0.00s, moved 4.78 m across, top speed 6.07 m/s, ended 0 m up
    224    3.733s  line 38  release all                        player at -23.86 0.00 20.06, Grounded
@@ -67,7 +67,7 @@ Scenario turn_and_run.txt
    618   10.300s  line 79  PASS player.full.clip == jog       player at -18.51 0.00 14.20, Grounded
    618   10.300s  line 80  PASS player.full.toeSlideRecent < 0.6 player at -18.51 0.00 14.20, Grounded
    618   10.300s  line 81  stop left_turn                     player at -18.51 0.00 14.20, Grounded
-       strip left_turn.png: 3 rows x 8, worst one-frame flash -1.6
+       strip left_turn.png: 3 rows x 8, worst one-frame flash -1.5
    618   10.300s  line 82  release all                        player at -18.51 0.00 14.20, Grounded
    618   10.300s  line 83  wait 1.0                           player at -18.51 0.00 14.20, Grounded
    678   11.300s  line 84  PASS player.Facing.Z < -0.99       player at -18.51 0.00 12.87, Grounded
@@ -86,7 +86,7 @@ Scenario turn_and_run.txt
    833   13.883s  line 99  PASS player.full.clip == jog       player at -18.51 0.00 25.80, Grounded
    833   13.883s  line 100 PASS player.full.toeSlideRecent < 0.6 player at -18.51 0.00 25.80, Grounded
    833   13.883s  line 101 stop right_turn                    player at -18.51 0.00 25.80, Grounded
-       strip right_turn.png: 3 rows x 8, worst one-frame flash -1.9
+       strip right_turn.png: 3 rows x 8, worst one-frame flash -2.0
    833   13.883s  line 102 release all                        player at -18.51 0.00 25.80, Grounded
    833   13.883s  line 103 wait 1.0                           player at -18.51 0.00 25.80, Grounded
    893   14.883s  line 106 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
@@ -114,7 +114,7 @@ Scenario turn_and_run.txt
   1232   20.533s  line 127 hold forward                       player at -30.01 0.00 20.06, Grounded
   1233   20.550s  line 128 wait 1.2                           player at -30.11 0.00 20.05, Grounded
   1305   21.750s  line 129 stop side_left_turn                player at -30.69 0.00 13.05, Grounded
-       strip side_left_turn.png: 3 rows x 8, worst one-frame flash -1.5
+       strip side_left_turn.png: 3 rows x 8, worst one-frame flash -1.4
   1305   21.750s  line 130 release all                        player at -30.69 0.00 13.05, Grounded
   1305   21.750s  line 131 wait 1.0                           player at -30.69 0.00 13.05, Grounded
   1365   22.750s  line 134 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne

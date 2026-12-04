@@ -42,7 +42,7 @@ Scenario grenade.txt
    345    5.750s  line 45  face 0 -1                          player at -15.00 0.05 -66.50, Airborne
    345    5.750s  line 46  camera free                        player at -15.00 0.05 -66.50, Airborne
    345    5.750s  line 47  wait 1                             player at -15.00 0.05 -66.50, Airborne
-   415    6.917s  line 48  look at -15 1.4 -70: 10 frames, crosshair 0.1° off player at -15.00 0.00 -66.50, Grounded
+   415    6.917s  line 48  look at -15 1.4 -70: 10 frames, crosshair 0.2° off player at -15.00 0.00 -66.50, Grounded
    415    6.917s  line 49  press grenade                      player at -15.00 0.00 -66.50, Grounded
    416    6.933s  line 50  wait 0.7                           player at -15.00 0.00 -66.50, Grounded
    458    7.633s  line 51  press grenade                      player at -15.00 0.00 -66.50, Grounded
@@ -50,7 +50,7 @@ Scenario grenade.txt
    465    7.750s  line 53  PASS game.shooting.GrenadesLeft == 0 player at -15.00 0.00 -66.50, Grounded
    465    7.750s  line 54  PASS count.Grenade == 1            player at -15.00 0.00 -66.50, Grounded
    553    9.217s  line 55  PASS waituntil game.effects.Explosions == 4: 88 frames player at -15.00 0.00 -66.50, Grounded
-   553    9.217s  line 56  get player.Health = 68.6538        player at -15.00 0.00 -66.50, Grounded
+   553    9.217s  line 56  get player.Health = 76.5262        player at -15.00 0.00 -66.50, Grounded
    553    9.217s  line 57  PASS player.Health < 90            player at -15.00 0.00 -66.50, Grounded
    553    9.217s  line 58  PASS player.Health > 40            player at -15.00 0.00 -66.50, Grounded
    553    9.217s  line 59  events grenade_events: 36 (5 state, 4 threw a grenade, 4 added, 4 exploded, 4 removed, 3 hurt, 3 aim, 2 ragdoll, 2 shot, 1 knocked down, 1 getting up, 1 killed, 1 triggered, 1 log) player at -15.00 0.00 -66.50, Grounded

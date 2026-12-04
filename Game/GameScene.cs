@@ -475,7 +475,8 @@ public sealed partial class GameScene : Scene
             // following only below it; landing higher or grabbing a ledge ends the jump and the view eases up.
             if (player.JumpTakeoffY is float jumpFloor && body.Y > jumpFloor) body.Y = jumpFloor;
             Vector3 focus = ScriptFocus?.Invoke() ?? body + new Vector3(0f, GameSettings.CameraFocusHeight, 0f);
-            // Uncharted-style camera: trails a little, pulls back when you sprint.
+            // Uncharted-style camera: trails a little, pans with you when the mouse is left alone, pulls back when you sprint.
+            camera.CollisionEaseOut = GameSettings.CameraCollisionEaseOut; camera.CollisionInSpeed = GameSettings.CameraCollisionInSpeed;
             camera.FollowSharpness = GameSettings.CameraFollowSharpness;
             camera.FollowSharpnessUp = GameSettings.CameraFollowSharpnessUp;
             camera.ExtraDistance = player.Sprinting ? GameSettings.CameraSprintPullBack : 0f;
@@ -483,7 +484,9 @@ public sealed partial class GameScene : Scene
             {
                 camera.Yaw = holdYaw; camera.Pitch = holdPitch; camera.Distance = holdDistance;
             }
-            // (On the ground the mouse alone steers the view: it never swings in behind you on its own.)
+            else if (player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen)
+                camera.SoftFollow(player.Velocity, GameSettings.CameraFollowTurn, GameSettings.CameraAutoTurnDelay,
+                                  GameSettings.CameraRestPitch, GameSettings.CameraPitchSettle, RelicEngine.Core.Clock.Delta);
             else if (player.State == PlayerState.Hanging && !DevTools.MenuOpen)
                 // Hanging: square up behind you, facing the wall, so "up" on the stick reads as up the wall (never against the mouse).
                 camera.AutoTurn(player.Facing * 7f, GameSettings.CameraClimbTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);

@@ -15,7 +15,7 @@ Scenario landing_legs.txt
     80    1.333s  line 17  shot landed                        player at 0.00 0.00 8.00, Grounded
     80    1.333s  line 18  wait 0.4                           player at 0.00 0.00 8.00, Grounded
    104    1.733s  line 19  stop hard_landing                  player at 0.00 0.00 8.00, Grounded
-       strip hard_landing.png: 2 rows x 8, worst one-frame flash -2.1
+       strip hard_landing.png: 2 rows x 8, worst one-frame flash -2.4
    104    1.733s  line 20  PASS player.rig.pelvis.Y > 0.95    player at 0.00 0.00 8.00, Grounded
    104    1.733s  line 23  at 0 0.05 8                        player at 0.00 0.05 8.00, Airborne
    105    1.750s  line 24  camera 0 0.15 3.5                  player at 0.00 0.05 8.00, Airborne

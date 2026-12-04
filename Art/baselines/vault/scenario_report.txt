@@ -6,7 +6,7 @@ Scenario vault.txt
     33    0.550s  line 10  face 0 1                           player at 4.00 0.05 0.50, Airborne
     33    0.550s  line 11  camera 0 0.3 6                     player at 4.00 0.05 0.50, Airborne
     53    0.883s  line 12  PASS waituntil player.State == Grounded: 0 frames player at 4.00 0.00 0.50, Grounded
-    53    0.883s  line 13  record mantle every 2: cropped round the player (177x221 px) player at 4.00 0.00 0.50, Grounded
+    53    0.883s  line 13  record mantle every 2: cropped round the player (204x254 px) player at 4.00 0.00 0.50, Grounded
     53    0.883s  line 14  hold forward run                   player at 4.00 0.00 0.50, Grounded
     82    1.367s  line 15  PASS waituntil player.State == Vaulting: 28 frames player at 4.00 0.02 1.86, Vaulting
     82    1.367s  line 16  PASS player.Vaults == 1            player at 4.00 0.02 1.86, Vaulting
@@ -15,14 +15,14 @@ Scenario vault.txt
    122    2.033s  line 19  release all                        player at 4.00 0.80 3.48, Grounded
    122    2.033s  line 20  wait 0.3                           player at 4.00 0.80 3.48, Grounded
    140    2.333s  line 21  stop mantle                        player at 4.00 0.80 3.65, Grounded
-       strip mantle.png: 6 rows x 8, worst one-frame flash -0.3
+       strip mantle.png: 6 rows x 8, worst one-frame flash -2.4
    140    2.333s  line 22  PASS player.Position.Y ~ 0.8       player at 4.00 0.80 3.65, Grounded
    140    2.333s  line 23  shot mantle_top                    player at 4.00 0.80 3.65, Grounded
    140    2.333s  line 27  at 16 0.05 119.645                 player at 16.00 0.05 119.65, Airborne
    141    2.350s  line 28  face 0 1                           player at 16.00 0.05 119.65, Airborne
    141    2.350s  line 29  camera 0 0.3 6                     player at 16.00 0.05 119.65, Airborne
    161    2.683s  line 30  PASS waituntil player.State == Grounded: 0 frames player at 16.00 0.00 119.65, Grounded
-   161    2.683s  line 31  record walk_clamber every 2: cropped round the player (163x204 px) player at 16.00 0.00 119.65, Grounded
+   161    2.683s  line 31  record walk_clamber every 2: cropped round the player (164x204 px) player at 16.00 0.00 119.65, Grounded
    161    2.683s  line 32  trace walk_clamber                 player at 16.00 0.00 119.65, Grounded
    161    2.683s  line 33  hold forward                       player at 16.00 0.00 119.65, Grounded
    162    2.700s  line 34  wait 0.05                          player at 16.00 0.00 119.65, Grounded
@@ -35,7 +35,7 @@ Scenario vault.txt
    202    3.367s  line 41  release all                        player at 16.00 0.60 120.46, Grounded
    202    3.367s  line 42  wait 0.3                           player at 16.00 0.60 120.46, Grounded
    220    3.667s  line 43  stop walk_clamber, walk_clamber    player at 16.00 0.60 120.62, Grounded
-       strip walk_clamber.png: 4 rows x 8, worst one-frame flash -1.2
+       strip walk_clamber.png: 4 rows x 8, worst one-frame flash -1.3
        trace walk_clamber.csv: 59 frames. Grounded 0.12s -> Vaulting 0.55s -> Grounded 0.32s
        peak 0.60 m above the start, airborne 0.00s, moved 0.97 m across, top speed 3.88 m/s, ended +0.60 m up
    220    3.667s  line 44  shot walk_clamber_top              player at 16.00 0.60 120.62, Grounded
@@ -56,7 +56,7 @@ Scenario vault.txt
    379    6.317s  line 62  release all                        player at -0.00 1.00 120.46, Grounded
    379    6.317s  line 63  wait 0.3                           player at -0.00 1.00 120.46, Grounded
    397    6.617s  line 64  stop log                           player at -0.00 1.00 120.62, Grounded
-       strip log.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 1.9
+       strip log.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 1.7
    397    6.617s  line 65  PASS player.Position.Y ~ 1         player at -0.00 1.00 120.62, Grounded
    397    6.617s  line 66  shot log_top                       player at -0.00 1.00 120.62, Grounded
 
