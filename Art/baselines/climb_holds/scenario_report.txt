@@ -57,7 +57,7 @@ Scenario climb_holds.txt
    397    6.617s  line 64  PASS waituntil player.State == Hanging: 27 frames player at 15.40 2.90 0.65, Hanging
    397    6.617s  line 65  wait 0.3                           player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 66  stop leap_side, leap_side          player at 15.40 2.90 0.65, Hanging
-       strip leap_side.png: 4 rows x 8, worst one-frame flash -0.5
+       strip leap_side.png: 4 rows x 8, worst one-frame flash -0.2
        trace leap_side.csv: 55 frames. Hanging 0.15s -> Airborne 0.45s -> Hanging 0.32s
        peak 0.28 m above the start, airborne 0.45s, moved 2.30 m across, top speed 5.80 m/s, ended 0 m up
    415    6.917s  line 67  PASS player.Position.X ~ 15.4      player at 15.40 2.90 0.65, Hanging
@@ -74,7 +74,7 @@ Scenario climb_holds.txt
    468    7.800s  line 80  PASS waituntil player.State == Hanging: 31 frames player at 15.40 1.20 0.65, Hanging
    468    7.800s  line 81  wait 0.3                           player at 15.40 1.20 0.65, Hanging
    486    8.100s  line 82  stop leap_down, leap_down          player at 15.40 1.20 0.65, Hanging
-       strip leap_down.png: 5 rows x 8, worst one-frame flash -2.0
+       strip leap_down.png: 5 rows x 8, worst one-frame flash -1.4
        trace leap_down.csv: 71 frames. Hanging 0.15s -> Airborne 0.72s -> Hanging 0.32s
        peak 0.20 m above the start, airborne 0.72s, moved 0.00 m across, top speed 0.00 m/s, ended -1.70 m up
    486    8.100s  line 83  PASS player.Position.Y ~ 1.2       player at 15.40 1.20 0.65, Hanging
@@ -115,7 +115,7 @@ Scenario climb_holds.txt
    660   11.000s  line 120 PASS waituntil player.State == Hanging: 20 frames player at 11.50 1.50 2.35, Hanging
    660   11.000s  line 121 wait 0.3                           player at 11.50 1.50 2.35, Hanging
    678   11.300s  line 122 stop eject, eject                  player at 11.50 1.50 2.35, Hanging
-       strip eject.png: 4 rows x 8, worst one-frame flash -0.3
+       strip eject.png: 4 rows x 8, worst one-frame flash -0.2
        trace eject.csv: 60 frames. Hanging 0.15s -> Airborne 0.53s -> Hanging 0.32s
        peak 1.05 m above the start, airborne 0.53s, moved 1.70 m across, top speed 3.46 m/s, ended +1.00 m up
    678   11.300s  line 123 PASS player.Facing.Z ~ 1           player at 11.50 1.50 2.35, Hanging

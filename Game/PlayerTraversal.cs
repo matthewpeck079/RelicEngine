@@ -212,7 +212,9 @@ public sealed partial class Player
             StepTo(across, GameSettings.StepSideTime);
             return;
         }
-        if (!LedgeCarriesOn(side, GameSettings.SideJumpShimmyFirst)) Reach(FindLeap(along, vertical), dt);
+        // (Not "unless the ledge carries on": the shimmy is already blocked here, and a separate stone just past a gap
+        // counted as carrying on, so holding toward one 1.2-1.3 m off neither stepped nor leapt.)
+        Reach(FindLeap(along, vertical), dt);
     }
 
     /// <summary>Reach toward a hold (null: stop reaching); held long enough, leap to it.</summary>
@@ -587,7 +589,10 @@ public sealed partial class Player
                 // Heading toward it (or facing it), or right on it (the Roblox climber's findPole: within a stud, any way).
                 Vector3 toward = -n;
                 if (gap > 0.36f && Vector3.Dot(Facing, toward) < 0.2f && Vector3.Dot(new Vector3(Velocity.X, 0, Velocity.Z), toward) < 0.5f) continue;
-                if (fromGround && Vector3.Dot(WishDirection(), toward) < 0.6f) continue;
+                // Walking into it. A ladder (already in front of its rails, against it) takes any push into it, up to ~70 deg
+                // off square: Roblox's 0.6 let a player aimed a few degrees off slide past along the wall (the Prologue's).
+                float into = f.Kind == ClimbFeature.Kinds.Ladder ? 0.35f : 0.6f;
+                if (fromGround && Vector3.Dot(WishDirection(), toward) < into) continue;
                 AttachPole(f, n);
                 return true;
             }

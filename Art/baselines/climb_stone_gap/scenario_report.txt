@@ -1,0 +1,28 @@
+Scenario climb_stone_gap.txt
+
+    31    0.517s  line 5   level climb_moves.json (already open) player at 3.00 0.00 4.00, Grounded
+    31    0.517s  line 6   at 33.5 0.05 2.2                   player at 33.50 0.05 2.20, Airborne
+    32    0.533s  line 7   face 0 -1                          player at 33.50 0.05 2.20, Airborne
+    32    0.533s  line 8   camera 0                           player at 33.50 0.05 2.20, Airborne
+    52    0.867s  line 9   wait 0.3                           player at 33.50 0.00 2.20, Grounded
+    70    1.167s  line 10  hold forward                       player at 33.50 0.00 2.20, Grounded
+    71    1.183s  line 11  press jump                         player at 33.50 0.00 2.20, Grounded
+    88    1.467s  line 12  waitfor Hanging: 16 frames         player at 33.50 0.50 0.65, Hanging
+    88    1.467s  line 13  release all                        player at 33.50 0.50 0.65, Hanging
+    88    1.467s  line 14  PASS player.State == Hanging       player at 33.50 0.50 0.65, Hanging
+    88    1.467s  line 15  PASS player.Position.X ~ 33.5      player at 33.50 0.50 0.65, Hanging
+    88    1.467s  line 16  record gap_leap_strip every 3: cropped round the player (294x368 px) player at 33.50 0.50 0.65, Hanging
+    88    1.467s  line 17  hold right                         player at 33.50 0.50 0.65, Hanging
+   128    2.133s  line 18  PASS waituntil player.Leaps == 1: 39 frames player at 33.60 0.50 0.65, Hanging
+   137    2.283s  line 19  waitfor Airborne: 9 frames         player at 33.53 0.50 0.65, Airborne
+   157    2.617s  line 20  PASS waituntil player.State == Hanging: 20 frames player at 34.65 0.50 0.65, Hanging
+   157    2.617s  line 21  release all                        player at 34.65 0.50 0.65, Hanging
+   157    2.617s  line 22  wait 0.3                           player at 34.65 0.50 0.65, Hanging
+   175    2.917s  line 23  stop gap_leap_strip                player at 34.65 0.50 0.65, Hanging
+       strip gap_leap_strip.png: 4 rows x 8, worst one-frame flash -0.3
+   175    2.917s  line 24  PASS player.Position.X > 34.4      player at 34.65 0.50 0.65, Hanging
+   175    2.917s  line 25  PASS player.Position.Y ~ 0.5       player at 34.65 0.50 0.65, Hanging
+   175    2.917s  line 26  shot gap_leap                      player at 34.65 0.50 0.65, Hanging
+
+Expectations: 6 passed, 0 failed.
+Done.

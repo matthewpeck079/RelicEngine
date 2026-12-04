@@ -409,10 +409,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: ShowDebugOnStart
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ReplayRunner.cs, ... (38)
 
-### Game/Dust.cs (123 lines)
+### Game/Dust.cs (126 lines)
 - class **Dust**: Little puffs of dust that make movement feel physical: kicked up by footsteps when sprinting, a ring when landing (bigger the harder the landing), and a puff of grit where the hands catch a ledge.
 - class **Puff**
 - methods: FixedUpdate, Draw3D
+- settings: PlayerRadius
 - used by: Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/NatureRenderer.cs, Game/RpgAmbush.cs, Game/ShotEffects.cs
 
 ### Game/Enemy.cs (739 lines)
@@ -489,7 +490,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 
 ### Game/GameSettings.cs (455 lines)
 - class **GameSettings**: Every tunable number in one place.
-- used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (72)
+- used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (73)
 
 ### Game/Grenades.cs (92 lines)
 - class **Grenade**: A thrown grenade (the Roblox game's Mk-NDI, Grenades.lua): a lob along the camera, bouncing off the level, a fixed 2.3 s fuse, then a blast that hurts everything shootable within 6 m (falling off with distance squared; the thrower takes half).
@@ -619,7 +620,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, PlayerHeight, ShotForgiveness, WeaponSwitchDelay
 - used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
 
-### Game/PlayerTraversal.cs (921 lines)
+### Game/PlayerTraversal.cs (926 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
 - enum **Kinds**
 - class **Player**: Uncharted-style moves beyond ledges: leaping sideways or backwards off a ledge, climbing pipes and ladders, swinging on bars and ropes.

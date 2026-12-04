@@ -46,6 +46,9 @@
     {"position": [27.0, 2.0, -0.5], "size": [6, 4, 1], "color": "#8A7F70", "tag": "seam-wall"},
     {"position": [24.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-1", "climbable": true},
     {"position": [26.25, 2.3, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-2", "climbable": true},
-    {"position": [27.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-3", "climbable": true}
+    {"position": [27.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-3", "climbable": true},
+    {"position": [35, 2, -0.5], "size": [6, 4, 1], "color": "#8A7F70", "tag": "gap-wall"},
+    {"position": [33.5, 2.1, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "gap-1", "climbable": true},
+    {"position": [34.75, 2.1, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "gap-2", "climbable": true}
   ]
 }

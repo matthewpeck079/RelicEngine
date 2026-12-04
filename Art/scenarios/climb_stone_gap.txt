@@ -1,0 +1,26 @@
+# Holding toward a stone just out of a step's reach (Game/PlayerTraversal.cs): gap-1 and gap-2 in climb_moves.json are
+# 0.6 m stones 1.25 m apart (0.65 m of bare wall between). Holding right shimmies to gap-1's end, then reaches and
+# leaps to gap-2. It used to do nothing at all: the stone past the gap counted as "the ledge carries on" while the
+# shimmy couldn't cross the gap (stones 1.2-1.3 m apart were a dead zone with no step and no leap).
+level climb_moves.json
+at 33.5 0.05 2.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+expect player.State == Hanging
+expect player.Position.X ~ 33.5 0.05
+record gap_leap_strip every 3
+hold right
+waituntil player.Leaps == 1 3
+waitfor airborne 1
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.Position.X > 34.4
+expect player.Position.Y ~ 0.5 0.02
+shot gap_leap

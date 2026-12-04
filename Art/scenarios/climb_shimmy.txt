@@ -1,0 +1,52 @@
+# The shimmy and its corners on the full-skeleton body, filmed for the shimmy clip's before/after
+# (Game/PlayerTraversal.cs; the pose is still CharacterRig's code hang until ledge_shimmy_left/right land):
+# side-on, and the hands up close from behind. On wall-a's lip in climb_moves.json (top 3.0, hang feet at 1.3).
+level climb_moves.json
+
+# 1. Side-on: hang mid-wall, then shimmy along it (with the camera along the wall, forward is along it).
+at 3.0 0.05 1.0
+face 0 -1
+camera 0
+wait 0.3
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+expect player.Position.Y ~ 1.3 0.02
+camera 90
+record shimmy_side every 2
+trace shimmy_side
+hold forward
+wait 1.6
+release all
+wait 0.3
+stop
+expect player.State == Hanging
+expect player.Position.Y ~ 1.3 0.02
+
+# 2. The hands up close, from behind, shimmying right for a second.
+camera 0 0.1 1.4
+record shimmy_hands every 2
+hold right
+wait 1.2
+release all
+wait 0.3
+stop
+expect player.State == Hanging
+shot shimmy_hands_end
+
+# 3. The inside corner up close: shimmy left into wall-b.
+at 1.2 0.05 1.0
+face 0 -1
+camera 0
+wait 0.3
+press jump
+waitfor hanging 2
+camera 0 0.1 1.6
+record corner_inside_close every 2
+hold left
+waituntil player.Corners == 1 4
+wait 0.4
+release all
+stop
+expect player.State == Hanging
+expect player.Facing.X ~ -1 0.02
