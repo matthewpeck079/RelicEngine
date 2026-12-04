@@ -1,0 +1,125 @@
+# Every sound hook fires (Game/GameAudio.cs): headless runs listen without a device and count what they'd play
+# (sound.<name>), whether or not Content/Sounds has a file for it yet. Guns: one shot sound each, reloads, the draw,
+# brass, impacts, the dry click; a grenade's throw, bounce and blast; footsteps; ladder rungs, the shimmy and a leap.
+level test_level.json
+at -20 0.05 8
+face 1 0
+camera 0
+waituntil player.State == Grounded 2
+# 1. The pistol: three shots at the ground ahead, brass clinks, impacts, a reload.
+press weapon1
+hold aim
+look at -12 0 8
+wait 0.3
+press fire
+wait 0.3
+press fire
+wait 0.3
+press fire
+wait 1
+expect sound.shot == 3
+expect sound.shot_ak == 0
+expect sound.casing >= 3                      # brass clinks as it bounces
+expect sound.impact_soft == 3                 # the ground here is soft: dirt
+press reload
+wait 0.1
+expect sound.reload == 1
+wait 2
+# 2. The AK: drawn, fired dry (121 rounds and four reloads), then the trigger clicks on nothing.
+press weapon2
+wait 0.1
+expect sound.draw == 1
+hold fire
+wait 30
+release fire
+expect game.shooting.Reserve == 0
+expect game.shooting.Magazine == 0
+expect sound.shot_ak == 121                   # 31 in the gun and 90 spare, one sound each
+expect sound.reload_ak == 3
+expect sound.dryfire == 0
+press fire
+wait 0.1
+expect sound.dryfire == 1
+release all
+# 3. A grenade: thrown, bounces, goes off.
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+look at -103 0 -8
+press grenade
+wait 0.1
+expect sound.grenade_throw == 1
+waituntil game.effects.Explosions == 1 3
+wait 0.1
+expect sound.explosion == 1
+expect sound.grenade_bounce >= 1
+# 4. Footsteps: a few seconds' walk.
+at -20 0.05 8
+face 1 0
+camera 0
+wait 0.3
+hold forward
+wait 2
+release all
+expect sound.step >= 10
+# 5. The ladder: hands and feet on its rungs.
+at 26 0.05 -67
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+waituntil player.State == Grounded 8
+release all
+expect sound.ladder >= 10                     # a rung each 35 cm up 6 m
+# 6. A ledge: hang, shimmy right, leap across.
+at -21 0.05 -67
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+hold right
+wait 0.6
+press jump
+wait 0.2
+waitfor hanging 2
+release all
+expect sound.leap == 1
+hold right               # shimmy along the second ledge (x -18.5 to -16.5)
+wait 1.2
+release all
+expect sound.shimmy >= 1
+# The guard the grenade killed, and the others who shot at the player on the way:
+expect sound.hit >= 1
+expect sound.bodyfall >= 1
+expect sound.enemyshot >= 1
+expect sound.whiz >= 1
+expect sound.enemy_aim >= 1
+
+# 7. A vault onto the 0.8 m step at a run, then a hard stop on top.
+at 4 0.05 0.5
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+waituntil player.State == Vaulting 2
+wait 0.05
+expect sound.vault == 1
+waituntil player.State == Grounded 1
+wait 0.6
+release all
+wait 1.2
+expect sound.scuff >= 1
+# 8. Cover: planted against the crate.
+at -70.5 0.05 -8.3
+face -1 0
+camera 0 0.1 4
+waituntil player.State == Grounded 2
+press cover
+wait 0.6
+expect player.InCover == True
+expect sound.cover == 1

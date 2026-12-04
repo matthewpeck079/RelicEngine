@@ -44,7 +44,9 @@ public sealed class Grenade : Entity
         age += dt;
         if (age >= Fuse) { Explode(); return; }
         velocity.Y += GameSettings.Gravity * dt;
+        Vector3 before = velocity;
         Vector3 n = ShotEffects.Bounce(world, ref position, ref velocity, dt, BallRadius, 0.3f, 0.75f);
+        if (Vector3.Dot(before, n) < -1.5f) effects.OnSound?.Invoke("grenade_bounce", position);   // GameAudio listens
         if (n.Y > 0.7f) velocity *= MathF.Exp(-2.5f * dt);   // rolling to a stop on the ground
         if (position.Y < GameSettings.KillPlaneY) Destroy();
     }

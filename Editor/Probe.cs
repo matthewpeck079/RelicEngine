@@ -12,6 +12,7 @@ namespace RelicEngine.Editor;
 ///   game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length
 ///   scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself
 ///   count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...)
+///   sound.reload    how many times GameAudio asked for that sound this scene (file or not; headless runs count too)
 /// Vectors also have .length and .hlength (across the ground). Lists and arrays have .Count / .Length.
 /// </summary>
 public static class Probe
@@ -28,6 +29,11 @@ public static class Probe
             if (parts.Length != 2) throw new ArgumentException("count.<TypeName>, like count.Enemy");
             return game.Entities.Count(e => e.IsAlive && e.GetType().Name.Equals(parts[1], StringComparison.OrdinalIgnoreCase));
         }
+        if (root == "sound")
+        {   // sound.reload: how many times GameAudio asked for that sound this scene (headless runs listen too)
+            if (parts.Length != 2 || !GameAudio.Names.Contains(parts[1])) throw new ArgumentException($"sound.<name>, one of: {string.Join(", ", GameAudio.Names)}");
+            return GameAudio.Asked(parts[1]);
+        }
         object? value; Type type;
         switch (root)
         {
@@ -40,7 +46,7 @@ public static class Probe
             case "hud": value = null; type = typeof(Hud); break;
             case "strip": value = null; type = typeof(ScenarioRunner.Strip); break;   // strip.Flicker: the last strip's worst flash
             case "scene": value = EngineApp.Instance?.CurrentScene ?? throw new InvalidOperationException("no scene"); type = value.GetType(); break;
-            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud, strip, scene or count");
+            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud, strip, scene, count or sound");
         }
         for (int i = 1; i < parts.Length; i++)
         {

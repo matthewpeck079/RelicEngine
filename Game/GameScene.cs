@@ -207,7 +207,7 @@ public sealed partial class GameScene : Scene
                 Add(kind.Spawn(LevelLoader.ToVector3(a), new PointSpawn(player, shooting, OnTreasureCollected)));
         crumbling = Add(new Crumbling(level, world, drawOnly, player, () => lighting));
         dust = Add(new Dust(player, world));
-        audio = Add(new GameAudio(player, world, level.Ambience, sea: level.WaterLevel != null && level.Ambience is null or "sea"));
+        audio = Add(new GameAudio(player, world, level, shooting, effects));
         // Pipes, ladders, swing bars and ropes the player can climb or swing on.
         foreach (var c in world.Colliders.Concat(drawOnly))
             if (ClimbFeature.From(c) is { } feature) player.Features.Add(feature);

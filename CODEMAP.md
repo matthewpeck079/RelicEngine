@@ -287,8 +287,8 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Attach
 - used by: Editor/ScenarioRunner.cs, Program.cs
 
-### Editor/Probe.cs (97 lines)
-- class **Probe**: Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil": player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too) game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...) Vectors also have .length and .hlength (across the ground).
+### Editor/Probe.cs (103 lines)
+- class **Probe**: Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil": player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too) game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...) sound.reload    how many times GameAudio asked for that sound this scene (file or not; headless runs count too) Vectors also have .length and .hlength (across the ground).
 - methods: Read, Compare, Show
 - used by: Editor/ScenarioRunner.cs, Game/Player.cs
 
@@ -462,12 +462,12 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 ### Game/GameActions.cs (70 lines)
 - class **GameActions**: Every input action name, in one place.
 - methods: RegisterDefaultBindings
-- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, Game/PlayerTraversal.cs, ... (20)
+- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, ... (21)
 
-### Game/GameAudio.cs (393 lines)
-- class **GameAudio**: All the game's sound, made in code (no sound files): footsteps, jump, landing, ledge grabs, shots, hits, the pickup chime, and a looping bed for the place (jungle: river hush, insects, birds; sea: swell).
-- methods: Update, Unload, Dump, OverrideFiles
-- used by: Game/GameScene.cs, Program.cs, Tests/SoundFileTests.cs
+### Game/GameAudio.cs (609 lines)
+- class **GameAudio**: All the game's sound: files in Content/Sounds (name_0.wav...), else a few made in code.
+- methods: Asked, Update, Unload, VariantCount, Dump, OverrideFiles, Samples
+- used by: Editor/Probe.cs, Game/GameScene.cs, Game/Grenades.cs, Game/ShotEffects.cs, Program.cs, Tests/SoundFileTests.cs
 
 ### Game/GameConfig.cs (63 lines)
 - class **GameConfigData**: The game as a whole: its title, which level it starts on, and the levels in order.
@@ -491,7 +491,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (72)
 
-### Game/Grenades.cs (92 lines)
+### Game/Grenades.cs (94 lines)
 - class **Grenade**: A thrown grenade (the Roblox game's Mk-NDI, Grenades.lua): a lob along the camera, bouncing off the level, a fixed 2.3 s fuse, then a blast that hurts everything shootable within 6 m (falling off with distance squared; the thrower takes half).
 - methods: FixedUpdate, Draw3D
 - settings: Gravity, KillPlaneY
@@ -542,7 +542,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **BoatLaneData**
 - methods: MaterialColor, ToGrid, FromGrid, CellAt, ToBoxes, Dressing, Square, UsesSize, UsesPoints, UsesRadius, Bounds, ModelTurn, CopyAtmosphereFrom, PathFor, Load, Snapshot, FromSnapshot, FromJson, RecordingJson, Clone, ToJson, ProjectLevelFolder, Save, Backup, WriteTo, ToVector3, BuildPhysics, Behaviors
 - settings: EnemyBoardingTime, EnemyBoatInterval, EnemyCrewPerBoat, FirstEnemyBoatDelay, LevelFolder, PropDensity, RescueDelay
-- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (47)
+- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (48)
 
 ### Game/LevelDrawing.cs (170 lines)
 - class **LevelDrawing**: Draws a level's boxes the way they look in the game (models, rocks, trees, ruins, plain boxes).
@@ -565,7 +565,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **LightingLooks**: Per-area lighting, the system the Roblox game used per chapter (Story.Lighting, applied by StoryClient): named looks a level picks with "look": "Desert".
 - record **Look**
 - methods: Look, Apply
-- used by: Core/ThirdPersonCamera.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Templates.cs, Editor/Inspector.cs, Editor/ScenarioRunner.cs, Game/Crumbling.Events.cs, Game/Enemy.cs, Game/GameActions.cs, Game/GameScene.cs, ... (18)
+- used by: Core/ThirdPersonCamera.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Templates.cs, Editor/Inspector.cs, Editor/ScenarioRunner.cs, Game/Crumbling.Events.cs, Game/Enemy.cs, Game/GameActions.cs, Game/GameAudio.cs, ... (19)
 
 ### Game/LoadingScene.cs (66 lines)
 - class **LoadingScene**: Stand-in for a cutscene: a black screen with a line of text and a spinning loading ring in the bottom-left corner.
@@ -617,7 +617,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **WeaponSlot**
 - methods: Update, AddAmmo, Draw3D
 - settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, PlayerHeight, ShotForgiveness, WeaponSwitchDelay
-- used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
+- used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
 
 ### Game/PlayerTraversal.cs (921 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
@@ -678,7 +678,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PlayerHeight, RocketSpeed
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Inspector.cs, Editor/SelfTest.cs, Game/Dust.cs, Game/GameScene.cs, Game/Level.cs, Game/ShotEffects.cs, Tests/LevelTests.cs
 
-### Game/ShotEffects.cs (517 lines)
+### Game/ShotEffects.cs (523 lines)
 - interface **IDamageable**: Anything that can be shot.
 - record **GunFx**: How one gun's shot looks (the Roblox game's Weapons/FX.lua profiles, studs turned into meters): the muzzle flash's end-on star and side-on flame, the AK's brake venting up and right, the smoke puff, the tracer streak and the brass.
 - class **ShotEffects**: Everything a gunshot and a grenade leave in the air and on the walls, purely visual (Clock.Cosmetic dice only): muzzle flashes, smoke that builds up as the barrel heats, tracer streaks flying to the hit, brass that bounces on the ground, impacts by what was hit (Surfaces + the box's style: characters, soft ground, metal, wood, stone), bullet holes that stay 25 s, and explosions.
@@ -689,7 +689,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - struct **Bit**
 - methods: GunFx, FaceNormal, Bounce, Burst, Shot, Fire, MaterialOf, Explosion, Update, Draw3D
 - settings: Gravity
-- used by: Game/CharacterRig.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyWaveDirector.cs, Game/Foliage.cs, Game/GameScene.cs, Game/Grenades.cs, Game/PlayerShooting.cs, Game/RpgAmbush.cs, Game/Water.cs, Game/Weapons.cs
+- used by: Game/CharacterRig.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyWaveDirector.cs, Game/Foliage.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/PlayerShooting.cs, Game/RpgAmbush.cs, Game/Water.cs, Game/Weapons.cs
 
 ### Game/SkinnedBody.cs (169 lines)
 - methods: Get, PrepareMaterials, BindFrames, Draw, FrameToFrame
@@ -757,7 +757,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **WadeNpc**: Wade, Rook's older partner, in the prologue (the Roblox game's PrologueWade).
 - methods: For, FixedUpdate, Draw3D
 - settings: CharacterRim
-- used by: Game/Story.cs
+- used by: Game/GameAudio.cs, Game/Story.cs
 
 ### Game/Water.cs (225 lines)
 - class **Water**: Animated ocean.
@@ -771,7 +771,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Weapons**: The weapon table.
 - methods: WeaponDefinition
 - settings: lua
-- used by: Game/GameScene.Polish.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Game/ShotEffects.cs
+- used by: Game/GameAudio.cs, Game/GameScene.Polish.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Game/ShotEffects.cs
 
 ### Game/WorldLighting.cs (163 lines)
 - class **WorldLighting**: Sunlight, shade and distance fog for a level's solid geometry (everything drawn between Begin and End).
@@ -869,9 +869,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **RobloxBodyTests**: The Roblox game's characters on the full skeleton (Art/build_roblox_body.py): the Explorer and Wade carry every clip FullBody plays and a bone per gun per hand where the grip fits hold it; Wade is white (a fair skin, not the blend's tan).
 - methods: Body_has_every_clip_and_the_gun_bones, Climb_places_sit_beside_the_body, Gun_parts_have_the_Roblox_colours, Fingers_rest_on_the_AK, Wade_is_white
 
-### Tests/SoundFileTests.cs (55 lines)
+### Tests/SoundFileTests.cs (100 lines)
 - class **SoundFileTests**
-- methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_sound_file_loads_and_is_real_audio
+- methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_gun_has_one_firing_sound, Wav_samples_read_back_and_stereo_averages_to_mono, Recut_sounds_are_level_matched_and_under_the_gunfire, Every_sound_file_loads_and_is_real_audio
 
 ### Tests/StorySaveTests.cs (48 lines)
 - class **StorySaveTests**: The story's save file on disk (background runs use memory, so only this proves the file works).

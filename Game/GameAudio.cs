@@ -6,11 +6,12 @@ using static Raylib_cs.Raylib;
 namespace RelicEngine.Game;
 
 /// <summary>
-/// All the game's sound, made in code (no sound files): footsteps, jump, landing, ledge grabs, shots, hits,
-/// the pickup chime, and a looping bed for the place (jungle: river hush, insects, birds; sea: swell).
-/// It only listens: it watches the player's state and reads the EventLog (fired, hurt, killed, picked up...),
-/// so no gameplay code calls it and it can never change what happens. Silent in headless runs (tests, scenarios,
-/// replays rendered to pictures), and its pitch wobble uses its own random stream, not Clock's, so replays match.
+/// All the game's sound: files in Content/Sounds (name_0.wav...), else a few made in code. Footsteps per surface,
+/// climbing, guns (one sound per gun), reloads, impacts, grenades, bodies, story cues and a looping bed for the place.
+/// It only listens: it watches the player's state and weapon, reads the EventLog (fired, hurt, killed, picked up...)
+/// and ShotEffects.OnSound (cosmetic impacts and brass), so it can never change what happens. Headless runs
+/// (tests, scenarios) listen without a device, counting what they'd play (scenarios: sound.name), and its pitch
+/// wobble uses its own random stream, not Clock's, so replays match.
 /// </summary>
 public sealed class GameAudio : Entity
 {
@@ -19,34 +20,55 @@ public sealed class GameAudio : Entity
 
     readonly Player player;
     readonly PhysicsWorld world;
+    readonly PlayerShooting? shooting;
+    readonly float? waterLevel;
+    readonly bool desert;
     readonly Dictionary<string, Sound[]> sounds = new();
     readonly Random wobble = new(12345);   // audio only: never feeds back into the game
     Music bed;
     System.Runtime.InteropServices.GCHandle bedData;   // raylib streams the bed from this memory every frame: keep it alive and unmoved
-    bool hasBed, unloaded;
+    bool hasBed, unloaded, silent;
     long seen;
     PlayerState lastState;
-    float airVelY, stride;
+    float airVelY, stride, climbed, lastSpeed, sinceFast = 9f;
     Vector3 lastFeet;
+    bool wasReloading;
+    WeaponDefinition? lastWeapon;
     readonly int[] next = new int[16];
+    readonly Dictionary<Entity, (Vector3 Feet, float Stride)> walkers = new();   // enemies and Wade, for their footsteps
+    readonly List<(string Name, float Volume, float Delay)> later = new();     // far gunfire arrives late (sound: 343 m/s)
 
     public static float Volume = 0.8f;
 
-    public GameAudio(Player player, PhysicsWorld world, string? ambience, bool sea)
+    // Scenarios (sound.<name>): how many times each sound was asked for in this scene, file or no file, device or
+    // none (headless runs listen too, they just don't play).
+    static readonly Dictionary<string, int> asked = new();
+    public static int Asked(string name) => asked.GetValueOrDefault(name);
+
+    public GameAudio(Player player, PhysicsWorld world, LevelData level, PlayerShooting? shooting = null, ShotEffects? effects = null)
     {
         this.player = player;
         this.world = world;
+        this.shooting = shooting;
+        waterLevel = level.WaterLevel;
+        desert = level.Ambience == "desert" || level.Ambience == null && level.Look == "Desert";   // the Prologue: Look only
         lastState = player.State;
         lastFeet = player.Position;
+        lastWeapon = shooting?.CurrentWeapon;
         seen = EventLog.Total;
-        if (Input.Headless) { unloaded = true; return; }
+        asked.Clear();
+        if (effects != null) effects.OnSound += (name, at) => Play(name, Near(at, 0.7f));   // impacts and brass (cosmetic)
+        if (Input.Headless) { silent = true; return; }
         if (!deviceOpen) { InitAudioDevice(); deviceOpen = IsAudioDeviceReady(); }
-        if (!deviceOpen) { unloaded = true; return; }
+        if (!deviceOpen) { silent = true; return; }
         SetMasterVolume(Volume);
 
         foreach (var (name, variants, build) in Table) if (!name.StartsWith("bed_")) Make(name, variants, build);
 
-        string? bedName = ambience == "jungle" ? "bed_jungle" : sea ? "bed_sea" : null;
+        // The place's bed: bed_<ambience> (jungle, desert...), else the sea where there's water. Files only, except
+        // jungle and sea, which have one made in code.
+        string? bedName = level.Ambience is { Length: > 0 } a ? "bed_" + a : waterLevel != null ? "bed_sea" : desert ? "bed_desert" : null;
+        if (bedName != null && OverrideFiles(SoundFolder, bedName).Count == 0 && bedName is not ("bed_jungle" or "bed_sea")) bedName = null;
         if (bedName != null)
         {
             var file = OverrideFiles(SoundFolder, bedName).FirstOrDefault();
@@ -73,62 +95,172 @@ public sealed class GameAudio : Entity
 
         var state = player.State;
         Vector3 feet = player.Position;
+        float speed = new Vector2(player.Velocity.X, player.Velocity.Z).Length();
         if (lastState == PlayerState.Grounded && state == PlayerState.Airborne && player.Velocity.Y > 2f) Play("jump", 0.5f);
         if (lastState == PlayerState.Airborne && state == PlayerState.Grounded)
             Play("land", Math.Clamp(0.25f + (-airVelY - 3f) / 14f, 0.2f, 1f), 1f - Math.Clamp((-airVelY - 6f) / 30f, 0f, 0.2f));
+        if (state != lastState && state == PlayerState.Swinging && player.OnFeature?.Kind == ClimbFeature.Kinds.Rope) Play("rope", 0.5f);
         if (state is PlayerState.Hanging or PlayerState.OnPole or PlayerState.Swinging && lastState == PlayerState.Airborne) Play("grab", 0.6f);
         if (state == PlayerState.ClimbingUp && lastState != PlayerState.ClimbingUp) Play("climb", 0.45f);
-        if (state == PlayerState.Vaulting && lastState != PlayerState.Vaulting) { Play("grab", 0.5f); Play("jump", 0.45f); }   // the hand slaps the top
+        if (state == PlayerState.Vaulting && lastState != PlayerState.Vaulting)
+        {
+            if (sounds.ContainsKey("vault") || silent) Play("vault", 0.5f);
+            else { Play("grab", 0.5f); Play("jump", 0.45f); }   // no vault file: the hand slaps the top
+        }
         if (state == PlayerState.Grounded)
         {
-            float speed = new Vector2(player.Velocity.X, player.Velocity.Z).Length();
             stride += new Vector2(feet.X - lastFeet.X, feet.Z - lastFeet.Z).Length();
             float gap = player.Sprinting ? 1.25f : 0.85f;
             if (speed > 0.6f && stride > gap)
             {
                 stride = 0f;
-                Play(OnStone(feet) ? "stepstone" : "step", Math.Clamp(0.18f + speed * 0.05f, 0.2f, 0.55f));
+                Step(feet, Math.Clamp(0.18f + speed * 0.05f, 0.2f, 0.55f), speed);
             }
+            sinceFast = speed > 3.5f ? 0f : sinceFast + dt;
+            if (lastSpeed >= 0.8f && speed < 0.8f && sinceFast < 0.6f) Play("scuff", 0.4f);   // a hard stop from a run
         }
         else stride = 0.6f;   // first step right after landing comes soon
+        // Hands and feet on a ladder or pipe, hands along a ledge: a sound each 35-45 cm moved.
+        if (state == lastState && state is PlayerState.OnPole or PlayerState.Hanging)
+        {
+            climbed += state == PlayerState.OnPole ? MathF.Abs(feet.Y - lastFeet.Y) : new Vector2(feet.X - lastFeet.X, feet.Z - lastFeet.Z).Length();
+            if (climbed > (state == PlayerState.OnPole ? 0.35f : 0.45f))
+            {
+                climbed = 0f;
+                Play(state == PlayerState.Hanging ? "shimmy" : player.OnFeature?.Kind == ClimbFeature.Kinds.Ladder ? "ladder" : "pipe", 0.4f);
+            }
+        }
+        else climbed = 0f;
         if (state == PlayerState.Airborne) airVelY = player.Velocity.Y;
         lastState = state;
         lastFeet = feet;
+        lastSpeed = state == PlayerState.Grounded ? speed : 0f;
+
+        if (shooting != null)
+        {
+            if (shooting.IsReloading && !wasReloading) Play(shooting.CurrentWeapon.Automatic ? "reload_ak" : "reload", 0.6f);
+            wasReloading = shooting.IsReloading;
+            if (shooting.CurrentWeapon != lastWeapon) { Play("draw", 0.5f); lastWeapon = shooting.CurrentWeapon; }
+            // The trigger with nothing left to fire (PlayerShooting does nothing then: an empty gun with no reserve).
+            if (Input.IsPressed(GameActions.Fire) && Input.CursorLocked && player.CanUseWeapons && !shooting.IsReloading
+                && shooting.Magazine == 0 && shooting.Reserve == 0) Play("dryfire", 0.6f);
+        }
+
+        Walkers();
+
+        for (int i = later.Count - 1; i >= 0; i--)
+        {
+            var (name, volume, delay) = later[i];
+            if (delay - dt > 0f) { later[i] = (name, volume, delay - dt); continue; }
+            later.RemoveAt(i);
+            Play(name, volume, count: false);   // counted when it happened
+        }
 
         foreach (var e in EventLog.Since(seen))
         {
+            Entity? who = Scene?.Entities.FirstOrDefault(x => x.Name == e.Source);
+            Vector3 at = who is Enemy en ? en.Position : who is WadeNpc w ? w.Position : player.Position;
             if (e.Source == player.Name)
             {
-                if (e.Kind == "fired") Play("shot", 0.9f);
-                else if (e.Kind is "hurt" or "died") Play("hurt", 0.9f);
+                if (e.Kind == "fired") Play(player.GunLength > 0.45f ? "shot_ak" : "shot", 0.9f);   // the rifle is the long gun (PlayerShooting)
+                else if (e.Kind == "hurt") Play("hurt", 0.9f);
+                else if (e.Kind == "died") Play("death", 0.9f, orElse: "hurt");
+                else if (e.Kind == "threw a grenade") Play("grenade_throw", 0.5f);
+                else if (e.Kind == "cover") Play("cover", 0.45f);
+                else if (e.Kind == "leap") Play("leap", 0.5f, orElse: "jump");
+                else if (e.Kind == "corner") Play("shimmy", 0.4f);
             }
-            else if (e.Kind == "shot") Play("enemyshot", Near(e.Source, 0.8f));
-            else if (e.Kind is "hurt" or "killed" && e.Source.StartsWith("Enemy")) Play("hit", e.Kind == "killed" ? 0.9f : 0.6f);
+            else if (e.Kind == "shot")
+            {
+                // The enemy's gun heard from where he is: quieter and later the further off.
+                float d = Vector3.Distance(at, player.Position);
+                Heard("enemyshot");
+                later.Add((d < 15f ? "shot_ak" : "enemyshot", Near(at, 0.6f), d / 343f));   // close: his rifle as it is
+                if (e.Detail == "missed" && d < 40f) Play("whiz", 0.5f);
+            }
+            else if (e.Kind is "hurt" or "killed" && e.Source.StartsWith("Enemy"))
+            {
+                Play("hit", e.Kind == "killed" ? 0.9f : 0.6f);
+                if (e.Kind == "killed") { Heard("bodyfall"); later.Add(("bodyfall", Near(at, 0.7f), 0.5f)); }
+            }
+            else if (e.Kind == "knocked down") Play("bodyfall", Near(at, 0.7f));
+            else if (e.Kind == "getting up") Play("getup", Near(at, 0.4f));
+            else if (e.Kind == "aim" && e.Source.StartsWith("Enemy")) Play("enemy_aim", Near(at, 0.6f));
             else if (e.Kind == "picked up") Play("pickup", 0.8f);
+            else if (e.Kind == "exploded") Play("explosion", Near(at, 1f, 120f));
+            else if (e.Kind == "pushed") Play("push", 0.5f);
+            else if (e.Kind == "fell out") Play("propfall", 0.6f);
+            else if (e.Kind == "started" && e.Source.StartsWith("Crumbl")) Play("crumble", 0.8f);
+            else if (e.Kind == "autosaved") Play("checkpoint", 0.5f);
+            else if (e.Kind == "hint") Play("hint", 0.4f);
+            else if (e.Kind == "chapter begins") Play("chapter", 0.6f);
         }
         seen = EventLog.Total;
     }
 
-    /// <summary>Louder the closer the named entity is to the player.</summary>
-    float Near(string name, float loud)
+    /// <summary>A footstep for what's underfoot: a file per surface when there is one, else the old two sets. Faster
+    /// steps land a little harder and higher.</summary>
+    void Step(Vector3 feet, float volume, float speed)
     {
-        var e = Scene?.Entities.FirstOrDefault(x => x.Name == name) as Enemy;
-        if (e == null) return loud * 0.5f;
-        float d = Vector3.Distance(e.Position, player.Position);
-        return loud * Math.Clamp(1f - d / 60f, 0.15f, 1f);
+        string name = StepName(feet, out string orElse);
+        Play(name, volume, 1f + Math.Clamp((speed - 3f) * 0.015f, -0.03f, 0.05f), orElse);
     }
 
-    bool OnStone(Vector3 feet)
-        => world.Raycast(feet + new Vector3(0, 0.3f, 0), -Vector3.UnitY, 0.8f, out _, out Collider? hit, c => c.Solid) && hit != null
-           && Surfaces.Parse(hit.SurfaceName, hit.Style) is Surface.Stone or Surface.Rock;
-
-    void Play(string name, float volume, float pitch = 1f)
+    /// <summary>orElse: the set this surface used before it had its own (stone and rock: stepstone, the rest: step).</summary>
+    string StepName(Vector3 feet, out string orElse)
     {
+        bool found = world.Raycast(feet + new Vector3(0, 0.3f, 0), -Vector3.UnitY, 0.8f, out _, out Collider? hit, c => c.Solid) && hit != null;
+        orElse = found && Surfaces.Parse(hit!.SurfaceName, hit.Style) is Surface.Stone or Surface.Rock ? "stepstone" : "step";
+        if (waterLevel is float wl && feet.Y < wl + 0.05f) return "step_water";
+        if (!found) return orElse;
+        return ShotEffects.MaterialOf(hit!) switch
+        {
+            ShotEffects.Material.Wood => "step_wood",
+            ShotEffects.Material.Metal => "step_metal",
+            ShotEffects.Material.Soft when desert => "step_sand",
+            _ => orElse,
+        };
+    }
+
+    /// <summary>Enemies and Wade walking near the player: their footsteps, quieter with distance.</summary>
+    void Walkers()
+    {
+        if (Scene == null) return;
+        foreach (var e in Scene.Entities)
+        {
+            Vector3 feet;
+            if (e is Enemy en && en.IsAlive && !en.IsDown) feet = en.Position;
+            else if (e is WadeNpc w && w.IsAlive) feet = w.Position;
+            else continue;
+            if (!walkers.TryGetValue(e, out var was)) { walkers[e] = (feet, 0f); continue; }
+            float s = was.Stride + new Vector2(feet.X - was.Feet.X, feet.Z - was.Feet.Z).Length();
+            if (s > 0.9f)
+            {
+                s = 0f;
+                if (Vector3.Distance(feet, player.Position) < 25f) Play(StepName(feet, out string orElse), Near(feet, 0.35f, 25f), 1f, orElse);
+            }
+            walkers[e] = (feet, s);
+        }
+    }
+
+    /// <summary>Louder the closer a place is to the player (silent past range).</summary>
+    float Near(Vector3 at, float loud, float range = 60f)
+        => loud * Math.Clamp(1f - Vector3.Distance(at, player.Position) / range, 0.15f, 1f);
+
+    static void Heard(string name) => asked[name] = asked.GetValueOrDefault(name) + 1;
+
+    /// <summary>Play a sound: name's files, else orElse's; nothing if neither has any (a hook waiting for its file).</summary>
+    void Play(string name, float volume, float pitch = 1f, string? orElse = null, bool count = true)
+    {
+        if (count) Heard(name);
+        if (silent) return;
+        if (!sounds.ContainsKey(name) && orElse != null) name = orElse;
         if (!sounds.TryGetValue(name, out var set)) return;   // the beds are music streams, not in here
         int slot = name.GetHashCode() & 15;
         var s = set[next[slot]++ % set.Length];
         SetSoundVolume(s, volume);
-        SetSoundPitch(s, pitch * (0.93f + 0.14f * wobble.NextSingle()));
+        float wob = GunSounds.Contains(name) ? 0.01f : 0.07f;   // one real gun varies by about 1%; steps and cloth far more
+        SetSoundPitch(s, pitch * (1f - wob + 2f * wob * wobble.NextSingle()));
         PlaySound(s);
     }
 
@@ -142,8 +274,9 @@ public sealed class GameAudio : Entity
 
     // ---------------------------------------------------------------- making the sounds
 
-    /// <summary>Every sound: name, how many variants (so repeats don't sound identical), how it's made.</summary>
-    static readonly (string Name, int Variants, Func<int, float[]> Build)[] Table =
+    /// <summary>Every sound: name, how many variants (so repeats don't sound identical), how it's made. Rows with 0 and
+    /// null are hooks waiting for files: silent until Content/Sounds has name_0.wav... (no placeholder noises).</summary>
+    static readonly (string Name, int Variants, Func<int, float[]>? Build)[] Table =
     {
         ("step", 6, s => Footstep(s, 0.09f, 900f)),
         ("stepstone", 4, s => Footstep(s, 0.06f, 2600f)),
@@ -151,14 +284,61 @@ public sealed class GameAudio : Entity
         ("land", 2, s => Thump(s, 0.22f, 70f, 0.7f)),
         ("grab", 3, s => Footstep(s, 0.05f, 3200f, 0.55f)),
         ("climb", 2, s => Whoosh(s, 0.35f, 0.3f)),
-        ("shot", 3, Gunshot),
-        ("enemyshot", 2, s => Lowpass(Gunshot(s), 1800f)),
+        ("shot", 1, Gunshot),
+        ("shot_ak", 1, Gunshot),
+        ("enemyshot", 1, s => Lowpass(Gunshot(s), 1800f)),
         ("hit", 3, s => Thump(s, 0.12f, 110f, 0.8f)),
         ("hurt", 2, s => Thump(s, 0.25f, 55f, 1f)),
         ("pickup", 1, _ => Chime()),
         ("bed_jungle", 1, _ => JungleBed()),
         ("bed_sea", 1, _ => SeaBed()),
+        ("bed_desert", 0, null),
+        ("reload", 0, null),
+        ("reload_ak", 0, null),
+        ("dryfire", 0, null),
+        ("draw", 0, null),
+        ("casing", 0, null),
+        ("whiz", 0, null),
+        ("impact_soft", 0, null),
+        ("impact_stone", 0, null),
+        ("impact_wood", 0, null),
+        ("impact_metal", 0, null),
+        ("grenade_throw", 0, null),
+        ("grenade_bounce", 0, null),
+        ("explosion", 0, null),
+        ("step_sand", 0, null),
+        ("step_wood", 0, null),
+        ("step_metal", 0, null),
+        ("step_water", 0, null),
+        ("scuff", 0, null),
+        ("vault", 0, null),
+        ("leap", 0, null),
+        ("shimmy", 0, null),
+        ("ladder", 0, null),
+        ("pipe", 0, null),
+        ("rope", 0, null),
+        ("cover", 0, null),
+        ("bodyfall", 0, null),
+        ("getup", 0, null),
+        ("death", 0, null),
+        ("enemy_aim", 0, null),
+        ("push", 0, null),
+        ("propfall", 0, null),
+        ("crumble", 0, null),
+        ("checkpoint", 0, null),
+        ("hint", 0, null),
+        ("chapter", 0, null),
     };
+
+    /// <summary>Every sound name the game asks for (scenarios, the MCP's sound_game and sound_install).</summary>
+    public static IEnumerable<string> Names => Table.Select(t => t.Name);
+
+    /// <summary>Gunfire: one sound per gun, never cycled through variants (a gun sounds the same every shot).</summary>
+    public static readonly string[] GunSounds = { "shot", "shot_ak", "enemyshot" };
+
+    /// <summary>How many variants a sound plays through: its files in folder, else the code table's count.</summary>
+    public static int VariantCount(string name, string folder = SoundFolder)
+        => OverrideFiles(folder, name) is { Count: > 0 } files ? files.Count : Table.First(t => t.Name == name).Variants;
 
     /// <summary>
     /// "--sounds folder": writes every sound as a .wav to listen to, and checks each is real audio (no NaN, not
@@ -172,7 +352,7 @@ public sealed class GameAudio : Entity
         {
             if (OverrideFiles(SoundFolder, name) is { Count: > 0 } files)
                 Console.WriteLine($"file {name}: {string.Join(", ", files.Select(Path.GetFileName))} in {SoundFolder} replace the code version");
-            for (int i = 0; i < variants; i++)
+            for (int i = 0; i < variants && build != null; i++)
             {
                 float[] b = build(i + name.Length * 31);
                 float peak = 0f; double sum = 0;
@@ -201,14 +381,24 @@ public sealed class GameAudio : Entity
         return numbered.Count > 0 ? numbered : File.Exists(single) ? new() { single } : new();
     }
 
-    void Make(string name, int variants, Func<int, float[]> build)
+    void Make(string name, int variants, Func<int, float[]>? build)
     {
         var files = OverrideFiles(SoundFolder, name);
+        // Enemy fire is the player's own rifle recording heard from afar: duller (low-passed) and quieter. Close by,
+        // the rifle file itself plays (EnemyShot).
+        if (name == "enemyshot" && files.Count == 0 && OverrideFiles(SoundFolder, "shot_ak") is { Count: > 0 } rifle)
+        {
+            Wave far = LoadWaveFromMemory(".wav", Wav(Lowpass(Samples(File.ReadAllBytes(rifle[0])), 1800f)));
+            sounds[name] = new[] { LoadSoundFromWave(far) };
+            UnloadWave(far);
+            return;
+        }
         if (files.Count > 0) variants = files.Count;
+        else if (build == null) return;   // a hook waiting for its file: silent
         var set = new Sound[variants];
         for (int i = 0; i < variants; i++)
         {
-            Wave w = LoadWaveFromMemory(".wav", files.Count > 0 ? File.ReadAllBytes(files[i]) : Wav(build(i + name.Length * 31)));
+            Wave w = LoadWaveFromMemory(".wav", files.Count > 0 ? File.ReadAllBytes(files[i]) : Wav(build!(i + name.Length * 31)));
             set[i] = LoadSoundFromWave(w);
             UnloadWave(w);
         }
@@ -375,6 +565,32 @@ public sealed class GameAudio : Entity
         Array.Copy(b, o, o.Length);
         for (int i = 0; i < f; i++) { float k = i / (float)f; o[i] = b[i] * k + b[o.Length + i] * (1f - k); }
         return o;
+    }
+
+    /// <summary>A 16-bit PCM .wav's samples, -1..1, its channels averaged to mono (the sound files are written that way).</summary>
+    public static float[] Samples(byte[] wav)
+    {
+        int channels = 1, at = 12;
+        while (at + 8 <= wav.Length)
+        {
+            string id = System.Text.Encoding.ASCII.GetString(wav, at, 4);
+            int size = BitConverter.ToInt32(wav, at + 4);
+            if (id == "fmt ") channels = Math.Max(1, (int)BitConverter.ToInt16(wav, at + 10));
+            if (id == "data")
+            {
+                int frames = Math.Min(size, wav.Length - at - 8) / 2 / channels;
+                var o = new float[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    float sum = 0f;
+                    for (int c = 0; c < channels; c++) sum += BitConverter.ToInt16(wav, at + 8 + (i * channels + c) * 2);
+                    o[i] = sum / channels / 32768f;
+                }
+                return o;
+            }
+            at += 8 + size + (size & 1);
+        }
+        return Array.Empty<float>();
     }
 
     /// <summary>Mono 16-bit WAV bytes (soft-clipped), for raylib to load from memory.</summary>

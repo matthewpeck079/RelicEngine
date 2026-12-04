@@ -166,7 +166,11 @@ public sealed class ShotEffects : Entity
         AddTracer(fx, muzzle + bore * 0.4f * S, end, tracerColor);
         AddCasing(fx, port, bore, right);
         if (hit != null) Impact(end, FaceNormal(hit.Bounds, end), MaterialOf(hit), hit);
+        if (hit != null && MaterialOf(hit) is var m && m != Material.Character) OnSound?.Invoke("impact_" + m.ToString().ToLowerInvariant(), end);
     }
+
+    /// <summary>What made a noise and where (GameAudio listens): bullet impacts by material, brass and grenades bouncing.</summary>
+    public Action<string, Vector3>? OnSound;
 
     void AddFlash(GunFx fx, Vector3 at, Vector3 bore)
     {
@@ -367,8 +371,8 @@ public sealed class ShotEffects : Entity
             else puffs[i] = p;
         }
 
-        StepBits(casings, dt, 0.35f);
-        StepBits(bits, dt, 0.25f);
+        StepBits(casings, dt, 0.35f, "casing");
+        StepBits(bits, dt, 0.25f, null);
 
         for (int i = holes.Count - 1; i >= 0; i--)
         {
@@ -388,7 +392,7 @@ public sealed class ShotEffects : Entity
     }
 
     /// <summary>Brass and chips: fall, bounce on the ground with a clink's worth of energy lost, settle, vanish.</summary>
-    void StepBits(List<Bit> list, float dt, float restitution)
+    void StepBits(List<Bit> list, float dt, float restitution, string? sound)
     {
         for (int i = list.Count - 1; i >= 0; i--)
         {
@@ -398,7 +402,9 @@ public sealed class ShotEffects : Entity
             if (!b.Resting)
             {
                 b.Velocity.Y += GameSettings.Gravity * dt;
+                float fall = -b.Velocity.Y;
                 Vector3 n = Bounce(World, ref b.Position, ref b.Velocity, dt, b.Width * 0.5f, restitution, 0.6f);
+                if (sound != null && n.Y > 0.7f && fall > 1f) OnSound?.Invoke(sound, b.Position);   // a clink each real bounce
                 if (n != Vector3.Zero) b.Spin *= 0.5f;
                 if (n.Y > 0.7f && b.Velocity.LengthSquared() < 0.2f * 0.2f)
                 {
