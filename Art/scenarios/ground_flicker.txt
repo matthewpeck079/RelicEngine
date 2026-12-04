@@ -1,0 +1,33 @@
+# No single-frame flashes on the ground. Faces drawn on top of each other fought for the depth buffer and flashed for
+# a frame at a time: a climbable box's yellow rim was a whole slab whose top lay on the box's top (the high sand
+# walkway went yellow), and every plain box was three cubes 2 mm apart (the far grass striped, the ground went dark).
+# Now the rim is four strips round the edge and a box is one cube with a shade per side (Game/LevelDrawing.cs,
+# NatureRenderer.ShadedBox). strip.Flicker is a strip's worst frame that differs from both neighbours more than they
+# differ from each other (standing still is 0, steady motion below it; before the fix the walkway scored 4.1 and the ground 28.5).
+
+# The sprint along the high walkway, every frame, whole pictures (where the yellow flashed)
+level test_level.json
+at 8 7.25 -132
+face 0 -1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record walkway every 1 full
+hold forward run
+waituntil player.Position.Z < -148.5 4
+release all
+wait 0.3
+stop
+expect strip.Flicker < 2
+
+# Setting off into a jog on the open ground, every frame round the player (where the ground went dark)
+level test_level.json
+at -10 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+record ground every 1
+hold forward
+wait 1.2
+stop
+expect strip.Flicker < 2
+release all

@@ -41,17 +41,32 @@ public static class NatureRenderer
     }
 
     /// <summary>
-    /// raylib's DrawCube is unlit, so fake simple lighting: three slightly different-sized cubes
-    /// so the top, X sides and Z sides each show a different shade.
+    /// A box with a shade per side: the top and bottom its color, the X sides 0.88 of it, the Z sides 0.75.
+    /// One cube with a color per face. (It used to be three cubes 2 mm apart, whose faces fought for the depth
+    /// buffer far off: the big ground boxes flickered in stripes.)
     /// </summary>
     public static void ShadedBox(Aabb box, Color color)
     {
-        const float e = 0.004f;
-        Vector3 c = box.Center;
-        Vector3 s = box.Size;
-        DrawCube(c, s.X, s.Y, s.Z, MathUtil.Shade(color, 0.75f));
-        DrawCube(c, s.X + e, s.Y - e, s.Z - e, MathUtil.Shade(color, 0.88f));
-        DrawCube(c, s.X - e, s.Y + e, s.Z - e, color);
+        Vector3 a = box.Min, b = box.Max;
+        Color x = MathUtil.Shade(color, 0.88f), z = MathUtil.Shade(color, 0.75f);
+        Rlgl.CheckRenderBatchLimit(36);
+        Rlgl.Begin(DrawMode.Triangles);
+        // Each face's corners go round anticlockwise seen from outside, as DrawCube's do (back faces are culled).
+        Face(Vector3.UnitY, color, new(a.X, b.Y, b.Z), new(b.X, b.Y, b.Z), new(b.X, b.Y, a.Z), new(a.X, b.Y, a.Z));
+        Face(-Vector3.UnitY, color, new(a.X, a.Y, a.Z), new(b.X, a.Y, a.Z), new(b.X, a.Y, b.Z), new(a.X, a.Y, b.Z));
+        Face(Vector3.UnitX, x, new(b.X, a.Y, b.Z), new(b.X, a.Y, a.Z), new(b.X, b.Y, a.Z), new(b.X, b.Y, b.Z));
+        Face(-Vector3.UnitX, x, new(a.X, a.Y, a.Z), new(a.X, a.Y, b.Z), new(a.X, b.Y, b.Z), new(a.X, b.Y, a.Z));
+        Face(Vector3.UnitZ, z, new(a.X, a.Y, b.Z), new(b.X, a.Y, b.Z), new(b.X, b.Y, b.Z), new(a.X, b.Y, b.Z));
+        Face(-Vector3.UnitZ, z, new(b.X, a.Y, a.Z), new(a.X, a.Y, a.Z), new(a.X, b.Y, a.Z), new(b.X, b.Y, a.Z));
+        Rlgl.End();
+
+        static void Face(Vector3 n, Color col, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3)
+        {
+            Rlgl.Color4ub(col.R, col.G, col.B, col.A);
+            Rlgl.Normal3f(n.X, n.Y, n.Z);
+            V(p0); V(p1); V(p2); V(p0); V(p2); V(p3);   // no array: this runs for every box, every frame
+            static void V(Vector3 p) => Rlgl.Vertex3f(p.X, p.Y, p.Z);
+        }
     }
 
     // ---------------------------------------------------------------- ancient stonework

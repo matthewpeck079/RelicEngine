@@ -23,7 +23,7 @@ Scenario vault_clamber.txt
    167    2.783s  line 27  release all                        player at 32.00 0.00 124.44, Grounded
    167    2.783s  line 28  wait 0.3                           player at 32.00 0.00 124.44, Grounded
    185    3.083s  line 29  stop thin_vault_side, thin_vault   player at 32.00 0.00 126.16, Grounded
-       strip thin_vault_side.png: 9 rows x 8
+       strip thin_vault_side.png: 9 rows x 8, worst one-frame flash -2.0
        trace thin_vault.csv: 132 frames. Grounded 1.10s -> Vaulting 0.38s -> Grounded 0.72s
        peak 0.44 m above the start, airborne 0.00s, moved 13.15 m across, top speed 8.24 m/s, ended 0 m up
    185    3.083s  line 30  shot thin_vault_after_side         player at 32.00 0.00 126.16, Grounded
@@ -42,7 +42,7 @@ Scenario vault_clamber.txt
    296    4.933s  line 43  wait 0.4                           player at 32.00 0.00 121.32, Grounded
    320    5.333s  line 44  release all                        player at 32.00 0.00 124.44, Grounded
    320    5.333s  line 45  stop thin_vault_behind             player at 32.00 0.00 124.44, Grounded
-       strip thin_vault_behind.png: 8 rows x 8
+       strip thin_vault_behind.png: 8 rows x 8, worst one-frame flash -0.1
    320    5.333s  line 48  set FaceCamera True -> False       player at 32.00 0.00 124.44, Grounded
    320    5.333s  line 49  at 57.5 0.05 22                    player at 57.50 0.05 22.00, Airborne
    321    5.350s  line 50  face 0 1                           player at 57.50 0.05 22.00, Airborne
@@ -60,7 +60,7 @@ Scenario vault_clamber.txt
    454    7.567s  line 62  release all                        player at 57.50 0.76 29.58, Grounded
    454    7.567s  line 63  wait 0.3                           player at 57.50 0.76 29.58, Grounded
    472    7.867s  line 64  stop clamber_auto_side, clamber_auto player at 57.50 0.76 30.48, Grounded
-       strip clamber_auto_side.png: 9 rows x 8
+       strip clamber_auto_side.png: 9 rows x 8, worst one-frame flash -0.4
        trace clamber_auto.csv: 131 frames. Grounded 0.97s -> Vaulting 0.60s -> Grounded 0.62s
        peak 0.76 m above the start, airborne 0.00s, moved 8.48 m across, top speed 7.80 m/s, ended +0.76 m up
    472    7.867s  line 65  set FaceCamera False -> True       player at 57.50 0.76 30.48, Grounded
@@ -78,7 +78,7 @@ Scenario vault_clamber.txt
    588    9.800s  line 77  release all                        player at 57.50 0.76 28.46, Grounded
    588    9.800s  line 78  wait 0.3                           player at 57.50 0.76 28.46, Grounded
    606   10.100s  line 79  stop clamber_auto_behind           player at 57.50 0.76 28.62, Grounded
-       strip clamber_auto_behind.png: 7 rows x 8
+       strip clamber_auto_behind.png: 7 rows x 8, worst one-frame flash -0.2
    606   10.100s  line 82  set FaceCamera True -> False       player at 57.50 0.76 28.62, Grounded
    606   10.100s  line 83  at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
    607   10.117s  line 84  face 0 1                           player at 81.50 0.05 22.00, Airborne
@@ -99,7 +99,7 @@ Scenario vault_clamber.txt
    744   12.400s  line 99  release all                        player at 81.50 1.50 28.48, Grounded
    744   12.400s  line 100 wait 0.4                           player at 81.50 1.50 28.48, Grounded
    768   12.800s  line 101 stop clamber_jump_side, clamber_jump player at 81.50 1.50 28.65, Grounded
-       strip clamber_jump_side.png: 9 rows x 8
+       strip clamber_jump_side.png: 9 rows x 8, worst one-frame flash 0.7
        trace clamber_jump.csv: 141 frames. Grounded 0.98s -> Vaulting 0.95s -> Grounded 0.42s
        peak 1.50 m above the start, airborne 0.00s, moved 6.65 m across, top speed 7.80 m/s, ended +1.50 m up
    768   12.800s  line 102 set FaceCamera False -> True       player at 81.50 1.50 28.65, Grounded
@@ -119,7 +119,7 @@ Scenario vault_clamber.txt
    906   15.100s  line 116 release all                        player at 81.50 1.50 28.48, Grounded
    906   15.100s  line 117 wait 0.3                           player at 81.50 1.50 28.48, Grounded
    924   15.400s  line 118 stop clamber_jump_behind           player at 81.50 1.50 28.65, Grounded
-       strip clamber_jump_behind.png: 9 rows x 8
+       strip clamber_jump_behind.png: 9 rows x 8, worst one-frame flash -0.5
    924   15.400s  line 121 set FaceCamera True -> False       player at 81.50 1.50 28.65, Grounded
    924   15.400s  line 122 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
    925   15.417s  line 123 face 0 1                           player at 87.50 0.05 22.00, Airborne
@@ -139,7 +139,7 @@ Scenario vault_clamber.txt
   1036   17.267s  line 137 release all                        player at 87.50 0.00 27.65, Grounded
   1036   17.267s  line 138 wait 0.3                           player at 87.50 0.00 27.65, Grounded
   1054   17.567s  line 139 stop too_high_side, too_high       player at 87.50 0.00 27.65, Grounded
-       strip too_high_side.png: 7 rows x 8
+       strip too_high_side.png: 7 rows x 8, worst one-frame flash 2.0
        trace too_high.csv: 109 frames. Grounded 0.98s -> Airborne 0.52s -> Grounded 0.32s
        peak 1.11 m above the start, airborne 0.52s, moved 5.65 m across, top speed 12.38 m/s, ended 0 m up
   1054   17.567s  line 140 set FaceCamera False -> True       player at 87.50 0.00 27.65, Grounded
@@ -158,7 +158,7 @@ Scenario vault_clamber.txt
   1166   19.433s  line 153 release all                        player at 87.50 0.00 27.65, Grounded
   1166   19.433s  line 154 wait 0.3                           player at 87.50 0.00 27.65, Grounded
   1184   19.733s  line 155 stop too_high_behind               player at 87.50 0.00 27.65, Grounded
-       strip too_high_behind.png: 7 rows x 8
+       strip too_high_behind.png: 7 rows x 8, worst one-frame flash -0.2
   1184   19.733s  line 159 set FaceCamera True -> False       player at 87.50 0.00 27.65, Grounded
   1184   19.733s  line 160 at -13 3.05 115                    player at -13.00 3.05 115.00, Airborne
   1185   19.750s  line 161 face 0 1                           player at -13.00 3.05 115.00, Airborne
@@ -178,7 +178,7 @@ Scenario vault_clamber.txt
   1302   21.700s  line 175 release all                        player at -13.00 0.00 124.69, Grounded
   1302   21.700s  line 176 wait 0.4                           player at -13.00 0.00 124.69, Grounded
   1326   22.100s  line 177 stop vault_fall_side, vault_fall   player at -13.00 0.00 126.70, Grounded
-       strip vault_fall_side.png: 8 rows x 8
+       strip vault_fall_side.png: 8 rows x 8, worst one-frame flash -0.8
        trace vault_fall.csv: 121 frames. Grounded 0.93s -> Vaulting 0.33s -> Airborne 0.33s -> Grounded 0.42s
        peak 0.34 m above the start, airborne 0.33s, moved 11.70 m across, top speed 7.80 m/s, ended -3.00 m up
   1326   22.100s  line 178 set FaceCamera False -> True       player at -13.00 0.00 126.70, Grounded
@@ -195,7 +195,7 @@ Scenario vault_clamber.txt
   1444   24.067s  line 189 release all                        player at -13.00 0.00 124.69, Grounded
   1444   24.067s  line 190 wait 0.3                           player at -13.00 0.00 124.69, Grounded
   1462   24.367s  line 191 stop vault_fall_behind             player at -13.00 0.00 126.40, Grounded
-       strip vault_fall_behind.png: 8 rows x 8
+       strip vault_fall_behind.png: 8 rows x 8, worst one-frame flash 0.4
 
 Expectations: 58 passed, 0 failed.
 Done.

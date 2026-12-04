@@ -15,7 +15,7 @@ Scenario jump.txt
    121    2.017s  line 16  wait 0.4                           player at 22.55 0.00 30.00, Grounded
    145    2.417s  line 17  release all                        player at 19.61 0.00 30.00, Grounded
    145    2.417s  line 18  stop running_jump, running_jump    player at 19.61 0.00 30.00, Grounded
-       strip running_jump.png: 4 rows x 8
+       strip running_jump.png: 4 rows x 8, worst one-frame flash -1.1
        trace running_jump.csv: 56 frames. Airborne 0.52s -> Grounded 0.42s
        peak 0.98 m above the start, airborne 0.52s, moved 8.05 m across, top speed 9.95 m/s, ended -0.13 m up
 

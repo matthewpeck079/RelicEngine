@@ -11,7 +11,7 @@ Scenario movement_feel.txt
     53    0.883s  line 17  wait 0.1                           player at -10.00 0.13 24.00, Airborne
     84    1.400s  line 18  PASS waituntil player.State == Grounded: 25 frames player at -10.00 0.00 24.00, Grounded
     84    1.400s  line 19  stop stand_jump, stand_jump        player at -10.00 0.00 24.00, Grounded
-       strip stand_jump.png: 2 rows x 8
+       strip stand_jump.png: 2 rows x 8, worst one-frame flash -0.9
        trace stand_jump.csv: 32 frames. Airborne 0.52s -> Grounded 0.02s
        peak 0.98 m above the start, airborne 0.52s, moved 0.00 m across, top speed 0.00 m/s, ended -0.13 m up
     84    1.400s  line 22  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
@@ -61,7 +61,7 @@ Scenario movement_feel.txt
    392    6.533s  line 66  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.46, Grounded
    392    6.533s  line 67  release all                        player at -0.00 2.50 -3.46, Grounded
    392    6.533s  line 68  stop climb                         player at -0.00 2.50 -3.46, Grounded
-       strip climb.png: 5 rows x 8
+       strip climb.png: 5 rows x 8, worst one-frame flash -1.5
 
 Expectations: 13 passed, 0 failed.
 Done.

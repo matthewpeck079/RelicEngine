@@ -17,7 +17,7 @@ Scenario climb_corners.txt
    200    3.333s  line 19  wait 0.4                           player at 0.35 1.30 0.65, Hanging
    224    3.733s  line 20  release all                        player at 0.65 1.30 0.65, Hanging
    224    3.733s  line 21  stop inside, inside_shimmy         player at 0.65 1.30 0.65, Hanging
-       strip inside.png: 6 rows x 8
+       strip inside.png: 6 rows x 8, worst one-frame flash -0.2
        trace inside_shimmy.csv: 142 frames. Hanging 2.37s
        peak 0.00 m above the start, airborne 0.00s, moved 0.55 m across, top speed 0.00 m/s, ended 0 m up
    224    3.733s  line 22  PASS player.State == Hanging       player at 0.65 1.30 0.65, Hanging
@@ -40,7 +40,7 @@ Scenario climb_corners.txt
    406    6.767s  line 41  wait 0.4                           player at 5.80 1.30 0.65, Hanging
    430    7.167s  line 42  release all                        player at 6.65 1.30 -0.20, Hanging
    430    7.167s  line 43  stop outside                       player at 6.65 1.30 -0.20, Hanging
-       strip outside.png: 6 rows x 8
+       strip outside.png: 6 rows x 8, worst one-frame flash 0.0
    430    7.167s  line 44  PASS player.State == Hanging       player at 6.65 1.30 -0.20, Hanging
    430    7.167s  line 45  PASS player.Facing.X ~ -1          player at 6.65 1.30 -0.20, Hanging
    430    7.167s  line 46  PASS player.Position.X ~ 6.652     player at 6.65 1.30 -0.20, Hanging

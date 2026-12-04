@@ -31,7 +31,7 @@ Scenario cover_take.txt
    252    4.200s  line 39  PASS player.Position.Z ~ -9.79     player at -71.15 0.00 -9.79, Grounded
    252    4.200s  line 40  PASS player.full.clip == idle      player at -71.15 0.00 -9.79, Grounded
    252    4.200s  line 41  stop slide                         player at -71.15 0.00 -9.79, Grounded
-       strip slide.png: 7 rows x 8
+       strip slide.png: 7 rows x 8, worst one-frame flash -0.3
    252    4.200s  line 42  release all                        player at -71.15 0.00 -9.79, Grounded
    252    4.200s  line 43  shot at_the_end                    player at -71.15 0.00 -9.79, Grounded
    252    4.200s  line 46  press weapon2                      player at -71.15 0.00 -9.79, Grounded
