@@ -79,6 +79,13 @@ public sealed partial class Player
     /// <summary>How many short climbs between close holds (up, down, across) were made, for scenarios.</summary>
     public int Steps { get; private set; }
 
+    /// <summary>How many leaps round a corner onto the next face (outside or inside) were made, for scenarios.</summary>
+    public int CornerLeaps { get; private set; }
+
+    /// <summary>Where the hanging camera squares up to: the wall, or (a hold in reach round an outside corner) turned
+    /// toward that corner so the hold round it is in view.</summary>
+    public Vector3 HangView { get; private set; } = -Vector3.UnitZ;
+
     /// <summary>The wall gives way under you (a scripted collapse): thrown off whatever you hold, and nothing can be
     /// caught for a moment, so you don't just grab the lower holds of the same wall.</summary>
     public void ShakeOff()
@@ -92,7 +99,8 @@ public sealed partial class Player
     // close holds without a jump, and leaps (a real jump that lands on the hold) to ones further off: toward the stick,
     // after reaching for AutoLeapTime, or at once on jump. Jump + away kicks off the wall, or leaps to a hold behind.
 
-    readonly record struct Hold(Collider C, Vector3 N, Vector3 Hang);
+    // Via: a leap round an outside corner flies by this point (where the two hanging lines meet), not through the wall.
+    readonly record struct Hold(Collider C, Vector3 N, Vector3 Hang, Vector3? Via = null);
 
     // A short scripted move while hanging (corner turn, step, a leap's wind-up, a hop): the body glides there.
     bool moving;
@@ -148,6 +156,12 @@ public sealed partial class Player
             }
         }
         sinceMove += dt;
+        // The camera turns toward an outside corner with a hold round it (the nearer, if both ends have one).
+        HangView = -ledgeNormal;
+        Hold? l = FindCornerLeap(-1f, outsideOnly: true), r = FindCornerLeap(1f, outsideOnly: true);
+        float side0 = l is Hold lh && (r is not Hold rh || Vector3.DistanceSquared(lh.Hang, Position) < Vector3.DistanceSquared(rh.Hang, Position)) ? -1f
+                    : r != null ? 1f : 0f;
+        if (side0 != 0f) HangView = Vector3.Normalize(-ledgeNormal - HangRight * side0 * GameSettings.CornerLeapView);
 
         if (dropRequested)
         {
@@ -214,7 +228,7 @@ public sealed partial class Player
         }
         // (Not "unless the ledge carries on": the shimmy is already blocked here, and a separate stone just past a gap
         // counted as carrying on, so holding toward one 1.2-1.3 m off neither stepped nor leapt.)
-        Reach(FindLeap(along, vertical), dt);
+        Reach(FindLeap(along, vertical) ?? FindCornerLeap(side), dt);
     }
 
     /// <summary>Reach toward a hold (null: stop reaching); held long enough, leap to it.</summary>
@@ -245,6 +259,7 @@ public sealed partial class Player
         {
             if (FindLeap(along, vertical) is Hold sideways) { StartLeap(sideways); return; }
             if (LedgeCarriesOn(MathF.Sign(along), GameSettings.SideJumpShimmyFirst)) return;   // keep shimmying
+            if (FindCornerLeap(MathF.Sign(along)) is Hold round) { StartLeap(round); return; }   // nothing this side: round the corner
         }
         if (TryStartClimbUp()) return;
         if ((vertical > th ? FindLeap(along, vertical) ?? FindUp() : FindUp()) is Hold above) { StartLeap(above); return; }
@@ -270,6 +285,86 @@ public sealed partial class Player
 
     Hold? FindUp() => FindHold(ledgeNormal, 0f, 1f, (u, dv, _) => dv >= GameSettings.JumpUpMin && dv <= GameSettings.JumpUpReach && MathF.Abs(u) <= 0.64f);
     Hold? FindDown() => FindHold(ledgeNormal, 0f, -1f, (u, dv, _) => dv <= -GameSettings.LeapDownMin && dv >= -GameSettings.LeapDownReach && MathF.Abs(u) <= 0.64f);
+
+    /// <summary>
+    /// A leap round a corner onto the next face, the way you push (side: -1 left, +1 right): a hold on the face that
+    /// turns away from you (outside: a tower's corner) or toward you (inside), within CornerLeapReach of the hands
+    /// going round the corner (along this wall, then along that one) and SideJumpRise / SideJumpDrop up or down. Its
+    /// face must have wall under it (as the shimmy's outside turn asks), so a lone stone's end face never counts, and
+    /// the whole flight must be clear. The nearest wins; null when there's none (nothing happens, he keeps his grip).
+    /// </summary>
+    Hold? FindCornerLeap(float side, bool outsideOnly = false)
+    {
+        Vector3 toward = HangRight * side;
+        Hold? best = null;
+        float bestL = float.MaxValue;
+        for (int k = 0; k < (outsideOnly ? 1 : 2); k++)
+        {
+            bool inside = k == 1;
+            Vector3 n2 = inside ? -toward : toward;
+            foreach (var c in world.Colliders)
+            {
+                if (c == Ledge || !IsHold(c, n2)) continue;
+                var b = c.Bounds;
+                float dv = b.Max.Y - GameSettings.HangHandHeight - Position.Y;
+                if (dv > GameSettings.SideJumpRise || dv < -GameSettings.SideJumpDrop) continue;
+                Vector3 hang = HangPosition(c, n2, Position), to = hang - Position;
+                float a = Vector3.Dot(to, toward), across = Vector3.Dot(to, inside ? ledgeNormal : -ledgeNormal);
+                // Ahead of us and round the corner (inside, close to it, the new hang is about level with ours: it's mostly out).
+                if (inside ? a < -0.1f || across < -0.3f : a < 0.2f || across < 0.2f) continue;
+                // The hands' way round: along this face to where the two faces' planes meet, then along that one (the
+                // hangs stand R out from each face: an outside corner's way is that much shorter, an inside one's longer).
+                float off = R + PhysicsWorld.Skin * 2f, reach = a + across + (inside ? 2f * off : -2f * off);
+                if (reach > GameSettings.CornerLeapReach) continue;
+                Vector3 grip = hang + new Vector3(0f, GameSettings.HangHandHeight, 0f) - n2 * (R + 0.1f);
+                if (!world.Raycast(grip + n2 * 0.18f - new Vector3(0f, 0.43f, 0f), -n2, 0.6f, out _, out _, q => q.Solid)) continue;
+                Vector3? via = inside ? null : new Vector3(Position.X, 0f, Position.Z) + toward * a;
+                if (!world.IsBoxFree(hang, R, H) || !LeapClear(hang, via)) continue;
+                if (c.LedgeNormal != Vector3.Zero) reach -= GameSettings.LipPreference;
+                if (reach < bestL) { bestL = reach; best = new Hold(c, n2, hang, via); }
+            }
+        }
+        return best;
+    }
+
+    /// <summary>Every point of the leap from here to `to` (bent round `via`) has room for the body.</summary>
+    bool LeapClear(Vector3 to, Vector3? via)
+    {
+        var (v0, total) = LeapArc(to - Position, via);
+        for (int i = 1; i < 12; i++)
+            if (!world.IsBoxFree(LeapPoint(Position, to, via, v0, total * i / 12f), R, H)) return false;
+        return true;
+    }
+
+    /// <summary>The Roblox climber's startFlight: rise as high as the distance calls for (or just over the hold), under
+    /// one constant gravity, landing exactly on the hold after a short push off. Round a corner the distance is the
+    /// way round it.</summary>
+    static (Vector3 V0, float Total) LeapArc(Vector3 d, Vector3? via)
+    {
+        float across = new Vector2(d.X, d.Z).Length(), g = GameSettings.LeapGravity, tp = GameSettings.LeapPush;
+        if (via is Vector3 q) across = PathLength(Vector3.Zero, d, q);
+        float top = MathF.Max(Math.Clamp(GameSettings.LeapHopPerMeter * across, GameSettings.LeapHopMin, GameSettings.LeapHopMax), d.Y + GameSettings.LeapUpOvershoot);
+        float flight = MathF.Sqrt(2f * top / g) + MathF.Sqrt(2f * (top - d.Y) / g);
+        return ((d + Vector3.UnitY * (0.5f * g * flight * flight)) / (flight + tp / 2f), tp + flight);
+    }
+
+    static float PathLength(Vector3 from, Vector3 to, Vector3 via) =>
+        new Vector2(via.X - from.X, via.Z - from.Z).Length() + new Vector2(to.X - via.X, to.Z - via.Z).Length();
+
+    /// <summary>Where a leap is at time t: the push, then free flight. Bent round `via`, the height is the same and the
+    /// ground track runs to the corner point and then along the next face, at the same pace (never through the wall).</summary>
+    static Vector3 LeapPoint(Vector3 from, Vector3 to, Vector3? via, Vector3 v0, float t)
+    {
+        float tp = GameSettings.LeapPush, g = GameSettings.LeapGravity;
+        Vector3 p = t < tp ? from + v0 * (t * t / (2f * tp)) : from + v0 * (tp / 2f + (t - tp)) - Vector3.UnitY * (0.5f * g * (t - tp) * (t - tp));
+        if (via is not Vector3 q) return p;
+        Vector2 d = new(to.X - from.X, to.Z - from.Z);
+        float f = Math.Clamp(Vector2.Dot(new Vector2(p.X - from.X, p.Z - from.Z), d) / MathF.Max(d.LengthSquared(), 1e-6f), 0f, 1f);
+        float l1 = new Vector2(q.X - from.X, q.Z - from.Z).Length(), s = f * PathLength(from, to, q);
+        Vector3 xz = s <= l1 ? Vector3.Lerp(from, q with { Y = from.Y }, s / MathF.Max(l1, 1e-6f))
+                             : Vector3.Lerp(q with { Y = to.Y }, to, (s - l1) / MathF.Max(PathLength(from, to, q) - l1, 1e-6f));
+        return new Vector3(xz.X, p.Y, xz.Z);
+    }
 
     /// <summary>A hold behind you (across a gap, its face toward you): the nearest, preferring one about level.</summary>
     Hold? FindEject() =>
@@ -475,17 +570,12 @@ public sealed partial class Player
 
     void BeginFlight(Hold h)
     {
-        // The Roblox climber's startFlight: rise as high as the distance calls for (or just over the hold), under one
-        // constant gravity, landing exactly on the hold after a short push off.
         Vector3 d = h.Hang - Position;
-        float across = new Vector2(d.X, d.Z).Length(), g = GameSettings.LeapGravity, tp = GameSettings.LeapPush;
-        float top = MathF.Max(Math.Clamp(GameSettings.LeapHopPerMeter * across, GameSettings.LeapHopMin, GameSettings.LeapHopMax), d.Y + GameSettings.LeapUpOvershoot);
-        float flight = MathF.Sqrt(2f * top / g) + MathF.Sqrt(2f * (top - d.Y) / g);
-        leapV0 = (d + Vector3.UnitY * (0.5f * g * flight * flight)) / (flight + tp / 2f);
+        (leapV0, leapTotal) = LeapArc(d, h.Via);
         leapFrom = Position;
-        leapFlight = flight;
-        leapTotal = tp + flight;
+        leapFlight = leapTotal - GameSettings.LeapPush;
         leapT = 0f;
+        if (Vector3.Dot(h.N, ledgeNormal) < 0.5f && Vector3.Dot(h.N, ledgeNormal) > -0.5f) CornerLeaps++;   // onto the next face
         leapYaw0 = facingYaw;
         leapYaw1 = MathF.Atan2(-h.N.X, -h.N.Z);
         leapHold = h;
@@ -502,16 +592,10 @@ public sealed partial class Player
         var h = leapHold!.Value;
         if (IsDead || h.C.Fallen || Vector3.DistanceSquared(Position, flightPos) > 1e-6f) { leapHold = null; return; }
         leapT = MathF.Min(leapT + dt * (FastClimbing ? GameSettings.FastClimb : 1f), leapTotal);
-        float tp = GameSettings.LeapPush, g = GameSettings.LeapGravity;
-        Vector3 p, v;
-        if (leapT < tp) { p = leapFrom + leapV0 * (leapT * leapT / (2f * tp)); v = leapV0 * (leapT / tp); }
-        else
-        {
-            float f = leapT - tp;
-            p = leapFrom + leapV0 * (tp / 2f + f) - Vector3.UnitY * (0.5f * g * f * f);
-            v = leapV0 - Vector3.UnitY * (g * f);
-        }
-        if (leapT >= leapTotal) p = h.Hang;
+        Vector3 p = leapT >= leapTotal ? h.Hang : LeapPoint(leapFrom, h.Hang, h.Via, leapV0, leapT);
+        float tp = GameSettings.LeapPush;
+        Vector3 v = leapT < tp ? leapV0 * (leapT / tp) : leapV0 - Vector3.UnitY * (GameSettings.LeapGravity * (leapT - tp));
+        if (h.Via != null) { Vector3 step = (p - Position) / MathF.Max(dt, 1e-4f); v.X = step.X; v.Z = step.Z; }   // bent round the corner
         if (!world.IsBoxFree(p, R, H)) { leapHold = null; Velocity = v; regrabCooldown = 0f; return; }   // hit something: just fall
         Position = flightPos = p;
         Velocity = v;

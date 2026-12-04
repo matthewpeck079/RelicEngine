@@ -212,6 +212,8 @@ public static class GameSettings
     public static float SideJumpRise = 0.93f; // ...up to this much higher or lower
     public static float SideJumpDrop = 0.93f;        // ...or lower
     public static float SideJumpShimmyFirst = 0.71f;    // a ledge carrying on this far the way you push is shimmied, not leapt off
+    public static float CornerLeapReach = 2.5f;      // round a corner onto the next face: hands this far apart going round it (along, then across)
+    public static float CornerLeapView = 0.8f;       // hanging with a hold round an outside corner, the camera turns this much toward it (0.8: ~39 deg)
     public static float LeapMinDistance = 0.54f;        // closer holds are shimmied or stepped to
     public static float LeapAimCone = 60f;              // degrees off the stick a hold can be and still be leapt to
     public static float LeapAimWeight = 3f;             // how much being off the stick counts against a hold (0 = nearest wins)

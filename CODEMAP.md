@@ -477,7 +477,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Levels, StartLevel, WindowTitle
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/LauncherScene.cs, Program.cs
 
-### Game/GameScene.cs (1052 lines)
+### Game/GameScene.cs (1053 lines)
 - class **GameScene**: Loads a level file, spawns the player and treasure, draws world + HUD.
 - methods: FromRecording, Load, TestCameraFace, ShotTurn, ShotAt, SetLook, SetAmbience, Update, Draw, StateHash, Unload
 - settings: AimCameraDistance, AimFov, AimLookSensitivity, AimShoulderOffset, CameraAutoTurn, CameraAutoTurnDelay, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFov, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraMaxDistance, CameraMaxPitch, CameraMinDistance, CameraMinPitch, CameraSprintPullBack, CameraZoomStep, ... (54)
@@ -488,7 +488,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
-### Game/GameSettings.cs (455 lines)
+### Game/GameSettings.cs (457 lines)
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (73)
 
@@ -620,13 +620,13 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, PlayerHeight, ShotForgiveness, WeaponSwitchDelay
 - used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
 
-### Game/PlayerTraversal.cs (926 lines)
+### Game/PlayerTraversal.cs (1010 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
 - enum **Kinds**
 - class **Player**: Uncharted-style moves beyond ledges: leaping sideways or backwards off a ledge, climbing pipes and ladders, swinging on bars and ropes.
 - record **struct**
 - methods: From, ShakeOff
-- settings: AutoLeapTime, ChainDelay, ClimbHoldTime, CornerProbe, CornerTime, EjectAnticipation, EjectCarryTime, EjectOut, EjectReach, EjectUp, FastClimb, FastShimmy, GrabSnapTime, Gravity, HangHandHeight, JumpUpMin, JumpUpReach, LeapAimCone, LeapAimWeight, LeapAnticipation, LeapDownMin, LeapDownReach, LeapGravity, LeapHopMax, LeapHopMin, ... (72)
+- settings: AutoLeapTime, ChainDelay, ClimbHoldTime, CornerLeapReach, CornerLeapView, CornerProbe, CornerTime, EjectAnticipation, EjectCarryTime, EjectOut, EjectReach, EjectUp, FastClimb, FastShimmy, GrabSnapTime, Gravity, HangHandHeight, JumpUpMin, JumpUpReach, LeapAimCone, LeapAimWeight, LeapAnticipation, LeapDownMin, LeapDownReach, LeapGravity, ... (74)
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, ... (62)
 
 ### Game/PlayerVault.cs (272 lines)
@@ -901,7 +901,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
 - **Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter)**: AutoClamberHeight, ClamberHeight, VaultMaxDepth, ClamberMinDepth, VaultFaceDot, VaultReach, VaultReachPerSpeed, AutoReachWalk, AutoReachRun, AutoRunSpeed, AutoPushTime, AutoMinPush, VaultMinSpeed, VaultMaxSpeed, VaultClear, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDrop, ClamberTimeLow, ClamberTimeHigh, ClamberStandIn, LandingSoftSpeed, LandingHardSpeed, LandingMinTime, LandingMaxTime, LandingSpeedFactor, TurnSharpness, LeanAmount, JumpVelocity, JumpGravity, JumpCarry, Gravity, MaxFallSpeed, GroundStickVelocity, CoyoteTime, ApexFloat, ApexBand, LedgeAssist, LedgeAssistRange, RollSpeed, JumpBufferTime
 - **Climbing (ledges)**: LedgeGrabMinHeight, LedgeGrabMaxHeight, LedgeGrabReach, LedgeGrabMaxUpwardSpeed, HangHandHeight, LedgeEdgeMargin, ShimmySpeed, ShimmyAcceleration, ShimmyStepTolerance, StickThreshold, GrabSnapTime, ClimbUpTime, ClimbHoldTime, ClimbUpInset, LedgeRegrabCooldown, RegrabDelay, LedgeDropPush, LedgeHopRegrabDelay, LedgeLostRegrabDelay, SameLedgeBlock, ShakeOffPush, ShakeOffRegrab, CornerProbe, CornerTime
-- **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime
+- **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, CornerLeapReach, CornerLeapView, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime
 - **Traversal: pipes, ladders, swing bars and ropes**: LeapLockTime, PoleSideJump, PoleSideJumpUp, PoleGap, PoleClimbSpeed, PoleSlideSpeed, PoleHopVelocity, SwingGrabReach, SwingBodyLength, SwingPump, SwingDamping, SwingMaxAngle, SwingLaunchForward, SwingLaunchUp, SwingRegrabCooldown
 - **Crumbling and collapses (scripted climbing moments)**: CrumbleAfterDelay, CrumbleHoldDelay, CollapseWarning, CollapseStagger, CrumbleGravity, CrumbleShake, MaxDebris
 - **Ledge lips (the stone edge sticking out of a climbable wall that you hang from)**: LipDepth, LipHeight, LipSpacing, LipClearBelow, LipMinLength, LipPreference
