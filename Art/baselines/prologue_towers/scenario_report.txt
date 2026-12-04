@@ -1,0 +1,47 @@
+Scenario prologue_towers.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
+    31    0.517s  line 6   at 0 3 -32                         player at 0.00 3.00 -32.00, Airborne
+    32    0.533s  line 7   face 0 1                           player at 0.00 3.00 -32.00, Airborne
+    32    0.533s  line 8   camera 0 0.12                      player at 0.00 3.00 -32.00, Airborne
+    52    0.867s  line 9   wait 4                             player at 0.00 1.32 -32.00, Airborne
+   292    4.867s  line 10  shot tower1_south                  player at 0.00 0.40 -32.00, Grounded
+   292    4.867s  line 11  at 28 3 -1                         player at 28.00 3.00 -1.00, Airborne
+   293    4.883s  line 12  face -1 0                          player at 28.00 3.00 -1.00, Airborne
+   293    4.883s  line 13  camera 0 0.12                      player at 28.00 3.00 -1.00, Airborne
+   313    5.217s  line 14  wait 4                             player at 28.00 1.32 -1.00, Airborne
+   553    9.217s  line 15  shot tower1_east                   player at 28.00 0.00 -1.00, Grounded
+   553    9.217s  line 16  at 0 3 24                          player at 0.00 3.00 24.00, Airborne
+   554    9.233s  line 17  face 0 -1                          player at 0.00 3.00 24.00, Airborne
+   554    9.233s  line 18  camera 0 0.12                      player at 0.00 3.00 24.00, Airborne
+   574    9.567s  line 19  wait 4                             player at 0.00 1.32 24.00, Airborne
+   814   13.567s  line 20  shot tower1_north                  player at 0.00 0.00 24.00, Grounded
+   814   13.567s  line 21  at -28 3 0                         player at -28.00 3.00 0.00, Airborne
+   815   13.583s  line 22  face 1 0                           player at -28.00 3.00 0.00, Airborne
+   815   13.583s  line 23  camera 0 0.12                      player at -28.00 3.00 0.00, Airborne
+   835   13.917s  line 24  wait 4                             player at -28.00 1.32 0.00, Airborne
+  1075   17.917s  line 25  shot tower1_west                   player at -28.00 0.00 0.00, Grounded
+  1075   17.917s  line 27  set Gravity -22 -> 0               player at -28.00 0.00 0.00, Grounded
+  1075   17.917s  line 28  set JumpGravity -30 -> 0           player at -28.00 0.00 0.00, Grounded
+  1075   17.917s  line 29  at -5.5 4.8 -9                     player at -5.50 4.80 -9.00, Airborne
+  1076   17.933s  line 30  face 0 1                           player at -5.50 4.80 -9.00, Airborne
+  1076   17.933s  line 31  camera 0 0.05 3                    player at -5.50 4.80 -9.00, Airborne
+  1096   18.267s  line 32  wait 4                             player at -5.50 4.80 -9.00, Airborne
+  1336   22.267s  line 33  shot tower1_hole_low               player at -5.50 4.80 -9.00, Airborne
+  1336   22.267s  line 34  at 3 13.6 -9                       player at 3.00 13.60 -9.00, Airborne
+  1337   22.283s  line 35  face 0 1                           player at 3.00 13.60 -9.00, Airborne
+  1337   22.283s  line 36  camera 0 0.05 3                    player at 3.00 13.60 -9.00, Airborne
+  1357   22.617s  line 37  wait 4                             player at 3.00 13.60 -9.00, Airborne
+  1597   26.617s  line 38  shot tower1_hole_mid               player at 3.00 13.60 -9.00, Airborne
+  1597   26.617s  line 39  at -5 32 -11                       player at -5.00 32.00 -11.00, Airborne
+  1598   26.633s  line 40  face 0 1                           player at -5.00 32.00 -11.00, Airborne
+  1598   26.633s  line 41  camera 0 0.05 4                    player at -5.00 32.00 -11.00, Airborne
+  1618   26.967s  line 42  wait 4                             player at -5.00 32.00 -11.00, Airborne
+  1858   30.967s  line 43  shot tower1_blast                  player at -5.00 32.00 -11.00, Airborne
+  1858   30.967s  line 44  at 11 28 -1.44                     player at 11.00 28.00 -1.44, Airborne
+  1859   30.983s  line 45  face -1 0                          player at 11.00 28.00 -1.44, Airborne
+  1859   30.983s  line 46  camera 0 0.05 5                    player at 11.00 28.00 -1.44, Airborne
+  1879   31.317s  line 47  wait 4                             player at 11.00 28.00 -1.44, Airborne
+  2119   35.317s  line 48  shot tower1_stones                 player at 11.00 28.00 -1.44, Airborne
+
+Done.

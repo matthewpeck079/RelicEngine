@@ -1,45 +1,95 @@
 Scenario port_prologue_climb.txt
 
-    31    0.517s  line 4   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
-    31    0.517s  line 6   at 13.2 2.21 -1.26                 player at 13.20 2.21 -1.26, Airborne
-    32    0.533s  line 7   face -1 0                          player at 13.20 2.21 -1.26, Airborne
-    32    0.533s  line 8   camera 0                           player at 13.20 2.21 -1.26, Airborne
-    52    0.867s  line 9   wait 0.3                           player at 13.20 2.20 -1.26, Grounded
-    70    1.167s  line 10  hold forward                       player at 13.20 2.20 -1.26, Grounded
-    71    1.183s  line 11  press jump                         player at 13.19 2.20 -1.26, Grounded
-    83    1.383s  line 12  waitfor Hanging: 11 frames         player at 12.79 2.84 -1.26, Hanging
-    83    1.383s  line 13  release all                        player at 12.79 2.84 -1.26, Hanging
-    83    1.383s  line 14  PASS player.State == Hanging       player at 12.79 2.84 -1.26, Hanging
-    83    1.383s  line 15  shot ledge_hang                    player at 12.79 2.84 -1.26, Hanging
-    83    1.383s  line 16  hold forward                       player at 12.79 2.84 -1.26, Hanging
-    84    1.400s  line 17  press jump                         player at 12.79 2.84 -1.26, Hanging
-   133    2.217s  line 18  PASS waituntil player.State == Grounded: 48 frames player at 11.98 4.54 -1.26, Grounded
-   133    2.217s  line 19  release all                        player at 11.98 4.54 -1.26, Grounded
-   133    2.217s  line 20  wait 0.3                           player at 11.98 4.54 -1.26, Grounded
-   151    2.517s  line 21  PASS player.Position.Y ~ 4.5       player at 11.98 4.54 -1.26, Grounded
-   151    2.517s  line 22  shot annex_roof                    player at 11.98 4.54 -1.26, Grounded
-   151    2.517s  line 24  at 8.64 4.52 -3.4                  player at 8.64 4.52 -3.40, Airborne
-   152    2.533s  line 25  face 0 -1                          player at 8.64 4.54 -3.40, Grounded
-   152    2.533s  line 26  camera 0                           player at 8.64 4.54 -3.40, Grounded
-   172    2.867s  line 27  wait 0.3                           player at 8.64 4.54 -3.40, Grounded
-   190    3.167s  line 28  hold forward                       player at 8.64 4.54 -3.40, Grounded
-   201    3.350s  line 29  waitfor OnPole: 10 frames          player at 8.64 4.54 -3.82, OnPole
-   201    3.350s  line 30  PASS player.State == OnPole        player at 8.64 4.54 -3.82, OnPole
-   526    8.767s  line 31  PASS waituntil player.State == Grounded: 325 frames player at 8.64 14.26 -5.01, Grounded
-   526    8.767s  line 32  release all                        player at 8.64 14.26 -5.01, Grounded
-   526    8.767s  line 33  wait 0.3                           player at 8.64 14.26 -5.01, Grounded
-   544    9.067s  line 34  PASS player.Position.Y ~ 14.2      player at 8.64 14.26 -5.01, Grounded
-   544    9.067s  line 35  shot ladder_top                    player at 8.64 14.26 -5.01, Grounded
-   544    9.067s  line 40  at 7.52 14.27 -5.6                 player at 7.52 14.27 -5.60, Airborne
-   545    9.083s  line 41  face 0 1                           player at 7.52 14.27 -5.60, Airborne
-   545    9.083s  line 42  camera 0                           player at 7.52 14.27 -5.60, Airborne
-   565    9.417s  line 43  wait 0.3                           player at 7.52 14.26 -5.44, OnPole
-   583    9.717s  line 44  hold forward                       player at 7.52 14.26 -5.44, OnPole
-   584    9.733s  line 45  waitfor OnPole: 0 frames           player at 7.52 14.26 -5.44, OnPole
-   584    9.733s  line 46  PASS player.State == OnPole        player at 7.52 14.26 -5.44, OnPole
-  1048   17.467s  line 47  PASS waituntil player.State == Grounded: 464 frames player at 8.32 27.18 -4.20, Grounded
-  1048   17.467s  line 48  PASS player.Position.Y ~ 27.2      player at 8.32 27.18 -4.20, Grounded
-  1048   17.467s  line 49  shot pipe_top                      player at 8.32 27.18 -4.20, Grounded
+    31    0.517s  line 6   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
+    31    0.517s  line 10  at 13.9 0.95 -13                   player at 13.90 0.95 -13.00, Airborne
+    32    0.533s  line 11  face 0 1                           player at 13.90 0.95 -13.00, Airborne
+    32    0.533s  line 12  camera 0 0.2                       player at 13.90 0.95 -13.00, Airborne
+    52    0.867s  line 13  wait 0.5                           player at 13.90 0.94 -13.00, Grounded
+    82    1.367s  line 14  PASS player.State == Grounded      player at 13.90 0.94 -13.00, Grounded
+    82    1.367s  line 15  PASS player.Position.Y ~ 0.9       player at 13.90 0.94 -13.00, Grounded
+    82    1.367s  line 16  shot look_from_yard                player at 13.90 0.94 -13.00, Grounded
+    82    1.367s  line 17  camera 0                           player at 13.90 0.94 -13.00, Grounded
+   102    1.700s  line 18  hold forward                       player at 13.90 0.94 -13.00, Grounded
+   200    3.333s  line 19  PASS waituntil player.Position.Z > -4.7: 97 frames player at 13.90 0.94 -4.66, Grounded
+   200    3.333s  line 20  press jump                         player at 13.90 0.94 -4.66, Grounded
+   241    4.017s  line 21  PASS waituntil player.Position.Y > 2.0: 40 frames player at 13.90 2.01 -3.18, Vaulting
+   272    4.533s  line 22  PASS waituntil player.Position.Z > -1.4: 31 frames player at 13.90 2.20 -1.38, Grounded
+   272    4.533s  line 23  release all                        player at 13.90 2.20 -1.38, Grounded
+   272    4.533s  line 24  wait 0.4                           player at 13.90 2.20 -1.38, Grounded
+   296    4.933s  line 25  PASS player.State == Grounded      player at 13.90 2.20 -0.12, Grounded
+   296    4.933s  line 26  PASS player.Position.Y ~ 2.2       player at 13.90 2.20 -0.12, Grounded
+   296    4.933s  line 28  face -1 0                          player at 13.90 2.20 -0.12, Grounded
+   296    4.933s  line 29  camera 0 0.25                      player at 13.90 2.20 -0.12, Grounded
+   316    5.267s  line 30  wait 0.3                           player at 13.90 2.20 -0.12, Grounded
+   334    5.567s  line 31  shot look_from_crate               player at 13.90 2.20 -0.12, Grounded
+   334    5.567s  line 32  camera 0                           player at 13.90 2.20 -0.12, Grounded
+   354    5.900s  line 33  hold forward                       player at 13.90 2.20 -0.12, Grounded
+   355    5.917s  line 34  press jump                         player at 13.90 2.20 -0.12, Grounded
+   367    6.117s  line 35  waitfor Hanging: 11 frames         player at 12.79 2.84 -0.12, Hanging
+   367    6.117s  line 36  release all                        player at 12.79 2.84 -0.12, Hanging
+   367    6.117s  line 37  PASS player.State == Hanging       player at 12.79 2.84 -0.12, Hanging
+   367    6.117s  line 38  shot ledge_hang                    player at 12.79 2.84 -0.12, Hanging
+   367    6.117s  line 39  hold forward                       player at 12.79 2.84 -0.12, Hanging
+   368    6.133s  line 40  press jump                         player at 12.79 2.84 -0.12, Hanging
+   417    6.950s  line 41  PASS waituntil player.State == Grounded: 48 frames player at 11.98 4.54 -0.12, Grounded
+   417    6.950s  line 42  release all                        player at 11.98 4.54 -0.12, Grounded
+   417    6.950s  line 43  wait 0.3                           player at 11.98 4.54 -0.12, Grounded
+   435    7.250s  line 44  PASS player.Position.Y ~ 4.54      player at 11.98 4.54 -0.12, Grounded
+   435    7.250s  line 45  shot annex_roof                    player at 11.98 4.54 -0.12, Grounded
+   435    7.250s  line 47  at 8.64 4.56 -3.4                  player at 8.64 4.56 -3.40, Airborne
+   436    7.267s  line 48  face 0 -1                          player at 8.64 4.56 -3.40, Airborne
+   436    7.267s  line 49  camera 0 0.3                       player at 8.64 4.56 -3.40, Airborne
+   456    7.600s  line 50  wait 0.3                           player at 8.64 4.55 -3.82, OnPole
+   474    7.900s  line 51  shot look_from_annex_roof          player at 8.64 4.55 -3.82, OnPole
+   474    7.900s  line 52  camera 0                           player at 8.64 4.55 -3.82, OnPole
+   494    8.233s  line 53  hold forward                       player at 8.64 4.55 -3.82, OnPole
+   495    8.250s  line 54  waitfor OnPole: 0 frames           player at 8.64 4.55 -3.82, OnPole
+   495    8.250s  line 55  PASS player.State == OnPole        player at 8.64 4.55 -3.82, OnPole
+   819   13.650s  line 56  PASS waituntil player.State == Grounded: 324 frames player at 8.64 14.26 -5.01, Grounded
+   819   13.650s  line 57  release all                        player at 8.64 14.26 -5.01, Grounded
+   819   13.650s  line 58  wait 0.3                           player at 8.64 14.26 -5.01, Grounded
+   837   13.950s  line 59  PASS player.Position.Y ~ 14.26     player at 8.64 14.26 -5.01, Grounded
+   837   13.950s  line 60  shot ladder_top                    player at 8.64 14.26 -5.01, Grounded
+   837   13.950s  line 63  at 8.3 14.3 -5.6                   player at 8.30 14.30 -5.60, Airborne
+   838   13.967s  line 64  face -0.6 0.8                      player at 8.30 14.30 -5.60, Airborne
+   838   13.967s  line 65  camera 0 0.35                      player at 8.30 14.30 -5.60, Airborne
+   858   14.300s  line 66  wait 0.3                           player at 8.30 14.26 -5.60, Grounded
+   876   14.600s  line 67  shot look_from_ladder_top          player at 8.30 14.26 -5.60, Grounded
+   876   14.600s  line 68  at 7.52 14.3 -5.6                  player at 7.52 14.30 -5.60, Airborne
+   877   14.617s  line 69  face 0 1                           player at 7.52 14.30 -5.44, OnPole
+   877   14.617s  line 70  camera 0                           player at 7.52 14.30 -5.44, OnPole
+   897   14.950s  line 71  wait 0.3                           player at 7.52 14.30 -5.44, OnPole
+   915   15.250s  line 72  hold forward                       player at 7.52 14.30 -5.44, OnPole
+   916   15.267s  line 73  waitfor OnPole: 0 frames           player at 7.52 14.30 -5.44, OnPole
+   916   15.267s  line 74  PASS player.State == OnPole        player at 7.52 14.30 -5.44, OnPole
+  1376   22.933s  line 75  PASS waituntil player.State == Grounded: 460 frames player at 8.02 27.19 -4.23, Grounded
+  1376   22.933s  line 76  release all                        player at 8.02 27.19 -4.23, Grounded
+  1376   22.933s  line 77  wait 0.3                           player at 8.02 27.19 -4.23, Grounded
+  1394   23.233s  line 78  PASS player.Position.Y ~ 27.2      player at 8.02 27.18 -4.23, Grounded
+  1394   23.233s  line 79  shot pipe_top                      player at 8.02 27.18 -4.23, Grounded
+  1394   23.233s  line 82  at 8.6 27.2 -1.44                  player at 8.60 27.20 -1.44, Airborne
+  1395   23.250s  line 83  face -1 0                          player at 8.60 27.20 -1.44, Airborne
+  1395   23.250s  line 84  camera 0 0.45                      player at 8.60 27.20 -1.44, Airborne
+  1415   23.583s  line 85  wait 0.3                           player at 8.23 27.68 -1.44, Hanging
+  1433   23.883s  line 86  shot look_from_balcony             player at 8.23 27.68 -1.44, Hanging
+  1433   23.883s  line 87  camera 0                           player at 8.23 27.68 -1.44, Hanging
+  1453   24.217s  line 88  hold forward                       player at 8.23 27.68 -1.44, Hanging
+  1454   24.233s  line 89  press jump                         player at 8.23 27.68 -1.44, Hanging
+  1455   24.250s  line 90  waitfor Hanging: 0 frames          player at 8.23 27.68 -1.44, Hanging
+  1455   24.250s  line 91  PASS player.State == Hanging       player at 8.23 27.68 -1.44, Hanging
+  1455   24.250s  line 92  PASS player.Position.Y ~ 27.68     player at 8.23 27.68 -1.44, Hanging
+  1633   27.217s  line 93  PASS waituntil player.Position.Y > 31: 178 frames player at 8.23 31.01 -1.44, Airborne
+  1642   27.367s  line 94  PASS waituntil player.State == Hanging: 9 frames player at 8.23 30.99 -1.44, Hanging
+  1642   27.367s  line 95  PASS player.Position.Y ~ 30.99     player at 8.23 30.99 -1.44, Hanging
+  1642   27.367s  line 96  shot stones_halfway                player at 8.23 30.99 -1.44, Hanging
+  1921   32.017s  line 97  PASS waituntil player.State == Grounded: 279 frames player at 7.42 36.00 -1.44, Grounded
+  1921   32.017s  line 98  release all                        player at 7.42 36.00 -1.44, Grounded
+  1921   32.017s  line 99  wait 0.3                           player at 7.42 36.00 -1.44, Grounded
+  1939   32.317s  line 100 PASS player.Position.Y ~ 36.0      player at 7.42 36.00 -1.44, Grounded
+  1939   32.317s  line 102 face 1 0                           player at 7.42 36.00 -1.44, Grounded
+  1939   32.317s  line 103 camera 0 0.25                      player at 7.42 36.00 -1.44, Grounded
+  1959   32.650s  line 104 wait 0.3                           player at 7.42 36.00 -1.44, Grounded
+  1977   32.950s  line 105 shot roof_view                     player at 7.42 36.00 -1.44, Grounded
 
-Expectations: 9 passed, 0 failed.
+Expectations: 23 passed, 0 failed.
 Done.

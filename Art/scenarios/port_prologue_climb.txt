@@ -1,12 +1,35 @@
-# The Prologue's climb up the tower, leg by leg, as the Roblox level lays it out (Art/port_roblox_level.py):
-# crate -> the shiny ledge onto the annex roof (4.5 m), the ladder up to the 2nd floor (14.2 m), the drainpipe to the
-# top floor (27.2 m). Each leg starts where the last one ends.
+# The Prologue's climb up the tower, leg by leg (Art/port_roblox_level.py + Art/port_prologue_edits.py):
+# crate -> the annex roof's edge (4.5 m), the service ladder up the shaft (14.2 m), the drainpipe to the balcony
+# (27.2 m), then the broken stones up the east pier to the roof (36.0 m). Every hold has the same look: a pale chipped
+# top and a worn yellow edge (the ladder and the pipe are painted the same yellow). Each leg starts where the last one
+# ends, and at each stop a shot from the player's camera looks at the next hold.
 level prologue.json
-# 1. From the climbing crate's top, jump to the shiny ledge and pull up onto the annex.
-at 13.2 2.21 -1.26
-face -1 0
+# 0. Coming round the tower's east side (Wade: "East side..."): the crates and the annex edge above them, ahead. From
+#    here on it's all played with the controls: walk to the crates, jump onto the first (1.2 m), walk onto the climbing
+#    crate. (The yard's ground is the station's pad at 0.9 m, which the crates and buildings were built for.)
+at 13.9 0.95 -13
+face 0 1
+camera 0 0.2
+wait 0.5
+expect player.State == Grounded
+expect player.Position.Y ~ 0.9 0.05
+shot look_from_yard
 camera 0
+hold forward
+waituntil player.Position.Z > -4.7 4
+press jump
+waituntil player.Position.Y > 2.0 3
+waituntil player.Position.Z > -1.4 3
+release all
+wait 0.4
+expect player.State == Grounded
+expect player.Position.Y ~ 2.2 0.05
+# 1. From the climbing crate's top, jump to the annex roof's edge and pull up.
+face -1 0
+camera 0 0.25
 wait 0.3
+shot look_from_crate
+camera 0
 hold forward
 press jump
 waitfor hanging 2
@@ -18,26 +41,31 @@ press jump
 waituntil player.State == Grounded 3
 release all
 wait 0.3
-expect player.Position.Y ~ 4.5 0.15
+expect player.Position.Y ~ 4.54 0.15
 shot annex_roof
-# 2. The ladder from the annex roof up to the second floor.
-at 8.64 4.52 -3.4
+# 2. The ladder from the annex roof up the shaft to the second floor.
+at 8.64 4.56 -3.4
 face 0 -1
-camera 0
+camera 0 0.3
 wait 0.3
+shot look_from_annex_roof
+camera 0
 hold forward
 waitfor onpole 2
 expect player.State == OnPole
 waituntil player.State == Grounded 10
 release all
 wait 0.3
-expect player.Position.Y ~ 14.2 0.2
+expect player.Position.Y ~ 14.26 0.2
 shot ladder_top
-# 3. The drainpipe (just left of the ladder's top), held up to its top and over onto the 6th-floor balcony (27.18 m).
-#    The tower's corner pier stands right over the pipe's top: climbing straight off would land inside it, so the
-#    Climb slice's pole-top reach slides the climb-off sideways to the balcony (Roblox's pole -> ledge reach).
-#    Holding forward the whole way is all it takes.
-at 7.52 14.27 -5.6
+# 3. The drainpipe (just left of the ladder's top), held up to its top and over onto the balcony (27.2 m). The tower's
+#    corner pier stands right over the pipe's top, so the pole-top reach slides the climb-off sideways to the balcony.
+at 8.3 14.3 -5.6
+face -0.6 0.8
+camera 0 0.35
+wait 0.3
+shot look_from_ladder_top
+at 7.52 14.3 -5.6
 face 0 1
 camera 0
 wait 0.3
@@ -45,5 +73,33 @@ hold forward
 waitfor onpole 2
 expect player.State == OnPole
 waituntil player.State == Grounded 14
+release all
+wait 0.3
 expect player.Position.Y ~ 27.2 0.2
 shot pipe_top
+# 4. The broken stones up the east pier, 1.1 m apart, to the roof: hold up into the wall and the climber goes stone to
+#    stone (a leap up each time) and pulls up onto the pier's top, through the gap broken in the cornice.
+at 8.6 27.2 -1.44
+face -1 0
+camera 0 0.45
+wait 0.3
+shot look_from_balcony
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+expect player.Position.Y ~ 27.68 0.05
+waituntil player.Position.Y > 31 6
+waituntil player.State == Hanging 2
+expect player.Position.Y ~ 30.99 0.05
+shot stones_halfway
+waituntil player.State == Grounded 12
+release all
+wait 0.3
+expect player.Position.Y ~ 36.0 0.05
+# The top: the whole yard, the war zone and the desert from 36 m up.
+face 1 0
+camera 0 0.25
+wait 0.3
+shot roof_view

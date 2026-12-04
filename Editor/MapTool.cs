@@ -123,6 +123,9 @@ public static class MapTool
         public readonly List<float> ClimbBase = new();  // ...and where that climbable thing starts (its foot)
         public How[] Reach = Array.Empty<How>();
         public List<int>[] Columns = Array.Empty<List<int>>();
+        public readonly List<(int From, int To)> Links = new();   // climbs that skip the ground between: ladders, pipes, chains of holds
+        public readonly Dictionary<long, Vector3> Via = new();    // ...and what to head for to start one (the foot, the first hold)
+        public static long Pair(int a, int b) => ((long)a << 32) | (uint)b;
         public Vector2 Centre(int col) => new(X0 + (col % NX + 0.5f) * Cell, Z0 + (col / NX + 0.5f) * Cell);
         public Vector3 Position(int node) { var c = Centre(Col[node]); return new Vector3(c.X, H[node], c.Y); }
 
@@ -225,8 +228,90 @@ public static class MapTool
         }
         AddRims(g, world, floor, R, H);
         MarkHolds(g, world);
+        AddLinks(g, level, world);
         g.Reach = new How[g.H.Count];
         return g;
+    }
+
+    /// <summary>
+    /// Climbs from one place to stand to another with nothing to stand on between (Grid.Links): a ladder or drainpipe,
+    /// from beside its foot to beside its top; and a chain of holds (small climbable stones sticking out of a wall, each
+    /// within a leap up of the last), from the ground a standing jump catches its lowest hold from to the top its highest
+    /// hold is flush with. The flow bot climbs a chain by holding up into the wall and jumping, so chains go up.
+    /// </summary>
+    static void AddLinks(Grid g, LevelData level, PhysicsWorld world)
+    {
+        IEnumerable<int> Near(Aabb b, float near, float y0, float y1)
+        {
+            int x0 = Math.Max(0, (int)MathF.Floor((b.Min.X - near - g.X0) / g.Cell)), x1 = Math.Min(g.NX - 1, (int)MathF.Floor((b.Max.X + near - g.X0) / g.Cell));
+            int z0 = Math.Max(0, (int)MathF.Floor((b.Min.Z - near - g.Z0) / g.Cell)), z1 = Math.Min(g.NZ - 1, (int)MathF.Floor((b.Max.Z + near - g.Z0) / g.Cell));
+            for (int cz = z0; cz <= z1; cz++)
+                for (int cx = x0; cx <= x1; cx++)
+                    foreach (int n in g.Columns[cz * g.NX + cx])
+                        if (g.H[n] >= y0 && g.H[n] <= y1) yield return n;
+        }
+        void Link(IEnumerable<int> from, IEnumerable<int> to, Func<int, Vector3> via)
+        {
+            var tops = to.ToList();
+            foreach (int a in from)
+                foreach (int b in tops)
+                    if (a != b) { g.Links.Add((a, b)); g.Via[Grid.Pair(a, b)] = via(a); }
+        }
+
+        foreach (var box in level.Boxes)
+        {
+            if (!(box.Style is "ladder" or "pipe")) continue;
+            var b = box.Bounds();
+            // Head for the side of it a body fits up all the way to the top (a balcony can overhang another side).
+            var foot = new Vector3(b.Center.X, b.Min.Y, b.Center.Z);
+            var from = Near(b, 1.2f, b.Min.Y - 0.6f, b.Max.Y - 1f).ToList();
+            foreach (var side in new[] { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ })
+            {
+                var at = foot + side * (MathF.Abs(Vector3.Dot(side, b.Size)) / 2f + GameSettings.PlayerRadius + 0.1f);
+                bool clear = true;
+                for (float y = b.Min.Y + 0.1f; y < b.Max.Y - 0.5f && clear; y += 1f)
+                    clear = world.IsBoxFree(at with { Y = y }, GameSettings.PlayerRadius, GameSettings.PlayerHeight);
+                if (!clear) continue;
+                // Start from that side only (where there's ground there): the bot walks round to it first.
+                var there = from.Where(n => Vector2.Distance(g.Centre(g.Col[n]), new(at.X, at.Z)) <= MathF.Max(0.75f, g.Cell * 0.75f)).ToList();
+                if (there.Count == 0) continue;
+                from = there;   // ...and from there, head straight for it (foot stays its middle)
+                break;
+            }
+            Link(from, Near(b, 1.2f, b.Max.Y - 0.5f, b.Max.Y + 0.5f), _ => foot);
+        }
+
+        // Holds: small climbable boxes (not whole climbable walls, which grow their own lips).
+        var holds = world.Colliders.Where(c => c.Climbable && c.Solid && !c.Fallen && !ClimbFeature.Styles.Contains(c.Style)
+                                               && c.Bounds.Size.Y < 0.5f && MathF.Max(c.Bounds.Size.X, c.Bounds.Size.Z) < 3f).ToList();
+        static float Gap(Aabb a, Aabb b) => new Vector2(MathF.Max(0f, MathF.Max(a.Min.X - b.Max.X, b.Min.X - a.Max.X)),
+                                                        MathF.Max(0f, MathF.Max(a.Min.Z - b.Max.Z, b.Min.Z - a.Max.Z))).Length();
+        // Lowest first: each hold collects the ground its chain can be started from.
+        holds.Sort((a, b) => a.Bounds.Max.Y.CompareTo(b.Bounds.Max.Y));
+        // Each hold: the ground its chain can be started from, and the first hold grabbed from there.
+        var starts = holds.Select(h =>
+        {
+            var hb = h.Bounds;
+            var first = new Vector3(hb.Center.X, hb.Max.Y, hb.Center.Z);
+            return Near(hb, 1.2f, hb.Max.Y - GameSettings.LedgeGrabMaxHeight, hb.Max.Y - GameSettings.LedgeGrabMinHeight)
+                   .Distinct().ToDictionary(n => n, _ => first);
+        }).ToList();
+        for (int j = 0; j < holds.Count; j++)
+            for (int i = 0; i < j; i++)
+            {
+                float up = holds[j].Bounds.Max.Y - holds[i].Bounds.Max.Y;
+                if (up > 0.05f && up <= GameSettings.JumpUpReach && Gap(holds[i].Bounds, holds[j].Bounds) <= 1.0f)
+                    foreach (var (n, first) in starts[i]) starts[j].TryAdd(n, first);
+            }
+        for (int j = 0; j < holds.Count; j++)
+        {
+            var hb = holds[j].Bounds;
+            if (starts[j].Count == 0) continue;
+            // The places on top it's flush with (a hold at a roof's edge): hang from it, pull up onto them.
+            var tops = Near(hb, 0.6f, hb.Max.Y - 0.15f, hb.Max.Y + 0.15f).ToList();
+            var s = starts[j];
+            if (tops.Count > 0) Link(s.Keys, tops, n => s[n]);
+        }
     }
 
     /// <summary>
@@ -275,6 +360,8 @@ public static class MapTool
             foreach (int n in Beside(b.Max.Y - 0.5f, b.Max.Y + 0.5f))
                 if (g.Reach[n] == How.None) { g.Reach[n] = How.Climb; added.Add(n); }
         }
+        foreach (var (a, b) in g.Links)   // chains of holds (and ladders and pipes again, as node pairs)
+            if (g.Reach[a] != How.None && g.Reach[b] == How.None) { g.Reach[b] = How.Climb; added.Add(b); }
         return added;
     }
 
