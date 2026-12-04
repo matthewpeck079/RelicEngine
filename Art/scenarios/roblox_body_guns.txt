@@ -3,7 +3,6 @@
 # in the right hand (the index then bent onto the trigger), the AKM shouldered as MocapBody.lua does (chest bladed,
 # butt in the shoulder's pocket) with each hand where fit23 holds the gun from it.
 level test_level.json
-set FaceCamera false
 set GunVisibleAfterShot 30
 at 0 0.05 8
 face 1 0

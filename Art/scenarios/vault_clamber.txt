@@ -6,7 +6,6 @@ level test_level.json
 debugdraw on
 
 # 1. Vault over the thin wall (0.7 m high, 0.3 m deep, x 30-34 at z 120) at a run: down the far side still running.
-set FaceCamera false
 at 32 0.05 113
 face 0 1
 camera 90 0.1 5           # from the side: "right" runs the way the player faces
@@ -28,7 +27,6 @@ release all
 wait 0.3
 stop
 shot thin_vault_after_side
-set FaceCamera true
 at 32 0.05 113
 face 0 1
 camera 0 0.3 6            # from behind
@@ -45,7 +43,6 @@ release all
 stop
 
 # 2. Clamber onto the 0.75 m plain wall (3 m deep, x 56-59, face at z 28) by running into it.
-set FaceCamera false
 at 57.5 0.05 22
 face 0 1
 camera 90 0.1 5
@@ -62,7 +59,6 @@ wait 0.3
 release all
 wait 0.3
 stop
-set FaceCamera true
 at 57.5 0.05 22
 face 0 1
 camera 0 0.3 6
@@ -79,7 +75,6 @@ wait 0.3
 stop
 
 # 3. Jump pressed at the 1.5 m plain wall (x 80-83, face at z 28): a clamber up onto it, not a jump.
-set FaceCamera false
 at 81.5 0.05 22
 face 0 1
 camera 90 0.1 5
@@ -99,7 +94,6 @@ expect player.Position.Y ~ 1.5 0.05
 release all
 wait 0.4
 stop
-set FaceCamera true
 at 81.5 0.05 22
 face 0 1
 camera 0 0.3 6
@@ -118,7 +112,6 @@ wait 0.3
 stop
 
 # 4. Jump pressed at the 1.75 m plain wall (x 86-89): too high to clamber, so it's a plain jump that bumps into it.
-set FaceCamera false
 at 87.5 0.05 22
 face 0 1
 camera 90 0.1 5
@@ -137,7 +130,6 @@ expect player.Position.Y ~ 0 0.05             # back down at its foot
 release all
 wait 0.3
 stop
-set FaceCamera true
 at 87.5 0.05 22
 face 0 1
 camera 0 0.3 6
@@ -156,7 +148,6 @@ stop
 
 # 5. Vault into a fall: the 3 m high walk's parapet (0.6 m high, 0.3 m deep, at z 120.7-121): nothing to land on
 # within VaultMaxDrop (2.5 m), so over it and down into a fall, then a roll on the ground.
-set FaceCamera false
 at -13 3.05 115
 face 0 1
 camera 90 0.1 6
@@ -175,7 +166,6 @@ expect player.Position.Y ~ 0 0.05
 release all
 wait 0.4
 stop
-set FaceCamera true
 at -13 3.05 115
 face 0 1
 camera 0 0.3 6

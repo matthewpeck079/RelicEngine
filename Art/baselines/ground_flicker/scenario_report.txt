@@ -22,7 +22,7 @@ Scenario ground_flicker.txt
    240    4.000s  line 29  hold forward                       player at -10.00 0.00 20.00, Grounded
    241    4.017s  line 30  wait 1.2                           player at -10.00 0.00 20.00, Grounded
    313    5.217s  line 31  stop ground                        player at -4.18 0.00 20.00, Grounded
-       strip ground.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.0
+       strip ground.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.3
    313    5.217s  line 32  PASS strip.Flicker < 2             player at -4.18 0.00 20.00, Grounded
    313    5.217s  line 33  release all                        player at -4.18 0.00 20.00, Grounded
 

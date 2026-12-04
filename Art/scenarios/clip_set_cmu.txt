@@ -3,7 +3,6 @@
 # him 0.5 m up) and runs where the player is (the actor's start spot in the capture room first drew him 0.5 m aside).
 level test_level.json
 set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
-set FaceCamera false
 set ClipSet 1
 at -20 0.05 8
 face 1 0

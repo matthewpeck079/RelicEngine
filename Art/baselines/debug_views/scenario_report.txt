@@ -1,41 +1,40 @@
 Scenario debug_views.txt
 
     31    0.517s  line 6   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 7   set FaceCamera True -> False       player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 8   set GunVisibleAfterShot 0.6 -> 60  player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 9   set ShowSkeleton False -> True     player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 10  set ShowRawClip False -> True      player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 11  at -20 0.05 8                      player at -20.00 0.05 8.00, Airborne
-    32    0.533s  line 12  face 1 0                           player at -20.00 0.05 8.00, Airborne
-    35    0.583s  line 13  PASS waituntil player.State == Grounded: 3 frames player at -20.00 0.00 8.00, Grounded
-    35    0.583s  line 14  camera 150 0.2 3.0                 player at -20.00 0.00 8.00, Grounded
-    55    0.917s  line 15  wait 0.5                           player at -20.00 0.00 8.00, Grounded
-    85    1.417s  line 16  PASS player.full.clip == idle      player at -20.00 0.00 8.00, Grounded
-    85    1.417s  line 17  shot idle                          player at -20.00 0.00 8.00, Grounded
-    85    1.417s  line 18  press weapon2                      player at -20.00 0.00 8.00, Grounded
-    86    1.433s  line 19  wait 0.6                           player at -20.00 0.00 8.00, Grounded
-   122    2.033s  line 20  hold aim                           player at -20.00 0.00 8.00, Grounded
-   123    2.050s  line 21  wait 0.5                           player at -20.00 0.00 8.00, Grounded
-   153    2.550s  line 22  hold fire                          player at -20.00 0.00 8.00, Grounded
-   154    2.567s  line 23  wait 0.1                           player at -20.00 0.00 8.00, Grounded
-   160    2.667s  line 24  release all                        player at -20.00 0.00 8.00, Grounded
-   160    2.667s  line 25  wait 0.3                           player at -20.00 0.00 8.00, Grounded
-   178    2.967s  line 26  PASS player.full.layer == rifle_aim player at -20.00 0.00 8.00, Grounded
-   178    2.967s  line 27  camera 150 0.2 3.0                 player at -20.00 0.00 8.00, Grounded
-   198    3.300s  line 28  shot ak                            player at -20.00 0.00 8.00, Grounded
-   198    3.300s  line 29  camera 100 0.25 2.6                player at -20.00 0.00 8.00, Grounded
-   218    3.633s  line 30  shot ak_side                       player at -20.00 0.00 8.00, Grounded
-   218    3.633s  line 31  press weapon1                      player at -20.00 0.00 8.00, Grounded
-   219    3.650s  line 32  wait 0.6                           player at -20.00 0.00 8.00, Grounded
-   255    4.250s  line 33  hold aim                           player at -20.00 0.00 8.00, Grounded
-   256    4.267s  line 34  wait 0.4                           player at -20.00 0.00 8.00, Grounded
-   280    4.667s  line 35  press fire                         player at -20.00 0.00 8.00, Grounded
-   281    4.683s  line 36  wait 0.1                           player at -20.00 0.00 8.00, Grounded
-   287    4.783s  line 37  release all                        player at -20.00 0.00 8.00, Grounded
-   287    4.783s  line 38  wait 0.3                           player at -20.00 0.00 8.00, Grounded
-   305    5.083s  line 39  PASS player.full.layer == pistol_aim player at -20.00 0.00 8.00, Grounded
-   305    5.083s  line 40  camera 150 0.2 3.0                 player at -20.00 0.00 8.00, Grounded
-   325    5.417s  line 41  shot pistol                        player at -20.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set GunVisibleAfterShot 0.6 -> 60  player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   set ShowSkeleton False -> True     player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 9   set ShowRawClip False -> True      player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 10  at -20 0.05 8                      player at -20.00 0.05 8.00, Airborne
+    32    0.533s  line 11  face 1 0                           player at -20.00 0.05 8.00, Airborne
+    35    0.583s  line 12  PASS waituntil player.State == Grounded: 3 frames player at -20.00 0.00 8.00, Grounded
+    35    0.583s  line 13  camera 150 0.2 3.0                 player at -20.00 0.00 8.00, Grounded
+    55    0.917s  line 14  wait 0.5                           player at -20.00 0.00 8.00, Grounded
+    85    1.417s  line 15  PASS player.full.clip == idle      player at -20.00 0.00 8.00, Grounded
+    85    1.417s  line 16  shot idle                          player at -20.00 0.00 8.00, Grounded
+    85    1.417s  line 17  press weapon2                      player at -20.00 0.00 8.00, Grounded
+    86    1.433s  line 18  wait 0.6                           player at -20.00 0.00 8.00, Grounded
+   122    2.033s  line 19  hold aim                           player at -20.00 0.00 8.00, Grounded
+   123    2.050s  line 20  wait 0.5                           player at -20.00 0.00 8.00, Grounded
+   153    2.550s  line 21  hold fire                          player at -20.00 0.00 8.00, Grounded
+   154    2.567s  line 22  wait 0.1                           player at -20.00 0.00 8.00, Grounded
+   160    2.667s  line 23  release all                        player at -20.00 0.00 8.00, Grounded
+   160    2.667s  line 24  wait 0.3                           player at -20.00 0.00 8.00, Grounded
+   178    2.967s  line 25  PASS player.full.layer == rifle_aim player at -20.00 0.00 8.00, Grounded
+   178    2.967s  line 26  camera 150 0.2 3.0                 player at -20.00 0.00 8.00, Grounded
+   198    3.300s  line 27  shot ak                            player at -20.00 0.00 8.00, Grounded
+   198    3.300s  line 28  camera 100 0.25 2.6                player at -20.00 0.00 8.00, Grounded
+   218    3.633s  line 29  shot ak_side                       player at -20.00 0.00 8.00, Grounded
+   218    3.633s  line 30  press weapon1                      player at -20.00 0.00 8.00, Grounded
+   219    3.650s  line 31  wait 0.6                           player at -20.00 0.00 8.00, Grounded
+   255    4.250s  line 32  hold aim                           player at -20.00 0.00 8.00, Grounded
+   256    4.267s  line 33  wait 0.4                           player at -20.00 0.00 8.00, Grounded
+   280    4.667s  line 34  press fire                         player at -20.00 0.00 8.00, Grounded
+   281    4.683s  line 35  wait 0.1                           player at -20.00 0.00 8.00, Grounded
+   287    4.783s  line 36  release all                        player at -20.00 0.00 8.00, Grounded
+   287    4.783s  line 37  wait 0.3                           player at -20.00 0.00 8.00, Grounded
+   305    5.083s  line 38  PASS player.full.layer == pistol_aim player at -20.00 0.00 8.00, Grounded
+   305    5.083s  line 39  camera 150 0.2 3.0                 player at -20.00 0.00 8.00, Grounded
+   325    5.417s  line 40  shot pistol                        player at -20.00 0.00 8.00, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

@@ -4,7 +4,6 @@
 # and an impact by what was hit: a stone wall gets dust, chips, sparks and a bullet hole that stays 25 s; soft ground
 # gets a spurt of soil and no hole. (Moving the scenario camera moves the aim too, so pictures come after each burst.)
 level test_level.json
-set FaceCamera false
 set GunVisibleAfterShot 30
 at -15 0.05 -66.5
 face 0 -1

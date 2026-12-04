@@ -114,7 +114,8 @@ public static class GameSettings
     public static float AirAcceleration = 30f;         // steering in the air (m/s²), apart from the ground's push (so jumps aren't locked in)
     public static float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
     public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
-    public static float PivotAngle = 130f;             // reversing more sharply than this at speed brakes to a stop first...
+    public static float TurnRate = 680f;               // degrees/s the body turns at most, on the spot or running (a half turn in about 0.26 s)
+    public static float PivotAngle = 130f;            // reversing more sharply than this at speed brakes to a stop first...
     public static float PivotDeceleration = 17.3f;     // ...this hard (0.35 s to shed the jog), then pushes off the other way
     public static float AirControl = 0.5f;             // a standing jump drifts up to this fraction of the ground pace: you can steer, never jump further
     public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)
@@ -272,7 +273,7 @@ public static class GameSettings
     public static float CameraMinDistance = 1.2f;
     public static float CameraMaxDistance = 9f;
     public static float CameraFocusHeight = 1.6f;       // orbit point: the upper chest
-    public static float CameraFollowShoulder = 0.107f;  // m right of centre while exploring (the player nearly centred in the frame)
+    public static float CameraFollowShoulder = 0.4f;    // m right of centre while exploring: he stands a little left, room ahead (0.107, the Roblox game's, nearly centred him)
     public static float ShoulderSwapFrequency = 9f;     // X swaps shoulder; how quickly the view slides across
     // Cover (Game/PlayerCover.cs) and its camera
     public static float CoverReach = 1.29f;             // how far ahead C looks for cover (3.6 studs)
@@ -290,12 +291,14 @@ public static class GameSettings
     public static float ClimbCameraExtraDistance = 0.71f;
     public static float CameraFollowSharpness = 20f;    // how tightly the view follows sideways (lower = more lag; 12 felt floaty)
     public static float CameraFollowSharpnessUp = 9f;   // ...and up and down (4.5 left the view drifting after every step and jump)
-    public static bool FaceCamera = true;               // the camera stays behind you: the mouse turns it and the body steps round to keep its back to it (false: you face where you run)
-    public static float StrafeSpeed = 5.2f;             // FaceCamera: moving sideways to the view (straight ahead runs; in between eases from one to the other)...
-    public static float BackpedalSpeed = 4.3f;          // ...and backing toward it (lower felt sluggish next to the 5.6 jog)
-    public static float FaceCameraTwist = 0.5f;         // radians the body may twist into the way it's moving (about 29 degrees)
-    public static float CameraAutoTurn = 1.1f;          // radians/s the view swings in behind you while running (only with FaceCamera off)
-    public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse
+    // (Not aiming, you turn and run where you press, like GTA; the body locked with its back to the camera, strafing at
+    // 5.2 and backing up at 4.3 on the forward jog, went at the user's choice. The camera works like Uncharted's:)
+    public static float CameraFollowTurn = 1.1f;        // rad/s at most the view pans with you while the mouse is left alone, by how far across it you run (none running straight at it)
+    public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse before the view follows on its own (running, or squaring up while hanging)
+    public static float CameraRestPitch = 0.105f;       // the slightly-down angle (6 degrees) the view settles back to while you run with the mouse left alone...
+    public static float CameraPitchSettle = 1.2f;       // ...this quickly
+    public static float CameraCollisionEaseOut = 2.5f;  // how quickly the view eases back out once a wall behind it is gone...
+    public static float CameraCollisionInSpeed = 15f;   // ...and how fast (m/s) it pulls in at most when one comes behind it (a snap read as a cut)
     public static float CameraSprintPullBack = 0.7f;    // meters further back while sprinting
     public static float CameraLookAhead = 0.08f;        // the view leads this many seconds of your running speed (0.14 drifted)...
     public static float CameraLookAheadMax = 0.7f;      // ...at most this far (m)...
@@ -322,7 +325,7 @@ public static class GameSettings
     public static float CameraCollisionPadding = 0.25f;
 
     // ---------- Aiming & shooting (per-weapon numbers live in Weapons.cs) ----------
-    public static float AimMoveSpeed = 1.15f;           // the mocap walk's own pace (FullBody.GunGait); 2.6 was a run's
+    public static float AimMoveSpeed = 1.15f;           // aiming, without the full-skeleton body (with it, each direction's clip sets the pace: Player.AimStepPace); 2.6 was a run's
     public static float AimTurnSharpness = 25f;
     public static float AimBlendSharpness = 12f;
     public static float AimCameraDistance = 2f;         // the Roblox aim shot: 5.6 studs back...

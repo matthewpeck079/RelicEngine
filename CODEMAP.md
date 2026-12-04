@@ -122,9 +122,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Update, FixedUpdate, Draw3D, DrawUi, Destroy, Load, Unload, StateHash, Draw
 - used by: Core/EngineApp.cs, Core/Recorder.cs, Editor/EditorScene.cs, Editor/ModelViewer.cs, Editor/ShotRunner.cs, Game/AmmoPickup.cs, Game/Crumbling.cs, Game/DebugMenu.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyBoat.cs, Game/EnemyWaveDirector.cs, ... (33)
 
-### Core/ThirdPersonCamera.cs (305 lines)
+### Core/ThirdPersonCamera.cs (350 lines)
 - class **ThirdPersonCamera**: Orbit camera that follows a focus point and pulls in when a wall is in the way.
-- methods: AddRecoil, HandleInput, SteerToward, FlatBasis, AutoTurn, ClimbLift, LookAhead, Follow, Offset
+- methods: AddRecoil, HandleInput, SteerToward, FlatBasis, AutoTurn, SoftFollow, ClimbLift, LookAhead, Follow, Offset
 - used by: Editor/PlaySession.cs, Editor/SelfTest.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, Tests/TestWorld.cs
 
 ## Editor
@@ -454,9 +454,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
 
-### Game/FullBody.cs (1099 lines)
+### Game/FullBody.cs (1311 lines)
 - class **Model3**
-- methods: readonly, SideStepSpeed, Unstep, For, Draw, DrawClip, DrawPosed, Fists
+- methods: readonly, SideStepSpeed, StepPace, StepMade, StepLength, StepTime, Unstep, For, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
 
 ### Game/GameActions.cs (70 lines)
@@ -476,10 +476,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Levels, StartLevel, WindowTitle
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/LauncherScene.cs, Program.cs
 
-### Game/GameScene.cs (1052 lines)
+### Game/GameScene.cs (1054 lines)
 - class **GameScene**: Loads a level file, spawns the player and treasure, draws world + HUD.
 - methods: FromRecording, Load, TestCameraFace, ShotTurn, ShotAt, SetLook, SetAmbience, Update, Draw, StateHash, Unload
-- settings: AimCameraDistance, AimFov, AimLookSensitivity, AimShoulderOffset, CameraAutoTurn, CameraAutoTurnDelay, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFov, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraMaxDistance, CameraMaxPitch, CameraMinDistance, CameraMinPitch, CameraSprintPullBack, CameraZoomStep, ... (54)
+- settings: AimCameraDistance, AimFov, AimLookSensitivity, AimShoulderOffset, CameraAutoTurnDelay, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCollisionEaseOut, CameraCollisionInSpeed, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFollowTurn, CameraFov, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraMaxDistance, CameraMaxPitch, CameraMinDistance, CameraMinPitch, ... (57)
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
 ### Game/GameScene.Polish.cs (312 lines)
@@ -487,7 +487,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
-### Game/GameSettings.cs (455 lines)
+### Game/GameSettings.cs (458 lines)
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (72)
 
@@ -599,11 +599,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (995 lines)
+### Game/Player.cs (1036 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
-- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, EdgeBrake, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, ... (73)
+- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (70)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (46)
 
 ### Game/PlayerCover.cs (166 lines)
@@ -830,7 +830,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **PhysicsTests**
 - methods: A_fast_fall_lands_on_a_thin_floor, A_fast_run_stops_at_a_thin_wall, Running_into_a_wall_at_an_angle_slides_along_it, Raycast_finds_the_nearest_box, A_body_in_the_open_is_free_and_one_overlapping_a_box_isnt
 
-### Tests/PlayerTests.cs (129 lines)
+### Tests/PlayerTests.cs (131 lines)
 - class **PlayerTests**
 - methods: Dropped_onto_the_floor_the_player_lands_and_stays_put, Holding_forward_walks_the_way_the_camera_looks, The_jump_peak_matches_the_map_tools_numbers, A_running_jump_goes_about_as_far_as_the_map_tool_says, A_step_lower_than_step_height_is_walked_up, A_low_step_is_walked_up_even_from_standing_against_it, A_wall_higher_than_a_jump_stops_the_player, Jumping_at_a_climbable_ledge_in_reach_grabs_it, A_wall_giving_way_throws_the_climber_off_and_nothing_is_caught_for_a_moment
 - settings: PlayerRadius, StepHeight
@@ -897,14 +897,14 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - **Foliage (painted bushes, ferns, grass: see Foliage.cs)**: FoliageCellSize, FoliagePushRadius, FoliageFadeFraction, FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, FoliageStiffness, FoliageDampingRatio, FoliageMaxBend, FoliagePushForce, FoliageDrag, FoliageShotKick, FoliageGustForce, FoliageGustSpeed, FoliageGustReach, FoliageGustGapMin, FoliageGustGapMax
 - **Ambience (levels with "ambience": "jungle" or "sea")**: AmbienceRadius, AmbienceLeaves, AmbienceButterflies, AmbienceWisps, AmbienceWispAlpha, AmbienceMotes, AmbienceFireflies, AmbienceFireflyHeight, AmbienceFireflySize, AmbienceFirstFlock, AmbienceFlockGapMin, AmbienceFlockGapMax, AmbienceBirdSpeed, AmbienceGulls
 - **Player body**: PlayerRadius, PlayerHeight
-- **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
+- **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, TurnRate, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
 - **Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter)**: AutoClamberHeight, ClamberHeight, VaultMaxDepth, ClamberMinDepth, VaultFaceDot, VaultReach, VaultReachPerSpeed, AutoReachWalk, AutoReachRun, AutoRunSpeed, AutoPushTime, AutoMinPush, VaultMinSpeed, VaultMaxSpeed, VaultClear, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDrop, ClamberTimeLow, ClamberTimeHigh, ClamberStandIn, LandingSoftSpeed, LandingHardSpeed, LandingMinTime, LandingMaxTime, LandingSpeedFactor, TurnSharpness, LeanAmount, JumpVelocity, JumpGravity, JumpCarry, Gravity, MaxFallSpeed, GroundStickVelocity, CoyoteTime, ApexFloat, ApexBand, LedgeAssist, LedgeAssistRange, RollSpeed, JumpBufferTime
 - **Climbing (ledges)**: LedgeGrabMinHeight, LedgeGrabMaxHeight, LedgeGrabReach, LedgeGrabMaxUpwardSpeed, HangHandHeight, LedgeEdgeMargin, ShimmySpeed, ShimmyAcceleration, ShimmyStepTolerance, StickThreshold, GrabSnapTime, ClimbUpTime, ClimbHoldTime, ClimbUpInset, LedgeRegrabCooldown, RegrabDelay, LedgeDropPush, LedgeHopRegrabDelay, LedgeLostRegrabDelay, SameLedgeBlock, ShakeOffPush, ShakeOffRegrab, CornerProbe, CornerTime
 - **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime
 - **Traversal: pipes, ladders, swing bars and ropes**: LeapLockTime, PoleSideJump, PoleSideJumpUp, PoleGap, PoleClimbSpeed, PoleSlideSpeed, PoleHopVelocity, SwingGrabReach, SwingBodyLength, SwingPump, SwingDamping, SwingMaxAngle, SwingLaunchForward, SwingLaunchUp, SwingRegrabCooldown
 - **Crumbling and collapses (scripted climbing moments)**: CrumbleAfterDelay, CrumbleHoldDelay, CollapseWarning, CollapseStagger, CrumbleGravity, CrumbleShake, MaxDebris
 - **Ledge lips (the stone edge sticking out of a climbable wall that you hang from)**: LipDepth, LipHeight, LipSpacing, LipClearBelow, LipMinLength, LipPreference
-- **Camera**: CameraFov, CameraDistance, CameraMinDistance, CameraMaxDistance, CameraFocusHeight, CameraFollowShoulder, ShoulderSwapFrequency, CoverReach, CoverStandOff, CoverMinTop, CoverMaxTop, CoverSlideSpeed, CoverExitHold, CoverCameraDistance, CoverCameraHeight, CoverCameraPitch, CoverCameraShoulder, CoverFov, ClimbFov, ClimbCameraExtraDistance, CameraFollowSharpness, CameraFollowSharpnessUp, FaceCamera, StrafeSpeed, BackpedalSpeed, FaceCameraTwist, CameraAutoTurn, CameraAutoTurnDelay, CameraSprintPullBack, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraSprintFov
+- **Camera**: CameraFov, CameraDistance, CameraMinDistance, CameraMaxDistance, CameraFocusHeight, CameraFollowShoulder, ShoulderSwapFrequency, CoverReach, CoverStandOff, CoverMinTop, CoverMaxTop, CoverSlideSpeed, CoverExitHold, CoverCameraDistance, CoverCameraHeight, CoverCameraPitch, CoverCameraShoulder, CoverFov, ClimbFov, ClimbCameraExtraDistance, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowTurn, CameraAutoTurnDelay, CameraRestPitch, CameraPitchSettle, CameraCollisionEaseOut, CameraCollisionInSpeed, CameraSprintPullBack, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraSprintFov
 - **Presentation (the film look and the HUD)**: VignetteStrength, ColorWarmth, FilmGrain, TitleCardTime, AmmoHudLinger, ControlsHintTime, CameraMinPitch, CameraMaxPitch, MouseSensitivity, MouseAcceleration, MouseAccelerationSpeed, CameraZoomStep, CameraCollisionPadding
 - **Aiming & shooting (per-weapon numbers live in Weapons.cs)**: AimMoveSpeed, AimTurnSharpness, AimBlendSharpness, AimCameraDistance, AimShoulderOffset, AimFov, AimLookSensitivity, AimRecoilMultiplier, MuzzleHeight, MuzzleForward, MuzzleRight, WeaponSwitchDelay, GunVisibleAfterShot, HitMarkerTime
 - **Player health**: PlayerMaxHealth, PlayerRegenDelay, PlayerRegenRate, DamageFlashTime, DeathRestartTime

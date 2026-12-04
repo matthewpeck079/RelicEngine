@@ -2,7 +2,6 @@
 # his own body on the full skeleton, playing the same mocap clips. Wade is white. Filmed on the player's moves
 # ("body wade_full"); the story places him in a level (the Story slice's PrologueWade).
 level test_level.json
-set FaceCamera false
 at -20 0.05 8
 face -1 0
 body wade_full

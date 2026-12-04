@@ -18,7 +18,9 @@ public sealed unsafe class FullBody
 {
     const float FrameTime = 0.017f;   // raylib samples a glTF clip every 17 ms
     const float Fade = 0.15f;         // seconds to cross-fade when the clip changes
-    // The speed each stride clip was made at (m/s): how fast its planted toes slide back, measured in Blender.
+    // The speed each stride clip takes over at (m/s): about how fast its planted toes slide back, as measured in Blender.
+    // These only choose which clips show at a speed; the cycle's pace uses the speeds measured as the game plays them
+    // (MadeSpeed: walk 1.05, jog 5.90, sprint 8.79), so planted feet stay put.
     public static readonly (string Name, float Made)[] PlayerGait = { ("idle", 0f), ("walk", 1.05f), ("jog", 5.75f), ("sprint", 7.05f) };
     // With a gun out: the rifle stance's legs standing, then the upright walk, jog and sprint as made, under the hold.
     // Aiming walks at the walk's own pace (GameSettings.AimMoveSpeed 1.15), like a person: at 2.6 m/s (past the ~2 m/s
@@ -35,9 +37,11 @@ public sealed unsafe class FullBody
 
     /// <summary>How fast a side-step clip's body travels at time t (s) into it, as made: the speed its planted (lower)
     /// toe slides over the ground there, the clip playing on the spot (m/s); -1 without the clip.</summary>
-    public float SideStepSpeed(bool left, float t)
+    public float SideStepSpeed(bool left, float t) => ClipPace(left ? "strafe_left" : "strafe_right", t);
+
+    /// <summary>How fast a stepping clip's body travels at time t (s) into it, as made (see SideStepSpeed).</summary>
+    float ClipPace(string name, float t)
     {
-        string name = left ? "strafe_left" : "strafe_right";
         if (!d.Clips.TryGetValue(name, out int a) || d.Toes.Length == 0) return -1f;
         if (!stepSpeeds.TryGetValue(name, out var curve))
         {
@@ -65,6 +69,30 @@ public sealed unsafe class FullBody
         int f = (int)(t / FrameTime) % curve.Length;
         return curve[f < 0 ? f + curve.Length : f];
     }
+
+    /// <summary>How fast a stepping clip carries the body at time t (s) into it, as made (m/s): a side-step by its moment
+    /// (SideStepSpeed), a walk at its planted toes' steady pace; walk_back, until the model has it, is the walk played
+    /// backwards (StepClip). -1 without the clip.</summary>
+    public float StepPace(string clip, float t)
+    {
+        // (a side-step and the back-up lurch within each step: by the pace at that moment; the walk is steady)
+        if (clip is "strafe_left" or "strafe_right" || clip == "walk_back" && d.Clips.ContainsKey(clip)) return ClipPace(clip, t);
+        return d.Clips.TryGetValue(StepClip(clip).Name, out int a) && d.Made[a] > 0f ? d.Made[a] : -1f;
+    }
+
+    /// <summary>A stepping clip's speed as made (its planted toes' median pace), -1 without it.</summary>
+    public float StepMade(string clip) => d.Clips.TryGetValue(StepClip(clip).Name, out int a) && d.Made[a] > 0f ? d.Made[a] : -1f;
+
+    /// <summary>A stepping clip's cycle (s).</summary>
+    public float StepLength(string clip) => d.Clips.TryGetValue(StepClip(clip).Name, out int a) ? Length(a) : 1f;
+
+    /// <summary>Where a stepping clip is (s, as made) at a share of a cycle shared with others, lined up on the left foot
+    /// coming down in each, so blended clips' steps fall together.</summary>
+    public float StepTime(string clip, float phase) =>
+        d.Clips.TryGetValue(StepClip(clip).Name, out int a) ? ((phase + d.Down[a]) % 1f + 1f) % 1f * Length(a) : 0f;
+
+    /// <summary>The clip a step plays and which way in time: walk_back on a model without it is the walk backwards.</summary>
+    (string Name, float Way) StepClip(string clip) => clip == "walk_back" && !d.Clips.ContainsKey(clip) ? ("walk", -1f) : (clip, 1f);
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
     const float JumpPushOff = 5f / 24f;               // jump_start's feet leave the ground at its frame 5 (24 fps)
     const float LandWeight = 0.3f, LandTime = 0.5f;   // all of the landing clip is a deep squat: a little of it, briefly
@@ -92,6 +120,12 @@ public sealed unsafe class FullBody
         public int GunR = -1, GunL = -1, GunP = -1;   // the AK in the right hand, the AK in the left, the CZ in the right
         public readonly (Vector3 T, Quaternion Q)[] GunInHand = new (Vector3, Quaternion)[3];   // each against its hand, at rest
         public int[] Toes = Array.Empty<int>();
+        public float[] Mid = Array.Empty<float>();   // each clip's left mid-stance, as a share of the clip (see MidStance)
+        public float[] Made = Array.Empty<float>();  // each clip's planted-toe speed as the game plays it (see MadeSpeed)
+        public float[] Down = Array.Empty<float>();  // each clip's left foot coming down, as a share of the clip (see FootDown)
+        public readonly Dictionary<string, float> Starts = new();   // StartPhase, per standing clip, walk and side
+        public int[] Mirror = null!;   // each bone's twin on the other side (itself on the middle line)
+        public Vector3[] TmpT = null!; public Quaternion[] TmpR = null!;
         public int[] FistR = Array.Empty<int>(), FistL = Array.Empty<int>();   // a hand and its four fingers' joints: a held grip's middle
         public bool[] Upper = null!, InChest = null!;   // the lower spine and up (an upper-body layer's); the chest and up (what aiming bends)
         public int[] Parent = null!, Order = null!, Driver = null!;   // Driver: the RigBone that turns it, or -1
@@ -144,6 +178,13 @@ public sealed unsafe class FullBody
         SkinnedBody.BindFrames(rigBind, d.RigBindRot, d.RigBindDir, d.RigBindSide);
         d.Hips = index["DEF-hips"];
         d.Toes = new[] { "DEF-toe.L", "DEF-toe.R" }.Where(index.ContainsKey).Select(t => index[t]).ToArray();
+        d.Mid = new float[count]; d.Made = new float[count]; d.Down = new float[count];
+        if (d.Toes.Length == 2)
+            for (int a = 0; a < count; a++)
+            {
+                d.Mid[a] = MidStance(d.Anims[a], d.Toes[0], d.Hips); d.Made[a] = MadeSpeed(d.Anims[a], d.Toes);
+                d.Down[a] = FootDown(d.Anims[a], d.Toes[0]);
+            }
         d.HandR = index.GetValueOrDefault("DEF-hand.R", -1);
         d.HandL = index.GetValueOrDefault("DEF-hand.L", -1);
         d.ArmR = index["DEF-upper_arm.R"]; d.ArmL = index["DEF-upper_arm.L"];
@@ -156,6 +197,10 @@ public sealed unsafe class FullBody
         for (int i = 0; i < n; i++) for (int p = i; p >= 0; p = d.Parent[p]) if (p == d.ArmR || p == d.ArmL) d.InArm[i] = true;
         d.Names = new string[n]; d.Limit = new float[n];
         foreach (var (nm, i) in index) { d.Names[i] = nm; d.Limit[i] = JointLimit(nm); }
+        d.Mirror = new int[n]; d.TmpT = new Vector3[n]; d.TmpR = new Quaternion[n];
+        for (int i = 0; i < n; i++)
+            d.Mirror[i] = index.GetValueOrDefault(System.Text.RegularExpressions.Regex.Replace(d.Names[i], @"\.(L|R)(?=$|\.)",
+                m => m.Groups[1].Value == "L" ? ".R" : ".L"), i);
         d.MiddleR = index.GetValueOrDefault("DEF-f_middle.01.R", -1);
         d.Index1 = index.GetValueOrDefault("DEF-f_index.01.R", -1);
         d.Index2 = index.GetValueOrDefault("DEF-f_index.02.R", -1);
@@ -242,6 +287,67 @@ public sealed unsafe class FullBody
         }
     }
 
+    /// <summary>
+    /// Where in a stepping clip (a share of it) the left toe passes under the hips while planted: the gait clips are
+    /// played lined up on it, so their steps fall together. Each mocap clip starts its cycle somewhere else (the walk's
+    /// left foot is under the hips 0.19 of a cycle after the jog's): blended at the same time, one clip's planted foot
+    /// was the other's swinging one, and between walk and jog both feet left the ground for a quarter of a second.
+    /// 0 for a clip that doesn't step.
+    /// </summary>
+    static float MidStance(ModelAnimation an, int toe, int hips)
+    {
+        int n = an.FrameCount;
+        float low = float.MaxValue;
+        for (int f = 0; f < n; f++) low = MathF.Min(low, an.FramePoses[f][toe].Translation.Y);
+        for (int f = 0; f + 1 < n; f++)
+        {
+            float z0 = an.FramePoses[f][toe].Translation.Z - an.FramePoses[f][hips].Translation.Z;
+            float z1 = an.FramePoses[f + 1][toe].Translation.Z - an.FramePoses[f + 1][hips].Translation.Z;
+            if (an.FramePoses[f][toe].Translation.Y < low + 0.03f && z0 >= 0f && z1 < 0f)
+                return (f + z0 / (z0 - z1)) / (n - 1);
+        }
+        return 0f;
+    }
+
+    /// <summary>Where in a stepping clip (a share of it) the left toe comes down to the ground: the walk and a side-step
+    /// blended for a diagonal are lined up on it (mid-stance means nothing in a side-step, whose toes hardly go forward
+    /// or back). 0 for a clip whose foot never lifts.</summary>
+    static float FootDown(ModelAnimation an, int toe)
+    {
+        int n = an.FrameCount;
+        float low = float.MaxValue;
+        for (int f = 0; f < n; f++) low = MathF.Min(low, an.FramePoses[f][toe].Translation.Y);
+        for (int f = 1; f < n; f++)
+            if (an.FramePoses[f][toe].Translation.Y < low + 0.03f && an.FramePoses[f - 1][toe].Translation.Y >= low + 0.03f)
+                return (float)f / (n - 1);
+        return 0f;
+    }
+
+    /// <summary>
+    /// How fast a stepping clip's planted toes slide back, frame to frame as the game plays it (the median, m/s): the
+    /// speed the body must go for them to stand still. (The sprint's measured 8.8 here; the 7.05 measured in Blender
+    /// over whole contacts at 24 keys a second played it 25% too fast for the body, the planted toes skating 1.3 m/s.)
+    /// 0 for a clip that doesn't step.
+    /// </summary>
+    static float MadeSpeed(ModelAnimation an, int[] toes)
+    {
+        int n = an.FrameCount;
+        float low = float.MaxValue;
+        for (int f = 0; f < n; f++) foreach (int t in toes) low = MathF.Min(low, an.FramePoses[f][t].Translation.Y);
+        var speeds = new List<float>();
+        for (int f = 0; f + 1 < n; f++)
+            foreach (int t in toes)
+            {
+                Vector3 a = an.FramePoses[f][t].Translation, b = an.FramePoses[f + 1][t].Translation;
+                if (a.Y > low + 0.04f || b.Y > low + 0.04f) continue;
+                float s = new Vector2(b.X - a.X, b.Z - a.Z).Length() / FrameTime;
+                if (s > 0f) speeds.Add(s);   // (raylib's held last frame doesn't move)
+            }
+        if (speeds.Count < 4) return 0f;
+        speeds.Sort();
+        return speeds[speeds.Count / 2];
+    }
+
     /// <summary>Each clip's seconds between keys, read from the GLB's own animation samplers.</summary>
     static Dictionary<string, float> KeySteps(string path)
     {
@@ -314,8 +420,9 @@ public sealed unsafe class FullBody
         Array.Clear(d.SumT); Array.Clear(d.SumR); sumW = 0f;
     }
 
-    /// <summary>Add clip `name` at time t (seconds) with weight w to the blend.</summary>
-    void Add(string name, float t, bool loop, float w)
+    /// <summary>Add clip `name` at time t (seconds) with weight w to the blend; mirrored: left for right, as if filmed
+    /// in a mirror.</summary>
+    void Add(string name, float t, bool loop, float w, bool mirror = false)
     {
         if (w <= 0f || !d.Clips.TryGetValue(name, out int a)) return;
         ModelAnimation an = d.Anims[a];
@@ -327,13 +434,80 @@ public sealed unsafe class FullBody
         Transform* p0 = an.FramePoses[i0], p1 = an.FramePoses[i1];
         for (int b = 0; b < d.Bones; b++)
         {
-            Quaternion q = Quaternion.Slerp(p0[b].Rotation, p1[b].Rotation, k);
+            d.TmpR[b] = Quaternion.Slerp(p0[b].Rotation, p1[b].Rotation, k);
+            d.TmpT[b] = Vector3.Lerp(p0[b].Translation, p1[b].Translation, k);
+        }
+        for (int b = 0; b < d.Bones; b++)
+        {
+            Quaternion q = d.TmpR[b];
+            Vector3 p = d.TmpT[b];
+            if (mirror)
+            {
+                // The twin's pose reflected across the body's middle (x = 0), the twin's own rest turned into this bone's:
+                // pose' = M pose(twin) bind(twin)^-1 M bind(this), M the reflection.
+                int s = d.Mirror[b];
+                static Quaternion Flip(Quaternion r) => new(r.X, -r.Y, -r.Z, r.W);
+                static Vector3 M(Vector3 v) => new(-v.X, v.Y, v.Z);
+                Quaternion restInv = Quaternion.Inverse(d.BindRot[s]);
+                p = M(d.TmpT[s] + Vector3.Transform(Vector3.Transform(M(d.BindPos[b]) - d.BindPos[s], restInv), d.TmpR[s]));
+                q = Quaternion.Normalize(Flip(d.TmpR[s]) * Flip(restInv) * d.BindRot[b]);
+            }
             if (Quaternion.Dot(d.SumR[b], q) < 0f) q = -q;   // the same way round as the rest of the blend
             d.SumR[b] += q * w;
-            d.SumT[b] += Vector3.Lerp(p0[b].Translation, p1[b].Translation, k) * w;
+            d.SumT[b] += p * w;
         }
         sumW += w;
     }
+
+    /// <summary>
+    /// The point of the cycle to set off from standing at: where the walk has the standing clip's front foot planted
+    /// just where it stands, so the first step is the back foot's (from the cycle's start the walk's front foot slid 30 cm
+    /// back under the hips in the first four frames).
+    /// </summary>
+    float StartPhase((string Name, float Made)[] gait, bool mirror)
+    {
+        string key = gait[0].Name + "/" + gait[1].Name + (mirror ? "/mirrored" : "");
+        if (d.Starts.TryGetValue(key, out float p)) return p;
+        p = 0f;
+        if (d.Toes.Length == 2 && d.Clips.TryGetValue(gait[0].Name, out int a0) && d.Clips.TryGetValue(gait[1].Name, out int a1))
+        {
+            Transform* stand = d.Anims[a0].FramePoses[0];
+            int toe = stand[d.Toes[0]].Translation.Z >= stand[d.Toes[1]].Translation.Z ? d.Toes[0] : d.Toes[1];
+            float at = stand[toe].Translation.Z;
+            if (mirror) toe = d.Mirror[toe];   // (mirrored, the other foot is forward, as far)
+            ModelAnimation an = d.Anims[a1];
+            int n = an.FrameCount;
+            float low = float.MaxValue;
+            for (int f = 0; f < n; f++) low = MathF.Min(low, an.FramePoses[f][toe].Translation.Y);
+            for (int f = 0; f + 1 < n; f++)
+            {
+                float z0 = an.FramePoses[f][toe].Translation.Z, z1 = an.FramePoses[f + 1][toe].Translation.Z;
+                if (an.FramePoses[f + 1][toe].Translation.Y < low + 0.03f && z0 >= at && z1 < at)
+                {
+                    p = ((f + (z0 - at) / (z0 - z1)) / (n - 1) - d.Mid[a1] + 1f) % 1f;
+                    break;
+                }
+            }
+        }
+        return d.Starts[key] = p;
+    }
+
+    /// <summary>How far the feet last drawn are from where the standing clip (mirrored or not) puts them: a planted foot
+    /// counts in full, one in the air (it can land anywhere) a quarter.</summary>
+    float StandCost(string stand, bool mirror)
+    {
+        if (d.Toes.Length != 2 || !d.Clips.TryGetValue(stand, out int a)) return 0f;
+        Transform* s = d.Anims[a].FramePoses[0];
+        float cost = 0f;
+        foreach (int t in d.Toes)
+        {
+            Vector3 want = mirror ? s[d.Mirror[t]].Translation * new Vector3(-1f, 1f, 1f) : s[t].Translation;
+            cost += Vector2.Distance(new Vector2(lastT[t].X, lastT[t].Z), new Vector2(want.X, want.Z)) * (lastT[t].Y < 0.04f ? 1f : 0.25f);
+        }
+        return cost;
+    }
+    bool standMirror;
+    float standW = 1f;   // the standing clip's weight last frame
 
     /// <summary>Stand, walk and run clips blended by speed, the strides kept in step on one shared cycle.</summary>
     void Gait((string Name, float Made)[] gait, float speed, float dt)
@@ -343,14 +517,28 @@ public sealed unsafe class FullBody
         while (hi < gait.Length - 1 && speed > gait[hi].Made) hi++;
         float u = Math.Clamp((speed - gait[hi - 1].Made) / (gait[hi].Made - gait[hi - 1].Made), 0f, 1f);
         w[hi - 1] = 1f - u; w[hi] = u;
+        // The cycle goes on by the ground covered over the blend's stride (each clip's planted-toe speed as played), so
+        // the planted foot stays put whatever the blend; the weights only choose which clips show.
         float stride = 0f;
         for (int i = 1; i < gait.Length; i++)
-            if (d.Clips.TryGetValue(gait[i].Name, out int a)) stride += w[i] * gait[i].Made * Length(a);
-        if (stride > 1e-3f) phase = (phase + dt * speed / stride) % 1f;
+            if (d.Clips.TryGetValue(gait[i].Name, out int a)) stride += w[i] * (d.Made[a] > 0f ? d.Made[a] : gait[i].Made) * Length(a);
+        // Coming to a stand: the standing clip as made, or mirrored, whichever has its feet nearer where the stride's
+        // feet are (it stands with one foot forward: into the other way round, the planted foot slid up to 0.6 m).
+        if (w[0] > 0f && standW <= 0f && gait[0].Name == "idle") standMirror = StandCost(gait[0].Name, true) < StandCost(gait[0].Name, false);
+        standW = w[0];
+        // (scenarios: which of a start or a stop the toe slide measured this frame belongs to)
+        if (dt > 0f)
+        {
+            int was = slideIn;
+            slideIn = speed > gaitSpeed + 1e-4f ? 1 : speed < gaitSpeed - 1e-4f || slideIn == 2 && ++stopTail <= 3 ? 2 : 0;
+            if (slideIn != was && slideIn != 0) { slideRun[slideIn] = (0f, 0); stopTail = 0; }
+        }
+        if (w[0] >= 1f) phase = StartPhase(gait, standMirror);   // standing: set off with the front foot where it stands
+        else if (stride > 1e-3f) phase = (phase + dt * speed / stride) % 1f;
         idleT += dt;
-        Add(gait[0].Name, idleT, true, w[0]);
+        Add(gait[0].Name, idleT, true, w[0], standMirror && gait[0].Name == "idle");
         for (int i = 1; i < gait.Length; i++)
-            if (d.Clips.TryGetValue(gait[i].Name, out int a)) Add(gait[i].Name, phase * Length(a), true, w[i]);
+            if (d.Clips.TryGetValue(gait[i].Name, out int a)) Add(gait[i].Name, (phase + d.Mid[a]) * Length(a), true, w[i]);
         // A speed that snaps (a walker that starts at full pace, a run stopped by a wall) would snap the legs from standing
         // to full stride in a frame or two: that change of gait eases across like any change of motion. A speed that
         // builds and runs down (the player's momentum) already walks through the gaits, and a fade over it only smeared.
@@ -614,8 +802,14 @@ public sealed unsafe class FullBody
     // player.full.toeSlideAvg: the mean of it over every planted frame so far (one number per take).
     // The planted toe: of those within 4 cm of the ground both this frame and last, the one that moved least (a
     // side-step shuffles, both toes near the floor, and its swinging toe dips lower than the planted one at times).
+    // player.full.startSlide / stopSlide: the same mean over the last start only (speed rising) and the last stop only
+    // (speed falling, and the first frames standing); startSlideM / stopSlideM: how far the planted toes slid in it (m).
     Vector3 toeLocal;
     float toeSlide, toeSlideAvg, slideSum; int slideN, slideFrame = -1;
+    float startSlide, stopSlide, startSlideM, stopSlideM;
+    float toeSlideRecent;   // ...and over about the last 10 planted frames (a running mean), for a steady move's own slide
+    int slideIn, stopTail;   // 1 starting, 2 stopping, 0 neither
+    readonly (float Sum, int N)[] slideRun = new (float, int)[3];
     readonly Dictionary<int, Vector3> toeWas = new();   // each toe's place last frame, while it was down (world)
     void MeasureToeSlide()
     {
@@ -640,6 +834,13 @@ public sealed unsafe class FullBody
         {
             toeSlide = least / RelicEngine.Core.Clock.Delta;
             slideSum += toeSlide; toeSlideAvg = slideSum / ++slideN;
+            toeSlideRecent += (toeSlide - toeSlideRecent) * 0.1f;
+            if (slideIn != 0)
+            {
+                var (sum, count) = slideRun[slideIn] = (slideRun[slideIn].Sum + toeSlide, slideRun[slideIn].N + 1);
+                if (slideIn == 1) { startSlide = sum / count; startSlideM = sum * RelicEngine.Core.Clock.Delta; }
+                else { stopSlide = sum / count; stopSlideM = sum * RelicEngine.Core.Clock.Delta; }
+            }
         }
     }
 
@@ -677,7 +878,7 @@ public sealed unsafe class FullBody
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
     /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
     public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
-                     float sinceShot = 10f, (bool Left, float T)? sideStep = null)
+                     float sinceShot = 10f, (string Clip, float T, float W)[]? steps = null)
     {
         if (grounded != wasGrounded)
         {
@@ -688,8 +889,10 @@ public sealed unsafe class FullBody
             landT = grounded ? 0f : -1f;
             wasGrounded = grounded;
         }
-        // (a side-step is its own mode: starting and stopping one cross-fades)
-        Begin((grounded ? (sideStep is { } ss ? (ss.Left ? "step_left" : "step_right") : "ground") : "air") + (aim != null ? "+" + hold : ""));
+        // (a step is its own mode: starting, stopping and changing one cross-fades)
+        steps = steps?.Where(s => s.W > 0f && d.Clips.ContainsKey(StepClip(s.Clip).Name)).ToArray();
+        if (steps is { Length: 0 }) steps = null;
+        Begin((grounded ? (steps != null ? "step:" + steps.MaxBy(s => s.W).Clip : "ground") : "air") + (aim != null ? "+" + hold : ""));
         if (!grounded)
         {
             airT += dt;
@@ -700,12 +903,21 @@ public sealed unsafe class FullBody
         else
         {
             bool gun = aim != null && d.Clips.ContainsKey("rifle_aim");
-            // Side-stepping along cover: the side-step clip as made at the time the slide has reached in it (the slide
-            // moves him by the clip's own travel: SideStepSpeed), so its planted foot stays put.
-            if (sideStep is { } st && d.Clips.ContainsKey(st.Left ? "strafe_left" : "strafe_right"))
+            // Stepping (side-stepping along cover; walking, backing up or side-stepping while aiming): the clip as made at
+            // the time the body's travel has reached in it (he's moved by the clip's own pace: StepPace), so its planted
+            // foot stays put; a diagonal blends two (in step); setting off and stopping, eased from and into the stance.
+            if (steps != null)
             {
-                Add(st.Left ? "strafe_left" : "strafe_right", st.T, true, 1f);
-                clip = st.Left ? "strafe_left" : "strafe_right";
+                float sum = 0f;
+                foreach (var st in steps)
+                {
+                    var (name, way) = StepClip(st.Clip);
+                    Add(name, st.T * way, true, st.W);
+                    sum += st.W;
+                }
+                idleT += dt;
+                if (sum < 1f) Add(gun ? GunGait[0].Name : PlayerGait[0].Name, idleT, true, 1f - sum);
+                clip = steps.MaxBy(s => s.W).Clip;
             }
             else Gait(gun ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
             if (landT >= 0f && landT < LandTime)

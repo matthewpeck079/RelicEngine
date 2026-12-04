@@ -4,7 +4,6 @@
 # the knees take it without a squat. Before: the jump's trailing foot hung 20-30 cm up behind the body for a few frames.
 level test_level.json
 set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
-set FaceCamera false
 camera 90 0.15 3.5                    # from the side
 at 0 3 8                              # a 3 m drop: a hard landing
 face 1 0

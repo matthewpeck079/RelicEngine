@@ -1,35 +1,34 @@
 Scenario wade_body.txt
 
     31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 5   set FaceCamera True -> False       player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 6   at -20 0.05 8                      player at -20.00 0.05 8.00, Airborne
-    32    0.533s  line 7   face -1 0                          player at -20.00 0.05 8.00, Airborne
-    32    0.533s  line 8   body wade_full                     player at -20.00 0.05 8.00, Airborne
-    35    0.583s  line 9   PASS waituntil player.State == Grounded: 3 frames player at -20.00 0.00 8.00, Grounded
-    35    0.583s  line 10  wait 0.3                           player at -20.00 0.00 8.00, Grounded
-    53    0.883s  line 11  PASS player.full.clip == idle      player at -20.00 0.00 8.00, Grounded
-    53    0.883s  line 12  camera 160 0.15 2.4                player at -20.00 0.00 8.00, Grounded
-    73    1.217s  line 13  shot wade_front                    player at -20.00 0.00 8.00, Grounded
-    73    1.217s  line 14  camera 90 0.1 2.6                  player at -20.00 0.00 8.00, Grounded
-    93    1.550s  line 15  shot wade_side                     player at -20.00 0.00 8.00, Grounded
-    93    1.550s  line 16  camera 0 0.15 4                    player at -20.00 0.00 8.00, Grounded
-   113    1.883s  line 17  record wade_walk every 4: cropped round the player (283x354 px) player at -20.00 0.00 8.00, Grounded
-   113    1.883s  line 18  hold forward                       player at -20.00 0.00 8.00, Grounded
-   114    1.900s  line 19  wait 1.6                           player at -20.00 0.00 8.00, Grounded
-   210    3.500s  line 20  PASS player.full.clip == jog       player at -28.24 0.00 8.00, Grounded
-   210    3.500s  line 21  release all                        player at -28.24 0.00 8.00, Grounded
-   210    3.500s  line 22  wait 0.8                           player at -28.24 0.00 8.00, Grounded
-   258    4.300s  line 23  stop wade_walk                     player at -29.58 0.00 8.00, Grounded
-       strip wade_walk.png: 5 rows x 8, worst one-frame flash -0.6
-   258    4.300s  line 24  set GunVisibleAfterShot 0.6 -> 30  player at -29.58 0.00 8.00, Grounded
-   258    4.300s  line 25  press weapon1                      player at -29.58 0.00 8.00, Grounded
-   259    4.317s  line 26  wait 0.2                           player at -29.58 0.00 8.00, Grounded
-   271    4.517s  line 27  press fire                         player at -29.58 0.00 8.00, Grounded
-   272    4.533s  line 28  wait 0.5                           player at -29.58 0.00 8.00, Grounded
-   302    5.033s  line 29  release all                        player at -29.58 0.00 8.00, Grounded
-   302    5.033s  line 30  camera 140 0.1 2.4                 player at -29.58 0.00 8.00, Grounded
-   322    5.367s  line 31  shot wade_pistol                   player at -29.58 0.00 8.00, Grounded
-   322    5.367s  line 32  PASS player.full.layer == pistol_aim player at -29.58 0.00 8.00, Grounded
+    31    0.517s  line 5   at -20 0.05 8                      player at -20.00 0.05 8.00, Airborne
+    32    0.533s  line 6   face -1 0                          player at -20.00 0.05 8.00, Airborne
+    32    0.533s  line 7   body wade_full                     player at -20.00 0.05 8.00, Airborne
+    35    0.583s  line 8   PASS waituntil player.State == Grounded: 3 frames player at -20.00 0.00 8.00, Grounded
+    35    0.583s  line 9   wait 0.3                           player at -20.00 0.00 8.00, Grounded
+    53    0.883s  line 10  PASS player.full.clip == idle      player at -20.00 0.00 8.00, Grounded
+    53    0.883s  line 11  camera 160 0.15 2.4                player at -20.00 0.00 8.00, Grounded
+    73    1.217s  line 12  shot wade_front                    player at -20.00 0.00 8.00, Grounded
+    73    1.217s  line 13  camera 90 0.1 2.6                  player at -20.00 0.00 8.00, Grounded
+    93    1.550s  line 14  shot wade_side                     player at -20.00 0.00 8.00, Grounded
+    93    1.550s  line 15  camera 0 0.15 4                    player at -20.00 0.00 8.00, Grounded
+   113    1.883s  line 16  record wade_walk every 4: cropped round the player (283x354 px) player at -20.00 0.00 8.00, Grounded
+   113    1.883s  line 17  hold forward                       player at -20.00 0.00 8.00, Grounded
+   114    1.900s  line 18  wait 1.6                           player at -20.00 0.00 8.00, Grounded
+   210    3.500s  line 19  PASS player.full.clip == jog       player at -28.24 0.00 8.00, Grounded
+   210    3.500s  line 20  release all                        player at -28.24 0.00 8.00, Grounded
+   210    3.500s  line 21  wait 0.8                           player at -28.24 0.00 8.00, Grounded
+   258    4.300s  line 22  stop wade_walk                     player at -29.58 0.00 8.00, Grounded
+       strip wade_walk.png: 5 rows x 8, worst one-frame flash -0.5
+   258    4.300s  line 23  set GunVisibleAfterShot 0.6 -> 30  player at -29.58 0.00 8.00, Grounded
+   258    4.300s  line 24  press weapon1                      player at -29.58 0.00 8.00, Grounded
+   259    4.317s  line 25  wait 0.2                           player at -29.58 0.00 8.00, Grounded
+   271    4.517s  line 26  press fire                         player at -29.58 0.00 8.00, Grounded
+   272    4.533s  line 27  wait 0.5                           player at -29.58 0.00 8.00, Grounded
+   302    5.033s  line 28  release all                        player at -29.58 0.00 8.00, Grounded
+   302    5.033s  line 29  camera 140 0.1 2.4                 player at -29.58 0.00 8.00, Grounded
+   322    5.367s  line 30  shot wade_pistol                   player at -29.58 0.00 8.00, Grounded
+   322    5.367s  line 31  PASS player.full.layer == pistol_aim player at -29.58 0.00 8.00, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

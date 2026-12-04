@@ -25,7 +25,7 @@ Scenario cover_take.txt
    162    2.700s  line 33  PASS player.Position.Z ~ -9.0      player at -71.15 0.00 -9.00, Grounded
    162    2.700s  line 34  PASS player.Position.X ~ -71.15    player at -71.15 0.00 -9.00, Grounded
    162    2.700s  line 35  PASS player.full.clip == strafe_right player at -71.15 0.00 -9.00, Grounded
-   162    2.700s  line 36  get player.full.toeSlide = 0.2308  player at -71.15 0.00 -9.00, Grounded
+   162    2.700s  line 36  get player.full.toeSlide = 0.2384  player at -71.15 0.00 -9.00, Grounded
    162    2.700s  line 37  PASS player.full.toeSlide < 0.5    player at -71.15 0.00 -9.00, Grounded
    162    2.700s  line 38  wait 1.5                           player at -71.15 0.00 -9.00, Grounded
    252    4.200s  line 39  PASS player.Position.Z ~ -9.79     player at -71.15 0.00 -9.79, Grounded
@@ -49,22 +49,22 @@ Scenario cover_take.txt
    327    5.450s  line 60  wait 0.15                          player at -71.15 0.00 -9.79, Grounded
    336    5.600s  line 61  PASS player.InCover == True        player at -71.15 0.00 -9.79, Grounded
    336    5.600s  line 62  wait 0.2                           player at -71.15 0.00 -9.79, Grounded
-   348    5.800s  line 63  PASS player.InCover == False       player at -71.01 0.00 -9.79, Grounded
-   348    5.800s  line 64  wait 0.5                           player at -71.01 0.00 -9.79, Grounded
-   378    6.300s  line 65  release all                        player at -69.12 0.00 -9.79, Grounded
-   378    6.300s  line 66  PASS player.Position.X > -70.5     player at -69.12 0.00 -9.79, Grounded
-   378    6.300s  line 69  hold forward                       player at -69.12 0.00 -9.79, Grounded
-   379    6.317s  line 70  wait 1                             player at -69.05 0.00 -9.79, Grounded
-   439    7.317s  line 71  release all                        player at -71.25 0.00 -9.79, Grounded
-   439    7.317s  line 72  wait 0.2                           player at -71.25 0.00 -9.79, Grounded
-   451    7.517s  line 73  PASS player.CoverAvailable == True player at -71.25 0.00 -9.79, Grounded
-   451    7.517s  line 74  press cover                        player at -71.25 0.00 -9.79, Grounded
-   452    7.533s  line 75  wait 0.3                           player at -71.15 0.00 -9.79, Grounded
-   470    7.833s  line 76  PASS player.InCover == True        player at -71.15 0.00 -9.79, Grounded
-   470    7.833s  line 77  press cover                        player at -71.15 0.00 -9.79, Grounded
-   471    7.850s  line 78  wait 0.3                           player at -71.15 0.00 -9.79, Grounded
-   489    8.150s  line 79  PASS player.InCover == False       player at -71.15 0.00 -9.79, Grounded
-   489    8.150s  line 80  events cover_take_events: 20 (8 aim, 6 shot, 4 cover, 2 state) player at -71.15 0.00 -9.79, Grounded
+   348    5.800s  line 63  PASS player.InCover == False       player at -71.15 0.00 -9.79, Grounded
+   348    5.800s  line 64  wait 0.5                           player at -71.15 0.00 -9.79, Grounded
+   378    6.300s  line 65  release all                        player at -69.61 0.00 -9.73, Grounded
+   378    6.300s  line 66  PASS player.Position.X > -70.5     player at -69.61 0.00 -9.73, Grounded
+   378    6.300s  line 69  hold forward                       player at -69.61 0.00 -9.73, Grounded
+   379    6.317s  line 70  wait 1                             player at -69.52 0.00 -9.73, Grounded
+   439    7.317s  line 71  release all                        player at -70.84 0.00 -9.67, Grounded
+   439    7.317s  line 72  wait 0.2                           player at -70.84 0.00 -9.67, Grounded
+   451    7.517s  line 73  PASS player.CoverAvailable == True player at -71.25 0.00 -9.67, Grounded
+   451    7.517s  line 74  press cover                        player at -71.25 0.00 -9.67, Grounded
+   452    7.533s  line 75  wait 0.3                           player at -71.15 0.00 -9.67, Grounded
+   470    7.833s  line 76  PASS player.InCover == True        player at -71.15 0.00 -9.67, Grounded
+   470    7.833s  line 77  press cover                        player at -71.15 0.00 -9.67, Grounded
+   471    7.850s  line 78  wait 0.3                           player at -71.15 0.00 -9.67, Grounded
+   489    8.150s  line 79  PASS player.InCover == False       player at -71.15 0.00 -9.67, Grounded
+   489    8.150s  line 80  events cover_take_events: 20 (8 aim, 6 shot, 4 cover, 2 state) player at -71.15 0.00 -9.67, Grounded
 
 Expectations: 26 passed, 0 failed.
 Done.

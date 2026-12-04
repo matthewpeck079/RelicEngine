@@ -1,0 +1,143 @@
+Scenario camera_uncharted.txt
+
+    31    0.517s  line 10  level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 13  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+    32    0.533s  line 14  face 1 0                           player at -25.00 0.05 20.00, Airborne
+    32    0.533s  line 15  camera 90 0.105 3.21               player at -25.00 0.05 20.00, Airborne
+    52    0.867s  line 16  camera free                        player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 17  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 18  get camera.Yaw = 0                 player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 19  record across every 6 full: whole frames player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 20  hold left                          player at -25.00 0.00 20.00, Grounded
+    53    0.883s  line 21  wait 1.0                           player at -25.00 0.00 20.00, Grounded
+   113    1.883s  line 22  PASS camera.Yaw > 0.5              player at -28.49 0.00 21.32, Grounded
+   113    1.883s  line 24  wait 1.5                           player at -28.49 0.00 21.32, Grounded
+   203    3.383s  line 25  PASS camera.Yaw > 2                player at -28.86 0.00 29.42, Grounded
+   203    3.383s  line 26  stop across                        player at -28.86 0.00 29.42, Grounded
+       strip across.png: 7 rows x 4, worst one-frame flash -1.9
+   203    3.383s  line 27  release all                        player at -28.86 0.00 29.42, Grounded
+   203    3.383s  line 28  wait 0.8                           player at -28.86 0.00 29.42, Grounded
+   251    4.183s  line 31  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   252    4.200s  line 32  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   252    4.200s  line 33  camera 180 0.105 3.21              player at -25.00 0.05 20.00, Airborne
+   272    4.533s  line 34  camera free                        player at -25.00 0.00 20.00, Grounded
+   272    4.533s  line 35  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   272    4.533s  line 36  get camera.Yaw = 1.5708            player at -25.00 0.00 20.00, Grounded
+   272    4.533s  line 37  record at_camera every 6 full: whole frames player at -25.00 0.00 20.00, Grounded
+   272    4.533s  line 38  hold back                          player at -25.00 0.00 20.00, Grounded
+   273    4.550s  line 39  wait 2.0                           player at -25.00 0.00 20.00, Grounded
+   393    6.550s  line 40  PASS camera.Yaw ~ 1.5708           player at -14.33 0.00 20.00, Grounded
+   393    6.550s  line 41  stop at_camera                     player at -14.33 0.00 20.00, Grounded
+       strip at_camera.png: 5 rows x 4, worst one-frame flash -0.3
+   393    6.550s  line 42  release all                        player at -14.33 0.00 20.00, Grounded
+   393    6.550s  line 43  wait 0.8                           player at -14.33 0.00 20.00, Grounded
+   441    7.350s  line 46  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   442    7.367s  line 47  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   442    7.367s  line 48  camera 90 0.105 3.21               player at -25.00 0.05 20.00, Airborne
+   462    7.700s  line 49  camera free                        player at -25.00 0.00 20.00, Grounded
+   462    7.700s  line 50  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   462    7.700s  line 51  hold left                          player at -25.00 0.00 20.00, Grounded
+   463    7.717s  line 52  wait 2.0                           player at -25.00 0.00 20.00, Grounded
+   586    9.767s  line 53  look 20: 3 frames, camera heading 264° player at -30.31 0.00 27.10, Grounded
+   586    9.767s  line 54  PASS camera.SinceMouse < 0.05      player at -30.31 0.00 27.10, Grounded
+   586    9.767s  line 55  get camera.Yaw = 1.4651            player at -30.31 0.00 27.10, Grounded
+   586    9.767s  line 56  wait 1.0                           player at -30.31 0.00 27.10, Grounded
+   646   10.767s  line 57  PASS camera.Yaw ~ 1.4651           player at -30.95 0.00 33.14, Grounded
+   646   10.767s  line 58  wait 1.5                           player at -30.95 0.00 33.14, Grounded
+   736   12.267s  line 59  PASS camera.Yaw > 1.8              player at -28.73 0.00 41.37, Grounded
+   736   12.267s  line 60  release all                        player at -28.73 0.00 41.37, Grounded
+   736   12.267s  line 61  wait 0.8                           player at -28.73 0.00 41.37, Grounded
+   784   13.067s  line 64  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   785   13.083s  line 65  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   785   13.083s  line 66  camera 0 0.105 3.21                player at -25.00 0.05 20.00, Airborne
+   805   13.417s  line 67  camera free                        player at -25.00 0.00 20.00, Grounded
+   805   13.417s  line 68  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   809   13.483s  line 69  look 0 35: 4 frames, camera heading 90° player at -25.00 0.00 20.00, Grounded
+   809   13.483s  line 70  PASS camera.Pitch > 0.65           player at -25.00 0.00 20.00, Grounded
+   809   13.483s  line 71  hold forward                       player at -25.00 0.00 20.00, Grounded
+   810   13.500s  line 72  wait 4.0                           player at -25.00 0.00 20.00, Grounded
+  1050   17.500s  line 73  PASS camera.Pitch < 0.16           player at -2.19 0.00 20.00, Grounded
+  1050   17.500s  line 74  release all                        player at -2.19 0.00 20.00, Grounded
+  1050   17.500s  line 75  wait 0.8                           player at -2.19 0.00 20.00, Grounded
+  1098   18.300s  line 79  at 0 0.05 1                        player at 0.00 0.05 1.00, Airborne
+  1099   18.317s  line 80  face 0 1                           player at 0.00 0.05 1.00, Airborne
+  1099   18.317s  line 81  camera 0 0.105 3.21                player at 0.00 0.05 1.00, Airborne
+  1119   18.650s  line 82  camera free                        player at 0.00 0.00 1.00, Grounded
+  1119   18.650s  line 83  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 1.00, Grounded
+  1119   18.650s  line 84  record wall every 4 full: whole frames player at 0.00 0.00 1.00, Grounded
+  1119   18.650s  line 85  hold back                          player at 0.00 0.00 1.00, Grounded
+  1120   18.667s  line 86  wait 1.5                           player at 0.00 0.00 1.00, Grounded
+  1210   20.167s  line 87  PASS camera.currentDistance < 0.5  player at 0.07 0.00 -2.65, Grounded
+  1210   20.167s  line 88  release all                        player at 0.07 0.00 -2.65, Grounded
+  1210   20.167s  line 89  wait 0.5                           player at 0.07 0.00 -2.65, Grounded
+  1240   20.667s  line 90  hold forward                       player at 0.07 0.00 -2.65, Grounded
+  1241   20.683s  line 91  wait 0.6                           player at 0.07 0.00 -2.65, Grounded
+  1277   21.283s  line 92  PASS camera.currentDistance < 1.2  player at 0.13 0.00 -1.24, Grounded
+  1277   21.283s  line 93  wait 0.6                           player at 0.13 0.00 -1.24, Grounded
+  1313   21.883s  line 94  PASS camera.currentDistance > 2.5  player at 0.13 0.00 2.36, Grounded
+  1313   21.883s  line 95  release all                        player at 0.13 0.00 2.36, Grounded
+  1313   21.883s  line 96  wait 1.0                           player at 0.13 0.00 2.36, Grounded
+  1373   22.883s  line 97  stop wall                          player at 0.13 0.00 3.70, Grounded
+       strip wall.png: 16 rows x 4, worst one-frame flash -0.2
+  1373   22.883s  line 98  PASS camera.distanceStepMax < 0.26 player at 0.13 0.00 3.70, Grounded
+  1373   22.883s  line 102 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+  1374   22.900s  line 103 face 1 0                           player at -25.00 0.05 20.00, Airborne
+  1374   22.900s  line 104 camera 0 0.105 3.21                player at -25.00 0.05 20.00, Airborne
+  1394   23.233s  line 105 camera free                        player at -25.00 0.00 20.00, Grounded
+  1394   23.233s  line 106 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+  1394   23.233s  line 107 record jog_forward every 6 full: whole frames player at -25.00 0.00 20.00, Grounded
+  1394   23.233s  line 108 hold forward                       player at -25.00 0.00 20.00, Grounded
+  1395   23.250s  line 109 wait 1.5                           player at -25.00 0.00 20.00, Grounded
+  1485   24.750s  line 110 stop jog_forward                   player at -17.36 0.00 20.00, Grounded
+       strip jog_forward.png: 4 rows x 4, worst one-frame flash -0.7
+  1485   24.750s  line 111 record curve_left every 6 full: whole frames player at -17.36 0.00 20.00, Grounded
+  1485   24.750s  line 112 hold left                          player at -17.36 0.00 20.00, Grounded
+  1486   24.767s  line 113 wait 2.0                           player at -17.26 0.00 19.99, Grounded
+  1606   26.767s  line 114 stop curve_left                    player at -16.87 0.00 9.15, Grounded
+       strip curve_left.png: 5 rows x 4, worst one-frame flash -2.7
+  1606   26.767s  line 115 release all                        player at -16.87 0.00 9.15, Grounded
+  1606   26.767s  line 116 wait 0.8                           player at -16.87 0.00 9.15, Grounded
+  1654   27.567s  line 117 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+  1655   27.583s  line 118 face 1 0                           player at -25.00 0.05 20.00, Airborne
+  1655   27.583s  line 119 camera 0 0.105 3.21                player at -25.00 0.05 20.00, Airborne
+  1675   27.917s  line 120 camera free                        player at -25.00 0.00 20.00, Grounded
+  1675   27.917s  line 121 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+  1675   27.917s  line 122 hold forward                       player at -25.00 0.00 20.00, Grounded
+  1676   27.933s  line 123 wait 1.2                           player at -25.00 0.00 20.00, Grounded
+  1748   29.133s  line 124 record turn_180 every 6 full: whole frames player at -19.18 0.00 20.00, Grounded
+  1748   29.133s  line 125 release forward                    player at -19.18 0.00 20.00, Grounded
+  1748   29.133s  line 126 hold back                          player at -19.18 0.00 20.00, Grounded
+  1749   29.150s  line 127 wait 1.6                           player at -19.09 0.00 20.00, Grounded
+  1845   30.750s  line 128 stop turn_180                      player at -23.66 0.00 20.07, Grounded
+       strip turn_180.png: 4 rows x 4, worst one-frame flash -0.1
+  1845   30.750s  line 129 release all                        player at -23.66 0.00 20.07, Grounded
+  1845   30.750s  line 130 wait 0.8                           player at -23.66 0.00 20.07, Grounded
+  1893   31.550s  line 131 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+  1894   31.567s  line 132 face 1 0                           player at -25.00 0.05 20.00, Airborne
+  1894   31.567s  line 133 camera 0 0.105 3.21                player at -25.00 0.05 20.00, Airborne
+  1914   31.900s  line 134 camera free                        player at -25.00 0.00 20.00, Grounded
+  1914   31.900s  line 135 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+  1914   31.900s  line 136 record sprint every 6 full: whole frames player at -25.00 0.00 20.00, Grounded
+  1914   31.900s  line 137 hold forward run                   player at -25.00 0.00 20.00, Grounded
+  1915   31.917s  line 138 wait 2.2                           player at -25.00 0.00 20.00, Grounded
+  2047   34.117s  line 139 stop sprint                        player at -10.55 0.00 20.00, Grounded
+       strip sprint.png: 6 rows x 4, worst one-frame flash -0.7
+  2047   34.117s  line 140 record stop every 6 full: whole frames player at -10.55 0.00 20.00, Grounded
+  2047   34.117s  line 141 release all                        player at -10.55 0.00 20.00, Grounded
+  2047   34.117s  line 142 wait 1.0                           player at -10.55 0.00 20.00, Grounded
+  2107   35.117s  line 143 stop stop                          player at -8.32 0.00 20.00, Grounded
+       strip stop.png: 3 rows x 4, worst one-frame flash -0.2
+  2107   35.117s  line 144 press weapon1                      player at -8.32 0.00 20.00, Grounded
+  2108   35.133s  line 145 record aim every 6 full: whole frames player at -8.32 0.00 20.00, Grounded
+  2108   35.133s  line 146 hold aim                           player at -8.32 0.00 20.00, Grounded
+  2109   35.150s  line 147 wait 0.4                           player at -8.32 0.00 20.00, Grounded
+  2133   35.550s  line 148 hold forward left                  player at -8.32 0.00 20.00, Grounded
+  2134   35.567s  line 149 wait 1.5                           player at -8.32 0.00 20.00, Grounded
+  2224   37.067s  line 150 release forward left               player at -7.51 0.00 19.49, Grounded
+  2224   37.067s  line 151 wait 0.4                           player at -7.51 0.00 19.49, Grounded
+  2248   37.467s  line 152 stop aim                           player at -7.49 0.00 19.48, Grounded
+       strip aim.png: 6 rows x 4, worst one-frame flash -0.0
+  2248   37.467s  line 153 release all                        player at -7.49 0.00 19.48, Grounded
+
+Expectations: 20 passed, 0 failed.
+Done.

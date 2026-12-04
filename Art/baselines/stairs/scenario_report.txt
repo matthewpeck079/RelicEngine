@@ -26,7 +26,7 @@ Scenario stairs.txt
    336    5.600s  line 29  PASS waituntil player.State == Grounded: 48 frames player at 8.00 7.20 -130.96, Grounded
    336    5.600s  line 30  release all                        player at 8.00 7.20 -130.96, Grounded
    336    5.600s  line 31  stop stairs                        player at 8.00 7.20 -130.96, Grounded
-       strip stairs.png: 9 rows x 8, worst one-frame flash 3.8
+       strip stairs.png: 9 rows x 8, worst one-frame flash 2.1
    336    5.600s  line 32  PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -130.96, Grounded
    336    5.600s  line 33  PASS player.State == Grounded      player at 8.00 7.20 -130.96, Grounded
    336    5.600s  line 34  shot stairs_top                    player at 8.00 7.20 -130.96, Grounded

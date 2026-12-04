@@ -52,3 +52,9 @@ time,x,y,z,vx,vy,vz,hspeed,state,on,held
 0.850,-6.202,0.001,20.000,7.588,-2.000,-0.000,7.588,Grounded,tag:ground,MoveForward+Run
 0.867,-6.074,0.001,20.000,7.673,-2.000,-0.000,7.673,Grounded,tag:ground,MoveForward+Run
 0.883,-5.945,0.001,20.000,7.755,-2.000,-0.000,7.755,Grounded,tag:ground,MoveForward+Run
+0.900,-5.815,0.001,20.000,7.800,-2.000,-0.000,7.800,Grounded,tag:ground,MoveForward+Run
+0.917,-5.685,0.001,20.000,7.800,-2.000,-0.000,7.800,Grounded,tag:ground,MoveForward+Run
+0.933,-5.555,0.001,20.000,7.800,-2.000,-0.000,7.800,Grounded,tag:ground,MoveForward+Run
+0.950,-5.425,0.001,20.000,7.800,-2.000,-0.000,7.800,Grounded,tag:ground,MoveForward+Run
+0.967,-5.295,0.001,20.000,7.800,-2.000,-0.000,7.800,Grounded,tag:ground,MoveForward+Run
+0.983,-5.165,0.001,20.000,7.800,-2.000,-0.000,7.800,Grounded,tag:ground,MoveForward+Run
