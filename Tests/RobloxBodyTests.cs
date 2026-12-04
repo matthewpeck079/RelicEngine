@@ -30,7 +30,8 @@ public class RobloxBodyTests
     {
         var g = Gltf(file);
         var clips = g.GetProperty("animations").EnumerateArray().Select(a => a.GetProperty("name").GetString()).ToHashSet();
-        foreach (string c in new[] { "idle", "walk", "jog", "sprint", "jump_start", "jump", "land", "pistol_aim", "rifle_aim" })
+        foreach (string c in new[] { "idle", "walk", "jog", "sprint", "jump_start", "jump", "land", "pistol_aim", "rifle_aim",
+                                         "strafe_left", "strafe_right", "walk_back" })
             Assert.Contains(c, clips);
         var nodes = g.GetProperty("nodes").EnumerateArray().Select(n => n.TryGetProperty("name", out var s) ? s.GetString() : "").ToHashSet();
         foreach (string b in new[] { "gun_rifle.R", "gun_rifle.L", "gun_pistol.R", "DEF-f_index.03.R", "DEF-toe.L" })

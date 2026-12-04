@@ -865,7 +865,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Clips, PlayerHeight, RunSpeed, WalkSpeed
 - used by: Tests/ClipTests.cs
 
-### Tests/RobloxBodyTests.cs (102 lines)
+### Tests/RobloxBodyTests.cs (103 lines)
 - class **RobloxBodyTests**: The Roblox game's characters on the full skeleton (Art/build_roblox_body.py): the Explorer and Wade carry every clip FullBody plays and a bone per gun per hand where the grip fits hold it; Wade is white (a fair skin, not the blend's tan).
 - methods: Body_has_every_clip_and_the_gun_bones, Gun_parts_have_the_Roblox_colours, Fingers_rest_on_the_AK, Wade_is_white
 

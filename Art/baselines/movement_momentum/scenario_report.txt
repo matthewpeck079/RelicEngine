@@ -104,7 +104,7 @@ Scenario movement_momentum.txt
    641   10.683s  line 114 PASS player.Velocity.hlength < 0.01 player at 0.44 0.00 20.00, Grounded
    641   10.683s  line 115 wait 0.3                           player at 0.44 0.00 20.00, Grounded
    659   10.983s  line 116 stop stop_sprint, stop_sprint      player at 0.44 0.00 20.00, Grounded
-       strip stop_sprint.png: 3 rows x 8, worst one-frame flash 0.1
+       strip stop_sprint.png: 3 rows x 8, worst one-frame flash 0.2
        trace stop_sprint.csv: 57 frames. Grounded 0.95s
        peak 0.00 m above the start, airborne 0.00s, moved 2.09 m across, top speed 7.58 m/s, ended 0 m up
    659   10.983s  line 117 get player.Position.X = 0.4355     player at 0.44 0.00 20.00, Grounded
@@ -248,7 +248,7 @@ Scenario movement_momentum.txt
   2165   36.083s  line 265 release all                        player at -14.60 0.00 20.00, Grounded
   2165   36.083s  line 266 wait 0.8                           player at -14.60 0.00 20.00, Grounded
   2213   36.883s  line 267 stop side_stop_jog                 player at -15.94 0.00 20.00, Grounded
-       strip side_stop_jog.png: 2 rows x 8, worst one-frame flash 0.0
+       strip side_stop_jog.png: 2 rows x 8, worst one-frame flash -0.0
   2213   36.883s  line 268 level test_level.json (already open) player at -15.94 0.00 20.00, Grounded
   2213   36.883s  line 269 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
   2214   36.900s  line 270 face 1 0                           player at -10.00 0.05 20.00, Airborne
