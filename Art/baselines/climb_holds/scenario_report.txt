@@ -17,7 +17,7 @@ Scenario climb_holds.txt
     99    1.650s  line 22  camera 90                          player at 11.50 0.50 0.65, Hanging
    119    1.983s  line 23  wait 0.5                           player at 11.91 1.04 0.65, Hanging
    149    2.483s  line 24  stop step_up                       player at 12.10 1.30 0.65, Hanging
-       strip step_up.png: 4 rows x 8, worst one-frame flash -0.7
+       strip step_up.png: 4 rows x 8, worst one-frame flash -1.0
    149    2.483s  line 25  PASS player.State == Hanging       player at 12.10 1.30 0.65, Hanging
    149    2.483s  line 26  PASS player.Position.Y ~ 1.3       player at 12.10 1.30 0.65, Hanging
    149    2.483s  line 27  shot step_up_side                  player at 12.10 1.30 0.65, Hanging
@@ -47,7 +47,7 @@ Scenario climb_holds.txt
    340    5.667s  line 52  PASS player.Position.Y ~ 2.9       player at 13.10 2.90 0.65, Hanging
    340    5.667s  line 53  shot leap_up_side                  player at 13.10 2.90 0.65, Hanging
    340    5.667s  line 54  camera 0                           player at 13.10 2.90 0.65, Hanging
-   360    6.000s  line 57  record leap_side every 2: cropped round the player (275x344 px) player at 13.10 2.90 0.65, Hanging
+   360    6.000s  line 57  record leap_side every 2: cropped round the player (287x359 px) player at 13.10 2.90 0.65, Hanging
    360    6.000s  line 58  trace leap_side                    player at 13.10 2.90 0.65, Hanging
    360    6.000s  line 59  hold right                         player at 13.10 2.90 0.65, Hanging
    361    6.017s  line 60  press jump                         player at 13.10 2.90 0.65, Hanging
@@ -57,13 +57,13 @@ Scenario climb_holds.txt
    397    6.617s  line 64  PASS waituntil player.State == Hanging: 27 frames player at 15.40 2.90 0.65, Hanging
    397    6.617s  line 65  wait 0.3                           player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 66  stop leap_side, leap_side          player at 15.40 2.90 0.65, Hanging
-       strip leap_side.png: 4 rows x 8, worst one-frame flash -0.2
+       strip leap_side.png: 4 rows x 8, worst one-frame flash -0.4
        trace leap_side.csv: 55 frames. Hanging 0.15s -> Airborne 0.45s -> Hanging 0.32s
        peak 0.28 m above the start, airborne 0.45s, moved 2.30 m across, top speed 5.80 m/s, ended 0 m up
    415    6.917s  line 67  PASS player.Position.X ~ 15.4      player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 68  PASS player.Position.Y ~ 2.9       player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 69  shot leap_side                     player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 72  record leap_down every 2: cropped round the player (248x310 px) player at 15.40 2.90 0.65, Hanging
+   415    6.917s  line 72  record leap_down every 2: cropped round the player (254x317 px) player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 73  trace leap_down                    player at 15.40 2.90 0.65, Hanging
    415    6.917s  line 74  hold back                          player at 15.40 2.90 0.65, Hanging
    416    6.933s  line 75  press jump                         player at 15.40 2.90 0.65, Hanging
@@ -74,13 +74,13 @@ Scenario climb_holds.txt
    468    7.800s  line 80  PASS waituntil player.State == Hanging: 31 frames player at 15.40 1.20 0.65, Hanging
    468    7.800s  line 81  wait 0.3                           player at 15.40 1.20 0.65, Hanging
    486    8.100s  line 82  stop leap_down, leap_down          player at 15.40 1.20 0.65, Hanging
-       strip leap_down.png: 5 rows x 8, worst one-frame flash -1.4
+       strip leap_down.png: 5 rows x 8, worst one-frame flash -1.5
        trace leap_down.csv: 71 frames. Hanging 0.15s -> Airborne 0.72s -> Hanging 0.32s
        peak 0.20 m above the start, airborne 0.72s, moved 0.00 m across, top speed 0.00 m/s, ended -1.70 m up
    486    8.100s  line 83  PASS player.Position.Y ~ 1.2       player at 15.40 1.20 0.65, Hanging
    486    8.100s  line 84  shot leap_down_side                player at 15.40 1.20 0.65, Hanging
    486    8.100s  line 85  camera 0                           player at 15.40 1.20 0.65, Hanging
-   506    8.433s  line 88  record kick_off every 2: cropped round the player (269x337 px) player at 15.40 1.20 0.65, Hanging
+   506    8.433s  line 88  record kick_off every 2: cropped round the player (294x367 px) player at 15.40 1.20 0.65, Hanging
    506    8.433s  line 89  trace kick_off                     player at 15.40 1.20 0.65, Hanging
    506    8.433s  line 90  hold back                          player at 15.40 1.20 0.65, Hanging
    507    8.450s  line 91  press jump                         player at 15.40 1.20 0.65, Hanging
@@ -91,7 +91,7 @@ Scenario climb_holds.txt
    518    8.633s  line 96  camera 90                          player at 15.40 1.50 1.05, Airborne
    561    9.350s  line 97  PASS waituntil player.State == Grounded: 23 frames player at 15.40 0.00 6.66, Grounded
    561    9.350s  line 98  stop kick_off, kick_off            player at 15.40 0.00 6.66, Grounded
-       strip kick_off.png: 4 rows x 8, worst one-frame flash -0.6
+       strip kick_off.png: 4 rows x 8, worst one-frame flash -0.4
        trace kick_off.csv: 55 frames. Hanging 0.13s -> Airborne 0.77s -> Grounded 0.02s
        peak 1.23 m above the start, airborne 0.77s, moved 6.01 m across, top speed 7.86 m/s, ended -1.20 m up
    561    9.350s  line 99  PASS player.Position.Z > 2.5       player at 15.40 0.00 6.66, Grounded

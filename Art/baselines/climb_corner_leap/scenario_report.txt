@@ -40,12 +40,12 @@ Scenario climb_corner_leap.txt
    322    5.367s  line 47  hold right                         player at 5.30 0.50 12.65, Hanging
    323    5.383s  line 48  press jump                         player at 5.30 0.50 12.65, Hanging
    324    5.400s  line 49  camera 45 0.35 6                   player at 5.30 0.50 12.65, Hanging
-   344    5.733s  line 50  record outside_side every 2: cropped round the player (149x186 px) player at 5.95 1.00 12.65, Airborne
+   344    5.733s  line 50  record outside_side every 2: cropped round the player (173x216 px) player at 5.95 1.00 12.65, Airborne
    371    6.183s  line 51  PASS waituntil player.State == Hanging: 27 frames player at 6.65 0.50 11.40, Hanging
    371    6.183s  line 52  release all                        player at 6.65 0.50 11.40, Hanging
    371    6.183s  line 53  wait 0.3                           player at 6.65 0.50 11.40, Hanging
    389    6.483s  line 54  stop outside_side                  player at 6.65 0.50 11.40, Hanging
-       strip outside_side.png: 3 rows x 8, worst one-frame flash -0.2
+       strip outside_side.png: 3 rows x 8, worst one-frame flash 0.1
    389    6.483s  line 55  PASS player.CornerLeaps == 2       player at 6.65 0.50 11.40, Hanging
    389    6.483s  line 58  at 2.7 0.05 14.2                   player at 2.70 0.05 14.20, Airborne
    390    6.500s  line 59  face 0 -1                          player at 2.70 0.05 14.20, Airborne
@@ -63,7 +63,7 @@ Scenario climb_corner_leap.txt
    482    8.033s  line 71  release all                        player at 1.35 1.10 11.30, Hanging
    482    8.033s  line 72  wait 0.3                           player at 1.35 1.10 11.30, Hanging
    500    8.333s  line 73  stop ledge_behind                  player at 1.35 1.10 11.30, Hanging
-       strip ledge_behind.png: 4 rows x 8, worst one-frame flash 0.0
+       strip ledge_behind.png: 4 rows x 8, worst one-frame flash 0.2
    500    8.333s  line 74  PASS player.Facing.X ~ 1           player at 1.35 1.10 11.30, Hanging
    500    8.333s  line 75  PASS player.Position.X ~ 1.348     player at 1.35 1.10 11.30, Hanging
    500    8.333s  line 76  PASS player.Position.Y ~ 1.1       player at 1.35 1.10 11.30, Hanging
@@ -104,7 +104,7 @@ Scenario climb_corner_leap.txt
    735   12.250s  line 114 release all                        player at 12.65 0.50 13.00, Hanging
    735   12.250s  line 115 wait 0.3                           player at 12.65 0.50 13.00, Hanging
    753   12.550s  line 116 stop inside_behind                 player at 12.65 0.50 13.00, Hanging
-       strip inside_behind.png: 3 rows x 8, worst one-frame flash 0.1
+       strip inside_behind.png: 3 rows x 8, worst one-frame flash 0.0
    753   12.550s  line 117 PASS player.Facing.X ~ -1          player at 12.65 0.50 13.00, Hanging
    753   12.550s  line 118 PASS player.Position.X ~ 12.652    player at 12.65 0.50 13.00, Hanging
    753   12.550s  line 119 PASS player.Position.Z ~ 13.0      player at 12.65 0.50 13.00, Hanging
