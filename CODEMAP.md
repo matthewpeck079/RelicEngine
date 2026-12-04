@@ -869,9 +869,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **RobloxBodyTests**: The Roblox game's characters on the full skeleton (Art/build_roblox_body.py): the Explorer and Wade carry every clip FullBody plays and a bone per gun per hand where the grip fits hold it; Wade is white (a fair skin, not the blend's tan).
 - methods: Body_has_every_clip_and_the_gun_bones, Gun_parts_have_the_Roblox_colours, Fingers_rest_on_the_AK, Wade_is_white
 
-### Tests/SoundFileTests.cs (100 lines)
+### Tests/SoundFileTests.cs (110 lines)
 - class **SoundFileTests**
-- methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_gun_has_one_firing_sound, Wav_samples_read_back_and_stereo_averages_to_mono, Recut_sounds_are_level_matched_and_under_the_gunfire, Every_sound_file_loads_and_is_real_audio
+- methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_gun_has_one_firing_sound, Every_sound_file_is_credited, Wav_samples_read_back_and_stereo_averages_to_mono, Recut_sounds_are_level_matched_and_under_the_gunfire, Every_sound_file_loads_and_is_real_audio
 
 ### Tests/StorySaveTests.cs (48 lines)
 - class **StorySaveTests**: The story's save file on disk (background runs use memory, so only this proves the file works).

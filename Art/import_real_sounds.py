@@ -128,7 +128,7 @@ RECUT = {
     "step":      lambda: leveled(["0854"], 6, 0.28, -24, gap=0.3, which=lambda hs: typical(hs, len(hs))),
     "stepstone": lambda: leveled(["0606"], 4, 0.25, -24, gap=0.3, which=lambda hs: typical(hs, len(hs))),
     "land":      lambda: leveled(["1837", "1838"], 2, 0.40, -20, which=lambda hs: sorted(hs, key=lambda h: -h[1])[:3]),
-    "hurt":      lambda: leveled(["2361"], 1, 0.9, -19.5, which=lambda hs: hs[:1], one_hit=False),
+    # hurt now comes from Art/import_cc0_sounds.py (three takes in one voice).
     "pickup":    lambda: leveled(["0339"], 1, 1.2, -22, which=lambda hs: hs[:1], one_hit=False),
 }
 
@@ -143,7 +143,6 @@ SOUNDS = {
     "climb":     lambda: hits_from(["1104"], 2, 0.45, 0.6, rel=0.3, gap=1.0),
     "shot":      lambda: hits_from(["0438", "0437"], 2, 1.6, 0.95, which=lambda hs: hs[:1]),
     "hit":       lambda: hits_from(["2462", "2463", "2464"], 3, 0.25, 0.85),
-    "hurt":      lambda: hits_from(["2361"], 1, 0.9, 0.85, which=lambda hs: hs[:1]),
     "pickup":    lambda: hits_from(["0339"], 1, 1.2, 0.8, which=lambda hs: hs[:1]),
 }
 
