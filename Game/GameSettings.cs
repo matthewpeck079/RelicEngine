@@ -316,6 +316,9 @@ public static class GameSettings
     // use) it pulls in over his head, never so far aside he leaves the picture, and the parts of him in the middle of the view dissolve.
     public static float CameraWallTurnDelay = 0.4f;     // seconds after the mouse last moved before it turns on its own (the soft follow's 1.2 felt late here)
     public static float CameraWallTurnRate = 2.5f;      // rad/s at most (eased; 0.1 m a frame at the usual distance)
+    public static float CameraWallTurnAhead = 0.5f;     // s of his speed toward the view it looks further back for a wall, so the turn starts before the pull-in
+    public static float CameraCloseLean = 0.8f;        // rad at most the view leans down toward him when a wall holds it right in (0.7 and flatter left him off screen)...
+    public static float CameraCloseRise = 0.5f;        // ...and m at most it rises over his head
     public static float CameraBodyFadeWhole = 0.9f;     // parts of him (and his gun) nearer the view than this (m) start dissolving...
     public static float CameraBodyFadeGone = 0.35f;     // ...to the most at this near and nearer...
     public static float CameraBodyFadeMost = 0.7f;      // ...which is mostly see-through, never gone: in a corner he reads as a figure with the room through him (0 = off)

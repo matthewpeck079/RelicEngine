@@ -431,7 +431,7 @@ public static class ScenarioRunner
                         int steps = 0; float off = 0f;
                         for (; steps < 150; steps++)
                         {
-                            Vector3 fwd = view.Forward, toAim = Vector3.Normalize(target - view.Camera.Position);
+                            Vector3 fwd = view.Forward, toAim = Vector3.Normalize(target - view.PlayPosition);   // (where aim comes from)
                             var flat = Vector3.Normalize(new Vector3(fwd.X, 0f, fwd.Z));
                             var side = Vector3.Cross(flat, Vector3.UnitY);
                             float across = MathF.Atan2(Vector3.Dot(toAim, side), Vector3.Dot(toAim, flat));                 // + : the point is to the right
