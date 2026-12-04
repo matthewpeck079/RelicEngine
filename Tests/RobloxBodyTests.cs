@@ -37,6 +37,32 @@ public class RobloxBodyTests
             Assert.Contains(b, nodes);
     }
 
+    /// <summary>Each gun part is the colour the Roblox game gave it (swap_*.lua, Color3.fromRGB), not the blend's own.</summary>
+    [Theory]
+    [InlineData("Guns/ak_body.glb", "ak2/swap_akm.lua")]
+    [InlineData("Guns/ak_mag.glb", "ak2/swap_akm.lua")]
+    [InlineData("Guns/pistol_frame.glb", "cz/swap_cz.lua")]
+    [InlineData("Guns/pistol_slide.glb", "cz/swap_cz.lua")]
+    public void Gun_parts_have_the_Roblox_colours(string glb, string swap)
+    {
+        string lua = "";
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null && lua == ""; dir = dir.Parent)
+        {
+            string p = Path.Combine(dir.FullName, "Port", "roblox", "art_src", swap);
+            if (File.Exists(p)) lua = File.ReadAllText(p);
+        }
+        Assert.NotEqual("", lua);
+        var want = System.Text.RegularExpressions.Regex.Matches(lua, @"(\w+)\s*=\s*\{\s*Vector3[^{}]*?Color3\.fromRGB\((\d+),\s*(\d+),\s*(\d+)\)")
+            .ToDictionary(m => "M_" + m.Groups[1].Value, m => new[] { int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value), int.Parse(m.Groups[4].Value) });
+        foreach (var mat in Gltf(glb).GetProperty("materials").EnumerateArray())
+        {
+            string name = mat.GetProperty("name").GetString()!;
+            if (!want.TryGetValue(name, out var rgb)) continue;
+            var c = mat.GetProperty("pbrMetallicRoughness").GetProperty("baseColorFactor").EnumerateArray().Select(v => v.GetSingle() * 255f).ToArray();
+            for (int k = 0; k < 3; k++) Assert.True(MathF.Abs(c[k] - rgb[k]) < 1.5f, $"{glb} {name}: {c[0]:0} {c[1]:0} {c[2]:0}, the game had {rgb[0]} {rgb[1]} {rgb[2]}");
+        }
+    }
+
     [Fact]
     public void Wade_is_white()
     {

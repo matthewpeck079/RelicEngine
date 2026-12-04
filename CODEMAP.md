@@ -454,7 +454,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
 
-### Game/FullBody.cs (1008 lines)
+### Game/FullBody.cs (1065 lines)
 - class **Model3**
 - methods: readonly, Unstep, For, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
@@ -856,9 +856,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Clips, PlayerHeight, RunSpeed, WalkSpeed
 - used by: Tests/ClipTests.cs
 
-### Tests/RobloxBodyTests.cs (50 lines)
+### Tests/RobloxBodyTests.cs (76 lines)
 - class **RobloxBodyTests**: The Roblox game's characters on the full skeleton (Art/build_roblox_body.py): the Explorer and Wade carry every clip FullBody plays and a bone per gun per hand where the grip fits hold it; Wade is white (a fair skin, not the blend's tan).
-- methods: Body_has_every_clip_and_the_gun_bones, Wade_is_white
+- methods: Body_has_every_clip_and_the_gun_bones, Gun_parts_have_the_Roblox_colours, Wade_is_white
 
 ### Tests/SoundFileTests.cs (55 lines)
 - class **SoundFileTests**

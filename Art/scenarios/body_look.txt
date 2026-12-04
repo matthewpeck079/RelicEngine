@@ -1,0 +1,39 @@
+# The Explorer and Wade from every side (Art/build_roblox_body.py): the hair closes at the nape, the eyes and brows
+# lie on the face in profile, the jeans run into the boots (no gap above the boot from behind), no slits round the
+# shirt and the knees. The idle plays Quaternius' Idle_Loop as made: its head leans about 16 degrees forward and its
+# feet stand in a stagger (Art/render_body_source.py renders the source beside it). Colours are the Roblox game's
+# design sRGB values (build_explorer.py), drawn as such.
+level test_level.json
+set FaceCamera false
+at -20 0.05 8
+face -1 0
+waituntil player.State == Grounded 2
+wait 0.5
+expect player.full.clip == idle
+expect player.full.headPitch ~ 15 5
+camera 180 0 2.6
+shot explorer_front
+camera 90 0 2.6
+shot explorer_side
+camera 0 0.1 2.6
+shot explorer_back
+camera 90 0 0.9
+shot explorer_profile
+camera 270 0 0.9
+shot explorer_profile_other
+camera 20 0.25 0.8
+shot explorer_nape
+camera 300 -0.05 1.4
+shot explorer_legs
+body wade_full
+wait 0.5
+expect player.full.clip == idle
+expect player.full.headPitch ~ 15 5
+camera 180 0 2.6
+shot wade_front
+camera 90 0 2.6
+shot wade_side
+camera 0 0.1 2.6
+shot wade_back
+camera 300 -0.05 1.4
+shot wade_legs
