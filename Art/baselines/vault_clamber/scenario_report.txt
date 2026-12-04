@@ -132,7 +132,7 @@ Scenario vault_clamber.txt
   1036   17.267s  line 130 release all                        player at 87.50 0.00 27.65, Grounded
   1036   17.267s  line 131 wait 0.3                           player at 87.50 0.00 27.65, Grounded
   1054   17.567s  line 132 stop too_high_side, too_high       player at 87.50 0.00 27.65, Grounded
-       strip too_high_side.png: 7 rows x 8, worst one-frame flash 48.4
+       strip too_high_side.png: 7 rows x 8, worst one-frame flash 8.0
        trace too_high.csv: 109 frames. Grounded 0.98s -> Airborne 0.52s -> Grounded 0.32s
        peak 1.11 m above the start, airborne 0.52s, moved 5.65 m across, top speed 12.38 m/s, ended 0 m up
   1054   17.567s  line 133 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
