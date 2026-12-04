@@ -99,8 +99,8 @@ public class PlayerTests
     [Fact]
     public void Jumping_at_a_climbable_ledge_in_reach_grabs_it()
     {
-        // A climbable block whose top is 2 m up, just in front.
-        var t = new TestWorld().Floor().Box(new Vector3(-3, 0, -3), new Vector3(3, 2f, -1.2f), climbable: true).Spawn(new Vector3(0, 0.05f, 0));
+        // A climbable block whose top is 2.6 m up, just in front (2 m or lower is climbed straight over: a hang needs 2.18 m).
+        var t = new TestWorld().Floor().Box(new Vector3(-3, 0, -3), new Vector3(3, 2.6f, -1.2f), climbable: true).Spawn(new Vector3(0, 0.05f, 0));
         t.Until(PlayerState.Grounded);
         t.Player.FaceDirection(-Vector3.UnitZ);
         t.Hold(GameActions.MoveForward);
@@ -110,10 +110,26 @@ public class PlayerTests
     }
 
     [Fact]
+    public void A_wall_too_low_to_hang_from_is_caught_and_climbed_straight_over()
+    {
+        // 1.8 m: hanging from it would put the feet 0.38 m into the floor, so the catch goes on up (Player.LowCatch).
+        var t = new TestWorld().Floor().Box(new Vector3(-3, 0, -3), new Vector3(3, 1.8f, -1.2f), climbable: true).Spawn(new Vector3(0, 0.05f, 0));
+        t.Until(PlayerState.Grounded);
+        t.Player.FaceDirection(-Vector3.UnitZ);
+        t.Hold(GameActions.MoveForward);
+        t.Frames(10);
+        TestWorld.Press(GameActions.Jump);
+        Assert.True(t.Until(PlayerState.ClimbingUp, 120) >= 0, $"ended {t.Player.State} at {t.Player.Position}");
+        t.Hold();
+        Assert.True(t.Until(PlayerState.Grounded, 180) >= 0, $"never stood: {t.Player.State}");
+        Assert.InRange(t.Player.Position.Y, 1.75f, 1.85f);
+    }
+
+    [Fact]
     public void A_wall_giving_way_throws_the_climber_off_and_nothing_is_caught_for_a_moment()
     {
         // Hanging from a climbable block; ShakeOff (a scripted collapse) throws you out and blocks re-grabbing it.
-        var t = new TestWorld().Floor().Box(new Vector3(-3, 0, -3), new Vector3(3, 2f, -1.2f), climbable: true).Spawn(new Vector3(0, 0.05f, 0));
+        var t = new TestWorld().Floor().Box(new Vector3(-3, 0, -3), new Vector3(3, 2.6f, -1.2f), climbable: true).Spawn(new Vector3(0, 0.05f, 0));
         t.Until(PlayerState.Grounded);
         t.Player.FaceDirection(-Vector3.UnitZ);
         t.Hold(GameActions.MoveForward);

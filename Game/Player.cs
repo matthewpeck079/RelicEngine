@@ -741,6 +741,22 @@ public sealed partial class Player : Entity
         coyoteTimer = 0f;
         jumpBufferTimer = 0f;
         State = PlayerState.Hanging;
+        // A top too low to hang from (the feet would be in the floor under it): straight on up, the pull-up from where
+        // it has as far left to rise (no room up there: no catch).
+        if (lowCatch > 0.15f && !TryStartClimbUp(fromLow: true)) { blockedLedge = Ledge; blockTimer = GameSettings.SameLedgeBlock; LetGo(Vector3.Zero, GameSettings.LedgeRegrabCooldown); }
+    }
+
+    float lowCatch;   // FindLedge's pick hangs this far up off the floor under it (LowCatch; a few cm: just hangs, toes down)
+
+    /// <summary>A hang whose feet would be in a floor just under it, lifted onto that floor (up to 0.75 m): the top is
+    /// lower than the hang's 2.18 m (a 1.5-2.2 m wall), caught and climbed straight over.</summary>
+    float LowCatch(ref Vector3 hang)
+    {
+        if (!world.Raycast(hang + new Vector3(0f, H, 0f), -Vector3.UnitY, H + 0.1f, out float d, out _, static c => c.Solid)) return 0f;
+        float lift = H - d + PhysicsWorld.Skin;
+        if (lift <= 0f || lift > 0.75f || !world.IsBoxFree(hang + new Vector3(0f, lift, 0f), R, H)) return 0f;
+        hang.Y += lift;
+        return lift;
     }
 
     bool FindLedge(out Collider? best, out Vector3 bestNormal, out Vector3 bestHang)
@@ -782,6 +798,7 @@ public sealed partial class Player : Entity
             if (Vector3.Dot(facing, -normal) < 0.5f) { DebugDraw.Text(label, "grab: not facing it", DebugDraw.Bad); continue; } // must be facing the wall
 
             Vector3 hang = HangPosition(c, normal, Position);
+            float low = world.IsBoxFree(hang, R, H) ? 0f : LowCatch(ref hang);
             if (!world.IsBoxFree(hang, R, H)) { DebugDraw.Box(Aabb.FromFeet(hang, R, H), DebugDraw.Bad); DebugDraw.Text(label, "grab: no room to hang", DebugDraw.Bad); continue; }
             DebugDraw.Box(Aabb.FromFeet(hang, R, H), DebugDraw.Good);
 
@@ -793,6 +810,7 @@ public sealed partial class Player : Entity
                 best = c;
                 bestNormal = normal;
                 bestHang = hang;
+                lowCatch = low;
             }
         }
         return best != null;
@@ -832,7 +850,7 @@ public sealed partial class Player : Entity
         coyoteTimer = 0f;
     }
 
-    bool TryStartClimbUp()
+    bool TryStartClimbUp(bool fromLow = false)
     {
         if (Ledge == null) return false;
 
@@ -848,19 +866,17 @@ public sealed partial class Player : Entity
 
         climbStart = Position;
         climbEnd = end;
-        climbTimer = 0f;
-        State = PlayerState.ClimbingUp;
+        BeginClimbUp(fromLow ? -1f : GameSettings.ClimbUpClipStart);
         return true;
     }
 
     void UpdateClimbUp(float dt)
     {
         climbTimer += dt;
-        float t = Math.Clamp(climbTimer / GameSettings.ClimbUpTime, 0f, 1f);
+        float t = Math.Clamp(climbTimer / climbDuration, 0f, 1f);
 
-        // Pull up first, then step forward onto the ledge.
-        float up = MathUtil.SmoothStep(t / 0.6f);
-        float forward = MathUtil.SmoothStep((t - 0.5f) / 0.5f);
+        // Pull up first, then step forward onto the ledge: as the clip's hips go (no body drawn: a code curve).
+        var (up, forward) = ClimbUpProgress(t);
 
         Position = new Vector3(
             MathUtil.Lerp(climbStart.X, climbEnd.X, forward),
@@ -886,7 +902,7 @@ public sealed partial class Player : Entity
         // Blob shadow straight down, in the air only (it makes jumps easier to judge; on the ground the real shadow
         // is enough and a hard disk looked dated). Soft-edged rings, fading as the drop gets longer.
         Vector3 center = feet + new Vector3(0f, H * 0.5f, 0f);
-        if (State != PlayerState.Grounded && world.Raycast(center, -Vector3.UnitY, 60f, out float groundDist, out _, static c => c.Solid))
+        if (State is PlayerState.Airborne or PlayerState.Vaulting && world.Raycast(center, -Vector3.UnitY, 60f, out float groundDist, out _, static c => c.Solid))
         {
             Vector3 shadowPos = new(center.X, center.Y - groundDist + 0.01f, center.Z);
             float fade = Math.Clamp(1f - (groundDist - H * 0.5f) / 14f, 0.25f, 1f);
@@ -905,14 +921,19 @@ public sealed partial class Player : Entity
         if (fullBodyOf != BodyModel) { fullBody = null; fullBodyOf = BodyModel; }
         full = GameSettings.FullSkeleton ? fullBody ??= FullBody.For(BodyModel) : null;
         heldGun = null; GunUp = null;
+        if (animDt > 0f) ClimbClip = "";
         if (full != null && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne)
         {
             Vector3 aim = Vector3.Normalize(AimDir);
+            // A leap between holds: drawn as near the wall as the hangs at both ends are (no lurch out and back in).
+            if (leapHold is Hold lh && leapTotal > 0f)
+                feet -= Vector3.Lerp(ledgeNormal, lh.N, MathUtil.SmoothStep(leapT / leapTotal)) * HangInset(full);
             full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
                       GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, steps: CoverSideStep ?? AimStep);
             if (GunOut) { heldGun = full.HeldGun; GunUp = full.HeldUp; }   // in his hands where the grip fit holds it
         }
-        else if (full != null) full.DrawPosed(rig, feet, facingYaw, Color.White, GameSettings.CharacterRim, animDt);   // climbing, dead: the rig's pose, same body
+        else if (full != null && !IsDead && DrawClimb(full, feet, animDt)) { }   // hanging, the pull-up, ladders, pipes: the climbing mocap
+        else if (full != null) full.DrawPosed(rig, feet, facingYaw, Color.White, GameSettings.CharacterRim, animDt);   // bars, ropes, the vault, dead: the rig's pose, same body
         else if (SkinnedBody.Get("explorer") is SkinnedBody body) body.Draw(rig);
         else rig.Draw(CharacterLook.Explorer);       // the simple body if the model is missing
     }
@@ -971,7 +992,7 @@ public sealed partial class Player : Entity
             c.WallNormal = ledgeNormal;
             c.OnLip = Ledge?.LedgeNormal != Vector3.Zero;
             c.Shimmy = shimmyVelocity;
-            c.ClimbT = Math.Clamp(climbTimer / GameSettings.ClimbUpTime, 0f, 1f);
+            c.ClimbT = Math.Clamp(climbTimer / climbDuration, 0f, 1f);
             c.ClimbEnd = climbEnd;
         }
 
@@ -981,7 +1002,7 @@ public sealed partial class Player : Entity
             var pc = pole.Bounds.Center;
             Vector3 axis = pole.Kind == ClimbFeature.Kinds.Ladder ? feet - poleNormal * (R + PhysicsWorld.Skin * 4f + GameSettings.PoleGap + pole.HalfThick * 0.5f)
                                                                    : new Vector3(pc.X, feet.Y, pc.Z) + poleNormal * pole.HalfThick;
-            c.Grip = new Vector3(axis.X, feet.Y + GameSettings.HangHandHeight - 0.1f, axis.Z);
+            c.Grip = new Vector3(axis.X, feet.Y + GameSettings.PoleHandHeight - 0.1f, axis.Z);
             c.WallNormal = poleNormal;
             c.ClimbT = poleClimbPhase;
             c.Shimmy = pole.Kind == ClimbFeature.Kinds.Ladder ? 1f : 0f;

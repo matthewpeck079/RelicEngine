@@ -9,7 +9,7 @@ wait 0.3
 hold forward
 waitfor onpole 2
 expect player.State == OnPole
-waituntil player.State == Grounded 8
+waituntil player.State == Grounded 20
 release all
 wait 0.3
 expect player.Position.Y ~ 6 0.1
@@ -26,7 +26,7 @@ release all
 expect player.State == Hanging
 expect player.Position.X < -19.9
 hold right               # shimmy to the ledge's right end, then leap from there
-wait 0.6
+wait 2.6
 press jump
 wait 0.2
 waitfor hanging 2

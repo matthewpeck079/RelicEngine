@@ -10,17 +10,17 @@ hold forward
 press jump
 waitfor hanging 2
 release all
-expect player.Position.Y ~ 0.5 0.02
+expect player.Position.Y ~ 0.02 0.02
 wait 0.3
 
-# 1. Shimmy right at the normal pace: ShimmySpeed 0.46 m/s (1.28 studs/s), easing in at 2.1 m/s².
+# 1. Shimmy right at the normal pace: ShimmySpeed 0.327 m/s (the ledge_shimmy clip's own), easing in at 2.1 m/s².
 record shimmy every 4
 trace shimmy
 hold right
-wait 3
+wait 4
 stop
 expect player.Position.X > 25.5          # past the first seam, onto seam-2
-expect player.Position.Y ~ 0.7 0.02      # up 0.2 m with seam-2's top
+expect player.Position.Y ~ 0.22 0.02     # up 0.2 m with seam-2's top
 
 # 2. Jump while pushing right: seam-3 is a separate hold in reach (1.4 m on), so it's leapt to, as the Roblox climber
 #    does, though a shimmy would get there too.
@@ -30,11 +30,11 @@ waitfor airborne 1
 waituntil player.State == Hanging 2
 release all
 expect player.Position.X ~ 27.2 0.02
-expect player.Position.Y ~ 0.5 0.02
+expect player.Position.Y ~ 0.02 0.02
 shot seam_leap
 
 # 3. The fast way: holding jump. Pushing right with nothing else in reach, the press doesn't leap (the ledge carries
-#    on), and shimmying goes FastShimmy (2x) as fast: about 1.3 m in 1.5 s instead of 0.65 m. Corner-wall-a's lip is
+#    on), and shimmying goes FastShimmy (2x) as fast: about 0.9 m in 1.5 s instead of 0.45 m. Corner-wall-a's lip is
 #    6 m long with no other hold along it. (With a hold in reach, holding jump leaps hold to hold instead: part 2.)
 at 1.0 0.05 2.0
 face 0 -1
@@ -51,7 +51,7 @@ wait 1.5
 stop
 release all
 expect player.Leaps == 1
-expect player.Position.X > 2.2
+expect player.Position.X > 1.8
 shot seams_fast
 # 4. Holding jump with a hold in reach the way the stick points: leap after leap, no reaching first (chained, each
 #    once the hands have held ChainDelay 0.08 s). From seam-1 holding right and jump: on to seam-2, then seam-3.
@@ -73,4 +73,4 @@ release all
 wait 0.3
 stop
 expect player.Position.X > 27.0          # on seam-3
-expect player.Position.Y ~ 0.5 0.02
+expect player.Position.Y ~ 0.02 0.02

@@ -7,143 +7,143 @@ Scenario climb_holds.txt
     52    0.867s  line 10  wait 0.3                           player at 11.50 0.00 2.20, Grounded
     70    1.167s  line 11  hold forward                       player at 11.50 0.00 2.20, Grounded
     71    1.183s  line 12  press jump                         player at 11.50 0.00 2.20, Grounded
-    88    1.467s  line 13  waitfor Hanging: 16 frames         player at 11.50 0.50 0.65, Hanging
-    88    1.467s  line 14  release all                        player at 11.50 0.50 0.65, Hanging
-    88    1.467s  line 15  PASS player.Position.Y ~ 0.5       player at 11.50 0.50 0.65, Hanging
-    88    1.467s  line 18  record step_up every 2: cropped round the player (576x720 px) player at 11.50 0.50 0.65, Hanging
-    88    1.467s  line 19  hold forward                       player at 11.50 0.50 0.65, Hanging
-    99    1.650s  line 20  PASS waituntil player.Steps == 1: 10 frames player at 11.50 0.50 0.65, Hanging
-    99    1.650s  line 21  release all                        player at 11.50 0.50 0.65, Hanging
-    99    1.650s  line 22  camera 90                          player at 11.50 0.50 0.65, Hanging
-   119    1.983s  line 23  wait 0.5                           player at 11.91 1.04 0.65, Hanging
-   149    2.483s  line 24  stop step_up                       player at 12.10 1.30 0.65, Hanging
-       strip step_up.png: 4 rows x 8, worst one-frame flash -1.0
-   149    2.483s  line 25  PASS player.State == Hanging       player at 12.10 1.30 0.65, Hanging
-   149    2.483s  line 26  PASS player.Position.Y ~ 1.3       player at 12.10 1.30 0.65, Hanging
-   149    2.483s  line 27  shot step_up_side                  player at 12.10 1.30 0.65, Hanging
-   149    2.483s  line 28  camera 0                           player at 12.10 1.30 0.65, Hanging
-   169    2.817s  line 31  record step_across every 2: cropped round the player (435x544 px) player at 12.10 1.30 0.65, Hanging
-   169    2.817s  line 32  hold right                         player at 12.10 1.30 0.65, Hanging
-   202    3.367s  line 33  PASS waituntil player.Steps == 2: 32 frames player at 12.30 1.30 0.65, Hanging
-   202    3.367s  line 34  release all                        player at 12.30 1.30 0.65, Hanging
-   202    3.367s  line 35  wait 0.7                           player at 12.30 1.30 0.65, Hanging
-   244    4.067s  line 36  stop step_across                   player at 13.10 1.30 0.65, Hanging
-       strip step_across.png: 5 rows x 8, worst one-frame flash 0.0
-   244    4.067s  line 37  PASS player.Position.X ~ 13.1      player at 13.10 1.30 0.65, Hanging
-   244    4.067s  line 38  PASS player.Position.Y ~ 1.3       player at 13.10 1.30 0.65, Hanging
-   244    4.067s  line 39  shot step_across                   player at 13.10 1.30 0.65, Hanging
-   244    4.067s  line 43  record leap_up every 2: cropped round the player (434x543 px) player at 13.10 1.30 0.65, Hanging
-   244    4.067s  line 44  trace leap_up                      player at 13.10 1.30 0.65, Hanging
-   244    4.067s  line 45  hold forward                       player at 13.10 1.30 0.65, Hanging
-   276    4.600s  line 46  PASS waituntil player.Leaps == 1: 31 frames player at 13.10 1.30 0.65, Hanging
-   276    4.600s  line 47  release all                        player at 13.10 1.30 0.65, Hanging
-   276    4.600s  line 48  camera 90                          player at 13.10 1.30 0.65, Hanging
-   322    5.367s  line 49  PASS waituntil player.State == Hanging: 26 frames player at 13.10 2.90 0.65, Hanging
-   322    5.367s  line 50  wait 0.3                           player at 13.10 2.90 0.65, Hanging
-   340    5.667s  line 51  stop leap_up, leap_up              player at 13.10 2.90 0.65, Hanging
+    88    1.467s  line 13  waitfor Hanging: 16 frames         player at 11.50 0.02 0.65, Hanging
+    88    1.467s  line 14  release all                        player at 11.50 0.02 0.65, Hanging
+    88    1.467s  line 15  PASS player.Position.Y ~ 0.02      player at 11.50 0.02 0.65, Hanging
+    88    1.467s  line 18  record step_up every 2: cropped round the player (576x720 px) player at 11.50 0.02 0.65, Hanging
+    88    1.467s  line 19  hold forward                       player at 11.50 0.02 0.65, Hanging
+    99    1.650s  line 20  PASS waituntil player.Steps == 1: 10 frames player at 11.50 0.02 0.65, Hanging
+    99    1.650s  line 21  release all                        player at 11.50 0.02 0.65, Hanging
+    99    1.650s  line 22  camera 90                          player at 11.50 0.02 0.65, Hanging
+   119    1.983s  line 23  wait 0.5                           player at 11.91 0.56 0.65, Hanging
+   149    2.483s  line 24  stop step_up                       player at 12.10 0.82 0.65, Hanging
+       strip step_up.png: 4 rows x 8, worst one-frame flash -0.7
+   149    2.483s  line 25  PASS player.State == Hanging       player at 12.10 0.82 0.65, Hanging
+   149    2.483s  line 26  PASS player.Position.Y ~ 0.82      player at 12.10 0.82 0.65, Hanging
+   149    2.483s  line 27  shot step_up_side                  player at 12.10 0.82 0.65, Hanging
+   149    2.483s  line 28  camera 0                           player at 12.10 0.82 0.65, Hanging
+   169    2.817s  line 31  record step_across every 2: cropped round the player (435x544 px) player at 12.10 0.82 0.65, Hanging
+   169    2.817s  line 32  hold right                         player at 12.10 0.82 0.65, Hanging
+   211    3.517s  line 33  PASS waituntil player.Steps == 2: 41 frames player at 12.30 0.82 0.65, Hanging
+   211    3.517s  line 34  release all                        player at 12.30 0.82 0.65, Hanging
+   211    3.517s  line 35  wait 0.7                           player at 12.30 0.82 0.65, Hanging
+   253    4.217s  line 36  stop step_across                   player at 13.10 0.82 0.65, Hanging
+       strip step_across.png: 6 rows x 8, worst one-frame flash 0.0
+   253    4.217s  line 37  PASS player.Position.X ~ 13.1      player at 13.10 0.82 0.65, Hanging
+   253    4.217s  line 38  PASS player.Position.Y ~ 0.82      player at 13.10 0.82 0.65, Hanging
+   253    4.217s  line 39  shot step_across                   player at 13.10 0.82 0.65, Hanging
+   253    4.217s  line 43  record leap_up every 2: cropped round the player (434x543 px) player at 13.10 0.82 0.65, Hanging
+   253    4.217s  line 44  trace leap_up                      player at 13.10 0.82 0.65, Hanging
+   253    4.217s  line 45  hold forward                       player at 13.10 0.82 0.65, Hanging
+   285    4.750s  line 46  PASS waituntil player.Leaps == 1: 31 frames player at 13.10 0.82 0.65, Hanging
+   285    4.750s  line 47  release all                        player at 13.10 0.82 0.65, Hanging
+   285    4.750s  line 48  camera 90                          player at 13.10 0.82 0.65, Hanging
+   331    5.517s  line 49  PASS waituntil player.State == Hanging: 26 frames player at 13.10 2.42 0.65, Hanging
+   331    5.517s  line 50  wait 0.3                           player at 13.10 2.42 0.65, Hanging
+   349    5.817s  line 51  stop leap_up, leap_up              player at 13.10 2.42 0.65, Hanging
        strip leap_up.png: 6 rows x 8, worst one-frame flash 0.0
        trace leap_up.csv: 96 frames. Hanging 0.65s -> Airborne 0.63s -> Hanging 0.32s
        peak 1.65 m above the start, airborne 0.63s, moved 0.00 m across, top speed 0.00 m/s, ended +1.60 m up
-   340    5.667s  line 52  PASS player.Position.Y ~ 2.9       player at 13.10 2.90 0.65, Hanging
-   340    5.667s  line 53  shot leap_up_side                  player at 13.10 2.90 0.65, Hanging
-   340    5.667s  line 54  camera 0                           player at 13.10 2.90 0.65, Hanging
-   360    6.000s  line 57  record leap_side every 2: cropped round the player (287x359 px) player at 13.10 2.90 0.65, Hanging
-   360    6.000s  line 58  trace leap_side                    player at 13.10 2.90 0.65, Hanging
-   360    6.000s  line 59  hold right                         player at 13.10 2.90 0.65, Hanging
-   361    6.017s  line 60  press jump                         player at 13.10 2.90 0.65, Hanging
-   362    6.033s  line 61  PASS waituntil player.Leaps == 2: 0 frames player at 13.10 2.90 0.65, Hanging
-   362    6.033s  line 62  release all                        player at 13.10 2.90 0.65, Hanging
-   370    6.167s  line 63  waitfor Airborne: 8 frames         player at 13.03 2.90 0.65, Airborne
-   397    6.617s  line 64  PASS waituntil player.State == Hanging: 27 frames player at 15.40 2.90 0.65, Hanging
-   397    6.617s  line 65  wait 0.3                           player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 66  stop leap_side, leap_side          player at 15.40 2.90 0.65, Hanging
-       strip leap_side.png: 4 rows x 8, worst one-frame flash -0.4
+   349    5.817s  line 52  PASS player.Position.Y ~ 2.42      player at 13.10 2.42 0.65, Hanging
+   349    5.817s  line 53  shot leap_up_side                  player at 13.10 2.42 0.65, Hanging
+   349    5.817s  line 54  camera 0                           player at 13.10 2.42 0.65, Hanging
+   369    6.150s  line 57  record leap_side every 2: cropped round the player (292x365 px) player at 13.10 2.42 0.65, Hanging
+   369    6.150s  line 58  trace leap_side                    player at 13.10 2.42 0.65, Hanging
+   369    6.150s  line 59  hold right                         player at 13.10 2.42 0.65, Hanging
+   370    6.167s  line 60  press jump                         player at 13.10 2.42 0.65, Hanging
+   371    6.183s  line 61  PASS waituntil player.Leaps == 2: 0 frames player at 13.10 2.42 0.65, Hanging
+   371    6.183s  line 62  release all                        player at 13.10 2.42 0.65, Hanging
+   379    6.317s  line 63  waitfor Airborne: 8 frames         player at 13.03 2.42 0.65, Airborne
+   406    6.767s  line 64  PASS waituntil player.State == Hanging: 27 frames player at 15.40 2.42 0.65, Hanging
+   406    6.767s  line 65  wait 0.3                           player at 15.40 2.42 0.65, Hanging
+   424    7.067s  line 66  stop leap_side, leap_side          player at 15.40 2.42 0.65, Hanging
+       strip leap_side.png: 4 rows x 8, worst one-frame flash -0.1
        trace leap_side.csv: 55 frames. Hanging 0.15s -> Airborne 0.45s -> Hanging 0.32s
        peak 0.28 m above the start, airborne 0.45s, moved 2.30 m across, top speed 5.80 m/s, ended 0 m up
-   415    6.917s  line 67  PASS player.Position.X ~ 15.4      player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 68  PASS player.Position.Y ~ 2.9       player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 69  shot leap_side                     player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 72  record leap_down every 2: cropped round the player (254x317 px) player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 73  trace leap_down                    player at 15.40 2.90 0.65, Hanging
-   415    6.917s  line 74  hold back                          player at 15.40 2.90 0.65, Hanging
-   416    6.933s  line 75  press jump                         player at 15.40 2.90 0.65, Hanging
-   417    6.950s  line 76  PASS waituntil player.Leaps == 3: 0 frames player at 15.40 2.90 0.65, Hanging
-   417    6.950s  line 77  release all                        player at 15.40 2.90 0.65, Hanging
-   417    6.950s  line 78  camera 90                          player at 15.40 2.90 0.65, Hanging
-   437    7.283s  line 79  waitfor Airborne: 0 frames         player at 15.40 3.10 0.65, Airborne
-   468    7.800s  line 80  PASS waituntil player.State == Hanging: 31 frames player at 15.40 1.20 0.65, Hanging
-   468    7.800s  line 81  wait 0.3                           player at 15.40 1.20 0.65, Hanging
-   486    8.100s  line 82  stop leap_down, leap_down          player at 15.40 1.20 0.65, Hanging
+   424    7.067s  line 67  PASS player.Position.X ~ 15.4      player at 15.40 2.42 0.65, Hanging
+   424    7.067s  line 68  PASS player.Position.Y ~ 2.42      player at 15.40 2.42 0.65, Hanging
+   424    7.067s  line 69  shot leap_side                     player at 15.40 2.42 0.65, Hanging
+   424    7.067s  line 72  record leap_down every 2: cropped round the player (256x320 px) player at 15.40 2.42 0.65, Hanging
+   424    7.067s  line 73  trace leap_down                    player at 15.40 2.42 0.65, Hanging
+   424    7.067s  line 74  hold back                          player at 15.40 2.42 0.65, Hanging
+   425    7.083s  line 75  press jump                         player at 15.40 2.42 0.65, Hanging
+   426    7.100s  line 76  PASS waituntil player.Leaps == 3: 0 frames player at 15.40 2.42 0.65, Hanging
+   426    7.100s  line 77  release all                        player at 15.40 2.42 0.65, Hanging
+   426    7.100s  line 78  camera 90                          player at 15.40 2.42 0.65, Hanging
+   446    7.433s  line 79  waitfor Airborne: 0 frames         player at 15.40 2.62 0.65, Airborne
+   477    7.950s  line 80  PASS waituntil player.State == Hanging: 31 frames player at 15.40 0.72 0.65, Hanging
+   477    7.950s  line 81  wait 0.3                           player at 15.40 0.72 0.65, Hanging
+   495    8.250s  line 82  stop leap_down, leap_down          player at 15.40 0.72 0.65, Hanging
        strip leap_down.png: 5 rows x 8, worst one-frame flash -1.5
        trace leap_down.csv: 71 frames. Hanging 0.15s -> Airborne 0.72s -> Hanging 0.32s
        peak 0.20 m above the start, airborne 0.72s, moved 0.00 m across, top speed 0.00 m/s, ended -1.70 m up
-   486    8.100s  line 83  PASS player.Position.Y ~ 1.2       player at 15.40 1.20 0.65, Hanging
-   486    8.100s  line 84  shot leap_down_side                player at 15.40 1.20 0.65, Hanging
-   486    8.100s  line 85  camera 0                           player at 15.40 1.20 0.65, Hanging
-   506    8.433s  line 88  record kick_off every 2: cropped round the player (294x367 px) player at 15.40 1.20 0.65, Hanging
-   506    8.433s  line 89  trace kick_off                     player at 15.40 1.20 0.65, Hanging
-   506    8.433s  line 90  hold back                          player at 15.40 1.20 0.65, Hanging
-   507    8.450s  line 91  press jump                         player at 15.40 1.20 0.65, Hanging
-   515    8.583s  line 92  PASS waituntil player.Leaps == 4: 7 frames player at 15.40 1.15 0.65, Airborne
-   515    8.583s  line 93  release all                        player at 15.40 1.15 0.65, Airborne
-   515    8.583s  line 94  wait 0.05                          player at 15.40 1.15 0.65, Airborne
-   518    8.633s  line 95  PASS player.Facing.Z ~ 1           player at 15.40 1.50 1.05, Airborne
-   518    8.633s  line 96  camera 90                          player at 15.40 1.50 1.05, Airborne
-   561    9.350s  line 97  PASS waituntil player.State == Grounded: 23 frames player at 15.40 0.00 6.66, Grounded
-   561    9.350s  line 98  stop kick_off, kick_off            player at 15.40 0.00 6.66, Grounded
-       strip kick_off.png: 4 rows x 8, worst one-frame flash -0.4
-       trace kick_off.csv: 55 frames. Hanging 0.13s -> Airborne 0.77s -> Grounded 0.02s
-       peak 1.23 m above the start, airborne 0.77s, moved 6.01 m across, top speed 7.86 m/s, ended -1.20 m up
-   561    9.350s  line 99  PASS player.Position.Z > 2.5       player at 15.40 0.00 6.66, Grounded
-   561    9.350s  line 100 shot kick_off_side                 player at 15.40 0.00 6.66, Grounded
-   561    9.350s  line 104 at 11.5 0.05 2.2                   player at 11.50 0.05 2.20, Airborne
-   562    9.367s  line 105 face 0 -1                          player at 11.50 0.05 2.20, Airborne
-   562    9.367s  line 106 camera 0                           player at 11.50 0.05 2.20, Airborne
-   582    9.700s  line 107 wait 0.3                           player at 11.50 0.00 2.20, Grounded
-   600   10.000s  line 108 hold forward                       player at 11.50 0.00 2.20, Grounded
-   601   10.017s  line 109 press jump                         player at 11.50 0.00 2.20, Grounded
-   618   10.300s  line 110 waitfor Hanging: 16 frames         player at 11.50 0.50 0.65, Hanging
-   618   10.300s  line 111 release all                        player at 11.50 0.50 0.65, Hanging
-   618   10.300s  line 112 record eject every 2: cropped round the player (576x720 px) player at 11.50 0.50 0.65, Hanging
-   618   10.300s  line 113 trace eject                        player at 11.50 0.50 0.65, Hanging
-   618   10.300s  line 114 hold back                          player at 11.50 0.50 0.65, Hanging
-   619   10.317s  line 115 press jump                         player at 11.50 0.50 0.65, Hanging
-   620   10.333s  line 116 PASS waituntil player.Leaps == 5: 0 frames player at 11.50 0.50 0.65, Hanging
-   620   10.333s  line 117 release all                        player at 11.50 0.50 0.65, Hanging
-   620   10.333s  line 118 camera 90                          player at 11.50 0.50 0.65, Hanging
-   640   10.667s  line 119 waitfor Airborne: 0 frames         player at 11.50 1.15 1.22, Airborne
-   660   11.000s  line 120 PASS waituntil player.State == Hanging: 20 frames player at 11.50 1.50 2.35, Hanging
-   660   11.000s  line 121 wait 0.3                           player at 11.50 1.50 2.35, Hanging
-   678   11.300s  line 122 stop eject, eject                  player at 11.50 1.50 2.35, Hanging
-       strip eject.png: 4 rows x 8, worst one-frame flash -0.2
-       trace eject.csv: 60 frames. Hanging 0.15s -> Airborne 0.53s -> Hanging 0.32s
-       peak 1.05 m above the start, airborne 0.53s, moved 1.70 m across, top speed 3.46 m/s, ended +1.00 m up
-   678   11.300s  line 123 PASS player.Facing.Z ~ 1           player at 11.50 1.50 2.35, Hanging
-   678   11.300s  line 124 PASS player.Position.Z ~ 2.348     player at 11.50 1.50 2.35, Hanging
-   678   11.300s  line 125 PASS player.Position.Y ~ 1.5       player at 11.50 1.50 2.35, Hanging
-   678   11.300s  line 126 shot eject_side                    player at 11.50 1.50 2.35, Hanging
-   678   11.300s  line 129 camera 0                           player at 11.50 1.50 2.35, Hanging
-   698   11.633s  line 130 press jump                         player at 11.50 1.50 2.35, Hanging
-   699   11.650s  line 131 wait 0.6                           player at 11.50 1.52 2.35, Hanging
-   735   12.250s  line 132 PASS player.State == Hanging       player at 11.50 1.50 2.35, Hanging
-   735   12.250s  line 133 PASS player.Leaps == 5             player at 11.50 1.50 2.35, Hanging
-   735   12.250s  line 134 PASS player.Position.Y ~ 1.5       player at 11.50 1.50 2.35, Hanging
-   735   12.250s  line 139 at 18.0 0.05 2.0                   player at 18.00 0.05 2.00, Airborne
-   736   12.267s  line 140 face 0 -1                          player at 18.00 0.05 2.00, Airborne
-   736   12.267s  line 141 camera 0                           player at 18.00 0.05 2.00, Airborne
-   756   12.600s  line 142 wait 0.3                           player at 18.00 0.00 2.00, Grounded
-   774   12.900s  line 143 record pipe_top every 3: cropped round the player (339x424 px) player at 18.00 0.00 2.00, Grounded
-   774   12.900s  line 144 hold forward                       player at 18.00 0.00 2.00, Grounded
-   797   13.283s  line 145 waitfor OnPole: 22 frames          player at 18.00 0.05 0.89, OnPole
-   868   14.467s  line 146 PASS waituntil player.State == Hanging: 71 frames player at 18.00 2.05 0.89, Hanging
-   868   14.467s  line 147 release all                        player at 18.00 2.05 0.89, Hanging
-   868   14.467s  line 148 camera 90                          player at 18.00 2.05 0.89, Hanging
-   888   14.800s  line 149 wait 0.4                           player at 18.80 2.20 0.65, Hanging
-   912   15.200s  line 150 stop pipe_top                      player at 18.80 2.20 0.65, Hanging
-       strip pipe_top.png: 6 rows x 8, worst one-frame flash -0.1
-   912   15.200s  line 151 PASS player.Position.X ~ 18.8      player at 18.80 2.20 0.65, Hanging
-   912   15.200s  line 152 PASS player.Position.Y ~ 2.2       player at 18.80 2.20 0.65, Hanging
-   912   15.200s  line 153 shot pipe_top_side                 player at 18.80 2.20 0.65, Hanging
+   495    8.250s  line 83  PASS player.Position.Y ~ 0.72      player at 15.40 0.72 0.65, Hanging
+   495    8.250s  line 84  shot leap_down_side                player at 15.40 0.72 0.65, Hanging
+   495    8.250s  line 85  camera 0                           player at 15.40 0.72 0.65, Hanging
+   515    8.583s  line 88  record kick_off every 2: cropped round the player (294x367 px) player at 15.40 0.72 0.65, Hanging
+   515    8.583s  line 89  trace kick_off                     player at 15.40 0.72 0.65, Hanging
+   515    8.583s  line 90  hold back                          player at 15.40 0.72 0.65, Hanging
+   516    8.600s  line 91  press jump                         player at 15.40 0.72 0.65, Hanging
+   524    8.733s  line 92  PASS waituntil player.Leaps == 4: 7 frames player at 15.40 0.67 0.65, Airborne
+   524    8.733s  line 93  release all                        player at 15.40 0.67 0.65, Airborne
+   524    8.733s  line 94  wait 0.05                          player at 15.40 0.67 0.65, Airborne
+   527    8.783s  line 95  PASS player.Facing.Z ~ 1           player at 15.40 1.02 1.05, Airborne
+   527    8.783s  line 96  camera 90                          player at 15.40 1.02 1.05, Airborne
+   568    9.467s  line 97  PASS waituntil player.State == Grounded: 21 frames player at 15.40 0.00 6.40, Grounded
+   568    9.467s  line 98  stop kick_off, kick_off            player at 15.40 0.00 6.40, Grounded
+       strip kick_off.png: 4 rows x 8, worst one-frame flash -0.5
+       trace kick_off.csv: 53 frames. Hanging 0.13s -> Airborne 0.73s -> Grounded 0.02s
+       peak 1.23 m above the start, airborne 0.73s, moved 5.75 m across, top speed 7.86 m/s, ended -0.72 m up
+   568    9.467s  line 99  PASS player.Position.Z > 2.5       player at 15.40 0.00 6.40, Grounded
+   568    9.467s  line 100 shot kick_off_side                 player at 15.40 0.00 6.40, Grounded
+   568    9.467s  line 104 at 11.5 0.05 2.2                   player at 11.50 0.05 2.20, Airborne
+   569    9.483s  line 105 face 0 -1                          player at 11.50 0.05 2.20, Airborne
+   569    9.483s  line 106 camera 0                           player at 11.50 0.05 2.20, Airborne
+   589    9.817s  line 107 wait 0.3                           player at 11.50 0.00 2.20, Grounded
+   607   10.117s  line 108 hold forward                       player at 11.50 0.00 2.20, Grounded
+   608   10.133s  line 109 press jump                         player at 11.50 0.00 2.20, Grounded
+   625   10.417s  line 110 waitfor Hanging: 16 frames         player at 11.50 0.02 0.65, Hanging
+   625   10.417s  line 111 release all                        player at 11.50 0.02 0.65, Hanging
+   625   10.417s  line 112 record eject every 2: cropped round the player (576x720 px) player at 11.50 0.02 0.65, Hanging
+   625   10.417s  line 113 trace eject                        player at 11.50 0.02 0.65, Hanging
+   625   10.417s  line 114 hold back                          player at 11.50 0.02 0.65, Hanging
+   626   10.433s  line 115 press jump                         player at 11.50 0.02 0.65, Hanging
+   627   10.450s  line 116 PASS waituntil player.Leaps == 5: 0 frames player at 11.50 0.02 0.65, Hanging
+   627   10.450s  line 117 release all                        player at 11.50 0.02 0.65, Hanging
+   627   10.450s  line 118 camera 90                          player at 11.50 0.02 0.65, Hanging
+   647   10.783s  line 119 waitfor Airborne: 0 frames         player at 11.50 0.71 1.24, Airborne
+   666   11.100s  line 120 PASS waituntil player.State == Hanging: 19 frames player at 11.50 1.02 2.35, Hanging
+   666   11.100s  line 121 wait 0.3                           player at 11.50 1.02 2.35, Hanging
+   684   11.400s  line 122 stop eject, eject                  player at 11.50 1.02 2.35, Hanging
+       strip eject.png: 4 rows x 8, worst one-frame flash -0.4
+       trace eject.csv: 59 frames. Hanging 0.15s -> Airborne 0.52s -> Hanging 0.32s
+       peak 1.05 m above the start, airborne 0.52s, moved 1.70 m across, top speed 3.56 m/s, ended +1.00 m up
+   684   11.400s  line 123 PASS player.Facing.Z ~ 1           player at 11.50 1.02 2.35, Hanging
+   684   11.400s  line 124 PASS player.Position.Z ~ 2.348     player at 11.50 1.02 2.35, Hanging
+   684   11.400s  line 125 PASS player.Position.Y ~ 1.02      player at 11.50 1.02 2.35, Hanging
+   684   11.400s  line 126 shot eject_side                    player at 11.50 1.02 2.35, Hanging
+   684   11.400s  line 129 camera 0                           player at 11.50 1.02 2.35, Hanging
+   704   11.733s  line 130 press jump                         player at 11.50 1.02 2.35, Hanging
+   705   11.750s  line 131 wait 0.6                           player at 11.50 1.04 2.35, Hanging
+   741   12.350s  line 132 PASS player.State == Hanging       player at 11.50 1.02 2.35, Hanging
+   741   12.350s  line 133 PASS player.Leaps == 5             player at 11.50 1.02 2.35, Hanging
+   741   12.350s  line 134 PASS player.Position.Y ~ 1.02      player at 11.50 1.02 2.35, Hanging
+   741   12.350s  line 139 at 18.0 0.05 2.0                   player at 18.00 0.05 2.00, Airborne
+   742   12.367s  line 140 face 0 -1                          player at 18.00 0.05 2.00, Airborne
+   742   12.367s  line 141 camera 0                           player at 18.00 0.05 2.00, Airborne
+   762   12.700s  line 142 wait 0.3                           player at 18.00 0.00 2.00, Grounded
+   780   13.000s  line 143 record pipe_top every 3: cropped round the player (339x424 px) player at 18.00 0.00 2.00, Grounded
+   780   13.000s  line 144 hold forward                       player at 18.00 0.00 2.00, Grounded
+   803   13.383s  line 145 waitfor OnPole: 22 frames          player at 18.00 0.05 0.89, OnPole
+  1066   17.767s  line 146 PASS waituntil player.State == Hanging: 263 frames player at 18.00 2.06 0.89, Hanging
+  1066   17.767s  line 147 release all                        player at 18.00 2.06 0.89, Hanging
+  1066   17.767s  line 148 camera 90                          player at 18.00 2.06 0.89, Hanging
+  1086   18.100s  line 149 wait 0.4                           player at 18.80 1.72 0.65, Hanging
+  1110   18.500s  line 150 stop pipe_top                      player at 18.80 1.72 0.65, Hanging
+       strip pipe_top.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.2
+  1110   18.500s  line 151 PASS player.Position.X ~ 18.8      player at 18.80 1.72 0.65, Hanging
+  1110   18.500s  line 152 PASS player.Position.Y ~ 1.72      player at 18.80 1.72 0.65, Hanging
+  1110   18.500s  line 153 shot pipe_top_side                 player at 18.80 1.72 0.65, Hanging
 
 Expectations: 32 passed, 0 failed.
 Done.

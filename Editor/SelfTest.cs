@@ -185,11 +185,11 @@ public static class SelfTest
         p.FaceDirection(Vector3.UnitZ);
         yield return 10;
         float firstTop = p.Ledge?.Bounds.Max.Y ?? 0f;
-        Check("Climbing wall kit: grab the lower ledge", p.State == PlayerState.Hanging && MathF.Abs(firstTop - 2.0f) < 0.05f, $"{p.State}, ledge top {firstTop:0.00}");
+        Check("Climbing wall kit: grab the lower ledge", p.State == PlayerState.Hanging && MathF.Abs(firstTop - 2.5f) < 0.05f, $"{p.State}, ledge top {firstTop:0.00}");
         Input.FakePress(GameActions.Jump);
         yield return 60;
         float secondTop = p.Ledge?.Bounds.Max.Y ?? 0f;
-        Check("Climbing wall kit: hop up to the upper ledge", p.State == PlayerState.Hanging && MathF.Abs(secondTop - 3.8f) < 0.05f, $"{p.State}, ledge top {secondTop:0.00}");
+        Check("Climbing wall kit: hop up to the upper ledge", p.State == PlayerState.Hanging && MathF.Abs(secondTop - 4.3f) < 0.05f, $"{p.State}, ledge top {secondTop:0.00}");
         snap("selftest_5_wall");
 
         Check("The enemy is in the level", game.TestEnemies >= 1, $"{game.TestEnemies}");
@@ -746,7 +746,7 @@ public static class SelfTest
         for (int k = 0; k < 90 && !(reached && belowFell); k++)
         {
             yield return 1;
-            reached |= cp2.State == PlayerState.Hanging && MathF.Abs((cp2.Ledge?.Bounds.Max.Y ?? 0) - 3.8f) < 0.05f;
+            reached |= cp2.State == PlayerState.Hanging && MathF.Abs((cp2.Ledge?.Bounds.Max.Y ?? 0) - 4.3f) < 0.05f;
             belowFell |= reached && crumbling.HasFallen("ledge 1");
         }
         Check("Hop up to the next ledge: the one below crumbles behind you", reached && belowFell,
@@ -771,7 +771,7 @@ public static class SelfTest
         cp2.FaceDirection(Vector3.UnitZ);
         yield return 10;
         Check("\"Put everything back\" (F3) rebuilds it to try the climb again",
-              crumbling.Fallen == 0 && cp2.State == PlayerState.Hanging && MathF.Abs((cp2.Ledge?.Bounds.Max.Y ?? 0) - 2f) < 0.05f, $"{crumbling.Fallen} fallen, {cp2.State}");
+              crumbling.Fallen == 0 && cp2.State == PlayerState.Hanging && MathF.Abs((cp2.Ledge?.Bounds.Max.Y ?? 0) - 2.5f) < 0.05f, $"{crumbling.Fallen} fallen, {cp2.State}");
 
         // ================================================================ Uncharted climbing moves
         report.Add("");
@@ -787,9 +787,9 @@ public static class SelfTest
         int placedClimb = 0;
         float jumpBlock = EditorScene.JumpReach - 0.05f;   // the highest block the reach ruler calls "jump up"
         tl2.Boxes.Add(new BoxData { Position = new[] { 10f, jumpBlock / 2f, -16f }, Size = new[] { 2f, jumpBlock, 2f }, Color = "#8A8670", Tag = "jump block" });
-        placedClimb += editor.PlaceForTest("Ledge", new Vector3(-2f, 1.7f, 9.75f)).Count;
+        placedClimb += editor.PlaceForTest("Ledge", new Vector3(-2f, 2.2f, 9.75f)).Count;
         // (Looking at the wall, screen-right is -x: the handhold is to the right of the ledge, the pipe behind it.)
-        placedClimb += editor.PlaceForTest("Handhold", new Vector3(-5f, 1.7f, 9.75f)).Count;
+        placedClimb += editor.PlaceForTest("Handhold", new Vector3(-5f, 2.2f, 9.75f)).Count;
         placedClimb += editor.PlaceForTest("Drainpipe", new Vector3(-5f, 0f, 7.0f)).Count;
         placedClimb += editor.PlaceForTest("Ladder", new Vector3(6f, 0f, 9.94f)).Count;
         tl2.Boxes[^1].Size = new[] { 0.9f, 4f, 0.12f };
@@ -845,7 +845,7 @@ public static class SelfTest
         float pipeY0 = up2.Position.Y;
         ug.TestCameraFace(up2.Facing);
         Input.FakeDown.Add(GameActions.MoveForward);
-        yield return 40;
+        yield return 90;   // (the pipe_climb clip's own pace: 0.5 m/s)
         Input.FakeDown.Clear();
         float pipeY1 = up2.Position.Y;
         Check("W climbs up the pipe", up2.State == PlayerState.OnPole && pipeY1 > pipeY0 + 0.5f, $"{pipeY0:0.0} -> {pipeY1:0.0} m");
@@ -863,7 +863,7 @@ public static class SelfTest
         Input.FakeDown.Add(GameActions.MoveForward);
         bool onLadder = false;
         for (int k = 0; k < 60 && !onLadder; k++) { yield return 1; onLadder = up2.OnFeature?.Kind == ClimbFeature.Kinds.Ladder; }
-        for (int k = 0; k < 300 && !(up2.State == PlayerState.Grounded && up2.Position.Y > 3.5f); k++) yield return 1;
+        for (int k = 0; k < 900 && !(up2.State == PlayerState.Grounded && up2.Position.Y > 3.5f); k++) yield return 1;   // (ladder_climb as made: 0.43 m/s)
         Input.FakeDown.Clear();
         Check("Walk into a ladder, climb it, and step off onto the top", onLadder && up2.State == PlayerState.Grounded && up2.Position.Y > 3.9f,
               $"{(onLadder ? "climbed on" : "never got on")}, {up2.State} at y {up2.Position.Y:0.00}");

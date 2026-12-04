@@ -94,7 +94,7 @@ Scenario vault_clamber.txt
    744   12.400s  line 94  release all                        player at 81.50 1.50 28.48, Grounded
    744   12.400s  line 95  wait 0.4                           player at 81.50 1.50 28.48, Grounded
    768   12.800s  line 96  stop clamber_jump_side, clamber_jump player at 81.50 1.50 28.65, Grounded
-       strip clamber_jump_side.png: 9 rows x 8, worst one-frame flash -1.1
+       strip clamber_jump_side.png: 9 rows x 8, worst one-frame flash -1.2
        trace clamber_jump.csv: 141 frames. Grounded 0.98s -> Vaulting 0.95s -> Grounded 0.42s
        peak 1.50 m above the start, airborne 0.00s, moved 6.65 m across, top speed 7.80 m/s, ended +1.50 m up
    768   12.800s  line 97  at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
@@ -113,7 +113,7 @@ Scenario vault_clamber.txt
    906   15.100s  line 110 release all                        player at 81.50 1.50 28.48, Grounded
    906   15.100s  line 111 wait 0.3                           player at 81.50 1.50 28.48, Grounded
    924   15.400s  line 112 stop clamber_jump_behind           player at 81.50 1.50 28.65, Grounded
-       strip clamber_jump_behind.png: 9 rows x 8, worst one-frame flash -0.0
+       strip clamber_jump_behind.png: 9 rows x 8, worst one-frame flash -0.3
    924   15.400s  line 115 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
    925   15.417s  line 116 face 0 1                           player at 87.50 0.05 22.00, Airborne
    925   15.417s  line 117 camera 90 0.1 5                    player at 87.50 0.05 22.00, Airborne
@@ -132,7 +132,7 @@ Scenario vault_clamber.txt
   1036   17.267s  line 130 release all                        player at 87.50 0.00 27.65, Grounded
   1036   17.267s  line 131 wait 0.3                           player at 87.50 0.00 27.65, Grounded
   1054   17.567s  line 132 stop too_high_side, too_high       player at 87.50 0.00 27.65, Grounded
-       strip too_high_side.png: 7 rows x 8, worst one-frame flash -1.6
+       strip too_high_side.png: 7 rows x 8, worst one-frame flash -2.1
        trace too_high.csv: 109 frames. Grounded 0.98s -> Airborne 0.52s -> Grounded 0.32s
        peak 1.11 m above the start, airborne 0.52s, moved 5.65 m across, top speed 12.38 m/s, ended 0 m up
   1054   17.567s  line 133 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne

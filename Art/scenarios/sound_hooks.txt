@@ -70,7 +70,7 @@ camera 0
 wait 0.3
 hold forward
 waitfor onpole 2
-waituntil player.State == Grounded 8
+waituntil player.State == Grounded 20
 release all
 expect sound.ladder >= 10                     # a rung each 35 cm up 6 m
 # 6. A ledge: hang, shimmy right, leap across.
@@ -83,14 +83,14 @@ press jump
 waitfor hanging 2
 release all
 hold right
-wait 0.6
+wait 2.6
 press jump
 wait 0.2
 waitfor hanging 2
 release all
 expect sound.leap == 1
 hold right               # shimmy along the second ledge (x -18.5 to -16.5)
-wait 1.2
+wait 2
 release all
 expect sound.shimmy >= 1
 # The guard the grenade killed, and the others who shot at the player on the way:

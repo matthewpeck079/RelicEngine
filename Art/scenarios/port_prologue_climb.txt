@@ -53,7 +53,7 @@ camera 0
 hold forward
 waitfor onpole 2
 expect player.State == OnPole
-waituntil player.State == Grounded 10
+waituntil player.State == Grounded 30
 release all
 wait 0.3
 expect player.Position.Y ~ 14.26 0.2
@@ -72,7 +72,7 @@ wait 0.3
 hold forward
 waitfor onpole 2
 expect player.State == OnPole
-waituntil player.State == Grounded 14
+waituntil player.State == Grounded 35
 release all
 wait 0.3
 expect player.Position.Y ~ 27.2 0.2
@@ -89,10 +89,10 @@ hold forward
 press jump
 waitfor hanging 2
 expect player.State == Hanging
-expect player.Position.Y ~ 27.68 0.05
-waituntil player.Position.Y > 31 6
+expect player.Position.Y ~ 27.2 0.05
+waituntil player.Position.Y > 30.4 6
 waituntil player.State == Hanging 2
-expect player.Position.Y ~ 30.99 0.05
+expect player.Position.Y ~ 30.51 0.05
 shot stones_halfway
 waituntil player.State == Grounded 12
 release all

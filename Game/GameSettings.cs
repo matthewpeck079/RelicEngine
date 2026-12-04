@@ -167,20 +167,24 @@ public static class GameSettings
     public static float JumpBufferTime = 0.12f;   // jump pressed this early before landing still counts
 
     // ---------- Climbing (ledges) ----------
-    public static float LedgeGrabMinHeight = 1.0f;      // ledge top relative to feet
-    public static float LedgeGrabMaxHeight = 2.3f;
+    public static float LedgeGrabMinHeight = 1.0f;      // ledge top relative to feet: caught from chest high (the body drops into the hang)...
+    public static float LedgeGrabMaxHeight = 2.4f;      // ...to 0.22 over the hang's hands (a standing jump reaches a top about 3.5 m up, as the levels were built for)
     public static float LedgeGrabReach = 0.65f;         // how far in front of the body we probe
     public static float LedgeGrabMaxUpwardSpeed = 2.5f; // only grab near the top of a jump or when falling
-    public static float HangHandHeight = 1.7f;          // hands above feet while hanging
+    public static float HangHandHeight = 2.18f;         // the lip above the feet while hanging (the ledge_hang clip's, from its root)
+    public static float PoleHandHeight = 1.7f;          // pipes and ladders: their hand height for grabbing, the top and the reach off it
+    public static float SwingHandHeight = 2.09f;        // bars and ropes: the upper hand above the feet (the rope clips')
     // The hang and its moves are the Roblox game's ClimbConfig (Port/roblox), studs turned into meters at 2.8 studs
     // per meter (its 5-stud avatar is this 1.8 m body). Seconds and degrees are as they were.
     public static float LedgeEdgeMargin = 0.2f;         // how close to a ledge's end you can shimmy (the leading hand stays on it)
-    public static float ShimmySpeed = 0.46f;            // average along a ledge: heavy, deliberate hand over hand
+    public static float ShimmySpeed = 0.327f;           // along a ledge: the ledge_shimmy clips' own pace (0.30 m a 0.917 s cycle), hand over hand
     public static float ShimmyAcceleration = 2.1f;      // shimmying eases in and out
     public static float ShimmyStepTolerance = 0.32f;    // shimmying carries on onto the next hold if its top is within this
     public static float StickThreshold = 0.45f;         // how far the stick is pushed before a climbing move counts it
     public static float GrabSnapTime = 0.14f;           // the body glides into the hang instead of teleporting
-    public static float ClimbUpTime = 0.8f;             // hanging: up onto the top
+    public static float ClimbUpTime = 1.4f;             // hanging: up onto the top, playing ledge_climb_up from...
+    public static float ClimbUpClipStart = 0.1f;        // ...here (s; the hands set)...
+    public static float ClimbUpClipEnd = 2.65f;         // ...to here (standing; its last 0.8 s is stillness), 1.8x as made
     public static float ClimbHoldTime = 0.18f;          // hanging, holding up this long climbs (on top, or to a hold above)
     public static float ClimbUpInset = 0.11f;           // how far onto the ledge you end up
     public static float LedgeRegrabCooldown = 0.2f;     // after a drop
@@ -240,10 +244,14 @@ public static class GameSettings
     public static float PoleSideJump = 7.1f;  // jump + sideways off a pipe or ladder (m/s); + away kicks off (EjectOut)
     public static float PoleSideJumpUp = 6f;         // ...and up
     public static float PoleGap = 0.05f;               // body to pipe / ladder
-    public static float PoleClimbSpeed = 1.79f;        // up a pipe or ladder (m/s)
-    public static float PoleSlideSpeed = 2.5f;         // down
+    public static float LadderClimbSpeed = 0.432f;     // up or down a ladder (m/s): the ladder_climb clip as made
+    public static float PipeClimbSpeed = 0.5f;         // up a pipe (m/s): the pipe_climb clip as made
+    public static float PoleSlideSpeed = 2.5f;         // down a pipe (a slide)
+    public static float LadderRung = 0.258f;           // rung to rung (ladder_climb: the feet step half its 0.516 m a cycle)
+    public static float LadderAnkleOverRung = 0.09f;   // a foot on a rung has its ankle this far over it
     public static float PoleHopVelocity = 7f;          // jump with no direction on a pipe: a quick hop up it
     public static float SwingGrabReach = 0.6f;         // hands this close to a bar or rope grab it
+    public static float RopeSwingClipFrom = 0.15f;     // a rope swinging this far (radians, its sweep) plays rope_swing; less, rope_hang
     public static float SwingBodyLength = 1.1f;        // from the hands to the body's middle (the pendulum's weight)
     public static float SwingPump = 5f;                // how hard holding a direction builds up the swing
     public static float SwingDamping = 0.25f;

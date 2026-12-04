@@ -77,6 +77,7 @@ Game/                   the game built on the engine
   Level.cs              JSON level format + loader
   Player.cs             run / jump / grab / shimmy / climb / hop / drop
   PlayerTraversal.cs    leaps off ledges, pipes and ladders, swing bars and ropes
+  PlayerClimbBody.cs    the climbing mocap in each climbing state (hang, shimmy, pull-up, ladder, pipe, rope, clamber)
   Crumbling.cs          crumbling ledges and collapse groups (scripted climbing moments)
   PlayerShooting.cs     aim, fire (hitscan), reload, switch weapons
   Weapons.cs            the weapon table: add a gun by adding an entry

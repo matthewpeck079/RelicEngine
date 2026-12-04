@@ -565,7 +565,8 @@ public sealed partial class Player
         Vector3 away = h.Hang - Position;
         away -= ledgeNormal * Vector3.Dot(away, ledgeNormal);
         Vector3 load = away.LengthSquared() > 0.01f ? -Vector3.Normalize(away) : -Vector3.UnitY;
-        StartMove(Position + load * GameSettings.LeapLoad, GameSettings.LeapAnticipation, () => BeginFlight(h));
+        if (!world.IsBoxFree(Position + load * GameSettings.LeapLoad, R, H)) load = Vector3.Zero;   // toes on a floor: no dip into it
+        StartMove(Position + load * GameSettings.LeapLoad,GameSettings.LeapAnticipation, () => BeginFlight(h));
     }
 
     void BeginFlight(Hold h)
@@ -640,10 +641,10 @@ public sealed partial class Player
     /// <summary>In the air (or walking into a pipe or ladder): grab whatever climbable thing is in reach.</summary>
     bool TryGrabFeature(bool fromGround)
     {
-        Vector3 hands = Position + new Vector3(0f, GameSettings.HangHandHeight, 0f);
         foreach (var f in Features)
         {
             if (f.Gone || (f == lastFeature && featureCooldown > 0f)) continue;
+            Vector3 hands = Position + new Vector3(0f, f.Vertical ? GameSettings.PoleHandHeight : GameSettings.SwingHandHeight, 0f);
             var b = f.Bounds;
             Vector3 c = b.Center;
             if (f.Vertical)
@@ -715,7 +716,7 @@ public sealed partial class Player
         OnFeature = f;
         poleNormal = n;
         var b = f.Bounds;
-        float y = Math.Clamp(Position.Y, b.Min.Y - 0.05f, b.Max.Y - GameSettings.HangHandHeight + 0.15f);
+        float y = Math.Clamp(Position.Y, b.Min.Y - 0.05f, b.Max.Y - GameSettings.PoleHandHeight + 0.15f);
         Vector3 feet = PoleFeet(f, y);
         if (!world.IsBoxFree(feet, R, H)) { OnFeature = null; return; }
         snapOffset = Position - feet;
@@ -724,6 +725,7 @@ public sealed partial class Player
         Velocity = Vector3.Zero;
         FaceDirection(-n);
         poleSpeed = 0f;
+        poleClipOn = false;
         State = PlayerState.OnPole;
         StoryLog.Add($"Grabbed a {f.Kind.ToString().ToLowerInvariant()}");
     }
@@ -755,7 +757,7 @@ public sealed partial class Player
         }
         swingDir = dir;
         // Start where the body is (angle from straight down) moving as fast as it was.
-        Vector3 hands = Position + new Vector3(0f, GameSettings.HangHandHeight, 0f);
+        Vector3 hands = Position + new Vector3(0f, GameSettings.SwingHandHeight, 0f);
         Vector3 fromPivot = hands - pivot;
         float sideways = Vector3.Dot(fromPivot, swingDir);
         swingAngle = rope > 0f ? Math.Clamp(MathF.Asin(Math.Clamp(sideways / MathF.Max(rope, 0.1f), -0.9f, 0.9f)), -0.9f, 0.9f) : 0f;
@@ -773,7 +775,7 @@ public sealed partial class Player
     Vector3 SwingFeet()
     {
         Vector3 down = swingDir * MathF.Sin(swingAngle) - Vector3.UnitY * MathF.Cos(swingAngle);
-        return SwingHands() + down * GameSettings.HangHandHeight;
+        return SwingHands() + down * GameSettings.SwingHandHeight;
     }
 
     void LeaveFeature(float cooldown)
@@ -791,7 +793,7 @@ public sealed partial class Player
         var f = OnFeature;
         if (f == null || f.Gone) { LeaveFeature(0.2f); State = PlayerState.Airborne; Velocity = Vector3.Zero; return; }
         var b = f.Bounds;
-        float top = b.Max.Y - GameSettings.HangHandHeight + 0.15f;
+        float top = b.Max.Y - GameSettings.PoleHandHeight + 0.15f;
 
         if (dropRequested)
         {
@@ -829,13 +831,39 @@ public sealed partial class Player
         }
 
         // Up and down (W / S, or the stick).
-        float wantSpeed = moveInput.Y > 0.2f ? GameSettings.PoleClimbSpeed * moveInput.Y
-                        : moveInput.Y < -0.2f ? GameSettings.PoleSlideSpeed * moveInput.Y : 0f;
+        bool ladder = f.Kind == ClimbFeature.Kinds.Ladder;
+        float wantSpeed = moveInput.Y > 0.2f ? (ladder ? GameSettings.LadderClimbSpeed : GameSettings.PipeClimbSpeed) * moveInput.Y
+                        : moveInput.Y < -0.2f ? (ladder ? GameSettings.LadderClimbSpeed : GameSettings.PoleSlideSpeed) * moveInput.Y : 0f;
         poleSpeed = MathUtil.MoveTowardsF(poleSpeed, wantSpeed, 14f * dt);
-        float y = Position.Y + poleSpeed * dt;
+        float y = Position.Y + poleSpeed * dt, clipWas = poleClipT;
+        string clip = ladder ? "ladder_climb" : "pipe_climb";
+        if (fullBody is FullBody body && body.Has(clip) && (ladder || poleSpeed >= 0f) && body.Mark(clip, "climb_per_loop") is float loop && !float.IsNaN(loop))
+        {
+            // Moved by the clip: its time runs (backwards, down a ladder) at the stick's push, the body rising as far as
+            // it climbs (in surges, as the mocap does), so the hand holding on stays put. A ladder's place in the loop
+            // is set by height, so each foot steps onto a drawn rung.
+            float k = loop / MathF.Max(body.ClimbSoFar(clip, body.ClipLength(clip)), 1e-3f);
+            if (!poleClipOn)
+            {
+                if (ladder)
+                {
+                    float step = body.Mark(clip, "steps", 0, 2);
+                    float b0 = b.Min.Y + 0.25f + GameSettings.LadderAnkleOverRung - (float.IsNaN(step) ? 0f : step);
+                    poleBase = b0 + MathF.Floor((Position.Y - b0) / loop) * loop;
+                    poleClipT = body.ClimbTimeAt(clip, (Position.Y - poleBase) / k);
+                }
+                else poleBase = Position.Y - k * body.ClimbSoFar(clip, poleClipT);
+                clipWas = poleClipT;
+                poleClipOn = true;
+            }
+            poleClipT += dt * poleSpeed / (ladder ? GameSettings.LadderClimbSpeed : GameSettings.PipeClimbSpeed);
+            y = poleBase + k * body.ClimbSoFar(clip, poleClipT);
+        }
+        else poleClipOn = false;
 
         if (y >= top)
         {
+            if (poleClipOn) poleClipT = clipWas;
             y = top;
             poleSpeed = MathF.Max(0f, poleSpeed) * 0f;
             // At the top, pushing up: climb off onto what's there (the top of a ladder, a roof), or onto a ledge beside it.
@@ -851,7 +879,7 @@ public sealed partial class Player
         }
         Vector3 next = PoleFeet(f, y);
         if (world.IsBoxFree(next, R, H)) Position = next;
-        else poleSpeed = 0f;
+        else { poleSpeed = 0f; poleClipT = clipWas; }
         poleClimbPhase += poleSpeed * dt * 3.2f;
         // Sideways on a ladder (A / D), like a shimmy.
         if (f.Kind == ClimbFeature.Kinds.Ladder && MathF.Abs(moveInput.X) > 0.3f)
@@ -878,9 +906,8 @@ public sealed partial class Player
         LeaveFeature(0.5f);
         climbStart = Position;
         climbEnd = end;
-        climbTimer = 0f;
         ledgeNormal = poleNormal;
-        State = PlayerState.ClimbingUp;
+        BeginClimbUp(-1f);
         return true;
     }
 
@@ -890,7 +917,7 @@ public sealed partial class Player
     /// </summary>
     bool TryPoleTopLedge()
     {
-        float hands = Position.Y + GameSettings.HangHandHeight;
+        float hands = Position.Y + GameSettings.PoleHandHeight;
         Hold? best = null;
         float bestD = float.MaxValue;
         foreach (var c in world.Colliders)
@@ -985,7 +1012,7 @@ public sealed partial class Player
             Leaps++;
         }
         // The hands were up at the bar: the body keeps its place, standing upright again.
-        Position = SwingHands() - new Vector3(0f, GameSettings.HangHandHeight, 0f);
+        Position = SwingHands() - new Vector3(0f, GameSettings.SwingHandHeight, 0f);
         if (!world.IsBoxFree(Position, R, H)) Position = SwingFeet();
         LeaveFeature(GameSettings.SwingRegrabCooldown);
         State = PlayerState.Airborne;

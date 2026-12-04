@@ -60,6 +60,10 @@
     {"position": [14.3, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "t2-s", "climbable": true},
     {"position": [15.15, 2.1, 9.7], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "t2-e-far", "climbable": true},
     {"position": [12.9, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "t2-s2", "climbable": true},
-    {"position": [12.15, 2.1, 13.1], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "t2-w", "climbable": true}
+    {"position": [12.15, 2.1, 13.1], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "t2-w", "climbable": true},
+
+    // A ladder up a 5 m wall in the open (Art/scenarios/climb_clips.txt films the feet and hands on its rungs).
+    {"position": [42, 2.5, -0.5], "size": [4, 5, 1], "color": "#8A7F70", "tag": "ladder-wall"},
+    {"position": [42, 2.5, 0.06], "size": [0.6, 5, 0.12], "color": "#9AA0A6", "tag": "ladder", "style": "ladder", "solid": false, "blocksCamera": false}
   ]
 }

@@ -1,5 +1,5 @@
 # Shimmying round corners (Game/PlayerTraversal.cs, the Roblox climber's turnTo): the L of climbable walls in
-# climb_moves.json. Both walls are 3 m high, so their top edges grow lips (top 3.0, hang feet at 1.3).
+# climb_moves.json. Both walls are 3 m high, so their top edges grow lips (top 3.0, hang feet at 0.82).
 level climb_moves.json
 
 # 1. Inside corner: hang on wall-a's lip next to wall-b and shimmy left into it: the body turns onto wall-b's lip.
@@ -10,7 +10,7 @@ wait 0.3
 press jump
 waitfor hanging 2
 expect player.State == Hanging
-expect player.Position.Y ~ 1.3 0.02
+expect player.Position.Y ~ 0.82 0.02
 shot inside_before
 record inside every 3
 trace inside_shimmy
@@ -22,7 +22,7 @@ stop
 expect player.State == Hanging
 expect player.Facing.X ~ -1 0.02         # now facing wall-b (its face looks +x)
 expect player.Position.X ~ 0.652 0.02    # hanging off wall-b's lip, 0.3 m out from the wall
-expect player.Position.Y ~ 1.3 0.02
+expect player.Position.Y ~ 0.82 0.02
 shot inside_after
 camera 90
 shot inside_side

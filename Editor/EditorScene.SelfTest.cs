@@ -51,7 +51,12 @@ public sealed partial class EditorScene
         if (Put("Message", zone)) SetOnSelection(t => t.Say = zoneText);
         Put("Checkpoint arch", arch);
         // The property way: a plain block made climbable with the Climbable switch.
-        if (Put("Block", climbBlock)) SetOnSelection(t => t.Climbable = true);
+        if (Put("Block", climbBlock))
+        {
+            SetOnSelection(t => t.Climbable = true);
+            L.Boxes[^1].Size = new[] { 2f, 2.6f, 2f };   // (2.6 m tall: 2 m is climbed straight over, a hang is 2.18 m)
+            L.Boxes[^1].Position = new[] { L.Boxes[^1].Position[0], 1.3f, L.Boxes[^1].Position[2] };
+        }
         Put("Block", plainBlock);
         Put("Climbing wall", wall);
         Put("Enemy", new Vector3(16, 0, 16));

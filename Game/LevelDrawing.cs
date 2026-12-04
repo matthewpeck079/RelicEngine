@@ -115,14 +115,14 @@ public static class LevelDrawing
             }
             case "ladder":
             {
-                // Rails along the wide side, rungs every 35 cm.
+                // Rails along the wide side, rungs LadderRung apart (the ladder_climb clip's step).
                 Vector3 along = size.X >= size.Z ? Vector3.UnitX : Vector3.UnitZ;
                 float half = MathF.Max(size.X, size.Z) / 2f - 0.04f;
                 var railA = ctr + along * half;
                 var railB = ctr - along * half;
                 foreach (var rail in new[] { railA, railB })
                     DrawCylinderEx(new Vector3(rail.X, b.Min.Y, rail.Z), new Vector3(rail.X, b.Max.Y, rail.Z), 0.035f, 0.035f, 6, col);
-                for (float y = b.Min.Y + 0.25f; y < b.Max.Y - 0.05f; y += 0.35f)
+                for (float y = b.Min.Y + 0.25f; y < b.Max.Y - 0.05f; y += GameSettings.LadderRung)
                     DrawCylinderEx(new Vector3(railA.X, y, railA.Z), new Vector3(railB.X, y, railB.Z), 0.022f, 0.022f, 6, light);
                 break;
             }

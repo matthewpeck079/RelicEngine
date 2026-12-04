@@ -1,0 +1,176 @@
+# The climbing mocap in every climbing state (Game/PlayerClimbBody.cs): which clip plays, and that the hands holding
+# on stay put in the world (player.full.handSlide: the stiller hand's speed; a clip moved at its own pace keeps it near
+# 0). Side-on, from behind and the hands up close. climb_moves.json: wall-a's lip (top 3.0), the drainpipe on the rock
+# wall; the Prologue's service ladder.
+level climb_moves.json
+
+# 1. Hanging: ledge_hang, the hands on the lip.
+at 3.0 0.05 1.0
+face 0 -1
+camera 0
+wait 0.3
+press jump
+waitfor hanging 2
+wait 0.5
+expect player.State == Hanging
+expect player.Position.Y ~ 0.82 0.02
+expect player.ClimbClip == ledge_hang
+expect player.HangStandOff == 0                # a lip, its wall 0.3 m back: the hands right on it
+camera 0 0.1 1.4
+shot hang_hands
+camera 90 0.1 3
+shot hang_side
+camera 0
+# 2. Shimmy right, then left: the shimmy clips, moved at their own pace, the holding hand still.
+record shimmy_behind every 2
+hold right
+wait 0.6
+expect player.ClimbClip == ledge_shimmy_right
+wait 1.4
+get player.full.handSlideAvg
+get player.full.handSlideMax
+get player.full.handSlideUpAvg
+expect player.full.handSlideAvg < 0.05
+release all
+wait 0.3
+stop
+camera 0 0.1 1.4
+record shimmy_left_hands every 2
+hold left
+wait 0.6
+expect player.ClimbClip == ledge_shimmy_left
+wait 1.4
+get player.full.handSlideAvg
+get player.full.handSlideMax
+get player.full.handSlideUpAvg
+expect player.full.handSlideAvg < 0.05
+release all
+wait 0.3
+stop
+
+# 3. The pull-up (ledge_climb_up, moved by its hips), side-on.
+# (forward is the way the camera looks: behind him to start it, then side-on)
+camera 0
+hold forward
+waitfor climbingup 1
+camera 90 0.1 4
+record pullup_side every 2
+trace pullup
+expect player.ClimbClip == ledge_climb_up
+waituntil player.State == Grounded 3
+release all
+wait 0.5
+stop
+expect player.Position.Y ~ 3.0 0.02
+camera 0
+record pullup_behind every 2
+at 3.0 0.05 1.0
+face 0 -1
+wait 0.3
+press jump
+waitfor hanging 2
+wait 0.3
+hold forward
+waituntil player.State == Grounded 3
+release all
+wait 0.4
+stop
+
+# 4. Up the drainpipe (pipe_climb, in place, by the height climbed) and across onto the ledge at its top.
+at 18.0 0.05 1.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+expect player.ClimbClip == pipe_climb
+camera 90 0.1 3
+record pipe_side every 2
+wait 2.5
+get player.full.handSlideAvg
+get player.full.handSlideMax
+get player.full.handSlideUpAvg
+stop
+camera 0 0.15 1.6
+record pipe_hands every 2
+wait 1.5
+stop
+waituntil player.State == Hanging 6
+release all
+
+# 5. A ladder (ladder_climb, moved by the clip, its place in the loop set by height: the feet step onto the rungs, drawn
+#    LadderRung 0.258 m apart, the clip's step), then over its top onto the wall.
+at 42 0.05 1.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+expect player.ClimbClip == ladder_climb
+wait 1
+camera 90 0 2.6
+record ladder_side every 2
+wait 2.5
+get player.full.handSlideAvg
+get player.full.handSlideMax
+get player.full.handSlideUpAvg
+stop
+camera 35 -0.1 1.5
+record ladder_close every 2
+wait 2.5
+stop
+camera 0
+waituntil player.State == Grounded 15
+release all
+expect player.Position.Y ~ 5.0 0.05
+# 6. A rope (test level): jump to it from the near platform, hang (rope_hang), then pump the swing (rope_swing, timed
+#    to the pendulum).
+level test_level.json
+at -13 3.05 -96
+face 0 -1
+camera 0
+waituntil player.State == Grounded 2
+hold forward run
+waituntil player.Position.Z < -99.4 3
+press jump
+waitfor swinging 2
+release all
+expect player.State == Swinging
+camera 90 0.1 5
+record rope_side every 2
+hold forward
+wait 3
+expect player.ClimbClip == rope_swing
+release all
+wait 1
+stop
+
+# 7. Clamber (clamber_up, along the game's path): running at the 1.5 m wall with jump, then from a stand.
+at 81.5 0.05 22
+face 0 1
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+record clamber_run_side every 2
+hold right run
+waituntil player.Position.Z > 26.8 2
+press jump
+waituntil player.State == Vaulting 0.3
+expect player.ClimbClip == clamber_up
+waituntil player.State == Grounded 2
+release all
+wait 0.4
+stop
+at 81.5 0.05 27.3
+face 0 1
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+wait 0.3
+record clamber_stand_side every 2
+hold right
+press jump
+waituntil player.State == Vaulting 0.3
+expect player.ClimbClip == clamber_up
+waituntil player.State == Grounded 2
+release all
+wait 0.4
+stop

@@ -275,9 +275,9 @@ public static class Palette
         {
             var s = new List<Sel>
             {
-                Box(l, new BoxData { Position = At(p, 0, 2.8f, 0), Size = new[] { 6f, 5.6f, 1f }, Style = "ruin", Color = "#8A8670", Climbable = true, Tag = "climb-wall" }),
-                Box(l, new BoxData { Position = At(p, 0, 1.85f, -0.75f), Size = new[] { 6f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" }),
-                Box(l, new BoxData { Position = At(p, 0, 3.65f, -0.75f), Size = new[] { 6f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" }),
+                Box(l, new BoxData { Position = At(p, 0, 3.05f, 0), Size = new[] { 6f, 6.1f, 1f }, Style = "ruin", Color = "#8A8670", Climbable = true, Tag = "climb-wall" }),   // (ledge tops 2.5 and 4.3: a hang is 2.18 m)
+                Box(l, new BoxData { Position = At(p, 0, 2.35f, -0.75f), Size = new[] { 6f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" }),
+                Box(l, new BoxData { Position = At(p, 0, 4.15f, -0.75f), Size = new[] { 6f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Tag = "ledge" }),
             };
             return s;
         }),
@@ -287,13 +287,13 @@ public static class Palette
             var s = new List<Sel>
             {
                 // The wall itself can't be climbed: only its ledges can (so the route is the ledges).
-                Box(l, new BoxData { Position = At(p, 0, 3.55f, 0), Size = new[] { 6f, 7.1f, 1f }, Style = "ruin", Color = "#8A8670", Tag = "crumbling wall" }),
-                Box(l, new BoxData { Position = At(p, 0, 7.25f, -0.25f), Size = new[] { 6f, 0.3f, 1.5f }, Style = "ruin", Color = "#918C75", Climbable = true, Tag = "wall top" }),
+                Box(l, new BoxData { Position = At(p, 0, 3.8f, 0), Size = new[] { 6f, 7.6f, 1f }, Style = "ruin", Color = "#8A8670", Tag = "crumbling wall" }),
+                Box(l, new BoxData { Position = At(p, 0, 7.75f, -0.25f), Size = new[] { 6f, 0.3f, 1.5f }, Style = "ruin", Color = "#918C75", Climbable = true, Tag = "wall top" }),
                 // Jump, grab: it holds, then crumbles behind you.
-                Box(l, new BoxData { Position = At(p, -1f, 1.85f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "ledge 1" }),
+                Box(l, new BoxData { Position = At(p, -1f, 2.35f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "ledge 1" }),
                 // Gives way while you hang there; grabbing it also sets the tower off.
-                Box(l, new BoxData { Position = At(p, -1f, 3.65f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#6F6A58", Climbable = true, Crumble = "hold", CrumbleDelay = 1.4f, Collapse = tower, Tag = "ledge 2" }),
-                Box(l, new BoxData { Position = At(p, -1f, 5.45f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "ledge 3" }),
+                Box(l, new BoxData { Position = At(p, -1f, 4.15f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#6F6A58", Climbable = true, Crumble = "hold", CrumbleDelay = 1.4f, Collapse = tower, Tag = "ledge 2" }),
+                Box(l, new BoxData { Position = At(p, -1f, 5.95f, -0.75f), Size = new[] { 3f, 0.3f, 0.5f }, Style = "ruin", Color = "#77735F", Climbable = true, Crumble = "after", Tag = "ledge 3" }),
             };
             // The tower next to the wall: three blocks that fall, top first.
             for (int k = 0; k < 3; k++)

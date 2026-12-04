@@ -375,7 +375,163 @@ public sealed unsafe class FullBody
     }
 
     /// <summary>A body of its own on the shared model; null if the model is missing or unusable.</summary>
-    public static FullBody? For(string name) => Load(name) is { } d ? new FullBody(d) : null;
+    public static FullBody? For(string name) => Load(name) is { } d ? new FullBody(d) { marks = LoadMarks(name) } : null;
+
+    // ---------------------------------------------------------------- climbing clips (Player.DrawClimb)
+    // <body>_climb.json (Art/build_roblox_body.py climb_marks): where each climbing clip's hands grip, how far a loop
+    // climbs, when hands plant. Metres from the root, [his left, forward, up].
+    System.Text.Json.JsonElement? marks;
+    bool leftClimb;   // this frame's Begin left a climbing clip
+
+    static System.Text.Json.JsonElement? LoadMarks(string name)
+    {
+        string path = Path.Combine(Path.GetDirectoryName(ModelLibrary.PathFor(name)) ?? "", name + "_climb.json");
+        if (!File.Exists(path)) return null;
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        return doc.RootElement.Clone();
+    }
+
+    /// <summary>A number from the climb marks: clip's key, or its i-th entry (a [left, forward, up] point); NaN if missing.</summary>
+    public float Mark(string clipName, string key, int i = -1, int j = -1)
+    {
+        if (marks is not { } m || !m.TryGetProperty(clipName, out var c) || !c.TryGetProperty(key, out var v)) return float.NaN;
+        foreach (int k in new[] { i, j })
+        {
+            if (k < 0) break;
+            if (v.ValueKind != System.Text.Json.JsonValueKind.Array || k >= v.GetArrayLength()) return float.NaN;
+            v = v[k];
+        }
+        return v.ValueKind == System.Text.Json.JsonValueKind.Number ? v.GetSingle() : float.NaN;
+    }
+
+    /// <summary>A rope clip's grip, per hand ("L" / "R"): its i-th coordinate (his left, forward, up); NaN if missing.</summary>
+    public float MarkGrip(string clipName, string hand, int i)
+    {
+        if (marks is not { } m || !m.TryGetProperty(clipName, out var c) || !c.TryGetProperty("grip", out var g)
+            || g.ValueKind != System.Text.Json.JsonValueKind.Object || !g.TryGetProperty(hand, out var v) || i >= v.GetArrayLength()) return float.NaN;
+        return v[i].GetSingle();
+    }
+
+    public bool Has(string clipName) => d.Clips.ContainsKey(clipName);
+
+    /// <summary>A clip's length as played (seconds).</summary>
+    public float ClipLength(string clipName) => d.Clips.TryGetValue(clipName, out int a) ? Length(a) : 0f;
+
+    /// <summary>Where a clip has the hips at time t, from its root (his left, up, forward): a climb's root motion (the
+    /// pull-up carries the body 2.1 m up in its hips).</summary>
+    public Vector3 HipsAt(string clipName, float t)
+    {
+        if (!d.Clips.TryGetValue(clipName, out int a)) return Vector3.Zero;
+        ModelAnimation an = d.Anims[a];
+        float f = Math.Clamp(t, 0f, Length(a)) / FrameTime;
+        int i0 = Math.Min((int)f, an.FrameCount - 1), i1 = Math.Min(i0 + 1, an.FrameCount - 1);
+        return Vector3.Lerp(an.FramePoses[i0][d.Hips].Translation, an.FramePoses[i1][d.Hips].Translation, f - i0);
+    }
+
+    /// <summary>How far an on-the-spot climbing loop (ladder_climb, pipe_climb) has climbed by time t (any t: whole
+    /// loops add up): the gripping hand slides down as the body climbs, so it's the faster-falling hand's drop, summed
+    /// frame to frame (build_roblox_body.climb_marks' measure). Moving the body by this keeps the holding hand still.</summary>
+    public float ClimbSoFar(string clipName, float t)
+    {
+        float[] cum = ClimbCurve(clipName);
+        if (cum.Length < 2) return 0f;
+        float len = (cum.Length - 1) * FrameTime, loops = MathF.Floor(t / len), f = (t - loops * len) / FrameTime;
+        int i = Math.Min((int)f, cum.Length - 2);
+        return loops * cum[^1] + cum[i] + (cum[i + 1] - cum[i]) * (f - i);
+    }
+
+    /// <summary>The time (within one loop, from 0) when ClimbSoFar first reaches h (0 .. one loop's climb).</summary>
+    public float ClimbTimeAt(string clipName, float h)
+    {
+        float[] cum = ClimbCurve(clipName);
+        for (int i = 1; i < cum.Length; i++)
+            if (cum[i] >= h) return (i - 1 + (cum[i] > cum[i - 1] ? (h - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0f)) * FrameTime;
+        return (cum.Length - 1) * FrameTime;
+    }
+
+    // Where a hand holds on: its middle finger's knuckle (the build measures the finger's curl; the wrist swings round a rung).
+    int GripL => d.Knuckles[0].Middle1 >= 0 ? d.Knuckles[0].Middle1 : d.HandL;
+    int GripR => d.Knuckles[1].Middle1 >= 0 ? d.Knuckles[1].Middle1 : d.HandR;
+
+    readonly Dictionary<string, float[]> climbCurves = new();
+    float[] ClimbCurve(string clipName)
+    {
+        if (climbCurves.TryGetValue(clipName, out var c)) return c;
+        if (!d.Clips.TryGetValue(clipName, out int a) || d.HandL < 0 || d.HandR < 0) return climbCurves[clipName] = Array.Empty<float>();
+        ModelAnimation an = d.Anims[a];
+        int n = an.FrameCount;
+        c = new float[n];
+        var sway = new Vector3[n];
+        for (int f = 1; f < n; f++)
+        {
+            Vector3 ml = an.FramePoses[f][GripL].Translation - an.FramePoses[f - 1][GripL].Translation;
+            Vector3 mr = an.FramePoses[f][GripR].Translation - an.FramePoses[f - 1][GripR].Translation;
+            c[f] = c[f - 1] + MathF.Max(0f, -MathF.Min(ml.Y, mr.Y));
+            // The holding hand (the faster-falling one) also drifts across and in and out as the body sways on it.
+            Vector3 m = ml.Y <= mr.Y ? ml : mr;
+            sway[f] = sway[f - 1] + new Vector3(m.X, 0f, m.Z);
+        }
+        for (int f = 0; f < n; f++) sway[f] -= sway[n - 1] * (f / (float)Math.Max(n - 1, 1));   // a loop: no drift over a whole one
+        climbSway[clipName] = sway;
+        return climbCurves[clipName] = c;
+    }
+
+    readonly Dictionary<string, Vector3[]> climbSway = new();
+
+    /// <summary>How far an on-the-spot climbing loop's holding hand has drifted across and in or out by time t (model
+    /// space, against the loop's start): the root moves back by this, so that hand stays on its rung.</summary>
+    public Vector3 ClimbSway(string clipName, float t)
+    {
+        ClimbCurve(clipName);
+        if (!climbSway.TryGetValue(clipName, out var s) || s.Length < 2) return Vector3.Zero;
+        float len = (s.Length - 1) * FrameTime, f = (t - MathF.Floor(t / len) * len) / FrameTime;
+        int i = Math.Min((int)f, s.Length - 2);
+        return Vector3.Lerp(s[i], s[i + 1], f - i);
+    }
+
+    /// <summary>A climbing clip as made at time t (looped, or held at its ends), its root at feet facing yaw. A change of
+    /// clip (or from the ground, the air, a code pose) cross-fades.</summary>
+    public void DrawAt(Vector3 feet, float yaw, string clipName, float t, bool loop, float dt, Color tint, float rim)
+    {
+        Begin("clip:" + clipName, feet, yaw);
+        Add(clipName, t, loop, 1f);
+        clip = clipName;
+        heldModel = null; heldBone = -1;
+        Blend(dt);
+        SnapshotRaw();
+        Render(feet, yaw, tint, rim);
+        MeasureHandSlide(clipName);
+    }
+
+    // Scenarios: player.full.handSlide, how fast the stiller hand moves in the world (m/s) in a climbing clip: the one
+    // holding on, which a clip moved at its own pace keeps near 0. handSlideAvg: its mean over every frame of the clip
+    // after its first 0.2 s (the cross-fade into it; reset when the clip changes), handSlideMax the worst frame of those.
+    float handSlide, handSlideAvg, handSlideMax, handSum, handTime, handSlideUpAvg, handUpSum;   // handSlideUpAvg: the up-and-down part alone
+    int handFrame = -1;
+    string handClip = "";
+    Vector3 handWasL, handWasR;
+    void MeasureHandSlide(string clipName)
+    {
+        if (d.HandL < 0 || d.HandR < 0 || RelicEngine.Core.Clock.Frame == handFrame) return;
+        float dt = RelicEngine.Core.Clock.Delta;
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw);
+        Vector3 l = lastFeet + Vector3.Transform(lastT[GripL], turn), r = lastFeet + Vector3.Transform(lastT[GripR], turn);
+        bool same = handClip == clipName && handFrame == RelicEngine.Core.Clock.Frame - 1;
+        if (!same) { handClip = clipName; handSum = 0f; handTime = 0f; handSlideAvg = 0f; handSlideMax = 0f; handUpSum = 0f; handSlideUpAvg = 0f; }
+        else if (dt > 0f)
+        {
+            handSlide = MathF.Min(Vector3.Distance(l, handWasL), Vector3.Distance(r, handWasR)) / dt;
+            handTime += dt;
+            float up = MathF.Min(MathF.Abs(l.Y - handWasL.Y), MathF.Abs(r.Y - handWasR.Y)) / dt;   // (along the climb only)
+            if (handTime > 0.2f)
+            {
+                handSum += handSlide * dt; handSlideAvg = handSum / (handTime - 0.2f); handSlideMax = MathF.Max(handSlideMax, handSlide);
+                handUpSum += up * dt; handSlideUpAvg = handUpSum / (handTime - 0.2f);
+            }
+        }
+        handWasL = l; handWasR = r;
+        handFrame = RelicEngine.Core.Clock.Frame;
+    }
 
     // ---------------------------------------------------------------- this character
     readonly Model3 d;
@@ -409,12 +565,29 @@ public sealed unsafe class FullBody
 
     float Length(int a) => (d.Anims[a].FrameCount - 1) * FrameTime;
 
-    /// <summary>Start this frame's pose; a new mode cross-fades from the last pose drawn.</summary>
-    void Begin(string newMode)
+    /// <summary>Start this frame's pose; a new mode cross-fades from the last pose drawn, where it was drawn (a climb's
+    /// clip is drawn from a root of its own, off the body's feet: the fade starts from the old pose's place, no pop).</summary>
+    void Begin(string newMode, Vector3 feet, float yaw)
     {
+        leftClimb = false;
         if (newMode != mode)
         {
-            if (mode != "") { Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f; }
+            if (mode != "")
+            {
+                Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f;
+                // (only into or out of a climb: on the ground and in the air the old pose goes on with the body, as before)
+                if (newMode.StartsWith("clip:") || mode.StartsWith("clip:"))
+                {
+                Quaternion was = Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw), now = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -yaw);
+                Quaternion turn = Quaternion.Normalize(now * was);
+                for (int b = 0; b < d.Bones; b++)
+                {
+                    fromT[b] = Vector3.Transform(lastFeet + Vector3.Transform(fromT[b], was) - feet, now);
+                    fromR[b] = Quaternion.Normalize(turn * fromR[b]);
+                }
+                }
+            }
+            leftClimb = mode.StartsWith("clip:");
             mode = newMode;
         }
         Array.Clear(d.SumT); Array.Clear(d.SumR); sumW = 0f;
@@ -544,7 +717,7 @@ public sealed unsafe class FullBody
         // builds and runs down (the player's momentum) already walks through the gaits, and a fade over it only smeared.
         string now = gait[w[hi] >= 0.5f ? hi : hi - 1].Name;
         bool snapped = dt > 0f && MathF.Abs(speed - gaitSpeed) > 30f * dt;
-        if (now != clip && clip != "" && snapped) { Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f; }
+        if (now != clip && clip != "" && snapped && !leftClimb) { Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f; }
         clip = now;
         if (dt > 0f) gaitSpeed = speed;
     }
@@ -892,7 +1065,10 @@ public sealed unsafe class FullBody
         // (a step is its own mode: starting, stopping and changing one cross-fades)
         steps = steps?.Where(s => s.W > 0f && d.Clips.ContainsKey(StepClip(s.Clip).Name)).ToArray();
         if (steps is { Length: 0 }) steps = null;
-        Begin((grounded ? (steps != null ? "step:" + steps.MaxBy(s => s.W).Clip : "ground") : "air") + (aim != null ? "+" + hold : ""));
+        Begin((grounded ? (steps != null ? "step:" + steps.MaxBy(s => s.W).Clip : "ground") : "air") + (aim != null ? "+" + hold : ""), feet, yaw);
+        // Off a climb (a leap from a hang, standing up from a pull-up): the air starts at the jump's push-off, a pull-up's
+        // end is no landing.
+        if (leftClimb) { wasGrounded = grounded; jumped = !grounded && velocity.Y > 1f; airT = jumped ? JumpPushOff : 0f; landT = -1f; }
         if (!grounded)
         {
             airT += dt;
@@ -1242,7 +1418,7 @@ public sealed unsafe class FullBody
     public void DrawClip(Vector3 feet, float yaw, string? loop, (string Name, float Made)[] gait, float speed, float dt,
                          Color tint, float rim, Vector3 aim = default, float aimWeight = 0f)
     {
-        Begin(loop ?? "gait");
+        Begin(loop ?? "gait", feet, yaw);
         if (loop != null) { loopT += dt; Add(loop, loopT, true, 1f); clip = loop; }
         else Gait(gait, speed, dt);
         Blend(dt);
@@ -1268,7 +1444,7 @@ public sealed unsafe class FullBody
     /// <summary>Follow the 13-bone rig (a ragdoll, a flinch, getting up), drawn at feet facing yaw.</summary>
     public void DrawPosed(CharacterRig rig, Vector3 feet, float yaw, Color tint, float rim, float dt)
     {
-        Begin("posed");
+        Begin("posed", feet, yaw);
         var toModel = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -yaw);
         var delta = new Quaternion[d.Bones];
         // The rig's pelvis is its standing HipY up; this skeleton's hips stand at their own height.

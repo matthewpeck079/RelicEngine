@@ -56,13 +56,13 @@ Scenario movement_feel.txt
    319    5.317s  line 61  record climb every 2: cropped round the player (228x284 px) player at 0.00 0.00 -1.42, Grounded
    319    5.317s  line 62  hold forward                       player at 0.00 0.00 -1.42, Grounded
    320    5.333s  line 63  press jump                         player at -0.00 0.00 -1.42, Grounded
-   332    5.533s  line 64  PASS waituntil player.State == Hanging: 11 frames player at -0.00 0.80 -2.35, Hanging
-   332    5.533s  line 65  wait 0.6                           player at -0.00 0.80 -2.35, Hanging
-   392    6.533s  line 66  PASS waituntil player.State == Grounded: 24 frames player at -0.00 2.50 -3.46, Grounded
-   392    6.533s  line 67  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.46, Grounded
-   392    6.533s  line 68  release all                        player at -0.00 2.50 -3.46, Grounded
-   392    6.533s  line 69  stop climb                         player at -0.00 2.50 -3.46, Grounded
-       strip climb.png: 5 rows x 8, worst one-frame flash -1.1
+   332    5.533s  line 64  PASS waituntil player.State == Hanging: 11 frames player at -0.00 0.32 -2.35, Hanging
+   332    5.533s  line 65  wait 0.6                           player at -0.00 0.32 -2.35, Hanging
+   428    7.133s  line 66  PASS waituntil player.State == Grounded: 60 frames player at -0.00 2.50 -3.46, Grounded
+   428    7.133s  line 67  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.46, Grounded
+   428    7.133s  line 68  release all                        player at -0.00 2.50 -3.46, Grounded
+   428    7.133s  line 69  stop climb                         player at -0.00 2.50 -3.46, Grounded
+       strip climb.png: 7 rows x 8, worst one-frame flash -1.6
 
 Expectations: 14 passed, 0 failed.
 Done.
