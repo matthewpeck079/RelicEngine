@@ -20,11 +20,11 @@ Scenario port_prologue_models.txt
    149    2.483s  line 24  wait 0.2                           player at 8.64 1.01 11.00, Grounded
    161    2.683s  line 25  shot fence                         player at 8.64 1.01 11.00, Grounded
    161    2.683s  line 27  at -3 0.95 -9.5                    player at -3.00 0.95 -9.50, Airborne
-   162    2.700s  line 28  face 0 1                           player at -3.00 0.95 -9.50, Airborne
-   162    2.700s  line 29  camera free                        player at -3.00 0.95 -9.50, Airborne
-   166    2.767s  line 30  look 0 -25: 4 frames, camera heading 0° player at -3.00 0.94 -9.50, Grounded
-   166    2.767s  line 31  wait 0.5                           player at -3.00 0.94 -9.50, Grounded
-   196    3.267s  line 32  shot wall_pocks                    player at -3.00 0.94 -9.50, Grounded
+   162    2.700s  line 28  face 0 1                           player at -3.00 1.20 -9.50, Grounded
+   162    2.700s  line 29  camera free                        player at -3.00 1.20 -9.50, Grounded
+   166    2.767s  line 30  look 0 -25: 4 frames, camera heading 0° player at -3.00 1.20 -9.50, Grounded
+   166    2.767s  line 31  wait 0.5                           player at -3.00 1.20 -9.50, Grounded
+   196    3.267s  line 32  shot wall_pocks                    player at -3.00 1.20 -9.50, Grounded
    196    3.267s  line 34  at 8.64 0.95 -13                   player at 8.64 0.95 -13.00, Airborne
    197    3.283s  line 35  face 0 1                           player at 8.64 1.01 -13.00, Grounded
    197    3.283s  line 36  camera free                        player at 8.64 1.01 -13.00, Grounded

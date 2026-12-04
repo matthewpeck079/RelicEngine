@@ -22,6 +22,7 @@ using static Raylib_cs.Raylib;
 //   --gym <level.json> [--seed n] [--out folder]   an environment for learning bots, a step at a time (Editor/GymSession.cs)
 //   --fuzz <level.json> [--seconds 120] [--seed 1] [--out folder]   a bot plays the level, checking rules every frame
 //   --fuzz <level.json> --flowbot ...       the bot follows a flow field to every goal instead (Editor/FlowBot.cs)
+//     [--goals "x y z;x y z"]               ...and to these places too, first (optional climbs: the tops of towers)
 //   --profile <level.json> [--seconds 20]   that bot plays it with every look on; how long each part of a frame takes
 //   --codemap [file]                        write CODEMAP.md: every file, its types, what it uses and what uses it
 //   --wiring <Name> [Name...]               every place a thing is wired in, by layer (copy it for a new thing)
@@ -144,7 +145,10 @@ else if (models != null) ModelViewerScene.Attach(app, models);
 else if (recording != null) ReplayRunner.Attach(app, recording, replay!, shots);
 else if (fuzz != null)
     FuzzRunner.Attach(app, fuzz, float.TryParse(Arg("--seconds"), NumberStyles.Float, CultureInfo.InvariantCulture, out float secs) ? secs : profileLevel != null ? 20f : 120f,
-                      fuzzSeed, shots!, flowBot: args.Contains("--flowbot") || profileLevel != null, profile: profileLevel != null);
+                      fuzzSeed, shots!, flowBot: args.Contains("--flowbot") || profileLevel != null, profile: profileLevel != null,
+                      goals: (Arg("--goals") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
+                          .Select(g => g.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray())
+                          .Where(v => v.Length == 3).ToList());
 else if (map != null)
 {
     try { MapTool.Prepare(map); }

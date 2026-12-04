@@ -2,27 +2,88 @@
 # broken stones, the holds' look. Each shot waits 4 s after the jump there: the picture's after-effects build up over
 # frames, and a shot 1 s after a teleport shows the last place as a ghost.
 level prologue.json
-# The beginning tower: south (the yard side), east (the climb), north, west.
-at 0 3 -32
+# The beginning tower from about 50 m (the whole outline): south (the yard side), east (the climb), north, west.
+at 0 3 -50
 face 0 1
-camera 0 0.12
+camera 0 -0.2 5
 wait 4
 shot tower1_south
-at 28 3 -1
-face -1 0
-camera 0 0.12
+at 50 3 -6
+face -1 0.12
+camera 0 -0.2 5
 wait 4
 shot tower1_east
-at 0 3 24
+at 0 3 50
 face 0 -1
-camera 0 0.12
+camera 0 -0.2 5
 wait 4
 shot tower1_north
-at -28 3 0
-face 1 0
-camera 0 0.12
+at -50 3 16
+face 1 -0.32
+camera 0 -0.2 5
 wait 4
 shot tower1_west
+# The three ruins (Art/port_prologue_ruins.py), each from four sides: Hollow (-24, 28), Fallen (-31, -2), Split (27, 25).
+at -24 2 -2
+face 0 1
+camera 0 -0.2 5
+wait 4
+shot hollow_south
+at 6 2 30
+face -1 0
+camera 0 -0.2 5
+wait 4
+shot hollow_east
+at -24 2 58
+face 0 -1
+camera 0 -0.2 5
+wait 4
+shot hollow_north
+at -54 2 28
+face 1 0
+camera 0 -0.2 5
+wait 4
+shot hollow_west
+at -31 2 -32
+face 0 1
+camera 0 -0.2 5
+wait 4
+shot fallen_south
+at -13 2 -9
+face -1 0.4
+camera 0 -0.2 5
+wait 4
+shot fallen_east
+at -31 2 28
+face 0 -1
+camera 0 -0.2 5
+wait 4
+shot fallen_north
+at -61 2 -2
+face 1 0
+camera 0 -0.2 5
+wait 4
+shot fallen_west
+at 27 2 -5
+face 0 1
+camera 0 -0.2 5
+wait 4
+shot split_south
+at 57 2 25
+face -1 0
+camera 0 -0.2 5
+wait 4
+shot split_east
+at 27 2 55
+face 0 -1
+camera 0 -0.2 5
+wait 4
+shot split_north
+at -3 2 25
+face 1 0
+camera 0 -0.2 5
+wait 4
+shot split_west
 # Up close, floating in front of the walls (no gravity while filming).
 set Gravity 0
 set JumpGravity 0

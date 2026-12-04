@@ -651,7 +651,7 @@ def convert(name):
     if name == 'Prologue':
         import port_prologue_edits   # our own changes on top of the dump (the station's ground, real war damage, holds)
         print(f'  ground: {port_prologue_edits.raise_pad(meta, rows, origin)} terrain columns raised to the station pad')
-        parts = port_prologue_edits.edit(parts, origin)
+        parts = port_prologue_edits.edit(parts, origin, terrain_height(meta, rows, origin))
 
     for p in parts: p['kind'] = climb_kind(p)
     spots = [p for p in parts if 'PropSpot' in p['tags'].split(',')]

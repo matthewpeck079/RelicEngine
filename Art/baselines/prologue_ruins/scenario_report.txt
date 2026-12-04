@@ -1,0 +1,117 @@
+Scenario prologue_ruins.txt
+
+    31    0.517s  line 6   level prologue.json (already open) player at 1.44 0.90 -22.32, Grounded
+    31    0.517s  line 9   at -25.5 0.3 23.1                  player at -25.50 0.30 23.10, Airborne
+    32    0.533s  line 10  face 0 1                           player at -25.50 0.30 23.10, Airborne
+    32    0.533s  line 11  camera 0 0.3                       player at -25.50 0.30 23.10, Airborne
+    52    0.867s  line 12  wait 0.5                           player at -25.50 0.22 23.15, Grounded
+    82    1.367s  line 13  PASS player.State == Grounded      player at -25.50 0.22 23.15, Grounded
+    82    1.367s  line 14  shot hollow_foot                   player at -25.50 0.22 23.15, Grounded
+    82    1.367s  line 15  camera 0                           player at -25.50 0.22 23.15, Grounded
+   102    1.700s  line 16  hold forward                       player at -25.50 0.22 23.15, Grounded
+   103    1.717s  line 17  press jump                         player at -25.50 0.22 23.15, Grounded
+   115    1.917s  line 18  waitfor Hanging: 11 frames         player at -25.50 1.62 23.87, Hanging
+   115    1.917s  line 19  PASS player.State == Hanging       player at -25.50 1.62 23.87, Hanging
+   467    7.783s  line 20  PASS waituntil player.State == Grounded: 352 frames player at -25.50 7.80 24.68, Grounded
+   467    7.783s  line 21  release all                        player at -25.50 7.80 24.68, Grounded
+   467    7.783s  line 22  wait 0.3                           player at -25.50 7.80 24.68, Grounded
+   485    8.083s  line 23  PASS player.Position.Y ~ 7.8       player at -25.50 7.80 24.68, Grounded
+   485    8.083s  line 24  face 1 0                           player at -25.50 7.80 24.68, Grounded
+   485    8.083s  line 25  camera 0 0.3                       player at -25.50 7.80 24.68, Grounded
+   505    8.417s  line 26  wait 0.4                           player at -25.50 7.80 24.68, Grounded
+   529    8.817s  line 27  shot hollow_floor                  player at -25.50 7.80 24.68, Grounded
+   529    8.817s  line 28  at -22.0 7.85 23.2                 player at -22.00 7.85 23.20, Airborne
+   530    8.833s  line 29  face 0 1                           player at -22.00 7.85 23.20, Airborne
+   530    8.833s  line 30  camera 0 0.45                      player at -22.00 7.85 23.20, Airborne
+   550    9.167s  line 31  wait 0.3                           player at -22.00 7.80 23.22, Grounded
+   568    9.467s  line 32  shot hollow_lip                    player at -22.00 7.80 23.22, Grounded
+   568    9.467s  line 33  camera 0                           player at -22.00 7.80 23.22, Grounded
+   588    9.800s  line 34  hold forward                       player at -22.00 7.80 23.22, Grounded
+   589    9.817s  line 35  press jump                         player at -22.00 7.80 23.22, Grounded
+   601   10.017s  line 36  waitfor Hanging: 11 frames         player at -22.00 9.27 23.87, Hanging
+   601   10.017s  line 37  PASS player.State == Hanging       player at -22.00 9.27 23.87, Hanging
+   831   13.850s  line 38  PASS waituntil player.State == Grounded: 230 frames player at -22.00 15.80 24.68, Grounded
+   831   13.850s  line 39  release all                        player at -22.00 15.80 24.68, Grounded
+   831   13.850s  line 40  wait 0.3                           player at -22.00 15.80 24.68, Grounded
+   849   14.150s  line 41  PASS player.Position.Y ~ 15.8      player at -22.00 15.80 24.68, Grounded
+   849   14.150s  line 42  face 0 -1                          player at -22.00 15.80 24.68, Grounded
+   849   14.150s  line 43  camera 0 0.2                       player at -22.00 15.80 24.68, Grounded
+   869   14.483s  line 44  wait 0.3                           player at -22.00 15.80 24.68, Grounded
+   887   14.783s  line 45  shot hollow_top                    player at -22.00 15.80 24.68, Grounded
+   887   14.783s  line 48  at -25.6 0.3 -3.8                  player at -25.60 0.30 -3.80, Airborne
+   888   14.800s  line 49  face -1 0                          player at -25.60 0.30 -3.80, Airborne
+   888   14.800s  line 50  camera 0 0.3                       player at -25.60 0.30 -3.80, Airborne
+   908   15.133s  line 51  wait 0.5                           player at -25.67 0.15 -3.80, Grounded
+   938   15.633s  line 52  PASS player.State == Grounded      player at -25.67 0.15 -3.80, Grounded
+   938   15.633s  line 53  shot fallen_foot                   player at -25.67 0.15 -3.80, Grounded
+   938   15.633s  line 54  camera 0                           player at -25.67 0.15 -3.80, Grounded
+   958   15.967s  line 55  hold forward                       player at -25.67 0.15 -3.80, Grounded
+   959   15.983s  line 56  press jump                         player at -25.67 0.15 -3.80, Grounded
+   971   16.183s  line 57  waitfor Hanging: 11 frames         player at -26.37 1.58 -3.80, Hanging
+   971   16.183s  line 58  PASS player.State == Hanging       player at -26.37 1.58 -3.80, Hanging
+  1538   25.633s  line 59  PASS waituntil player.State == Grounded: 567 frames player at -27.18 10.80 -3.80, Grounded
+  1538   25.633s  line 60  release all                        player at -27.18 10.80 -3.80, Grounded
+  1538   25.633s  line 61  wait 0.3                           player at -27.18 10.80 -3.80, Grounded
+  1556   25.933s  line 62  PASS player.Position.Y ~ 10.8      player at -27.18 10.80 -3.80, Grounded
+  1556   25.933s  line 63  face 0 1                           player at -27.18 10.80 -3.80, Grounded
+  1556   25.933s  line 64  camera 0 0.3                       player at -27.18 10.80 -3.80, Grounded
+  1576   26.267s  line 65  wait 0.4                           player at -27.18 10.80 -3.80, Grounded
+  1600   26.667s  line 66  shot fallen_floor                  player at -27.18 10.80 -3.80, Grounded
+  1600   26.667s  line 67  at -25.7 10.85 -0.4                player at -25.70 10.85 -0.40, Airborne
+  1601   26.683s  line 68  face -1 0                          player at -25.70 10.85 -0.40, Airborne
+  1601   26.683s  line 69  camera 0 0.45                      player at -25.70 10.85 -0.40, Airborne
+  1621   27.017s  line 70  wait 0.3                           player at -25.72 10.80 -0.40, Grounded
+  1639   27.317s  line 71  shot fallen_lip                    player at -25.72 10.80 -0.40, Grounded
+  1639   27.317s  line 72  camera 0                           player at -25.72 10.80 -0.40, Grounded
+  1659   27.650s  line 73  hold forward                       player at -25.72 10.80 -0.40, Grounded
+  1660   27.667s  line 74  press jump                         player at -25.72 10.80 -0.40, Grounded
+  1672   27.867s  line 75  waitfor Hanging: 11 frames         player at -26.37 11.30 -0.40, Hanging
+  1672   27.867s  line 76  PASS player.State == Hanging       player at -26.37 11.30 -0.40, Hanging
+  2316   38.600s  line 77  PASS waituntil player.State == Grounded: 644 frames player at -27.18 21.80 -0.40, Grounded
+  2316   38.600s  line 78  release all                        player at -27.18 21.80 -0.40, Grounded
+  2316   38.600s  line 79  wait 0.3                           player at -27.18 21.80 -0.40, Grounded
+  2334   38.900s  line 80  PASS player.Position.Y ~ 21.8      player at -27.18 21.80 -0.40, Grounded
+  2334   38.900s  line 81  face 1 0                           player at -27.18 21.80 -0.40, Grounded
+  2334   38.900s  line 82  camera 0 0.2                       player at -27.18 21.80 -0.40, Grounded
+  2354   39.233s  line 83  wait 0.3                           player at -27.18 21.80 -0.40, Grounded
+  2372   39.533s  line 84  shot fallen_top                    player at -27.18 21.80 -0.40, Grounded
+  2372   39.533s  line 87  at 27.6 0.05 19.9                  player at 27.60 0.05 19.90, Airborne
+  2373   39.550s  line 88  face 0 1                           player at 27.60 0.05 19.90, Airborne
+  2373   39.550s  line 89  camera 0 0.3                       player at 27.60 0.05 19.90, Airborne
+  2393   39.883s  line 90  wait 0.5                           player at 27.60 0.00 19.92, Grounded
+  2423   40.383s  line 91  PASS player.State == Grounded      player at 27.60 0.00 19.92, Grounded
+  2423   40.383s  line 92  shot split_foot                    player at 27.60 0.00 19.92, Grounded
+  2423   40.383s  line 93  camera 0                           player at 27.60 0.00 19.92, Grounded
+  2443   40.717s  line 94  hold forward                       player at 27.60 0.00 19.92, Grounded
+  2444   40.733s  line 95  press jump                         player at 27.60 0.00 19.92, Grounded
+  2456   40.933s  line 96  waitfor Hanging: 11 frames         player at 27.60 1.51 20.87, Hanging
+  2456   40.933s  line 97  PASS player.State == Hanging       player at 27.60 1.51 20.87, Hanging
+  2720   45.333s  line 98  PASS waituntil player.State == Grounded: 264 frames player at 27.60 9.30 21.68, Grounded
+  2720   45.333s  line 99  release all                        player at 27.60 9.30 21.68, Grounded
+  2720   45.333s  line 100 wait 0.3                           player at 27.60 9.30 21.68, Grounded
+  2738   45.633s  line 101 PASS player.Position.Y ~ 9.3       player at 27.60 9.30 21.68, Grounded
+  2738   45.633s  line 102 face 1 0                           player at 27.60 9.30 21.68, Grounded
+  2738   45.633s  line 103 camera 0 0.3                       player at 27.60 9.30 21.68, Grounded
+  2758   45.967s  line 104 wait 0.4                           player at 27.60 9.30 21.68, Grounded
+  2782   46.367s  line 105 shot split_floor                   player at 27.60 9.30 21.68, Grounded
+  2782   46.367s  line 106 at 29.5 9.35 20.2                  player at 29.50 9.35 20.20, Airborne
+  2783   46.383s  line 107 face 0 1                           player at 29.50 9.35 20.20, Airborne
+  2783   46.383s  line 108 camera 0 0.45                      player at 29.50 9.35 20.20, Airborne
+  2803   46.717s  line 109 wait 0.3                           player at 29.50 9.30 20.22, Grounded
+  2821   47.017s  line 110 shot split_lip                     player at 29.50 9.30 20.22, Grounded
+  2821   47.017s  line 111 camera 0                           player at 29.50 9.30 20.22, Grounded
+  2841   47.350s  line 112 hold forward                       player at 29.50 9.30 20.22, Grounded
+  2842   47.367s  line 113 press jump                         player at 29.50 9.30 20.22, Grounded
+  2854   47.567s  line 114 waitfor Hanging: 11 frames         player at 29.50 9.80 20.87, Hanging
+  2854   47.567s  line 115 PASS player.State == Hanging       player at 29.50 9.80 20.87, Hanging
+  3352   55.867s  line 116 PASS waituntil player.State == Grounded: 498 frames player at 29.50 18.30 21.68, Grounded
+  3352   55.867s  line 117 release all                        player at 29.50 18.30 21.68, Grounded
+  3352   55.867s  line 118 wait 0.3                           player at 29.50 18.30 21.68, Grounded
+  3370   56.167s  line 119 PASS player.Position.Y ~ 18.3      player at 29.50 18.30 21.68, Grounded
+  3370   56.167s  line 120 face 0 -1                          player at 29.50 18.30 21.68, Grounded
+  3370   56.167s  line 121 camera 0 0.2                       player at 29.50 18.30 21.68, Grounded
+  3390   56.500s  line 122 wait 0.3                           player at 29.50 18.30 21.68, Grounded
+  3408   56.800s  line 123 shot split_top                     player at 29.50 18.30 21.68, Grounded
+
+Expectations: 21 passed, 0 failed.
+Done.

@@ -22,10 +22,11 @@ namespace RelicEngine.Editor;
 /// </summary>
 public static class FuzzRunner
 {
-    public static void Attach(EngineApp app, string level, float seconds, int seed, string folder, bool flowBot = false, bool profile = false)
+    public static void Attach(EngineApp app, string level, float seconds, int seed, string folder, bool flowBot = false, bool profile = false,
+                              List<float[]>? goals = null)
     {
         // "--flowbot": instead of random bursts, a bot that follows a flow field to every goal (Editor/FlowBot.cs).
-        var flow = flowBot ? new FlowBot() : null;
+        var flow = flowBot ? new FlowBot { ExtraGoals = goals ?? new() } : null;
         Directory.CreateDirectory(folder);
         Input.Headless = true;
         // Nobody watches: skip the costly looks. They don't change play (a replay with them on gives the same fingerprint).

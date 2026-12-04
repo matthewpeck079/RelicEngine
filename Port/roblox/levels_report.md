@@ -55,6 +55,17 @@ and Relic's player 1.8 m (PORT.md's 0.28 was wrong). Origins per level are in th
   - Near-black colours (tyres, chassis) are lifted a little. The truck's back still reads dark from the south: it's in
     full shade there (backlit), not a missing material.
   - Floating satellite dishes get an arm back to the wall.
+  - Decrepit, from a distance too (`carve`: box parts cut back around a region, turned ones dropped): the north-east
+    top comes down in steps (the top floor and roof's north-east half, the 6th floor's corner, a notch below), the
+    north wall of floors 3-6 and the south wall of floors 2-5 (west half, with its fins) are open to the air, and the
+    blasted south-west top corner is cleared to the top floor's slab and rebuilt as four fallen slabs and three beams.
+    Inside walls are darkened so a break reads as a hole. Rubble fans (a few big slabs solid) lie under the breaks;
+    long runoff stains and cracks run down the piers; 22% of window frames are gone, boards hang crooked. All clear of
+    the story's way up (east side), the archive (west, 6th floor) and the checkpoints; `port_prologue_climb` passes.
+  - The start reads from the yard: the crates have the pale lid and worn yellow edges, and the annex's band wraps
+    round its south-east corner onto a real (climbable) lip facing the yard.
+  - The truck by the south approach is seen from its shaded back: its near-black rubber and chassis are lifted to a
+    dusty grey (#737373) so the shapes read. It was a colour in shade, not a missing material.
   - The drainpipe was a trap: off the ladder you naturally take it from its east side, and from there the balcony
     (and its little brackets) are right over your head at 25 m, so the climb stopped for good. The brackets are
     walk-through now and a broken pillar stub (2 m) closes the pipe's east side: you take it from the south, where it
@@ -68,11 +79,31 @@ and Relic's player 1.8 m (PORT.md's 0.28 was wrong). Origins per level are in th
   rest) → drainpipe → balcony (27.2 m) → stones → roof (36.0 m, the view). A shot from the player's camera at each stop
   looks at the next hold. The ladder and pipe stay because the lines name them ("service ladder", "Drainpipe it is").
   It starts on the ground and walks onto the crates with the controls (no `at` onto them).
+- **Three ruined towers** (ours, `Art/port_prologue_ruins.py`, built by the edits on every run): Hollow (-24, 28; 16 m:
+  the shell, one floor left, the roof's south-east corner), Fallen (-31, -2; 22 m: the west half down in a mound of
+  blocks) and Split (27, 25; 18.5 m: cracked through, the west half sheared off), each more gone than standing: only
+  the corner carrying the route and the roof's remnant stands full height. Walls are axis-aligned 0.5 m stone columns
+  (collision = what you see) with tops broken a stone or two at a time (0.25 m steps), stones hanging on, ragged
+  windows (ground-floor sills kept at 1.1 m so you don't clamber in by walking into the wall), a value swell across each
+  face; on them, 0.35 m courses with staggered joints, proud and sunk stones, render left in patches, a dark foot band,
+  stains under openings, shadowed inner faces, cracks. Inside: floor stubs, a fallen beam, a stair fragment. Off the
+  grid: a leaning wall panel and a tipped slab (solid; the converter gives turned parts stepped box collision), a beam,
+  sand drifted up the windward (west) side. The Fallen's mound is tilted slabs and half-buried stones of every size.
+  Nothing but the holds is pale with a yellow edge.
+  Each is climbed on one face: stones (the same `hold` look) 2.2 m over the sand for the first, then at most 1.15 m
+  apart, into a breach at the remaining floor (the rest), out of a second breach onto a broken floor lip, stones to
+  the roof's remnant (the view). No corner crossings (that move isn't on main yet). `prologue_ruins` climbs all three
+  bottom to top (21 expectations, shots at each stop); `prologue_towers` films each from four sides.
 - **Flow bot** (`--fuzz prologue.json --flowbot`): plays the whole story route by itself in 43.5 s: every checkpoint
   and the chapter's end (crates, annex, ladder, round to the pipe's south side, balcony, top floor). Map tool and bot
   now know ladders, pipes and chains of holds as links (Editor/MapTool.cs AddLinks; the bot heads for a link's foot
   from its clear side, keeps the camera behind while climbing and doesn't jump on pipes). It doesn't go up the roof's
   stones before the chapter ends; `port_prologue_climb` and the map (the roof is reachable) cover those.
+  With `--goals "-22 15.8 26.5;-28.4 21.8 -0.5;28.9 18.3 23.5"` (the ruins' roofs) it reaches the Split's and the
+  Fallen's roofs and every checkpoint in 300 s (the chapter's end is the bot's last stop, like an exit). It doesn't get
+  the Hollow: it climbs the first column into the breach, then tries a 3.2 m jump along the outside to the lip (the map
+  allows it; it's cheaper than walking the floor), falls, and its bans pile up. The Hollow's climb is proven by
+  `prologue_ruins`, and walking the floor between the breaches works. Bot planning, not the level.
 
 ## Prologue (`prologue.json`) — done
 - 4,333 solid parts and 520 see-through parts drawn, 11,225 collision boxes (9,297 terrain), 16 zones, 16 markers,
