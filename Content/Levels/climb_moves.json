@@ -65,6 +65,18 @@
     // A ladder and a drainpipe up a 5 m wall in the open (Art/scenarios/climb_clips.txt films the hands and feet on them).
     {"position": [36, 2.5, 6.5], "size": [4, 5, 4], "color": "#8A7F70", "tag": "ladder-wall"},
     {"position": [36, 2.5, 8.56], "size": [0.6, 5, 0.12], "color": "#9AA0A6", "tag": "ladder", "style": "ladder", "solid": false, "blocksCamera": false},
-    {"position": [37.4, 2.5, 8.59], "size": [0.18, 5, 0.18], "color": "#5E6B6E", "tag": "open-pipe", "style": "pipe", "solid": false, "blocksCamera": false}
+    {"position": [37.4, 2.5, 8.59], "size": [0.18, 5, 0.18], "color": "#5E6B6E", "tag": "open-pipe", "style": "pipe", "solid": false, "blocksCamera": false},
+
+    // The corner tower again, built of three boxes a hair (2 mm) apart like the ruins' walls: seams at z 9.4 and 11.4,
+    // exactly where the hangs on sm-e2 and sm-e1 fall (Art/scenarios/climb_corner_leap.txt, the seam cases). And a wall
+    // top of two boxes 2 mm apart at x 24 (seam-grab-a/b) for a ledge grab right on the seam.
+    {"position": [24, 3.5, 8.6995], "size": [4, 7, 1.399], "color": "#8A7F70", "tag": "seam-tower-a"},
+    {"position": [24, 3.5, 10.4], "size": [4, 7, 1.998], "color": "#8A7F70", "tag": "seam-tower-b"},
+    {"position": [24, 3.5, 11.7005], "size": [4, 7, 0.599], "color": "#8A7F70", "tag": "seam-tower-c"},
+    {"position": [25.3, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "sm-s1", "climbable": true},
+    {"position": [26.15, 2.1, 11.3], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "sm-e1", "climbable": true},
+    {"position": [26.15, 2.1, 9.3], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "sm-e2", "climbable": true},
+    {"position": [22.999, 1.1, 16.5], "size": [1.998, 2.2, 1], "color": "#8A7F70", "tag": "seam-grab-a", "climbable": true},
+    {"position": [25.001, 1.1, 16.5], "size": [1.998, 2.2, 1], "color": "#8A7F70", "tag": "seam-grab-b", "climbable": true}
   ]
 }

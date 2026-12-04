@@ -126,7 +126,7 @@ Scenario climb_clips.txt
   1536   25.600s  line 131 get player.full.handSlideMax = 1.9291 player at 36.00 2.17 9.02, OnPole
   1536   25.600s  line 132 get player.full.handSlideUpAvg = 0.0517 player at 36.00 2.17 9.02, OnPole
   1536   25.600s  line 133 stop ladder_side                   player at 36.00 2.17 9.02, OnPole
-       strip ladder_side.png: 6 rows x 8, worst one-frame flash -0.5
+       strip ladder_side.png: 6 rows x 8, worst one-frame flash -0.6
   1536   25.600s  line 134 camera 60 0.1 0.9 hands            player at 36.00 2.17 9.02, OnPole
   1556   25.933s  line 135 record ladder_close every 2 full: whole frames player at 36.00 2.44 9.02, OnPole
   1556   25.933s  line 136 wait 1                             player at 36.00 2.44 9.02, OnPole

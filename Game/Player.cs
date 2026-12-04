@@ -777,11 +777,13 @@ public sealed partial class Player : Entity
 
             // Probe from the middle of the body forward, just under the ledge top
             // (a lip sticks out of its wall, so it can be right above us).
+            // The middle and 2 cm either side, so a seam between two wall tops (flush or a hair apart) isn't a hole.
             bool touching = false;
-            for (int i = 0; i < 6 && !touching; i++)
+            Vector3 side = new(-facing.Z, 0f, facing.X);
+            for (int i = 0; i < 18 && !touching; i++)
             {
-                float d = (R + 0.05f + GameSettings.LedgeGrabReach) * (i / 5f);
-                Vector3 probe = Position + facing * d;
+                float d = (R + 0.05f + GameSettings.LedgeGrabReach) * (i / 3 / 5f);
+                Vector3 probe = Position + facing * d + side * (0.02f * (i % 3 - 1));
                 probe.Y = top - 0.05f;
                 touching = c.Bounds.Contains(probe);
             }
@@ -798,6 +800,9 @@ public sealed partial class Player : Entity
             if (Vector3.Dot(facing, -normal) < 0.5f) { DebugDraw.Text(label, "grab: not facing it", DebugDraw.Bad); continue; } // must be facing the wall
 
             Vector3 hang = HangPosition(c, normal, Position);
+            // On a seam the top carries on into the next box: no edge margin pulls the hang off it onto this one.
+            Vector3 onSeam = normal.X != 0f ? hang with { Z = Position.Z } : hang with { X = Position.X };
+            if (onSeam != hang && TopCarriesOn(c, normal, onSeam)) hang = onSeam;
             float low = world.IsBoxFree(hang, R, H) ? 0f : LowCatch(ref hang);
             if (!world.IsBoxFree(hang, R, H)) { DebugDraw.Box(Aabb.FromFeet(hang, R, H), DebugDraw.Bad); DebugDraw.Text(label, "grab: no room to hang", DebugDraw.Bad); continue; }
             DebugDraw.Box(Aabb.FromFeet(hang, R, H), DebugDraw.Good);
@@ -814,6 +819,24 @@ public sealed partial class Player : Entity
             }
         }
         return best != null;
+    }
+
+    /// <summary>Another climbable box carries c's top on past its end toward p (same height, same face, meeting it
+    /// flush or up to 2 cm apart): p, within c's edge margin, is by a seam, not at an end.</summary>
+    bool TopCarriesOn(Collider c, Vector3 n, Vector3 p)
+    {
+        Aabb cb = c.Bounds;
+        float plane = FacePlane(cb, n), px = n.X != 0f ? p.Z : p.X, mid = n.X != 0f ? (cb.Min.Z + cb.Max.Z) / 2f : (cb.Min.X + cb.Max.X) / 2f;
+        float x = px > mid ? (n.X != 0f ? cb.Max.Z : cb.Max.X) + 0.03f : (n.X != 0f ? cb.Min.Z : cb.Min.X) - 0.03f;   // just past that end
+        foreach (var o in world.Colliders)
+        {
+            if (o == c || !o.Climbable || o.Fallen || Blocked(o)) continue;
+            var b = o.Bounds;
+            if (MathF.Abs(b.Max.Y - c.Bounds.Max.Y) > GameSettings.ShimmyStepTolerance || MathF.Abs(FacePlane(b, n) - plane) > 0.15f) continue;
+            float lo = n.X != 0f ? b.Min.Z : b.Min.X, hi = n.X != 0f ? b.Max.Z : b.Max.X;
+            if (x >= lo - 0.01f && x <= hi) return true;
+        }
+        return false;
     }
 
     /// <summary>Where the feet go when hanging from this face, nearest to point p.</summary>

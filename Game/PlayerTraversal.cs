@@ -317,7 +317,7 @@ public sealed partial class Player
                 float off = R + PhysicsWorld.Skin * 2f, reach = a + across + (inside ? 2f * off : -2f * off);
                 if (reach > GameSettings.CornerLeapReach) continue;
                 Vector3 grip = hang + new Vector3(0f, GameSettings.HangHandHeight, 0f) - n2 * (R + 0.1f);
-                if (!world.Raycast(grip + n2 * 0.18f - new Vector3(0f, 0.43f, 0f), -n2, 0.6f, out _, out _, q => q.Solid)) continue;
+                if (!WallUnder(grip, n2, 0.6f)) continue;
                 Vector3? via = inside ? null : new Vector3(Position.X, 0f, Position.Z) + toward * a;
                 if (!world.IsBoxFree(hang, R, H) || !LeapClear(hang, via)) continue;
                 if (c.LedgeNormal != Vector3.Zero) reach -= GameSettings.LipPreference;
@@ -325,6 +325,17 @@ public sealed partial class Player
             }
         }
         return best;
+    }
+
+    /// <summary>Solid wall under a grip on a face with normal n (0.43 m down, cast in from 0.18 m out): the corner leap's
+    /// and the outside turn's check. Tried at the grip and 3 cm either side along the face, so a seam between two wall
+    /// boxes, flush or a hair apart (the Hollow's are 0.5 mm), counts as wall; a lone stone's end face still doesn't.</summary>
+    bool WallUnder(Vector3 grip, Vector3 n, float reach)
+    {
+        Vector3 from = grip + n * 0.18f - new Vector3(0f, 0.43f, 0f), along = new(n.Z, 0f, -n.X);
+        for (int i = -1; i <= 1; i++)
+            if (world.Raycast(from + along * (0.03f * i), -n, reach, out _, out _, static q => q.Solid)) return true;
+        return false;
     }
 
     /// <summary>Every point of the leap from here to `to` (bent round `via`) has room for the body.</summary>
@@ -499,7 +510,7 @@ public sealed partial class Player
                 float span = ledgeNormal.X != 0f ? b.Size.X : b.Size.Z;   // how far it runs along its face, back from the corner
                 if (span < 0.36f + GameSettings.LedgeEdgeMargin) continue;
                 Vector3 grip = hang + new Vector3(0f, GameSettings.HangHandHeight, 0f) - n2 * (R + 0.1f);
-                if (!world.Raycast(grip + n2 * 0.18f - new Vector3(0f, 0.43f, 0f), -n2, 0.5f, out _, out _, k => k.Solid)) continue;
+                if (!WallUnder(grip, n2, 0.5f)) continue;
             }
             if (!world.IsBoxFree(hang, R, H)) continue;
             // The stone lip, not the bare wall top behind it (it sticks out LipDepth further, so it's that much further off).

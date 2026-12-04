@@ -601,11 +601,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (1061 lines)
+### Game/Player.cs (1084 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
-- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, CharacterRim, ClimbUpClipStart, ClimbUpInset, CoyoteTime, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (73)
+- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, CharacterRim, ClimbUpClipStart, ClimbUpInset, CoyoteTime, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (74)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (48)
 
 ### Game/PlayerClimbBody.cs (276 lines)
@@ -626,7 +626,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, PlayerHeight, ShotForgiveness, WeaponSwitchDelay
 - used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
 
-### Game/PlayerTraversal.cs (1043 lines)
+### Game/PlayerTraversal.cs (1054 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
 - enum **Kinds**
 - class **Player**: Uncharted-style moves beyond ledges: leaping sideways or backwards off a ledge, climbing pipes and ladders, swinging on bars and ropes.

@@ -119,3 +119,69 @@ expect player.Position.X ~ 12.652 0.02
 expect player.Position.Z ~ 13.0 0.05
 camera 90
 shot inside_side
+
+# 5. On a seam: case 1 again on seam-tower, whose east face is two wall boxes 2 mm apart right where the landing hang
+# falls (z 11.4). The corner leap's "wall under the target" ray ran down that seam and found nothing, so the leap
+# refused (the Hollow's corner did this with its stones 0.4 m from the corner). A seam counts as wall now.
+at 25.3 0.05 14.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+record seam_behind every 2
+hold right
+press jump
+waituntil player.CornerLeaps == 5 2
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.Facing.X ~ -1 0.02
+expect player.Position.X ~ 26.652 0.02
+expect player.Position.Z ~ 11.4 0.02       # on the seam between seam-tower-b and -c
+
+# 6. An ordinary leap along the face from that seam to the next one (sm-e1 to sm-e2, 2 m, the hang on the 9.4 seam).
+camera 0
+wait 0.3
+hold right
+press jump
+waituntil player.State == Hanging 2
+waituntil player.Position.Z < 9.5 2
+release all
+wait 0.3
+expect player.State == Hanging
+expect player.Position.X ~ 26.652 0.02
+expect player.Position.Z ~ 9.4 0.02
+shot seam_leap_after
+
+# 7. A ledge grab right on a seam: jumping straight at the wall top where seam-grab-a and -b meet (x 24, 2 mm apart).
+# The grab's reach probes ran down the gap and touched neither box (no catch); now they look 2 cm either side too.
+at 24.0 0.05 18.5
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+wait 0.3
+expect player.State == Hanging
+expect player.Position.Z ~ 17.652 0.02    # 0.35 m out from the lip the wall top gets (Game/LedgeLips.cs)
+expect player.Position.X ~ 24.0 0.02     # on the seam (the edge margin used to pull him 0.2 m onto one box)
+shot seam_grab
+
+# 7b. 0.1 m off the seam, inside seam-grab-a's edge margin: he hangs where he jumped, not pulled 0.1 m along.
+at 23.9 0.05 18.5
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+wait 0.3
+expect player.State == Hanging
+expect player.Position.X ~ 23.9 0.02
