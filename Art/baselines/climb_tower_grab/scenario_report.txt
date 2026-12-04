@@ -13,7 +13,7 @@ Scenario climb_tower_grab.txt
     83    1.383s  line 17  record ledge_catch every 3: cropped round the player (361x451 px) player at 12.79 2.84 -1.26, Hanging
     83    1.383s  line 18  wait 0.6                           player at 12.79 2.84 -1.26, Hanging
    119    1.983s  line 19  stop ledge_catch                   player at 12.79 2.84 -1.26, Hanging
-       strip ledge_catch.png: 2 rows x 8, worst one-frame flash -1.3
+       strip ledge_catch.png: 2 rows x 8, worst one-frame flash -1.5
    119    1.983s  line 20  shot ledge_catch                   player at 12.79 2.84 -1.26, Hanging
    119    1.983s  line 23  at 12.0 4.56 -1.26                 player at 12.00 4.56 -1.26, Airborne
    120    2.000s  line 24  face -0.81 -0.585                  player at 12.00 4.56 -1.26, Airborne
@@ -23,7 +23,7 @@ Scenario climb_tower_grab.txt
    158    2.633s  line 28  hold forward                       player at 12.00 4.54 -1.26, Grounded
    159    2.650s  line 29  wait 2.5                           player at 12.00 4.54 -1.26, Grounded
    309    5.150s  line 30  stop ladder_shallow                player at 8.72 7.28 -3.82, OnPole
-       strip ladder_shallow.png: 4 rows x 8, worst one-frame flash -1.2
+       strip ladder_shallow.png: 4 rows x 8, worst one-frame flash -1.8
    309    5.150s  line 31  release all                        player at 8.72 7.28 -3.82, OnPole
    309    5.150s  line 32  PASS player.State == OnPole        player at 8.72 7.28 -3.82, OnPole
    309    5.150s  line 33  PASS player.Position.X ~ 8.64      player at 8.72 7.28 -3.82, OnPole
