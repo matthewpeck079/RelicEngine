@@ -599,7 +599,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (985 lines)
+### Game/Player.cs (995 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun

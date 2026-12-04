@@ -69,7 +69,7 @@ face 1 0
 wait 0.5
 hold forward
 hold run
-wait 0.6
+wait 1.0                            # (the sprint takes 0.9 s to reach from standing)
 expect player.rig.bodyUp.X < 0.3    # sprinting, about 15 degrees forward (the run clip alone bent 32)
 press jump
 wait 0.15

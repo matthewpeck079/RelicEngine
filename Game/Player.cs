@@ -303,7 +303,7 @@ public sealed partial class Player : Entity
         var planar = new Vector3(Velocity.X, 0f, Velocity.Z);
         Vector3 accel = State is PlayerState.Grounded ? (planar - lastPlanarVelocity) / MathF.Max(dt, 1e-4f) : Vector3.Zero;
         lastPlanarVelocity = planar;
-        Vector3 targetLean = accel / GameSettings.GroundAcceleration * GameSettings.LeanAmount;
+        Vector3 targetLean = accel / 60f * GameSettings.LeanAmount;   // full lean at 60 m/s² (the stick body's lean, as it was)
         if (targetLean.Length() > GameSettings.LeanAmount) targetLean = Vector3.Normalize(targetLean) * GameSettings.LeanAmount;
         lean = Vector3.Lerp(lean, targetLean, MathUtil.Damp(10f, dt));
 
@@ -363,6 +363,23 @@ public sealed partial class Player : Entity
         return wish.LengthSquared() > 1f ? Vector3.Normalize(wish) : wish;
     }
 
+    /// <summary>How hard to brake, sliding along dir at speed without pushing (keys let go, or braking out of a reversal),
+    /// so the slide never carries you over a drop: the normal rate, EdgeBrake with a drop within stopping distance, or
+    /// enough to stop at once right at the lip.</summary>
+    float CoastBrake(Vector3 dir, float speed, float rate, float dt)
+    {
+        if (DropAhead(dir, speed * dt + 0.05f)) return speed / dt;
+        return DropAhead(dir, 0.2f + speed * speed / (2f * GameSettings.EdgeBrake)) ? MathF.Max(rate, GameSettings.EdgeBrake) : rate;
+    }
+
+    /// <summary>The tap carry's drop ray: more than about 1.9 m down, this far ahead. A wall in the way is no drop.</summary>
+    bool DropAhead(Vector3 dir, float distance)
+    {
+        Vector3 knee = Position + new Vector3(0f, 0.5f, 0f);
+        if (world.Raycast(knee, dir, distance, out _, out _, static c => c.Solid)) return false;
+        return !world.Raycast(knee + dir * distance, -Vector3.UnitY, 2.36f, out _, out _, static c => c.Solid);
+    }
+
     void UpdateMovement(float dt)
     {
         bool grounded = State == PlayerState.Grounded;
@@ -409,15 +426,8 @@ public sealed partial class Player : Entity
             // down over steps when you let go (longer from faster); the way you're going is a separate thing (below).
             if (wishAmount <= 0.01f)
             {
-                float rate = GameSettings.GroundDeceleration;
-                // Never coasts over a drop: with the keys let go, an edge ahead brakes hard (the tap carry's drop ray).
-                // Holding a direction over an edge still runs off it.
-                if (speed > 0.05f)
-                {
-                    float ahead = 0.2f + speed * speed / (2f * GameSettings.EdgeBrake);
-                    if (!world.Raycast(Position + planar / speed * ahead + new Vector3(0f, 0.5f, 0f), -Vector3.UnitY, 2.36f, out _, out _, static c => c.Solid))
-                        rate = GameSettings.EdgeBrake;
-                }
+                // Never coasts over a drop (keys let go; holding a direction over an edge still runs off it).
+                float rate = speed > 0.05f ? CoastBrake(planar / speed, speed, GameSettings.GroundDeceleration, dt) : GameSettings.GroundDeceleration;
                 planar = MathUtil.MoveTowards(planar, Vector3.Zero, rate * dt);
             }
             else
@@ -429,7 +439,7 @@ public sealed partial class Player : Entity
                     // Reversing (or a hard turn) at speed: brake along the old way, plant, then push off the new way from
                     // a standstill (it used to flip round in 0.22 s).
                     pivoting = true;
-                    speed = MathF.Max(0f, speed - GameSettings.PivotDeceleration * dt);
+                    speed = MathF.Max(0f, speed - CoastBrake(dir, speed, GameSettings.PivotDeceleration, dt) * dt);   // (never over an edge)
                     planar = dir * speed;
                 }
                 else

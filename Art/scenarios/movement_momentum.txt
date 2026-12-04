@@ -187,7 +187,53 @@ expect player.Position.Y ~ 7.2 0.05
 expect player.Position.Z > -150                       # the edge (the body hangs no more than half over)
 expect player.Position.Z < -149.3                     # but it didn't stop dead where it was let go
 
-# 5b: holding forward over the 2.5 m cliff step still runs off it
+# 5b: let go sprinting right at the lip (0.2 m short): stops at it, too late to brake, but not over
+level test_level.json
+at 8 7.25 -132
+face 0 -1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+waituntil player.Position.Z < -149.65 4
+release all
+wait 1
+expect player.State == Grounded
+expect player.Position.Y ~ 7.2 0.05
+
+# 5c: sprinting at the lip, then back: the brake out of the reversal doesn't carry him over either
+level test_level.json
+at 8 7.25 -132
+face 0 -1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+waituntil player.Position.Z < -149.2 4
+release all
+hold back
+wait 1.5
+expect player.State == Grounded
+expect player.Position.Y ~ 7.2 0.05
+expect player.Position.Z > -149                       # and backing away from the edge
+release all
+
+# 5d: let go sprinting 0.6 m short of a wall (the 2.5 m cliff step): coasts into it like open ground, no hard brake
+level test_level.json
+at 0 0.05 7
+face 0 -1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+trace wall_coast
+hold forward run
+waituntil player.Position.Z < -1.7 3
+release all
+wait 0.08
+expect player.Velocity.hlength > 5.5                  # still coasting (EdgeBrake 60 would be down to ~2.9 m/s)
+wait 0.5
+stop
+expect player.Position.Z < -2.55                      # up against the wall (its face is at -3, the body 0.35 m deep)
+release all
+
+# 5e: holding forward over the 2.5 m cliff step still runs off it
 level test_level.json
 at -2.5 2.55 -4
 face 1 0
