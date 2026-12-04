@@ -25,6 +25,46 @@ public sealed unsafe class FullBody
     // walk-to-run switch) only run clips fit, and Mesh2Motion's crouched gun_walk/gun_run there looked high-kneed and
     // squatting; the plain walk played 2.3 times too fast there was a goofy shuffle. (reports/Game animation production craft.md)
     static readonly (string Name, float Made)[] GunGait = { ("rifle_aim", 0f), ("walk", 1.05f), ("jog", 5.75f), ("sprint", 7.05f) };
+    // Side-steps (Mesh2Motion's, CC0: Art/build_roblox_body.py names each by the way its body goes), for the slide along
+    // cover; their speeds as made, measured from how fast their planted toes slide in the build.
+    // A side-step is no steady walk: its body lurches and pauses within each step (the planted toe slides 1.4 m/s, then
+    // stands), so moved at a steady speed its planted foot slid 0.3-0.7 m/s at any pace. The slide along cover goes by
+    // the clip instead (root motion): SideStepSpeed is how fast its planted toe slides at that moment of the clip.
+    public const float StrafeMade = 0.787f;   // their mean speed (the build measures it; the left step is the right one mirrored)
+    readonly Dictionary<string, float[]> stepSpeeds = new();
+
+    /// <summary>How fast a side-step clip's body travels at time t (s) into it, as made: the speed its planted (lower)
+    /// toe slides over the ground there, the clip playing on the spot (m/s); -1 without the clip.</summary>
+    public float SideStepSpeed(bool left, float t)
+    {
+        string name = left ? "strafe_left" : "strafe_right";
+        if (!d.Clips.TryGetValue(name, out int a) || d.Toes.Length == 0) return -1f;
+        if (!stepSpeeds.TryGetValue(name, out var curve))
+        {
+            ModelAnimation an = d.Anims[a];
+            int n = an.FrameCount - 1;   // the last frame is the first again (a loop)
+            curve = new float[Math.Max(n, 1)];
+            Vector2 Step(int i, int toe) { Vector3 m = an.FramePoses[i + 1][toe].Translation - an.FramePoses[i][toe].Translation; return new Vector2(m.X, m.Z); }
+            // The way the body goes: against the lower toe's slide over the whole loop.
+            Vector2 way = Vector2.Zero;
+            for (int i = 0; i < n; i++) way -= Step(i, d.Toes.MinBy(k => an.FramePoses[i][k].Translation.Y));
+            way = way.LengthSquared() > 1e-10f ? Vector2.Normalize(way) : Vector2.UnitX;
+            float floor = float.MaxValue;
+            for (int i = 0; i < n; i++) foreach (int k in d.Toes) floor = MathF.Min(floor, an.FramePoses[i][k].Translation.Y);
+            for (int i = 0; i < n; i++)
+            {
+                // The planted foot: near the ground, sliding back against the way the body goes (a shuffling side-step's
+                // swinging toe skims the floor, sometimes lower than the planted one); its slide back is the body's speed.
+                float best = 0f;
+                foreach (int k in d.Toes)
+                    if (an.FramePoses[i][k].Translation.Y < floor + 0.05f) best = MathF.Max(best, -Vector2.Dot(Step(i, k), way));
+                curve[i] = best / FrameTime;
+            }
+            stepSpeeds[name] = curve;
+        }
+        int f = (int)(t / FrameTime) % curve.Length;
+        return curve[f < 0 ? f + curve.Length : f];
+    }
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
     const float JumpPushOff = 5f / 24f;               // jump_start's feet leave the ground at its frame 5 (24 fps)
     const float LandWeight = 0.3f, LandTime = 0.5f;   // all of the landing clip is a deep squat: a little of it, briefly
@@ -564,25 +604,35 @@ public sealed unsafe class FullBody
     // Scenarios: player.full.toeSlide, how fast the planted toe (the lower one, within 4 cm of the ground) moves over
     // the ground (m/s); 0 while neither is down. A clip played at the speed it was made at keeps this near 0.
     // player.full.toeSlideAvg: the mean of it over every planted frame so far (one number per take).
+    // The planted toe: of those within 4 cm of the ground both this frame and last, the one that moved least (a
+    // side-step shuffles, both toes near the floor, and its swinging toe dips lower than the planted one at times).
     Vector3 toeLocal;
-    float toeSlide, toeSlideAvg, slideSum; int slideN, slideFrame = -1, plantedToe = -1; Vector3 plantedAt;
+    float toeSlide, toeSlideAvg, slideSum; int slideN, slideFrame = -1;
+    readonly Dictionary<int, Vector3> toeWas = new();   // each toe's place last frame, while it was down (world)
     void MeasureToeSlide()
     {
         if (d.Toes.Length == 0 || RelicEngine.Core.Clock.Frame == slideFrame) return;   // once a frame (the shadow pass draws too)
         slideFrame = RelicEngine.Core.Clock.Frame;
         toeSlide = 0f;
         var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw);
-        int low = d.Toes.MinBy(t => lastT[t].Y);
-        Vector3 at = lastFeet + Vector3.Transform(lastT[low], turn);
-        toeLocal = lastT[low];
-        if (lastT[low].Y > 0.04f) { plantedToe = -1; return; }
-        float moved = new Vector2(at.X - plantedAt.X, at.Z - plantedAt.Z).Length();
-        if (low == plantedToe && RelicEngine.Core.Clock.Delta > 0f && moved < 0.5f)   // 0.5 m in a frame: a teleport
+        toeLocal = lastT[d.Toes.MinBy(t => lastT[t].Y)];
+        float least = float.MaxValue;
+        foreach (int t in d.Toes)
         {
-            toeSlide = moved / RelicEngine.Core.Clock.Delta;
+            Vector3 at = lastFeet + Vector3.Transform(lastT[t], turn);
+            if (lastT[t].Y > 0.04f) { toeWas.Remove(t); continue; }
+            if (toeWas.TryGetValue(t, out Vector3 was))
+            {
+                float moved = new Vector2(at.X - was.X, at.Z - was.Z).Length();
+                if (moved < 0.5f) least = MathF.Min(least, moved);   // 0.5 m in a frame: a teleport
+            }
+            toeWas[t] = at;
+        }
+        if (least < float.MaxValue && RelicEngine.Core.Clock.Delta > 0f)
+        {
+            toeSlide = least / RelicEngine.Core.Clock.Delta;
             slideSum += toeSlide; toeSlideAvg = slideSum / ++slideN;
         }
-        plantedToe = low; plantedAt = at;
     }
 
     void Render(Vector3 feet, float yaw, Color tint, float rim)
@@ -619,7 +669,7 @@ public sealed unsafe class FullBody
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
     /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
     public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
-                     float sinceShot = 10f)
+                     float sinceShot = 10f, (bool Left, float T)? sideStep = null)
     {
         if (grounded != wasGrounded)
         {
@@ -630,7 +680,8 @@ public sealed unsafe class FullBody
             landT = grounded ? 0f : -1f;
             wasGrounded = grounded;
         }
-        Begin((grounded ? "ground" : "air") + (aim != null ? "+" + hold : ""));
+        // (a side-step is its own mode: starting and stopping one cross-fades)
+        Begin((grounded ? (sideStep is { } ss ? (ss.Left ? "step_left" : "step_right") : "ground") : "air") + (aim != null ? "+" + hold : ""));
         if (!grounded)
         {
             airT += dt;
@@ -640,7 +691,15 @@ public sealed unsafe class FullBody
         }
         else
         {
-            Gait(aim != null && d.Clips.ContainsKey("rifle_aim") ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
+            bool gun = aim != null && d.Clips.ContainsKey("rifle_aim");
+            // Side-stepping along cover: the side-step clip as made at the time the slide has reached in it (the slide
+            // moves him by the clip's own travel: SideStepSpeed), so its planted foot stays put.
+            if (sideStep is { } st && d.Clips.ContainsKey(st.Left ? "strafe_left" : "strafe_right"))
+            {
+                Add(st.Left ? "strafe_left" : "strafe_right", st.T, true, 1f);
+                clip = st.Left ? "strafe_left" : "strafe_right";
+            }
+            else Gait(gun ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
             if (landT >= 0f && landT < LandTime)
             {
                 landT += dt;

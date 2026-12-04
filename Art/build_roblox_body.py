@@ -563,6 +563,63 @@ def close_shells(meshes):
         bm.to_mesh(o.data); bm.free(); o.data.update()
         log(name, "slits welded", bridged, "hems carried into the boots", hems)
 
+STRAFE_SRC = "strafe-left"   # Mesh2Motion (CC0): it steps to the character's right; mirrored for the left
+STRAFES = ("strafe_left", "strafe_right")
+
+def strafe_poses(rig, src):
+    """Mesh2Motion's side-step copied bone for bone (build_crew_full.copy_clip: each bone's turn from rest onto the
+    matching bone, the feet their turn only, the hips their place, the loop's drift taken out): as made."""
+    sys.path.insert(0, os.path.dirname(MOCAP))
+    import build_crew_full as bcf
+    path = os.path.join(MOCAP, "mesh2motion", src + ".glb")
+    # Sized by leg length (the recipe): copy_clip moves the hips by the source's own distances, but Mesh2Motion's legs
+    # are not this body's, so the planted foot slid (34 cm across one step). Its hips' place is scaled by the ratio of
+    # the two hip heights at rest (about the ground under the body), the turns kept.
+    objs = imported(path)
+    s_arm = next(o for o in objs if o.type == 'ARMATURE')
+    src_hips = (s_arm.matrix_world @ s_arm.data.bones["pelvis"].head_local).z
+    for o in objs: bpy.data.objects.remove(o)
+    for a in [a for a in bpy.data.actions if a.users == 0 and a.name != src]: bpy.data.actions.remove(a)
+    ratio = (rig.matrix_world @ rig.data.bones["DEF-hips"].head_local).z / src_hips
+    act, n = bcf.copy_clip(rig, path, src)
+    set_action(rig, act)
+    sc = bpy.context.scene
+    hips = rig.pose.bones["DEF-hips"]
+    poses = []
+    for i in range(n):
+        sc.frame_set(i)
+        m = hips.matrix.copy()
+        hips.matrix = Matrix.LocRotScale(m.translation * ratio, m.to_quaternion(), None)
+        bpy.context.view_layer.update()
+        poses.append({pb.name: pb.matrix_basis.copy() for pb in rig.pose.bones})
+    set_action(rig, None)
+    bpy.data.actions.remove(act)
+    log(src, "hips scaled by", round(ratio, 3), "(this body's hip height over the source's)")
+    return poses
+
+def made_speed(rig, act):
+    """A clip's speed as made: how fast its planted toe (the lower one, within 4 cm of the lowest it gets) slides
+    over the ground in the clip, which plays on the spot; the body travels the other way at that speed. Returns the
+    speed (m/s) and the way the body goes (the slide reversed: armature X, Y)."""
+    set_action(rig, act)
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    f0, f1 = (int(round(x)) for x in act.frame_range)
+    W = rig.matrix_world
+    toes = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        toes.append({s: W @ rig.pose.bones[f"DEF-toe.{s}"].head for s in "LR"})
+    set_action(rig, None)
+    floor = min(t[s].z for t in toes for s in "LR")
+    speeds, way = [], Vector((0, 0, 0))
+    for a, b in zip(toes, toes[1:]):
+        s = min("LR", key=lambda k: a[k].z)
+        if a[s].z > floor + 0.04 or min("LR", key=lambda k: b[k].z) != s: continue
+        d = (b[s] - a[s]).xy
+        speeds.append(d.length * fps); way -= Vector((d.x, d.y, 0))
+    return (sum(speeds) / len(speeds) if speeds else 0.0), way.xy.normalized()
+
 LOOKS = {
     "explorer": dict(blend="explorer_new.blend", out="explorer_full.glb", skin=None),
     # Wade is white: a fair skin in place of the blend's tan (linear RGB).
@@ -608,9 +665,35 @@ def build_body(who, guns):
         made.append(f"{game}({len(poses)})")
     bake(rig, "rifle_aim", rifle_poses(rig), fingers=ak_fingers, neck=0.75)
     made.append("rifle_aim")
+    # The slide along cover (PlayerCover): a side-step each way, played at its own pace. Each is named by the way its
+    # body goes (measured from its planted toes; the body faces -Y, so +X is its left): Mesh2Motion's "strafe-left"
+    # steps to the character's right.
+    # Mesh2Motion's "strafe-right" slides its own planted foot 10 cm sideways each step (in the clip, even moved along
+    # its own way), so the step the other way is its clean "strafe-left" mirrored across the body: each .L/.R bone
+    # takes its partner's turn, flipped as Blender's mirrored paste does on a symmetric rig.
+    clean = strafe_poses(rig, STRAFE_SRC)
+    def mirror(pose):
+        out = {}
+        for n, m in pose.items():
+            other = n[:-2] + (".R" if n.endswith(".L") else ".L") if n.endswith((".L", ".R")) else n
+            loc, q, sc_ = m.decompose()
+            out[other] = Matrix.LocRotScale(Vector((-loc.x, loc.y, loc.z)), Quaternion((q.w, q.x, -q.y, -q.z)), sc_)
+        return out
+    named = {}
+    for i, poses in enumerate((clean, [mirror(p) for p in clean])):
+        src = (STRAFE_SRC, STRAFE_SRC + " mirrored")[i]
+        act = bake(rig, f"strafe_{i}", poses)
+        speed, way = made_speed(rig, act)
+        game = "strafe_left" if way.x > 0 else "strafe_right"
+        assert game not in named, f"both side-steps go the same way ({src})"
+        named[game] = round(speed, 3)
+        track = rig.animation_data.nla_tracks[f"strafe_{i}"]
+        act.name = track.name = game
+        log(game, f"(Mesh2Motion {src}) made at", round(speed, 3), "m/s, the body going", tuple(round(v, 2) for v in way))
+        made.append(game)
     log("clips", " ".join(made))
     for a in list(bpy.data.actions):
-        if a.name not in CLIPS and a.name != "rifle_aim": bpy.data.actions.remove(a)
+        if a.name not in CLIPS and a.name not in STRAFES and a.name != "rifle_aim": bpy.data.actions.remove(a)
     for pb in rig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     out = os.path.join(MODELS, look["out"])
     bpy.ops.object.select_all(action='DESELECT')

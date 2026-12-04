@@ -274,7 +274,7 @@ public static class GameSettings
     public static float CoverStandOff = 0.45f;          // feet this far out from the face (1.25 studs)
     public static float CoverMinTop = 0.43f;            // cover's top this far above the feet at least (waist high)...
     public static float CoverMaxTop = 2.21f;            // ...and at most (never the side of a building)
-    public static float CoverSlideSpeed = 1.29f;        // A / D along it (3.6 studs/s)
+    public static float CoverSlideSpeed = 0.79f;        // A / D along it with no drawn body (FullBody.StrafeMade; drawn, the side-step clip moves him: PlayerCover)
     public static float CoverExitHold = 0.22f;          // holding away from it this long steps out
     public static float CoverCameraDistance = 2f;
     public static float CoverCameraHeight = 0.5f;       // lifted over the top...

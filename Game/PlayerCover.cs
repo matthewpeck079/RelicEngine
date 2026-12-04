@@ -17,6 +17,10 @@ public sealed partial class Player
     Vector3 coverNormal, coverTangent, coverCenter;
     float coverS, coverHalf, coverOffset, coverExitHeld;
     bool coverRequested;
+    float coverStepT;                 // how far into the side-step clip the slide is (s)
+    bool coverStepLeft, coverStepping;
+    /// <summary>Side-stepping along cover this step: which way (his left?) and how far into the clip (FullBody.Draw).</summary>
+    (bool Left, float T)? CoverSideStep => InCover && coverStepping ? (coverStepLeft, coverStepT) : null;
 
     /// <summary>Planted against cover (Roblox InCover).</summary>
     public bool InCover => cover != null;
@@ -121,11 +125,27 @@ public sealed partial class Player
         coverExitHeld = Vector3.Dot(wish, coverNormal) > 0.65f ? coverExitHeld + dt : 0f;
         if (coverExitHeld > GameSettings.CoverExitHold) { LeaveCover("stepped away"); return; }
 
-        // Slide along the face (camera-relative, so A / D read right from any angle), clamped to its ends.
+        // Slide along the face (camera-relative, so A / D read right from any angle), clamped to its ends. A side-step
+        // (the body's clip, as made) moves him: each moment at the speed its planted foot slides in the clip, so the
+        // foot stays put (the clip lurches and pauses within a step; at a steady pace the feet slid). Without a drawn
+        // full-skeleton body, the steady CoverSlideSpeed.
         float slide = Vector3.Dot(wish, coverTangent);
-        float s = Math.Clamp(coverS + slide * GameSettings.CoverSlideSpeed * dt, -coverHalf, coverHalf);
+        float pace = GameSettings.CoverSlideSpeed * MathF.Abs(slide);
+        bool stepping = MathF.Abs(slide) > 0.2f;
+        if (stepping)
+        {
+            var facingDir = new Vector3(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
+            bool left = Vector3.Dot(coverTangent * MathF.Sign(slide), Vector3.Cross(Vector3.UnitY, facingDir)) > 0f;
+            if (left != coverStepLeft || !coverStepping) coverStepT = 0f;   // each way starts its step from the clip's start
+            coverStepLeft = left;
+            if (fullBody?.SideStepSpeed(left, coverStepT) is float clip && clip >= 0f) pace = clip;
+            coverStepT += dt;
+        }
+        float s = Math.Clamp(coverS + MathF.Sign(slide) * pace * dt, -coverHalf, coverHalf);
         Vector3 next = CoverSpot(s);
-        if (world.IsBoxFree(next, R, H)) { coverS = s; Position = next; }
+        bool moved = MathF.Abs(s - coverS) > 1e-5f && world.IsBoxFree(next, R, H);
+        if (moved) { coverS = s; Position = next; }
+        coverStepping = stepping && moved;   // at an end he stands (no stepping on the spot)
         Velocity = (Position - PreviousPosition) / MathF.Max(dt, 1e-4f);   // the body's walk reads the slide
         Wish = coverTangent * slide;
         if (IsAiming)

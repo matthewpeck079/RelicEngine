@@ -834,7 +834,7 @@ public sealed partial class Player : Entity
         {
             Vector3 aim = Vector3.Normalize(AimDir);
             full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
-                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle);
+                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, sideStep: CoverSideStep);
             if (GunOut) { heldGun = full.HeldGun; GunUp = full.HeldUp; }   // in his hands where the grip fit holds it
         }
         else if (full != null) full.DrawPosed(rig, feet, facingYaw, Color.White, GameSettings.CharacterRim, animDt);   // climbing, dead: the rig's pose, same body

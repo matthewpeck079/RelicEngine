@@ -23,15 +23,21 @@ expect camera.Yaw ~ 1.571 0.02
 expect camera.Camera.FovY ~ 66 1
 shot in_cover
 
-# Slide: D is -z here, at 1.29 m/s, and it stops 0.21 m short of the crate's end (z -9.79).
+# Slide: D is -z here. A side-step moves him (FullBody's side-step clip, each moment at the speed its planted foot
+# slides in it: 0.79 m/s on average, faster then slower within each step), so the planted foot stays put; it stops
+# 0.21 m short of the crate's end (z -9.79), where he stands.
 record slide every 3
 hold right
 wait 1
 expect player.InCover == True
-expect player.Position.Z ~ -9.59 0.05
+expect player.Position.Z ~ -9.0 0.06
 expect player.Position.X ~ -71.15 0.02
-wait 1
+expect player.full.clip == strafe_right
+get player.full.toeSlide
+expect player.full.toeSlide < 0.5               # the planted foot stays put (it slid ~1 m/s on the walk clip)
+wait 1.5
 expect player.Position.Z ~ -9.79 0.02
+expect player.full.clip == idle
 stop
 release all
 shot at_the_end
