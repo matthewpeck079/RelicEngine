@@ -771,39 +771,9 @@ public sealed unsafe class FullBody
         {
             Quaternion handRot = Quaternion.Normalize(gun * Quaternion.Inverse(fit.Q));
             Vector3 wrist = back - Vector3.Transform(fit.T, handRot);
-            // The gun slid back through the support hand (the user: "move the gun to fit his hand better"): fit23 and
-            // the stance clip cup it at the very back of the handguard against the magazine (0.53 m from the butt),
-            // close to the body, so the left arm folded with its elbow straight under the hand and the wrist bent
-            // hard back. Its palm sits under the handguard's middle instead (0.58 m), turned as the fit turns it.
-            if (hand == d.HandL) wrist += along * SupportSlide;
-            // The support elbow hangs down and out under the gun, and the hand turns about its palm (which faces the
-            // gun's up, as fit23 and the stance clip have it: palm up under the handguard) until its line runs on
-            // from the forearm, the knuckles kept where they cup the handguard. fit23 lays the hand straight across
-            // the gun; held that way the wrist is only straight with the elbow out at shoulder height and the forearm
-            // flat across the chest, which read as the hand on backwards.
-            int mid = d.Knuckles[hand == d.HandL ? 0 : 1].Middle1;
-            if (hand == d.HandL && mid >= 0 && d.FistL.Length > 0)
-            {
-                Vector3 palm = Vector3.Transform(Vector3.UnitY, gun);
-                Vector3 fistBind = Vector3.Zero;
-                foreach (int k in d.FistL) fistBind += d.BindPos[k] / d.FistL.Length;
-                Quaternion fitRot = handRot;
-                Vector3 FistOff(Quaternion r) => Vector3.Transform(fistBind - d.BindPos[hand], r * Quaternion.Inverse(d.BindRot[hand]));
-                Vector3 knuckles = wrist + FistOff(fitRot);
-                Vector3 OnPalm(Vector3 v) { v -= palm * Vector3.Dot(v, palm); return v.LengthSquared() > 1e-10f ? Vector3.Normalize(v) : Vector3.Zero; }
-                Vector3 line0 = OnPalm(Vector3.Transform(d.BindPos[mid] - d.BindPos[hand], fitRot * Quaternion.Inverse(d.BindRot[hand])));
-                for (int it = 0; it < 3; it++)
-                {
-                    Reach(upper, fore, hand, wrist, pole);
-                    Vector3 forearm = OnPalm(wrist - lastT[fore]);
-                    if (line0 == Vector3.Zero || forearm == Vector3.Zero) break;
-                    float yaw = MathF.Atan2(Vector3.Dot(Vector3.Cross(line0, forearm), palm), Vector3.Dot(line0, forearm));
-                    yaw = Math.Clamp(yaw, -SupportTurnMost, SupportTurnMost);
-                    handRot = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(palm, yaw) * fitRot);
-                    wrist = knuckles - FistOff(handRot);
-                    supportTurn = yaw * 180f / MathF.PI;
-                }
-            }
+            // The support hand holds the gun where gun_rifle.L puts it (build_roblox_body.py: fit23's hand slid to the
+            // handguard's middle and turned on its palm to run on from the forearm, its fingers fitted round the gun
+            // there); the elbow hangs down and out under the gun.
             supportWant = hand == d.HandL ? (wrist, handRot) : supportWant;
             Reach(upper, fore, hand, wrist, pole);
             if (hand == d.HandL) reachShortL = Vector3.Distance(lastT[hand], wrist); else reachShortR = Vector3.Distance(lastT[hand], wrist);
@@ -822,10 +792,7 @@ public sealed unsafe class FullBody
         }
     }
 
-    public static float SupportSlide = 0.052f;   // m the support hand sits further forward on the AK than fit23 (see ShoulderFitted)
-    const float SupportTurnMost = 70f * MathF.PI / 180f;   // the most the support hand turns about its palm off fit23's
     (Vector3 Wrist, Quaternion Rot) supportWant;   // where ShoulderFitted wants the left hand (gripErr / gripTurn measure it)
-    float supportTurn;   // scenarios: player.full.supportTurn, how far the support hand turned about its palm off fit23's (degrees)
 
     static Vector3 Flat(Vector3 v, Vector3 fallback)
     {
