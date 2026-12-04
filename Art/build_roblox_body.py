@@ -7,7 +7,8 @@
 # already on Quaternius' 53-bone skeleton (fingers included) with their own weights; the AKM (ak2/out/akm.blend) and
 # the CZ 75 (cz/out/cz75.blend); the grips fitted in Blender for the Roblox game: explorer/akgrip/fit23.json (both
 # hands on the AKM) and explorer/grip/fit3.json (the right hand on the CZ). Every clip is Quaternius' Universal
-# Animation Library (CC0, Art/mocap/quaternius) or Mesh2Motion's rifle-idle (CC0), as the Roblox game played them.
+# Animation Library (CC0, Art/mocap/quaternius) or Mesh2Motion's (CC0: rifle-idle, as the Roblox game played it;
+# strafe-left for the cover side-steps; walk-backwards for walk_back).
 #
 # How (the user's animation recipe):
 # - The skeleton was fitted into the body for the Roblox game (same bones, same rest frames as the source), so each
@@ -518,7 +519,7 @@ def close_shells(meshes):
             for v, w in zip(ra, order):
                 mid = (v.co + w.co) / 2
                 v.co = mid; w.co = mid
-            bmesh.ops.remove_doubles(bm, verts=list(set(ra) | set(rb)), dist=1e-5)
+            bmesh.ops.remove_doubles(bm, verts=list(dict.fromkeys(ra + rb)), dist=1e-5)   # in ring order: a set's order changed build to build
             bridged += 1
         # slits whose two edges have different counts: each vertex of the shorter edge meets its nearest on the
         # longer halfway; the longer's others go onto the middle of their two nearest (already met) neighbours
@@ -538,7 +539,7 @@ def close_shells(meshes):
                 if w in met: continue
                 p, q = sorted(a, key=lambda u: (u.co - w.co).length)[:2]
                 w.co = (p.co + q.co) / 2
-            bmesh.ops.remove_doubles(bm, verts=list(set(a) | set(b)), dist=1e-5)
+            bmesh.ops.remove_doubles(bm, verts=list(dict.fromkeys(a + b)), dist=1e-5)
             bridged += 1
         left = [(len(r), round(c.z, 2)) for k, (r, _, c) in enumerate(rings) if k not in used]
         log(name, "open edges left (verts, height):", left)
@@ -565,6 +566,7 @@ def close_shells(meshes):
 
 STRAFE_SRC = "strafe-left"   # Mesh2Motion (CC0): it steps to the character's right; mirrored for the left
 STRAFES = ("strafe_left", "strafe_right")
+BACK_SRC = "walk-backwards"   # Mesh2Motion (CC0): backing up while aiming (walk_back)
 
 def strafe_poses(rig, src):
     """Mesh2Motion's side-step copied bone for bone (build_crew_full.copy_clip: each bone's turn from rest onto the
@@ -691,9 +693,16 @@ def build_body(who, guns):
         act.name = track.name = game
         log(game, f"(Mesh2Motion {src}) made at", round(speed, 3), "m/s, the body going", tuple(round(v, 2) for v in way))
         made.append(game)
+    # The backward walk (backing up while aiming), copied the same way and played as made.
+    act = bake(rig, "walk_back", strafe_poses(rig, BACK_SRC))
+    speed, way = made_speed(rig, act)
+    assert way.y > 0.9, f"walk_back should carry the body backward (+Y), it goes {tuple(way)}"
+    log("walk_back (Mesh2Motion", BACK_SRC + ") made at", round(speed, 3), "m/s, the body going", tuple(round(v, 2) for v in way))
+    made.append("walk_back")
     log("clips", " ".join(made))
     for a in list(bpy.data.actions):
-        if a.name not in CLIPS and a.name not in STRAFES and a.name != "rifle_aim": bpy.data.actions.remove(a)
+        if a.name not in CLIPS and a.name not in STRAFES and a.name not in ("rifle_aim", "walk_back"):
+            bpy.data.actions.remove(a)
     for pb in rig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     out = os.path.join(MODELS, look["out"])
     bpy.ops.object.select_all(action='DESELECT')

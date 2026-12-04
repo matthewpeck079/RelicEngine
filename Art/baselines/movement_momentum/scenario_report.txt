@@ -1,284 +1,284 @@
 Scenario movement_momentum.txt
 
-    31    0.517s  line 17  level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
-    31    0.517s  line 18  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-    32    0.533s  line 19  face 1 0                           player at -10.00 0.05 20.00, Airborne
-    32    0.533s  line 20  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-    52    0.867s  line 21  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-    52    0.867s  line 22  record start_jog every 3: cropped round the player (174x217 px) player at -10.00 0.00 20.00, Grounded
-    52    0.867s  line 23  trace start_jog                    player at -10.00 0.00 20.00, Grounded
-    52    0.867s  line 24  hold forward                       player at -10.00 0.00 20.00, Grounded
-    53    0.883s  line 25  wait 0.15                          player at -10.00 0.00 20.00, Grounded
-    62    1.033s  line 26  PASS player.Velocity.hlength > 1.2 player at -9.81 0.00 20.00, Grounded
-    62    1.033s  line 27  PASS player.Velocity.hlength < 3.4 player at -9.81 0.00 20.00, Grounded
-    62    1.033s  line 28  wait 0.3                           player at -9.81 0.00 20.00, Grounded
-    80    1.333s  line 29  PASS player.Velocity.hlength < 5.8 player at -8.68 0.00 20.00, Grounded
-    88    1.467s  line 30  PASS waituntil player.Velocity.hlength > 6.0: 8 frames player at -7.93 0.00 20.00, Grounded
-    88    1.467s  line 31  wait 0.5                           player at -7.93 0.00 20.00, Grounded
-   118    1.967s  line 32  PASS player.Velocity.hlength ~ 6.07 player at -4.89 0.00 20.00, Grounded
-   118    1.967s  line 33  PASS player.full.startSlideM < 0.25 player at -4.89 0.00 20.00, Grounded
-   118    1.967s  line 35  PASS player.full.startSlide < 1.0  player at -4.89 0.00 20.00, Grounded
-   118    1.967s  line 36  stop start_jog, start_jog          player at -4.89 0.00 20.00, Grounded
-       strip start_jog.png: 3 rows x 8, worst one-frame flash -0.5
+    31    0.517s  line 14  level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 15  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+    32    0.533s  line 16  face 1 0                           player at -10.00 0.05 20.00, Airborne
+    32    0.533s  line 17  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+    52    0.867s  line 18  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+    52    0.867s  line 19  record start_jog every 3: cropped round the player (174x217 px) player at -10.00 0.00 20.00, Grounded
+    52    0.867s  line 20  trace start_jog                    player at -10.00 0.00 20.00, Grounded
+    52    0.867s  line 21  get player.full.slideSum = 26.4961 player at -10.00 0.00 20.00, Grounded
+    52    0.867s  line 22  get player.full.slideN = 50        player at -10.00 0.00 20.00, Grounded
+    52    0.867s  line 23  hold forward                       player at -10.00 0.00 20.00, Grounded
+    53    0.883s  line 24  wait 0.15                          player at -10.00 0.00 20.00, Grounded
+    62    1.033s  line 25  PASS player.Velocity.hlength > 1.2 player at -9.81 0.00 20.00, Grounded
+    62    1.033s  line 26  PASS player.Velocity.hlength < 3.4 player at -9.81 0.00 20.00, Grounded
+    62    1.033s  line 27  wait 0.3                           player at -9.81 0.00 20.00, Grounded
+    80    1.333s  line 28  PASS player.Velocity.hlength < 5.8 player at -8.68 0.00 20.00, Grounded
+    88    1.467s  line 29  PASS waituntil player.Velocity.hlength > 6.0: 8 frames player at -7.93 0.00 20.00, Grounded
+    88    1.467s  line 30  get player.full.slideSum = 44.5383 player at -7.93 0.00 20.00, Grounded
+    88    1.467s  line 31  get player.full.slideN = 63        player at -7.93 0.00 20.00, Grounded
+    88    1.467s  line 32  wait 0.5                           player at -7.93 0.00 20.00, Grounded
+   118    1.967s  line 33  PASS player.Velocity.hlength ~ 6.07 player at -4.89 0.00 20.00, Grounded
+   118    1.967s  line 34  stop start_jog, start_jog          player at -4.89 0.00 20.00, Grounded
+       strip start_jog.png: 3 rows x 8, worst one-frame flash -1.1
        trace start_jog.csv: 66 frames. Grounded 1.10s
        peak 0.00 m above the start, airborne 0.00s, moved 5.10 m across, top speed 6.07 m/s, ended 0 m up
-   118    1.967s  line 37  release all                        player at -4.89 0.00 20.00, Grounded
-   118    1.967s  line 40  level test_level.json (already open) player at -4.89 0.00 20.00, Grounded
-   118    1.967s  line 41  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   119    1.983s  line 42  face 1 0                           player at -10.00 0.05 20.00, Airborne
-   119    1.983s  line 43  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   139    2.317s  line 44  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   139    2.317s  line 45  record start_sprint every 3: cropped round the player (165x207 px) player at -10.00 0.00 20.00, Grounded
-   139    2.317s  line 46  trace start_sprint                 player at -10.00 0.00 20.00, Grounded
-   139    2.317s  line 47  hold forward run                   player at -10.00 0.00 20.00, Grounded
-   140    2.333s  line 48  wait 0.7                           player at -10.00 0.00 20.00, Grounded
-   182    3.033s  line 49  PASS player.Velocity.hlength > 6.1 player at -7.17 0.00 20.00, Grounded
-   182    3.033s  line 50  PASS player.Velocity.hlength < 7.5 player at -7.17 0.00 20.00, Grounded
-   192    3.200s  line 51  PASS waituntil player.Velocity.hlength > 7.75: 10 frames player at -5.95 0.00 20.00, Grounded
-   192    3.200s  line 52  wait 0.1                           player at -5.95 0.00 20.00, Grounded
-   198    3.300s  line 53  PASS player.full.startSlideM < 0.35 player at -5.17 0.00 20.00, Grounded
-   198    3.300s  line 54  PASS player.full.startSlide < 1.0  player at -5.17 0.00 20.00, Grounded
-   198    3.300s  line 55  stop start_sprint, start_sprint    player at -5.17 0.00 20.00, Grounded
-       strip start_sprint.png: 3 rows x 8, worst one-frame flash -0.5
-       trace start_sprint.csv: 59 frames. Grounded 0.98s
-       peak 0.00 m above the start, airborne 0.00s, moved 4.83 m across, top speed 7.80 m/s, ended 0 m up
-   198    3.300s  line 56  release all                        player at -5.17 0.00 20.00, Grounded
-   198    3.300s  line 57  wait 1                             player at -5.17 0.00 20.00, Grounded
-   258    4.300s  line 60  level test_level.json (already open) player at -2.94 0.00 20.00, Grounded
-   258    4.300s  line 61  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   259    4.317s  line 62  face 1 0                           player at -10.00 0.05 20.00, Airborne
-   259    4.317s  line 63  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   279    4.650s  line 64  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   279    4.650s  line 65  press walktoggle                   player at -10.00 0.00 20.00, Grounded
-   280    4.667s  line 66  wait 0.1                           player at -10.00 0.00 20.00, Grounded
-   286    4.767s  line 67  hold forward                       player at -10.00 0.00 20.00, Grounded
-   287    4.783s  line 68  wait 0.8                           player at -10.00 0.00 20.00, Grounded
-   335    5.583s  line 69  PASS player.Velocity.hlength ~ 1.79 player at -8.65 0.00 20.00, Grounded
-   335    5.583s  line 70  release all                        player at -8.65 0.00 20.00, Grounded
-   335    5.583s  line 71  wait 0.1                           player at -8.65 0.00 20.00, Grounded
-   341    5.683s  line 72  PASS player.Velocity.hlength > 0.05 player at -8.54 0.00 20.00, Grounded
-   341    5.683s  line 73  wait 0.1                           player at -8.54 0.00 20.00, Grounded
-   347    5.783s  line 74  PASS player.Velocity.hlength < 0.01 player at -8.54 0.00 20.00, Grounded
-   347    5.783s  line 75  press walktoggle                   player at -8.54 0.00 20.00, Grounded
-   348    5.800s  line 76  wait 0.2                           player at -8.54 0.00 20.00, Grounded
-   360    6.000s  line 79  level test_level.json (already open) player at -8.54 0.00 20.00, Grounded
-   360    6.000s  line 80  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   361    6.017s  line 81  face 1 0                           player at -10.00 0.05 20.00, Airborne
-   361    6.017s  line 82  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   381    6.350s  line 83  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   381    6.350s  line 84  hold forward                       player at -10.00 0.00 20.00, Grounded
-   382    6.367s  line 85  wait 1.2                           player at -10.00 0.00 20.00, Grounded
-   454    7.567s  line 86  PASS player.Velocity.hlength ~ 6.07 player at -4.18 0.00 20.00, Grounded
-   454    7.567s  line 87  get player.Position.X = -4.1848    player at -4.18 0.00 20.00, Grounded
-   454    7.567s  line 88  record stop_jog every 3: cropped round the player (167x208 px) player at -4.18 0.00 20.00, Grounded
-   454    7.567s  line 89  trace stop_jog                     player at -4.18 0.00 20.00, Grounded
-   454    7.567s  line 90  release all                        player at -4.18 0.00 20.00, Grounded
-   454    7.567s  line 91  wait 0.35                          player at -4.18 0.00 20.00, Grounded
-   475    7.917s  line 92  PASS player.Velocity.hlength > 0.5 player at -2.91 0.00 20.00, Grounded
-   475    7.917s  line 93  wait 0.15                          player at -2.91 0.00 20.00, Grounded
-   484    8.067s  line 94  PASS player.Velocity.hlength < 0.01 player at -2.85 0.00 20.00, Grounded
-   484    8.067s  line 95  wait 0.3                           player at -2.85 0.00 20.00, Grounded
-   502    8.367s  line 96  stop stop_jog, stop_jog            player at -2.85 0.00 20.00, Grounded
-       strip stop_jog.png: 2 rows x 8, worst one-frame flash -0.0
+   118    1.967s  line 35  release all                        player at -4.89 0.00 20.00, Grounded
+   118    1.967s  line 38  level test_level.json (already open) player at -4.89 0.00 20.00, Grounded
+   118    1.967s  line 39  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   119    1.983s  line 40  face 1 0                           player at -10.00 0.05 20.00, Airborne
+   119    1.983s  line 41  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   139    2.317s  line 42  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   139    2.317s  line 43  record start_sprint every 3: cropped round the player (165x207 px) player at -10.00 0.00 20.00, Grounded
+   139    2.317s  line 44  trace start_sprint                 player at -10.00 0.00 20.00, Grounded
+   139    2.317s  line 45  hold forward run                   player at -10.00 0.00 20.00, Grounded
+   140    2.333s  line 46  wait 0.7                           player at -10.00 0.00 20.00, Grounded
+   182    3.033s  line 47  PASS player.Velocity.hlength > 6.1 player at -7.17 0.00 20.00, Grounded
+   182    3.033s  line 48  PASS player.Velocity.hlength < 7.5 player at -7.17 0.00 20.00, Grounded
+   192    3.200s  line 49  PASS waituntil player.Velocity.hlength > 7.75: 10 frames player at -5.95 0.00 20.00, Grounded
+   192    3.200s  line 50  stop start_sprint, start_sprint    player at -5.95 0.00 20.00, Grounded
+       strip start_sprint.png: 3 rows x 8, worst one-frame flash -0.9
+       trace start_sprint.csv: 53 frames. Grounded 0.88s
+       peak 0.00 m above the start, airborne 0.00s, moved 4.05 m across, top speed 7.76 m/s, ended 0 m up
+   192    3.200s  line 51  release all                        player at -5.95 0.00 20.00, Grounded
+   192    3.200s  line 52  wait 1                             player at -5.95 0.00 20.00, Grounded
+   252    4.200s  line 55  level test_level.json (already open) player at -3.75 0.00 20.00, Grounded
+   252    4.200s  line 56  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   253    4.217s  line 57  face 1 0                           player at -10.00 0.05 20.00, Airborne
+   253    4.217s  line 58  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   273    4.550s  line 59  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   273    4.550s  line 60  press walktoggle                   player at -10.00 0.00 20.00, Grounded
+   274    4.567s  line 61  wait 0.1                           player at -10.00 0.00 20.00, Grounded
+   280    4.667s  line 62  hold forward                       player at -10.00 0.00 20.00, Grounded
+   281    4.683s  line 63  wait 0.8                           player at -10.00 0.00 20.00, Grounded
+   329    5.483s  line 64  PASS player.Velocity.hlength ~ 1.79 player at -8.65 0.00 20.00, Grounded
+   329    5.483s  line 65  release all                        player at -8.65 0.00 20.00, Grounded
+   329    5.483s  line 66  wait 0.1                           player at -8.65 0.00 20.00, Grounded
+   335    5.583s  line 67  PASS player.Velocity.hlength > 0.05 player at -8.54 0.00 20.00, Grounded
+   335    5.583s  line 68  wait 0.1                           player at -8.54 0.00 20.00, Grounded
+   341    5.683s  line 69  PASS player.Velocity.hlength < 0.01 player at -8.54 0.00 20.00, Grounded
+   341    5.683s  line 70  press walktoggle                   player at -8.54 0.00 20.00, Grounded
+   342    5.700s  line 71  wait 0.2                           player at -8.54 0.00 20.00, Grounded
+   354    5.900s  line 74  level test_level.json (already open) player at -8.54 0.00 20.00, Grounded
+   354    5.900s  line 75  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   355    5.917s  line 76  face 1 0                           player at -10.00 0.05 20.00, Airborne
+   355    5.917s  line 77  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   375    6.250s  line 78  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   375    6.250s  line 79  hold forward                       player at -10.00 0.00 20.00, Grounded
+   376    6.267s  line 80  wait 1.2                           player at -10.00 0.00 20.00, Grounded
+   448    7.467s  line 81  PASS player.Velocity.hlength ~ 6.07 player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 82  get player.Position.X = -4.1848    player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 83  get player.full.slideSum = 213.1589 player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 84  get player.full.slideN = 260       player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 85  record stop_jog every 3: cropped round the player (167x208 px) player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 86  trace stop_jog                     player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 87  release all                        player at -4.18 0.00 20.00, Grounded
+   448    7.467s  line 88  wait 0.35                          player at -4.18 0.00 20.00, Grounded
+   469    7.817s  line 89  PASS player.Velocity.hlength > 0.5 player at -2.91 0.00 20.00, Grounded
+   469    7.817s  line 90  wait 0.15                          player at -2.91 0.00 20.00, Grounded
+   478    7.967s  line 91  PASS player.Velocity.hlength < 0.01 player at -2.85 0.00 20.00, Grounded
+   478    7.967s  line 92  wait 0.3                           player at -2.85 0.00 20.00, Grounded
+   496    8.267s  line 93  stop stop_jog, stop_jog            player at -2.85 0.00 20.00, Grounded
+       strip stop_jog.png: 2 rows x 8, worst one-frame flash -0.2
        trace stop_jog.csv: 48 frames. Grounded 0.80s
        peak 0.00 m above the start, airborne 0.00s, moved 1.24 m across, top speed 5.85 m/s, ended 0 m up
-   502    8.367s  line 97  get player.Position.X = -2.8455    player at -2.85 0.00 20.00, Grounded
-   502    8.367s  line 98  PASS player.full.stopSlideM < 0.4  player at -2.85 0.00 20.00, Grounded
-   502    8.367s  line 100 PASS player.full.stopSlide < 2.0   player at -2.85 0.00 20.00, Grounded
-   502    8.367s  line 103 level test_level.json (already open) player at -2.85 0.00 20.00, Grounded
-   502    8.367s  line 104 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   503    8.383s  line 105 face 1 0                           player at -10.00 0.05 20.00, Airborne
-   503    8.383s  line 106 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   523    8.717s  line 107 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   523    8.717s  line 108 hold forward run                   player at -10.00 0.00 20.00, Grounded
-   524    8.733s  line 109 wait 1.4                           player at -10.00 0.00 20.00, Grounded
-   608   10.133s  line 110 PASS player.Velocity.hlength ~ 7.8 player at -1.79 0.00 20.00, Grounded
-   608   10.133s  line 111 get player.Position.X = -1.7855    player at -1.79 0.00 20.00, Grounded
-   608   10.133s  line 112 record stop_sprint every 3: cropped round the player (142x177 px) player at -1.79 0.00 20.00, Grounded
-   608   10.133s  line 113 trace stop_sprint                  player at -1.79 0.00 20.00, Grounded
-   608   10.133s  line 114 release all                        player at -1.79 0.00 20.00, Grounded
-   608   10.133s  line 115 wait 0.5                           player at -1.79 0.00 20.00, Grounded
-   638   10.633s  line 116 PASS player.Velocity.hlength > 0.5 player at 0.40 0.00 20.00, Grounded
-   638   10.633s  line 117 wait 0.15                          player at 0.40 0.00 20.00, Grounded
-   647   10.783s  line 118 PASS player.Velocity.hlength < 0.01 player at 0.44 0.00 20.00, Grounded
-   647   10.783s  line 119 wait 0.3                           player at 0.44 0.00 20.00, Grounded
-   665   11.083s  line 120 stop stop_sprint, stop_sprint      player at 0.44 0.00 20.00, Grounded
-       strip stop_sprint.png: 3 rows x 8, worst one-frame flash 0.1
+   496    8.267s  line 94  get player.Position.X = -2.8455    player at -2.85 0.00 20.00, Grounded
+   496    8.267s  line 95  get player.full.slideSum = 247.1022 player at -2.85 0.00 20.00, Grounded
+   496    8.267s  line 96  get player.full.slideN = 295       player at -2.85 0.00 20.00, Grounded
+   496    8.267s  line 99  level test_level.json (already open) player at -2.85 0.00 20.00, Grounded
+   496    8.267s  line 100 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   497    8.283s  line 101 face 1 0                           player at -10.00 0.05 20.00, Airborne
+   497    8.283s  line 102 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   517    8.617s  line 103 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   517    8.617s  line 104 hold forward run                   player at -10.00 0.00 20.00, Grounded
+   518    8.633s  line 105 wait 1.4                           player at -10.00 0.00 20.00, Grounded
+   602   10.033s  line 106 PASS player.Velocity.hlength ~ 7.8 player at -1.79 0.00 20.00, Grounded
+   602   10.033s  line 107 get player.Position.X = -1.7855    player at -1.79 0.00 20.00, Grounded
+   602   10.033s  line 108 record stop_sprint every 3: cropped round the player (142x177 px) player at -1.79 0.00 20.00, Grounded
+   602   10.033s  line 109 trace stop_sprint                  player at -1.79 0.00 20.00, Grounded
+   602   10.033s  line 110 release all                        player at -1.79 0.00 20.00, Grounded
+   602   10.033s  line 111 wait 0.5                           player at -1.79 0.00 20.00, Grounded
+   632   10.533s  line 112 PASS player.Velocity.hlength > 0.5 player at 0.40 0.00 20.00, Grounded
+   632   10.533s  line 113 wait 0.15                          player at 0.40 0.00 20.00, Grounded
+   641   10.683s  line 114 PASS player.Velocity.hlength < 0.01 player at 0.44 0.00 20.00, Grounded
+   641   10.683s  line 115 wait 0.3                           player at 0.44 0.00 20.00, Grounded
+   659   10.983s  line 116 stop stop_sprint, stop_sprint      player at 0.44 0.00 20.00, Grounded
+       strip stop_sprint.png: 3 rows x 8, worst one-frame flash 0.2
        trace stop_sprint.csv: 57 frames. Grounded 0.95s
        peak 0.00 m above the start, airborne 0.00s, moved 2.09 m across, top speed 7.58 m/s, ended 0 m up
-   665   11.083s  line 121 get player.Position.X = 0.4355     player at 0.44 0.00 20.00, Grounded
-   665   11.083s  line 122 PASS player.full.stopSlideM < 0.55 player at 0.44 0.00 20.00, Grounded
-   665   11.083s  line 123 PASS player.full.stopSlide < 2.0   player at 0.44 0.00 20.00, Grounded
-   665   11.083s  line 126 level test_level.json (already open) player at 0.44 0.00 20.00, Grounded
-   665   11.083s  line 127 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   666   11.100s  line 128 face 1 0                           player at -10.00 0.05 20.00, Airborne
-   666   11.100s  line 129 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   686   11.433s  line 130 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   686   11.433s  line 131 hold forward                       player at -10.00 0.00 20.00, Grounded
-   687   11.450s  line 132 wait 1.2                           player at -10.00 0.00 20.00, Grounded
-   759   12.650s  line 133 record reverse every 3: cropped round the player (167x208 px) player at -4.18 0.00 20.00, Grounded
-   759   12.650s  line 134 trace reverse                      player at -4.18 0.00 20.00, Grounded
-   759   12.650s  line 135 release forward                    player at -4.18 0.00 20.00, Grounded
-   759   12.650s  line 136 hold back                          player at -4.18 0.00 20.00, Grounded
-   760   12.667s  line 137 wait 0.25                          player at -4.09 0.00 20.00, Grounded
-   775   12.917s  line 138 PASS player.Velocity.X > 1         player at -3.20 0.00 20.00, Grounded
-   775   12.917s  line 139 wait 0.15                          player at -3.20 0.00 20.00, Grounded
-   784   13.067s  line 140 PASS player.Velocity.X < 0.3       player at -3.20 0.00 20.00, Grounded
-   784   13.067s  line 141 wait 0.4                           player at -3.20 0.00 20.00, Grounded
-   808   13.467s  line 142 PASS player.Velocity.X < -1.5      player at -4.57 0.00 20.00, Grounded
-   808   13.467s  line 143 release all                        player at -4.57 0.00 20.00, Grounded
-   808   13.467s  line 144 wait 0.6                           player at -4.57 0.00 20.00, Grounded
-   844   14.067s  line 145 stop reverse, reverse              player at -5.57 0.00 20.00, Grounded
-       strip reverse.png: 4 rows x 8, worst one-frame flash 4.1
+   659   10.983s  line 117 get player.Position.X = 0.4355     player at 0.44 0.00 20.00, Grounded
+   659   10.983s  line 120 level test_level.json (already open) player at 0.44 0.00 20.00, Grounded
+   659   10.983s  line 121 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   660   11.000s  line 122 face 1 0                           player at -10.00 0.05 20.00, Airborne
+   660   11.000s  line 123 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   680   11.333s  line 124 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   680   11.333s  line 125 hold forward                       player at -10.00 0.00 20.00, Grounded
+   681   11.350s  line 126 wait 1.2                           player at -10.00 0.00 20.00, Grounded
+   753   12.550s  line 127 record reverse every 3: cropped round the player (167x208 px) player at -4.18 0.00 20.00, Grounded
+   753   12.550s  line 128 trace reverse                      player at -4.18 0.00 20.00, Grounded
+   753   12.550s  line 129 release forward                    player at -4.18 0.00 20.00, Grounded
+   753   12.550s  line 130 hold back                          player at -4.18 0.00 20.00, Grounded
+   754   12.567s  line 131 wait 0.25                          player at -4.09 0.00 20.00, Grounded
+   769   12.817s  line 132 PASS player.Velocity.X > 1         player at -3.20 0.00 20.00, Grounded
+   769   12.817s  line 133 wait 0.15                          player at -3.20 0.00 20.00, Grounded
+   778   12.967s  line 134 PASS player.Velocity.X < 0.3       player at -3.20 0.00 20.00, Grounded
+   778   12.967s  line 135 wait 0.4                           player at -3.20 0.00 20.00, Grounded
+   802   13.367s  line 136 PASS player.Velocity.X < -1.5      player at -4.51 0.00 20.00, Grounded
+   802   13.367s  line 137 release all                        player at -4.51 0.00 20.00, Grounded
+   802   13.367s  line 138 wait 0.6                           player at -4.51 0.00 20.00, Grounded
+   838   13.967s  line 139 stop reverse, reverse              player at -5.17 0.00 20.00, Grounded
+       strip reverse.png: 4 rows x 8, worst one-frame flash 2.3
        trace reverse.csv: 85 frames. Grounded 1.42s
-       peak 0.00 m above the start, airborne 0.00s, moved 1.48 m across, top speed 5.78 m/s, ended 0 m up
-   844   14.067s  line 148 level test_level.json (already open) player at -5.57 0.00 20.00, Grounded
-   844   14.067s  line 149 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   845   14.083s  line 150 face 1 0                           player at -10.00 0.05 20.00, Airborne
-   845   14.083s  line 151 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   865   14.417s  line 152 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   865   14.417s  line 153 trace tap                          player at -10.00 0.00 20.00, Grounded
-   865   14.417s  line 154 hold forward                       player at -10.00 0.00 20.00, Grounded
-   866   14.433s  line 155 wait 0.1                           player at -10.00 0.00 20.00, Grounded
-   872   14.533s  line 156 release all                        player at -9.90 0.00 20.00, Grounded
-   872   14.533s  line 157 wait 0.5                           player at -9.90 0.00 20.00, Grounded
-   902   15.033s  line 158 stop tap                           player at -9.82 0.00 20.00, Grounded
+       peak 0.00 m above the start, airborne 0.00s, moved 1.09 m across, top speed 5.78 m/s, ended 0 m up
+   838   13.967s  line 142 level test_level.json (already open) player at -5.17 0.00 20.00, Grounded
+   838   13.967s  line 143 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   839   13.983s  line 144 face 1 0                           player at -10.00 0.05 20.00, Airborne
+   839   13.983s  line 145 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   859   14.317s  line 146 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   859   14.317s  line 147 trace tap                          player at -10.00 0.00 20.00, Grounded
+   859   14.317s  line 148 hold forward                       player at -10.00 0.00 20.00, Grounded
+   860   14.333s  line 149 wait 0.1                           player at -10.00 0.00 20.00, Grounded
+   866   14.433s  line 150 release all                        player at -9.90 0.00 20.00, Grounded
+   866   14.433s  line 151 wait 0.5                           player at -9.90 0.00 20.00, Grounded
+   896   14.933s  line 152 stop tap                           player at -9.82 0.00 20.00, Grounded
        trace tap.csv: 37 frames. Grounded 0.62s
        peak 0.00 m above the start, airborne 0.00s, moved 0.18 m across, top speed 1.55 m/s, ended 0 m up
-   902   15.033s  line 159 PASS player.Velocity.hlength < 0.01 player at -9.82 0.00 20.00, Grounded
-   902   15.033s  line 160 PASS player.Position.X > -9.95     player at -9.82 0.00 20.00, Grounded
-   902   15.033s  line 161 PASS player.Position.X < -9.7      player at -9.82 0.00 20.00, Grounded
-   902   15.033s  line 164 level test_level.json (already open) player at -9.82 0.00 20.00, Grounded
-   902   15.033s  line 165 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   903   15.050s  line 166 face 1 0                           player at -10.00 0.05 20.00, Airborne
-   903   15.050s  line 167 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   923   15.383s  line 168 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   923   15.383s  line 169 hold forward                       player at -10.00 0.00 20.00, Grounded
-   924   15.400s  line 170 wait 1.2                           player at -10.00 0.00 20.00, Grounded
-   996   16.600s  line 171 hold right                         player at -4.18 0.00 20.00, Grounded
-   997   16.617s  line 172 wait 0.1                           player at -4.08 0.00 20.01, Grounded
-  1003   16.717s  line 173 PASS player.Velocity.Z > 2.5       player at -3.59 0.00 20.33, Grounded
-  1003   16.717s  line 174 PASS player.Velocity.X > 3         player at -3.59 0.00 20.33, Grounded
-  1003   16.717s  line 175 release all                        player at -3.59 0.00 20.33, Grounded
-  1003   16.717s  line 176 wait 1                             player at -3.59 0.00 20.33, Grounded
-  1063   17.717s  line 179 level test_level.json (already open) player at -2.64 0.00 21.28, Grounded
-  1063   17.717s  line 180 at 8 7.25 -132                     player at 8.00 7.25 -132.00, Airborne
-  1064   17.733s  line 181 face 0 -1                          player at 8.00 7.25 -132.00, Airborne
-  1064   17.733s  line 182 camera 0 0.3 6                     player at 8.00 7.25 -132.00, Airborne
-  1084   18.067s  line 183 PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
-  1084   18.067s  line 184 record ledge every 3: cropped round the player (163x204 px) player at 8.00 7.20 -132.00, Grounded
-  1084   18.067s  line 185 trace ledge                        player at 8.00 7.20 -132.00, Grounded
-  1084   18.067s  line 186 hold forward run                   player at 8.00 7.20 -132.00, Grounded
-  1233   20.550s  line 187 PASS waituntil player.Position.Z < -148.5: 148 frames player at 8.00 7.20 -148.54, Grounded
-  1233   20.550s  line 188 release all                        player at 8.00 7.20 -148.54, Grounded
-  1233   20.550s  line 189 wait 1.5                           player at 8.00 7.20 -148.54, Grounded
-  1323   22.050s  line 190 stop ledge, ledge                  player at 8.00 7.20 -149.80, Grounded
+   896   14.933s  line 153 PASS player.Velocity.hlength < 0.01 player at -9.82 0.00 20.00, Grounded
+   896   14.933s  line 154 PASS player.Position.X > -9.95     player at -9.82 0.00 20.00, Grounded
+   896   14.933s  line 155 PASS player.Position.X < -9.7      player at -9.82 0.00 20.00, Grounded
+   896   14.933s  line 158 level test_level.json (already open) player at -9.82 0.00 20.00, Grounded
+   896   14.933s  line 159 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   897   14.950s  line 160 face 1 0                           player at -10.00 0.05 20.00, Airborne
+   897   14.950s  line 161 camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   917   15.283s  line 162 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   917   15.283s  line 163 hold forward                       player at -10.00 0.00 20.00, Grounded
+   918   15.300s  line 164 wait 1.2                           player at -10.00 0.00 20.00, Grounded
+   990   16.500s  line 165 hold right                         player at -4.18 0.00 20.00, Grounded
+   991   16.517s  line 166 wait 0.1                           player at -4.11 0.00 20.07, Grounded
+   997   16.617s  line 167 PASS player.Velocity.Z > 2.5       player at -3.70 0.00 20.49, Grounded
+   997   16.617s  line 168 PASS player.Velocity.X > 3         player at -3.70 0.00 20.49, Grounded
+   997   16.617s  line 169 release all                        player at -3.70 0.00 20.49, Grounded
+   997   16.617s  line 170 wait 1                             player at -3.70 0.00 20.49, Grounded
+  1057   17.617s  line 173 level test_level.json (already open) player at -2.81 0.00 21.38, Grounded
+  1057   17.617s  line 174 at 8 7.25 -132                     player at 8.00 7.25 -132.00, Airborne
+  1058   17.633s  line 175 face 0 -1                          player at 8.00 7.25 -132.00, Airborne
+  1058   17.633s  line 176 camera 0 0.3 6                     player at 8.00 7.25 -132.00, Airborne
+  1078   17.967s  line 177 PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
+  1078   17.967s  line 178 record ledge every 3: cropped round the player (163x204 px) player at 8.00 7.20 -132.00, Grounded
+  1078   17.967s  line 179 trace ledge                        player at 8.00 7.20 -132.00, Grounded
+  1078   17.967s  line 180 hold forward run                   player at 8.00 7.20 -132.00, Grounded
+  1227   20.450s  line 181 PASS waituntil player.Position.Z < -148.5: 148 frames player at 8.00 7.20 -148.54, Grounded
+  1227   20.450s  line 182 release all                        player at 8.00 7.20 -148.54, Grounded
+  1227   20.450s  line 183 wait 1.5                           player at 8.00 7.20 -148.54, Grounded
+  1317   21.950s  line 184 stop ledge, ledge                  player at 8.00 7.20 -149.80, Grounded
        strip ledge.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 0.0
        trace ledge.csv: 239 frames. Grounded 3.98s
        peak 0.00 m above the start, airborne 0.00s, moved 17.80 m across, top speed 7.80 m/s, ended 0 m up
-  1323   22.050s  line 191 PASS player.State == Grounded      player at 8.00 7.20 -149.80, Grounded
-  1323   22.050s  line 192 PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -149.80, Grounded
-  1323   22.050s  line 193 PASS player.Position.Z > -150      player at 8.00 7.20 -149.80, Grounded
-  1323   22.050s  line 194 PASS player.Position.Z < -149.3    player at 8.00 7.20 -149.80, Grounded
-  1323   22.050s  line 197 level test_level.json (already open) player at 8.00 7.20 -149.80, Grounded
-  1323   22.050s  line 198 at 8 7.25 -132                     player at 8.00 7.25 -132.00, Airborne
-  1324   22.067s  line 199 face 0 -1                          player at 8.00 7.25 -132.00, Airborne
-  1324   22.067s  line 200 camera 0 0.3 6                     player at 8.00 7.25 -132.00, Airborne
-  1344   22.400s  line 201 PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
-  1344   22.400s  line 202 hold forward run                   player at 8.00 7.20 -132.00, Grounded
-  1502   25.033s  line 203 PASS waituntil player.Position.Z < -149.65: 157 frames player at 8.00 7.20 -149.71, Grounded
-  1502   25.033s  line 204 release all                        player at 8.00 7.20 -149.71, Grounded
-  1502   25.033s  line 205 wait 1                             player at 8.00 7.20 -149.71, Grounded
-  1562   26.033s  line 206 PASS player.State == Grounded      player at 8.00 7.20 -149.92, Grounded
-  1562   26.033s  line 207 PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -149.92, Grounded
-  1562   26.033s  line 210 level test_level.json (already open) player at 8.00 7.20 -149.92, Grounded
-  1562   26.033s  line 211 at 8 7.25 -132                     player at 8.00 7.25 -132.00, Airborne
-  1563   26.050s  line 212 face 0 -1                          player at 8.00 7.25 -132.00, Airborne
-  1563   26.050s  line 213 camera 0 0.3 6                     player at 8.00 7.25 -132.00, Airborne
-  1583   26.383s  line 214 PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
-  1583   26.383s  line 215 hold forward run                   player at 8.00 7.20 -132.00, Grounded
-  1738   28.967s  line 216 PASS waituntil player.Position.Z < -149.2: 154 frames player at 8.00 7.20 -149.32, Grounded
-  1738   28.967s  line 217 release all                        player at 8.00 7.20 -149.32, Grounded
-  1738   28.967s  line 218 hold back                          player at 8.00 7.20 -149.32, Grounded
-  1739   28.983s  line 219 wait 1.5                           player at 8.00 7.20 -149.43, Grounded
-  1829   30.483s  line 220 PASS player.State == Grounded      player at 8.00 7.20 -142.91, Grounded
-  1829   30.483s  line 221 PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -142.91, Grounded
-  1829   30.483s  line 222 PASS player.Position.Z > -149      player at 8.00 7.20 -142.91, Grounded
-  1829   30.483s  line 223 release all                        player at 8.00 7.20 -142.91, Grounded
-  1829   30.483s  line 226 level test_level.json (already open) player at 8.00 7.20 -142.91, Grounded
-  1829   30.483s  line 227 at 0 0.05 7                        player at 0.00 0.05 7.00, Airborne
-  1830   30.500s  line 228 face 0 -1                          player at 0.00 0.05 7.00, Airborne
-  1830   30.500s  line 229 camera 0 0.3 6                     player at 0.00 0.05 7.00, Airborne
-  1850   30.833s  line 230 PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 7.00, Grounded
-  1850   30.833s  line 231 trace wall_coast                   player at 0.00 0.00 7.00, Grounded
-  1850   30.833s  line 232 hold forward run                   player at 0.00 0.00 7.00, Grounded
-  1939   32.317s  line 233 PASS waituntil player.Position.Z < -1.7: 88 frames player at -0.00 0.00 -1.73, Grounded
-  1939   32.317s  line 234 release all                        player at -0.00 0.00 -1.73, Grounded
-  1939   32.317s  line 235 wait 0.08                          player at -0.00 0.00 -1.73, Grounded
-  1944   32.400s  line 236 PASS player.Velocity.hlength > 5.5 player at -0.00 0.00 -2.33, Grounded
-  1944   32.400s  line 237 wait 0.5                           player at -0.00 0.00 -2.33, Grounded
-  1974   32.900s  line 238 stop wall_coast                    player at -0.00 0.00 -2.65, Grounded
+  1317   21.950s  line 185 PASS player.State == Grounded      player at 8.00 7.20 -149.80, Grounded
+  1317   21.950s  line 186 PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -149.80, Grounded
+  1317   21.950s  line 187 PASS player.Position.Z > -150      player at 8.00 7.20 -149.80, Grounded
+  1317   21.950s  line 188 PASS player.Position.Z < -149.3    player at 8.00 7.20 -149.80, Grounded
+  1317   21.950s  line 191 level test_level.json (already open) player at 8.00 7.20 -149.80, Grounded
+  1317   21.950s  line 192 at 8 7.25 -132                     player at 8.00 7.25 -132.00, Airborne
+  1318   21.967s  line 193 face 0 -1                          player at 8.00 7.25 -132.00, Airborne
+  1318   21.967s  line 194 camera 0 0.3 6                     player at 8.00 7.25 -132.00, Airborne
+  1338   22.300s  line 195 PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
+  1338   22.300s  line 196 hold forward run                   player at 8.00 7.20 -132.00, Grounded
+  1496   24.933s  line 197 PASS waituntil player.Position.Z < -149.65: 157 frames player at 8.00 7.20 -149.71, Grounded
+  1496   24.933s  line 198 release all                        player at 8.00 7.20 -149.71, Grounded
+  1496   24.933s  line 199 wait 1                             player at 8.00 7.20 -149.71, Grounded
+  1556   25.933s  line 200 PASS player.State == Grounded      player at 8.00 7.20 -149.92, Grounded
+  1556   25.933s  line 201 PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -149.92, Grounded
+  1556   25.933s  line 204 level test_level.json (already open) player at 8.00 7.20 -149.92, Grounded
+  1556   25.933s  line 205 at 8 7.25 -132                     player at 8.00 7.25 -132.00, Airborne
+  1557   25.950s  line 206 face 0 -1                          player at 8.00 7.25 -132.00, Airborne
+  1557   25.950s  line 207 camera 0 0.3 6                     player at 8.00 7.25 -132.00, Airborne
+  1577   26.283s  line 208 PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
+  1577   26.283s  line 209 hold forward run                   player at 8.00 7.20 -132.00, Grounded
+  1732   28.867s  line 210 PASS waituntil player.Position.Z < -149.2: 154 frames player at 8.00 7.20 -149.32, Grounded
+  1732   28.867s  line 211 release all                        player at 8.00 7.20 -149.32, Grounded
+  1732   28.867s  line 212 hold back                          player at 8.00 7.20 -149.32, Grounded
+  1733   28.883s  line 213 wait 1.5                           player at 8.00 7.20 -149.43, Grounded
+  1823   30.383s  line 214 PASS player.State == Grounded      player at 8.00 7.20 -144.54, Grounded
+  1823   30.383s  line 215 PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -144.54, Grounded
+  1823   30.383s  line 216 PASS player.Position.Z > -149      player at 8.00 7.20 -144.54, Grounded
+  1823   30.383s  line 217 release all                        player at 8.00 7.20 -144.54, Grounded
+  1823   30.383s  line 220 level test_level.json (already open) player at 8.00 7.20 -144.54, Grounded
+  1823   30.383s  line 221 at 0 0.05 7                        player at 0.00 0.05 7.00, Airborne
+  1824   30.400s  line 222 face 0 -1                          player at 0.00 0.05 7.00, Airborne
+  1824   30.400s  line 223 camera 0 0.3 6                     player at 0.00 0.05 7.00, Airborne
+  1844   30.733s  line 224 PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 7.00, Grounded
+  1844   30.733s  line 225 trace wall_coast                   player at 0.00 0.00 7.00, Grounded
+  1844   30.733s  line 226 hold forward run                   player at 0.00 0.00 7.00, Grounded
+  1933   32.217s  line 227 PASS waituntil player.Position.Z < -1.7: 88 frames player at -0.00 0.00 -1.73, Grounded
+  1933   32.217s  line 228 release all                        player at -0.00 0.00 -1.73, Grounded
+  1933   32.217s  line 229 wait 0.08                          player at -0.00 0.00 -1.73, Grounded
+  1938   32.300s  line 230 PASS player.Velocity.hlength > 5.5 player at -0.00 0.00 -2.33, Grounded
+  1938   32.300s  line 231 wait 0.5                           player at -0.00 0.00 -2.33, Grounded
+  1968   32.800s  line 232 stop wall_coast                    player at -0.00 0.00 -2.65, Grounded
        trace wall_coast.csv: 124 frames. Grounded 2.07s
        peak 0.00 m above the start, airborne 0.00s, moved 9.65 m across, top speed 7.80 m/s, ended 0 m up
-  1974   32.900s  line 239 PASS player.Position.Z < -2.55     player at -0.00 0.00 -2.65, Grounded
-  1974   32.900s  line 240 release all                        player at -0.00 0.00 -2.65, Grounded
-  1974   32.900s  line 243 level test_level.json (already open) player at -0.00 0.00 -2.65, Grounded
-  1974   32.900s  line 244 at -2.5 2.55 -4                    player at -2.50 2.55 -4.00, Airborne
-  1975   32.917s  line 245 face 1 0                           player at -2.50 2.55 -4.00, Airborne
-  1975   32.917s  line 246 camera 0 0.3 6                     player at -2.50 2.55 -4.00, Airborne
-  1995   33.250s  line 247 PASS waituntil player.State == Grounded: 0 frames player at -2.50 2.50 -4.01, Grounded
-  1995   33.250s  line 248 hold forward                       player at -2.50 2.50 -4.01, Grounded
-  1996   33.267s  line 249 wait 1.3                           player at -2.50 2.50 -4.01, Grounded
-  2074   34.567s  line 250 PASS player.Position.Y < 2.3       player at 3.92 2.15 -4.01, Airborne
-  2074   34.567s  line 251 release all                        player at 3.92 2.15 -4.01, Airborne
-  2089   34.817s  line 252 PASS waituntil player.State == Grounded: 15 frames player at 5.43 0.00 -4.01, Grounded
-  2089   34.817s  line 255 get player.full.toeSlideAvg = 0.7459 player at 5.43 0.00 -4.01, Grounded
-  2089   34.817s  line 256 PASS player.full.toeSlideAvg < 1.1 player at 5.43 0.00 -4.01, Grounded
-  2089   34.817s  line 260 level test_level.json (already open) player at 5.43 0.00 -4.01, Grounded
-  2089   34.817s  line 261 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-  2090   34.833s  line 262 face 1 0                           player at -10.00 0.05 20.00, Airborne
-  2090   34.833s  line 263 camera 90 0.1 5                    player at -10.00 0.05 20.00, Airborne
-  2110   35.167s  line 264 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-  2110   35.167s  line 265 record side_start_jog every 3: cropped round the player (226x282 px) player at -10.00 0.00 20.00, Grounded
-  2110   35.167s  line 266 hold left                          player at -10.00 0.00 20.00, Grounded
-  2111   35.183s  line 267 wait 1.0                           player at -10.00 0.00 20.00, Grounded
-  2171   36.183s  line 268 stop side_start_jog                player at -14.60 0.00 20.00, Grounded
-       strip side_start_jog.png: 3 rows x 8, worst one-frame flash -1.1
-  2171   36.183s  line 269 record side_stop_jog every 3: cropped round the player (226x282 px) player at -14.60 0.00 20.00, Grounded
-  2171   36.183s  line 270 release all                        player at -14.60 0.00 20.00, Grounded
-  2171   36.183s  line 271 wait 0.8                           player at -14.60 0.00 20.00, Grounded
-  2219   36.983s  line 272 stop side_stop_jog                 player at -15.94 0.00 20.00, Grounded
-       strip side_stop_jog.png: 2 rows x 8, worst one-frame flash 0.1
-  2219   36.983s  line 273 level test_level.json (already open) player at -15.94 0.00 20.00, Grounded
-  2219   36.983s  line 274 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-  2220   37.000s  line 275 face 1 0                           player at -10.00 0.05 20.00, Airborne
-  2220   37.000s  line 276 camera 90 0.1 5                    player at -10.00 0.05 20.00, Airborne
-  2240   37.333s  line 277 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-  2240   37.333s  line 278 record side_start_sprint every 3: cropped round the player (226x282 px) player at -10.00 0.00 20.00, Grounded
-  2240   37.333s  line 279 hold left run                      player at -10.00 0.00 20.00, Grounded
-  2241   37.350s  line 280 wait 1.2                           player at -10.00 0.00 20.00, Grounded
-  2313   38.550s  line 281 stop side_start_sprint             player at -16.65 0.00 20.00, Grounded
-       strip side_start_sprint.png: 3 rows x 8, worst one-frame flash -1.5
-  2313   38.550s  line 282 record side_stop_sprint every 3: cropped round the player (192x240 px) player at -16.65 0.00 20.00, Grounded
-  2313   38.550s  line 283 release all                        player at -16.65 0.00 20.00, Grounded
-  2313   38.550s  line 284 wait 0.9                           player at -16.65 0.00 20.00, Grounded
-  2367   39.450s  line 285 stop side_stop_sprint              player at -18.88 0.00 20.00, Grounded
+  1968   32.800s  line 233 PASS player.Position.Z < -2.55     player at -0.00 0.00 -2.65, Grounded
+  1968   32.800s  line 234 release all                        player at -0.00 0.00 -2.65, Grounded
+  1968   32.800s  line 237 level test_level.json (already open) player at -0.00 0.00 -2.65, Grounded
+  1968   32.800s  line 238 at -2.5 2.55 -4                    player at -2.50 2.55 -4.00, Airborne
+  1969   32.817s  line 239 face 1 0                           player at -2.50 2.55 -4.00, Airborne
+  1969   32.817s  line 240 camera 0 0.3 6                     player at -2.50 2.55 -4.00, Airborne
+  1989   33.150s  line 241 PASS waituntil player.State == Grounded: 0 frames player at -2.50 2.50 -4.01, Grounded
+  1989   33.150s  line 242 hold forward                       player at -2.50 2.50 -4.01, Grounded
+  1990   33.167s  line 243 wait 1.3                           player at -2.50 2.50 -4.01, Grounded
+  2068   34.467s  line 244 PASS player.Position.Y < 2.3       player at 3.92 2.15 -4.01, Airborne
+  2068   34.467s  line 245 release all                        player at 3.92 2.15 -4.01, Airborne
+  2083   34.717s  line 246 PASS waituntil player.State == Grounded: 15 frames player at 5.43 0.00 -4.01, Grounded
+  2083   34.717s  line 249 get player.full.toeSlideAvg = 1.2284 player at 5.43 0.00 -4.01, Grounded
+  2083   34.717s  line 250 PASS player.full.toeSlideAvg < 1.4 player at 5.43 0.00 -4.01, Grounded
+  2083   34.717s  line 254 set FaceCamera True -> False       player at 5.43 0.00 -4.01, Grounded
+  2083   34.717s  line 255 level test_level.json (already open) player at 5.43 0.00 -4.01, Grounded
+  2083   34.717s  line 256 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+  2084   34.733s  line 257 face 1 0                           player at -10.00 0.05 20.00, Airborne
+  2084   34.733s  line 258 camera 90 0.1 5                    player at -10.00 0.05 20.00, Airborne
+  2104   35.067s  line 259 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+  2104   35.067s  line 260 record side_start_jog every 3: cropped round the player (226x282 px) player at -10.00 0.00 20.00, Grounded
+  2104   35.067s  line 261 hold left                          player at -10.00 0.00 20.00, Grounded
+  2105   35.083s  line 262 wait 1.0                           player at -10.00 0.00 20.00, Grounded
+  2165   36.083s  line 263 stop side_start_jog                player at -14.60 0.00 20.00, Grounded
+       strip side_start_jog.png: 3 rows x 8, worst one-frame flash -0.9
+  2165   36.083s  line 264 record side_stop_jog every 3: cropped round the player (226x282 px) player at -14.60 0.00 20.00, Grounded
+  2165   36.083s  line 265 release all                        player at -14.60 0.00 20.00, Grounded
+  2165   36.083s  line 266 wait 0.8                           player at -14.60 0.00 20.00, Grounded
+  2213   36.883s  line 267 stop side_stop_jog                 player at -15.94 0.00 20.00, Grounded
+       strip side_stop_jog.png: 2 rows x 8, worst one-frame flash -0.0
+  2213   36.883s  line 268 level test_level.json (already open) player at -15.94 0.00 20.00, Grounded
+  2213   36.883s  line 269 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+  2214   36.900s  line 270 face 1 0                           player at -10.00 0.05 20.00, Airborne
+  2214   36.900s  line 271 camera 90 0.1 5                    player at -10.00 0.05 20.00, Airborne
+  2234   37.233s  line 272 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+  2234   37.233s  line 273 record side_start_sprint every 3: cropped round the player (226x282 px) player at -10.00 0.00 20.00, Grounded
+  2234   37.233s  line 274 hold left run                      player at -10.00 0.00 20.00, Grounded
+  2235   37.250s  line 275 wait 1.2                           player at -10.00 0.00 20.00, Grounded
+  2307   38.450s  line 276 stop side_start_sprint             player at -16.65 0.00 20.00, Grounded
+       strip side_start_sprint.png: 3 rows x 8, worst one-frame flash -1.8
+  2307   38.450s  line 277 record side_stop_sprint every 3: cropped round the player (192x240 px) player at -16.65 0.00 20.00, Grounded
+  2307   38.450s  line 278 release all                        player at -16.65 0.00 20.00, Grounded
+  2307   38.450s  line 279 wait 0.9                           player at -16.65 0.00 20.00, Grounded
+  2361   39.350s  line 280 stop side_stop_sprint              player at -18.88 0.00 20.00, Grounded
        strip side_stop_sprint.png: 3 rows x 8, worst one-frame flash -0.2
-  2367   39.450s  line 286 level test_level.json (already open) player at -18.88 0.00 20.00, Grounded
-  2367   39.450s  line 287 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-  2368   39.467s  line 288 face 1 0                           player at -10.00 0.05 20.00, Airborne
-  2368   39.467s  line 289 camera 90 0.1 5                    player at -10.00 0.05 20.00, Airborne
-  2388   39.800s  line 290 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-  2388   39.800s  line 291 hold left                          player at -10.00 0.00 20.00, Grounded
-  2389   39.817s  line 292 wait 1.2                           player at -10.00 0.00 20.00, Grounded
-  2461   41.017s  line 293 record side_reverse every 3: cropped round the player (226x282 px) player at -15.82 0.00 20.00, Grounded
-  2461   41.017s  line 294 release all                        player at -15.82 0.00 20.00, Grounded
-  2461   41.017s  line 295 hold right                         player at -15.82 0.00 20.00, Grounded
-  2462   41.033s  line 296 wait 1.2                           player at -15.91 0.00 20.00, Grounded
-  2534   42.233s  line 297 stop side_reverse                  player at -13.05 0.00 20.00, Grounded
-       strip side_reverse.png: 3 rows x 8, worst one-frame flash 0.5
-  2534   42.233s  line 298 PASS player.Velocity.hlength > 4   player at -13.05 0.00 20.00, Grounded
-  2534   42.233s  line 299 release all                        player at -13.05 0.00 20.00, Grounded
+  2361   39.350s  line 281 level test_level.json (already open) player at -18.88 0.00 20.00, Grounded
+  2361   39.350s  line 282 at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+  2362   39.367s  line 283 face 1 0                           player at -10.00 0.05 20.00, Airborne
+  2362   39.367s  line 284 camera 90 0.1 5                    player at -10.00 0.05 20.00, Airborne
+  2382   39.700s  line 285 PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+  2382   39.700s  line 286 hold left                          player at -10.00 0.00 20.00, Grounded
+  2383   39.717s  line 287 wait 1.2                           player at -10.00 0.00 20.00, Grounded
+  2455   40.917s  line 288 record side_reverse every 3: cropped round the player (226x282 px) player at -15.82 0.00 20.00, Grounded
+  2455   40.917s  line 289 release all                        player at -15.82 0.00 20.00, Grounded
+  2455   40.917s  line 290 hold right                         player at -15.82 0.00 20.00, Grounded
+  2456   40.933s  line 291 wait 1.2                           player at -15.91 0.00 20.00, Grounded
+  2528   42.133s  line 292 stop side_reverse                  player at -13.05 0.00 20.00, Grounded
+       strip side_reverse.png: 3 rows x 8, worst one-frame flash -0.5
+  2528   42.133s  line 293 PASS player.Velocity.hlength > 4   player at -13.05 0.00 20.00, Grounded
+  2528   42.133s  line 294 release all                        player at -13.05 0.00 20.00, Grounded
 
-Expectations: 68 passed, 0 failed.
+Expectations: 60 passed, 0 failed.
 Done.
