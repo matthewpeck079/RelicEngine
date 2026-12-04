@@ -10,20 +10,20 @@ Scenario physics_props.txt
     52    0.867s  line 10  record push every 3: cropped round the player (182x227 px) player at 36.00 0.00 63.20, Grounded
     52    0.867s  line 11  trace push                         player at 36.00 0.00 63.20, Grounded
     52    0.867s  line 12  hold forward                       player at 36.00 0.00 63.20, Grounded
-    53    0.883s  line 13  wait 2.5                           player at 36.01 0.00 63.20, Grounded
-   203    3.383s  line 14  release all                        player at 40.48 0.00 63.20, Grounded
-   203    3.383s  line 15  stop push, push                    player at 40.48 0.00 63.20, Grounded
+    53    0.883s  line 13  wait 2.5                           player at 36.00 0.00 63.20, Grounded
+   203    3.383s  line 14  release all                        player at 40.00 0.00 63.20, Grounded
+   203    3.383s  line 15  stop push, push                    player at 40.00 0.00 63.20, Grounded
        strip push.png: 7 rows x 8
        trace push.csv: 151 frames. Grounded 2.52s
-       peak 0.00 m above the start, airborne 0.00s, moved 4.47 m across, top speed 6.07 m/s, ended 0 m up
-   203    3.383s  line 16  get game.props.FarthestMoved = 3.8195 player at 40.48 0.00 63.20, Grounded
-   203    3.383s  line 17  PASS game.props.FarthestMoved > 0.5 player at 40.48 0.00 63.20, Grounded
-   203    3.383s  line 18  PASS player.Position.Y < 0.3       player at 40.48 0.00 63.20, Grounded
-   203    3.383s  line 19  wait 4                             player at 40.48 0.00 63.20, Grounded
-   443    7.383s  line 20  get game.props.AwakeCount = 0      player at 40.48 0.00 63.20, Grounded
-   443    7.383s  line 21  PASS game.props.AwakeCount == 0    player at 40.48 0.00 63.20, Grounded
-   443    7.383s  line 22  events push_events: 3 (2 state, 1 pushed) player at 40.48 0.00 63.20, Grounded
-   443    7.383s  line 23  shot camp_after                    player at 40.48 0.00 63.20, Grounded
+       peak 0.00 m above the start, airborne 0.00s, moved 3.99 m across, top speed 4.07 m/s, ended 0 m up
+   203    3.383s  line 16  get game.props.FarthestMoved = 3.5443 player at 40.00 0.00 63.20, Grounded
+   203    3.383s  line 17  PASS game.props.FarthestMoved > 0.5 player at 40.00 0.00 63.20, Grounded
+   203    3.383s  line 18  PASS player.Position.Y < 0.3       player at 40.00 0.00 63.20, Grounded
+   203    3.383s  line 19  wait 4                             player at 40.00 0.00 63.20, Grounded
+   443    7.383s  line 20  get game.props.AwakeCount = 0      player at 40.15 0.00 63.20, Grounded
+   443    7.383s  line 21  PASS game.props.AwakeCount == 0    player at 40.15 0.00 63.20, Grounded
+   443    7.383s  line 22  events push_events: 3 (2 state, 1 pushed) player at 40.15 0.00 63.20, Grounded
+   443    7.383s  line 23  shot camp_after                    player at 40.15 0.00 63.20, Grounded
 
 Expectations: 5 passed, 0 failed.
 Done.

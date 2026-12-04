@@ -6,7 +6,7 @@ Scenario ledge_grab_standing.txt
     32    0.533s  line 7   camera 0                           player at 9.00 0.05 -66.00, Airborne
     52    0.867s  line 8   wait 0.3                           player at 9.00 0.00 -66.00, Grounded
     70    1.167s  line 9   hold forward                       player at 9.00 0.00 -66.00, Grounded
-    71    1.183s  line 10  wait 1.0                           player at 9.00 0.00 -66.01, Grounded
+    71    1.183s  line 10  wait 1.0                           player at 9.00 0.00 -66.00, Grounded
    131    2.183s  line 11  release all                        player at 9.00 0.00 -69.65, Grounded
    131    2.183s  line 12  wait 0.3                           player at 9.00 0.00 -69.65, Grounded
    149    2.483s  line 13  PASS player.Position.Z < -69.5     player at 9.00 0.00 -69.65, Grounded

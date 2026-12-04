@@ -243,6 +243,7 @@ public sealed unsafe class FullBody
     float phase, idleT, loopT, airT, landT = -1f;
     bool wasGrounded = true, jumped;
     string clip = "";
+    float gaitSpeed;   // the speed the gait was last drawn at
     float hipsY, headPitch, headSide;
     internal string Clip => clip;
     internal string Layer => layer;
@@ -310,11 +311,14 @@ public sealed unsafe class FullBody
         Add(gait[0].Name, idleT, true, w[0]);
         for (int i = 1; i < gait.Length; i++)
             if (d.Clips.TryGetValue(gait[i].Name, out int a)) Add(gait[i].Name, phase * Length(a), true, w[i]);
-        // The body answers the stick at once (standing to a 6 m/s jog in 0.08 s), which snapped the legs from standing
-        // to full stride in four frames, and back on a stop: a change of gait eases across like any change of motion.
+        // A speed that snaps (a walker that starts at full pace, a run stopped by a wall) would snap the legs from standing
+        // to full stride in a frame or two: that change of gait eases across like any change of motion. A speed that
+        // builds and runs down (the player's momentum) already walks through the gaits, and a fade over it only smeared.
         string now = gait[w[hi] >= 0.5f ? hi : hi - 1].Name;
-        if (now != clip && clip != "") { Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f; }
+        bool snapped = dt > 0f && MathF.Abs(speed - gaitSpeed) > 30f * dt;
+        if (now != clip && clip != "" && snapped) { Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f; }
         clip = now;
+        if (dt > 0f) gaitSpeed = speed;
     }
 
     /// <summary>The blend becomes the pose (cross-faded from the last one if the clip just changed); draw it.</summary>

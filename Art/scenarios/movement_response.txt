@@ -1,5 +1,6 @@
 # Movement that answers the stick (on the test level, which doesn't change under us):
-#  1. Stopping from a sprint takes a short step, not a metre of ice (GroundDeceleration 50; it was 30).
+#  1. Stopping from a sprint runs down over a few steps, about 0.6 s and 2.3 m, as a real body does (the user asked for
+#     momentum; it stopped dead in 0.12 s at GroundDeceleration 60). movement_momentum measures every start and stop.
 #  2. With the body facing the view, the stick changes direction at once instead of the run swinging round in a
 #     wide arc (that read as drifting sideways); the speed eases between run, strafe and back-up with the angle.
 #  3. A jump pressed during a hard-landing stumble comes out when the stumble ends (it used to be eaten).
@@ -17,7 +18,9 @@ wait 1.2
 expect player.Velocity.hlength ~ 7.8 0.1
 release all
 wait 0.2
-expect player.Velocity.hlength < 0.05
+expect player.Velocity.hlength > 3                # still running down
+wait 0.45
+expect player.Velocity.hlength < 0.05             # stopped by 0.65 s
 wait 0.3
 
 # 2: running forward, then hard right: within 0.15 s it's going right, with no wide arc

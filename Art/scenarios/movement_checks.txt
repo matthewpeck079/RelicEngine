@@ -23,6 +23,6 @@ expect player.State == Airborne
 waituntil player.State == Grounded 2
 
 release all
-wait 0.6
-expect player.Velocity.hlength < 0.1          # stops when the keys are let go
+wait 0.8
+expect player.Velocity.hlength < 0.1          # stops when the keys are let go (running down from the sprint: ~0.6 s)
 expect player.State == Grounded

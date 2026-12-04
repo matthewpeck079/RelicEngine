@@ -7,58 +7,58 @@ Scenario move_camera_port.txt
     52    0.867s  line 15  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
     52    0.867s  line 16  trace jog                          player at -10.00 0.00 20.00, Grounded
     52    0.867s  line 17  hold forward                       player at -10.00 0.00 20.00, Grounded
-    53    0.883s  line 18  wait 1                             player at -9.99 0.00 20.00, Grounded
-   113    1.883s  line 19  PASS player.Velocity.hlength ~ 6.07 player at -4.11 0.00 20.00, Grounded
-   113    1.883s  line 20  release all                        player at -4.11 0.00 20.00, Grounded
-   113    1.883s  line 21  stop jog                           player at -4.11 0.00 20.00, Grounded
+    53    0.883s  line 18  wait 1                             player at -10.00 0.00 20.00, Grounded
+   113    1.883s  line 19  PASS player.Velocity.hlength ~ 6.07 player at -5.40 0.00 20.00, Grounded
+   113    1.883s  line 20  release all                        player at -5.40 0.00 20.00, Grounded
+   113    1.883s  line 21  stop jog                           player at -5.40 0.00 20.00, Grounded
        trace jog.csv: 61 frames. Grounded 1.02s
-       peak 0.00 m above the start, airborne 0.00s, moved 5.88 m across, top speed 6.07 m/s, ended 0 m up
-   113    1.883s  line 22  wait 1                             player at -4.11 0.00 20.00, Grounded
+       peak 0.00 m above the start, airborne 0.00s, moved 4.60 m across, top speed 6.07 m/s, ended 0 m up
+   113    1.883s  line 22  wait 1                             player at -5.40 0.00 20.00, Grounded
    173    2.883s  line 23  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
    177    2.950s  line 24  PASS waituntil player.State == Grounded: 3 frames player at -10.00 0.00 20.00, Grounded
    177    2.950s  line 25  press walktoggle                   player at -10.00 0.00 20.00, Grounded
    178    2.967s  line 26  wait 0.1                           player at -10.00 0.00 20.00, Grounded
    184    3.067s  line 27  hold forward                       player at -10.00 0.00 20.00, Grounded
-   185    3.083s  line 28  wait 1                             player at -9.99 0.00 20.00, Grounded
-   245    4.083s  line 29  PASS player.Velocity.hlength ~ 1.79 player at -8.20 0.00 20.00, Grounded
-   245    4.083s  line 30  release all                        player at -8.20 0.00 20.00, Grounded
-   245    4.083s  line 31  press walktoggle                   player at -8.20 0.00 20.00, Grounded
-   246    4.100s  line 32  wait 0.5                           player at -8.18 0.00 20.00, Grounded
+   185    3.083s  line 28  wait 1                             player at -10.00 0.00 20.00, Grounded
+   245    4.083s  line 29  PASS player.Velocity.hlength ~ 1.79 player at -8.29 0.00 20.00, Grounded
+   245    4.083s  line 30  release all                        player at -8.29 0.00 20.00, Grounded
+   245    4.083s  line 31  press walktoggle                   player at -8.29 0.00 20.00, Grounded
+   246    4.100s  line 32  wait 0.5                           player at -8.26 0.00 20.00, Grounded
    276    4.600s  line 35  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
    277    4.617s  line 36  face 1 0                           player at -10.00 0.05 20.00, Airborne
    280    4.667s  line 37  PASS waituntil player.State == Grounded: 3 frames player at -10.00 0.00 20.00, Grounded
    280    4.667s  line 38  hold forward                       player at -10.00 0.00 20.00, Grounded
-   281    4.683s  line 39  wait 0.1                           player at -9.99 0.00 20.00, Grounded
-   287    4.783s  line 40  release all                        player at -9.57 0.00 20.00, Grounded
-   287    4.783s  line 41  wait 0.5                           player at -9.57 0.00 20.00, Grounded
-   317    5.283s  line 42  PASS player.Velocity.hlength < 0.05 player at -9.29 0.00 20.00, Grounded
-   317    5.283s  line 43  PASS player.Position.X < -9.0      player at -9.29 0.00 20.00, Grounded
-   317    5.283s  line 45  set TapDistance 0 -> 3.57          player at -9.29 0.00 20.00, Grounded
+   281    4.683s  line 39  wait 0.1                           player at -10.00 0.00 20.00, Grounded
+   287    4.783s  line 40  release all                        player at -9.90 0.00 20.00, Grounded
+   287    4.783s  line 41  wait 0.5                           player at -9.90 0.00 20.00, Grounded
+   317    5.283s  line 42  PASS player.Velocity.hlength < 0.05 player at -9.82 0.00 20.00, Grounded
+   317    5.283s  line 43  PASS player.Position.X < -9.0      player at -9.82 0.00 20.00, Grounded
+   317    5.283s  line 45  set TapDistance 0 -> 3.57          player at -9.82 0.00 20.00, Grounded
    317    5.283s  line 46  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
    318    5.300s  line 47  face 1 0                           player at -10.00 0.05 20.00, Airborne
    321    5.350s  line 48  PASS waituntil player.State == Grounded: 3 frames player at -10.00 0.00 20.00, Grounded
    321    5.350s  line 49  trace tap                          player at -10.00 0.00 20.00, Grounded
    321    5.350s  line 50  hold forward                       player at -10.00 0.00 20.00, Grounded
-   322    5.367s  line 51  wait 0.05                          player at -9.99 0.00 20.00, Grounded
-   325    5.417s  line 52  release all                        player at -9.85 0.00 20.00, Grounded
-   325    5.417s  line 53  wait 1.5                           player at -9.85 0.00 20.00, Grounded
-   415    6.917s  line 54  PASS player.Velocity.hlength < 0.05 player at -6.11 0.00 20.00, Grounded
-   415    6.917s  line 55  PASS player.Position.X > -6.43     player at -6.11 0.00 20.00, Grounded
-   415    6.917s  line 56  PASS player.Position.X < -5.8      player at -6.11 0.00 20.00, Grounded
-   415    6.917s  line 57  stop tap                           player at -6.11 0.00 20.00, Grounded
+   322    5.367s  line 51  wait 0.05                          player at -10.00 0.00 20.00, Grounded
+   325    5.417s  line 52  release all                        player at -9.97 0.00 20.00, Grounded
+   325    5.417s  line 53  wait 1.5                           player at -9.97 0.00 20.00, Grounded
+   415    6.917s  line 54  PASS player.Velocity.hlength < 0.05 player at -5.07 0.00 20.00, Grounded
+   415    6.917s  line 55  PASS player.Position.X > -6.43     player at -5.07 0.00 20.00, Grounded
+   415    6.917s  line 56  PASS player.Position.X < -4.9      player at -5.07 0.00 20.00, Grounded
+   415    6.917s  line 57  stop tap                           player at -5.07 0.00 20.00, Grounded
        trace tap.csv: 94 frames. Grounded 1.57s
-       peak 0.00 m above the start, airborne 0.00s, moved 3.88 m across, top speed 6.07 m/s, ended 0 m up
+       peak 0.00 m above the start, airborne 0.00s, moved 4.93 m across, top speed 6.07 m/s, ended 0 m up
    415    6.917s  line 59  at 0 2.55 -3.8                     player at 0.00 2.55 -3.80, Airborne
    416    6.933s  line 60  face 0 1                           player at 0.00 2.55 -3.80, Airborne
    416    6.933s  line 61  camera 0 0.105 3.21                player at 0.00 2.55 -3.80, Airborne
    436    7.267s  line 62  PASS waituntil player.State == Grounded: 0 frames player at 0.00 2.50 -3.80, Grounded
    436    7.267s  line 63  hold forward                       player at 0.00 2.50 -3.80, Grounded
-   437    7.283s  line 64  wait 0.05                          player at -0.00 2.50 -3.79, Grounded
-   440    7.333s  line 65  release all                        player at -0.00 2.50 -3.65, Grounded
-   440    7.333s  line 66  wait 1.5                           player at -0.00 2.50 -3.65, Grounded
-   530    8.833s  line 67  PASS player.State == Grounded      player at -0.00 2.50 -3.53, Grounded
-   530    8.833s  line 68  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.53, Grounded
-   530    8.833s  line 69  PASS player.Position.Z < -3.3      player at -0.00 2.50 -3.53, Grounded
+   437    7.283s  line 64  wait 0.05                          player at -0.00 2.50 -3.80, Grounded
+   440    7.333s  line 65  release all                        player at -0.00 2.50 -3.77, Grounded
+   440    7.333s  line 66  wait 1.5                           player at -0.00 2.50 -3.77, Grounded
+   530    8.833s  line 67  PASS player.State == Grounded      player at -0.00 2.50 -3.74, Grounded
+   530    8.833s  line 68  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.74, Grounded
+   530    8.833s  line 69  PASS player.Position.Z < -3.3      player at -0.00 2.50 -3.74, Grounded
    530    8.833s  line 72  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
    531    8.850s  line 73  face 1 0                           player at -10.00 0.05 20.00, Airborne
    531    8.850s  line 74  camera 0 0.105 3.21                player at -10.00 0.05 20.00, Airborne
@@ -96,9 +96,9 @@ Scenario move_camera_port.txt
   1017   16.950s  line 110 at 0 0.05 -1.4                     player at 0.00 0.05 -1.40, Airborne
   1018   16.967s  line 111 face 0 -1                          player at 0.00 0.05 -1.40, Airborne
   1018   16.967s  line 112 camera 0 0.2 5                     player at 0.00 0.05 -1.40, Airborne
-  1038   17.300s  line 113 PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -1.41, Grounded
-  1038   17.300s  line 114 hold forward                       player at 0.00 0.00 -1.41, Grounded
-  1039   17.317s  line 115 press jump                         player at -0.00 0.00 -1.43, Grounded
+  1038   17.300s  line 113 PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -1.42, Grounded
+  1038   17.300s  line 114 hold forward                       player at 0.00 0.00 -1.42, Grounded
+  1039   17.317s  line 115 press jump                         player at -0.00 0.00 -1.42, Grounded
   1051   17.517s  line 116 PASS waituntil player.State == Hanging: 11 frames player at -0.00 0.80 -2.35, Hanging
   1051   17.517s  line 117 release all                        player at -0.00 0.80 -2.35, Hanging
   1051   17.517s  line 118 wait 1                             player at -0.00 0.80 -2.35, Hanging

@@ -41,7 +41,7 @@ release all
 wait 0.5
 expect player.Velocity.hlength < 0.05
 expect player.Position.X < -9.0
-# ...and with TapDistance on, a tap carries 3.57 m and stops
+# ...and with TapDistance on, a tap carries 3.57 m, then runs down like any stop from the jog (about 1.4 m more)
 set TapDistance 3.57
 at -10 0.05 20
 face 1 0
@@ -53,7 +53,7 @@ release all
 wait 1.5
 expect player.Velocity.hlength < 0.05
 expect player.Position.X > -6.43
-expect player.Position.X < -5.8
+expect player.Position.X < -4.9
 stop
 # ...but not over the edge of the 2.5 m cliff step 0.8 m ahead
 at 0 2.55 -3.8

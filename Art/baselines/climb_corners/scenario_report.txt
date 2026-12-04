@@ -53,29 +53,29 @@ Scenario climb_corners.txt
    451    7.517s  line 55  camera 0                           player at 4.00 0.05 2.00, Airborne
    471    7.850s  line 56  wait 0.3                           player at 4.00 0.00 2.00, Grounded
    489    8.150s  line 57  hold forward                       player at 4.00 0.00 2.00, Grounded
-   490    8.167s  line 58  press jump                         player at 4.00 0.00 1.99, Grounded
-   503    8.383s  line 59  waitfor Hanging: 12 frames         player at 4.00 1.30 0.65, Hanging
-   503    8.383s  line 60  release all                        player at 4.00 1.30 0.65, Hanging
-   503    8.383s  line 61  PASS player.Position.X ~ 4.0       player at 4.00 1.30 0.65, Hanging
-   503    8.383s  line 62  press jump                         player at 4.00 1.30 0.65, Hanging
-   552    9.200s  line 63  PASS waituntil player.State == Grounded: 48 frames player at 3.90 3.00 -0.46, Grounded
-   552    9.200s  line 64  PASS player.Position.Y ~ 3.0       player at 3.90 3.00 -0.46, Grounded
-   552    9.200s  line 65  PASS player.Position.X ~ 3.9       player at 3.90 3.00 -0.46, Grounded
-   552    9.200s  line 66  shot climb_past_post               player at 3.90 3.00 -0.46, Grounded
-   552    9.200s  line 70  at 3.0 0.05 2.0                    player at 3.00 0.05 2.00, Airborne
-   553    9.217s  line 71  face 0 -1                          player at 3.00 0.05 2.00, Airborne
-   553    9.217s  line 72  camera 0                           player at 3.00 0.05 2.00, Airborne
-   573    9.550s  line 73  wait 0.3                           player at 3.00 0.00 2.00, Grounded
-   591    9.850s  line 74  hold forward                       player at 3.00 0.00 2.00, Grounded
-   592    9.867s  line 75  press jump                         player at 3.00 0.00 1.99, Grounded
-   605   10.083s  line 76  waitfor Hanging: 12 frames         player at 3.00 1.30 0.65, Hanging
-   605   10.083s  line 77  release all                        player at 3.00 1.30 0.65, Hanging
-   605   10.083s  line 78  wait 0.3                           player at 3.00 1.30 0.65, Hanging
-   623   10.383s  line 79  press drop                         player at 3.00 1.30 0.65, Hanging
-   624   10.400s  line 80  wait 1.0                           player at 3.00 1.30 0.66, Airborne
-   684   11.400s  line 81  PASS player.State == Grounded      player at 3.00 0.00 0.86, Grounded
-   684   11.400s  line 82  PASS player.Position.Y ~ 0         player at 3.00 0.00 0.86, Grounded
-   684   11.400s  line 83  PASS player.Position.Z > 0.7       player at 3.00 0.00 0.86, Grounded
+   490    8.167s  line 58  press jump                         player at 4.00 0.00 2.00, Grounded
+   504    8.400s  line 59  waitfor Hanging: 13 frames         player at 4.00 1.30 0.65, Hanging
+   504    8.400s  line 60  release all                        player at 4.00 1.30 0.65, Hanging
+   504    8.400s  line 61  PASS player.Position.X ~ 4.0       player at 4.00 1.30 0.65, Hanging
+   504    8.400s  line 62  press jump                         player at 4.00 1.30 0.65, Hanging
+   553    9.217s  line 63  PASS waituntil player.State == Grounded: 48 frames player at 3.90 3.00 -0.46, Grounded
+   553    9.217s  line 64  PASS player.Position.Y ~ 3.0       player at 3.90 3.00 -0.46, Grounded
+   553    9.217s  line 65  PASS player.Position.X ~ 3.9       player at 3.90 3.00 -0.46, Grounded
+   553    9.217s  line 66  shot climb_past_post               player at 3.90 3.00 -0.46, Grounded
+   553    9.217s  line 70  at 3.0 0.05 2.0                    player at 3.00 0.05 2.00, Airborne
+   554    9.233s  line 71  face 0 -1                          player at 3.00 0.05 2.00, Airborne
+   554    9.233s  line 72  camera 0                           player at 3.00 0.05 2.00, Airborne
+   574    9.567s  line 73  wait 0.3                           player at 3.00 0.00 2.00, Grounded
+   592    9.867s  line 74  hold forward                       player at 3.00 0.00 2.00, Grounded
+   593    9.883s  line 75  press jump                         player at 3.00 0.00 2.00, Grounded
+   607   10.117s  line 76  waitfor Hanging: 13 frames         player at 3.00 1.30 0.65, Hanging
+   607   10.117s  line 77  release all                        player at 3.00 1.30 0.65, Hanging
+   607   10.117s  line 78  wait 0.3                           player at 3.00 1.30 0.65, Hanging
+   625   10.417s  line 79  press drop                         player at 3.00 1.30 0.65, Hanging
+   626   10.433s  line 80  wait 1.0                           player at 3.00 1.30 0.66, Airborne
+   686   11.433s  line 81  PASS player.State == Grounded      player at 3.00 0.00 0.87, Grounded
+   686   11.433s  line 82  PASS player.Position.Y ~ 0         player at 3.00 0.00 0.87, Grounded
+   686   11.433s  line 83  PASS player.Position.Z > 0.7       player at 3.00 0.00 0.87, Grounded
 
 Expectations: 20 passed, 0 failed.
 Done.
