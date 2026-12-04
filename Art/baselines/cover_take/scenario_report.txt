@@ -49,12 +49,12 @@ Scenario cover_take.txt
    327    5.450s  line 60  wait 0.15                          player at -71.15 0.00 -9.79, Grounded
    336    5.600s  line 61  PASS player.InCover == True        player at -71.15 0.00 -9.79, Grounded
    336    5.600s  line 62  wait 0.2                           player at -71.15 0.00 -9.79, Grounded
-   348    5.800s  line 63  PASS player.InCover == False       player at -70.68 0.00 -9.79, Grounded
-   348    5.800s  line 64  wait 0.5                           player at -70.68 0.00 -9.79, Grounded
-   378    6.300s  line 65  release all                        player at -68.53 0.00 -9.79, Grounded
-   378    6.300s  line 66  PASS player.Position.X > -70.5     player at -68.53 0.00 -9.79, Grounded
-   378    6.300s  line 69  hold forward                       player at -68.53 0.00 -9.79, Grounded
-   379    6.317s  line 70  wait 1                             player at -68.47 0.00 -9.79, Grounded
+   348    5.800s  line 63  PASS player.InCover == False       player at -71.01 0.00 -9.79, Grounded
+   348    5.800s  line 64  wait 0.5                           player at -71.01 0.00 -9.79, Grounded
+   378    6.300s  line 65  release all                        player at -69.12 0.00 -9.79, Grounded
+   378    6.300s  line 66  PASS player.Position.X > -70.5     player at -69.12 0.00 -9.79, Grounded
+   378    6.300s  line 69  hold forward                       player at -69.12 0.00 -9.79, Grounded
+   379    6.317s  line 70  wait 1                             player at -69.05 0.00 -9.79, Grounded
    439    7.317s  line 71  release all                        player at -71.25 0.00 -9.79, Grounded
    439    7.317s  line 72  wait 0.2                           player at -71.25 0.00 -9.79, Grounded
    451    7.517s  line 73  PASS player.CoverAvailable == True player at -71.25 0.00 -9.79, Grounded

@@ -51,14 +51,14 @@ Scenario landing_legs.txt
    189    3.150s  line 68  face 1 0                           player at 0.00 0.05 8.00, Airborne
    189    3.150s  line 69  wait 0.5                           player at 0.00 0.05 8.00, Airborne
    219    3.650s  line 70  hold forward                       player at 0.00 0.00 8.00, Grounded
-   220    3.667s  line 71  hold run                           player at 0.01 0.00 8.00, Grounded
-   221    3.683s  line 72  wait 0.6                           player at 0.04 0.00 8.00, Grounded
-   257    4.283s  line 73  PASS player.rig.bodyUp.X < 0.3     player at 4.47 0.00 8.00, Grounded
-   257    4.283s  line 74  press jump                         player at 4.47 0.00 8.00, Grounded
-   258    4.300s  line 75  wait 0.15                          player at 4.67 0.13 8.00, Airborne
-   267    4.450s  line 76  PASS player.rig.bodyUp.X < 0.22    player at 6.54 0.95 8.00, Airborne
-   267    4.450s  line 77  shot running_leap                  player at 6.54 0.95 8.00, Airborne
-   267    4.450s  line 78  release all                        player at 6.54 0.95 8.00, Airborne
+   220    3.667s  line 71  hold run                           player at 0.00 0.00 8.00, Grounded
+   221    3.683s  line 72  wait 1.0                           player at 0.01 0.00 8.00, Grounded
+   281    4.683s  line 73  PASS player.rig.bodyUp.X < 0.3     player at 5.22 0.00 8.00, Grounded
+   281    4.683s  line 74  press jump                         player at 5.22 0.00 8.00, Grounded
+   282    4.700s  line 75  wait 0.15                          player at 5.43 0.13 8.00, Airborne
+   291    4.850s  line 76  PASS player.rig.bodyUp.X < 0.22    player at 7.29 0.95 8.00, Airborne
+   291    4.850s  line 77  shot running_leap                  player at 7.29 0.95 8.00, Airborne
+   291    4.850s  line 78  release all                        player at 7.29 0.95 8.00, Airborne
 
 Expectations: 27 passed, 0 failed.
 Done.

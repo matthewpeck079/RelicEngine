@@ -105,13 +105,18 @@ public static class GameSettings
     public static float TapDistance = 0f;            // off. Above 0, a tap of a move key carries you at least this far, never over an edge (the Roblox game: 3.57 m; here a 0.1 s tap then ran 3.9 m: no small steps)...
     public static float TapTime = 1.5f;              // ...given up after this long (something in the way)
     public static float RunSpeed = 7.8f;             // Shift: sprint
-    public static float GroundAcceleration = 60f;      // speeding up (30 and 40 felt sluggish and heavy off the mark)
-    public static float GroundDeceleration = 60f;      // slowing down / stopping (30 slid a metre after a sprint: icy)
+    // Real momentum (the user: "you take longer to slow down... you start at a slight step and start jogging"; 60 and 60
+    // snapped to the jog in 0.08 s and stopped in 0.12 s): a strong first push that tapers, 0.6 s to the jog, 0.9 s to the sprint...
+    public static float GroundAcceleration = 14.2f;    // m/s² off the mark...
+    public static float AccelerationFalloff = 1.2f;    // ...less this much per m/s you're already going
+    public static float GroundDeceleration = 13.5f;    // letting go: 0.45 s and 1.4 m from the jog, 0.58 s and 2.3 m from the sprint, 0.13 s from the walk
+    public static float EdgeBrake = 60f;               // ...but a drop ahead with the keys let go stops you this hard, short of it
+    public static float AirAcceleration = 30f;         // steering in the air (m/s²), apart from the ground's push (so jumps aren't locked in)
     public static float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
     public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
-    public static float PivotAngle = 130f;             // reversing more sharply than this at speed skids to a stop first
-    public static float PivotDeceleration = 55f;
-    public static float AirControl = 0.5f;             // fraction of ground acceleration while airborne: you can steer, never jump further (0.22 felt locked in)
+    public static float PivotAngle = 130f;             // reversing more sharply than this at speed brakes to a stop first...
+    public static float PivotDeceleration = 17.3f;     // ...this hard (0.35 s to shed the jog), then pushes off the other way
+    public static float AirControl = 0.5f;             // a standing jump drifts up to this fraction of the ground pace: you can steer, never jump further
     public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)
     public static float RunJumpBoost = 1.25f;          // running jumps launch forward this much faster (keeps the 6.3 m running jump now there's no apex hang)
     public static float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height

@@ -246,6 +246,7 @@ public sealed partial class Player : Entity
     Vector3? tapFrom;           // where the current push of the move keys started (a tap carries TapDistance from here)
     Vector3 tapWish;
     float tapIdle;
+    float takeoffSpeed;         // the ground pace a jump left at (it lands back at no more than this)
 
     // ---------------------------------------------------------------- physics
 
@@ -302,7 +303,7 @@ public sealed partial class Player : Entity
         var planar = new Vector3(Velocity.X, 0f, Velocity.Z);
         Vector3 accel = State is PlayerState.Grounded ? (planar - lastPlanarVelocity) / MathF.Max(dt, 1e-4f) : Vector3.Zero;
         lastPlanarVelocity = planar;
-        Vector3 targetLean = accel / GameSettings.GroundAcceleration * GameSettings.LeanAmount;
+        Vector3 targetLean = accel / 60f * GameSettings.LeanAmount;   // full lean at 60 m/s² (the stick body's lean, as it was)
         if (targetLean.Length() > GameSettings.LeanAmount) targetLean = Vector3.Normalize(targetLean) * GameSettings.LeanAmount;
         lean = Vector3.Lerp(lean, targetLean, MathUtil.Damp(10f, dt));
 
@@ -362,6 +363,23 @@ public sealed partial class Player : Entity
         return wish.LengthSquared() > 1f ? Vector3.Normalize(wish) : wish;
     }
 
+    /// <summary>How hard to brake, sliding along dir at speed without pushing (keys let go, or braking out of a reversal),
+    /// so the slide never carries you over a drop: the normal rate, EdgeBrake with a drop within stopping distance, or
+    /// enough to stop at once right at the lip.</summary>
+    float CoastBrake(Vector3 dir, float speed, float rate, float dt)
+    {
+        if (DropAhead(dir, speed * dt + 0.05f)) return speed / dt;
+        return DropAhead(dir, 0.2f + speed * speed / (2f * GameSettings.EdgeBrake)) ? MathF.Max(rate, GameSettings.EdgeBrake) : rate;
+    }
+
+    /// <summary>The tap carry's drop ray: more than about 1.9 m down, this far ahead. A wall in the way is no drop.</summary>
+    bool DropAhead(Vector3 dir, float distance)
+    {
+        Vector3 knee = Position + new Vector3(0f, 0.5f, 0f);
+        if (world.Raycast(knee, dir, distance, out _, out _, static c => c.Solid)) return false;
+        return !world.Raycast(knee + dir * distance, -Vector3.UnitY, 2.36f, out _, out _, static c => c.Solid);
+    }
+
     void UpdateMovement(float dt)
     {
         bool grounded = State == PlayerState.Grounded;
@@ -404,35 +422,40 @@ public sealed partial class Player : Entity
 
         if (grounded)
         {
+            // Momentum, like a real body: the speed builds from a strong first push that tapers into the jog, and runs
+            // down over steps when you let go (longer from faster); the way you're going is a separate thing (below).
             if (wishAmount <= 0.01f)
             {
-                planar = MathUtil.MoveTowards(planar, Vector3.Zero, GameSettings.GroundDeceleration * dt);
-            }
-            else if (speed < 0.3f || IsAiming || GameSettings.FaceCamera)
-            {
-                // From a standstill, strafing while aiming, or with the body facing the view: head straight where the stick
-                // says. (Swinging the run round in arcs only suits facing where you run; with FaceCamera it read as drifting.)
-                float rate = IsAiming || speed < 0.3f ? GameSettings.GroundAcceleration : MathF.Max(GameSettings.GroundAcceleration, GameSettings.GroundDeceleration);
-                planar = MathUtil.MoveTowards(planar, wishDir * targetSpeed, rate * dt);
+                // Never coasts over a drop (keys let go; holding a direction over an edge still runs off it).
+                float rate = speed > 0.05f ? CoastBrake(planar / speed, speed, GameSettings.GroundDeceleration, dt) : GameSettings.GroundDeceleration;
+                planar = MathUtil.MoveTowards(planar, Vector3.Zero, rate * dt);
             }
             else
             {
-                Vector3 dir = planar / speed;
+                Vector3 dir = speed > 0.3f ? planar / speed : wishDir;
                 float angle = MathF.Acos(Math.Clamp(Vector3.Dot(dir, wishDir), -1f, 1f)) * 180f / MathF.PI;
                 if (angle > GameSettings.PivotAngle && (skidding || speed > GameSettings.WalkSpeed * 0.6f))
                 {
-                    // Sharp reversal at speed: skid to a stop, then go the other way.
+                    // Reversing (or a hard turn) at speed: brake along the old way, plant, then push off the new way from
+                    // a standstill (it used to flip round in 0.22 s).
                     pivoting = true;
-                    speed = MathF.Max(0f, speed - GameSettings.PivotDeceleration * dt);
+                    speed = MathF.Max(0f, speed - CoastBrake(dir, speed, GameSettings.PivotDeceleration, dt) * dt);   // (never over an edge)
                     planar = dir * speed;
                 }
                 else
                 {
-                    // Momentum: the run direction swings round (fast when slow, in arcs when running).
-                    float turnRate = MathUtil.Lerp(GameSettings.TurnSpeedSlow, GameSettings.TurnSpeedFast,
-                                                   Math.Clamp(speed / GameSettings.RunSpeed, 0f, 1f)) * MathF.PI / 180f;
-                    dir = RotateTowards(dir, wishDir, turnRate * dt);
-                    float rate = targetSpeed > speed ? GameSettings.GroundAcceleration : GameSettings.GroundDeceleration;
+                    // Steering: with the body facing the view (or aiming) it goes where the stick says at once (swinging
+                    // the run round in arcs read as drifting); facing where you run, it swings round (in arcs at a run).
+                    if (GameSettings.FaceCamera || IsAiming) dir = wishDir;
+                    else
+                    {
+                        float turnRate = MathUtil.Lerp(GameSettings.TurnSpeedSlow, GameSettings.TurnSpeedFast,
+                                                       Math.Clamp(speed / GameSettings.RunSpeed, 0f, 1f)) * MathF.PI / 180f;
+                        dir = RotateTowards(dir, wishDir, turnRate * dt);
+                    }
+                    float rate = targetSpeed > speed
+                        ? MathF.Max(GameSettings.GroundAcceleration - GameSettings.AccelerationFalloff * speed, 2f)
+                        : GameSettings.GroundDeceleration;
                     speed = MathUtil.MoveTowardsF(speed, targetSpeed, rate * dt);
                     planar = dir * speed;
                 }
@@ -447,7 +470,7 @@ public sealed partial class Player : Entity
             // In the air you can steer, keeping the speed you jumped with; from a standing jump you can only drift (up to
             // AirControl of the ground pace), so steering never carries a jump further than before.
             planar = MathUtil.MoveTowards(planar, wishDir * MathF.Max(speed, targetSpeed * GameSettings.AirControl),
-                                          GameSettings.GroundAcceleration * GameSettings.AirControl * dt);
+                                          GameSettings.AirAcceleration * dt);
         }
         else
         {
@@ -473,7 +496,9 @@ public sealed partial class Player : Entity
         }
         else if (leapTimer <= 0f || grounded)
         {
-            Vector3 look = pivoting || planar.LengthSquared() < 0.25f ? wishDir : Vector3.Normalize(planar);
+            // (Braking out of a reversal faces the way it's still going: turned to the stick, it stepped forward while
+            // sliding backward. It turns once it's down to a walk.)
+            Vector3 look = planar.LengthSquared() < 0.25f ? wishDir : Vector3.Normalize(planar);
             if (look.LengthSquared() > 0.001f)
             {
                 float targetYaw = MathF.Atan2(look.X, look.Z);
@@ -489,6 +514,7 @@ public sealed partial class Player : Entity
         {
             Velocity.Y = GameSettings.JumpVelocity;
             float carry = GameSettings.JumpCarry * (runHeld && speed > GameSettings.WalkSpeed ? GameSettings.RunJumpBoost : 1f);
+            takeoffSpeed = new Vector2(Velocity.X, Velocity.Z).Length();
             Velocity.X *= carry;
             Velocity.Z *= carry;
             jumpBufferTimer = 0f;
@@ -531,6 +557,14 @@ public sealed partial class Player : Entity
             {
                 LastJumpDistance = new Vector2(Position.X - t0.X, Position.Z - t0.Z).Length();
                 takeoff = null;
+                // The jump's extra carry (JumpCarry, RunJumpBoost) is for the air: the feet land at the pace they left at
+                // (a 7.8 m/s sprint jump flies at 12.4 and, with momentum on the ground, slid 5 m on after landing).
+                float keep = MathF.Max(takeoffSpeed, GameSettings.RunSpeed * GameSettings.AirControl);   // (or a standing jump's drift)
+                if (landSpeed > keep)
+                {
+                    Velocity.X *= keep / landSpeed;
+                    Velocity.Z *= keep / landSpeed;
+                }
             }
             if (State == PlayerState.Airborne && fallSpeed > GameSettings.LandingSoftSpeed && landSpeed > GameSettings.RollSpeed)
             {

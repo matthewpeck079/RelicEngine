@@ -306,7 +306,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PlayerHeight, PostProcessing
 - used by: Editor/ModelViewer.cs, Editor/PlaySession.cs, Editor/ReplayRunner.cs, Game/LedgeLips.cs, Program.cs
 
-### Editor/SelfTest.cs (1109 lines)
+### Editor/SelfTest.cs (1110 lines)
 - class **SelfTest**: "RelicEditor.exe --selftest folder": in a hidden window, builds a level from nothing in the editor (with the same Add pictures and property switches a person uses), presses Play, then walks the player through every story piece and writes what worked to selftest_report.txt (plus pictures).
 - methods: Attach
 - settings: AmmoPickupAmount, HangHandHeight, KillPlaneY, LipDepth, LoadingScreenTime, PlayerMaxHealth, PlayerRadius, RunSpeed
@@ -454,7 +454,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
 
-### Game/FullBody.cs (1095 lines)
+### Game/FullBody.cs (1099 lines)
 - class **Model3**
 - methods: readonly, SideStepSpeed, Unstep, For, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
@@ -487,7 +487,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
-### Game/GameSettings.cs (450 lines)
+### Game/GameSettings.cs (455 lines)
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (72)
 
@@ -599,11 +599,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (961 lines)
+### Game/Player.cs (995 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
-- settings: AimMoveSpeed, AimTurnSharpness, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (70)
+- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, EdgeBrake, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, ... (73)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (46)
 
 ### Game/PlayerCover.cs (166 lines)
@@ -893,7 +893,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - **Foliage (painted bushes, ferns, grass: see Foliage.cs)**: FoliageCellSize, FoliagePushRadius, FoliageFadeFraction, FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, FoliageStiffness, FoliageDampingRatio, FoliageMaxBend, FoliagePushForce, FoliageDrag, FoliageShotKick, FoliageGustForce, FoliageGustSpeed, FoliageGustReach, FoliageGustGapMin, FoliageGustGapMax
 - **Ambience (levels with "ambience": "jungle" or "sea")**: AmbienceRadius, AmbienceLeaves, AmbienceButterflies, AmbienceWisps, AmbienceWispAlpha, AmbienceMotes, AmbienceFireflies, AmbienceFireflyHeight, AmbienceFireflySize, AmbienceFirstFlock, AmbienceFlockGapMin, AmbienceFlockGapMax, AmbienceBirdSpeed, AmbienceGulls
 - **Player body**: PlayerRadius, PlayerHeight
-- **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, GroundDeceleration, TurnSpeedSlow, TurnSpeedFast, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
+- **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
 - **Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter)**: AutoClamberHeight, ClamberHeight, VaultMaxDepth, ClamberMinDepth, VaultFaceDot, VaultReach, VaultReachPerSpeed, AutoReachWalk, AutoReachRun, AutoRunSpeed, AutoPushTime, AutoMinPush, VaultMinSpeed, VaultMaxSpeed, VaultClear, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDrop, ClamberTimeLow, ClamberTimeHigh, ClamberStandIn, LandingSoftSpeed, LandingHardSpeed, LandingMinTime, LandingMaxTime, LandingSpeedFactor, TurnSharpness, LeanAmount, JumpVelocity, JumpGravity, JumpCarry, Gravity, MaxFallSpeed, GroundStickVelocity, CoyoteTime, ApexFloat, ApexBand, LedgeAssist, LedgeAssistRange, RollSpeed, JumpBufferTime
 - **Climbing (ledges)**: LedgeGrabMinHeight, LedgeGrabMaxHeight, LedgeGrabReach, LedgeGrabMaxUpwardSpeed, HangHandHeight, LedgeEdgeMargin, ShimmySpeed, ShimmyAcceleration, ShimmyStepTolerance, StickThreshold, GrabSnapTime, ClimbUpTime, ClimbHoldTime, ClimbUpInset, LedgeRegrabCooldown, RegrabDelay, LedgeDropPush, LedgeHopRegrabDelay, LedgeLostRegrabDelay, SameLedgeBlock, ShakeOffPush, ShakeOffRegrab, CornerProbe, CornerTime
 - **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime

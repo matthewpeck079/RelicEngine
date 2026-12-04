@@ -926,11 +926,12 @@ public static class SelfTest
 
         // The reach ruler is true in the game: a block it calls "jump up" can be jumped onto
         ug.TestCameraFace(Vector3.UnitZ);
-        up2.TeleportTo(new Vector3(10f, 0.05f, -18.6f));
+        // (A jogging jump from just short of it: setting off takes 0.6 s and 2.1 m to reach the jog, so start that far back.)
+        up2.TeleportTo(new Vector3(10f, 0.05f, -20.2f));
         up2.FaceDirection(Vector3.UnitZ);
         yield return 5;
         Input.FakeDown.Add(GameActions.MoveForward);
-        yield return 6;
+        yield return 36;
         Input.FakePress(GameActions.Jump);
         for (int k = 0; k < 90 && !(up2.State == PlayerState.Grounded && up2.Position.Y > jumpBlock - 0.05f); k++) yield return 1;
         Input.FakeDown.Clear();
