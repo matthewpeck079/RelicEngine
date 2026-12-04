@@ -237,7 +237,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Add, ToString
 - used by: Editor/FuzzRunner.cs, Editor/ReplayRunner.cs
 
-### Editor/FlowBot.cs (383 lines)
+### Editor/FlowBot.cs (403 lines)
 - class **FlowField**: A flow field over the level, built the way the rats find the player in docs/pragmatic-game-developer-tips.md ("How do 300,000 rats find you?"): don't plan a path per agent; flood outward once from all the targets (multi-source Dijkstra), so every place to stand holds an arrow to the next place on the cheapest way to the nearest target.
 - class **FlowBot**: "--fuzz level.json --flowbot": a bot that plays the level purposefully by following a flow field (FlowField above): first to every treasure, glint and ammo pickup (all at once as targets, so it always heads for the nearest), then to ground it hasn't been on yet, and last to the exits.
 - enum **Phase**
@@ -263,12 +263,12 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Draw
 - used by: Editor/CodeMap.cs, Editor/EditorScene.cs
 
-### Editor/MapTool.cs (672 lines)
+### Editor/MapTool.cs (759 lines)
 - class **MapTool**: "--map  [--out folder]": a plan of the level for building it without guessing (Art/shots/map_ by default).
 - enum **How**: High: can't be reached, but it's well above anywhere that can (cliff and wall tops: scenery, not a mistake).
 - class **Grid**: Places to stand ("nodes"): the tops of solid things in each square of a grid over the level, with room for the player above.
-- methods: Prepare, Attach, MaxJump, MaxGrab, Centre, Position, NodeNear, NodeAt, Area, MoveBetween, Surfaces, Analyse
-- settings: ApexBand, ApexFloat, FallGravityMultiplier, FixedTimestep, JumpCarry, JumpGravity, JumpVelocity, KillPlaneY, LedgeGrabMaxHeight, LedgeGrabMinHeight, LedgeGrabReach, LipSpacing, MaxFallSpeed, OverboardDepth, PlayerHeight, PlayerRadius, RunJumpBoost, RunSpeed, StepHeight
+- methods: Prepare, Attach, MaxJump, MaxGrab, Pair, Centre, Position, NodeNear, NodeAt, Area, MoveBetween, Surfaces, Analyse
+- settings: ApexBand, ApexFloat, FallGravityMultiplier, FixedTimestep, JumpCarry, JumpGravity, JumpUpReach, JumpVelocity, KillPlaneY, LedgeGrabMaxHeight, LedgeGrabMinHeight, LedgeGrabReach, LipSpacing, MaxFallSpeed, OverboardDepth, PlayerHeight, PlayerRadius, RunJumpBoost, RunSpeed, StepHeight
 - used by: Editor/CodeMap.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/GymSession.cs, Program.cs, Tests/MapToolTests.cs, Tests/PhysicsGridTests.cs, Tests/PlayerTests.cs, Tests/TunablesTests.cs
 
 ### Editor/ModelViewer.cs (167 lines)
@@ -818,9 +818,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **LookTests**: The Roblox game's lighting presets (Game/LightingLooks.cs) and the ambience's indoor boxes.
 - methods: A_look_replaces_sky_light_and_grade_but_keeps_the_levels_atmosphere, No_look_leaves_the_level_alone_and_an_unknown_one_says_so, Every_look_has_a_sun_above_the_horizon_and_fog_that_ends_after_it_starts, Ambience_stops_inside_its_off_boxes_whichever_way_round_the_corners_are
 
-### Tests/MapToolTests.cs (79 lines)
+### Tests/MapToolTests.cs (93 lines)
 - class **MapToolTests**
-- methods: The_map_counts_standing_on_the_rim_of_a_box, A_rim_with_no_room_for_the_body_is_not_a_place_to_stand, A_ladder_takes_the_map_to_the_top_of_what_it_climbs, A_hold_flush_with_a_top_makes_that_top_grabbable
+- methods: The_map_counts_standing_on_the_rim_of_a_box, A_rim_with_no_room_for_the_body_is_not_a_place_to_stand, A_ladder_takes_the_map_to_the_top_of_what_it_climbs, A_hold_flush_with_a_top_makes_that_top_grabbable, A_chain_of_holds_takes_the_map_to_the_top
 
 ### Tests/PhysicsGridTests.cs (76 lines)
 - class **PhysicsGridTests**: PhysicsWorld's grid (static colliders filed in 4 m columns) answers exactly like checking every collider.

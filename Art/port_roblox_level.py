@@ -647,6 +647,11 @@ def convert(name):
     origin = cfg['origin']
     lname = name.lower()
     parts, lights = read_parts(name)
+    meta, rows = read_terrain(cfg['terrain'])
+    if name == 'Prologue':
+        import port_prologue_edits   # our own changes on top of the dump (the station's ground, real war damage, holds)
+        print(f'  ground: {port_prologue_edits.raise_pad(meta, rows, origin)} terrain columns raised to the station pad')
+        parts = port_prologue_edits.edit(parts, origin)
 
     for p in parts: p['kind'] = climb_kind(p)
     spots = [p for p in parts if 'PropSpot' in p['tags'].split(',')]
@@ -656,7 +661,6 @@ def convert(name):
     # drawn after everything solid with alpha = 1 - Transparency; the rest are opaque.
     visible = [p for p in drawn if p['transparency'] < CLEAR]
     clear = [p for p in drawn if p['transparency'] >= CLEAR]
-    meta, rows = read_terrain(cfg['terrain'])
     settled = settle_dressing(parts, origin, terrain_height(meta, rows, origin))
 
     # --- models, one per tile

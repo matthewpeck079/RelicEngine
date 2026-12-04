@@ -1,0 +1,48 @@
+# The Prologue's towers from four sides and up close (Art/port_prologue_edits.py): war damage that cuts the walls, the
+# broken stones, the holds' look. Each shot waits 4 s after the jump there: the picture's after-effects build up over
+# frames, and a shot 1 s after a teleport shows the last place as a ghost.
+level prologue.json
+# The beginning tower: south (the yard side), east (the climb), north, west.
+at 0 3 -32
+face 0 1
+camera 0 0.12
+wait 4
+shot tower1_south
+at 28 3 -1
+face -1 0
+camera 0 0.12
+wait 4
+shot tower1_east
+at 0 3 24
+face 0 -1
+camera 0 0.12
+wait 4
+shot tower1_north
+at -28 3 0
+face 1 0
+camera 0 0.12
+wait 4
+shot tower1_west
+# Up close, floating in front of the walls (no gravity while filming).
+set Gravity 0
+set JumpGravity 0
+at -5.5 4.8 -9
+face 0 1
+camera 0 0.05 3
+wait 4
+shot tower1_hole_low
+at 3 13.6 -9
+face 0 1
+camera 0 0.05 3
+wait 4
+shot tower1_hole_mid
+at -5 32 -11
+face 0 1
+camera 0 0.05 4
+wait 4
+shot tower1_blast
+at 11 28 -1.44
+face -1 0
+camera 0 0.05 5
+wait 4
+shot tower1_stones

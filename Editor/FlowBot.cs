@@ -63,6 +63,12 @@ internal sealed class FlowField
                     }
                 }
         }
+        // Ladders, pipes and chains of holds (MapTool.AddLinks): a climb, dearer the higher it goes.
+        foreach (var (a, b) in g.Links)
+        {
+            into[b].Add((a, How.Climb, 60f + MathF.Abs(g.H[b] - g.H[a]) * 5f));
+            Edges++;
+        }
     }
 
     /// <summary>Flood out from all the targets at once: afterwards every node knows its next step toward the nearest.</summary>
@@ -159,8 +165,13 @@ internal sealed class FlowBot
         if (p.State is PlayerState.Hanging or PlayerState.OnPole or PlayerState.Swinging)
         {
             hangTime += dt;
+            // Camera behind, so forward is up the wall or pipe (the player faces it), like a player climbing.
+            var cam = game.TestCamera;
+            float want = MathF.Atan2(-p.Facing.X, -p.Facing.Z);
+            Input.FakeMouseDelta = new Vector2(-MathF.IEEERemainder(want - cam.Yaw, MathF.Tau) / cam.MouseSensitivity, 0f);
             Input.FakeDown.Add(GameActions.MoveForward);
-            if (hangTime > 0.35f && jumpCooldown <= 0f) { Input.FakePress(GameActions.Jump); jumpCooldown = 0.6f; }
+            // Up a pipe or ladder, holding on is enough: a jump there leaps off it (sideways, or kicked away).
+            if (p.State != PlayerState.OnPole && hangTime > 0.35f && jumpCooldown <= 0f) { Input.FakePress(GameActions.Jump); jumpCooldown = 0.6f; }
             return;
         }
         hangTime = 0f;
@@ -223,11 +234,13 @@ internal sealed class FlowBot
             sinceProgress = 0f;
             return;
         }
-        Steer(game, p, g.Position(nxt), field.NextHow(here));
+        // A ladder, pipe or chain of holds (MapTool.AddLinks): head for its foot or first hold, not the top it leads to.
+        bool link = g.Via.TryGetValue(MapTool.Grid.Pair(here, nxt), out Vector3 via);
+        Steer(game, p, link ? via : g.Position(nxt), field.NextHow(here));
 
         // Jumps and grabs: take off at the right moment.
         How how = field.NextHow(here);
-        Vector3 to = g.Position(nxt);
+        Vector3 to = link ? new Vector3(via.X, g.H[nxt], via.Z) : g.Position(nxt);
         Vector2 flat = new(to.X - p.Position.X, to.Z - p.Position.Z);
         float d = flat.Length();
         if (how is How.Jump or How.Climb && jumpCooldown <= 0f && d > 0.05f)
@@ -303,6 +316,13 @@ internal sealed class FlowBot
         void Point(string name, float[] at) => goals.Add(new Goal { Name = name, At = new Vector3(at[0], at[1], at[2]), Node = NearestNode(new Vector3(at[0], at[1], at[2]), 1.6f) });
         foreach (var k in PointKinds.All)
             foreach (var t in k.List(level)) Point(k.Word, t);
+        // The story's way through: checkpoints and the chapter's end (the map tool's "things to get to" too).
+        foreach (var b in level.Boxes.Where(b => (b.Checkpoint || b.EndChapter) && string.IsNullOrWhiteSpace(b.GoToLevel)))
+        {
+            var a = b.Bounds();
+            var at = new Vector3(a.Center.X, a.Min.Y, a.Center.Z);
+            goals.Add(new Goal { Name = b.EndChapter ? "end of chapter" : "checkpoint", At = at, Node = NearestNode(at, MathF.Max(1.6f, MathF.Max(a.Size.X, a.Size.Z) / 2f)) });
+        }
         foreach (var b in level.Boxes.Where(b => !string.IsNullOrWhiteSpace(b.GoToLevel)))
         {
             var a = b.Bounds();

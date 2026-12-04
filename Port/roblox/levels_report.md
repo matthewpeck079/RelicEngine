@@ -44,6 +44,35 @@ and Relic's player 1.8 m (PORT.md's 0.28 was wrong). Origins per level are in th
   downloaded), with a hidden collision box at 80% of the footprint and 85% of the height, tagged `prop:<Kit>`. Other
   kits stay magenta stand-in boxes tagged `standin:<Kit>`.
 - **Spawn**: the first checkpoint's x/z dropped onto the ground, facing the `<…>_Start` marker's look.
+- **Our own edits** (`Art/port_prologue_edits.py`, applied on every run, so a regenerate keeps them):
+  - The station's ground: everything in the yard was built for ground at 0.9 m (the tower's and annex's bottoms, the
+    crates, the door step), but the dump's terrain there is a flat pad at 0.18 m, so it all stood 0.72 m in the air
+    and the crates couldn't be clambered onto from the ground (found by the Climb slice). The pad
+    (x -19..19, z -19..13) is raised to 0.9 m and eased back into the dunes over 3 m; 706 terrain columns.
+  - War damage made real: the dump's 7 "holes" were dark backing blocks stuck on an intact wall. Each hole now cuts
+    the shell, window and stains it sits on (123 parts out), keeping the pale chunks and rebar round its edge.
+  - The fence's 55%-see-through diamond-plate sheets are welded wire (15 cm), so they no longer ghost what's behind.
+  - Near-black colours (tyres, chassis) are lifted a little. The truck's back still reads dark from the south: it's in
+    full shade there (backlit), not a missing material.
+  - Floating satellite dishes get an arm back to the wall.
+  - The drainpipe was a trap: off the ladder you naturally take it from its east side, and from there the balcony
+    (and its little brackets) are right over your head at 25 m, so the climb stopped for good. The brackets are
+    walk-through now and a broken pillar stub (2 m) closes the pipe's east side: you take it from the south, where it
+    reaches the balcony.
+  - One look for "grab this": a pale chipped top with a worn yellow edge, on the annex roof's edge, the shaft top and the
+    balcony edge. The service ladder and the drainpipe are painted the same worn yellow (`MARK`).
+  - Broken stones (`hold(...)`: stone body = a climbable "rock", pale cap, yellow edge, a hanging chunk, a rebar stub,
+    broken render round it) from the 27.2 m balcony up the east pier to its top at 36.0 m, 1.1 m apart (0.7 of
+    the measured 1.86 m leap up would allow 1.3 m), through a gap broken in the cornice and parapet.
+- **The climb** (`port_prologue_climb`): crate → annex edge (4.5 m) → ladder → shaft top (14.3 m, CP4, the halfway
+  rest) → drainpipe → balcony (27.2 m) → stones → roof (36.0 m, the view). A shot from the player's camera at each stop
+  looks at the next hold. The ladder and pipe stay because the lines name them ("service ladder", "Drainpipe it is").
+  It starts on the ground and walks onto the crates with the controls (no `at` onto them).
+- **Flow bot** (`--fuzz prologue.json --flowbot`): plays the whole story route by itself in 43.5 s: every checkpoint
+  and the chapter's end (crates, annex, ladder, round to the pipe's south side, balcony, top floor). Map tool and bot
+  now know ladders, pipes and chains of holds as links (Editor/MapTool.cs AddLinks; the bot heads for a link's foot
+  from its clear side, keeps the camera behind while climbing and doesn't jump on pipes). It doesn't go up the roof's
+  stones before the chapter ends; `port_prologue_climb` and the map (the roof is reachable) cover those.
 
 ## Prologue (`prologue.json`) — done
 - 4,333 solid parts and 520 see-through parts drawn, 11,225 collision boxes (9,297 terrain), 16 zones, 16 markers,

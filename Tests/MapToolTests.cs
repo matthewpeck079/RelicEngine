@@ -75,4 +75,18 @@ public class MapToolTests
         Assert.False(Reached(Yard(block), new Vector3(0f, 2.5f, -4f)));
         Assert.True(Reached(Yard(block, hold), new Vector3(0f, 2.5f, -4f)));
     }
+
+    // A 6 m wall with broken stones up its face (the Prologue's stones, 1.1 m apart, the last flush with the top): the
+    // chain takes the map from the foot to the top; with a stone missing (a 2.2 m gap, past a leap up) it doesn't.
+    [Fact]
+    public void A_chain_of_holds_takes_the_map_to_the_top()
+    {
+        var block = new BoxData { Position = new[] { 0f, 3f, -4f }, Size = new[] { 4f, 6f, 4f } };
+        BoxData Stone(float top) => new() { Position = new[] { 0f, top - 0.09f, -1.835f }, Size = new[] { 0.62f, 0.18f, 0.33f }, Climbable = true };
+        float[] tops = { 2.2f, 3.3f, 4.4f, 5.0f, 6.0f };
+        var all = tops.Select(Stone).Prepend(block).ToArray();
+        var gap = tops.Where(t => t != 3.3f && t != 4.4f).Select(Stone).Prepend(block).ToArray();
+        Assert.True(Reached(Yard(all), new Vector3(0f, 6f, -4f)));
+        Assert.False(Reached(Yard(gap), new Vector3(0f, 6f, -4f)));
+    }
 }
