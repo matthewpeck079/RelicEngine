@@ -48,7 +48,7 @@ expect player.full.layer == pistol_aim
 get player.full.hipsY
 expect player.full.hipsY > 0.85             # upright, not crouched
 get player.full.toeSlideAvg
-expect player.full.toeSlideAvg < 0.8        # over everything so far (0.73; 0.6 when starts and stops were instant: now they run 0.45-0.9 s through the speed blend, where a planted toe slides ~1-1.5 m/s while the walk and jog weights change; steady clips are unchanged)
+expect player.full.toeSlideAvg < 0.6        # over everything so far (0.35: the gait clips played in step on mid-stance, at their speeds as played, from and into a stand that suits the stride; 0.71 before, starting and stopping through the speed blend)
 shot gun_walk
 release all
 

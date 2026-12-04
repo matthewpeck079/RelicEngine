@@ -7,8 +7,11 @@
 #  3. Reversing at a jog: brake about 0.35 s, plant, push off the other way (it flipped round in 0.22 s).
 #  4. A tap is still a small step; small steering is still at once; air steering and jumps are as they were.
 #  5. Let go running at a drop: the slide never carries you over it. Holding a direction runs off it as before.
-# Toe slide (FullBody.MeasureToeSlide): slideSum / slideN are read before and after a start and a stop, so the report has
-# each one's own average; player.full.toeSlideAvg at the end is the whole take's.
+# Toe slide (FullBody.MeasureToeSlide): player.full.startSlide / stopSlide are the planted toes' mean slide over the last
+# start / stop alone (m/s), startSlideM / stopSlideM how far they slid in it; toeSlideAvg at the end is the whole take's.
+# Steady, the jog slides about 0.23 m/s and the sprint 0.9 (its own clip's floor: its planted toe's speed varies 5.7-9 m/s
+# within each contact). Before (the walk out of step with the jog, the sprint's speed as made 25% off, the stand always
+# left foot forward): starts 1.4-1.7 m/s and 0.4-0.5 m, stops 1.5-2.2 and 0.4 m.
 
 # 1a: standing to the jog
 level test_level.json
@@ -18,8 +21,6 @@ camera 0 0.3 6
 waituntil player.State == Grounded 2
 record start_jog every 3
 trace start_jog
-get player.full.slideSum
-get player.full.slideN
 hold forward
 wait 0.15
 expect player.Velocity.hlength > 1.2                  # off the mark at once (a first step)...
@@ -27,10 +28,11 @@ expect player.Velocity.hlength < 3.4                  # ...but still at a walk, 
 wait 0.3
 expect player.Velocity.hlength < 5.8                  # still building at 0.45 s
 waituntil player.Velocity.hlength > 6.0 0.25           # at the jog by about 0.6 s
-get player.full.slideSum                              # (the start's own toe slide: these two minus the two above)
-get player.full.slideN
 wait 0.5
 expect player.Velocity.hlength ~ 6.07 0.02
+expect player.full.startSlideM < 0.25                 # the start's planted toes slid 0.19 m (was 0.39 on average), a
+# mean of 0.73 m/s (was 1.67)
+expect player.full.startSlide < 1.0
 stop
 release all
 
@@ -47,6 +49,9 @@ wait 0.7
 expect player.Velocity.hlength > 6.1                  # past the jog...
 expect player.Velocity.hlength < 7.5                  # ...still building to the sprint
 waituntil player.Velocity.hlength > 7.75 0.3           # at the sprint by about 0.9 s
+wait 0.1
+expect player.full.startSlideM < 0.35                 # 0.28 m (was 0.51 on average), 0.8 m/s (was 1.6)
+expect player.full.startSlide < 1.0
 stop
 release all
 wait 1
@@ -80,8 +85,6 @@ hold forward
 wait 1.2
 expect player.Velocity.hlength ~ 6.07 0.02
 get player.Position.X
-get player.full.slideSum
-get player.full.slideN
 record stop_jog every 3
 trace stop_jog
 release all
@@ -92,8 +95,9 @@ expect player.Velocity.hlength < 0.01                 # stopped by 0.5 s
 wait 0.3
 stop
 get player.Position.X
-get player.full.slideSum                              # (the stop's own toe slide)
-get player.full.slideN
+expect player.full.stopSlideM < 0.4                   # the stop's planted toes slid 0.33 m here (0.16-0.37 by where in the
+# stride it's let go; were 0.4, up to 0.64); a mean of 1.8 m/s here (1.1 over a whole cycle of let-go points; was 2.2)
+expect player.full.stopSlide < 2.0
 
 # 2c: the sprint, let go
 level test_level.json
@@ -115,6 +119,8 @@ expect player.Velocity.hlength < 0.01                 # stopped by 0.65 s
 wait 0.3
 stop
 get player.Position.X
+expect player.full.stopSlideM < 0.55                  # 0.47 here (0.16-0.45 over a cycle of let-go points; was 0.39 on average)
+expect player.full.stopSlide < 2.0
 
 # 3: jogging, then reverse
 level test_level.json
@@ -245,9 +251,9 @@ expect player.Position.Y < 2.3                        # over the edge and fallin
 release all
 waituntil player.State == Grounded 3
 
-# The whole take's toe slide (steady jog alone is about 0.37 m/s; a start or a stop's blend about 1.3-1.6)
+# The whole take's toe slide (steady jog alone is about 0.23 m/s, the sprint 0.9; starts and stops above)
 get player.full.toeSlideAvg
-expect player.full.toeSlideAvg < 1.4                  # (1.17 here) a guard: gait clips out of step would be far above
+expect player.full.toeSlideAvg < 1.1                  # (0.94 here; 1.17 with the gait clips out of step)
 
 # 6: the same moves filmed side-on (the camera fixed to the player's left; with FaceCamera off so it doesn't turn him):
 # start and stop at the jog and the sprint, and the reverse (he brakes facing the way he's going, then turns and pushes off).
