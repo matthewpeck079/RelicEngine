@@ -19,6 +19,7 @@ public sealed partial class Player
 
     float climbDuration = 1f;           // this pull-up's length (s)
     float climbClipFrom, climbClipTo;   // the part of ledge_climb_up it plays
+    Vector3? climbDrawFrom;             // a clamber from a stand: where the clip's root starts (its hands on the block's edge)
     float shimmyTravel;                 // the hands' way along the wall so far (+ right): the shimmy clip's place
     Vector3 hangFeetWas;
     bool hangDrawn;
@@ -29,8 +30,9 @@ public sealed partial class Player
 
     /// <summary>Start the pull-up, playing ledge_climb_up from `from` (s); from &lt; 0 (over a ladder's or pipe's top):
     /// from where the clip has as far left to rise as there is to go.</summary>
-    void BeginClimbUp(float from)
+    void BeginClimbUp(float from, Vector3? drawFrom = null)
     {
+        climbDrawFrom = drawFrom;
         float start = GameSettings.ClimbUpClipStart, to = GameSettings.ClimbUpClipEnd;
         if (from < 0f)
         {
@@ -107,6 +109,18 @@ public sealed partial class Player
                 if (hangDrawn && !moving && MathF.Abs(moved) < 0.1f) shimmyTravel += moved;
                 hangFeetWas = feet;
                 hangDrawn = true;
+                if (moving && wallClimbing && full.Has(WallClimbClip))
+                {
+                    // Hand over hand: the root where the clip's first grab (its right hand) is on the hold left, so its
+                    // last one lands on the hold reached; the hands `grip` ahead of it, on the wall's face.
+                    float a = Math.Clamp(moveT / MathF.Max(moveTime, 1e-3f), 0f, 1f), grab = full.Mark(WallClimbClip, "grabs", 0, 2);
+                    float gripF = full.Mark(WallClimbClip, "grip", 1);
+                    Vector3 root = feet - ledgeNormal * (R + PhysicsWorld.Skin * 2f - (float.IsNaN(gripF) ? 0.2f : gripF))
+                                 + Vector3.UnitY * (GameSettings.HangHandHeight - (float.IsNaN(grab) ? 2f : grab));
+                    full.DrawAt(root, facingYaw, WallClimbClip, WallClimbClipT(full, a), false, dt, tint, rim);
+                    ClimbClip = WallClimbClip;
+                    return true;
+                }
                 string clip = "ledge_hang";
                 string shimmy = shimmyVelocity > 0f ? "ledge_shimmy_right" : "ledge_shimmy_left";
                 float t;
@@ -128,6 +142,7 @@ public sealed partial class Player
                 // From a hang: the hands on the lip. From a ladder's or pipe's top: the hips where the climber's are.
                 Vector3 from = fromLedge ? HangRoot(full, ClimbUpClip, climbStart)
                                          : climbStart - Vector3.UnitY * (full.HipsAt(ClimbUpClip, climbClipFrom).Y - full.HipsAt(ClimbUpClip, 0f).Y);
+                if (climbDrawFrom is Vector3 df) from = new Vector3(df.X, from.Y, df.Z);
                 // Standing at the end: the feet (under the hips) on the top where the game stands him.
                 Vector3 end = full.HipsAt(ClimbUpClip, climbClipTo);
                 float stand = full.Mark(ClimbUpClip, "ledge_top");
@@ -191,6 +206,55 @@ public sealed partial class Player
             }
         }
         return false;
+    }
+
+    /// <summary>A clamber from a stand (no run-up): the end of the pull-up, from where it has as far left to rise as
+    /// the block is high (a chest-high block: hands on the edge, pull, knee up, stand; a waist-high one: knee up, stand).</summary>
+    void StandClamber(float faceAhead, float top, float standAhead, Vector3 dir)
+    {
+        facingYaw = MathF.Atan2(dir.X, dir.Z);
+        ledgeNormal = -dir;
+        Ledge = null;
+        Velocity = Vector3.Zero;
+        climbStart = Position;
+        climbEnd = new Vector3(Position.X + dir.X * standAhead, top + PhysicsWorld.Skin, Position.Z + dir.Z * standAhead);
+        float lip = fullBody?.Mark(ClimbUpClip, "lip", 1) ?? float.NaN;
+        BeginClimbUp(-1f, Position + dir * (faceAhead - (float.IsNaN(lip) ? 0.09f : lip)));
+    }
+
+    // ---- Up or down the wall to a hold right above or below (a column of stones): hand over hand, the wall_climb clip
+    // (one cycle climbs 0.998 m: one cycle a move, its climb stretched to the gap), not a leap.
+    const string WallClimbClip = "wall_climb";
+    bool wallClimbing, wallClimbUp;
+
+    /// <summary>Climb to h hand over hand if it's right above or below on this face within one wall_climb cycle's
+    /// reach (give or take WallClimbStretch); false: leap or step as before.</summary>
+    bool TryWallClimb(Hold h)
+    {
+        if (fullBody is not FullBody b || !b.Has(WallClimbClip) || Vector3.Dot(h.N, ledgeNormal) < 0.9f) return false;
+        float cycle = b.ClimbSoFar(WallClimbClip, b.ClipLength(WallClimbClip));
+        Vector3 d = h.Hang - Position;
+        float dv = MathF.Abs(d.Y), stretch = dv / MathF.Max(cycle, 1e-3f);
+        if (stretch < 1f / GameSettings.WallClimbStretch || stretch > GameSettings.WallClimbStretch || MathF.Abs(Vector3.Dot(d, HangRight)) > 0.5f) return false;
+        Ledge = h.C;
+        ledgeNormal = h.N;
+        reachHold = null;
+        Steps++;
+        StartMove(h.Hang, b.ClipLength(WallClimbClip) / GameSettings.WallClimbRate, null);
+        wallClimbing = true;
+        wallClimbUp = d.Y > 0f;
+        EventLog.Add(Name, "climb", FormattableString.Invariant($"{(wallClimbUp ? "up" : "down")} to {h.C.Tag ?? "hold"} {dv:0.00} m"));
+        return true;
+    }
+
+    /// <summary>The wall climb's clip time at a (0..1 of the move): forward up, backward down.</summary>
+    float WallClimbClipT(FullBody b, float a) => (wallClimbUp ? a : 1f - a) * b.ClipLength(WallClimbClip);
+
+    /// <summary>How far through its height the wall climb is at a: as far as the clip's hands have pulled it.</summary>
+    float WallClimbProgress(FullBody b, float a)
+    {
+        float total = MathF.Max(b.ClimbSoFar(WallClimbClip, b.ClipLength(WallClimbClip)), 1e-3f), f = b.ClimbSoFar(WallClimbClip, WallClimbClipT(b, a)) / total;
+        return wallClimbUp ? f : 1f - f;
     }
 
     float ropeFront = -1f;

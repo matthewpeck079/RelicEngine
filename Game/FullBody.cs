@@ -1051,7 +1051,7 @@ public sealed unsafe class FullBody
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
     /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
     public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
-                     float sinceShot = 10f, (string Clip, float T, float W)[]? steps = null)
+                     float sinceShot = 10f, (string Clip, float T, float W)[]? steps = null, string? upper = null)
     {
         if (grounded != wasGrounded)
         {
@@ -1152,6 +1152,21 @@ public sealed unsafe class FullBody
             heldBone = fitted ? (rifle ? d.GunR : d.GunP) : -1;
             if (fitted) { heldModel = null; TriggerFinger(rifle, move: false); }   // as the Roblox game held them: fit23 lays the index across the AK's trigger, fit3 rests it along the CZ's frame (the trigger is too close to that knuckle to curl onto)
             else Grip(hold == "rifle_aim");
+        }
+        else if (upper != null && d.Clips.ContainsKey(upper))
+        {
+            // An upper-body layer with no gun (a leap between holds: the arms stay on the hang, reaching for the next
+            // hold, over the legs' push-off and air clip): the clip's upper body set on the legs' lower spine, as made.
+            heldModel = null; heldBone = -1;
+            Vector3 baseT = lastT[d.Spine1];
+            Array.Clear(d.SumT); Array.Clear(d.SumR); sumW = 0f;
+            holdT += dt;
+            Add(upper, holdT, true, 1f);
+            Vector3 shift = baseT - d.SumT[d.Spine1] / sumW;
+            for (int b = 0; b < d.Bones; b++)
+                if (d.Upper[b]) { lastT[b] = d.SumT[b] / sumW + shift; lastR[b] = Quaternion.Normalize(d.SumR[b]); }
+            FadeFrom(Math.Clamp(fadeT / Fade, 0f, 1f), d.Upper);
+            layer = upper;
         }
         else { heldModel = null; heldBone = -1; }
         Render(feet, yaw, Color.White, GameSettings.CharacterRim);

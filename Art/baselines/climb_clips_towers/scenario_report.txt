@@ -7,71 +7,71 @@ Scenario climb_clips_towers.txt
     52    0.867s  line 10  wait 0.3                           player at 8.23 27.20 -1.44, Hanging
     70    1.167s  line 11  hold forward                       player at 8.23 27.20 -1.44, Hanging
     71    1.183s  line 12  press jump                         player at 8.23 27.20 -1.44, Hanging
-    72    1.200s  line 13  waitfor Hanging: 0 frames          player at 8.23 27.20 -1.44, Hanging
-    72    1.200s  line 14  PASS player.ClimbClip == ledge_hang player at 8.23 27.20 -1.44, Hanging
-    72    1.200s  line 15  PASS player.Position.Y ~ 27.2      player at 8.23 27.20 -1.44, Hanging
-    72    1.200s  line 16  release all                        player at 8.23 27.20 -1.44, Hanging
-    72    1.200s  line 17  wait 0.4                           player at 8.23 27.20 -1.44, Hanging
-    96    1.600s  line 18  camera 0 0.1 1.5                   player at 8.23 28.13 -1.44, Airborne
-   116    1.933s  line 19  shot pier_hands                    player at 8.23 28.30 -1.44, Hanging
-   116    1.933s  line 20  camera 0                           player at 8.23 28.30 -1.44, Hanging
-   136    2.267s  line 21  record pier_behind every 3: cropped round the player (416x520 px) player at 8.23 28.30 -1.44, Hanging
-   136    2.267s  line 22  hold forward                       player at 8.23 28.30 -1.44, Hanging
-   268    4.467s  line 23  PASS waituntil player.Position.Y > 30.4: 131 frames player at 8.23 30.42 -1.44, Airborne
-   282    4.700s  line 24  PASS waituntil player.State == Hanging: 14 frames player at 8.23 30.51 -1.44, Hanging
-   282    4.700s  line 25  release all                        player at 8.23 30.51 -1.44, Hanging
-   282    4.700s  line 26  wait 0.3                           player at 8.23 30.51 -1.44, Hanging
-   300    5.000s  line 27  stop pier_behind                   player at 8.23 30.51 -1.44, Hanging
-       strip pier_behind.png: 7 rows x 8, worst one-frame flash 0.7
-   300    5.000s  line 28  PASS player.ClimbClip == ledge_hang player at 8.23 30.51 -1.44, Hanging
-   300    5.000s  line 29  get player.HangStandOff = 0.141    player at 8.23 30.51 -1.44, Hanging
-   300    5.000s  line 30  PASS player.HangStandOff ~ 0.14    player at 8.23 30.51 -1.44, Hanging
-   300    5.000s  line 31  camera 90 0.15 5                   player at 8.23 30.51 -1.44, Hanging
-   320    5.333s  line 32  shot pier_side_hang                player at 8.23 30.51 -1.44, Hanging
-   320    5.333s  line 33  camera 0                           player at 8.23 30.51 -1.44, Hanging
-   340    5.667s  line 34  hold forward                       player at 8.23 30.51 -1.44, Hanging
-   341    5.683s  line 35  wait 0.2                           player at 8.23 30.51 -1.44, Hanging
-   353    5.883s  line 36  camera 90 0.15 5                   player at 8.23 30.51 -1.44, Hanging
-   373    6.217s  line 37  record pier_side every 2: cropped round the player (207x259 px) player at 8.23 30.51 -1.36, Hanging
-   400    6.667s  line 38  PASS waituntil player.Leaps >= 4: 27 frames player at 8.23 30.51 -1.33, Hanging
-   400    6.667s  line 39  PASS waituntil player.State == Hanging: 0 frames player at 8.23 30.51 -1.33, Hanging
-   400    6.667s  line 40  release all                        player at 8.23 30.51 -1.33, Hanging
-   400    6.667s  line 41  wait 0.3                           player at 8.23 30.51 -1.33, Hanging
-   418    6.967s  line 42  stop pier_side                     player at 8.23 31.07 -1.33, Airborne
-       strip pier_side.png: 3 rows x 8, worst one-frame flash -0.1
-   418    6.967s  line 43  camera 0 0.1 1.5                   player at 8.23 31.07 -1.33, Airborne
-   438    7.300s  line 44  shot pier_hands_high               player at 8.23 31.65 -1.33, Airborne
-   438    7.300s  line 47  at 8.64 4.56 -3.4                  player at 8.64 4.56 -3.40, Airborne
-   439    7.317s  line 48  face 0 -1                          player at 8.64 4.56 -3.40, Airborne
-   439    7.317s  line 49  camera 0                           player at 8.64 4.56 -3.40, Airborne
-   459    7.650s  line 50  wait 0.3                           player at 8.64 4.54 -3.82, OnPole
-   477    7.950s  line 51  hold forward                       player at 8.64 4.54 -3.82, OnPole
-   478    7.967s  line 52  waitfor OnPole: 0 frames           player at 8.64 4.54 -3.82, OnPole
-   478    7.967s  line 53  wait 3                             player at 8.64 4.54 -3.82, OnPole
-   658   10.967s  line 54  camera 70 0.05 3                   player at 8.64 5.83 -3.82, OnPole
-   678   11.300s  line 55  record ladder_shaft every 2: cropped round the player (291x364 px) player at 8.64 5.95 -3.82, OnPole
-   678   11.300s  line 56  wait 2                             player at 8.64 5.95 -3.82, OnPole
-   798   13.300s  line 57  stop ladder_shaft                  player at 8.64 6.84 -3.82, OnPole
-       strip ladder_shaft.png: 8 rows x 8, worst one-frame flash -0.8
-   798   13.300s  line 58  release all                        player at 8.64 6.84 -3.82, OnPole
-   798   13.300s  line 59  PASS player.ClimbClip == ladder_climb player at 8.64 6.84 -3.82, OnPole
-   798   13.300s  line 62  at -25.5 0.3 23.1                  player at -25.50 0.30 23.10, Airborne
-   799   13.317s  line 63  face 0 1                           player at -25.50 0.30 23.10, Airborne
-   799   13.317s  line 64  camera 0 0.25                      player at -25.50 0.30 23.10, Airborne
-   819   13.650s  line 65  wait 0.5                           player at -25.50 0.22 23.13, Grounded
-   849   14.150s  line 66  record hollow_behind every 8: cropped round the player (316x395 px) player at -25.50 0.22 23.13, Grounded
-   849   14.150s  line 67  hold forward                       player at -25.50 0.22 23.13, Grounded
-   850   14.167s  line 68  press jump                         player at -25.50 0.22 23.14, Grounded
-   862   14.367s  line 69  waitfor Hanging: 11 frames         player at -25.50 1.14 23.87, Hanging
-   862   14.367s  line 70  PASS player.ClimbClip == ledge_hang player at -25.50 1.14 23.87, Hanging
-  1165   19.417s  line 71  PASS waituntil player.State == ClimbingUp: 303 frames player at -25.50 5.62 23.87, ClimbingUp
-  1165   19.417s  line 72  PASS player.ClimbClip == ledge_climb_up player at -25.50 5.62 23.87, ClimbingUp
-  1250   20.833s  line 73  PASS waituntil player.State == Grounded: 85 frames player at -25.50 7.80 24.68, Grounded
-  1250   20.833s  line 74  release all                        player at -25.50 7.80 24.68, Grounded
-  1250   20.833s  line 75  wait 0.3                           player at -25.50 7.80 24.68, Grounded
-  1268   21.133s  line 76  stop hollow_behind                 player at -25.50 7.80 24.68, Grounded
-       strip hollow_behind.png: 7 rows x 8, worst one-frame flash -0.2
-  1268   21.133s  line 77  PASS player.Position.Y ~ 7.8       player at -25.50 7.80 24.68, Grounded
+    72    1.200s  line 13  waitfor Hanging: 0 frames          player at 8.23 27.21 -1.44, Hanging
+    72    1.200s  line 14  release all                        player at 8.23 27.21 -1.44, Hanging
+   140    2.333s  line 15  PASS waituntil player.ClimbClip == ledge_hang: 68 frames player at 8.23 28.30 -1.44, Hanging
+   140    2.333s  line 16  wait 0.2                           player at 8.23 28.30 -1.44, Hanging
+   152    2.533s  line 17  PASS player.ClimbClip == ledge_hang player at 8.23 28.30 -1.44, Hanging
+   152    2.533s  line 18  camera 0 0.1 1.5                   player at 8.23 28.30 -1.44, Hanging
+   172    2.867s  line 19  shot pier_hands                    player at 8.23 28.30 -1.44, Hanging
+   172    2.867s  line 20  camera 0                           player at 8.23 28.30 -1.44, Hanging
+   192    3.200s  line 21  record pier_behind every 2: cropped round the player (416x520 px) player at 8.23 28.30 -1.44, Hanging
+   192    3.200s  line 22  hold forward                       player at 8.23 28.30 -1.44, Hanging
+   371    6.183s  line 23  PASS waituntil player.Position.Y > 30.4: 178 frames player at 8.23 30.41 -1.44, Hanging
+   371    6.183s  line 24  PASS waituntil player.State == Hanging: 0 frames player at 8.23 30.41 -1.44, Hanging
+   371    6.183s  line 25  release all                        player at 8.23 30.41 -1.44, Hanging
+   371    6.183s  line 26  wait 0.3                           player at 8.23 30.41 -1.44, Hanging
+   389    6.483s  line 27  stop pier_behind                   player at 8.23 30.51 -1.44, Hanging
+       strip pier_behind.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.0
+   389    6.483s  line 28  PASS player.ClimbClip == ledge_hang player at 8.23 30.51 -1.44, Hanging
+   389    6.483s  line 29  get player.HangStandOff = 0.141    player at 8.23 30.51 -1.44, Hanging
+   389    6.483s  line 30  PASS player.HangStandOff ~ 0.14    player at 8.23 30.51 -1.44, Hanging
+   389    6.483s  line 31  camera 90 0.15 5                   player at 8.23 30.51 -1.44, Hanging
+   409    6.817s  line 32  shot pier_side_hang                player at 8.23 30.51 -1.44, Hanging
+   409    6.817s  line 33  camera 0                           player at 8.23 30.51 -1.44, Hanging
+   429    7.150s  line 34  hold forward                       player at 8.23 30.51 -1.44, Hanging
+   430    7.167s  line 35  wait 0.2                           player at 8.23 30.51 -1.44, Hanging
+   442    7.367s  line 36  camera 90 0.15 5                   player at 8.23 30.51 -1.44, Hanging
+   462    7.700s  line 37  record pier_side every 2: cropped round the player (207x259 px) player at 8.23 30.51 -1.36, Hanging
+   546    9.100s  line 38  PASS waituntil player.Position.Y > 31.5: 84 frames player at 8.23 31.50 -1.33, Hanging
+   546    9.100s  line 39  PASS waituntil player.State == Hanging: 0 frames player at 8.23 31.50 -1.33, Hanging
+   546    9.100s  line 40  release all                        player at 8.23 31.50 -1.33, Hanging
+   546    9.100s  line 41  wait 0.3                           player at 8.23 31.50 -1.33, Hanging
+   564    9.400s  line 42  stop pier_side                     player at 8.23 31.61 -1.33, Hanging
+       strip pier_side.png: 7 rows x 8, worst one-frame flash -0.1
+   564    9.400s  line 43  camera 0 0.1 1.5                   player at 8.23 31.61 -1.33, Hanging
+   584    9.733s  line 44  shot pier_hands_high               player at 8.23 31.61 -1.33, Hanging
+   584    9.733s  line 47  at 8.64 4.56 -3.4                  player at 8.64 4.56 -3.40, Airborne
+   585    9.750s  line 48  face 0 -1                          player at 8.64 4.56 -3.40, Airborne
+   585    9.750s  line 49  camera 0                           player at 8.64 4.56 -3.40, Airborne
+   605   10.083s  line 50  wait 0.3                           player at 8.64 4.55 -3.82, OnPole
+   623   10.383s  line 51  hold forward                       player at 8.64 4.55 -3.82, OnPole
+   624   10.400s  line 52  waitfor OnPole: 0 frames           player at 8.64 4.55 -3.82, OnPole
+   624   10.400s  line 53  wait 3                             player at 8.64 4.55 -3.82, OnPole
+   804   13.400s  line 54  camera 70 0.05 3                   player at 8.64 6.89 -3.82, OnPole
+   824   13.733s  line 55  record ladder_shaft every 2: cropped round the player (322x403 px) player at 8.64 7.15 -3.82, OnPole
+   824   13.733s  line 56  wait 2                             player at 8.64 7.15 -3.82, OnPole
+   944   15.733s  line 57  stop ladder_shaft                  player at 8.64 8.71 -3.82, OnPole
+       strip ladder_shaft.png: 8 rows x 8, worst one-frame flash -1.0
+   944   15.733s  line 58  release all                        player at 8.64 8.71 -3.82, OnPole
+   944   15.733s  line 59  PASS player.ClimbClip == ladder_climb player at 8.64 8.71 -3.82, OnPole
+   944   15.733s  line 62  at -25.5 0.3 23.1                  player at -25.50 0.30 23.10, Airborne
+   945   15.750s  line 63  face 0 1                           player at -25.50 0.30 23.10, Airborne
+   945   15.750s  line 64  camera 0 0.25                      player at -25.50 0.30 23.10, Airborne
+   965   16.083s  line 65  wait 0.5                           player at -25.50 0.22 23.13, Grounded
+   995   16.583s  line 66  record hollow_behind every 8: cropped round the player (316x395 px) player at -25.50 0.22 23.13, Grounded
+   995   16.583s  line 67  hold forward                       player at -25.50 0.22 23.13, Grounded
+   996   16.600s  line 68  press jump                         player at -25.50 0.22 23.14, Grounded
+  1008   16.800s  line 69  waitfor Hanging: 11 frames         player at -25.50 1.14 23.87, Hanging
+  1008   16.800s  line 70  PASS player.ClimbClip == ledge_hang player at -25.50 1.14 23.87, Hanging
+  1377   22.950s  line 71  PASS waituntil player.State == ClimbingUp: 369 frames player at -25.50 5.62 23.87, ClimbingUp
+  1377   22.950s  line 72  PASS player.ClimbClip == ledge_climb_up player at -25.50 5.62 23.87, ClimbingUp
+  1462   24.367s  line 73  PASS waituntil player.State == Grounded: 85 frames player at -25.50 7.80 24.68, Grounded
+  1462   24.367s  line 74  release all                        player at -25.50 7.80 24.68, Grounded
+  1462   24.367s  line 75  wait 0.3                           player at -25.50 7.80 24.68, Grounded
+  1480   24.667s  line 76  stop hollow_behind                 player at -25.50 7.80 24.68, Grounded
+       strip hollow_behind.png: 8 rows x 8, worst one-frame flash -1.0
+  1480   24.667s  line 77  PASS player.Position.Y ~ 7.8       player at -25.50 7.80 24.68, Grounded
 
 Expectations: 14 passed, 0 failed.
 Done.

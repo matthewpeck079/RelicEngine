@@ -86,10 +86,7 @@ waitfor onpole 2
 expect player.ClimbClip == pipe_climb
 camera 90 0.1 3
 record pipe_side every 2
-wait 2.5
-get player.full.handSlideAvg
-get player.full.handSlideMax
-get player.full.handSlideUpAvg
+wait 1.5
 stop
 camera 0 0.15 1.6
 record pipe_hands every 2
@@ -98,9 +95,28 @@ stop
 waituntil player.State == Hanging 6
 release all
 
+# 4b. The hands on a pipe in the open, close up (side-on at hand height).
+at 37.4 0.05 9.7
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+waitfor onpole 2
+expect player.ClimbClip == pipe_climb
+wait 0.3
+camera 90 0 0.8 hands
+record pipe_open_hands every 2 full
+wait 2
+get player.full.handSlideAvg
+get player.full.handSlideMax
+get player.full.handSlideUpAvg
+stop
+camera 0
+release all
+wait 0.2
 # 5. A ladder (ladder_climb, moved by the clip, its place in the loop set by height: the feet step onto the rungs, drawn
 #    LadderRung 0.258 m apart, the clip's step), then over its top onto the wall.
-at 42 0.05 1.2
+at 36 0.05 9.7
 face 0 -1
 camera 0
 wait 0.3
@@ -110,14 +126,14 @@ expect player.ClimbClip == ladder_climb
 wait 1
 camera 90 0 2.6
 record ladder_side every 2
-wait 2.5
+wait 1.5
 get player.full.handSlideAvg
 get player.full.handSlideMax
 get player.full.handSlideUpAvg
 stop
-camera 35 -0.1 1.5
-record ladder_close every 2
-wait 2.5
+camera 60 0.1 0.9 hands
+record ladder_close every 2 full
+wait 1
 stop
 camera 0
 waituntil player.State == Grounded 15
@@ -145,7 +161,8 @@ release all
 wait 1
 stop
 
-# 7. Clamber (clamber_up, along the game's path): running at the 1.5 m wall with jump, then from a stand.
+# 7. Clamber at the 1.5 m wall: from a run, clamber_up along the game's path; from a stand (no run-up), the end of
+#    ledge_climb_up from where his hips are at standing height (hands on the edge, pull, knee up, stand).
 at 81.5 0.05 22
 face 0 1
 camera 90 0.1 5
@@ -168,8 +185,8 @@ wait 0.3
 record clamber_stand_side every 2
 hold right
 press jump
-waituntil player.State == Vaulting 0.3
-expect player.ClimbClip == clamber_up
+waituntil player.State == ClimbingUp 0.3
+expect player.ClimbClip == ledge_climb_up         # no run-up: the end of the pull-up, not the running clamber
 waituntil player.State == Grounded 2
 release all
 wait 0.4

@@ -11,7 +11,7 @@ Scenario climb_stone_gap.txt
     88    1.467s  line 13  release all                        player at 33.50 0.02 0.65, Hanging
     88    1.467s  line 14  PASS player.State == Hanging       player at 33.50 0.02 0.65, Hanging
     88    1.467s  line 15  PASS player.Position.X ~ 33.5      player at 33.50 0.02 0.65, Hanging
-    88    1.467s  line 16  record gap_leap_strip every 3: cropped round the player (302x377 px) player at 33.50 0.02 0.65, Hanging
+    88    1.467s  line 16  record gap_leap_strip every 3: cropped round the player (402x502 px) player at 33.50 0.02 0.65, Hanging
     88    1.467s  line 17  hold right                         player at 33.50 0.02 0.65, Hanging
    132    2.200s  line 18  PASS waituntil player.Leaps == 1: 43 frames player at 33.60 0.02 0.65, Hanging
    140    2.333s  line 19  waitfor Airborne: 8 frames         player at 33.53 0.02 0.65, Airborne

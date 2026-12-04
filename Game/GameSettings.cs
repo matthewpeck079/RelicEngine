@@ -207,6 +207,8 @@ public static class GameSettings
     public static float StepSideMax = 1.0f;          // ...up to this
     public static float StepSideRise = 0.36f;// ...and up to this much higher or lower is stepped across to
     public static float StepSideTime = 0.52f;        // ...taking this long
+    public static float WallClimbRate = 1.8f;          // a hold right above or below within one wall_climb cycle (0.998 m) is climbed to hand over hand, the clip this much faster...
+    public static float WallClimbStretch = 1.35f;      // ...its climb stretched or squashed to the gap by up to this (0.74-1.35 m)
     public static float AutoLeapTime = 0.35f;           // reaching toward a hold further off this long leaps to it on its own
     public static float JumpUpMin = 0.43f;    // jump + up: a hold this far above
     public static float JumpUpReach = 1.86f;         // ...up to this
@@ -244,8 +246,8 @@ public static class GameSettings
     public static float PoleSideJump = 7.1f;  // jump + sideways off a pipe or ladder (m/s); + away kicks off (EjectOut)
     public static float PoleSideJumpUp = 6f;         // ...and up
     public static float PoleGap = 0.05f;               // body to pipe / ladder
-    public static float LadderClimbSpeed = 0.432f;     // up or down a ladder (m/s): the ladder_climb clip as made
-    public static float PipeClimbSpeed = 0.5f;         // up a pipe (m/s): the pipe_climb clip as made
+    public static float LadderClimbSpeed = 0.78f;      // up or down a ladder (m/s): the ladder_climb clip at 1.8x its 0.432
+    public static float PipeClimbSpeed = 0.9f;         // up a pipe (m/s): the pipe_climb clip at 1.8x its 0.5
     public static float PoleSlideSpeed = 2.5f;         // down a pipe (a slide)
     public static float LadderRung = 0.258f;           // rung to rung (ladder_climb: the feet step half its 0.516 m a cycle)
     public static float LadderAnkleOverRung = 0.09f;   // a foot on a rung has its ankle this far over it

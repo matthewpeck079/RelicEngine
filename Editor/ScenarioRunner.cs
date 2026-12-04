@@ -19,7 +19,8 @@ namespace RelicEngine.Editor;
 ///   face 0 1                    turn the player to face this way (x z)
 ///   camera 180 0.25 3           hold the camera this many degrees round the player (0 behind, 90 their left,
 ///                               180 in front, looking at the face), at this pitch and distance; it stays put
-///                               in the world from then on, even when the player turns
+///                               in the world from then on, even when the player turns; "... hands" at the end:
+///                               round the middle of the drawn body's fists instead (a rung, a pipe, a lip close up)
 ///   camera free                 back to the normal following camera
 ///   hold forward run            keep these held (forward back left right run jump drop aim fire reload interact,
 ///   release forward | all       or any GameActions name)
@@ -235,10 +236,12 @@ public static class ScenarioRunner
                 case "camera":
                     if (game == null || player == null) { error = "no game here"; break; }
                     if (w.Length > 1 && w[1] == "free") { game.ScriptCamera = null; game.ScriptFocus = null; Log("camera free"); break; }
-                    // "... gun": round the middle of the held gun (close-ups of the hands on it), else the player
-                    bool onGun = w[^1] == "gun";
-                    game.ScriptFocus = onGun ? () => { var (b, a) = player.DrawnGun(player.Position); return b + a * (player.GunLength > 0.45f ? 0.35f : 0.05f); } : null;
-                    string[] cw = onGun ? w[..^1] : w;
+                    // "... gun": round the middle of the held gun (close-ups of the hands on it); "... hands": round the
+                    // middle of the drawn body's two fists (close-ups of the hands on a rung, a pipe, a lip); else the player
+                    bool onGun = w[^1] == "gun", onHands = w[^1] == "hands";
+                    game.ScriptFocus = onGun ? () => { var (b, a) = player.DrawnGun(player.Position); return b + a * (player.GunLength > 0.45f ? 0.35f : 0.05f); }
+                                     : onHands ? () => player.DrawnHands ?? player.Position + new Vector3(0f, 1.6f, 0f) : null;
+                    string[] cw = onGun || onHands ? w[..^1] : w;
                     if (Numbers(cw, 1) is not float[] cam) { error = "camera needs degrees [pitch] [distance], or free"; break; }
                     float pitch = cw.Length > 2 && Numbers(cw, 2) is float[] c2 ? c2[1] : game.TestCamera.Pitch;
                     float distance = cw.Length > 3 && Numbers(cw, 3) is float[] c3 ? c3[2] : game.TestCamera.Distance;

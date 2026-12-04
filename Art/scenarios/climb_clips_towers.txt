@@ -1,5 +1,5 @@
 # The climbing mocap on the Prologue's towers (Game/PlayerClimbBody.cs): the broken stones up the beginning tower's
-# east pier (ledge_hang between leaps up, the air clip in each leap), from behind, side-on and the hands close up; the
+# east pier (ledge_hang on each, wall_climb hand over hand between them, 1.1 m apart), from behind, side-on and the hands close up; the
 # service ladder (ladder_climb) side-on; the Hollow ruin's first column from behind, onto its floor (the pull-up).
 level prologue.json
 
@@ -11,14 +11,14 @@ wait 0.3
 hold forward
 press jump
 waitfor hanging 2
-expect player.ClimbClip == ledge_hang
-expect player.Position.Y ~ 27.2 0.05
 release all
-wait 0.4
+waituntil player.ClimbClip == ledge_hang 3
+wait 0.2
+expect player.ClimbClip == ledge_hang
 camera 0 0.1 1.5
 shot pier_hands
 camera 0
-record pier_behind every 3
+record pier_behind every 2
 hold forward
 waituntil player.Position.Y > 30.4 8
 waituntil player.State == Hanging 2
@@ -35,7 +35,7 @@ hold forward
 wait 0.2
 camera 90 0.15 5
 record pier_side every 2
-waituntil player.Leaps >= 4 4
+waituntil player.Position.Y > 31.5 4
 waituntil player.State == Hanging 2
 release all
 wait 0.3

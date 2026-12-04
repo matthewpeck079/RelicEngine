@@ -74,7 +74,7 @@ Scenario climb_holds.txt
    477    7.950s  line 80  PASS waituntil player.State == Hanging: 31 frames player at 15.40 0.72 0.65, Hanging
    477    7.950s  line 81  wait 0.3                           player at 15.40 0.72 0.65, Hanging
    495    8.250s  line 82  stop leap_down, leap_down          player at 15.40 0.72 0.65, Hanging
-       strip leap_down.png: 5 rows x 8, worst one-frame flash -1.5
+       strip leap_down.png: 5 rows x 8, worst one-frame flash -0.7
        trace leap_down.csv: 71 frames. Hanging 0.15s -> Airborne 0.72s -> Hanging 0.32s
        peak 0.20 m above the start, airborne 0.72s, moved 0.00 m across, top speed 0.00 m/s, ended -1.70 m up
    495    8.250s  line 83  PASS player.Position.Y ~ 0.72      player at 15.40 0.72 0.65, Hanging
@@ -135,15 +135,15 @@ Scenario climb_holds.txt
    780   13.000s  line 143 record pipe_top every 3: cropped round the player (339x424 px) player at 18.00 0.00 2.00, Grounded
    780   13.000s  line 144 hold forward                       player at 18.00 0.00 2.00, Grounded
    803   13.383s  line 145 waitfor OnPole: 22 frames          player at 18.00 0.05 0.89, OnPole
-  1066   17.767s  line 146 PASS waituntil player.State == Hanging: 263 frames player at 18.00 2.06 0.89, Hanging
-  1066   17.767s  line 147 release all                        player at 18.00 2.06 0.89, Hanging
-  1066   17.767s  line 148 camera 90                          player at 18.00 2.06 0.89, Hanging
-  1086   18.100s  line 149 wait 0.4                           player at 18.80 1.72 0.65, Hanging
-  1110   18.500s  line 150 stop pipe_top                      player at 18.80 1.72 0.65, Hanging
-       strip pipe_top.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.2
-  1110   18.500s  line 151 PASS player.Position.X ~ 18.8      player at 18.80 1.72 0.65, Hanging
-  1110   18.500s  line 152 PASS player.Position.Y ~ 1.72      player at 18.80 1.72 0.65, Hanging
-  1110   18.500s  line 153 shot pipe_top_side                 player at 18.80 1.72 0.65, Hanging
+   950   15.833s  line 146 PASS waituntil player.State == Hanging: 147 frames player at 18.00 2.04 0.89, Hanging
+   950   15.833s  line 147 release all                        player at 18.00 2.04 0.89, Hanging
+   950   15.833s  line 148 camera 90                          player at 18.00 2.04 0.89, Hanging
+   970   16.167s  line 149 wait 0.4                           player at 18.80 1.72 0.65, Hanging
+   994   16.567s  line 150 stop pipe_top                      player at 18.80 1.72 0.65, Hanging
+       strip pipe_top.png: 9 rows x 8, worst one-frame flash -0.3
+   994   16.567s  line 151 PASS player.Position.X ~ 18.8      player at 18.80 1.72 0.65, Hanging
+   994   16.567s  line 152 PASS player.Position.Y ~ 1.72      player at 18.80 1.72 0.65, Hanging
+   994   16.567s  line 153 shot pipe_top_side                 player at 18.80 1.72 0.65, Hanging
 
 Expectations: 32 passed, 0 failed.
 Done.

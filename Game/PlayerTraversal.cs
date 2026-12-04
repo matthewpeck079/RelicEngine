@@ -519,6 +519,7 @@ public sealed partial class Player
     /// <summary>A short climb to a close hold, no jump (up, down or across a small gap).</summary>
     void StepTo(Hold h, float time)
     {
+        if (TryWallClimb(h)) return;
         Ledge = h.C;
         ledgeNormal = h.N;
         reachHold = null;
@@ -529,6 +530,7 @@ public sealed partial class Player
     void StartMove(Vector3 to, float time, Action? done, float arc = 0f, Vector3? face = null)
     {
         moving = true;
+        wallClimbing = false;
         moveFrom = Position;
         moveTo = to;
         moveT = 0f;
@@ -544,11 +546,13 @@ public sealed partial class Player
     {
         moveT += dt;
         float a = Math.Clamp(moveT / moveTime, 0f, 1f), s = MathUtil.SmoothStep(a);
+        if (wallClimbing && fullBody is FullBody wb) s = WallClimbProgress(wb, a);   // up or down as the clip's hands pull
         Position = Vector3.Lerp(moveFrom, moveTo, s) + new Vector3(0f, MathF.Sin(MathF.PI * a) * moveArc, 0f);
         facingYaw = MathUtil.LerpAngle(yawFrom, yawTo, s);
         flightPos = Position;
         if (a < 1f) return;
         moving = false;
+        wallClimbing = false;
         sinceMove = 0f;
         var done = moveDone;
         moveDone = null;
@@ -560,6 +564,7 @@ public sealed partial class Player
     {
         reachHold = null;
         reachT = 0f;
+        if (TryWallClimb(h)) return;
         Leaps++;
         // Load the other way along the wall (never into it: the body would stick in the wall); a leap straight out dips.
         Vector3 away = h.Hang - Position;
@@ -856,7 +861,8 @@ public sealed partial class Player
                 clipWas = poleClipT;
                 poleClipOn = true;
             }
-            poleClipT += dt * poleSpeed / (ladder ? GameSettings.LadderClimbSpeed : GameSettings.PipeClimbSpeed);
+            float made = body.Mark(clip, "speed");   // the clip's own pace: faster settings play it faster
+            poleClipT += dt * poleSpeed / (float.IsNaN(made) || made <= 0f ? (ladder ? GameSettings.LadderClimbSpeed : GameSettings.PipeClimbSpeed) : made);
             y = poleBase + k * body.ClimbSoFar(clip, poleClipT);
         }
         else poleClipOn = false;

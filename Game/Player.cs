@@ -929,7 +929,8 @@ public sealed partial class Player : Entity
             if (leapHold is Hold lh && leapTotal > 0f)
                 feet -= Vector3.Lerp(ledgeNormal, lh.N, MathUtil.SmoothStep(leapT / leapTotal)) * HangInset(full);
             full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
-                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, steps: CoverSideStep ?? AimStep);
+                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, steps: CoverSideStep ?? AimStep,
+                      upper: Leaping ? "ledge_hang" : null);   // a leap between holds: the arms stay up for the next hold
             if (GunOut) { heldGun = full.HeldGun; GunUp = full.HeldUp; }   // in his hands where the grip fit holds it
         }
         else if (full != null && !IsDead && DrawClimb(full, feet, animDt)) { }   // hanging, the pull-up, ladders, pipes: the climbing mocap
@@ -1037,6 +1038,9 @@ public sealed partial class Player : Entity
     /// <summary>Where the gun was last drawn: in the full-skeleton body's right hand when it held the pistol
     /// (GameSettings.FullSkeleton), else GunPose. The flash and tracer come out of this barrel.</summary>
     public (Vector3 Back, Vector3 Aim) DrawnGun(Vector3 feet) => heldGun ?? GunPose(feet);
+
+    /// <summary>The middle of the drawn body's two fists, as last drawn (scenarios: close-ups of the hands on a hold).</summary>
+    public Vector3? DrawnHands => full?.Fists() is var (r, l) ? (r + l) * 0.5f : null;
     (Vector3 Back, Vector3 Aim)? heldGun;
     /// <summary>The held gun's up, when the hand cants it (FullBody.HeldUp); null: level.</summary>
     public Vector3? GunUp;
