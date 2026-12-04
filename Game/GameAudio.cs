@@ -99,7 +99,7 @@ public sealed class GameAudio : Entity
         {
             if (e.Source == player.Name)
             {
-                if (e.Kind == "fired") Play("shot", 0.9f);
+                if (e.Kind == "fired") Play(player.GunLength > 0.45f ? "shot_ak" : "shot", 0.9f);   // the rifle is the long gun (PlayerShooting)
                 else if (e.Kind is "hurt" or "died") Play("hurt", 0.9f);
             }
             else if (e.Kind == "shot") Play("enemyshot", Near(e.Source, 0.8f));
@@ -128,7 +128,8 @@ public sealed class GameAudio : Entity
         int slot = name.GetHashCode() & 15;
         var s = set[next[slot]++ % set.Length];
         SetSoundVolume(s, volume);
-        SetSoundPitch(s, pitch * (0.93f + 0.14f * wobble.NextSingle()));
+        float wob = GunSounds.Contains(name) ? 0.01f : 0.07f;   // one real gun varies by about 1%; steps and cloth far more
+        SetSoundPitch(s, pitch * (1f - wob + 2f * wob * wobble.NextSingle()));
         PlaySound(s);
     }
 
@@ -151,14 +152,22 @@ public sealed class GameAudio : Entity
         ("land", 2, s => Thump(s, 0.22f, 70f, 0.7f)),
         ("grab", 3, s => Footstep(s, 0.05f, 3200f, 0.55f)),
         ("climb", 2, s => Whoosh(s, 0.35f, 0.3f)),
-        ("shot", 3, Gunshot),
-        ("enemyshot", 2, s => Lowpass(Gunshot(s), 1800f)),
+        ("shot", 1, Gunshot),
+        ("shot_ak", 1, Gunshot),
+        ("enemyshot", 1, s => Lowpass(Gunshot(s), 1800f)),
         ("hit", 3, s => Thump(s, 0.12f, 110f, 0.8f)),
         ("hurt", 2, s => Thump(s, 0.25f, 55f, 1f)),
         ("pickup", 1, _ => Chime()),
         ("bed_jungle", 1, _ => JungleBed()),
         ("bed_sea", 1, _ => SeaBed()),
     };
+
+    /// <summary>Gunfire: one sound per gun, never cycled through variants (a gun sounds the same every shot).</summary>
+    public static readonly string[] GunSounds = { "shot", "shot_ak", "enemyshot" };
+
+    /// <summary>How many variants a sound plays through: its files in folder, else the code table's count.</summary>
+    public static int VariantCount(string name, string folder = SoundFolder)
+        => OverrideFiles(folder, name) is { Count: > 0 } files ? files.Count : Table.First(t => t.Name == name).Variants;
 
     /// <summary>
     /// "--sounds folder": writes every sound as a .wav to listen to, and checks each is real audio (no NaN, not
