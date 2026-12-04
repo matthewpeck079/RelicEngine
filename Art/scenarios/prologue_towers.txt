@@ -74,7 +74,7 @@ face -1 0
 camera 0 -0.2 5
 wait 4
 shot split_east
-at 27 2 55
+at 27 2 50
 face 0 -1
 camera 0 -0.2 5
 wait 4
