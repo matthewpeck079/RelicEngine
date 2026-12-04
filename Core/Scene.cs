@@ -106,7 +106,11 @@ public abstract class Scene
         DrawWorld3D(alpha);
         foreach (var e in entities)
             using (Profiler.Measure(Names(e).Draw))
+            {
+                BeforeEntityDraw(e);
                 e.Draw3D(alpha);
+                AfterEntityDraw(e);
+            }
         using (Profiler.Measure("draw: see-through things")) DrawTransparent3D(alpha);
         EndMode3D();
         using (Profiler.Measure("draw: after the world (post-process...)")) EndWorldPass(alpha);
@@ -128,6 +132,10 @@ public abstract class Scene
 
     /// <summary>Scene-level 3D drawing (level geometry, debug shapes).</summary>
     protected virtual void DrawWorld3D(float alpha) { }
+
+    /// <summary>Just before and after one entity draws in the solid pass (a shader setting for that entity alone).</summary>
+    protected virtual void BeforeEntityDraw(Entity e) { }
+    protected virtual void AfterEntityDraw(Entity e) { }
 
     /// <summary>See-through 3D drawing, after everything solid (glows, sunbeams).</summary>
     protected virtual void DrawTransparent3D(float alpha) { }

@@ -504,12 +504,111 @@ public sealed partial class GameScene : Scene
             camera.ClimbFov = GameSettings.ClimbFov; camera.ClimbExtraDistance = GameSettings.ClimbCameraExtraDistance;
             camera.CoverTarget = player.InCover && !player.IsAiming ? 1f : 0f;
             camera.ClimbTarget = climbing && !player.IsAiming ? 1f : 0f;
+            camera.WallTurn = ScriptCamera == null && player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen;
+            camera.WallTurnDelay = GameSettings.CameraWallTurnDelay; camera.WallTurnRate = GameSettings.CameraWallTurnRate;
             camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
+            MeasureCloseView(player.RenderPosition(alpha));
             Vector3 f = camera.Forward;
             Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
             camera.Offset(Juice.ShakeOffset(right, Vector3.Cross(right, f)));
         }
         if (DrawWorld) base.Draw(alpha);
+    }
+
+    // The view forced in close (a wall holding it in): how much the parts of him nearest it dissolve, and the checks the
+    // scenarios read.
+    float bodyFade;                  // the most any part of him dissolves now (ModelShading.SetBodyFade; 0 = not at all)
+    float bodyCover, bodyCoverMax;   // scenarios: the share of the frame his (undissolved) body covers now, and the most it ever has
+    float bodyVisible, bodyVisibleMin = 1f;   // scenarios: the share of him in the frame and seen (in sight, not dissolved), and the least it ever was
+    int viewBlockedFrames;           // scenarios: frames a wall stood between his head and the view (should stay 0)
+
+    /// <summary>How much the part of him at this point dissolves (the shader's own sum: near the view, and in its middle).</summary>
+    float FadeAt(Vector3 point)
+    {
+        static float Smooth(float a, float b, float x) { float t = Math.Clamp((x - a) / MathF.Max(b - a, 1e-4f), 0f, 1f); return t * t * (3f - 2f * t); }
+        Vector3 to = point - camera.Camera.Position;
+        float dist = MathF.Max(to.Length(), 1e-3f);
+        return bodyFade * (1f - Smooth(GameSettings.CameraBodyFadeGone, GameSettings.CameraBodyFadeWhole, dist))
+                        * Smooth(0.82f, 0.97f, Vector3.Dot(to / dist, camera.ViewForward));
+    }
+
+    void MeasureCloseView(Vector3 feet)
+    {
+        Vector3 eye = camera.Camera.Position;
+        // Only a wall forcing it in (a close shot a script asked for keeps him whole), and never all of him gone.
+        bodyFade = ScriptCamera == null && GameSettings.CameraBodyFadeWhole > GameSettings.CameraBodyFadeGone
+            ? GameSettings.CameraBodyFadeMost * Math.Clamp(camera.PulledIn / 0.5f, 0f, 1f) : 0f;
+
+        bodyCover = FrameCovered(camera.Camera, feet, GameSettings.PlayerRadius, GameSettings.PlayerHeight, FadeAt);
+        bodyVisible = BodySeen(camera.Camera, feet);
+        if (camera.SinceCut > 0.3f && ScriptCamera == null)   // (a script's held shot, or the moment after a cut, isn't the game's camera)
+        {
+            Vector3 head = feet + new Vector3(0f, 1.5f, 0f), toEye = eye - head;
+            float len = toEye.Length();
+            if (len > 0.05f && world.Raycast(head, toEye / len, len, out _, out _, c => c.BlocksCamera)) viewBlockedFrames++;
+            bodyCoverMax = MathF.Max(bodyCoverMax, bodyCover);
+            bodyVisibleMin = MathF.Min(bodyVisibleMin, bodyVisible);
+        }
+    }
+
+    /// <summary>The share of him the player can see: 35 points over his silhouette (7 up his height, 5 across him as the
+    /// view sees him), each counted if it's in the picture and no wall hides it, less however much it's dissolved.</summary>
+    float BodySeen(Camera3D view, Vector3 feet)
+    {
+        Vector3 f = Vector3.Normalize(view.Target - view.Position);
+        Vector3 r = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY)), u = Vector3.Cross(r, f);
+        float tanY = MathF.Tan(view.FovY * MathF.PI / 360f);
+        float tanX = tanY * (GetRenderHeight() > 0 ? (float)GetRenderWidth() / GetRenderHeight() : 16f / 9f);
+        Vector3 across = Vector3.Normalize(new Vector3(r.X, 0f, r.Z));
+        float seen = 0f;
+        for (int i = 0; i < 7; i++)
+            for (int j = 0; j < 5; j++)
+            {
+                Vector3 p = feet + new Vector3(0f, 0.15f + i * 0.25f, 0f) + across * ((j - 2) * 0.09f);
+                Vector3 to = p - view.Position;
+                float depth = Vector3.Dot(to, f);
+                if (depth < 0.05f || MathF.Abs(Vector3.Dot(to, r)) > depth * tanX || MathF.Abs(Vector3.Dot(to, u)) > depth * tanY) continue;
+                float len = to.Length();
+                if (world.Raycast(view.Position, to / len, MathF.Max(len - 0.05f, 0f), out _, out _, c => c.BlocksCamera)) continue;
+                seen += 1f - FadeAt(p);
+            }
+        return seen / 35f;
+    }
+
+    /// <summary>The share of the picture an upright cylinder (his body: feet, radius, height) covers, by a 64 x 36 grid of
+    /// view rays, each less however much `fade` dissolves him at that distance. (A cylinder is a little fatter than the
+    /// body, so this is an upper bound; walls in front aren't counted.)</summary>
+    internal static float FrameCovered(Camera3D view, Vector3 feet, float radius, float height, Func<Vector3, float>? fade = null)
+    {
+        Vector3 f = Vector3.Normalize(view.Target - view.Position);
+        Vector3 r = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY)), u = Vector3.Cross(r, f);
+        float tanY = MathF.Tan(view.FovY * MathF.PI / 360f);
+        float aspect = GetRenderHeight() > 0 ? (float)GetRenderWidth() / GetRenderHeight() : 16f / 9f;
+        const int W = 64, H = 36;
+        float hits = 0f;
+        Vector2 o = new(view.Position.X - feet.X, view.Position.Z - feet.Z);
+        for (int j = 0; j < H; j++)
+            for (int i = 0; i < W; i++)
+            {
+                Vector3 d = f + r * (((i + 0.5f) / W * 2f - 1f) * tanY * aspect) + u * ((1f - (j + 0.5f) / H * 2f) * tanY);
+                // Where the ray is within `radius` of his axis (flat), then whether it's between his feet and his height there.
+                Vector2 dh = new(d.X, d.Z);
+                float a = Vector2.Dot(dh, dh), b = Vector2.Dot(o, dh), c = Vector2.Dot(o, o) - radius * radius;
+                float t0, t1;
+                if (a < 1e-8f) { if (c > 0f) continue; t0 = 0f; t1 = 1e4f; }
+                else
+                {
+                    float disc = b * b - a * c;
+                    if (disc < 0f) continue;
+                    float s = MathF.Sqrt(disc);
+                    t0 = (-b - s) / a; t1 = (-b + s) / a;
+                }
+                t0 = MathF.Max(t0, 0.01f);   // (in front of the view only)
+                if (t1 < t0) continue;
+                float y0 = view.Position.Y + d.Y * t0 - feet.Y, y1 = view.Position.Y + d.Y * t1 - feet.Y;
+                if (MathF.Max(y0, y1) >= 0f && MathF.Min(y0, y1) <= height) hits += 1f - (fade?.Invoke(view.Position + d * t0) ?? 0f);
+            }
+        return hits / (W * H);
     }
 
     /// <summary>
@@ -699,6 +798,19 @@ public sealed partial class GameScene : Scene
         using (Profiler.Measure("shadow: foliage")) foliage?.Draw(sun, 1000f);
         using (Profiler.Measure("shadow: player")) player?.Draw3D(alpha);
         using (Profiler.Measure("shadow: physics props")) props?.Draw(alpha, null, sun, 1000f);
+    }
+
+    // The view forced in close: the parts of him (and his gun) nearest it dissolve, in his own draws only; Wade, guards
+    // and props right beside him, and his shadow (drawn in the shadow pass, not here), stay whole.
+    protected override void BeforeEntityDraw(Entity e)
+    {
+        if (bodyFade > 0f && (e == player || e == shooting))
+            ModelShading.SetBodyFade(GameSettings.CameraBodyFadeGone, GameSettings.CameraBodyFadeWhole, bodyFade, camera.ViewForward);
+    }
+
+    protected override void AfterEntityDraw(Entity e)
+    {
+        if (bodyFade > 0f && (e == player || e == shooting)) ModelShading.SetBodyFade(0f, 0f, 0f);
     }
 
     protected override void DrawTransparent3D(float alpha)
