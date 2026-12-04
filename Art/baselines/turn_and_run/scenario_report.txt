@@ -116,40 +116,40 @@ Scenario turn_and_run.txt
   1334   22.233s  line 126 record aim_back every 3: cropped round the player (309x387 px) player at -23.72 0.00 20.00, Grounded
   1334   22.233s  line 127 hold back                          player at -23.72 0.00 20.00, Grounded
   1335   22.250s  line 128 wait 1.5                           player at -23.72 0.00 20.00, Grounded
-  1425   23.750s  line 129 PASS player.full.clip == walk_back player at -25.28 0.00 20.00, Grounded
-  1425   23.750s  line 130 PASS player.Velocity.X < -0.9      player at -25.28 0.00 20.00, Grounded
-  1425   23.750s  line 131 PASS player.Facing.X > 0.99        player at -25.28 0.00 20.00, Grounded
-  1425   23.750s  line 132 PASS player.full.toeSlideRecent < 0.4 player at -25.28 0.00 20.00, Grounded
-  1425   23.750s  line 133 release back                       player at -25.28 0.00 20.00, Grounded
-  1425   23.750s  line 134 wait 0.5                           player at -25.28 0.00 20.00, Grounded
-  1455   24.250s  line 135 stop aim_back                      player at -25.32 0.00 20.00, Grounded
+  1425   23.750s  line 129 PASS player.full.clip == walk_back player at -25.11 0.00 20.00, Grounded
+  1425   23.750s  line 130 PASS player.Position.X < -24.9     player at -25.11 0.00 20.00, Grounded
+  1425   23.750s  line 131 PASS player.Facing.X > 0.99        player at -25.11 0.00 20.00, Grounded
+  1425   23.750s  line 132 PASS player.full.toeSlideRecent < 0.3 player at -25.11 0.00 20.00, Grounded
+  1425   23.750s  line 133 release back                       player at -25.11 0.00 20.00, Grounded
+  1425   23.750s  line 134 wait 0.5                           player at -25.11 0.00 20.00, Grounded
+  1455   24.250s  line 135 stop aim_back                      player at -25.11 0.00 20.00, Grounded
        strip aim_back.png: 5 rows x 8, worst one-frame flash -0.0
-  1455   24.250s  line 136 record aim_left every 3: cropped round the player (309x387 px) player at -25.32 0.00 20.00, Grounded
-  1455   24.250s  line 137 hold left                          player at -25.32 0.00 20.00, Grounded
-  1456   24.267s  line 138 wait 1.5                           player at -25.32 0.00 20.00, Grounded
-  1546   25.767s  line 139 PASS player.full.clip == strafe_left player at -25.32 0.00 18.96, Grounded
-  1546   25.767s  line 140 PASS player.Position.Z < 19.3      player at -25.32 0.00 18.96, Grounded
-  1546   25.767s  line 141 PASS player.Facing.X > 0.99        player at -25.32 0.00 18.96, Grounded
-  1546   25.767s  line 142 PASS player.full.toeSlideRecent < 0.6 player at -25.32 0.00 18.96, Grounded
-  1546   25.767s  line 143 release left                       player at -25.32 0.00 18.96, Grounded
-  1546   25.767s  line 144 wait 0.5                           player at -25.32 0.00 18.96, Grounded
-  1576   26.267s  line 145 stop aim_left                      player at -25.32 0.00 18.96, Grounded
+  1455   24.250s  line 136 record aim_left every 3: cropped round the player (309x387 px) player at -25.11 0.00 20.00, Grounded
+  1455   24.250s  line 137 hold left                          player at -25.11 0.00 20.00, Grounded
+  1456   24.267s  line 138 wait 1.5                           player at -25.11 0.00 20.00, Grounded
+  1546   25.767s  line 139 PASS player.full.clip == strafe_left player at -25.11 0.00 18.96, Grounded
+  1546   25.767s  line 140 PASS player.Position.Z < 19.3      player at -25.11 0.00 18.96, Grounded
+  1546   25.767s  line 141 PASS player.Facing.X > 0.99        player at -25.11 0.00 18.96, Grounded
+  1546   25.767s  line 142 PASS player.full.toeSlideRecent < 0.6 player at -25.11 0.00 18.96, Grounded
+  1546   25.767s  line 143 release left                       player at -25.11 0.00 18.96, Grounded
+  1546   25.767s  line 144 wait 0.5                           player at -25.11 0.00 18.96, Grounded
+  1576   26.267s  line 145 stop aim_left                      player at -25.11 0.00 18.96, Grounded
        strip aim_left.png: 5 rows x 8, worst one-frame flash -0.0
-  1576   26.267s  line 146 record aim_right every 3: cropped round the player (309x387 px) player at -25.32 0.00 18.96, Grounded
-  1576   26.267s  line 147 hold right                         player at -25.32 0.00 18.96, Grounded
-  1577   26.283s  line 148 wait 1.5                           player at -25.32 0.00 18.96, Grounded
-  1667   27.783s  line 149 PASS player.full.clip == strafe_right player at -25.32 0.00 20.00, Grounded
-  1667   27.783s  line 150 PASS player.Position.Z > 19.7      player at -25.32 0.00 20.00, Grounded
-  1667   27.783s  line 151 PASS player.full.toeSlideRecent < 0.6 player at -25.32 0.00 20.00, Grounded
-  1667   27.783s  line 152 release right                      player at -25.32 0.00 20.00, Grounded
-  1667   27.783s  line 153 wait 0.5                           player at -25.32 0.00 20.00, Grounded
-  1697   28.283s  line 154 stop aim_right                     player at -25.32 0.00 20.00, Grounded
+  1576   26.267s  line 146 record aim_right every 3: cropped round the player (309x387 px) player at -25.11 0.00 18.96, Grounded
+  1576   26.267s  line 147 hold right                         player at -25.11 0.00 18.96, Grounded
+  1577   26.283s  line 148 wait 1.5                           player at -25.11 0.00 18.96, Grounded
+  1667   27.783s  line 149 PASS player.full.clip == strafe_right player at -25.11 0.00 20.00, Grounded
+  1667   27.783s  line 150 PASS player.Position.Z > 19.7      player at -25.11 0.00 20.00, Grounded
+  1667   27.783s  line 151 PASS player.full.toeSlideRecent < 0.6 player at -25.11 0.00 20.00, Grounded
+  1667   27.783s  line 152 release right                      player at -25.11 0.00 20.00, Grounded
+  1667   27.783s  line 153 wait 0.5                           player at -25.11 0.00 20.00, Grounded
+  1697   28.283s  line 154 stop aim_right                     player at -25.11 0.00 20.00, Grounded
        strip aim_right.png: 5 rows x 8, worst one-frame flash -0.0
-  1697   28.283s  line 156 hold forward left                  player at -25.32 0.00 20.00, Grounded
-  1698   28.300s  line 157 wait 1.5                           player at -25.31 0.00 20.00, Grounded
-  1788   29.800s  line 158 PASS player.full.clip == walk      player at -24.21 0.00 18.90, Grounded
-  1788   29.800s  line 159 PASS player.full.toeSlideRecent < 1.4 player at -24.21 0.00 18.90, Grounded
-  1788   29.800s  line 161 release all                        player at -24.21 0.00 18.90, Grounded
+  1697   28.283s  line 156 hold forward left                  player at -25.11 0.00 20.00, Grounded
+  1698   28.300s  line 157 wait 1.5                           player at -25.11 0.00 20.00, Grounded
+  1788   29.800s  line 158 PASS player.full.clip == walk      player at -24.01 0.00 18.90, Grounded
+  1788   29.800s  line 159 PASS player.full.toeSlideRecent < 1.4 player at -24.01 0.00 18.90, Grounded
+  1788   29.800s  line 161 release all                        player at -24.01 0.00 18.90, Grounded
 
 Expectations: 40 passed, 0 failed.
 Done.

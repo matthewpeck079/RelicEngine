@@ -37,9 +37,11 @@ public sealed unsafe class FullBody
 
     /// <summary>How fast a side-step clip's body travels at time t (s) into it, as made: the speed its planted (lower)
     /// toe slides over the ground there, the clip playing on the spot (m/s); -1 without the clip.</summary>
-    public float SideStepSpeed(bool left, float t)
+    public float SideStepSpeed(bool left, float t) => ClipPace(left ? "strafe_left" : "strafe_right", t);
+
+    /// <summary>How fast a stepping clip's body travels at time t (s) into it, as made (see SideStepSpeed).</summary>
+    float ClipPace(string name, float t)
     {
-        string name = left ? "strafe_left" : "strafe_right";
         if (!d.Clips.TryGetValue(name, out int a) || d.Toes.Length == 0) return -1f;
         if (!stepSpeeds.TryGetValue(name, out var curve))
         {
@@ -73,7 +75,8 @@ public sealed unsafe class FullBody
     /// backwards (StepClip). -1 without the clip.</summary>
     public float StepPace(string clip, float t)
     {
-        if (clip is "strafe_left" or "strafe_right") return SideStepSpeed(clip == "strafe_left", t);
+        // (a side-step and the back-up lurch within each step: by the pace at that moment; the walk is steady)
+        if (clip is "strafe_left" or "strafe_right" || clip == "walk_back" && d.Clips.ContainsKey(clip)) return ClipPace(clip, t);
         return d.Clips.TryGetValue(StepClip(clip).Name, out int a) && d.Made[a] > 0f ? d.Made[a] : -1f;
     }
 

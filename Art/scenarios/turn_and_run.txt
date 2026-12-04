@@ -3,8 +3,8 @@
 #     sideways from a jog he turns (a reversal brakes, plants and pushes off; a side turn swings round in an arc) and
 #     jogs there on the real jog. The camera stays where the mouse put it.
 #  2. Standing, he keeps the facing he stopped with.
-#  3. Aiming, he faces the crosshair and walks on real mocap for the way he's going: walk ahead, walk_back behind
-#     (the walk backwards until the model has the clip), the side-steps either side, each at its own pace as made.
+#  3. Aiming, he faces the crosshair and walks on real mocap for the way he's going: walk ahead, walk_back behind,
+#     the side-steps either side, each at its own pace as made.
 # Before: the body stayed locked with its back to the camera and jogged the forward cycle sideways at 5.2 m/s and
 # backwards at 4.3, its planted toes sliding 5.2-8.6 m/s.
 # Toe slide: player.full.toeSlideRecent, the planted toes' slide over about the last 10 planted frames (m/s).
@@ -127,9 +127,9 @@ record aim_back every 3
 hold back
 wait 1.5
 expect player.full.clip == walk_back
-expect player.Velocity.X < -0.9
+expect player.Position.X < -24.9                 # backed 1.4 m in the 1.5 s (it lurches within each step: by how far)
 expect player.Facing.X > 0.99                     # still facing the crosshair
-expect player.full.toeSlideRecent < 0.4
+expect player.full.toeSlideRecent < 0.3              # (0.10 on average; 0.35 moved at one steady speed: it lurches within each step)
 release back
 wait 0.5
 stop
