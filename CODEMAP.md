@@ -23,6 +23,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
    --gym <level.json> [--seed n] [--out folder]   an environment for learning bots, a step at a time (Editor/GymSession.cs)
    --fuzz <level.json> [--seconds 120] [--seed 1] [--out folder]   a bot plays the level, checking rules every frame
    --fuzz <level.json> --flowbot ...       the bot follows a flow field to every goal instead (Editor/FlowBot.cs)
+     [--goals "x y z;x y z"]               ...and to these places too, first (optional climbs: the tops of towers)
    --profile <level.json> [--seconds 20]   that bot plays it with every look on; how long each part of a frame takes
    --codemap [file]                        write CODEMAP.md: every file, its types, what it uses and what uses it
    --wiring <Name> [Name...]               every place a thing is wired in, by layer (copy it for a new thing)
@@ -237,7 +238,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Add, ToString
 - used by: Editor/FuzzRunner.cs, Editor/ReplayRunner.cs
 
-### Editor/FlowBot.cs (403 lines)
+### Editor/FlowBot.cs (408 lines)
 - class **FlowField**: A flow field over the level, built the way the rats find the player in docs/pragmatic-game-developer-tips.md ("How do 300,000 rats find you?"): don't plan a path per agent; flood outward once from all the targets (multi-source Dijkstra), so every place to stand holds an arrow to the next place on the cheapest way to the nearest target.
 - class **FlowBot**: "--fuzz level.json --flowbot": a bot that plays the level purposefully by following a flow field (FlowField above): first to every treasure, glint and ammo pickup (all at once as targets, so it always heads for the nearest), then to ground it hasn't been on yet, and last to the exits.
 - enum **Phase**
@@ -246,7 +247,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PlayerRadius, StepHeight
 - used by: Editor/FuzzRunner.cs, Game/Ambience.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/DecorRenderer.cs, Game/LauncherScene.cs, Program.cs
 
-### Editor/FuzzRunner.cs (172 lines)
+### Editor/FuzzRunner.cs (173 lines)
 - class **FuzzRunner**: "--fuzz  [--seconds 120] [--seed 1] [--out folder]": a bot plays the level with random inputs (running, turning, jumping, dropping, aiming and shooting, in random bursts) in the background, at full speed, while rules that must always hold are checked every frame: no crash                     no error escapes a frame numbers stay numbers         the player's position and speed are never NaN or infinite no flying off                speed stays under 80 m/s not inside walls             standing or in the air, the body isn't inside something solid (6+ frames running) falling ends                 not airborne for 12 s straight, and never far below the respawn height The first broken rule stops the run, and the run is saved as fail.relicrec: "--replay" plays it back exactly (it's the same bot, the same seed, the same frames).
 - methods: Attach
 - settings: PlayerHeight, PlayerRadius, PostProcessing
@@ -263,7 +264,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Draw
 - used by: Editor/CodeMap.cs, Editor/EditorScene.cs
 
-### Editor/MapTool.cs (759 lines)
+### Editor/MapTool.cs (767 lines)
 - class **MapTool**: "--map  [--out folder]": a plan of the level for building it without guessing (Art/shots/map_ by default).
 - enum **How**: High: can't be reached, but it's well above anywhere that can (cliff and wall tops: scenery, not a mistake).
 - class **Grid**: Places to stand ("nodes"): the tops of solid things in each square of a grid over the level, with room for the player above.
@@ -782,7 +783,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 
 ## (root)
 
-### Program.cs (177 lines)
+### Program.cs (181 lines)
 - settings: FixedTimestep, Msaa, TargetFps, VSync, WindowHeight, WindowWidth
 
 ## Tests

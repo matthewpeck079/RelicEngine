@@ -1,0 +1,123 @@
+# The three ruined towers round the Prologue's field station (Art/port_prologue_ruins.py), each climbed bottom to top
+# up its broken stones: a column of stones into a breach at the remaining floor (the rest, halfway), out of a second
+# breach onto a broken floor lip, a second column to the roof's remnant (the view). Holding up into the wall climbs a
+# column stone to stone. At each stop a shot from the player's camera looks at the next stone. The walk along the floor
+# from one breach to the other is a jump cut (`at`); everything else is played.
+level prologue.json
+
+# ---- Hollow (north-west, 16 m): the shell, one floor left inside, the roof's south-east corner.
+at -25.5 0.3 23.1
+face 0 1
+camera 0 0.3
+wait 0.5
+expect player.State == Grounded
+shot hollow_foot
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+waituntil player.State == Grounded 20
+release all
+wait 0.3
+expect player.Position.Y ~ 7.8 0.1
+face 1 0
+camera 0 0.3
+wait 0.4
+shot hollow_floor
+at -22.0 7.85 23.2
+face 0 1
+camera 0 0.45
+wait 0.3
+shot hollow_lip
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+waituntil player.State == Grounded 20
+release all
+wait 0.3
+expect player.Position.Y ~ 15.8 0.1
+face 0 -1
+camera 0 0.2
+wait 0.3
+shot hollow_top
+
+# ---- Fallen (west, 22 m): the west half down in a mound of blocks, the east half standing; stones up its east face.
+at -25.6 0.3 -3.8
+face -1 0
+camera 0 0.3
+wait 0.5
+expect player.State == Grounded
+shot fallen_foot
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+waituntil player.State == Grounded 25
+release all
+wait 0.3
+expect player.Position.Y ~ 10.8 0.1
+face 0 1
+camera 0 0.3
+wait 0.4
+shot fallen_floor
+at -25.7 10.85 -0.4
+face -1 0
+camera 0 0.45
+wait 0.3
+shot fallen_lip
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+waituntil player.State == Grounded 25
+release all
+wait 0.3
+expect player.Position.Y ~ 21.8 0.1
+face 1 0
+camera 0 0.2
+wait 0.3
+shot fallen_top
+
+# ---- Split (north-east, 18.5 m): cracked through, the west half sheared off lower; stones up the south face's east half.
+at 27.6 0.05 19.9
+face 0 1
+camera 0 0.3
+wait 0.5
+expect player.State == Grounded
+shot split_foot
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+waituntil player.State == Grounded 20
+release all
+wait 0.3
+expect player.Position.Y ~ 9.3 0.1
+face 1 0
+camera 0 0.3
+wait 0.4
+shot split_floor
+at 29.5 9.35 20.2
+face 0 1
+camera 0 0.45
+wait 0.3
+shot split_lip
+camera 0
+hold forward
+press jump
+waitfor hanging 2
+expect player.State == Hanging
+waituntil player.State == Grounded 20
+release all
+wait 0.3
+expect player.Position.Y ~ 18.3 0.1
+face 0 -1
+camera 0 0.2
+wait 0.3
+shot split_top

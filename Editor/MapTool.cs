@@ -288,13 +288,21 @@ public static class MapTool
                                                         MathF.Max(0f, MathF.Max(a.Min.Z - b.Max.Z, b.Min.Z - a.Max.Z))).Length();
         // Lowest first: each hold collects the ground its chain can be started from.
         holds.Sort((a, b) => a.Bounds.Max.Y.CompareTo(b.Bounds.Max.Y));
-        // Each hold: the ground its chain can be started from, and the first hold grabbed from there.
+        // Each hold: the ground its chain can be started from (in sight of it: not through the wall it sticks out of,
+        // from inside a tower), and the first hold grabbed from there.
+        bool Sees(int n, Collider h)
+        {
+            var eye = g.Position(n) + new Vector3(0f, 1.2f, 0f);
+            var at = new Vector3(h.Bounds.Center.X, h.Bounds.Max.Y - 0.05f, h.Bounds.Center.Z);
+            var d = at - eye; float len = d.Length();
+            return len < 0.05f || !world.Raycast(eye, d / len, len - 0.05f, out _, out _, c => c.Solid && !c.Fallen && c != h);
+        }
         var starts = holds.Select(h =>
         {
             var hb = h.Bounds;
             var first = new Vector3(hb.Center.X, hb.Max.Y, hb.Center.Z);
             return Near(hb, 1.2f, hb.Max.Y - GameSettings.LedgeGrabMaxHeight, hb.Max.Y - GameSettings.LedgeGrabMinHeight)
-                   .Distinct().ToDictionary(n => n, _ => first);
+                   .Distinct().Where(n => Sees(n, h)).ToDictionary(n => n, _ => first);
         }).ToList();
         for (int j = 0; j < holds.Count; j++)
             for (int i = 0; i < j; i++)

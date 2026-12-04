@@ -135,6 +135,8 @@ internal sealed class FlowBot
     int levelsSeen, failedMoves;
     string target = "";
 
+    public List<float[]> ExtraGoals = new();
+
     sealed class Goal { public required string Name; public required Vector3 At; public int Node = -1; public bool Exit; public double? ReachedAt; public string? Why; }
 
     public IEnumerable<string> Report()
@@ -316,12 +318,15 @@ internal sealed class FlowBot
         void Point(string name, float[] at) => goals.Add(new Goal { Name = name, At = new Vector3(at[0], at[1], at[2]), Node = NearestNode(new Vector3(at[0], at[1], at[2]), 1.6f) });
         foreach (var k in PointKinds.All)
             foreach (var t in k.List(level)) Point(k.Word, t);
+        foreach (var t in ExtraGoals) Point("goal", t);   // "--goals": places asked for on the command line
         // The story's way through: checkpoints and the chapter's end (the map tool's "things to get to" too).
         foreach (var b in level.Boxes.Where(b => (b.Checkpoint || b.EndChapter) && string.IsNullOrWhiteSpace(b.GoToLevel)))
         {
             var a = b.Bounds();
             var at = new Vector3(a.Center.X, a.Min.Y, a.Center.Z);
-            goals.Add(new Goal { Name = b.EndChapter ? "end of chapter" : "checkpoint", At = at, Node = NearestNode(at, MathF.Max(1.6f, MathF.Max(a.Size.X, a.Size.Z) / 2f)) });
+            // The chapter's end ends the run like an exit does: it's the last thing gone for.
+            goals.Add(new Goal { Name = b.EndChapter ? "end of chapter" : "checkpoint", At = at, Exit = b.EndChapter,
+                                 Node = NearestNode(at, MathF.Max(1.6f, MathF.Max(a.Size.X, a.Size.Z) / 2f)) });
         }
         foreach (var b in level.Boxes.Where(b => !string.IsNullOrWhiteSpace(b.GoToLevel)))
         {
