@@ -46,6 +46,20 @@
     {"position": [27.0, 2.0, -0.5], "size": [6, 4, 1], "color": "#8A7F70", "tag": "seam-wall"},
     {"position": [24.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-1", "climbable": true},
     {"position": [26.25, 2.3, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-2", "climbable": true},
-    {"position": [27.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-3", "climbable": true}
+    {"position": [27.75, 2.1, 0.15], "size": [1.5, 0.2, 0.3], "color": "#C2B59B", "tag": "seam-3", "climbable": true},
+    {"position": [35, 2, -0.5], "size": [6, 4, 1], "color": "#8A7F70", "tag": "gap-wall"},
+    {"position": [33.5, 2.1, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "gap-1", "climbable": true},
+    {"position": [34.75, 2.1, 0.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "gap-2", "climbable": true},
+    {"position": [4, 3.5, 10], "size": [4, 7, 4], "color": "#8A7F70", "tag": "corner-tower"},
+    {"position": [5.3, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "tw-s1", "climbable": true},
+    {"position": [6.15, 2.1, 11.3], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "tw-e1", "climbable": true},
+    {"position": [2.7, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "tw-s2", "climbable": true},
+    {"position": [1.85, 2.7, 9.95], "size": [0.3, 0.2, 3.1], "color": "#C2B59B", "tag": "tw-w-ledge", "climbable": true},
+    {"position": [13.5, 3.5, 10.5], "size": [3, 7, 3], "color": "#8A7F70", "tag": "corner-tower-2"},
+    {"position": [11, 3.5, 11.5], "size": [2, 7, 5], "color": "#8A7F70", "tag": "corner-wing"},
+    {"position": [14.3, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "t2-s", "climbable": true},
+    {"position": [15.15, 2.1, 9.7], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "t2-e-far", "climbable": true},
+    {"position": [12.9, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "t2-s2", "climbable": true},
+    {"position": [12.15, 2.1, 13.1], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "t2-w", "climbable": true}
   ]
 }

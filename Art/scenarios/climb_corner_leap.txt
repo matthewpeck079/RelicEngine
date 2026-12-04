@@ -1,0 +1,121 @@
+# Leaping round a corner onto the next face (Game/PlayerTraversal.cs FindCornerLeap): jump + toward the corner when
+# nothing on this face is in reach that way. The leap's ground track bends round the corner (never through the wall)
+# and the body turns through the 90 degrees over the flight. corner-tower / corner-tower-2 in climb_moves.json.
+# Reach: the hands' way round (along this face to where the faces meet, then along that one) up to CornerLeapReach
+# 2.5 m, and 0.9 m higher or lower. Nothing in reach: nothing happens and he keeps his grip.
+level climb_moves.json
+
+# 1. Outside, stone to stone: tw-s1 (south face, 0.4 m from the corner) round to tw-e1 (east face, 0.4 m from it).
+at 5.3 0.05 14.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+expect player.State == Hanging
+expect player.Position.X ~ 5.3 0.05
+# the game's own camera (not the scenario's): turned toward the corner, tw-e1 in view
+camera free
+wait 1.5
+shot outside_view
+camera 0
+record outside_behind every 2
+hold right
+press jump
+waituntil player.CornerLeaps == 1 2
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.Facing.X ~ -1 0.02           # now facing the east face (its normal +x)
+expect player.Position.X ~ 6.652 0.02      # 0.35 m out from tw-e1's face
+expect player.Position.Y ~ 0.5 0.02
+expect player.Position.Z ~ 11.4 0.02       # tw-e1's end nearest the corner (11.6) less the 0.2 m edge margin
+shot outside_after
+
+# 1b. The same leap filmed side-on (the leap is chosen on the press; the camera turns after it).
+at 5.3 0.05 14.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+hold right
+press jump
+camera 45 0.35 6
+record outside_side every 2
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.CornerLeaps == 2
+
+# 2. Outside, stone to ledge: tw-s2 round the tower's west corner up onto tw-w-ledge (0.6 m higher).
+at 2.7 0.05 14.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+record ledge_behind every 2
+hold left
+press jump
+waituntil player.CornerLeaps == 3 2
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.Facing.X ~ 1 0.02
+expect player.Position.X ~ 1.348 0.02
+expect player.Position.Y ~ 1.1 0.02
+shot ledge_after
+
+# 3. Too far: t2-s round to t2-e-far (2.0 m past the corner): nothing happens, he keeps his grip on t2-s.
+at 14.3 0.05 14.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+record too_far every 3
+hold right
+press jump
+wait 1.5
+release all
+stop
+expect player.State == Hanging
+expect player.CornerLeaps == 3
+expect player.Position.Z ~ 12.652 0.02
+expect player.Position.X < 14.5
+shot too_far_after
+
+# 4. Inside: t2-s2 (south face of tower 2, 0.6 m from the wing) round to t2-w on the wing's face (0.8 m out).
+at 12.9 0.05 14.2
+face 0 -1
+camera 0
+wait 0.3
+hold forward
+press jump
+waitfor hanging 2
+release all
+record inside_behind every 2
+hold left
+press jump
+waituntil player.CornerLeaps == 4 2
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.Facing.X ~ -1 0.02
+expect player.Position.X ~ 12.652 0.02
+expect player.Position.Z ~ 13.0 0.05
+camera 90
+shot inside_side

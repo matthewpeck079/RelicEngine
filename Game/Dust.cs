@@ -51,8 +51,11 @@ public sealed class Dust : Entity
         }
         if (lastState == PlayerState.Airborne && state == PlayerState.Hanging && player.Ledge is Collider l)
         {
-            var hands = new Vector3(feet.X, l.Bounds.Max.Y, feet.Z);
-            Burst(hands, 5, 0.5f, ring: false, colorFrom: l.Color);
+            // A few specks of grit knocked off the edge under the hands (big puffs here read as a bubble round the head).
+            Bursts++;
+            var hands = new Vector3(feet.X, l.Bounds.Max.Y, feet.Z) + player.Facing * GameSettings.PlayerRadius;
+            for (int i = 0; i < 4; i++)
+                Spawn(hands + Jitter(0.3f) * new Vector3(1f, 0f, 1f), Jitter(0.4f) + new Vector3(0f, -0.9f, 0f), 0.025f, 0.45f, Lighten(l.Color));
         }
         if (state == PlayerState.Grounded && player.Sprinting)
         {

@@ -488,8 +488,9 @@ public sealed partial class GameScene : Scene
                 camera.SoftFollow(player.Velocity, GameSettings.CameraFollowTurn, GameSettings.CameraAutoTurnDelay,
                                   GameSettings.CameraRestPitch, GameSettings.CameraPitchSettle, RelicEngine.Core.Clock.Delta);
             else if (player.State == PlayerState.Hanging && !DevTools.MenuOpen)
-                // Hanging: square up behind you, facing the wall, so "up" on the stick reads as up the wall (never against the mouse).
-                camera.AutoTurn(player.Facing * 7f, GameSettings.CameraClimbTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);
+                // Hanging: square up behind you, facing the wall, so "up" on the stick reads as up the wall (never against the mouse);
+                // turned toward an outside corner with a hold round it, so that hold is in view (Player.HangView).
+                camera.AutoTurn(player.HangView * 7f, GameSettings.CameraClimbTurn, GameSettings.CameraAutoTurnDelay, RelicEngine.Core.Clock.Delta);
             bool climbing = player.State is PlayerState.Hanging or PlayerState.ClimbingUp or PlayerState.OnPole || player.Leaping;
             camera.ClimbLift(climbing ? GameSettings.CameraClimbLift : 0f, GameSettings.CameraClimbLiftSharpness, RelicEngine.Core.Clock.Delta);
             // Lead the view the way you're running (not while hanging or climbing: there the wall is the subject).

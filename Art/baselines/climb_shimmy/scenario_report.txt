@@ -1,0 +1,53 @@
+Scenario climb_shimmy.txt
+
+    31    0.517s  line 4   level climb_moves.json (already open) player at 3.00 0.00 4.00, Grounded
+    31    0.517s  line 7   at 3.0 0.05 1.0                    player at 3.00 0.05 1.00, Airborne
+    32    0.533s  line 8   face 0 -1                          player at 3.00 0.05 1.00, Airborne
+    32    0.533s  line 9   camera 0                           player at 3.00 0.05 1.00, Airborne
+    52    0.867s  line 10  wait 0.3                           player at 3.00 0.00 1.00, Grounded
+    70    1.167s  line 11  press jump                         player at 3.00 0.00 1.00, Grounded
+    82    1.367s  line 12  waitfor Hanging: 11 frames         player at 3.00 1.30 0.65, Hanging
+    82    1.367s  line 13  PASS player.State == Hanging       player at 3.00 1.30 0.65, Hanging
+    82    1.367s  line 14  PASS player.Position.Y ~ 1.3       player at 3.00 1.30 0.65, Hanging
+    82    1.367s  line 15  camera 90                          player at 3.00 1.30 0.65, Hanging
+   102    1.700s  line 16  record shimmy_side every 2: cropped round the player (308x385 px) player at 3.00 1.30 0.65, Hanging
+   102    1.700s  line 17  trace shimmy_side                  player at 3.00 1.30 0.65, Hanging
+   102    1.700s  line 18  hold forward                       player at 3.00 1.30 0.65, Hanging
+   103    1.717s  line 19  wait 1.6                           player at 3.00 1.30 0.65, Hanging
+   199    3.317s  line 20  release all                        player at 2.30 1.30 0.65, Hanging
+   199    3.317s  line 21  wait 0.3                           player at 2.30 1.30 0.65, Hanging
+   217    3.617s  line 22  stop shimmy_side, shimmy_side      player at 2.26 1.30 0.65, Hanging
+       strip shimmy_side.png: 8 rows x 8, worst one-frame flash -0.0
+       trace shimmy_side.csv: 115 frames. Hanging 1.92s
+       peak 0.00 m above the start, airborne 0.00s, moved 0.74 m across, top speed 0.00 m/s, ended 0 m up
+   217    3.617s  line 23  PASS player.State == Hanging       player at 2.26 1.30 0.65, Hanging
+   217    3.617s  line 24  PASS player.Position.Y ~ 1.3       player at 2.26 1.30 0.65, Hanging
+   217    3.617s  line 27  camera 0 0.1 1.4                   player at 2.26 1.30 0.65, Hanging
+   237    3.950s  line 28  record shimmy_hands every 2: cropped round the player (433x541 px) player at 2.26 1.30 0.65, Hanging
+   237    3.950s  line 29  hold right                         player at 2.26 1.30 0.65, Hanging
+   238    3.967s  line 30  wait 1.2                           player at 2.26 1.30 0.65, Hanging
+   310    5.167s  line 31  release all                        player at 2.77 1.30 0.65, Hanging
+   310    5.167s  line 32  wait 0.3                           player at 2.77 1.30 0.65, Hanging
+   328    5.467s  line 33  stop shimmy_hands                  player at 2.82 1.30 0.65, Hanging
+       strip shimmy_hands.png: 6 rows x 8, worst one-frame flash -0.0
+   328    5.467s  line 34  PASS player.State == Hanging       player at 2.82 1.30 0.65, Hanging
+   328    5.467s  line 35  shot shimmy_hands_end              player at 2.82 1.30 0.65, Hanging
+   328    5.467s  line 38  at 1.2 0.05 1.0                    player at 1.20 0.05 1.00, Airborne
+   329    5.483s  line 39  face 0 -1                          player at 1.20 0.05 1.00, Airborne
+   329    5.483s  line 40  camera 0                           player at 1.20 0.05 1.00, Airborne
+   349    5.817s  line 41  wait 0.3                           player at 1.20 0.00 1.00, Grounded
+   367    6.117s  line 42  press jump                         player at 1.20 0.00 1.00, Grounded
+   379    6.317s  line 43  waitfor Hanging: 11 frames         player at 1.20 1.30 0.65, Hanging
+   379    6.317s  line 44  camera 0 0.1 1.6                   player at 1.20 1.30 0.65, Hanging
+   399    6.650s  line 45  record corner_inside_close every 2: cropped round the player (485x606 px) player at 1.20 1.30 0.65, Hanging
+   399    6.650s  line 46  hold left                          player at 1.20 1.30 0.65, Hanging
+   517    8.617s  line 47  PASS waituntil player.Corners == 1: 117 frames player at 0.35 1.30 0.65, Hanging
+   517    8.617s  line 48  wait 0.4                           player at 0.35 1.30 0.65, Hanging
+   541    9.017s  line 49  release all                        player at 0.65 1.30 0.65, Hanging
+   541    9.017s  line 50  stop corner_inside_close           player at 0.65 1.30 0.65, Hanging
+       strip corner_inside_close.png: 9 rows x 8, worst one-frame flash 0.3
+   541    9.017s  line 51  PASS player.State == Hanging       player at 0.65 1.30 0.65, Hanging
+   541    9.017s  line 52  PASS player.Facing.X ~ -1          player at 0.65 1.30 0.65, Hanging
+
+Expectations: 8 passed, 0 failed.
+Done.

@@ -65,7 +65,7 @@ Scenario climb_seams.txt
    580    9.667s  line 72  release all                        player at 27.20 0.50 0.65, Hanging
    580    9.667s  line 73  wait 0.3                           player at 27.20 0.50 0.65, Hanging
    598    9.967s  line 74  stop chain                         player at 27.20 0.50 0.65, Hanging
-       strip chain.png: 3 rows x 8, worst one-frame flash -1.0
+       strip chain.png: 3 rows x 8, worst one-frame flash -0.8
    598    9.967s  line 75  PASS player.Position.X > 27.0      player at 27.20 0.50 0.65, Hanging
    598    9.967s  line 76  PASS player.Position.Y ~ 0.5       player at 27.20 0.50 0.65, Hanging
 
