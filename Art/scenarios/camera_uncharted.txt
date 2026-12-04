@@ -5,7 +5,8 @@
 #  3. Running with the mouse left alone, the pitch settles back to CameraRestPitch (6 degrees down).
 #  4. He stands a little left of centre (CameraFollowShoulder 0.4 m), with room ahead.
 #  5. A wall behind the view pulls it in at once and it eases back out slowly (CameraCollisionEaseOut); its distance
-#     never jumps in a frame.
+#     never jumps in a frame. Forced in close (a corner, a doorway), it slides to the freer side over a shoulder, and
+#     right in at him he dissolves, so you always see past him and never through a wall.
 # The films are the game camera itself, whole frames (what the player sees), the mouse left alone unless it says.
 level test_level.json
 
@@ -91,12 +92,61 @@ hold forward
 wait 0.6
 expect camera.currentDistance < 1.2              # ...easing back out slowly as he leaves it...
 wait 0.6
-expect camera.currentDistance > 2.5              # ...and out
+expect camera.currentDistance > 2.4              # ...and out (from 0.05 m now, not 0.3: 2.48 by here)
 release all
 wait 1.0
 stop
+
+# 5, in close: a wall forcing the view in first slides it to the freer side, over a shoulder (CameraWallSlide), and right
+# in at him he dissolves, gun and all (CameraBodyFadeWhole/Gone), so the view is never a head. game.bodyCover is the
+# share of the frame his undissolved body covers (an upright 0.35 m cylinder, so a little over); at the usual distance
+# about 0.06. The combat range's walls are 10 m tall; its guards are told never to fire (no hits, no red in the films).
+set EnemyShotWindup 1000
+# A corner (the range's inside corner at x -60, z -25): backing into it, then turning and running out along a wall.
+at -62.5 0.05 -22.5
+face -1 1
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record corner every 4 full
+hold back
+wait 1.0
+expect camera.currentDistance < 0.2              # right in the corner...
+expect game.bodyFade > 0.9                       # ...he's dissolved: the view is the room, not his head
+release all
+wait 0.5
+hold forward                                     # turning round in the corner and running out of it...
+wait 0.5
+hold left                                        # ...curving off along the room
+wait 1.0
+release all
+wait 0.5
+stop
+expect player.Health == 100
+# A doorway (the range's 6 m one at x -60, z -3..3): through it by the jamb, then hard round behind the wall.
+at -52 0.05 2.4
+face -1 0
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record doorway every 4 full
+hold forward
+wait 2.0
+release forward
+hold left
+wait 1.2
+expect camera.currentDistance < 2                # the jamb pulled the view in...
+expect camera.slideNow > 0.3                     # ...and it slid out over his right shoulder, the free side
+release all
+wait 0.6
+stop
+set EnemyShotWindup 0.45
+expect game.bodyCoverMax < 0.35                  # wall, corner, doorway: he never covered more than a third of the frame
+# (with the fade off the corner is all head, 1.0)
+expect game.viewBlockedFrames == 0               # never a wall between his head and the view (no seeing through walls)
 expect camera.distanceStepMax < 0.26             # and never a jump of more than 0.25 m in a frame (CollisionInSpeed; cuts by
 # a script or a respawn don't count)
+expect camera.positionStepMax < 0.26             # nor sideways (the slide): the view's place round him, mouse moves aside
 
 # Films of the game camera, the mouse left alone: jog, curve left, 180 turn, sprint, stop, aim.
 at -25 0.05 20

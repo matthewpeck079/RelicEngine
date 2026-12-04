@@ -235,6 +235,32 @@ public sealed class ThirdPersonCamera
     float yawWas, pitchWas;
     float distanceStep, distanceStepMax;    // scenarios: how far the view's distance moved this frame, and the most it ever has (m)
 
+    // A wall behind pulling the view in first slides it sideways, to whichever side has more room behind (a corner, a
+    // doorway's jamb), up to WallSlide m, so it settles over a shoulder instead of in the middle of his back.
+    public float WallSlide = 0.55f, WallSlideRate = 5f;
+    float slideNow, slideSide = 1f;          // the slide now (m, + right), and the side it goes (kept unless the other is clearly freer)
+    /// <summary>How far (m) walls hold the view in from where it wants to be (0 = not at all; a close shot asked for isn't).</summary>
+    public float PulledIn { get; private set; }
+    Vector3 offsetWas;                     // the view's place relative to the focus last frame
+    float positionStep, positionStepMax;     // scenarios: how far that moved this frame (no cuts, no mouse), and the most it ever has (m)
+
+    // How far back the view could go from `from` along `dir` before a wall (less the padding).
+    float Boom(PhysicsWorld world, Vector3 from, Vector3 dir, float length) =>
+        world.Raycast(from, dir, length, out float hit, out _, BlocksCamera) ? MathF.Max(0f, hit - CollisionPadding) : length;
+
+    // The boom from a slid focus, but 0 if a wall would stand between him (`from`) and the view there (round a pillar).
+    float Seen(PhysicsWorld world, Vector3 from, Vector3 slid, Vector3 dir, float length)
+    {
+        float back = Boom(world, slid, dir, length);
+        Vector3 to = slid + dir * back - from;
+        float len = to.Length();
+        return len > 1e-3f && world.Raycast(from, to / len, len, out _, out _, BlocksCamera) ? 0f : back;
+    }
+
+    // How far the focus can slide this way before a wall (stopping 0.15 m short).
+    static float Room(PhysicsWorld world, Vector3 from, Vector3 way, float most) =>
+        world.Raycast(from, way, most, out float hit, out _, BlocksCamera) ? MathF.Max(0f, hit - 0.15f) : most;
+
     public void Follow(Vector3 focus, PhysicsWorld world, float dt)
     {
         sinceMouse += dt;
@@ -263,6 +289,7 @@ public sealed class ThirdPersonCamera
         sf = new Vector3(MathUtil.Lerp(sf.X, focus.X, kx), MathUtil.Lerp(sf.Y, focus.Y, ky), MathUtil.Lerp(sf.Z, focus.Z, kx));
         smoothFocus = sf;
         focus = sf;
+        Vector3 anchor = sf;
         extraNow = MathUtil.Lerp(extraNow, ExtraDistance, MathUtil.Damp(2.5f, dt));
         coverNow = MathUtil.Lerp(coverNow, CoverTarget, MathUtil.Damp(CoverRate, dt));
         climbNow = MathUtil.Lerp(climbNow, ClimbTarget, MathUtil.Damp(ClimbRate, dt));
@@ -295,9 +322,35 @@ public sealed class ThirdPersonCamera
             focus += toSide * offset;
         }
 
+        // A wall behind: slide over a shoulder to the freer side, the more the further in it pulls (not aiming, in cover or
+        // climbing: those frame themselves). Measured from the unslid focus, so the slide never feeds back into itself.
+        float slideWant = 0f, slideWeight = (1f - AimBlend) * (1f - coverT) * (1f - climbT);
+        if (WallSlide > 0f && slideWeight > 0.01f)
+        {
+            float centre = Boom(world, focus, dir, baseDistance);
+            if (centre < baseDistance - 0.3f)
+            {
+                var (_, right) = FlatBasis();
+                float r = Room(world, focus, right, WallSlide), l = Room(world, focus, -right, WallSlide);
+                float backR = Seen(world, focus, focus + right * r, dir, baseDistance), backL = Seen(world, focus, focus - right * l, dir, baseDistance);
+                if (slideSide > 0f ? backL > backR + 0.4f : backR > backL + 0.4f) slideSide = -slideSide;   // only for clearly more room
+                float blocked = MathUtil.SmoothStep(Math.Clamp((baseDistance - centre) / (baseDistance * 0.6f), 0f, 1f));
+                if ((slideSide > 0f ? backR : backL) > 0f)   // (never round a corner out of his sight)
+                    slideWant = slideSide * (slideSide > 0f ? r : l) * blocked * slideWeight;
+            }
+        }
+        slideNow = teleported || cut ? slideWant : MathUtil.Lerp(slideNow, slideWant, MathUtil.Damp(WallSlideRate, dt));
+        if (MathF.Abs(slideNow) > 1e-3f)
+        {
+            var (_, right) = FlatBasis();
+            Vector3 way = right * MathF.Sign(slideNow);
+            focus += way * MathF.Min(MathF.Abs(slideNow), Room(world, focus, way, MathF.Abs(slideNow) + 0.15f));
+        }
+
         // A thin cone of rays, not one: the middle ray slipped past corners while the edge of the view went into the wall.
         // All start at the focus (always in open air), so hugging a wall doesn't pull the view in.
-        float hard = baseDistance;
+        // (No floor of 0.3 m any more: in a corner that put the view past the second wall. Right in at his head, he dissolves.)
+        float hard = baseDistance, wall = float.MaxValue;
         Vector3 side = Vector3.Normalize(Vector3.Cross(dir, Vector3.UnitY)), upward = Vector3.Cross(side, dir);
         for (int i = 0; i < 5; i++)
         {
@@ -305,7 +358,10 @@ public sealed class ThirdPersonCamera
             Vector3 ray = dir * baseDistance + edge;
             float len = ray.Length();
             if (world.Raycast(focus, ray / len, len, out float hitDistance, out _, BlocksCamera))
-                hard = MathF.Min(hard, MathF.Max(0.3f, hitDistance * (baseDistance / len) - CollisionPadding));
+            {
+                wall = MathF.Min(wall, hitDistance * (baseDistance / len));
+                hard = MathF.Min(hard, MathF.Max(0.05f, wall - CollisionPadding));
+            }
         }
 
         // Whiskers (not while aiming): ease in before the boom is actually blocked.
@@ -329,12 +385,16 @@ public sealed class ThirdPersonCamera
         else   // (out slowly after a wall, like a camera operator stepping back; a zoom or a pitch change as before)
             currentDistance = MathUtil.Lerp(currentDistance, wanted, MathUtil.Damp(sinceBlocked < 1.5f ? CollisionEaseOut : 6f, dt));
         sinceBlocked = wanted < baseDistance - 0.05f ? 0f : sinceBlocked + dt;
-        currentDistance = MathF.Min(currentDistance, hard + CollisionPadding * 0.8f);
+        currentDistance = MathF.Min(currentDistance, MathF.Min(hard + CollisionPadding * 0.8f, MathF.Max(0.05f, wall - 0.05f)));
+        PulledIn = MathF.Max(0f, baseDistance - currentDistance);
         distanceStep = MathF.Abs(currentDistance - distanceWas);
         if (!teleported && !cut && dt > 0f) distanceStepMax = MathF.Max(distanceStepMax, distanceStep);
 
         Vector3 position = focus + dir * currentDistance;
         if (MinHeight is float minY && position.Y < minY) position.Y = minY;
+        positionStep = Vector3.Distance(position - anchor, offsetWas);
+        offsetWas = position - anchor;
+        if (!teleported && !cut && dt > 0f && sinceMouse > dt) positionStepMax = MathF.Max(positionStepMax, positionStep);
 
         camera.Position = position;
         camera.Target = focus;

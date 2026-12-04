@@ -345,6 +345,7 @@ uniform float leaf;       // 1 leaves (sunlight shines through them from behind)
 uniform vec2 fade;        // foliage: fades out (dithered) between these distances; 0, 0 = never
 uniform vec2 nearFade;    // foliage, the game's view only: gone nearer the camera than x, whole from y; 0, 0 = never
 uniform vec4 seeThrough;  // foliage, the game's view only: the player (xyz) and a radius (w): plants in the way of the camera dissolve; w 0 = off
+uniform vec4 bodyFade;    // the game's characters pass only: round this point (xyz, the player's chest) dissolve by w (0 = off, 1 = gone)
 uniform float rim;        // characters: soft edge light so they stand out from the scenery (0 = off)
 uniform float glassPass;  // see-through models (glass, stains) in the transparent pass: keep faint pixels (0 = off)
 uniform sampler2D texture0;
@@ -367,7 +368,7 @@ void main()
     if (base.a < (glassPass > 0.5 ? 0.01 : 0.45)) discard;   // foliage cards: only the leaves, not the card around them
     bool leafy = leaf > 0.0;   // only leaves dissolve near the camera; rocks and people never
     bool seeThru = leafy || surface == 4;   // leaves and tree trunks (bark) dissolve in the camera's way: trees don't push the camera in, so a trunk could hide you
-    if (fade.y > 0.0 || (leafy && nearFade.y > 0.0) || (seeThru && seeThrough.w > 0.0))
+    if (fade.y > 0.0 || (leafy && nearFade.y > 0.0) || (seeThru && seeThrough.w > 0.0) || bodyFade.w > 0.0)
     {
         // Far foliage dissolves away in a fine pattern instead of popping out (screen-door fade); so does foliage
         // right in front of the camera, so a bush the camera backs into never fills the screen with flat leaves.
@@ -384,6 +385,8 @@ void main()
             float inTube = 1.0 - smoothstep(seeThrough.w * 0.5, seeThrough.w, off);
             f = max(f, inTube * (1.0 - smoothstep(0.85, 1.0, t)));
         }
+        // The camera forced in close: the player (body and gun, one amount for all of him) dissolves so the view is never a head.
+        if (bodyFade.w > 0.0) f = max(f, bodyFade.w * (1.0 - smoothstep(1.2, 1.5, length(fragPos - bodyFade.xyz))));
         int bx = int(mod(gl_FragCoord.x, 4.0)), by = int(mod(gl_FragCoord.y, 4.0));
         if (f > (bayer[bx + by * 4] + 0.5) / 16.0) discard;
     }
@@ -494,6 +497,16 @@ void main()
             SetShaderValue(s, GetShaderLocation(s, "nearFade"), near, ShaderUniformDataType.Vec2);
             SetShaderValue(s, GetShaderLocation(s, "seeThrough"), tube, ShaderUniformDataType.Vec4);
         }
+    }
+
+    static int bodyFadeLoc = -2;
+
+    /// <summary>The game's characters pass: things within about 1.3 m of `centre` (the player's chest) dissolve by `amount`
+    /// (0 = off). Off again before anything else is drawn.</summary>
+    public static void SetBodyFade(Vector3 centre, float amount)
+    {
+        if (bodyFadeLoc == -2) bodyFadeLoc = GetShaderLocation(Shader, "bodyFade");
+        SetShaderValue(Shader, bodyFadeLoc, new Vector4(centre, amount), ShaderUniformDataType.Vec4);
     }
 
     static int glassLoc = -2;

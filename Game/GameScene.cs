@@ -504,12 +504,74 @@ public sealed partial class GameScene : Scene
             camera.ClimbFov = GameSettings.ClimbFov; camera.ClimbExtraDistance = GameSettings.ClimbCameraExtraDistance;
             camera.CoverTarget = player.InCover && !player.IsAiming ? 1f : 0f;
             camera.ClimbTarget = climbing && !player.IsAiming ? 1f : 0f;
+            camera.WallSlide = GameSettings.CameraWallSlide;
             camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
+            MeasureCloseView(player.RenderPosition(alpha));
             Vector3 f = camera.Forward;
             Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
             camera.Offset(Juice.ShakeOffset(right, Vector3.Cross(right, f)));
         }
         if (DrawWorld) base.Draw(alpha);
+    }
+
+    // The view forced in close (a wall behind it): how much he dissolves, and checks the scenarios read.
+    float bodyFade;            // 0 whole .. 1 gone, from how near the view is to his chest and head
+    Vector3 bodyChest;
+    float bodyCover, bodyCoverMax;   // scenarios: the share of the frame his (undissolved) body covers now, and the most it ever has
+    int viewBlockedFrames;           // scenarios: frames a wall stood between his head and the view (should stay 0)
+
+    void MeasureCloseView(Vector3 feet)
+    {
+        Vector3 eye = camera.Camera.Position;
+        bodyChest = feet + new Vector3(0f, 1.1f, 0f);
+        // Nearest point of his chest-to-head line (1.1..1.65 m up) to the view.
+        float y = Math.Clamp(eye.Y, feet.Y + 1.1f, feet.Y + 1.65f);
+        float near = Vector3.Distance(eye, new Vector3(feet.X, y, feet.Z));
+        float gone = GameSettings.CameraBodyFadeGone, whole = GameSettings.CameraBodyFadeWhole;
+        bodyFade = whole > gone ? 1f - Math.Clamp((near - gone) / (whole - gone), 0f, 1f) : 0f;
+        bodyFade *= Math.Clamp(camera.PulledIn / 0.5f, 0f, 1f);   // only a wall forcing it in: a close shot asked for (a script's) keeps him
+
+        Vector3 head = feet + new Vector3(0f, 1.5f, 0f), toEye = eye - head;
+        float len = toEye.Length();
+        if (len > 0.05f && world.Raycast(head, toEye / len, len, out _, out _, c => c.BlocksCamera)) viewBlockedFrames++;
+
+        bodyCover = (1f - bodyFade) * FrameCovered(camera.Camera, feet, GameSettings.PlayerRadius, GameSettings.PlayerHeight);
+        bodyCoverMax = MathF.Max(bodyCoverMax, bodyCover);
+    }
+
+    /// <summary>The share of the picture an upright cylinder (his body: feet, radius, height) covers, by a 64 x 36 grid of
+    /// view rays. (A cylinder is a little fatter than the body, so this is an upper bound; walls in front aren't counted.)</summary>
+    internal static float FrameCovered(Camera3D view, Vector3 feet, float radius, float height)
+    {
+        Vector3 f = Vector3.Normalize(view.Target - view.Position);
+        Vector3 r = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY)), u = Vector3.Cross(r, f);
+        float tanY = MathF.Tan(view.FovY * MathF.PI / 360f);
+        float aspect = GetRenderHeight() > 0 ? (float)GetRenderWidth() / GetRenderHeight() : 16f / 9f;
+        const int W = 64, H = 36;
+        int hits = 0;
+        Vector2 o = new(view.Position.X - feet.X, view.Position.Z - feet.Z);
+        for (int j = 0; j < H; j++)
+            for (int i = 0; i < W; i++)
+            {
+                Vector3 d = f + r * (((i + 0.5f) / W * 2f - 1f) * tanY * aspect) + u * ((1f - (j + 0.5f) / H * 2f) * tanY);
+                // Where the ray is within `radius` of his axis (flat), then whether it's between his feet and his height there.
+                Vector2 dh = new(d.X, d.Z);
+                float a = Vector2.Dot(dh, dh), b = Vector2.Dot(o, dh), c = Vector2.Dot(o, o) - radius * radius;
+                float t0, t1;
+                if (a < 1e-8f) { if (c > 0f) continue; t0 = 0f; t1 = 1e4f; }
+                else
+                {
+                    float disc = b * b - a * c;
+                    if (disc < 0f) continue;
+                    float s = MathF.Sqrt(disc);
+                    t0 = (-b - s) / a; t1 = (-b + s) / a;
+                }
+                t0 = MathF.Max(t0, 0.01f);   // (in front of the view only)
+                if (t1 < t0) continue;
+                float y0 = view.Position.Y + d.Y * t0 - feet.Y, y1 = view.Position.Y + d.Y * t1 - feet.Y;
+                if (MathF.Max(y0, y1) >= 0f && MathF.Min(y0, y1) <= height) hits++;
+            }
+        return hits / (float)(W * H);
     }
 
     /// <summary>
@@ -590,6 +652,9 @@ public sealed partial class GameScene : Scene
             foliage?.Draw(Camera, drawDistance, player != null ? player.RenderPosition(alpha) + new Vector3(0f, 0.9f, 0f) : null);
         using (Profiler.Measure("draw: ambience")) ambience?.Draw(Camera);
         ModelShading.SetViewFades(null);   // off again before the shadow map and anything else drawn with these shaders
+        // The characters come next (Scene draws the entities after this): with the view forced in close he dissolves, gun and
+        // all; off again in DrawTransparent3D, so his shadow and everything else stay whole.
+        ModelShading.SetBodyFade(bodyChest, player != null ? bodyFade : 0f);
 
         if (DevTools.ShowColliders)
         {
@@ -703,6 +768,7 @@ public sealed partial class GameScene : Scene
 
     protected override void DrawTransparent3D(float alpha)
     {
+        ModelShading.SetBodyFade(Vector3.Zero, 0f);
         lighting?.End();
         decor?.DrawTransparent(Camera, DrawDistance);
         ambience?.DrawTransparent(Camera);
