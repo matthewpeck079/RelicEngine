@@ -345,6 +345,8 @@ uniform float leaf;       // 1 leaves (sunlight shines through them from behind)
 uniform vec2 fade;        // foliage: fades out (dithered) between these distances; 0, 0 = never
 uniform vec2 nearFade;    // foliage, the game's view only: gone nearer the camera than x, whole from y; 0, 0 = never
 uniform vec4 seeThrough;  // foliage, the game's view only: the player (xyz) and a radius (w): plants in the way of the camera dissolve; w 0 = off
+uniform vec3 bodyFade;    // the player's own draws only: the parts of him nearer the camera than y (m) dissolve, up to z at x and nearer (z 0 = off)...
+uniform vec3 bodyView;    // ...and only those in the middle of the view (this is where it looks): what would block it
 uniform float rim;        // characters: soft edge light so they stand out from the scenery (0 = off)
 uniform float glassPass;  // see-through models (glass, stains) in the transparent pass: keep faint pixels (0 = off)
 uniform sampler2D texture0;
@@ -386,6 +388,17 @@ void main()
         }
         int bx = int(mod(gl_FragCoord.x, 4.0)), by = int(mod(gl_FragCoord.y, 4.0));
         if (f > (bayer[bx + by * 4] + 0.5) / 16.0) discard;
+    }
+    if (bodyFade.z > 0.0)
+    {
+        // A wall forcing the camera in: the parts of the player near it and in the middle of the view (his head, a
+        // shoulder) turn mostly see-through in the same screen-door way, so the view is never a head; the rest of him stays.
+        const float order[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+        float d = length(cameraPos - fragPos);
+        float g = bodyFade.z * (1.0 - smoothstep(bodyFade.x, bodyFade.y, d))
+                * smoothstep(0.82, 0.97, dot((fragPos - cameraPos) / max(d, 0.001), bodyView));   // (within 15-35 degrees of the middle)
+        int gx = int(mod(gl_FragCoord.x, 4.0)), gy = int(mod(gl_FragCoord.y, 4.0));
+        if (g > (order[gx + gy * 4] + 0.5) / 16.0) discard;
     }
 
     vec3 n = normalize(fragNormal);
@@ -494,6 +507,17 @@ void main()
             SetShaderValue(s, GetShaderLocation(s, "nearFade"), near, ShaderUniformDataType.Vec2);
             SetShaderValue(s, GetShaderLocation(s, "seeThrough"), tube, ShaderUniformDataType.Vec4);
         }
+    }
+
+    static int bodyFadeLoc = -2;
+
+    /// <summary>For the player's own draws only (set just before them, 0 right after): his parts nearer the camera than
+    /// `whole` m dissolve, up to `amount` (under 1: never gone) at `gone` m and nearer.</summary>
+    public static void SetBodyFade(float gone, float whole, float amount, Vector3 view = default)
+    {
+        if (bodyFadeLoc == -2) bodyFadeLoc = GetShaderLocation(Shader, "bodyFade");
+        SetShaderValue(Shader, bodyFadeLoc, new Vector3(gone, whole, amount), ShaderUniformDataType.Vec3);
+        SetShaderValue(Shader, GetShaderLocation(Shader, "bodyView"), view, ShaderUniformDataType.Vec3);
     }
 
     static int glassLoc = -2;

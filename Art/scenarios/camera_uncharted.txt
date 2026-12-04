@@ -5,7 +5,8 @@
 #  3. Running with the mouse left alone, the pitch settles back to CameraRestPitch (6 degrees down).
 #  4. He stands a little left of centre (CameraFollowShoulder 0.4 m), with room ahead.
 #  5. A wall behind the view pulls it in at once and it eases back out slowly (CameraCollisionEaseOut); its distance
-#     never jumps in a frame.
+#     never jumps in a frame. Above all he stays in the picture: squeezed by a wall it turns round him first (mouse left
+#     alone), else pulls in over his head with only the parts of him in the middle of the view mostly see-through.
 # The films are the game camera itself, whole frames (what the player sees), the mouse left alone unless it says.
 level test_level.json
 
@@ -74,29 +75,91 @@ expect camera.Pitch < 0.16                       # ...running, settled back near
 release all
 wait 0.8
 
-# 5: backing up to a wall: he stands 4 m out from the 2.5 m cliff step's face, facing away from it, the view between
-# them; he runs at the view (it pulls in against the wall), then away (it eases back out)
+# 5: close to walls. Above all he stays in the picture, recognisably (game.bodyVisible: the share of him in the frame,
+# not hidden by a wall and not dissolved away; game.bodyCover: the share of the frame his undissolved body covers, an
+# upright 0.35 m cylinder so a little over, about 0.06 at the usual distance). A wall squeezing the view with the mouse
+# left alone turns it round him toward the side with room (CameraWallTurnDelay 0.4 s, CameraWallTurnRate 2.5 rad/s),
+# keeping its distance. Where turning can't make room, or the mouse is in use, it pulls in over his head, never so far
+# aside that he leaves the picture, and the parts of him at the middle of the view go mostly see-through
+# (CameraBodyFadeMost 0.7), never gone. The combat range's guards are told never to fire (no hits, no red in the films).
+# Backing flat into a wall (the 2.5 m cliff step, 4 m behind him), the mouse left alone: the view turns along the wall,
+# looking at his side with the open ground behind him (he curves with it: input is by the view).
 at 0 0.05 1
 face 0 1
 camera 0 0.105 3.21
 camera free
 waituntil player.State == Grounded 2
+get camera.Yaw
 record wall every 4 full
 hold back
 wait 1.5
-expect camera.currentDistance < 0.5              # pulled right in against the wall...
-release all
-wait 0.5
-hold forward
-wait 0.6
-expect camera.currentDistance < 1.2              # ...easing back out slowly as he leaves it...
-wait 0.6
-expect camera.currentDistance > 2.5              # ...and out
+expect camera.Yaw < -1                           # turned round him along the wall (about 110 degrees)...
+expect camera.currentDistance > 1                # ...keeping its distance instead of pulling in...
+expect game.bodyVisible > 0.6                    # ...with him in full view
 release all
 wait 1.0
 stop
+# The same with the mouse moving all the while: the player has the view, so it doesn't turn; pulled right in, it rises
+# over his head and looks down past it, his head and shoulders at the bottom of the picture, whole.
+at 0 0.05 1
+face 0 1
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record wall_mouse every 4 full
+hold back
+mouse 1.5 0 90
+release all
+mouse 1.5 0 60
+expect camera.currentDistance < 0.3              # pulled right in...
+expect game.bodyVisible > 0.33                   # ...and he's still a third and more in view
+stop
+set EnemyShotWindup 1000
+# A corner (the range's inside corner at x -60, z -25): backing into it, standing there, then turning and running out.
+at -62.5 0.05 -22.5
+face -1 1
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record corner every 4 full
+hold back
+wait 1.0
+expect camera.currentDistance < 0.2              # right in the corner...
+expect game.bodyFade > 0.5                       # ...the part of him in the middle of the view mostly see-through...
+expect game.bodyVisible > 0.33                   # ...and him still in view
+release all
+wait 0.8
+hold forward                                     # turning round in the corner and running out of it...
+wait 0.5
+hold left                                        # ...curving off along the room
+wait 1.0
+release all
+wait 0.5
+stop
+expect player.Health == 100
+# A doorway (the range's 6 m one at x -60, z -3..3): through it by the jamb, then hard round behind the wall.
+at -52 0.05 2.4
+face -1 0
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record doorway every 4 full
+hold forward
+wait 2.0
+release forward
+hold left
+wait 1.2
+expect camera.currentDistance < 2.5              # the jamb pulled the view in a little
+release all
+wait 0.6
+stop
+set EnemyShotWindup 0.45
+expect game.bodyVisibleMin > 0.33                # wall, corner, doorway: he was never less than a third in view...
+expect game.bodyCoverMax < 0.45                  # ...nor ever filled the frame (with the fade off the corner is all head)
+expect game.viewBlockedFrames == 0               # never a wall between his head and the view (no seeing through walls)
 expect camera.distanceStepMax < 0.26             # and never a jump of more than 0.25 m in a frame (CollisionInSpeed; cuts by
 # a script or a respawn don't count)
+expect camera.positionStepMax < 0.26             # nor sideways or round (the turn): the view's place round him
 
 # Films of the game camera, the mouse left alone: jog, curve left, 180 turn, sprint, stop, aim.
 at -25 0.05 20
@@ -151,3 +214,21 @@ release forward left
 wait 0.4
 stop
 release all
+
+# 6: Wade beside him against the truck (the prologue, where Wade waits): the view pressed in by the truck dissolves
+# only the parts of the player in the middle of it; Wade, right beside him and right at the view, stays whole. The
+# mouse nudges all the while, so the view stays put (no turn).
+level prologue.json
+at -1.4 1.0 -21.95
+face 0 1
+camera 0 -0.3 3.21
+camera free
+waituntil player.State == Grounded 2
+expect game.TestStory.WadeStage == 0             # Wade waits by the truck, 0.6 m to his right
+record wade every 4 full
+mouse 0.4 0 20
+expect camera.currentDistance < 1.5              # the truck holds the view in
+shot wade_close
+mouse -0.4 0 100
+stop
+expect game.viewBlockedFrames == 0
