@@ -464,9 +464,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: RegisterDefaultBindings
 - used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, ... (21)
 
-### Game/GameAudio.cs (574 lines)
+### Game/GameAudio.cs (609 lines)
 - class **GameAudio**: All the game's sound: files in Content/Sounds (name_0.wav...), else a few made in code.
-- methods: Asked, Update, Unload, VariantCount, Dump, OverrideFiles
+- methods: Asked, Update, Unload, VariantCount, Dump, OverrideFiles, Samples
 - used by: Editor/Probe.cs, Game/GameScene.cs, Game/Grenades.cs, Game/ShotEffects.cs, Program.cs, Tests/SoundFileTests.cs
 
 ### Game/GameConfig.cs (63 lines)
@@ -869,9 +869,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **RobloxBodyTests**: The Roblox game's characters on the full skeleton (Art/build_roblox_body.py): the Explorer and Wade carry every clip FullBody plays and a bone per gun per hand where the grip fits hold it; Wade is white (a fair skin, not the blend's tan).
 - methods: Body_has_every_clip_and_the_gun_bones, Gun_parts_have_the_Roblox_colours, Fingers_rest_on_the_AK, Wade_is_white
 
-### Tests/SoundFileTests.cs (63 lines)
+### Tests/SoundFileTests.cs (100 lines)
 - class **SoundFileTests**
-- methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_gun_has_one_firing_sound, Every_sound_file_loads_and_is_real_audio
+- methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_gun_has_one_firing_sound, Wav_samples_read_back_and_stereo_averages_to_mono, Recut_sounds_are_level_matched_and_under_the_gunfire, Every_sound_file_loads_and_is_real_audio
 
 ### Tests/StorySaveTests.cs (48 lines)
 - class **StorySaveTests**: The story's save file on disk (background runs use memory, so only this proves the file works).

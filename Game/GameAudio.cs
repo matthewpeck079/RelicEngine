@@ -153,7 +153,7 @@ public sealed class GameAudio : Entity
             var (name, volume, delay) = later[i];
             if (delay - dt > 0f) { later[i] = (name, volume, delay - dt); continue; }
             later.RemoveAt(i);
-            Play(name, volume);
+            Play(name, volume, count: false);   // counted when it happened
         }
 
         foreach (var e in EventLog.Since(seen))
@@ -175,13 +175,13 @@ public sealed class GameAudio : Entity
                 // The enemy's gun heard from where he is: quieter and later the further off.
                 float d = Vector3.Distance(at, player.Position);
                 Heard("enemyshot");
-                later.Add(("enemyshot", Near(at, 0.8f), d / 343f));
+                later.Add((d < 15f ? "shot_ak" : "enemyshot", Near(at, 0.6f), d / 343f));   // close: his rifle as it is
                 if (e.Detail == "missed" && d < 40f) Play("whiz", 0.5f);
             }
             else if (e.Kind is "hurt" or "killed" && e.Source.StartsWith("Enemy"))
             {
                 Play("hit", e.Kind == "killed" ? 0.9f : 0.6f);
-                if (e.Kind == "killed") later.Add(("bodyfall", Near(at, 0.7f), 0.5f));
+                if (e.Kind == "killed") { Heard("bodyfall"); later.Add(("bodyfall", Near(at, 0.7f), 0.5f)); }
             }
             else if (e.Kind == "knocked down") Play("bodyfall", Near(at, 0.7f));
             else if (e.Kind == "getting up") Play("getup", Near(at, 0.4f));
@@ -250,9 +250,9 @@ public sealed class GameAudio : Entity
     static void Heard(string name) => asked[name] = asked.GetValueOrDefault(name) + 1;
 
     /// <summary>Play a sound: name's files, else orElse's; nothing if neither has any (a hook waiting for its file).</summary>
-    void Play(string name, float volume, float pitch = 1f, string? orElse = null)
+    void Play(string name, float volume, float pitch = 1f, string? orElse = null, bool count = true)
     {
-        if (name != "enemyshot") Heard(name);   // enemyshot is counted when it's heard of, not when it arrives
+        if (count) Heard(name);
         if (silent) return;
         if (!sounds.ContainsKey(name) && orElse != null) name = orElse;
         if (!sounds.TryGetValue(name, out var set)) return;   // the beds are music streams, not in here
@@ -384,6 +384,15 @@ public sealed class GameAudio : Entity
     void Make(string name, int variants, Func<int, float[]>? build)
     {
         var files = OverrideFiles(SoundFolder, name);
+        // Enemy fire is the player's own rifle recording heard from afar: duller (low-passed) and quieter. Close by,
+        // the rifle file itself plays (EnemyShot).
+        if (name == "enemyshot" && files.Count == 0 && OverrideFiles(SoundFolder, "shot_ak") is { Count: > 0 } rifle)
+        {
+            Wave far = LoadWaveFromMemory(".wav", Wav(Lowpass(Samples(File.ReadAllBytes(rifle[0])), 1800f)));
+            sounds[name] = new[] { LoadSoundFromWave(far) };
+            UnloadWave(far);
+            return;
+        }
         if (files.Count > 0) variants = files.Count;
         else if (build == null) return;   // a hook waiting for its file: silent
         var set = new Sound[variants];
@@ -556,6 +565,32 @@ public sealed class GameAudio : Entity
         Array.Copy(b, o, o.Length);
         for (int i = 0; i < f; i++) { float k = i / (float)f; o[i] = b[i] * k + b[o.Length + i] * (1f - k); }
         return o;
+    }
+
+    /// <summary>A 16-bit PCM .wav's samples, -1..1, its channels averaged to mono (the sound files are written that way).</summary>
+    public static float[] Samples(byte[] wav)
+    {
+        int channels = 1, at = 12;
+        while (at + 8 <= wav.Length)
+        {
+            string id = System.Text.Encoding.ASCII.GetString(wav, at, 4);
+            int size = BitConverter.ToInt32(wav, at + 4);
+            if (id == "fmt ") channels = Math.Max(1, (int)BitConverter.ToInt16(wav, at + 10));
+            if (id == "data")
+            {
+                int frames = Math.Min(size, wav.Length - at - 8) / 2 / channels;
+                var o = new float[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    float sum = 0f;
+                    for (int c = 0; c < channels; c++) sum += BitConverter.ToInt16(wav, at + 8 + (i * channels + c) * 2);
+                    o[i] = sum / channels / 32768f;
+                }
+                return o;
+            }
+            at += 8 + size + (size & 1);
+        }
+        return Array.Empty<float>();
     }
 
     /// <summary>Mono 16-bit WAV bytes (soft-clipped), for raylib to load from memory.</summary>
