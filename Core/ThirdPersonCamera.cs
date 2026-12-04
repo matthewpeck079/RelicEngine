@@ -93,8 +93,17 @@ public sealed class ThirdPersonCamera
 
     public Camera3D Camera => camera;
 
-    /// <summary>Direction the camera is looking (through the center of the screen).</summary>
-    public Vector3 Forward => Vector3.Normalize(camera.Target - camera.Position);
+    /// <summary>Direction the view points for play: aiming, throwing, shooting (the yaw and pitch; not the lean that keeps him in frame\n    /// close to a wall, which is only the picture's).</summary>
+    public Vector3 Forward => leaning ? unleaned : Vector3.Normalize(camera.Target - camera.Position);
+    Vector3 unleaned, playAt;
+    bool leaning;
+
+    /// <summary>Where the view is for play (the origin of aim and shots): the picture's place, but never the rise over his head
+    /// close to a wall.</summary>
+    public Vector3 PlayPosition => leaning ? playAt : camera.Position;
+
+    /// <summary>Direction the picture looks (through the center of the screen), lean included.</summary>
+    public Vector3 ViewForward => Vector3.Normalize(camera.Target - camera.Position);
 
     /// <summary>Kick the view upward (gun recoil).</summary>
     public void AddRecoil(float radians) => Pitch = Math.Clamp(Pitch - radians, MinPitch, MaxPitch);
@@ -235,10 +244,16 @@ public sealed class ThirdPersonCamera
     float yawWas, pitchWas;
     float distanceStep, distanceStepMax;    // scenarios: how far the view's distance moved this frame, and the most it ever has (m)
 
-    // A wall behind pulling the view in first slides it sideways, to whichever side has more room behind (a corner, a
-    // doorway's jamb), up to WallSlide m, so it settles over a shoulder instead of in the middle of his back.
-    public float WallSlide = 0.55f, WallSlideRate = 5f;
-    float slideNow, slideSide = 1f;          // the slide now (m, + right), and the side it goes (kept unless the other is clearly freer)
+    // A wall squeezing the view, with the mouse left alone, turns it round him toward the side with room (set by the game
+    // each frame: only where the soft follow would run). WallTurning: scenarios, it's turning now.
+    public bool WallTurn;
+    public float WallTurnDelay = 0.4f, WallTurnRate = 2.5f;
+    public bool WallTurning { get; private set; }
+    /// <summary>Seconds since the last cut to a new shot (a script's camera, a teleport, a respawn).</summary>
+    public float SinceCut { get; private set; }
+    float turnSide;                 // the way this squeeze's turn goes (kept while it lasts)
+    bool mouseTook;                 // the mouse moved during this squeeze: the player has it
+    float turnFrom = float.NaN;     // the yaw this squeeze began at
     /// <summary>How far (m) walls hold the view in from where it wants to be (0 = not at all; a close shot asked for isn't).</summary>
     public float PulledIn { get; private set; }
     Vector3 offsetWas;                     // the view's place relative to the focus last frame
@@ -248,16 +263,7 @@ public sealed class ThirdPersonCamera
     float Boom(PhysicsWorld world, Vector3 from, Vector3 dir, float length) =>
         world.Raycast(from, dir, length, out float hit, out _, BlocksCamera) ? MathF.Max(0f, hit - CollisionPadding) : length;
 
-    // The boom from a slid focus, but 0 if a wall would stand between him (`from`) and the view there (round a pillar).
-    float Seen(PhysicsWorld world, Vector3 from, Vector3 slid, Vector3 dir, float length)
-    {
-        float back = Boom(world, slid, dir, length);
-        Vector3 to = slid + dir * back - from;
-        float len = to.Length();
-        return len > 1e-3f && world.Raycast(from, to / len, len, out _, out _, BlocksCamera) ? 0f : back;
-    }
-
-    // How far the focus can slide this way before a wall (stopping 0.15 m short).
+    // How far the focus can go this way before a wall (stopping 0.15 m short).
     static float Room(PhysicsWorld world, Vector3 from, Vector3 way, float most) =>
         world.Raycast(from, way, most, out float hit, out _, BlocksCamera) ? MathF.Max(0f, hit - 0.15f) : most;
 
@@ -269,6 +275,7 @@ public sealed class ThirdPersonCamera
         bool cut = MathF.Abs(MathF.IEEERemainder(Yaw - yawWas, MathF.Tau)) + MathF.Abs(Pitch - pitchWas) > 0.15f;   // a cut to a new angle (a script, a respawn)
         yawWas = Yaw; pitchWas = Pitch;
         if (teleported || cut) sinceBlocked = 99f;   // a new shot: no slow easing out from the last one's wall
+        SinceCut = teleported || cut ? 0f : SinceCut + dt;
         if (liftNow > 1e-3f)
         {
             // Never lift into an overhang: stop short of whatever is above.
@@ -310,41 +317,64 @@ public sealed class ThirdPersonCamera
         camera.FovY = MathUtil.Lerp(MathUtil.Lerp(MathUtil.Lerp(BaseFov, AimFov, AimBlend), ClimbFov, climbT), CoverFov, coverT);
         Vector3 dir = Orbit(Yaw, Pitch + CoverPitch * coverT);   // cover tips the view down over the top
 
-        // Slide the focus over the shoulder (but never into a wall).
+        // Where the focus would be over the shoulder (never into a wall): what the wall checks below measure from.
         float sideOffset = shoulderX * shoulderNow;
+        Vector3 centreFocus = focus;
+        var (_, flatRight) = FlatBasis();
         if (MathF.Abs(sideOffset) > 1e-3f)
         {
-            var (_, right) = FlatBasis();
-            Vector3 toSide = right * MathF.Sign(sideOffset);
-            float offset = MathF.Abs(sideOffset);
-            if (world.Raycast(focus, toSide, offset, out float sideHit, out _, BlocksCamera))
-                offset = MathF.Max(0f, sideHit - 0.15f);
-            focus += toSide * offset;
+            Vector3 toSide = flatRight * MathF.Sign(sideOffset);
+            focus += toSide * MathF.Min(MathF.Abs(sideOffset), Room(world, centreFocus, toSide, MathF.Abs(sideOffset) + 0.15f));
         }
+        float squeezeWeight = (1f - AimBlend) * (1f - coverT) * (1f - climbT);   // (aiming, cover and climbing frame themselves)
+        float centre = Boom(world, focus, dir, baseDistance);
+        bool squeezed = centre < baseDistance - 0.3f;
 
-        // A wall behind: slide over a shoulder to the freer side, the more the further in it pulls (not aiming, in cover or
-        // climbing: those frame themselves). Measured from the unslid focus, so the slide never feeds back into itself.
-        float slideWant = 0f, slideWeight = (1f - AimBlend) * (1f - coverT) * (1f - climbT);
-        if (WallSlide > 0f && slideWeight > 0.01f)
+        // 1. A wall squeezing the view, the mouse left alone: turn round him first, toward the nearest side with room,
+        // keeping the distance, the way a camera operator steps sideways (backed flat to a wall, it ends up looking along
+        // the wall at his side). Eased, never more than WallTurnRate; the mouse always wins (it waits WallTurnDelay).
+        // Each frame it heads for the smallest turn from here that makes room (20 degrees a step), but never more than 160
+        // degrees from where this squeeze began (round a truck there's room nowhere near: it would go all the way round);
+        // a mouse move during a squeeze hands it to the player for the rest of it (it doesn't turn back on them).
+        WallTurning = false;
+        if (!squeezed || teleported || cut) { turnFrom = float.NaN; mouseTook = false; }
+        else if (sinceMouse < dt * 1.5f) mouseTook = true;
+        if (squeezed && float.IsNaN(turnFrom)) turnFrom = Yaw;
+        if (WallTurn && squeezed && !mouseTook && squeezeWeight > 0.99f && sinceMouse > WallTurnDelay && !teleported && !cut)
         {
-            float centre = Boom(world, focus, dir, baseDistance);
-            if (centre < baseDistance - 0.3f)
+            float enough = MathF.Max(baseDistance * 0.75f, MathF.Min(centre + 0.5f, baseDistance)), found = 0f;
+            float prefer = turnSide != 0f ? turnSide : MathF.Sign(sideOffset) is var sg && sg != 0f ? sg : 1f;
+            for (int k = 1; k <= 6 && found == 0f; k++)
+                for (int j = 0; j < 2 && found == 0f; j++)
+                {
+                    float a = (j == 0 ? prefer : -prefer) * k * 0.349f;
+                    if (MathF.Abs(MathF.IEEERemainder(Yaw + a - turnFrom, MathF.Tau)) > 2.8f) continue;
+                    if (Boom(world, focus, Orbit(Yaw + a, Pitch), baseDistance) >= enough) found = a;
+                }
+            if (found != 0f)
             {
-                var (_, right) = FlatBasis();
-                float r = Room(world, focus, right, WallSlide), l = Room(world, focus, -right, WallSlide);
-                float backR = Seen(world, focus, focus + right * r, dir, baseDistance), backL = Seen(world, focus, focus - right * l, dir, baseDistance);
-                if (slideSide > 0f ? backL > backR + 0.4f : backR > backL + 0.4f) slideSide = -slideSide;   // only for clearly more room
-                float blocked = MathUtil.SmoothStep(Math.Clamp((baseDistance - centre) / (baseDistance * 0.6f), 0f, 1f));
-                if ((slideSide > 0f ? backR : backL) > 0f)   // (never round a corner out of his sight)
-                    slideWant = slideSide * (slideSide > 0f ? r : l) * blocked * slideWeight;
+                turnSide = MathF.Sign(found);
+                float ease = MathUtil.SmoothStep(Math.Clamp((sinceMouse - WallTurnDelay) / 0.3f, 0f, 1f));
+                Yaw += turnSide * MathF.Min(MathF.Abs(found) * 3f, WallTurnRate) * ease * dt;   // slows as it gets there
+                WallTurning = true;
             }
         }
-        slideNow = teleported || cut ? slideWant : MathUtil.Lerp(slideNow, slideWant, MathUtil.Damp(WallSlideRate, dt));
-        if (MathF.Abs(slideNow) > 1e-3f)
+        if (!squeezed) turnSide = 0f;
+
+        // 2. Where turning can't make room (a corner, a doorway, the mouse in use), the shoulder offset shrinks as a wall
+        // holds the view in, so the view never goes so far aside that he leaves the picture: at most about 25 degrees
+        // off him (0.47 x the distance), so right in at him it's behind his head, not beside it looking at nothing.
+        float lateral = sideOffset;
+        float gate = Math.Clamp(PulledIn / 0.5f, 0f, 1f);
+        float most = MathUtil.Lerp(10f, MathF.Max(0.47f * currentDistance, 0.02f), gate);
+        lateral = Math.Clamp(lateral, -most, most);
+        focus = centreFocus;
+        if (MathF.Abs(lateral) > 1e-3f)
         {
-            var (_, right) = FlatBasis();
-            Vector3 way = right * MathF.Sign(slideNow);
-            focus += way * MathF.Min(MathF.Abs(slideNow), Room(world, focus, way, MathF.Abs(slideNow) + 0.15f));
+            Vector3 way = flatRight * MathF.Sign(lateral);
+            float off = MathF.Abs(lateral);
+            if (world.Raycast(centreFocus, way, off, out float sideHit, out _, BlocksCamera)) off = MathF.Max(0f, sideHit - 0.15f);
+            focus += way * off;   // (over the shoulder, never into a wall)
         }
 
         // A thin cone of rays, not one: the middle ray slipped past corners while the edge of the view went into the wall.
@@ -391,13 +421,42 @@ public sealed class ThirdPersonCamera
         if (!teleported && !cut && dt > 0f) distanceStepMax = MathF.Max(distanceStepMax, distanceStep);
 
         Vector3 position = focus + dir * currentDistance;
+        Vector3 look = -dir;
+        playAt = position;
+        if (MinHeight is float lowest && playAt.Y < lowest) playAt.Y = lowest;
+
+        // 4. Held right in by a wall, he stays in the picture: the view rises a little over his head (never into anything
+        // above) and tips toward his chest just enough that he's in frame, the nearer the more, but never past 45 degrees
+        // (looking straight down onto his head read as a blob: from above and behind, his head and shoulders are what's seen).
+        // The mouse still turns it
+        // (only where it looks leans, not the yaw that steers him); not aiming, in cover or climbing.
+        float keep = WallTurn ? Math.Clamp(PulledIn / 0.5f, 0f, 1f) * squeezeWeight : 0f;   // (the game's own camera only: a script's shot stays as asked)
+        if (keep > 0.01f)
+        {
+            float rise = keep * Math.Clamp(1f - currentDistance / 1.5f, 0f, 1f) * 0.5f;
+            if (world.Raycast(position, Vector3.UnitY, rise + 0.2f, out float upHit, out _, BlocksCamera)) rise = MathF.Max(0f, upHit - 0.2f);
+            position.Y += rise;
+            Vector3 toChest = centreFocus - new Vector3(0f, 0.45f, 0f) - position;
+            if (toChest.LengthSquared() > 1e-4f)
+            {
+                toChest = Vector3.Normalize(toChest);
+                float off = MathF.Acos(Math.Clamp(Vector3.Dot(look, toChest), -1f, 1f));
+                float inFrame = camera.FovY * (MathF.PI / 360f) * 0.7f;   // well inside the frame's top and bottom edges
+                Vector3 axis = Vector3.Cross(look, toChest);
+                if (off > inFrame && axis.LengthSquared() > 1e-8f)
+                    look = Vector3.Transform(look, Quaternion.CreateFromAxisAngle(Vector3.Normalize(axis), MathF.Min(off - inFrame, 0.8f) * keep));
+            }
+        }
+
         if (MinHeight is float minY && position.Y < minY) position.Y = minY;
         positionStep = Vector3.Distance(position - anchor, offsetWas);
         offsetWas = position - anchor;
         if (!teleported && !cut && dt > 0f && sinceMouse > dt) positionStepMax = MathF.Max(positionStepMax, positionStep);
 
+        leaning = keep > 0.01f;
+        unleaned = -dir;   // (aiming and throwing go by the yaw and pitch, never the lean)
         camera.Position = position;
-        camera.Target = focus;
+        camera.Target = keep > 0.01f ? position + look * MathF.Max(currentDistance, 1f) : focus;   // (exactly as before when nothing leans)
     }
 
     /// <summary>Moves the view without changing where it orbits (screen shake). Call after Follow.</summary>
@@ -405,5 +464,6 @@ public sealed class ThirdPersonCamera
     {
         camera.Position += offset;
         camera.Target += offset;
+        playAt += offset;
     }
 }

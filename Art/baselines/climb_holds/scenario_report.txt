@@ -115,7 +115,7 @@ Scenario climb_holds.txt
    660   11.000s  line 120 PASS waituntil player.State == Hanging: 20 frames player at 11.50 1.50 2.35, Hanging
    660   11.000s  line 121 wait 0.3                           player at 11.50 1.50 2.35, Hanging
    678   11.300s  line 122 stop eject, eject                  player at 11.50 1.50 2.35, Hanging
-       strip eject.png: 4 rows x 8, worst one-frame flash -0.2
+       strip eject.png: 4 rows x 8, worst one-frame flash -0.3
        trace eject.csv: 60 frames. Hanging 0.15s -> Airborne 0.53s -> Hanging 0.32s
        peak 1.05 m above the start, airborne 0.53s, moved 1.70 m across, top speed 3.46 m/s, ended +1.00 m up
    678   11.300s  line 123 PASS player.Facing.Z ~ 1           player at 11.50 1.50 2.35, Hanging

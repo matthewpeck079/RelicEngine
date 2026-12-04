@@ -178,7 +178,7 @@ public sealed class PlayerShooting : Entity
 
         // 1) What's under the crosshair? Start the ray level with the player so
         //    we can't hit things between the camera and the character.
-        Vector3 camPos = camera.Camera.Position;
+        Vector3 camPos = camera.PlayPosition;
         Vector3 dir = ApplySpread(camera.Forward, CurrentSpreadDegrees * MathF.PI / 180f);
         bloom = MathF.Min(bloom + BloomPerShot, BloomMax);
         float skip = MathF.Max(0f, Vector3.Dot(player.Center - camPos, dir));
