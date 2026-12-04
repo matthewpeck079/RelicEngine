@@ -24,6 +24,7 @@
    -0.048,
    0.137
   ],
+  "lip_above_ankles": 2.044,
   "hips_sway_cm": 1.4,
   "grip_drift_cm": 1.0
  },
@@ -51,6 +52,7 @@
    -0.048,
    0.137
   ],
+  "lip_above_ankles": 2.069,
   "hand_leaves_seconds": {
    "L": 0.458,
    "R": 0.458
@@ -60,11 +62,15 @@
    0.345,
    2.087
   ],
-  "ledge_top": 2.104
+  "ledge_top": 2.104,
+  "first_vs_hang_cm": 7.7,
+  "last_vs_idle_cm": 27.7
  },
  "ladder_climb": {
   "frames": 87,
   "seconds": 3.583,
+  "cycles": 3,
+  "rise_per_cycle": 0.516,
   "climb_per_loop": 1.548,
   "speed": 0.432,
   "grip": [
@@ -156,6 +162,8 @@
  "pipe_climb": {
   "frames": 45,
   "seconds": 1.833,
+  "cycles": 1,
+  "rise_per_cycle": 0.917,
   "climb_per_loop": 0.917,
   "speed": 0.5,
   "grip": [
@@ -197,6 +205,8 @@
  "wall_climb": {
   "frames": 50,
   "seconds": 2.042,
+  "cycles": 1,
+  "rise_per_cycle": 0.998,
   "climb_per_loop": 0.998,
   "speed": 0.489,
   "grip": [
@@ -239,6 +249,61 @@
     "R",
     1.235
    ]
+  ]
+ },
+ "clamber_up": {
+  "frames": 17,
+  "seconds": 0.667,
+  "end_move": [
+   0.0,
+   1.676,
+   1.0
+  ],
+  "ground": -0.0,
+  "block_top": 0.99,
+  "rise": 0.99
+ },
+ "rope_hang": {
+  "frames": 72,
+  "seconds": 2.958,
+  "grip": {
+   "L": [
+    -0.036,
+    0.151,
+    1.734
+   ],
+   "R": [
+    -0.015,
+    0.166,
+    2.218
+   ]
+  },
+  "upper_hand": "R",
+  "hands_above_ankles": 1.954,
+  "grip_drift_cm": 0.9
+ },
+ "rope_swing": {
+  "frames": 49,
+  "seconds": 2.0,
+  "grip": {
+   "L": [
+    -0.013,
+    0.16,
+    2.04
+   ],
+   "R": [
+    0.004,
+    0.121,
+    2.154
+   ]
+  },
+  "upper_hand": "R",
+  "hands_above_ankles": 1.797,
+  "grip_drift_cm": 7.7,
+  "hands_to_hips": 1.146,
+  "swing_degrees": [
+   -32.8,
+   17.6
   ]
  }
 }

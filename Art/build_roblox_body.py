@@ -9,7 +9,8 @@
 # hands on the AKM) and explorer/grip/fit3.json (the right hand on the CZ). Every clip is Quaternius' Universal
 # Animation Library (CC0, Art/mocap/quaternius) or Mesh2Motion's (CC0: rifle-idle, as the Roblox game played it;
 # strafe-left for the cover side-steps; walk-backwards for walk_back; ledge-hang, ledge-climb-up, climb-ladder,
-# climb-pipe and climb-wall for climbing, whose grip places go to <body>_climb.json).
+# climb-pipe, climb-wall, rope-hang and rope-swing for climbing) or Universal Animation Library 2's (CC0: ClimbUp_1m_RM
+# as clamber_up). Where each climbing clip grips goes to <body>_climb.json.
 #
 # How (the user's animation recipe):
 # - The skeleton was fitted into the body for the Roblox game (same bones, same rest frames as the source), so each
@@ -501,7 +502,7 @@ def close_shells(meshes):
         o = by.get(name)
         if not o: continue
         bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
-        rings = [(r, es, sum((v.co for v in r), Vector()) / len(r)) for r, es in edge_loops(bm)]
+        rings =[(r, es, sum((v.co for v in r), Vector()) / len(r)) for r, es in edge_loops(bm)]
         used, bridged, new_faces = set(), 0, []
         for i, (ra, ea, ca) in enumerate(rings):
             if i in used: continue
@@ -569,24 +570,42 @@ STRAFE_SRC = "strafe-left"   # Mesh2Motion (CC0): it steps to the character's ri
 STRAFES = ("strafe_left", "strafe_right")
 BACK_SRC = "walk-backwards"   # Mesh2Motion (CC0): backing up while aiming (walk_back)
 
-# Climbing (Mesh2Motion, CC0): game name -> source file. All play on the spot except the climb-up, which carries the
-# body up and onto the ledge (travel kept: copy_clip takes a clip's first-to-last hip travel out as loop drift).
-CLIMBS = {"ledge_hang": "ledge-hang", "ledge_climb_up": "ledge-climb-up", "ladder_climb": "climb-ladder",
-          "pipe_climb": "climb-pipe", "wall_climb": "climb-wall"}
-TRAVELS = {"ledge_climb_up"}
+# Climbing: game name -> (source file, its clip when the file holds many). Mesh2Motion (CC0) and Quaternius' Universal
+# Animation Library 2 (CC0: ClimbUp_1m_RM, a run up onto a 1 m block). All play on the spot except those in TRAVELS,
+# which carry the body (travel kept: copy_clip takes a clip's first-to-last hip travel out as loop drift).
+UAL2 = os.path.join(MOCAP, "quaternius", "universal_animation_library_2standard", "Universal Animation Library 2 [Standard]",
+                    "Unreal-Godot", "UAL2_Standard.glb")
+CLIMBS = {"ledge_hang": ("ledge-hang", None), "ledge_climb_up": ("ledge-climb-up", None), "ladder_climb": ("climb-ladder", None),
+          "pipe_climb": ("climb-pipe", None), "wall_climb": ("climb-wall", None), "clamber_up": (UAL2, "ClimbUp_1m_RM"),
+          "rope_hang": ("rope-hang", None), "rope_swing": ("rope-swing", None)}
+TRAVELS = {"ledge_climb_up", "clamber_up"}
 
-def strafe_poses(rig, src, travel=False):
+def pick_clip(objs, clip):
+    """An imported armature playing `clip` alone (a file of many clips: the importer's NLA tracks muted)."""
+    arm = next(o for o in objs if o.type == 'ARMATURE')
+    if clip:
+        for t in arm.animation_data.nla_tracks: t.mute = True
+        set_action(arm, bpy.data.actions[clip])
+    return arm
+
+def strafe_poses(rig, src, travel=False, clip=None):
     """Mesh2Motion's side-step copied bone for bone (build_crew_full.copy_clip: each bone's turn from rest onto the
     matching bone, the feet their turn only, the hips their place, the loop's drift taken out): as made. With travel,
-    the hips' first-to-last travel (the clip's real move, not a loop's drift) is put back."""
+    the hips' first-to-last travel (the clip's real move, not a loop's drift) is put back. src: a Mesh2Motion name or
+    a path; clip: which clip of a file that holds many."""
     sys.path.insert(0, os.path.dirname(MOCAP))
     import build_crew_full as bcf
-    path = os.path.join(MOCAP, "mesh2motion", src + ".glb")
+    bcf.NAMES.setdefault("Head", "DEF-head")   # UAL2's head bone (Mesh2Motion's is "head")
+    path = src if src.endswith(".glb") else os.path.join(MOCAP, "mesh2motion", src + ".glb")
+    if clip:   # copy_clip plays the file's active clip: make it this one
+        plain = bcf.imported
+        bcf.imported = lambda p: (lambda objs: (pick_clip(objs, clip), objs)[1])(plain(p))
+    src = clip or src
     # Sized by leg length (the recipe): copy_clip moves the hips by the source's own distances, but Mesh2Motion's legs
     # are not this body's, so the planted foot slid (34 cm across one step). Its hips' place is scaled by the ratio of
     # the two hip heights at rest (about the ground under the body), the turns kept.
     objs = imported(path)
-    s_arm = next(o for o in objs if o.type == 'ARMATURE')
+    s_arm = pick_clip(objs, clip)
     src_hips = (s_arm.matrix_world @ s_arm.data.bones["pelvis"].head_local).z
     drift = Vector()
     if travel:
@@ -595,9 +614,12 @@ def strafe_poses(rig, src, travel=False):
         at = lambda f: (sc.frame_set(f), s_arm.matrix_world @ s_arm.pose.bones["pelvis"].head)[1].copy()
         drift = at(f1) - at(f0)
     for o in objs: bpy.data.objects.remove(o)
-    for a in [a for a in bpy.data.actions if a.users == 0 and a.name != src]: bpy.data.actions.remove(a)
+    for a in [a for a in bpy.data.actions if a.users == 0 and (clip or a.name != src)]: bpy.data.actions.remove(a)
     ratio = (rig.matrix_world @ rig.data.bones["DEF-hips"].head_local).z / src_hips
-    act, n = bcf.copy_clip(rig, path, src)
+    try:
+        act, n = bcf.copy_clip(rig, path, src)
+    finally:
+        if clip: bcf.imported = plain
     set_action(rig, act)
     sc = bpy.context.scene
     hips = rig.pose.bones["DEF-hips"]
@@ -664,6 +686,24 @@ def climb_marks(rig, act, game):
     set_action(rig, None)
     n = len(rows)
     out = dict(frames=n, seconds=round((n - 1) / fps, 3))
+    rest_ankle = rig.data.bones["DEF-foot.L"].head_local.z
+    sole = lambda r: min(r["fL"].z, r["fR"].z) - rest_ankle   # the lower foot's sole
+    if game == "clamber_up":   # a run up onto a block and on: it starts and ends mid-stride
+        third = max(1, n // 3)
+        ground, top = min(sole(r) for r in rows[:third]), min(sole(r) for r in rows[-third:])
+        out.update(end_move=body(rows[-1]["hips"] - rows[0]["hips"]), ground=round(ground, 3), block_top=round(top, 3),
+                   rise=round(top - ground, 3))
+        return out
+    if game in ("rope_hang", "rope_swing"):
+        hi = max("LR", key=lambda s: rows[0]["g" + s].z)   # the upper hand
+        out.update(grip={s: body(rows[0]["g" + s]) for s in "LR"}, upper_hand=hi,
+                   hands_above_ankles=round(rows[0]["g" + hi].z - min(rows[0]["fL"].z, rows[0]["fR"].z), 3),
+                   grip_drift_cm=round(100 * max((r["g" + hi] - rows[0]["g" + hi]).length for r in rows), 1))
+        if game == "rope_swing":   # a pendulum from the upper hand: its length to the hips and how far it swings
+            arm = [r["hips"] - r["g" + hi] for r in rows]
+            ang = [math.degrees(math.atan2(-a.y, -a.z)) for a in arm]   # + forward of straight down
+            out.update(hands_to_hips=round(sum(a.length for a in arm) / n, 3), swing_degrees=[round(min(ang), 1), round(max(ang), 1)])
+        return out
     if game in ("ledge_hang", "ledge_climb_up"):
         g0 = (rows[0]["gL"] + rows[0]["gR"]) / 2
         out["grip"] = body(g0)
@@ -688,6 +728,7 @@ def climb_marks(rig, act, game):
         out["body_front"] = [round(front.x, 3), round(front.y, 3), round(front.z, 3)]   # the furthest forward, under the lip
         out["hands_apart"] = round((rows[0]["gL"] - rows[0]["gR"]).length, 3)
         out["feet"] = body((rows[0]["fL"] + rows[0]["fR"]) / 2)   # the ankles, at the first frame
+        out["lip_above_ankles"] = round(top - (rows[0]["fL"].z + rows[0]["fR"].z) / 2, 3)
         out["hips_sway_cm"] = round(100 * max((r["hips"] - rows[0]["hips"]).length for r in rows), 1) if game == "ledge_hang" else None
         held = lambda s: next((i for i, r in enumerate(rows) if (r["g" + s] - rows[0]["g" + s]).length > 0.05), n)
         if game == "ledge_hang":   # how far the gripping hands wander in the loop (the source's: 0.6 cm)
@@ -696,9 +737,8 @@ def climb_marks(rig, act, game):
             del out["hips_sway_cm"]
             out["hand_leaves_seconds"] = {s: round(held(s) / fps, 3) for s in "LR"}   # 5 cm from where it gripped
         if game == "ledge_climb_up":
-            rest_ankle = rig.data.bones["DEF-foot.L"].head_local.z
             end = rows[-1]
-            out["end_move"] = body(end["hips"] - rows[0]["hips"])                 # the root's move, start to end
+            out["end_move"] = body(end["hips"] - rows[0]["hips"])   # the hips' move, start to end (the root rises by ledge_top)
             out["ledge_top"] = round((end["fL"].z + end["fR"].z) / 2 - rest_ankle, 3)   # standing on it at the end
         return out
     def climb(keys):
@@ -720,7 +760,11 @@ def climb_marks(rig, act, game):
         out_ = [g for j, g in enumerate(out_) if j == 0 or g[1] != out_[j - 1][1]]   # one pausing mid-slide is one hold
         return [[round(i / fps, 3), s, round(z, 3)] for i, s, z in out_]
     grabs = contacts("g")
-    held = [rows[i]["g" + s] for i in range(1, n) for s in "LR" if rows[i]["g" + s].z - rows[i - 1]["g" + s].z < -0.5 * rate]
+    # cycles in the loop: the climb over one hand's grab to its next (a clip may hold several, as the ladder's three)
+    same = sorted(b[2] - a[2] for s in "LR" for a, b in zip([g for g in grabs if g[1] == s], [g for g in grabs if g[1] == s][1:]))
+    cycles = max(1, round(up / same[len(same) // 2])) if same else 1
+    out.update(cycles=cycles, rise_per_cycle=round(up / cycles, 3))
+    held =[rows[i]["g" + s] for i in range(1, n) for s in "LR" if rows[i]["g" + s].z - rows[i - 1]["g" + s].z < -0.5 * rate]
     grip = sum(held, Vector()) / max(1, len(held))
     mean = lambda k: sum((r[k] for r in rows), Vector()) / n
     out.update(climb_per_loop=round(up, 3), speed=round(up * fps / max(1, n - 1), 3),
@@ -808,11 +852,25 @@ def build_body(who, guns):
     made.append("walk_back")
     # Climbing, copied the same way and played as made; where each grips goes beside the model for the game.
     marks = {"_about": "metres from the root, [left, forward, up]; build_roblox_body.climb_marks says how each is measured"}
-    for game, src in CLIMBS.items():
-        act = bake(rig, game, strafe_poses(rig, src, travel=game in TRAVELS))
+    for game, (src, clip) in CLIMBS.items():
+        act = bake(rig, game, strafe_poses(rig, src, travel=game in TRAVELS, clip=clip))
         marks[game] = climb_marks(rig, act, game)
-        log(game, "(Mesh2Motion", src + ")", json.dumps(marks[game]))
+        log(game, "(" + (clip or src) + ")", json.dumps(marks[game]))
         made.append(game)
+    # The climb-up's ends against the clips it joins: the farthest any joint sits from the hang's first pose and from
+    # the idle's first pose (hips over the same spot, the root raised by the ledge top at the end), so the game knows
+    # how much a cross-fade hides.
+    def pose_gap(a, fa, b, fb, rise=0.0):
+        pts = []
+        for act, f, z in ((a, fa, rise), (b, fb, 0.0)):
+            set_action(rig, act); bpy.context.scene.frame_set(f)
+            h = rig.pose.bones["DEF-hips"].head
+            pts.append({p.name: p.head - Vector((h.x, h.y, z)) for p in rig.pose.bones if p.name.startswith("DEF-")})
+        set_action(rig, None)
+        return round(100 * max((pts[0][k] - pts[1][k]).length for k in pts[0]), 1)
+    up, top = bpy.data.actions["ledge_climb_up"], marks["ledge_climb_up"]["ledge_top"]
+    marks["ledge_climb_up"]["first_vs_hang_cm"] = pose_gap(up, int(up.frame_range[0]), bpy.data.actions["ledge_hang"], 0)
+    marks["ledge_climb_up"]["last_vs_idle_cm"] = pose_gap(up, int(up.frame_range[1]), bpy.data.actions["idle"], 0, top)
     with open(os.path.join(MODELS, look["out"].replace(".glb", "_climb.json")), "w") as f: json.dump(marks, f, indent=1)
     log("clips", " ".join(made))
     for a in list(bpy.data.actions):

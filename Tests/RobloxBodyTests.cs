@@ -32,7 +32,8 @@ public class RobloxBodyTests
         var clips = g.GetProperty("animations").EnumerateArray().Select(a => a.GetProperty("name").GetString()).ToHashSet();
         foreach (string c in new[] { "idle", "walk", "jog", "sprint", "jump_start", "jump", "land", "pistol_aim", "rifle_aim",
                                          "strafe_left", "strafe_right", "walk_back",
-                                         "ledge_hang", "ledge_climb_up", "ladder_climb", "pipe_climb", "wall_climb" })
+                                         "ledge_hang", "ledge_climb_up", "ladder_climb", "pipe_climb", "wall_climb",
+                                         "clamber_up", "rope_hang", "rope_swing" })
             Assert.Contains(c, clips);
         var nodes = g.GetProperty("nodes").EnumerateArray().Select(n => n.TryGetProperty("name", out var s) ? s.GetString() : "").ToHashSet();
         foreach (string b in new[] { "gun_rifle.R", "gun_rifle.L", "gun_pistol.R", "DEF-f_index.03.R", "DEF-toe.L" })
@@ -54,6 +55,9 @@ public class RobloxBodyTests
         Assert.InRange(j.GetProperty("ledge_climb_up").GetProperty("end_move")[2].GetDouble(), 1.8, 2.4);   // up onto the ledge
         foreach (string c in new[] { "ladder_climb", "pipe_climb", "wall_climb" })
             Assert.InRange(j.GetProperty(c).GetProperty("speed").GetDouble(), 0.2, 1.0);
+        Assert.InRange(j.GetProperty("clamber_up").GetProperty("rise").GetDouble(), 0.8, 1.2);   // onto a 1 m block
+        foreach (string c in new[] { "rope_hang", "rope_swing" })
+            Assert.InRange(j.GetProperty(c).GetProperty("hands_above_ankles").GetDouble(), 1.5, 2.3);
     }
 
     /// <summary>Each gun part is the colour the Roblox game gave it (swap_*.lua, Color3.fromRGB), not the blend's own.</summary>
