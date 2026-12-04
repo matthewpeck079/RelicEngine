@@ -64,7 +64,8 @@ public static class NatureRenderer
         {
             Rlgl.Color4ub(col.R, col.G, col.B, col.A);
             Rlgl.Normal3f(n.X, n.Y, n.Z);
-            foreach (var p in new[] { p0, p1, p2, p0, p2, p3 }) Rlgl.Vertex3f(p.X, p.Y, p.Z);
+            V(p0); V(p1); V(p2); V(p0); V(p2); V(p3);   // no array: this runs for every box, every frame
+            static void V(Vector3 p) => Rlgl.Vertex3f(p.X, p.Y, p.Z);
         }
     }
 

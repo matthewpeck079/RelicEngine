@@ -588,7 +588,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, LeafFlutter, SunDirection
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/Inspector.cs, Editor/ModelViewer.cs, Editor/SelfTest.cs, Game/AnimationClips.cs, Game/DecorRenderer.cs, ... (21)
 
-### Game/NatureRenderer.cs (764 lines)
+### Game/NatureRenderer.cs (765 lines)
 - class **NatureRenderer**: Jungle drawing helpers: mossy boulders, trees with leafy canopies and hanging vines, bushes, ferns, grass and sunbeams.
 - methods: SeedFrom, Ellipsoid, ShadedBox, DrawRuin, DrawWaterfall, DrawRock, DrawTree, DrawBush, DrawFern, DrawGrass, DrawLightShaft, DrawGlowDisc, DrawSoftPatch, DrawLeaf, DrawGroundCover, DrawPebbles, DrawGlyphs, DrawFlow
 - used by: Game/DecorRenderer.cs, Game/Foliage.cs, Game/LedgeLips.cs, Game/LevelDrawing.cs, Game/LightEngine.cs
