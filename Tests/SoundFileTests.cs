@@ -30,6 +30,16 @@ public class SoundFileTests
         foreach (string gun in GameAudio.GunSounds) Assert.True(GameAudio.VariantCount(gun, dir) == 1, $"{gun} has more than one firing sound");
     }
 
+    /// <summary>Every installed sound says where it came from: its name is in Content/Sounds/CREDITS.md.</summary>
+    [Fact]
+    public void Every_sound_file_is_credited()
+    {
+        string dir = Path.Combine(AppContext.BaseDirectory, "Content", "Sounds");
+        string credits = File.ReadAllText(Path.Combine(dir, "CREDITS.md"));
+        foreach (string name in GameAudio.Names.Where(n => GameAudio.OverrideFiles(dir, n).Count > 0))
+            Assert.True(System.Text.RegularExpressions.Regex.IsMatch(credits, $@"\b{name}_0\b"), $"{name} isn't in CREDITS.md");
+    }
+
     /// <summary>GameAudio.Samples reads 16-bit .wav files (enemy fire is made from the rifle's): stereo averages to mono.</summary>
     [Fact]
     public void Wav_samples_read_back_and_stereo_averages_to_mono()
