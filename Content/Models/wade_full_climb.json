@@ -305,5 +305,83 @@
    -32.8,
    17.6
   ]
+ },
+ "ledge_shimmy_right": {
+  "authored": "on the mocap ledge_hang, not captured",
+  "direction": "right",
+  "travel_per_cycle": 0.3,
+  "cycle_seconds": 0.917,
+  "cycles": 2,
+  "speed": 0.327,
+  "planted_seconds": {
+   "L": [
+    [
+     0.0,
+     0.458
+    ],
+    [
+     0.833,
+     1.375
+    ],
+    [
+     1.75,
+     1.833
+    ]
+   ],
+   "R": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.375,
+     0.917
+    ],
+    [
+     1.292,
+     1.833
+    ]
+   ]
+  },
+  "planted_drift_cm": 0.0
+ },
+ "ledge_shimmy_left": {
+  "authored": "on the mocap ledge_hang, not captured",
+  "direction": "left",
+  "travel_per_cycle": 0.3,
+  "cycle_seconds": 0.917,
+  "cycles": 2,
+  "speed": 0.327,
+  "planted_seconds": {
+   "L": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.375,
+     0.917
+    ],
+    [
+     1.292,
+     1.833
+    ]
+   ],
+   "R": [
+    [
+     0.0,
+     0.458
+    ],
+    [
+     0.833,
+     1.375
+    ],
+    [
+     1.75,
+     1.833
+    ]
+   ]
+  },
+  "planted_drift_cm": 0.0
  }
 }

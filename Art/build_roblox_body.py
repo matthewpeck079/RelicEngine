@@ -11,6 +11,8 @@
 # strafe-left for the cover side-steps; walk-backwards for walk_back; ledge-hang, ledge-climb-up, climb-ladder,
 # climb-pipe, climb-wall, rope-hang and rope-swing for climbing) or Universal Animation Library 2's (CC0: ClimbUp_1m_RM
 # as clamber_up). Where each climbing clip grips goes to <body>_climb.json.
+# One clip is NOT mocap: ledge_shimmy_right / ledge_shimmy_left (hand over hand along a ledge) is authored on the mocap
+# ledge_hang, not captured (shimmy_poses): none of our mocap has a shimmy.
 #
 # How (the user's animation recipe):
 # - The skeleton was fitted into the body for the Roblox game (same bones, same rest frames as the source), so each
@@ -658,6 +660,199 @@ def made_speed(rig, act):
         speeds.append(d.length * fps); way -= Vector((d.x, d.y, 0))
     return (sum(speeds) / len(speeds) if speeds else 0.0), way.xy.normalized()
 
+# The shimmy along a ledge is AUTHORED on the mocap ledge_hang, not captured: none of our mocap has one. Built in
+# shimmy_poses below; everything not named there is ledge_hang's own (spine, legs, breathing).
+SHIMMY_REACH = 0.30   # m a hand travels along the edge per reach; one cycle (right hand, then left) moves him this far
+SHIMMY_CYCLE = 22     # frames a cycle (0.917 s at 24 fps): ledge_hang's 44-frame loop holds two, so it runs underneath seamless
+SHIMMY_FLIGHT = {"R": (0.0, 0.38), "L": (0.5, 0.38)}   # each hand's flight in the cycle (start, length); planted otherwise
+SHIMMY_NAMES = ("ledge_shimmy_right", "ledge_shimmy_left")
+
+def ease(s):
+    """0..1 eased in and out (smootherstep), clamped."""
+    s = min(1.0, max(0.0, s))
+    return s * s * s * (s * (6 * s - 15) + 10)
+
+def mirror_pose(pose):
+    """A pose mirrored across the body: each .L/.R bone takes its partner's turn, flipped as Blender's mirrored paste
+    does on a symmetric rig, and the hips' place mirrored."""
+    out = {}
+    for n, m in pose.items():
+        other = n[:-2] + (".R" if n.endswith(".L") else ".L") if n.endswith((".L", ".R")) else n
+        loc, q, sc_ = m.decompose()
+        out[other] = Matrix.LocRotScale(Vector((-loc.x, loc.y, loc.z)), Quaternion((q.w, q.x, -q.y, -q.z)), sc_)
+    return out
+
+def shimmy_poses(rig, hang):
+    """Hand over hand along a ledge to his right (-X; he faces -Y), on ledge_hang's pose and breathing. One cycle:
+    the right hand lets go, lifts, travels SHIMMY_REACH on an arc and plants, fingers opening as it leaves and closing
+    as it lands; the chest follows the reaching hand, the hips a little later, and the legs hang from the hips as a
+    damped pendulum driven by the hips' sway (they swing late and a little past); the left hand follows the same way;
+    the head looks the way he goes. The arms are straight in the hang, so the body sinks as far as the hands' spread
+    needs (both arms keep the hang's own length) and two-bone IK puts each wrist on its target: a planted hand stays
+    exactly where it gripped. Plays on the spot: the travel (constant, SHIMMY_REACH a cycle) is taken out of the
+    hips, so a planted hand slides back at that speed and the game moves him by it. Two cycles, seamless."""
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    n = 2 * SHIMMY_CYCLE + 1
+    pbs = rig.pose.bones
+    order = sorted(pbs, key=lambda p: len(p.parent_recursive))
+    rest = {p.name: p.bone.matrix_local for p in pbs}
+    rel = {p.name: (rest[p.parent.name].inverted() @ rest[p.name]) if p.parent else rest[p.name] for p in pbs}
+    kids = {p.name: [c.name for c in p.children_recursive] + [p.name] for p in pbs}
+    fingers = {p.name for p in pbs if p.name.startswith(("DEF-f_", "DEF-thumb"))}
+    ex, up, fwd = Vector((-1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
+    tip = up.cross(ex)   # turning about this tips up toward ex (his right)
+    d, C = SHIMMY_REACH, SHIMMY_CYCLE
+
+    def chest_x(p):   # the chest's travel toward his right: it sets off with the right hand (which gets there first) and
+        # is done before the cycle ends. Setting off later left him under the old grip as the hand landed, and the
+        # wide reach jerked him up 6 cm in 4 frames.
+        k = math.floor(p); return d * (k + ease((p - k - 0.02) / 0.72))
+    hips_x = lambda p: chest_x(p - 0.06)   # the hips follow a little late
+    def hand(s, p):
+        """(travel along the edge, flight 0..1 or None) of hand s at phase p."""
+        k = math.floor(p); q = p - k; a, ln = SHIMMY_FLIGHT[s]
+        f = (q - a) / ln
+        return d * (k + ease(f)), (f if 0 < f < 1 else None)
+
+    # The legs: a damped pendulum (0.9 m) hung from the hips, driven by their sway, run from rest for ten cycles so
+    # what is kept is its steady swing (periodic: the clip loops).
+    # phi > 0: the feet trail toward his left (behind a hips' move to the right).
+    g, L, damp, gain = 9.81, 0.9, 2.2, 0.6
+    T, sub = C / fps, 20
+    dt = 1 / (fps * sub)
+    acc = lambda t: (hips_x((t + dt) / T) - 2 * hips_x(t / T) + hips_x((t - dt) / T)) / (dt * dt)
+    phi, w, legs = 0.0, 0.0, {}
+    for i in range(-10 * C * sub, n * sub):
+        if i >= 0 and i % sub == 0: legs[i // sub] = phi
+        t = i * dt
+        w += (-(g / L) * math.sin(phi) - damp * w + gain * acc(t) * math.cos(phi) / L) * dt
+        phi += w * dt
+
+    set_action(rig, hang)
+    sc.frame_set(0)
+    wrist0 = {s: pbs[f"DEF-hand.{s}"].head.copy() for s in "LR"}
+    handq0 = {s: pbs[f"DEF-hand.{s}"].matrix.to_quaternion() for s in "LR"}
+    L1 = {s: (rest[f"DEF-forearm.{s}"].translation - rest[f"DEF-upper_arm.{s}"].translation).length for s in "LR"}
+    L2 = {s: (rest[f"DEF-hand.{s}"].translation - rest[f"DEF-forearm.{s}"].translation).length for s in "LR"}
+    def frame(f, rise_to=None):
+        """Frame f's rise (what the arms need) and its pose, raised by rise_to instead when given."""
+        p = f / C
+        sc.frame_set(f % (2 * C))   # ledge_hang's 44-frame loop: frame 44 is frame 0
+        Q = {b.name: b.matrix.to_quaternion() for b in pbs}
+        basis0 = {b.name: b.matrix_basis.copy() for b in pbs}
+        reach = {s: (pbs[f"DEF-hand.{s}"].head - pbs[f"DEF-upper_arm.{s}"].head).length for s in "LR"}
+        hips = pbs["DEF-hips"].head + ex * hips_x(p)
+        def turn(bone, q_):
+            for k in kids[bone]: Q[k] = q_ @ Q[k]
+        def fk(hips):
+            M = {}
+            for b in order:
+                nm = b.name
+                if not b.parent: head = b.head.copy()
+                elif nm == "DEF-hips": head = hips
+                else: head = M[b.parent.name] @ rel[nm].translation
+                M[nm] = Matrix.LocRotScale(head, Q[nm], None)
+            return M
+        # the chest leads the hips: the spine leans toward the way he goes, a third at each joint
+        lean = math.atan2(chest_x(p) - hips_x(p), 0.45)
+        for b in ("DEF-spine.001", "DEF-spine.002", "DEF-spine.003"): turn(b, Quaternion(tip, lean / 3))
+        for s in "LR": turn(f"DEF-thigh.{s}", Quaternion(tip, legs.get(f, 0.0)))
+        look = -0.32   # the head turns to his right, the neck taking some
+        turn("DEF-neck", Quaternion(up, look * 0.4)); turn("DEF-head", Quaternion(up, look * 0.6))
+        target, flight = {}, {}
+        for s in "LR":
+            along, fl = hand(s, p)
+            lift = math.sin(math.pi * fl) if fl is not None else 0.0
+            target[s] = wrist0[s] + ex * along + up * 0.018 * lift - fwd * 0.025 * lift   # up and off the edge in flight
+            flight[s] = fl
+        # he hangs as low as his straight arms let him (each keeps the hang's own length): the wider the hands, the
+        # higher the shoulders. A hand in flight holds nothing up, and takes his weight back smoothly as it lands.
+        M = fk(hips)
+        need = {}
+        for s in "LR":
+            S = M[f"DEF-upper_arm.{s}"].translation
+            flat = (target[s] - S).xy.length
+            need[s] = target[s].z - math.sqrt(max(0.0, reach[s] ** 2 - flat ** 2)) - S.z
+        held = [s for s in "LR" if flight[s] is None]
+        rise = max(need[s] for s in held) if held else max(need.values())
+        for s in "LR":
+            if flight[s] is not None and held:
+                rise += (1 - math.sin(math.pi * flight[s])) * max(0.0, need[s] - rise)
+        hips = hips + up * (rise if rise_to is None else rise_to)
+        M = fk(hips)
+        # two-bone IK: each wrist on its target, the elbow bending back off the wall and a little out (the hang's own
+        # arm is straight, so its bend gave no direction: the elbow flared out sideways, a chicken wing)
+        for s in "LR":
+            S = M[f"DEF-upper_arm.{s}"].translation
+            to = target[s] - S
+            dist = min(to.length, L1[s] + L2[s] - 1e-5)
+            u = to.normalized()
+            pole = -fwd + Vector((0.35 if s == "L" else -0.35, 0, 0))
+            v = (pole - u * pole.dot(u)).normalized()
+            a = math.acos(max(-1.0, min(1.0, (L1[s] ** 2 + dist ** 2 - L2[s] ** 2) / (2 * L1[s] * dist))))
+            E = S + L1[s] * (math.cos(a) * u + math.sin(a) * v)
+            ua, fa, ha = f"DEF-upper_arm.{s}", f"DEF-forearm.{s}", f"DEF-hand.{s}"
+            r1 = (Q[ua] @ Vector((0, 1, 0))).rotation_difference(E - S)
+            Q[ua] = r1 @ Q[ua]; Q[fa] = r1 @ Q[fa]
+            r2 = (Q[fa] @ Vector((0, 1, 0))).rotation_difference(S + to.normalized() * dist - E)
+            Q[fa] = r2 @ Q[fa]
+            Q[ha] = handq0[s]   # the hand keeps the grip's turn on the edge
+        M = fk(hips - ex * d * p)   # on the spot: the travel comes out (constant: the game moves him by it)
+        pose = {}
+        for b in order:
+            nm = b.name
+            parent = M[b.parent.name] if b.parent else Matrix.Identity(4)
+            pose[nm] = (parent @ rel[nm]).inverted() @ M[nm]
+        for nm in fingers:   # fingers open as the hand leaves the edge and close as it lands
+            s = nm[-1]
+            o = 0.45 * math.sin(math.pi * flight[s]) if flight[s] is not None else 0.0   # (0.65 read as a wave)
+            pose[nm] = Matrix.LocRotScale(None, basis0[nm].to_quaternion().slerp(Quaternion(), o), None)
+        return rise, pose
+    # The pull up as the leading hand lands came all in 4 frames (5 cm, a hop): he starts pulling a little before it is
+    # needed and lets go a little after, eased round the loop, and never hangs lower than his arms allow.
+    rises = [frame(f)[0] for f in range(2 * C)]
+    m = len(rises)
+    ahead = [max(rises[(f + k) % m] for k in range(-2, 5)) for f in range(m)]
+    w = (1, 2, 3, 2, 1)
+    eased = [sum(wi * ahead[(f + k - 2) % m] for k, wi in enumerate(w)) / sum(w) for f in range(m)]
+    poses = [frame(f, max(rises[f % m], eased[f % m]))[1] for f in range(n)]
+    set_action(rig, None)
+    return poses
+
+def shimmy_marks(rig, act, game):
+    """What the game needs to move him by the planted hand: the travel a cycle, its length, the speed, when each hand
+    is planted, and how still a planted wrist really is once the travel is put back (should be under 1 cm)."""
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    side = 1 if game.endswith("right") else -1   # the right shimmy goes -X
+    ex = Vector((-side, 0, 0))
+    set_action(rig, act)
+    f0, f1 = (int(round(x)) for x in act.frame_range)
+    world = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        back = ex * SHIMMY_REACH * (f - f0) / SHIMMY_CYCLE
+        world.append({s: rig.pose.bones[f"DEF-hand.{s}"].head + back for s in "LR"})
+    set_action(rig, None)
+    flight = SHIMMY_FLIGHT if side == 1 else {"L": SHIMMY_FLIGHT["R"], "R": SHIMMY_FLIGHT["L"]}
+    def flying(s, f):
+        q = (f / SHIMMY_CYCLE) % 1; a, ln = flight[s]
+        return 0 < (q - a) / ln < 1
+    planted, worst = {}, 0.0
+    for s in "LR":
+        runs, cur = [], []
+        for f in range(len(world)):
+            if not flying(s, f): cur.append(f)
+            elif cur: runs.append(cur); cur = []
+        if cur: runs.append(cur)
+        planted[s] = [[round(r[0] / fps, 3), round(r[-1] / fps, 3)] for r in runs]
+        worst = max([worst] + [(world[f][s] - world[r[0]][s]).length for r in runs for f in r])
+    return dict(authored="on the mocap ledge_hang, not captured", direction="right" if side == 1 else "left",
+                travel_per_cycle=SHIMMY_REACH, cycle_seconds=round(SHIMMY_CYCLE / fps, 3), cycles=2,
+                speed=round(SHIMMY_REACH * fps / SHIMMY_CYCLE, 3), planted_seconds=planted,
+                planted_drift_cm=round(100 * worst, 2))
+
 def climb_marks(rig, act, game):
     """Where a baked climbing clip's hands grip, from the body's root (metres; left, forward, up: the body faces -Y,
     +X is its left), for placing him on a ledge, rung or pipe. The grip is the middle finger's curl (the middle of its
@@ -825,15 +1020,8 @@ def build_body(who, guns):
     # its own way), so the step the other way is its clean "strafe-left" mirrored across the body: each .L/.R bone
     # takes its partner's turn, flipped as Blender's mirrored paste does on a symmetric rig.
     clean = strafe_poses(rig, STRAFE_SRC)
-    def mirror(pose):
-        out = {}
-        for n, m in pose.items():
-            other = n[:-2] + (".R" if n.endswith(".L") else ".L") if n.endswith((".L", ".R")) else n
-            loc, q, sc_ = m.decompose()
-            out[other] = Matrix.LocRotScale(Vector((-loc.x, loc.y, loc.z)), Quaternion((q.w, q.x, -q.y, -q.z)), sc_)
-        return out
     named = {}
-    for i, poses in enumerate((clean, [mirror(p) for p in clean])):
+    for i, poses in enumerate((clean, [mirror_pose(p) for p in clean])):
         src = (STRAFE_SRC, STRAFE_SRC + " mirrored")[i]
         act = bake(rig, f"strafe_{i}", poses)
         speed, way = made_speed(rig, act)
@@ -871,10 +1059,18 @@ def build_body(who, guns):
     up, top = bpy.data.actions["ledge_climb_up"], marks["ledge_climb_up"]["ledge_top"]
     marks["ledge_climb_up"]["first_vs_hang_cm"] = pose_gap(up, int(up.frame_range[0]), bpy.data.actions["ledge_hang"], 0)
     marks["ledge_climb_up"]["last_vs_idle_cm"] = pose_gap(up, int(up.frame_range[1]), bpy.data.actions["idle"], 0, top)
+    # The shimmy: AUTHORED on the mocap ledge_hang, not captured (shimmy_poses), to his right and mirrored for the left.
+    right = shimmy_poses(rig, bpy.data.actions["ledge_hang"])
+    for game, poses in zip(SHIMMY_NAMES, (right, [mirror_pose(p) for p in right])):
+        act = bake(rig, game, poses)
+        marks[game] = shimmy_marks(rig, act, game)
+        log(game, "(authored on ledge_hang, not mocap)", json.dumps(marks[game]))
+        made.append(game)
     with open(os.path.join(MODELS, look["out"].replace(".glb", "_climb.json")), "w") as f: json.dump(marks, f, indent=1)
     log("clips", " ".join(made))
     for a in list(bpy.data.actions):
-        if a.name not in CLIPS and a.name not in STRAFES and a.name not in CLIMBS and a.name not in ("rifle_aim", "walk_back"):
+        if a.name not in CLIPS and a.name not in STRAFES and a.name not in CLIMBS and a.name not in SHIMMY_NAMES \
+                and a.name not in ("rifle_aim", "walk_back"):
             bpy.data.actions.remove(a)
     for pb in rig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     out = os.path.join(MODELS, look["out"])
