@@ -8,7 +8,11 @@
 # the CZ 75 (cz/out/cz75.blend); the grips fitted in Blender for the Roblox game: explorer/akgrip/fit23.json (both
 # hands on the AKM) and explorer/grip/fit3.json (the right hand on the CZ). Every clip is Quaternius' Universal
 # Animation Library (CC0, Art/mocap/quaternius) or Mesh2Motion's (CC0: rifle-idle, as the Roblox game played it;
-# strafe-left for the cover side-steps; walk-backwards for walk_back).
+# strafe-left for the cover side-steps; walk-backwards for walk_back; ledge-hang, ledge-climb-up, climb-ladder,
+# climb-pipe, climb-wall, rope-hang and rope-swing for climbing) or Universal Animation Library 2's (CC0: ClimbUp_1m_RM
+# as clamber_up). Where each climbing clip grips goes to <body>_climb.json.
+# One clip is NOT mocap: ledge_shimmy_right / ledge_shimmy_left (hand over hand along a ledge) is authored on the mocap
+# ledge_hang, not captured (shimmy_poses): none of our mocap has a shimmy.
 #
 # How (the user's animation recipe):
 # - The skeleton was fitted into the body for the Roblox game (same bones, same rest frames as the source), so each
@@ -500,7 +504,7 @@ def close_shells(meshes):
         o = by.get(name)
         if not o: continue
         bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
-        rings = [(r, es, sum((v.co for v in r), Vector()) / len(r)) for r, es in edge_loops(bm)]
+        rings =[(r, es, sum((v.co for v in r), Vector()) / len(r)) for r, es in edge_loops(bm)]
         used, bridged, new_faces = set(), 0, []
         for i, (ra, ea, ca) in enumerate(rings):
             if i in used: continue
@@ -568,22 +572,56 @@ STRAFE_SRC = "strafe-left"   # Mesh2Motion (CC0): it steps to the character's ri
 STRAFES = ("strafe_left", "strafe_right")
 BACK_SRC = "walk-backwards"   # Mesh2Motion (CC0): backing up while aiming (walk_back)
 
-def strafe_poses(rig, src):
+# Climbing: game name -> (source file, its clip when the file holds many). Mesh2Motion (CC0) and Quaternius' Universal
+# Animation Library 2 (CC0: ClimbUp_1m_RM, a run up onto a 1 m block). All play on the spot except those in TRAVELS,
+# which carry the body (travel kept: copy_clip takes a clip's first-to-last hip travel out as loop drift).
+UAL2 = os.path.join(MOCAP, "quaternius", "universal_animation_library_2standard", "Universal Animation Library 2 [Standard]",
+                    "Unreal-Godot", "UAL2_Standard.glb")
+CLIMBS = {"ledge_hang": ("ledge-hang", None), "ledge_climb_up": ("ledge-climb-up", None), "ladder_climb": ("climb-ladder", None),
+          "pipe_climb": ("climb-pipe", None), "wall_climb": ("climb-wall", None), "clamber_up": (UAL2, "ClimbUp_1m_RM"),
+          "rope_hang": ("rope-hang", None), "rope_swing": ("rope-swing", None)}
+TRAVELS = {"ledge_climb_up", "clamber_up"}
+
+def pick_clip(objs, clip):
+    """An imported armature playing `clip` alone (a file of many clips: the importer's NLA tracks muted)."""
+    arm = next(o for o in objs if o.type == 'ARMATURE')
+    if clip:
+        for t in arm.animation_data.nla_tracks: t.mute = True
+        set_action(arm, bpy.data.actions[clip])
+    return arm
+
+def strafe_poses(rig, src, travel=False, clip=None):
     """Mesh2Motion's side-step copied bone for bone (build_crew_full.copy_clip: each bone's turn from rest onto the
-    matching bone, the feet their turn only, the hips their place, the loop's drift taken out): as made."""
+    matching bone, the feet their turn only, the hips their place, the loop's drift taken out): as made. With travel,
+    the hips' first-to-last travel (the clip's real move, not a loop's drift) is put back. src: a Mesh2Motion name or
+    a path; clip: which clip of a file that holds many."""
     sys.path.insert(0, os.path.dirname(MOCAP))
     import build_crew_full as bcf
-    path = os.path.join(MOCAP, "mesh2motion", src + ".glb")
+    bcf.NAMES.setdefault("Head", "DEF-head")   # UAL2's head bone (Mesh2Motion's is "head")
+    path = src if src.endswith(".glb") else os.path.join(MOCAP, "mesh2motion", src + ".glb")
+    if clip:   # copy_clip plays the file's active clip: make it this one
+        plain = bcf.imported
+        bcf.imported = lambda p: (lambda objs: (pick_clip(objs, clip), objs)[1])(plain(p))
+    src = clip or src
     # Sized by leg length (the recipe): copy_clip moves the hips by the source's own distances, but Mesh2Motion's legs
     # are not this body's, so the planted foot slid (34 cm across one step). Its hips' place is scaled by the ratio of
     # the two hip heights at rest (about the ground under the body), the turns kept.
     objs = imported(path)
-    s_arm = next(o for o in objs if o.type == 'ARMATURE')
+    s_arm = pick_clip(objs, clip)
     src_hips = (s_arm.matrix_world @ s_arm.data.bones["pelvis"].head_local).z
+    drift = Vector()
+    if travel:
+        sc = bpy.context.scene
+        f0, f1 = (int(round(x)) for x in s_arm.animation_data.action.frame_range)
+        at = lambda f: (sc.frame_set(f), s_arm.matrix_world @ s_arm.pose.bones["pelvis"].head)[1].copy()
+        drift = at(f1) - at(f0)
     for o in objs: bpy.data.objects.remove(o)
-    for a in [a for a in bpy.data.actions if a.users == 0 and a.name != src]: bpy.data.actions.remove(a)
+    for a in [a for a in bpy.data.actions if a.users == 0 and (clip or a.name != src)]: bpy.data.actions.remove(a)
     ratio = (rig.matrix_world @ rig.data.bones["DEF-hips"].head_local).z / src_hips
-    act, n = bcf.copy_clip(rig, path, src)
+    try:
+        act, n = bcf.copy_clip(rig, path, src)
+    finally:
+        if clip: bcf.imported = plain
     set_action(rig, act)
     sc = bpy.context.scene
     hips = rig.pose.bones["DEF-hips"]
@@ -591,7 +629,7 @@ def strafe_poses(rig, src):
     for i in range(n):
         sc.frame_set(i)
         m = hips.matrix.copy()
-        hips.matrix = Matrix.LocRotScale(m.translation * ratio, m.to_quaternion(), None)
+        hips.matrix = Matrix.LocRotScale((m.translation + drift * (i / max(1, n - 1))) * ratio, m.to_quaternion(), None)
         bpy.context.view_layer.update()
         poses.append({pb.name: pb.matrix_basis.copy() for pb in rig.pose.bones})
     set_action(rig, None)
@@ -621,6 +659,314 @@ def made_speed(rig, act):
         d = (b[s] - a[s]).xy
         speeds.append(d.length * fps); way -= Vector((d.x, d.y, 0))
     return (sum(speeds) / len(speeds) if speeds else 0.0), way.xy.normalized()
+
+# The shimmy along a ledge is AUTHORED on the mocap ledge_hang, not captured: none of our mocap has one. Built in
+# shimmy_poses below; everything not named there is ledge_hang's own (spine, legs, breathing).
+SHIMMY_REACH = 0.30   # m a hand travels along the edge per reach; one cycle (right hand, then left) moves him this far
+SHIMMY_CYCLE = 22     # frames a cycle (0.917 s at 24 fps): ledge_hang's 44-frame loop holds two, so it runs underneath seamless
+SHIMMY_FLIGHT = {"R": (0.0, 0.38), "L": (0.5, 0.38)}   # each hand's flight in the cycle (start, length); planted otherwise
+SHIMMY_NAMES = ("ledge_shimmy_right", "ledge_shimmy_left")
+
+def ease(s):
+    """0..1 eased in and out (smootherstep), clamped."""
+    s = min(1.0, max(0.0, s))
+    return s * s * s * (s * (6 * s - 15) + 10)
+
+def mirror_pose(pose):
+    """A pose mirrored across the body: each .L/.R bone takes its partner's turn, flipped as Blender's mirrored paste
+    does on a symmetric rig, and the hips' place mirrored."""
+    out = {}
+    for n, m in pose.items():
+        other = n[:-2] + (".R" if n.endswith(".L") else ".L") if n.endswith((".L", ".R")) else n
+        loc, q, sc_ = m.decompose()
+        out[other] = Matrix.LocRotScale(Vector((-loc.x, loc.y, loc.z)), Quaternion((q.w, q.x, -q.y, -q.z)), sc_)
+    return out
+
+def shimmy_poses(rig, hang):
+    """Hand over hand along a ledge to his right (-X; he faces -Y), on ledge_hang's pose and breathing. One cycle:
+    the right hand lets go, lifts, travels SHIMMY_REACH on an arc and plants, fingers opening as it leaves and closing
+    as it lands; the chest follows the reaching hand, the hips a little later, and the legs hang from the hips as a
+    damped pendulum driven by the hips' sway (they swing late and a little past); the left hand follows the same way;
+    the head looks the way he goes. The arms are straight in the hang, so the body sinks as far as the hands' spread
+    needs (both arms keep the hang's own length) and two-bone IK puts each wrist on its target: a planted hand stays
+    exactly where it gripped. Plays on the spot: the travel (constant, SHIMMY_REACH a cycle) is taken out of the
+    hips, so a planted hand slides back at that speed and the game moves him by it. Two cycles, seamless."""
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    n = 2 * SHIMMY_CYCLE + 1
+    pbs = rig.pose.bones
+    order = sorted(pbs, key=lambda p: len(p.parent_recursive))
+    rest = {p.name: p.bone.matrix_local for p in pbs}
+    rel = {p.name: (rest[p.parent.name].inverted() @ rest[p.name]) if p.parent else rest[p.name] for p in pbs}
+    kids = {p.name: [c.name for c in p.children_recursive] + [p.name] for p in pbs}
+    fingers = {p.name for p in pbs if p.name.startswith(("DEF-f_", "DEF-thumb"))}
+    ex, up, fwd = Vector((-1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
+    tip = up.cross(ex)   # turning about this tips up toward ex (his right)
+    d, C = SHIMMY_REACH, SHIMMY_CYCLE
+
+    def chest_x(p):   # the chest's travel toward his right: it sets off with the right hand (which gets there first) and
+        # is done before the cycle ends. Setting off later left him under the old grip as the hand landed, and the
+        # wide reach jerked him up 6 cm in 4 frames.
+        k = math.floor(p); return d * (k + ease((p - k - 0.02) / 0.72))
+    hips_x = lambda p: chest_x(p - 0.06)   # the hips follow a little late
+    def hand(s, p):
+        """(travel along the edge, flight 0..1 or None) of hand s at phase p."""
+        k = math.floor(p); q = p - k; a, ln = SHIMMY_FLIGHT[s]
+        f = (q - a) / ln
+        return d * (k + ease(f)), (f if 0 < f < 1 else None)
+
+    # The legs: a damped pendulum (0.9 m) hung from the hips, driven by their sway, run from rest for ten cycles so
+    # what is kept is its steady swing (periodic: the clip loops).
+    # phi > 0: the feet trail toward his left (behind a hips' move to the right).
+    g, L, damp, gain = 9.81, 0.9, 2.2, 0.6
+    T, sub = C / fps, 20
+    dt = 1 / (fps * sub)
+    acc = lambda t: (hips_x((t + dt) / T) - 2 * hips_x(t / T) + hips_x((t - dt) / T)) / (dt * dt)
+    phi, w, legs = 0.0, 0.0, {}
+    for i in range(-10 * C * sub, n * sub):
+        if i >= 0 and i % sub == 0: legs[i // sub] = phi
+        t = i * dt
+        w += (-(g / L) * math.sin(phi) - damp * w + gain * acc(t) * math.cos(phi) / L) * dt
+        phi += w * dt
+
+    set_action(rig, hang)
+    sc.frame_set(0)
+    wrist0 = {s: pbs[f"DEF-hand.{s}"].head.copy() for s in "LR"}
+    handq0 = {s: pbs[f"DEF-hand.{s}"].matrix.to_quaternion() for s in "LR"}
+    L1 = {s: (rest[f"DEF-forearm.{s}"].translation - rest[f"DEF-upper_arm.{s}"].translation).length for s in "LR"}
+    L2 = {s: (rest[f"DEF-hand.{s}"].translation - rest[f"DEF-forearm.{s}"].translation).length for s in "LR"}
+    def frame(f, rise_to=None):
+        """Frame f's rise (what the arms need) and its pose, raised by rise_to instead when given."""
+        p = f / C
+        sc.frame_set(f % (2 * C))   # ledge_hang's 44-frame loop: frame 44 is frame 0
+        Q = {b.name: b.matrix.to_quaternion() for b in pbs}
+        basis0 = {b.name: b.matrix_basis.copy() for b in pbs}
+        reach = {s: (pbs[f"DEF-hand.{s}"].head - pbs[f"DEF-upper_arm.{s}"].head).length for s in "LR"}
+        hips = pbs["DEF-hips"].head + ex * hips_x(p)
+        def turn(bone, q_):
+            for k in kids[bone]: Q[k] = q_ @ Q[k]
+        def fk(hips):
+            M = {}
+            for b in order:
+                nm = b.name
+                if not b.parent: head = b.head.copy()
+                elif nm == "DEF-hips": head = hips
+                else: head = M[b.parent.name] @ rel[nm].translation
+                M[nm] = Matrix.LocRotScale(head, Q[nm], None)
+            return M
+        # the chest leads the hips: the spine leans toward the way he goes, a third at each joint
+        lean = math.atan2(chest_x(p) - hips_x(p), 0.45)
+        for b in ("DEF-spine.001", "DEF-spine.002", "DEF-spine.003"): turn(b, Quaternion(tip, lean / 3))
+        for s in "LR": turn(f"DEF-thigh.{s}", Quaternion(tip, legs.get(f, 0.0)))
+        look = -0.32   # the head turns to his right, the neck taking some
+        turn("DEF-neck", Quaternion(up, look * 0.4)); turn("DEF-head", Quaternion(up, look * 0.6))
+        target, flight = {}, {}
+        for s in "LR":
+            along, fl = hand(s, p)
+            lift = math.sin(math.pi * fl) if fl is not None else 0.0
+            target[s] = wrist0[s] + ex * along + up * 0.018 * lift - fwd * 0.025 * lift   # up and off the edge in flight
+            flight[s] = fl
+        # he hangs as low as his straight arms let him (each keeps the hang's own length): the wider the hands, the
+        # higher the shoulders. A hand in flight holds nothing up, and takes his weight back smoothly as it lands.
+        M = fk(hips)
+        need = {}
+        for s in "LR":
+            S = M[f"DEF-upper_arm.{s}"].translation
+            flat = (target[s] - S).xy.length
+            need[s] = target[s].z - math.sqrt(max(0.0, reach[s] ** 2 - flat ** 2)) - S.z
+        held = [s for s in "LR" if flight[s] is None]
+        rise = max(need[s] for s in held) if held else max(need.values())
+        for s in "LR":
+            if flight[s] is not None and held:
+                rise += (1 - math.sin(math.pi * flight[s])) * max(0.0, need[s] - rise)
+        hips = hips + up * (rise if rise_to is None else rise_to)
+        M = fk(hips)
+        # two-bone IK: each wrist on its target, the elbow bending back off the wall and a little out (the hang's own
+        # arm is straight, so its bend gave no direction: the elbow flared out sideways, a chicken wing)
+        for s in "LR":
+            S = M[f"DEF-upper_arm.{s}"].translation
+            to = target[s] - S
+            dist = min(to.length, L1[s] + L2[s] - 1e-5)
+            u = to.normalized()
+            pole = -fwd + Vector((0.35 if s == "L" else -0.35, 0, 0))
+            v = (pole - u * pole.dot(u)).normalized()
+            a = math.acos(max(-1.0, min(1.0, (L1[s] ** 2 + dist ** 2 - L2[s] ** 2) / (2 * L1[s] * dist))))
+            E = S + L1[s] * (math.cos(a) * u + math.sin(a) * v)
+            ua, fa, ha = f"DEF-upper_arm.{s}", f"DEF-forearm.{s}", f"DEF-hand.{s}"
+            r1 = (Q[ua] @ Vector((0, 1, 0))).rotation_difference(E - S)
+            Q[ua] = r1 @ Q[ua]; Q[fa] = r1 @ Q[fa]
+            r2 = (Q[fa] @ Vector((0, 1, 0))).rotation_difference(S + to.normalized() * dist - E)
+            Q[fa] = r2 @ Q[fa]
+            Q[ha] = handq0[s]   # the hand keeps the grip's turn on the edge
+        M = fk(hips - ex * d * p)   # on the spot: the travel comes out (constant: the game moves him by it)
+        pose = {}
+        for b in order:
+            nm = b.name
+            parent = M[b.parent.name] if b.parent else Matrix.Identity(4)
+            pose[nm] = (parent @ rel[nm]).inverted() @ M[nm]
+        for nm in fingers:   # fingers open as the hand leaves the edge and close as it lands
+            s = nm[-1]
+            o = 0.45 * math.sin(math.pi * flight[s]) if flight[s] is not None else 0.0   # (0.65 read as a wave)
+            pose[nm] = Matrix.LocRotScale(None, basis0[nm].to_quaternion().slerp(Quaternion(), o), None)
+        return rise, pose
+    # The pull up as the leading hand lands came all in 4 frames (5 cm, a hop): he starts pulling a little before it is
+    # needed and lets go a little after, eased round the loop, and never hangs lower than his arms allow.
+    rises = [frame(f)[0] for f in range(2 * C)]
+    m = len(rises)
+    ahead = [max(rises[(f + k) % m] for k in range(-2, 5)) for f in range(m)]
+    w = (1, 2, 3, 2, 1)
+    eased = [sum(wi * ahead[(f + k - 2) % m] for k, wi in enumerate(w)) / sum(w) for f in range(m)]
+    poses = [frame(f, max(rises[f % m], eased[f % m]))[1] for f in range(n)]
+    set_action(rig, None)
+    return poses
+
+def shimmy_marks(rig, act, game):
+    """What the game needs to move him by the planted hand: the travel a cycle, its length, the speed, when each hand
+    is planted, and how still a planted wrist really is once the travel is put back (should be under 1 cm)."""
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    side = 1 if game.endswith("right") else -1   # the right shimmy goes -X
+    ex = Vector((-side, 0, 0))
+    set_action(rig, act)
+    f0, f1 = (int(round(x)) for x in act.frame_range)
+    world = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        back = ex * SHIMMY_REACH * (f - f0) / SHIMMY_CYCLE
+        world.append({s: rig.pose.bones[f"DEF-hand.{s}"].head + back for s in "LR"})
+    set_action(rig, None)
+    flight = SHIMMY_FLIGHT if side == 1 else {"L": SHIMMY_FLIGHT["R"], "R": SHIMMY_FLIGHT["L"]}
+    def flying(s, f):
+        q = (f / SHIMMY_CYCLE) % 1; a, ln = flight[s]
+        return 0 < (q - a) / ln < 1
+    planted, worst = {}, 0.0
+    for s in "LR":
+        runs, cur = [], []
+        for f in range(len(world)):
+            if not flying(s, f): cur.append(f)
+            elif cur: runs.append(cur); cur = []
+        if cur: runs.append(cur)
+        planted[s] = [[round(r[0] / fps, 3), round(r[-1] / fps, 3)] for r in runs]
+        worst = max([worst] + [(world[f][s] - world[r[0]][s]).length for r in runs for f in r])
+    return dict(authored="on the mocap ledge_hang, not captured", direction="right" if side == 1 else "left",
+                travel_per_cycle=SHIMMY_REACH, cycle_seconds=round(SHIMMY_CYCLE / fps, 3), cycles=2,
+                speed=round(SHIMMY_REACH * fps / SHIMMY_CYCLE, 3), planted_seconds=planted,
+                planted_drift_cm=round(100 * worst, 2))
+
+def climb_marks(rig, act, game):
+    """Where a baked climbing clip's hands grip, from the body's root (metres; left, forward, up: the body faces -Y,
+    +X is its left), for placing him on a ledge, rung or pipe. The grip is the middle finger's curl (the middle of its
+    knuckle, two joints and tip): the rung or lip sits in it. On the spot loops (ladder, pipe, wall) the gripping hand
+    slides down as the body climbs, so the climb is how far it slides (the lower of the two hands' downward moves each
+    frame); a grab (hand) or step (foot) is where it starts sliding, its height in the climb's frame (height + the
+    climb so far) one rung's."""
+    set_action(rig, act)
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    f0, f1 = (int(round(x)) for x in act.frame_range)
+    pb = rig.pose.bones
+    body = lambda v: [round(v.x, 3), round(-v.y, 3), round(v.z, 3)]
+    rows = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        r = {}
+        for s in "LR":
+            ms = [pb[f"DEF-f_middle.0{k}.{s}"] for k in (1, 2, 3)]
+            pts = [m.head for m in ms] + [ms[-1].tail]
+            r["g" + s] = sum(pts, Vector()) / 4
+            r["f" + s] = pb[f"DEF-foot.{s}"].head.copy()
+        r["hips"] = pb["DEF-hips"].head.copy()
+        r["chest"] = pb["DEF-spine.003"].head.copy()
+        rows.append(r)
+    set_action(rig, None)
+    n = len(rows)
+    out = dict(frames=n, seconds=round((n - 1) / fps, 3))
+    rest_ankle = rig.data.bones["DEF-foot.L"].head_local.z
+    sole = lambda r: min(r["fL"].z, r["fR"].z) - rest_ankle   # the lower foot's sole
+    if game == "clamber_up":   # a run up onto a block and on: it starts and ends mid-stride
+        third = max(1, n // 3)
+        ground, top = min(sole(r) for r in rows[:third]), min(sole(r) for r in rows[-third:])
+        out.update(end_move=body(rows[-1]["hips"] - rows[0]["hips"]), ground=round(ground, 3), block_top=round(top, 3),
+                   rise=round(top - ground, 3))
+        return out
+    if game in ("rope_hang", "rope_swing"):
+        hi = max("LR", key=lambda s: rows[0]["g" + s].z)   # the upper hand
+        out.update(grip={s: body(rows[0]["g" + s]) for s in "LR"}, upper_hand=hi,
+                   hands_above_ankles=round(rows[0]["g" + hi].z - min(rows[0]["fL"].z, rows[0]["fR"].z), 3),
+                   grip_drift_cm=round(100 * max((r["g" + hi] - rows[0]["g" + hi]).length for r in rows), 1))
+        if game == "rope_swing":   # a pendulum from the upper hand: its length to the hips and how far it swings
+            arm = [r["hips"] - r["g" + hi] for r in rows]
+            ang = [math.degrees(math.atan2(-a.y, -a.z)) for a in arm]   # + forward of straight down
+            out.update(hands_to_hips=round(sum(a.length for a in arm) / n, 3), swing_degrees=[round(min(ang), 1), round(max(ang), 1)])
+        return out
+    if game in ("ledge_hang", "ledge_climb_up"):
+        g0 = (rows[0]["gL"] + rows[0]["gR"]) / 2
+        out["grip"] = body(g0)
+        # The lip the fingers lie on at the first frame: its edge under the knuckles, its top under the fingers (each
+        # finger's lowest joint, less half a finger's thickness).
+        set_action(rig, act); sc.frame_set(f0)
+        F = [(f, s) for f in ("index", "middle", "ring", "pinky") for s in "LR"]
+        top = sum(min(min(pb[f"DEF-f_{f}.0{k}.{s}"].head.z for k in (2, 3)), pb[f"DEF-f_{f}.03.{s}"].tail.z) for f, s in F) / len(F) - 0.01
+        edge = sum(-pb[f"DEF-f_{f}.01.{s}"].head.y for f, s in F) / len(F)
+        # How far forward his body reaches below the lip (knee, chest, a hat's brim): a wall flush under the lip cuts
+        # into him by front - lip forward, so the game can stand him off it.
+        dg = bpy.context.evaluated_depsgraph_get()
+        front = Vector((0, -1e9, 0))
+        for o in [o for o in bpy.data.objects if o.type == 'MESH' and any(m.type == 'ARMATURE' for m in o.modifiers)]:
+            e = o.evaluated_get(dg); me = e.to_mesh()
+            for v in me.vertices:
+                p = e.matrix_world @ v.co
+                if p.z < top and -p.y > front.y: front = Vector((p.x, -p.y, p.z))
+            e.to_mesh_clear()
+        set_action(rig, None)
+        out["lip"] = [0.0, round(edge, 3), round(top, 3)]
+        out["body_front"] = [round(front.x, 3), round(front.y, 3), round(front.z, 3)]   # the furthest forward, under the lip
+        out["hands_apart"] = round((rows[0]["gL"] - rows[0]["gR"]).length, 3)
+        out["feet"] = body((rows[0]["fL"] + rows[0]["fR"]) / 2)   # the ankles, at the first frame
+        out["lip_above_ankles"] = round(top - (rows[0]["fL"].z + rows[0]["fR"].z) / 2, 3)
+        out["hips_sway_cm"] = round(100 * max((r["hips"] - rows[0]["hips"]).length for r in rows), 1) if game == "ledge_hang" else None
+        held = lambda s: next((i for i, r in enumerate(rows) if (r["g" + s] - rows[0]["g" + s]).length > 0.05), n)
+        if game == "ledge_hang":   # how far the gripping hands wander in the loop (the source's: 0.6 cm)
+            out["grip_drift_cm"] = round(100 * max((r["g" + s] - rows[0]["g" + s]).length for s in "LR" for r in rows), 1)
+        else:
+            del out["hips_sway_cm"]
+            out["hand_leaves_seconds"] = {s: round(held(s) / fps, 3) for s in "LR"}   # 5 cm from where it gripped
+        if game == "ledge_climb_up":
+            end = rows[-1]
+            out["end_move"] = body(end["hips"] - rows[0]["hips"])   # the hips' move, start to end (the root rises by ledge_top)
+            out["ledge_top"] = round((end["fL"].z + end["fR"].z) / 2 - rest_ankle, 3)   # standing on it at the end
+        return out
+    def climb(keys):
+        """The total climb over the clip and each frame's climb so far, from the lower downward move of `keys`."""
+        so_far, up = [0.0], 0.0
+        for a, b in zip(rows, rows[1:]):
+            up += max(0.0, -min(b[k].z - a[k].z for k in keys)); so_far.append(up)
+        return up, so_far
+    up, so_far = climb(("gL", "gR"))
+    rate = up / max(1, n - 1)
+    def contacts(k):
+        """Where hands (k "g") or feet (k "f") take hold: [seconds, side, height in the climb's frame]."""
+        out_ = []
+        for s in "LR":
+            down = [i for i in range(1, n) if rows[i][k + s].z - rows[i - 1][k + s].z < -0.5 * rate]
+            starts = [i for i in down if i - 1 not in down]
+            out_ += [(i - 1, s, rows[i - 1][k + s].z + so_far[i - 1]) for i in starts]
+        out_.sort()
+        out_ = [g for j, g in enumerate(out_) if j == 0 or g[1] != out_[j - 1][1]]   # one pausing mid-slide is one hold
+        return [[round(i / fps, 3), s, round(z, 3)] for i, s, z in out_]
+    grabs = contacts("g")
+    # cycles in the loop: the climb over one hand's grab to its next (a clip may hold several, as the ladder's three)
+    same = sorted(b[2] - a[2] for s in "LR" for a, b in zip([g for g in grabs if g[1] == s], [g for g in grabs if g[1] == s][1:]))
+    cycles = max(1, round(up / same[len(same) // 2])) if same else 1
+    out.update(cycles=cycles, rise_per_cycle=round(up / cycles, 3))
+    held =[rows[i]["g" + s] for i in range(1, n) for s in "LR" if rows[i]["g" + s].z - rows[i - 1]["g" + s].z < -0.5 * rate]
+    grip = sum(held, Vector()) / max(1, len(held))
+    mean = lambda k: sum((r[k] for r in rows), Vector()) / n
+    out.update(climb_per_loop=round(up, 3), speed=round(up * fps / max(1, n - 1), 3),
+               grip=body(grip), hands_apart=round(sum(abs(r["gL"].x - r["gR"].x) for r in rows) / n, 3),
+               hips_behind_grip=round(mean("hips").y - grip.y, 3), chest_behind_grip=round(mean("chest").y - grip.y, 3),
+               grabs=grabs, grab_gaps=[round(b[2] - a[2], 3) for a, b in zip(grabs, grabs[1:])], steps=contacts("f"))
+    return out
 
 LOOKS = {
     "explorer": dict(blend="explorer_new.blend", out="explorer_full.glb", skin=None),
@@ -674,15 +1020,8 @@ def build_body(who, guns):
     # its own way), so the step the other way is its clean "strafe-left" mirrored across the body: each .L/.R bone
     # takes its partner's turn, flipped as Blender's mirrored paste does on a symmetric rig.
     clean = strafe_poses(rig, STRAFE_SRC)
-    def mirror(pose):
-        out = {}
-        for n, m in pose.items():
-            other = n[:-2] + (".R" if n.endswith(".L") else ".L") if n.endswith((".L", ".R")) else n
-            loc, q, sc_ = m.decompose()
-            out[other] = Matrix.LocRotScale(Vector((-loc.x, loc.y, loc.z)), Quaternion((q.w, q.x, -q.y, -q.z)), sc_)
-        return out
     named = {}
-    for i, poses in enumerate((clean, [mirror(p) for p in clean])):
+    for i, poses in enumerate((clean, [mirror_pose(p) for p in clean])):
         src = (STRAFE_SRC, STRAFE_SRC + " mirrored")[i]
         act = bake(rig, f"strafe_{i}", poses)
         speed, way = made_speed(rig, act)
@@ -699,9 +1038,39 @@ def build_body(who, guns):
     assert way.y > 0.9, f"walk_back should carry the body backward (+Y), it goes {tuple(way)}"
     log("walk_back (Mesh2Motion", BACK_SRC + ") made at", round(speed, 3), "m/s, the body going", tuple(round(v, 2) for v in way))
     made.append("walk_back")
+    # Climbing, copied the same way and played as made; where each grips goes beside the model for the game.
+    marks = {"_about": "metres from the root, [left, forward, up]; build_roblox_body.climb_marks says how each is measured"}
+    for game, (src, clip) in CLIMBS.items():
+        act = bake(rig, game, strafe_poses(rig, src, travel=game in TRAVELS, clip=clip))
+        marks[game] = climb_marks(rig, act, game)
+        log(game, "(" + (clip or src) + ")", json.dumps(marks[game]))
+        made.append(game)
+    # The climb-up's ends against the clips it joins: the farthest any joint sits from the hang's first pose and from
+    # the idle's first pose (hips over the same spot, the root raised by the ledge top at the end), so the game knows
+    # how much a cross-fade hides.
+    def pose_gap(a, fa, b, fb, rise=0.0):
+        pts = []
+        for act, f, z in ((a, fa, rise), (b, fb, 0.0)):
+            set_action(rig, act); bpy.context.scene.frame_set(f)
+            h = rig.pose.bones["DEF-hips"].head
+            pts.append({p.name: p.head - Vector((h.x, h.y, z)) for p in rig.pose.bones if p.name.startswith("DEF-")})
+        set_action(rig, None)
+        return round(100 * max((pts[0][k] - pts[1][k]).length for k in pts[0]), 1)
+    up, top = bpy.data.actions["ledge_climb_up"], marks["ledge_climb_up"]["ledge_top"]
+    marks["ledge_climb_up"]["first_vs_hang_cm"] = pose_gap(up, int(up.frame_range[0]), bpy.data.actions["ledge_hang"], 0)
+    marks["ledge_climb_up"]["last_vs_idle_cm"] = pose_gap(up, int(up.frame_range[1]), bpy.data.actions["idle"], 0, top)
+    # The shimmy: AUTHORED on the mocap ledge_hang, not captured (shimmy_poses), to his right and mirrored for the left.
+    right = shimmy_poses(rig, bpy.data.actions["ledge_hang"])
+    for game, poses in zip(SHIMMY_NAMES, (right, [mirror_pose(p) for p in right])):
+        act = bake(rig, game, poses)
+        marks[game] = shimmy_marks(rig, act, game)
+        log(game, "(authored on ledge_hang, not mocap)", json.dumps(marks[game]))
+        made.append(game)
+    with open(os.path.join(MODELS, look["out"].replace(".glb", "_climb.json")), "w") as f: json.dump(marks, f, indent=1)
     log("clips", " ".join(made))
     for a in list(bpy.data.actions):
-        if a.name not in CLIPS and a.name not in STRAFES and a.name not in ("rifle_aim", "walk_back"):
+        if a.name not in CLIPS and a.name not in STRAFES and a.name not in CLIMBS and a.name not in SHIMMY_NAMES \
+                and a.name not in ("rifle_aim", "walk_back"):
             bpy.data.actions.remove(a)
     for pb in rig.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     out = os.path.join(MODELS, look["out"])
