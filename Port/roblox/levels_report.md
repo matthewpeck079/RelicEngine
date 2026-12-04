@@ -92,8 +92,20 @@ and Relic's player 1.8 m (PORT.md's 0.28 was wrong). Origins per level are in th
   Nothing but the holds is pale with a yellow edge.
   Each is climbed on one face: stones (the same `hold` look) 2.2 m over the sand for the first, then at most 1.15 m
   apart, into a breach at the remaining floor (the rest), out of a second breach onto a broken floor lip, stones to
-  the roof's remnant (the view). No corner crossings (that move isn't on main yet). `prologue_ruins` climbs all three
-  bottom to top (21 expectations, shots at each stop); `prologue_towers` films each from four sides.
+  the roof's remnant (the view). `prologue_ruins` climbs all three bottom to top (shots at each stop);
+  `prologue_towers` films each from four sides.
+- **A corner crossing on the Hollow** (`Tower.corner`, a second way up): beside the upper column's first stone
+  (centre x -22.0, top 10.0, on the south face z 24.5), a stone at x -21.31 (its near end 0.5 m short of the
+  south-east corner at x -20.5, z 24.5); round the corner, level, a stone on the east face (x -20.5) at z 25.31 (its
+  near end 0.5 m past the corner), then that face's stones every 0.97 m to the roof at 15.8. Stones stick out 0.28 m
+  (0.33 deep, 5 cm into the wall); tower wall under the target. No south stone lies past the corner stone, so jump +
+  toward the corner goes round. The east stones stick out past the corner's edge, so from the corner stone (and the
+  game's camera turns that way) you see the way on. `prologue_ruins` does it: on the lip, catch the first stone, jump +
+  left (toward the corner, the camera behind) to the corner stone, jump + left round it (CornerLeaps 1, hanging at
+  -19.87 7.82 25.2 facing -x), up to the roof; game-camera shots before and after, a strip of the leap.
+  Found on the way: with the near ends 0.4 m from the corner the leap didn't go. The hang on the east stone (its near
+  end + 0.2 m margin) then fell exactly on z 25.1, the seam between the south wall's end box and the east wall's first
+  box, and the corner leap refused it (the wall-under ray or the room check at the seam). At 0.5 m it goes.
 - **Flow bot** (`--fuzz prologue.json --flowbot`): plays the whole story route by itself in 43.5 s: every checkpoint
   and the chapter's end (crates, annex, ladder, round to the pipe's south side, balcony, top floor). Map tool and bot
   now know ladders, pipes and chains of holds as links (Editor/MapTool.cs AddLinks; the bot heads for a link's foot

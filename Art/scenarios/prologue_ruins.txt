@@ -44,6 +44,53 @@ camera 0 0.2
 wait 0.3
 shot hollow_top
 
+# ---- Hollow, the second way up: round the south-east corner (the round-the-corner leap, Game/PlayerTraversal.cs).
+# Beside the upper column's first stone (top 10.0), a stone on the south face, its near end 0.5 m short of the corner;
+# round it, level, a stone on the east face 0.5 m past it, and that face's stones on up to the roof. On the lip he
+# catches the first stone; jump + toward the corner (left, the camera behind) steps across to the corner stone; jump +
+# toward it again goes round (no south stone lies further that way). Then up the east face to the roof.
+at -22.0 7.85 23.2
+face 0 1
+camera 0
+wait 0.3
+waitfor hanging 2
+expect player.State == Hanging
+expect player.Position.Y ~ 7.82 0.03
+hold left
+press jump
+wait 1.5
+release all
+wait 0.3
+expect player.State == Hanging
+expect player.Position.X ~ -21.2 0.03       # on the corner stone, 0.2 m in from its end
+expect player.CornerLeaps == 0
+# the game's own camera: hanging with a hold in reach round the corner, it turns toward it
+camera free
+wait 1.5
+shot hollow_corner_before
+camera 0
+record hollow_corner_leap every 3
+hold left
+press jump
+waituntil player.CornerLeaps == 1 2
+waituntil player.State == Hanging 2
+release all
+wait 0.3
+stop
+expect player.Facing.X ~ -1 0.02            # now facing the east face (its normal +x)
+expect player.Position.X ~ -19.87 0.03      # 0.35 m out from the east stone's face
+expect player.Position.Y ~ 7.82 0.03        # level: its top is 10.0 too
+expect player.Position.Z ~ 25.2 0.03        # its end nearest the corner (25.0) plus the 0.2 m edge margin
+camera free
+wait 1.5
+shot hollow_corner_after
+camera 0
+hold forward
+waituntil player.State == Grounded 20
+release all
+wait 0.3
+expect player.Position.Y ~ 15.8 0.1
+
 # ---- Fallen (west, 22 m): the west half down in a mound of blocks, the east half standing; stones up its east face.
 at -25.6 0.3 -3.8
 face -1 0

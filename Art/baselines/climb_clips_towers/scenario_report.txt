@@ -70,7 +70,7 @@ Scenario climb_clips_towers.txt
   1250   20.833s  line 74  release all                        player at -25.50 7.80 24.68, Grounded
   1250   20.833s  line 75  wait 0.3                           player at -25.50 7.80 24.68, Grounded
   1268   21.133s  line 76  stop hollow_behind                 player at -25.50 7.80 24.68, Grounded
-       strip hollow_behind.png: 7 rows x 8, worst one-frame flash -0.1
+       strip hollow_behind.png: 7 rows x 8, worst one-frame flash -0.2
   1268   21.133s  line 77  PASS player.Position.Y ~ 7.8       player at -25.50 7.80 24.68, Grounded
 
 Expectations: 14 passed, 0 failed.

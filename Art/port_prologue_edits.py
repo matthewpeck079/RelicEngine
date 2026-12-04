@@ -491,4 +491,8 @@ def edit(parts, origin, ground):
     for name, r in info.items():
         print(f'  ruin {name}: stones up the {r["face"]} face from {r["foot"][1]:.2f} to the floor at {r["floor"]:.2f}, '
               f'then to the roof at {r["top"]:.2f}; foot at {r["foot"][0]:.2f} {r["foot"][2]:.2f}, lip at {r["lip"][0]:.2f} {r["lip"][2]:.2f}')
+        if 'corner' in r:
+            c = r['corner']
+            print(f'  ruin {name} corner: stone (x z top) {c["stone"][0]:.2f} {c["stone"][2]:.2f} {c["stone"][1]:.2f} '
+                  f'round to {c["target"][0]:.2f} {c["target"][2]:.2f} {c["target"][1]:.2f}, then up that face to the roof')
     return parts

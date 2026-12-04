@@ -40,6 +40,7 @@ class Tower:
         self.roof = None              # (x0, x1, z0, z1, top): the remnant the last column climbs onto
         self.openings = {}
         self.spans = []               # (face, u0, u1, y0, y1) of every solid piece of wall
+        self.extra = []               # (face, u) of stone columns off the main route (kept clear of dressing)
 
     def box(self, kind, lo, hi, color=None, collide=True):
         if min(hi[i] - lo[i] for i in range(3)) <= 0.01: return
@@ -68,7 +69,8 @@ class Tower:
         return x0 <= x <= x1 and z0 <= z <= z1
 
     def near_route(self, name, u, d=0.8):
-        return name == self.info['face'] and min(abs(u - self.info['u1']), abs(u - self.info['u2'])) < d
+        cols = [(self.info['face'], self.info['u1']), (self.info['face'], self.info['u2'])] + self.extra
+        return any(f == name and abs(u - c) < d for f, c in cols)
 
     def tone(self, name, u):
         """The wall's value across its face: a slow swell between lighter and darker stone, so no wall is one flat brown."""
@@ -161,9 +163,22 @@ class Tower:
         self.info = dict(face=face, u1=u1, u2=u2, floor=floor_top, top=self.roof[4],
                          foot=self.at(self.face(face), u1, 0.9, sand), lip=self.at(self.face(face), u2, 0.9, floor_top))
 
+    def corner(self):
+        """A second way up round the south-east corner (the round-the-corner leap): beside the upper column's first
+        stone, a stone on the south face 0.4 m short of the corner; round it, level, a stone on the east face 0.4 m past
+        it, and that face's column on to the roof. No south stone lies past the corner stone, so jump + toward the
+        corner goes round; the east stones stick out past the corner's edge, so from the south you see the way on."""
+        top = self.info['floor'] + 2.2                      # level with the upper column's first stone
+        s, e = self.face('S'), self.face('E')
+        us, ue = self.x1 - 0.5 - 0.31, self.z0 + 0.5 + 0.31  # stone centres: near ends 0.5 m from the corner
+        self.parts += hold(self.o, f'{self.name}/SCorner', '-z', s[4], us, top, seed=seed_of(self.name, 'SCorner'))
+        self.column('E', ue, spaced(top, self.roof[4]))
+        self.extra += [('S', us), ('E', ue)]
+        self.info['corner'] = dict(stone=[us, top, s[4]], target=[e[4], top, ue])
+
     def windows(self, storeys, top_y):
         """Window holes every other column, one a storey, away from the stone columns and breaches."""
-        busy = {(self.info['face'], self.info['u1']), (self.info['face'], self.info['u2'])}
+        busy = {(self.info['face'], self.info['u1']), (self.info['face'], self.info['u2'])} | set(self.extra)
         for name, along, (u0, u1), sgn, coord in self.faces():
             n = max(1, round(u1 - u0)); w = (u1 - u0) / n
             for i in range(1, n - 1, 2):
@@ -193,7 +208,7 @@ class Tower:
             name, along, (u0, u1), sgn, coord = f
             for _ in range(n):
                 u = self.rng.uniform(u0 + 0.4, u1 - 0.4); y = self.rng.uniform(y0, y1)
-                if name == self.info['face'] and min(abs(u - self.info['u1']), abs(u - self.info['u2'])) < 0.9: continue
+                if self.near_route(name, u, 0.9): continue
                 for k in range(self.rng.randint(3, 6)):
                     du = self.rng.uniform(-0.25, 0.25); dy = self.rng.uniform(0.3, 0.6)
                     if not (self.solid(f, u, y) and self.solid(f, u + du, y + dy)): break
@@ -351,6 +366,7 @@ def hollow(origin, ground):
     floor_top = t.b + 8.0
     t.roof = (t.cx + 0.5, t.x1, t.z0, t.cz + 0.5, t.b + 16.0)      # the roof's south-east corner
     t.route('S', t.cx - 1.5, t.cx + 2.0, floor_top)
+    t.corner()
     t.windows(4, t.roof[4])
     t.open('N', t.cx - 1.2, t.cx + 0.8, t.b + 5.0, t.b + 11.5)      # a shell hole through the back
     def top(name, u):   # more gone than standing: only the south-east corner reaches the roof (the walls under it)
