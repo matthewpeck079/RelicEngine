@@ -49,7 +49,12 @@ face 1 0.6
 camera 150 0.15 6
 wait 2.5
 shot wade_walking
+# he ends at the chained door (Pro_WadeDoor)
+face 0.35 1
 camera 0
+wait 7
+expect game.TestStory.WadeStage == 1
+shot wade_at_door
 # a checkpoint: the save keeps the furthest one
 at 15.12 1.0 -1.26
 wait 0.3
@@ -77,6 +82,8 @@ at -6.1 27.4 -0.2
 wait 0.4
 expect game.TestStory.Cutscene == Pro_Outro
 expect game.TestStory.SaveUnlocked == 2
+# Continue's chapter card is still up a few seconds in: the cutscene cuts it off
+expect game.TestStory.Card.Length == 0
 wait 3
 shot outro_shot1
 wait 8
