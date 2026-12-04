@@ -76,7 +76,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Input**: Action-based input.
 - class **Frame**: One frame of input, as the game saw it.
 - methods: FakePress, EndFakeFrame, Clear, BeginFrame, Bind, BindMouse, IsDown, IsPressed, KeyDown, KeyPressed, MouseButtonPressed, Axis, Vector, LockCursor
-- used by: Core/Clock.cs, Core/EngineApp.cs, Core/EventLog.cs, Core/MathUtil.cs, Core/Profiler.cs, Core/Recorder.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorUi.cs, ... (51)
+- used by: Core/Clock.cs, Core/EngineApp.cs, Core/EventLog.cs, Core/MathUtil.cs, Core/Profiler.cs, Core/Recorder.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorUi.cs, ... (52)
 
 ### Core/MathUtil.cs (81 lines)
 - class **MathUtil**
@@ -105,7 +105,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: TakeOver, Checkpoint, Start, Stop, Write, Save, Play, ReadDelta, ReadInput
 - used by: Core/Clock.cs, Core/EngineApp.cs, Core/Input.cs, Core/Scene.cs, Editor/EditorScene.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, ... (17)
 
-### Core/RigidBodies.cs (820 lines)
+### Core/RigidBodies.cs (828 lines)
 - enum **BodyShape**: What a rigid body is shaped like.
 - class **RigidBody**: A solid thing that falls, tumbles, slides and stacks (crates, drums, boulders).
 - enum **JointKind**: How a joint lets its two bodies turn.
@@ -114,7 +114,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **RigidWorld**: Real-time rigid-body physics: boxes and spheres under gravity, colliding with the level's static boxes, with each other and with kinematic obstacles (the player), resolved with sequential impulses (Coulomb friction, a little bounce), corrected in position without adding energy, and put to sleep once they settle (a resting stack costs nothing and never jitters).
 - struct **Contact**
 - methods: MakeFixed, SetMass, SetInertiaFloor, InvInertiaTimes, VelocityAt, ApplyImpulse, Wake, Times, Inverse, Add, Remove, AddJoint, RemoveJoint, Step
-- used by: Game/PhysicsProps.cs, Game/PlayerShooting.cs, Game/Ragdoll.cs, Tests/JointTests.cs, Tests/RigidBodyTests.cs
+- used by: Game/PhysicsProps.cs, Game/PlayerShooting.cs, Game/Ragdoll.cs, Tests/JointTests.cs, Tests/PushTests.cs, Tests/RigidBodyTests.cs
 
 ### Core/Scene.cs (146 lines)
 - class **Entity**: Base class for anything that lives in a scene.
@@ -462,7 +462,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 ### Game/GameActions.cs (70 lines)
 - class **GameActions**: Every input action name, in one place.
 - methods: RegisterDefaultBindings
-- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, Game/PlayerTraversal.cs, ... (19)
+- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, Game/PlayerTraversal.cs, ... (20)
 
 ### Game/GameAudio.cs (393 lines)
 - class **GameAudio**: All the game's sound, made in code (no sound files): footsteps, jump, landing, ledge grabs, shots, hits, the pickup chime, and a looping bed for the place (jungle: river hush, insects, birds; sea: swell).
@@ -489,7 +489,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 
 ### Game/GameSettings.cs (450 lines)
 - class **GameSettings**: Every tunable number in one place.
-- used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (71)
+- used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (72)
 
 ### Game/Grenades.cs (92 lines)
 - class **Grenade**: A thrown grenade (the Roblox game's Mk-NDI, Grenades.lua): a lob along the camera, bouncing off the level, a fixed 2.3 s fuse, then a blast that hurts everything shootable within 6 m (falling off with distance squared; the thrower takes half).
@@ -542,7 +542,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **BoatLaneData**
 - methods: MaterialColor, ToGrid, FromGrid, CellAt, ToBoxes, Dressing, Square, UsesSize, UsesPoints, UsesRadius, Bounds, ModelTurn, CopyAtmosphereFrom, PathFor, Load, Snapshot, FromSnapshot, FromJson, RecordingJson, Clone, ToJson, ProjectLevelFolder, Save, Backup, WriteTo, ToVector3, BuildPhysics, Behaviors
 - settings: EnemyBoardingTime, EnemyBoatInterval, EnemyCrewPerBoat, FirstEnemyBoatDelay, LevelFolder, PropDensity, RescueDelay
-- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (46)
+- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (47)
 
 ### Game/LevelDrawing.cs (165 lines)
 - class **LevelDrawing**: Draws a level's boxes the way they look in the game (models, rocks, trees, ruins, plain boxes).
@@ -597,20 +597,20 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **PhysicsProps**: The level's real physics: its props ("dynamic" boxes: crates, drums, tanks, boulders) and the characters' ragdolls (Game/Ragdoll.cs), all in one rigid-body world (Core/RigidBodies.cs) stepped here at the fixed rate, so a falling body tumbles over a crate and a crate lands on a body.
 - methods: AddRagdoll, RemoveRagdoll, FixedUpdate, Shot, Draw3D, Draw, Hash
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
-- used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs
+- used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
 ### Game/Player.cs (961 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
 - settings: AimMoveSpeed, AimTurnSharpness, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (70)
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (45)
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (46)
 
 ### Game/PlayerCover.cs (146 lines)
 - class **Player**: Cover, ported from the Roblox game's CoverController: walk up to something waist- to chest-high and press C.
 - methods: DrawUi
 - settings: AimTurnSharpness, CoverExitHold, CoverMaxTop, CoverMinTop, CoverReach, CoverSlideSpeed, CoverStandOff, TurnSharpness
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (45)
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (46)
 
 ### Game/PlayerShooting.cs (290 lines)
 - class **PlayerShooting**: Aiming, firing, reloading and weapon switching for the player.
@@ -626,14 +626,14 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - record **struct**
 - methods: From, ShakeOff
 - settings: AutoLeapTime, ChainDelay, ClimbHoldTime, CornerProbe, CornerTime, EjectAnticipation, EjectCarryTime, EjectOut, EjectReach, EjectUp, FastClimb, FastShimmy, GrabSnapTime, Gravity, HangHandHeight, JumpUpMin, JumpUpReach, LeapAimCone, LeapAimWeight, LeapAnticipation, LeapDownMin, LeapDownReach, LeapGravity, LeapHopMax, LeapHopMin, ... (72)
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, ... (61)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, ... (62)
 
 ### Game/PlayerVault.cs (272 lines)
 - class **Player**: Vaulting and clambering on foot (the Roblox game's Vault.lua): something low ahead is gone over in one move instead of stopping dead at it.
 - record **struct**
 - struct **Key**
 - settings: AutoClamberHeight, AutoMinPush, AutoPushTime, AutoReachRun, AutoReachWalk, AutoRunSpeed, ClamberHeight, ClamberMinDepth, ClamberStandIn, ClamberTimeHigh, ClamberTimeLow, CoyoteTime, GroundStickVelocity, StepHeight, VaultClear, VaultFaceDot, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDepth, VaultMaxDrop, VaultMaxSpeed, VaultMinSpeed, VaultReach, VaultReachPerSpeed
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, ... (58)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, ... (59)
 
 ### Game/PointKinds.cs (63 lines)
 - record **PointSpawn**: What a point thing gets when the game spawns it.
@@ -836,6 +836,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **PointKindsTests**: Every row of the pickup table (Game/PointKinds.cs) is wired in: a list on the level, an editor Kind, and the editor can add, find, move, copy and delete one.
 - methods: Kinds, Every_pickup_kind_works_in_the_editor
 
+### Tests/PushTests.cs (74 lines)
+- class **PushTests**: The player walking into a physics prop (Game/PhysicsProps.cs) shoves it along, at any jog speed.
+- methods: Walking_into_a_barrel_shoves_it_along, A_barrel_hit_off_centre_never_sinks_into_the_body
+- settings: PlayerHeight, PlayerRadius, WalkSpeed
+
 ### Tests/RecorderTests.cs (74 lines)
 - class **RecorderTests**
 - methods: A_saved_recording_plays_back_the_same_input, The_same_input_plays_out_the_same_twice
@@ -872,7 +877,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **TestWorld**: A player in a tiny world, stepped exactly like the engine steps it, with no window.
 - methods: Floor, Box, Spawn, Frame, Frames, Until, Hold, Press
 - settings: FixedTimestep
-- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Game/GameScene.cs, Tests/DebugToolsTests.cs, Tests/PlayerTests.cs, Tests/RecorderTests.cs, Tests/TunablesTests.cs
+- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Game/GameScene.cs, Tests/DebugToolsTests.cs, Tests/PlayerTests.cs, Tests/PushTests.cs, Tests/RecorderTests.cs, Tests/TunablesTests.cs
 
 ### Tests/TunablesTests.cs (46 lines)
 - class **TunablesTests**
