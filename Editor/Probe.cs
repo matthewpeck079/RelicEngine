@@ -38,8 +38,9 @@ public static class Probe
             case "settings": value = null; type = typeof(GameSettings); break;
             case "clock": value = null; type = typeof(Clock); break;
             case "hud": value = null; type = typeof(Hud); break;
+            case "strip": value = null; type = typeof(ScenarioRunner.Strip); break;   // strip.Flicker: the last strip's worst flash
             case "scene": value = EngineApp.Instance?.CurrentScene ?? throw new InvalidOperationException("no scene"); type = value.GetType(); break;
-            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud, scene or count");
+            default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud, strip, scene or count");
         }
         for (int i = 1; i < parts.Length; i++)
         {

@@ -35,7 +35,8 @@ namespace RelicEngine.Editor;
 ///   trace name                  start writing the player's state every frame to name.csv (position, velocity,
 ///                               state, what they stand on, keys held), with a summary in the report: time in each
 ///                               state, peak height, airtime, distance, top speed
-///   stop                        finish the strip (name.png, every frame in rows with its time under it) and the trace
+///   stop                        finish the strip (name.png, every frame in rows with its time under it) and the trace;
+///                               then strip.Flicker is its worst one-frame flash (expect strip.Flicker &lt; 2)
 /// Checking (a scenario is then a test: any failed expect makes the run fail, with exit code 1):
 ///   get player.Position         write a value in the report (any name Editor/Probe.cs understands)
 ///   expect player.State == Hanging          == != &lt; &lt;= &gt; &gt;= on numbers; == != on names and text
@@ -577,6 +578,19 @@ public static class ScenarioRunner
         }
     }
 
+    /// <summary>
+    /// The worst one-frame flash in a run of frames (each a list of pixel brightnesses): how much more a frame differs
+    /// from both its neighbours than they differ from each other. Steady motion is below 0; a flash and back is high.
+    /// </summary>
+    public static float WorstFlash(IReadOnlyList<float[]> frames)
+    {
+        static float Diff(float[] a, float[] b) { float s = 0f; for (int i = 0; i < a.Length; i++) s += MathF.Abs(a[i] - b[i]); return s / a.Length; }
+        float worst = float.NegativeInfinity;
+        for (int i = 1; i + 1 < frames.Count; i++)
+            worst = MathF.Max(worst, MathF.Min(Diff(frames[i], frames[i - 1]), Diff(frames[i], frames[i + 1])) - Diff(frames[i - 1], frames[i + 1]));
+        return float.IsFinite(worst) ? worst : 0f;
+    }
+
     /// <summary>A motion strip: frames taken at a steady rate, laid out in rows, each with its time.</summary>
     internal sealed class Strip
     {
@@ -637,10 +651,31 @@ public static class ScenarioRunner
             return w >= 8 && h >= 8 ? (x, y, w, h) : null;
         }
 
+        /// <summary>
+        /// The last finished strip's worst one-frame flash (scenarios: expect strip.Flicker &lt; 3): how much more a tile
+        /// differs from both its neighbours than they differ from each other, in mean brightness steps (0-255) per pixel.
+        /// Steady motion scores below 0; a frame that flashes (a lit patch, the ground going dark) and then goes back
+        /// scores high.
+        /// </summary>
+        public static float Flicker;
+
+        static float[] Brightness(Image img)
+        {
+            var v = new List<float>();
+            for (int y = 1; y < img.Height; y += 3)
+                for (int x = 1; x < img.Width; x += 3)
+                {
+                    var c = GetImageColor(img, x, y);
+                    v.Add(0.299f * c.R + 0.587f * c.G + 0.114f * c.B);
+                }
+            return v.ToArray();
+        }
+
         public void Save(string folder, List<string> report)
         {
             Active = false;
             if (tiles.Count == 0) { report.Add($"       strip {Name}: no frames"); return; }
+            Flicker = WorstFlash(tiles.Select(t => Brightness(t.Image)).ToList());
             int tw = tiles[0].Image.Width, th = tiles[0].Image.Height;
             int cols = full ? 4 : 8, rows = (tiles.Count + cols - 1) / cols;
             const int label = 16, header = 22;
@@ -659,7 +694,8 @@ public static class ScenarioRunner
             ImageFormat(ref sheet, PixelFormat.UncompressedR8G8B8);
             ExportImage(sheet, Path.Combine(folder, Name + ".png"));
             UnloadImage(sheet);
-            report.Add($"       strip {Name}.png: {rows} rows x {cols}" + (overflow ? $" (only the first {MaxTiles} frames)" : ""));
+            report.Add($"       strip {Name}.png: {rows} rows x {cols}" + (overflow ? $" (only the first {MaxTiles} frames)" : "") +
+                       FormattableString.Invariant($", worst one-frame flash {Flicker:0.0}"));
         }
     }
 }

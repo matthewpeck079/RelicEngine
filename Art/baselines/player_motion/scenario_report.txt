@@ -11,7 +11,7 @@ Scenario player_motion.txt
    149    2.483s  line 13  release all                        player at 15.78 0.00 -14.00, Grounded
    149    2.483s  line 14  wait 0.4                           player at 15.78 0.00 -14.00, Grounded
    173    2.883s  line 15  stop walk_front                    player at 15.11 0.00 -14.00, Grounded
-       strip walk_front.png: 5 rows x 8
+       strip walk_front.png: 5 rows x 8, worst one-frame flash -0.5
    173    2.883s  line 17  at 22 0.05 -14                     player at 22.00 0.05 -14.00, Airborne
    174    2.900s  line 18  face -1 0                          player at 22.00 0.05 -14.00, Airborne
    174    2.900s  line 19  camera 90 0.1 4.5                  player at 22.00 0.05 -14.00, Airborne
@@ -22,6 +22,6 @@ Scenario player_motion.txt
    291    4.850s  line 24  release all                        player at 14.70 0.00 -14.00, Grounded
    291    4.850s  line 25  wait 0.5                           player at 14.70 0.00 -14.00, Grounded
    321    5.350s  line 26  stop run_side                      player at 13.72 0.00 -14.00, Grounded
-       strip run_side.png: 6 rows x 8
+       strip run_side.png: 6 rows x 8, worst one-frame flash -1.5
 
 Done.

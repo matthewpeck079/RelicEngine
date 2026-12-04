@@ -287,7 +287,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Attach
 - used by: Editor/ScenarioRunner.cs, Program.cs
 
-### Editor/Probe.cs (96 lines)
+### Editor/Probe.cs (97 lines)
 - class **Probe**: Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil": player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too) game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...) Vectors also have .length and .hlength (across the ground).
 - methods: Read, Compare, Show
 - used by: Editor/ScenarioRunner.cs, Game/Player.cs
@@ -298,13 +298,13 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PostProcessing
 - used by: Program.cs
 
-### Editor/ScenarioRunner.cs (666 lines)
+### Editor/ScenarioRunner.cs (702 lines)
 - class **ScenarioRunner**: "--scenario script.txt [--out folder]": plays a little script in a hidden window and saves what it was asked to look at.
 - class **Trace**: The player's state every frame, as a table, plus a short summary of what it shows.
 - class **Strip**: A motion strip: frames taken at a steady rate, laid out in rows, each with its time.
-- methods: FirstLevel, StartsInLauncher, Parse, Attach, Start, Heading, Grab, SaveFrame, Capture, Save, Describe
+- methods: FirstLevel, StartsInLauncher, Parse, Attach, Start, Heading, Grab, SaveFrame, Capture, Save, WorstFlash, Describe
 - settings: PlayerHeight, PostProcessing
-- used by: Editor/ModelViewer.cs, Editor/PlaySession.cs, Editor/ReplayRunner.cs, Game/LedgeLips.cs, Program.cs
+- used by: Editor/ModelViewer.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Game/LedgeLips.cs, Program.cs, Tests/FlickerTests.cs
 
 ### Editor/SelfTest.cs (1110 lines)
 - class **SelfTest**: "RelicEditor.exe --selftest folder": in a hidden window, builds a level from nothing in the editor (with the same Add pictures and property switches a person uses), presses Play, then walks the player through every story piece and writes what worked to selftest_report.txt (plus pictures).
@@ -511,7 +511,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **HudStyle**: How the game's on-screen text and panels look: a clean sans for the HUD (Segoe UI), an old-book serif for titles (Palatino), soft shadows instead of hard black outlines, and warm off-white instead of pure white.
 - enum **Face**
 - methods: Px, Measure, Text, Centered, Wrap, Fade, Panel, KeyCap, FilmLook, Letterbox
-- used by: Game/EnemyWaveDirector.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/Hud.cs, Game/LauncherScene.cs, Game/LoadingScene.cs, Game/Story.cs
+- used by: Game/EnemyWaveDirector.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/Hud.cs, Game/LauncherScene.cs, Game/LoadingScene.cs, Game/NatureRenderer.cs, Game/Story.cs
 
 ### Game/Juice.cs (86 lines)
 - class **Juice**: Game feel in one place: every hit and every big moment goes through here, so the feedback is the same everywhere and easy to tune.
@@ -544,7 +544,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: EnemyBoardingTime, EnemyBoatInterval, EnemyCrewPerBoat, FirstEnemyBoatDelay, LevelFolder, PropDensity, RescueDelay
 - used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (47)
 
-### Game/LevelDrawing.cs (165 lines)
+### Game/LevelDrawing.cs (170 lines)
 - class **LevelDrawing**: Draws a level's boxes the way they look in the game (models, rocks, trees, ruins, plain boxes).
 - methods: DrawColliders, DrawCollider
 - settings: RockSink, RockWiden
@@ -588,7 +588,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, LeafFlutter, SunDirection
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/Inspector.cs, Editor/ModelViewer.cs, Editor/SelfTest.cs, Game/AnimationClips.cs, Game/DecorRenderer.cs, ... (21)
 
-### Game/NatureRenderer.cs (750 lines)
+### Game/NatureRenderer.cs (764 lines)
 - class **NatureRenderer**: Jungle drawing helpers: mossy boulders, trees with leafy canopies and hanging vines, bushes, ferns, grass and sunbeams.
 - methods: SeedFrom, Ellipsoid, ShadedBox, DrawRuin, DrawWaterfall, DrawRock, DrawTree, DrawBush, DrawFern, DrawGrass, DrawLightShaft, DrawGlowDisc, DrawSoftPatch, DrawLeaf, DrawGroundCover, DrawPebbles, DrawGlyphs, DrawFlow
 - used by: Game/DecorRenderer.cs, Game/Foliage.cs, Game/LedgeLips.cs, Game/LevelDrawing.cs, Game/LightEngine.cs
@@ -800,6 +800,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 ### Tests/DebugToolsTests.cs (50 lines)
 - class **DebugToolsTests**
 - methods: The_event_log_records_the_players_state_changes_and_damage, Since_returns_only_newer_events, Debug_drawing_does_nothing_while_off
+
+### Tests/FlickerTests.cs (26 lines)
+- class **FlickerTests**: The motion strip's flash measure (ScenarioRunner.WorstFlash, read in scenarios as strip.Flicker).
+- methods: A_frame_that_flashes_and_goes_back_scores_high, Steady_change_and_standing_still_do_not
 
 ### Tests/JointTests.cs (167 lines)
 - class **JointTests**: Joints in the rigid-body solver (Core/RigidBodies.cs): the base a powered ragdoll is built on.

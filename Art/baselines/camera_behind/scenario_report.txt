@@ -7,7 +7,7 @@ Scenario camera_behind.txt
     58    0.967s  line 8   look 90: 8 frames, camera heading 90° player at 0.00 0.00 8.00, Grounded
     58    0.967s  line 9   wait 0.6                           player at 0.00 0.00 8.00, Grounded
     94    1.567s  line 10  stop turn                          player at 0.00 0.00 8.00, Grounded
-       strip turn.png: 2 rows x 8
+       strip turn.png: 2 rows x 8, worst one-frame flash -0.1
     94    1.567s  line 11  PASS camera.Yaw ~ 4.712            player at 0.00 0.00 8.00, Grounded
     94    1.567s  line 12  PASS player.Facing.X ~ 1           player at 0.00 0.00 8.00, Grounded
     94    1.567s  line 13  shot turned                        player at 0.00 0.00 8.00, Grounded

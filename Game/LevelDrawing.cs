@@ -156,8 +156,13 @@ public static class LevelDrawing
 
         if (c.Climbable)
         {
-            var rimCenter = new Vector3(center.X, c.Bounds.Max.Y - 0.04f, center.Z);
-            DrawCube(rimCenter, s.X + 0.02f, 0.08f, s.Z + 0.02f, LedgeRim);
+            // Four thin strips round the top edge, not one slab: a slab's top lies exactly on the box's top and the
+            // two fight for the depth buffer, flashing the whole top yellow for single frames.
+            float y = c.Bounds.Max.Y - 0.04f;
+            DrawCube(new Vector3(c.Bounds.Max.X + 0.005f, y, center.Z), 0.01f, 0.08f, s.Z + 0.02f, LedgeRim);
+            DrawCube(new Vector3(c.Bounds.Min.X - 0.005f, y, center.Z), 0.01f, 0.08f, s.Z + 0.02f, LedgeRim);
+            DrawCube(new Vector3(center.X, y, c.Bounds.Max.Z + 0.005f), s.X, 0.08f, 0.01f, LedgeRim);
+            DrawCube(new Vector3(center.X, y, c.Bounds.Min.Z - 0.005f), s.X, 0.08f, 0.01f, LedgeRim);
         }
     }
 
