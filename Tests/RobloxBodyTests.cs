@@ -63,6 +63,32 @@ public class RobloxBodyTests
         }
     }
 
+    /// <summary>The fingers fitted round the AK (build_roblox_body.py fit_support writes each finger bone's gap to the gun,
+    /// mm): the support hand's fingers curl over the handguard with their middle and end bones resting on it and the
+    /// thumb's tip on its left side, and no bone of either hand sinks into the gun.</summary>
+    [Theory]
+    [InlineData("explorer_full_grip.json")]
+    [InlineData("wade_full_grip.json")]
+    public void Fingers_rest_on_the_AK(string file)
+    {
+        string? path = null;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null && path == null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "Content", "Models", file))) path = Path.Combine(dir.FullName, "Content", "Models", file);
+        Assert.NotNull(path);
+        var g = JsonDocument.Parse(File.ReadAllText(path!)).RootElement;
+        foreach (string f in new[] { "index", "middle", "ring", "pinky" })
+            foreach (int i in new[] { 2, 3 })
+            {
+                float gap = g.GetProperty("L").GetProperty($"DEF-f_{f}.0{i}.L").GetSingle();
+                Assert.True(gap > -1f && gap < 1.5f, $"left {f}.0{i}: {gap} mm off the handguard");
+            }
+        float thumb = g.GetProperty("L").GetProperty("DEF-thumb.03.L").GetSingle();
+        Assert.True(thumb > -1f && thumb < 1.5f, $"left thumb tip: {thumb} mm");
+        foreach (string side in new[] { "L", "R" })
+            foreach (var b in g.GetProperty(side).EnumerateObject())
+                Assert.True(b.Value.GetSingle() > -2f, $"{b.Name} is {b.Value.GetSingle()} mm inside the gun");
+    }
+
     [Fact]
     public void Wade_is_white()
     {

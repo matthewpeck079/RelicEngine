@@ -47,6 +47,8 @@ CLIPS = {   # game name: Quaternius action (the Roblox game's MocapBody set)
     "jump_start": "Jump_Start", "jump": "Jump_Loop", "land": "Jump_Land",
     "pistol_aim": "Pistol_Aim_Neutral",
 }
+SUPPORT_SLIDE = 0.052   # m the AK sits further back in the left hand than fit23: the palm under the handguard's middle
+SUPPORT_TURN = 42.0     # degrees the left hand turns on its palm off fit23's (what the arm's natural line needed in game)
 MOVES = {"root", "DEF-hips"}   # bones whose clip move is kept (everything else only turns)
 
 def log(*a): print("[roblox body]", *a, flush=True)
@@ -157,12 +159,162 @@ def gun_bones(rig, guns):
         h = eb[hand]
         # gun space -> Frame metres -> hand bone -> armature
         m = h.matrix @ frame_matrix(rel) @ to_gun_space(Vector(origin)).inverted()
+        if name == "gun_rifle.L":
+            # The support hand under the handguard's middle, its line running on from the forearm (the user: "move
+            # the gun to fit his hand better"): fit23 cups the AK at the very back of the handguard, against the
+            # magazine, laid straight across it, so the elbow rode at shoulder height. The gun slides back through
+            # the hand and turns about the palm's normal (the gun's up: the palm faces it) round the knuckles.
+            # (A bone's matrix is the gun frame: its columns are the gun's left, up and barrel.)
+            barrel, up = m.col[2].xyz.normalized(), m.col[1].xyz.normalized()
+            k = sum((eb[f"DEF-f_{f}.01.L"].head for f in ("index", "middle", "ring", "pinky")), Vector()) / 4
+            m = (Matrix.Translation(k) @ Matrix.Rotation(-math.radians(SUPPORT_TURN), 4, up) @ Matrix.Translation(-k)
+                 @ Matrix.Translation(-barrel * SUPPORT_SLIDE) @ m)
         b = eb.new(name); b.parent = h; b.use_connect = False; b.use_deform = False
         b.head = Vector((0, 0, 0)); b.tail = Vector((0, 0.05, 0))
         b.matrix = m
         log(name, "at", tuple(round(x, 3) for x in b.head))
     bpy.ops.object.mode_set(mode='OBJECT')
     return fit_ak["pose"], fit_cz["pose"]
+
+FINGERS = ("index", "middle", "ring", "pinky")
+
+def fit_support(rig, meshes, guns, ak_pose, out_json):
+    """The support hand's fingers fitted round the AK where gun_rifle.L now holds it (fit23's fingers were fitted at
+    the back of the handguard; moved and turned, they stood up straight beside it). As fit_ak.py did for the Roblox
+    game: the palm onto the handguard's underside (the gun moves along its up), then each finger curled joint by
+    joint from the knuckle until that bone touches the gun, nothing sunk in; the thumb laid along the gun's left side.
+    Also measures the right hand's fingers (fit23, unchanged) on the grip. Returns the finger pose; writes every
+    finger bone's gap to the gun (mm) to out_json."""
+    from mathutils.bvhtree import BVHTree
+    objs = load_gun(AK)
+    G = to_gun_space(Vector(guns["rifle"]["origin"])) @ Matrix.Diagonal((AK["scale"] / S,) * 3 + (1,)) @ A
+    dg = bpy.context.evaluated_depsgraph_get()
+    trees = []
+    for o in objs.values():
+        me = o.evaluated_get(dg).to_mesh()
+        trees.append(BVHTree.FromPolygons([G @ o.matrix_world @ v.co for v in me.vertices], [list(p.vertices) for p in me.polygons]))
+        o.evaluated_get(dg).to_mesh_clear()
+    for o in objs.values(): bpy.data.objects.remove(o)
+    def sd(p):   # signed distance to the gun, p in gun space (the parts overlap: the union is the min)
+        best = 9.0
+        for t in trees:
+            loc, n, _, d = t.find_nearest(p)
+            if loc is not None: best = min(best, d if (p - loc).dot(n) >= 0 else -d)
+        return best
+    W = rig.matrix_world
+    pb = rig.pose.bones
+    for b in pb: b.rotation_mode = 'QUATERNION'; b.matrix_basis = Matrix.Identity(4)
+    for n, q in ak_pose.items():
+        if n.endswith(".R"): pb[n].rotation_quaternion = Quaternion(q)
+    bpy.context.view_layer.update()
+    skin = next(o for o in meshes if o.name == "Explorer_Skin")
+    def verts_of(bone, w=0.5):
+        g = skin.vertex_groups.get(bone)
+        return [skin.matrix_world @ v.co for v in skin.data.vertices if g and any(x.group == g.index and x.weight > w for x in v.groups)]
+    def radius(bone):   # the finger's thickness: its skin's median distance from the bone (rest pose)
+        b = rig.data.bones[bone]; a, c = W @ b.head_local, W @ b.tail_local
+        ds = sorted(((v - a) - (c - a) * max(0, min(1, (v - a).dot(c - a) / (c - a).length_squared))).length for v in verts_of(bone))
+        return ds[len(ds) // 2] if ds else 0.008
+    def gun_inv(side): return (W @ pb["gun_rifle." + side].matrix).inverted()
+    def gap(bone, side, rad):
+        Gi = gun_inv(side); a, c = W @ pb[bone].head, W @ pb[bone].tail
+        return min(sd(Gi @ a.lerp(c, t)) for t in (0.15, 0.35, 0.55, 0.75, 0.95)) - rad
+    chains = {f: [f"DEF-f_{f}.0{i}.L" for i in (1, 2, 3)] for f in FINGERS}
+    thumb = [f"DEF-thumb.0{i}.L" for i in (1, 2, 3)]
+    rad = {b: radius(b) for c in list(chains.values()) + [thumb] for b in c}
+    # 1. the palm onto the handguard's underside: the gun moves along its up (in the hand) until the palm's skin is 1 mm off it
+    hand_vs = verts_of("DEF-hand.L", 0.6)
+    w0 = W @ pb["DEF-hand.L"].head
+    i0, p0 = W @ pb["DEF-f_index.01.L"].head, W @ pb["DEF-f_pinky.01.L"].head
+    palm_n = -(i0 - w0).cross(p0 - w0).normalized()   # the left palm's normal (mirrored: wrist, index, pinky)
+    c0 = sum(hand_vs, Vector()) / len(hand_vs)
+    palm = [v for v in hand_vs if (v - c0).dot(palm_n) > 0.004]
+    Gi = gun_inv("L")
+    palm_gap = min(sd(Gi @ v) for v in palm)
+    up = (W @ pb["gun_rifle.L"].matrix).col[1].xyz.normalized()
+    shift = palm_gap - 0.001
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = rig.data.edit_bones["gun_rifle.L"]
+    eb.matrix = Matrix.Translation(-up * shift) @ eb.matrix   # the gun comes down onto the palm (or up off it)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    pb = rig.pose.bones   # (the edit-mode trip makes new pose bones)
+    for b in pb: b.rotation_mode = 'QUATERNION'
+    bpy.context.view_layer.update()
+    log("support palm was", round(palm_gap * 1000, 1), "mm off the handguard: the gun moved", round(-shift * 1000, 1), "mm along its up")
+    pose = dict(ak_pose)   # the right index stays fit23's, across the trigger
+    def palm_of(side):     # the palm's normal (wrist, index and pinky knuckles; mirrored for the left hand)
+        w, i, p = (W @ pb[n].head for n in (f"DEF-hand.{side}", f"DEF-f_index.01.{side}", f"DEF-f_pinky.01.{side}"))
+        return (i - w).cross(p - w).normalized() * (1 if side == "R" else -1)
+    def curl_sign(bone, side):   # which way about the bone's X curls it toward the palm
+        q0 = pb[bone].rotation_quaternion.copy(); t0 = W @ pb[bone].tail
+        pb[bone].rotation_quaternion = q0 @ Quaternion(Vector((1, 0, 0)), math.radians(15)); bpy.context.view_layer.update()
+        s = 1 if ((W @ pb[bone].tail) - t0).dot(palm_of(side)) > 0 else -1
+        pb[bone].rotation_quaternion = q0; bpy.context.view_layer.update()
+        return s
+    def curl(chain, side, lo=-25, hi=115, both=False):
+        """each joint from the knuckle out: curled from straight until any bone from it outward (those still
+        straight) touches the gun; if one is already in it, opened until none is. The finger wraps the gun."""
+        for j, bone in enumerate(chain):
+            rest = chain[j:]
+            s = curl_sign(bone, side)
+            base = pb[bone].rotation_quaternion.copy()   # (from where the bone is: straight, or fit23's)
+            def at(deg):
+                pb[bone].rotation_quaternion = base @ Quaternion(Vector((1, 0, 0)), math.radians(s * deg)); bpy.context.view_layer.update()
+                return min(gap(b, side, rad[b]) for b in rest)
+            best = 0
+            if at(0) < 0:
+                for deg in range(0, lo - 1, -1):
+                    if at(deg) >= 0: best = deg; break
+                else: best = lo
+            else:   # the nearest turn (either way: a curled fingertip may need opening to reach) that touches
+                bestg, touch = 9.0, None
+                for deg in (sorted(range(lo, hi + 1), key=abs) if both else range(0, hi + 1)):
+                    g = at(deg)
+                    if g <= 0.0005: touch = deg; break
+                    if g < bestg: best, bestg = deg, g
+                if touch is not None: best = touch
+            at(best)
+    def lay_thumb(side):
+        """the thumb's base turned (about its X and Z) to lay its outer bones on the gun's left side (gun space +X),
+        nothing in it; then curled onto it"""
+        th = [f"DEF-thumb.0{i}.{side}" for i in (1, 2, 3)]
+        best = None
+        for ax in range(-60, 61, 5):
+            for az in range(-60, 61, 5):
+                pb[th[0]].rotation_quaternion = Quaternion(Vector((1, 0, 0)), math.radians(ax)) @ Quaternion(Vector((0, 0, 1)), math.radians(az))
+                for b in th[1:]: pb[b].rotation_quaternion = Quaternion()
+                bpy.context.view_layer.update()
+                gs = [gap(b, side, rad[b]) for b in th]
+                tip = gun_inv(side) @ (W @ pb[th[2]].tail)
+                cost = sum(g * g for g in gs[1:] if g > 0) + 400 * sum(g * g for g in gs if g < 0) + (0.0004 if tip.x < 0.005 else 0)
+                if best is None or cost < best[0]: best = (cost, pb[th[0]].rotation_quaternion.copy())
+        pb[th[0]].rotation_quaternion = best[1]
+        curl(th[1:], side, lo=-30, hi=70)
+        return th
+    for b in [f"DEF-{'f_' + f if f != 'thumb' else 'thumb'}.0{i}.R" for f in ("middle", "ring", "pinky", "thumb") for i in (1, 2, 3)]:
+        rad[b] = radius(b)
+    done = []
+    for f in FINGERS:
+        curl(chains[f], "L"); done += chains[f]
+    done += lay_thumb("L")
+    # the right hand: fit23 wraps the grip (its index across the trigger); only the fingertips and the thumb's tip,
+    # which stood off the grip, are curled on from where fit23 has them
+    for f in ("f_middle", "f_ring", "f_pinky", "thumb"):
+        tip = [f"DEF-{f}.03.R"]
+        curl(tip, "R", lo=-30, hi=60, both=True); done += tip
+    for n in done: pose[n] = list(pb[n].rotation_quaternion)
+    # 3. the report: every finger bone's gap to the gun (mm), both hands
+    report = {"L": {}, "R": {}, "palmL": round((min(sd(gun_inv("L") @ v) for v in palm)) * 1000, 1)}
+    for side in "LR":
+        for f in FINGERS + ("thumb",):
+            for i in (1, 2, 3):
+                n = f"DEF-{'f_' + f if f != 'thumb' else 'thumb'}.0{i}.{side}"
+                report[side][n] = round(gap(n, side, radius(n)) * 1000, 1)
+    log("finger gaps to the AK (mm):", json.dumps(report))
+    with open(out_json, "w") as fh: json.dump(report, fh, indent=1)
+    for b in pb: b.matrix_basis = Matrix.Identity(4)
+    return pose
 
 def imported(path):
     before = set(bpy.data.objects)
@@ -437,6 +589,7 @@ def build_body(who, guns):
     display_colours()
     seat_face(meshes)
     ak_fingers, cz_fingers = gun_bones(rig, guns)
+    ak_fingers = fit_support(rig, meshes, guns, ak_fingers, os.path.join(MODELS, look["out"].replace(".glb", "_grip.json")))
 
     src = imported(UAL)
     q = next(o for o in src if o.type == 'ARMATURE')

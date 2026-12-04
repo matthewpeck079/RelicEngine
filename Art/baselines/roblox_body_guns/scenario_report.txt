@@ -40,10 +40,9 @@ Scenario roblox_body_guns.txt
    238    3.967s  line 44  PASS player.full.gripErr < 0.01    player at 0.00 0.00 8.00, Grounded
    238    3.967s  line 45  get player.full.triggerReach = 0.0006 player at 0.00 0.00 8.00, Grounded
    238    3.967s  line 46  PASS player.full.triggerReach < 0.01 player at 0.00 0.00 8.00, Grounded
-   238    3.967s  line 49  PASS player.full.palmUpL > 0.9     player at 0.00 0.00 8.00, Grounded
-   238    3.967s  line 50  PASS player.full.palmLeftR > 0.9   player at 0.00 0.00 8.00, Grounded
-   238    3.967s  line 51  PASS player.full.supportAlong ~ 0.575 player at 0.00 0.00 8.00, Grounded
-   238    3.967s  line 52  get player.full.supportTurn = 40.9635 player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 50  PASS player.full.palmUpL > 0.9     player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 51  PASS player.full.palmLeftR > 0.9   player at 0.00 0.00 8.00, Grounded
+   238    3.967s  line 52  PASS player.full.supportAlong ~ 0.575 player at 0.00 0.00 8.00, Grounded
    238    3.967s  line 53  PASS player.full.wristBendL < 45   player at 0.00 0.00 8.00, Grounded
    238    3.967s  line 54  press fire                         player at 0.00 0.00 8.00, Grounded
    239    3.983s  line 55  wait 0.3                           player at 0.00 0.00 8.00, Grounded
