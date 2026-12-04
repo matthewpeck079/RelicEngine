@@ -91,7 +91,7 @@ waitfor hanging 2
 expect player.State == Hanging
 expect player.Position.Y ~ 27.2 0.05
 waituntil player.Position.Y > 30.4 6
-waituntil player.State == Hanging 2
+waituntil player.ClimbClip == ledge_hang 3     # (between the hand-over-hand climbs)
 expect player.Position.Y ~ 30.51 0.05
 shot stones_halfway
 waituntil player.State == Grounded 12

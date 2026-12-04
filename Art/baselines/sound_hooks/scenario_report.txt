@@ -64,54 +64,54 @@ Scenario sound_hooks.txt
   2596   43.267s  line 70  wait 0.3                           player at 26.00 0.00 -67.00, Grounded
   2614   43.567s  line 71  hold forward                       player at 26.00 0.00 -67.00, Grounded
   2653   44.217s  line 72  waitfor OnPole: 38 frames          player at 26.00 0.00 -69.48, OnPole
-  3342   55.700s  line 73  PASS waituntil player.State == Grounded: 689 frames player at 26.00 6.00 -70.70, Grounded
-  3342   55.700s  line 74  release all                        player at 26.00 6.00 -70.70, Grounded
-  3342   55.700s  line 75  PASS sound.ladder >= 10            player at 26.00 6.00 -70.70, Grounded
-  3342   55.700s  line 77  at -21 0.05 -67                    player at -21.00 0.05 -67.00, Airborne
-  3343   55.717s  line 78  face 0 -1                          player at -21.00 0.05 -67.00, Airborne
-  3343   55.717s  line 79  camera 0                           player at -21.00 0.05 -67.00, Airborne
-  3363   56.050s  line 80  wait 0.3                           player at -21.00 0.00 -67.00, Grounded
-  3381   56.350s  line 81  hold forward                       player at -21.00 0.00 -67.00, Grounded
-  3382   56.367s  line 82  press jump                         player at -21.00 0.00 -67.00, Grounded
-  3413   56.883s  line 83  waitfor Hanging: 30 frames         player at -21.00 0.02 -69.25, Hanging
-  3413   56.883s  line 84  release all                        player at -21.00 0.02 -69.25, Hanging
-  3413   56.883s  line 85  hold right                         player at -21.00 0.02 -69.25, Hanging
-  3414   56.900s  line 86  wait 2.6                           player at -21.00 0.02 -69.25, Hanging
-  3570   59.500s  line 87  press jump                         player at -20.20 0.02 -69.25, Hanging
-  3571   59.517s  line 88  wait 0.2                           player at -20.20 0.02 -69.25, Hanging
-  3604   60.067s  line 89  waitfor Hanging: 21 frames         player at -18.30 0.02 -69.25, Hanging
-  3604   60.067s  line 90  release all                        player at -18.30 0.02 -69.25, Hanging
-  3604   60.067s  line 91  PASS sound.leap == 1               player at -18.30 0.02 -69.25, Hanging
-  3604   60.067s  line 92  hold right                         player at -18.30 0.02 -69.25, Hanging
-  3605   60.083s  line 93  wait 2                             player at -18.30 0.02 -69.25, Hanging
-  3725   62.083s  line 94  release all                        player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 95  PASS sound.shimmy >= 1             player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 97  PASS sound.hit >= 1                player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 98  PASS sound.bodyfall >= 1           player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 99  PASS sound.enemyshot >= 1          player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 100 PASS sound.whiz >= 1               player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 101 PASS sound.enemy_aim >= 1          player at -17.66 0.02 -69.25, Hanging
-  3725   62.083s  line 104 at 4 0.05 0.5                      player at 4.00 0.05 0.50, Airborne
-  3726   62.100s  line 105 face 0 1                           player at 4.00 0.05 0.50, Airborne
-  3726   62.100s  line 106 camera 0 0.3 6                     player at 4.00 0.05 0.50, Airborne
-  3746   62.433s  line 107 PASS waituntil player.State == Grounded: 0 frames player at 4.00 0.00 0.50, Grounded
-  3746   62.433s  line 108 hold forward run                   player at 4.00 0.00 0.50, Grounded
-  3775   62.917s  line 109 PASS waituntil player.State == Vaulting: 28 frames player at 4.00 0.02 1.86, Vaulting
-  3775   62.917s  line 110 wait 0.05                          player at 4.00 0.02 1.86, Vaulting
-  3778   62.967s  line 111 PASS sound.vault == 1              player at 4.00 0.12 2.11, Vaulting
-  3815   63.583s  line 112 PASS waituntil player.State == Grounded: 37 frames player at 4.00 0.80 3.48, Grounded
-  3815   63.583s  line 113 wait 0.6                           player at 4.00 0.80 3.48, Grounded
-  3851   64.183s  line 114 release all                        player at 4.00 0.00 6.41, Grounded
-  3851   64.183s  line 115 wait 1.2                           player at 4.00 0.00 6.41, Grounded
-  3923   65.383s  line 116 PASS sound.scuff >= 1              player at 4.00 0.00 7.78, Grounded
-  3923   65.383s  line 118 at -70.5 0.05 -8.3                 player at -70.50 0.05 -8.30, Airborne
-  3924   65.400s  line 119 face -1 0                          player at -70.50 0.05 -8.30, Airborne
-  3924   65.400s  line 120 camera 0 0.1 4                     player at -70.50 0.05 -8.30, Airborne
-  3944   65.733s  line 121 PASS waituntil player.State == Grounded: 0 frames player at -70.50 0.00 -8.30, Grounded
-  3944   65.733s  line 122 press cover                        player at -70.50 0.00 -8.30, Grounded
-  3945   65.750s  line 123 wait 0.6                           player at -71.15 0.00 -8.30, Grounded
-  3981   66.350s  line 124 PASS player.InCover == True        player at -71.15 0.00 -8.30, Grounded
-  3981   66.350s  line 125 PASS sound.cover == 1              player at -71.15 0.00 -8.30, Grounded
+  3068   51.133s  line 73  PASS waituntil player.State == Grounded: 415 frames player at 26.00 6.00 -70.70, Grounded
+  3068   51.133s  line 74  release all                        player at 26.00 6.00 -70.70, Grounded
+  3068   51.133s  line 75  PASS sound.ladder >= 10            player at 26.00 6.00 -70.70, Grounded
+  3068   51.133s  line 77  at -21 0.05 -67                    player at -21.00 0.05 -67.00, Airborne
+  3069   51.150s  line 78  face 0 -1                          player at -21.00 0.05 -67.00, Airborne
+  3069   51.150s  line 79  camera 0                           player at -21.00 0.05 -67.00, Airborne
+  3089   51.483s  line 80  wait 0.3                           player at -21.00 0.00 -67.00, Grounded
+  3107   51.783s  line 81  hold forward                       player at -21.00 0.00 -67.00, Grounded
+  3108   51.800s  line 82  press jump                         player at -21.00 0.00 -67.00, Grounded
+  3139   52.317s  line 83  waitfor Hanging: 30 frames         player at -21.00 0.02 -69.25, Hanging
+  3139   52.317s  line 84  release all                        player at -21.00 0.02 -69.25, Hanging
+  3139   52.317s  line 85  hold right                         player at -21.00 0.02 -69.25, Hanging
+  3140   52.333s  line 86  wait 2.6                           player at -21.00 0.02 -69.25, Hanging
+  3296   54.933s  line 87  press jump                         player at -20.20 0.02 -69.25, Hanging
+  3297   54.950s  line 88  wait 0.2                           player at -20.20 0.02 -69.25, Hanging
+  3330   55.500s  line 89  waitfor Hanging: 21 frames         player at -18.30 0.02 -69.25, Hanging
+  3330   55.500s  line 90  release all                        player at -18.30 0.02 -69.25, Hanging
+  3330   55.500s  line 91  PASS sound.leap == 1               player at -18.30 0.02 -69.25, Hanging
+  3330   55.500s  line 92  hold right                         player at -18.30 0.02 -69.25, Hanging
+  3331   55.517s  line 93  wait 2                             player at -18.30 0.02 -69.25, Hanging
+  3451   57.517s  line 94  release all                        player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 95  PASS sound.shimmy >= 1             player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 97  PASS sound.hit >= 1                player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 98  PASS sound.bodyfall >= 1           player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 99  PASS sound.enemyshot >= 1          player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 100 PASS sound.whiz >= 1               player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 101 PASS sound.enemy_aim >= 1          player at -17.66 0.02 -69.25, Hanging
+  3451   57.517s  line 104 at 4 0.05 0.5                      player at 4.00 0.05 0.50, Airborne
+  3452   57.533s  line 105 face 0 1                           player at 4.00 0.05 0.50, Airborne
+  3452   57.533s  line 106 camera 0 0.3 6                     player at 4.00 0.05 0.50, Airborne
+  3472   57.867s  line 107 PASS waituntil player.State == Grounded: 0 frames player at 4.00 0.00 0.50, Grounded
+  3472   57.867s  line 108 hold forward run                   player at 4.00 0.00 0.50, Grounded
+  3501   58.350s  line 109 PASS waituntil player.State == Vaulting: 28 frames player at 4.00 0.02 1.86, Vaulting
+  3501   58.350s  line 110 wait 0.05                          player at 4.00 0.02 1.86, Vaulting
+  3504   58.400s  line 111 PASS sound.vault == 1              player at 4.00 0.12 2.11, Vaulting
+  3541   59.017s  line 112 PASS waituntil player.State == Grounded: 37 frames player at 4.00 0.80 3.48, Grounded
+  3541   59.017s  line 113 wait 0.6                           player at 4.00 0.80 3.48, Grounded
+  3577   59.617s  line 114 release all                        player at 4.00 0.00 6.41, Grounded
+  3577   59.617s  line 115 wait 1.2                           player at 4.00 0.00 6.41, Grounded
+  3649   60.817s  line 116 PASS sound.scuff >= 1              player at 4.00 0.00 7.78, Grounded
+  3649   60.817s  line 118 at -70.5 0.05 -8.3                 player at -70.50 0.05 -8.30, Airborne
+  3650   60.833s  line 119 face -1 0                          player at -70.50 0.05 -8.30, Airborne
+  3650   60.833s  line 120 camera 0 0.1 4                     player at -70.50 0.05 -8.30, Airborne
+  3670   61.167s  line 121 PASS waituntil player.State == Grounded: 0 frames player at -70.50 0.00 -8.30, Grounded
+  3670   61.167s  line 122 press cover                        player at -70.50 0.00 -8.30, Grounded
+  3671   61.183s  line 123 wait 0.6                           player at -71.15 0.00 -8.30, Grounded
+  3707   61.783s  line 124 PASS player.InCover == True        player at -71.15 0.00 -8.30, Grounded
+  3707   61.783s  line 125 PASS sound.cover == 1              player at -71.15 0.00 -8.30, Grounded
 
 Expectations: 36 passed, 0 failed.
 Done.

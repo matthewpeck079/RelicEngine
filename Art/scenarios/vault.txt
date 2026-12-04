@@ -33,7 +33,7 @@ trace walk_clamber
 hold forward
 wait 0.05
 expect player.State == Grounded            # not yet: still pushing
-waituntil player.State == Vaulting 0.5
+waituntil player.State == ClimbingUp 0.5     # no run-up: the end of the pull-up (Game/PlayerClimbBody.cs StandClamber)
 expect player.Vaults == 2
 expect player.VaultWasClamber == True
 waituntil player.State == Grounded 2
@@ -55,7 +55,7 @@ wait 1.6
 expect player.Vaults == 2                 # ran into it: nothing
 expect player.Position.Z < 119.7          # stopped against it
 press jump
-waituntil player.State == Vaulting 0.3
+waituntil player.State == ClimbingUp 0.3     # (stopped against it: a stand)
 expect player.Vaults == 3
 expect player.VaultWasClamber == True
 waituntil player.State == Grounded 2

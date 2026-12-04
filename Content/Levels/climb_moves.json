@@ -62,8 +62,9 @@
     {"position": [12.9, 2.1, 12.15], "size": [0.6, 0.2, 0.3], "color": "#C2B59B", "tag": "t2-s2", "climbable": true},
     {"position": [12.15, 2.1, 13.1], "size": [0.3, 0.2, 0.6], "color": "#C2B59B", "tag": "t2-w", "climbable": true},
 
-    // A ladder up a 5 m wall in the open (Art/scenarios/climb_clips.txt films the feet and hands on its rungs).
-    {"position": [42, 2.5, -0.5], "size": [4, 5, 1], "color": "#8A7F70", "tag": "ladder-wall"},
-    {"position": [42, 2.5, 0.06], "size": [0.6, 5, 0.12], "color": "#9AA0A6", "tag": "ladder", "style": "ladder", "solid": false, "blocksCamera": false}
+    // A ladder and a drainpipe up a 5 m wall in the open (Art/scenarios/climb_clips.txt films the hands and feet on them).
+    {"position": [36, 2.5, 6.5], "size": [4, 5, 4], "color": "#8A7F70", "tag": "ladder-wall"},
+    {"position": [36, 2.5, 8.56], "size": [0.6, 5, 0.12], "color": "#9AA0A6", "tag": "ladder", "style": "ladder", "solid": false, "blocksCamera": false},
+    {"position": [37.4, 2.5, 8.59], "size": [0.18, 5, 0.18], "color": "#5E6B6E", "tag": "open-pipe", "style": "pipe", "solid": false, "blocksCamera": false}
   ]
 }

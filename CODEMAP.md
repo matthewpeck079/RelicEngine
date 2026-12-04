@@ -71,7 +71,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **EventLog**: Everything that happens, in order, with the frame it happened on: entities arriving and leaving, the player's and enemies' state changes, damage, deaths, respawns, and every story log line.
 - record **struct**
 - methods: Event, Add, Since, Last, Line, Csv, Counts, Clear
-- used by: Core/DebugDraw.cs, Core/Physics.cs, Core/Profiler.cs, Core/Recorder.cs, Core/RigidBodies.cs, Core/Scene.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, ... (40)
+- used by: Core/DebugDraw.cs, Core/Physics.cs, Core/Profiler.cs, Core/Recorder.cs, Core/RigidBodies.cs, Core/Scene.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, ... (41)
 
 ### Core/Input.cs (153 lines)
 - class **Input**: Action-based input.
@@ -299,7 +299,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PostProcessing
 - used by: Program.cs
 
-### Editor/ScenarioRunner.cs (702 lines)
+### Editor/ScenarioRunner.cs (705 lines)
 - class **ScenarioRunner**: "--scenario script.txt [--out folder]": plays a little script in a hidden window and saves what it was asked to look at.
 - class **Trace**: The player's state every frame, as a table, plus a short summary of what it shows.
 - class **Strip**: A motion strip: frames taken at a steady rate, laid out in rows, each with its time.
@@ -456,7 +456,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
 
-### Game/FullBody.cs (1487 lines)
+### Game/FullBody.cs (1502 lines)
 - class **Model3**
 - methods: readonly, SideStepSpeed, StepPace, StepMade, StepLength, StepTime, Unstep, For, Mark, MarkGrip, Has, ClipLength, HipsAt, ClimbSoFar, ClimbTimeAt, ClimbSway, DrawAt, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
@@ -489,7 +489,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
-### Game/GameSettings.cs (468 lines)
+### Game/GameSettings.cs (470 lines)
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (74)
 
@@ -601,16 +601,16 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (1057 lines)
+### Game/Player.cs (1061 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
 - settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, CharacterRim, ClimbUpClipStart, ClimbUpInset, CoyoteTime, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (73)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (48)
 
-### Game/PlayerClimbBody.cs (212 lines)
+### Game/PlayerClimbBody.cs (276 lines)
 - class **Player**: The climbing states drawn with the climbing mocap, as made (FullBody.DrawAt; the clips' numbers are the body's _climb.json): hanging (ledge_hang), shimmying (ledge_shimmy_right / _left, moved by the clip's own pace and phased by the ground the hands have covered, so a planted hand stays put), the pull-up (ledge_climb_up, the body moved by the clip's hips), ladders (ladder_climb, phased by height so the feet land on the rungs) and pipes (pipe_climb).
-- settings: CharacterRim, ClimbUpClipEnd, ClimbUpClipStart, ClimbUpTime, Gravity, HangHandHeight, PoleGap, RopeSwingClipFrom
+- settings: CharacterRim, ClimbUpClipEnd, ClimbUpClipStart, ClimbUpTime, Gravity, HangHandHeight, PoleGap, RopeSwingClipFrom, WallClimbRate, WallClimbStretch
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (48)
 
 ### Game/PlayerCover.cs (166 lines)
@@ -626,7 +626,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, PlayerHeight, ShotForgiveness, WeaponSwitchDelay
 - used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
 
-### Game/PlayerTraversal.cs (1037 lines)
+### Game/PlayerTraversal.cs (1043 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
 - enum **Kinds**
 - class **Player**: Uncharted-style moves beyond ledges: leaping sideways or backwards off a ledge, climbing pipes and ladders, swinging on bars and ropes.
@@ -635,7 +635,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AutoLeapTime, ChainDelay, ClimbHoldTime, CornerLeapReach, CornerLeapView, CornerProbe, CornerTime, EjectAnticipation, EjectCarryTime, EjectOut, EjectReach, EjectUp, FastClimb, FastShimmy, GrabSnapTime, Gravity, HangHandHeight, JumpUpMin, JumpUpReach, LadderAnkleOverRung, LadderClimbSpeed, LeapAimCone, LeapAimWeight, LeapAnticipation, LeapDownMin, ... (78)
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, ... (64)
 
-### Game/PlayerVault.cs (272 lines)
+### Game/PlayerVault.cs (280 lines)
 - class **Player**: Vaulting and clambering on foot (the Roblox game's Vault.lua): something low ahead is gone over in one move instead of stopping dead at it.
 - record **struct**
 - struct **Key**
@@ -907,7 +907,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, TurnRate, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
 - **Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter)**: AutoClamberHeight, ClamberHeight, VaultMaxDepth, ClamberMinDepth, VaultFaceDot, VaultReach, VaultReachPerSpeed, AutoReachWalk, AutoReachRun, AutoRunSpeed, AutoPushTime, AutoMinPush, VaultMinSpeed, VaultMaxSpeed, VaultClear, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDrop, ClamberTimeLow, ClamberTimeHigh, ClamberStandIn, LandingSoftSpeed, LandingHardSpeed, LandingMinTime, LandingMaxTime, LandingSpeedFactor, TurnSharpness, LeanAmount, JumpVelocity, JumpGravity, JumpCarry, Gravity, MaxFallSpeed, GroundStickVelocity, CoyoteTime, ApexFloat, ApexBand, LedgeAssist, LedgeAssistRange, RollSpeed, JumpBufferTime
 - **Climbing (ledges)**: LedgeGrabMinHeight, LedgeGrabMaxHeight, LedgeGrabReach, LedgeGrabMaxUpwardSpeed, HangHandHeight, PoleHandHeight, SwingHandHeight, LedgeEdgeMargin, ShimmySpeed, ShimmyAcceleration, ShimmyStepTolerance, StickThreshold, GrabSnapTime, ClimbUpTime, ClimbUpClipStart, ClimbUpClipEnd, ClimbHoldTime, ClimbUpInset, LedgeRegrabCooldown, RegrabDelay, LedgeDropPush, LedgeHopRegrabDelay, LedgeLostRegrabDelay, SameLedgeBlock, ShakeOffPush, ShakeOffRegrab, CornerProbe, CornerTime
-- **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, CornerLeapReach, CornerLeapView, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime
+- **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, WallClimbRate, WallClimbStretch, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, CornerLeapReach, CornerLeapView, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime
 - **Traversal: pipes, ladders, swing bars and ropes**: LeapLockTime, PoleSideJump, PoleSideJumpUp, PoleGap, LadderClimbSpeed, PipeClimbSpeed, PoleSlideSpeed, LadderRung, LadderAnkleOverRung, PoleHopVelocity, SwingGrabReach, RopeSwingClipFrom, SwingBodyLength, SwingPump, SwingDamping, SwingMaxAngle, SwingLaunchForward, SwingLaunchUp, SwingRegrabCooldown
 - **Crumbling and collapses (scripted climbing moments)**: CrumbleAfterDelay, CrumbleHoldDelay, CollapseWarning, CollapseStagger, CrumbleGravity, CrumbleShake, MaxDebris
 - **Ledge lips (the stone edge sticking out of a climbable wall that you hang from)**: LipDepth, LipHeight, LipSpacing, LipClearBelow, LipMinLength, LipPreference
