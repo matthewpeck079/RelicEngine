@@ -35,15 +35,15 @@ Scenario full_skeleton.txt
    295    4.917s  line 43  wait 0.3                           player at -0.19 0.00 8.00, Grounded
    313    5.217s  line 44  hold forward                       player at -0.19 0.00 8.00, Grounded
    314    5.233s  line 45  wait 1                             player at -0.18 0.00 8.00, Grounded
-   374    6.233s  line 46  PASS player.full.clip == walk      player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 47  PASS player.full.layer == pistol_aim player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 48  get player.full.hipsY = 0.888      player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 49  PASS player.full.hipsY > 0.85      player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 50  get player.full.toeSlideAvg = 0.3539 player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 51  PASS player.full.toeSlideAvg < 0.6 player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 52  shot gun_walk                      player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 53  release all                        player at 0.94 0.00 8.00, Grounded
-   374    6.233s  line 58  PASS player.full.maxOver < 25      player at 0.94 0.00 8.00, Grounded
+   374    6.233s  line 46  PASS player.full.clip == walk      player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 47  PASS player.full.layer == pistol_aim player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 48  get player.full.hipsY = 0.9077     player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 49  PASS player.full.hipsY > 0.85      player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 50  get player.full.toeSlideAvg = 0.3768 player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 51  PASS player.full.toeSlideAvg < 0.6 player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 52  shot gun_walk                      player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 53  release all                        player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 58  PASS player.full.maxOver < 25      player at 0.85 0.00 8.00, Grounded
 
 Expectations: 15 passed, 0 failed.
 Done.

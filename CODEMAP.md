@@ -454,9 +454,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
 
-### Game/FullBody.cs (1253 lines)
+### Game/FullBody.cs (1272 lines)
 - class **Model3**
-- methods: readonly, SideStepSpeed, Unstep, For, Draw, DrawClip, DrawPosed, Fists
+- methods: readonly, SideStepSpeed, StepPace, Unstep, For, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
 
 ### Game/GameActions.cs (70 lines)
@@ -476,10 +476,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Levels, StartLevel, WindowTitle
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/LauncherScene.cs, Program.cs
 
-### Game/GameScene.cs (1052 lines)
+### Game/GameScene.cs (1051 lines)
 - class **GameScene**: Loads a level file, spawns the player and treasure, draws world + HUD.
 - methods: FromRecording, Load, TestCameraFace, ShotTurn, ShotAt, SetLook, SetAmbience, Update, Draw, StateHash, Unload
-- settings: AimCameraDistance, AimFov, AimLookSensitivity, AimShoulderOffset, CameraAutoTurn, CameraAutoTurnDelay, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFov, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraMaxDistance, CameraMaxPitch, CameraMinDistance, CameraMinPitch, CameraSprintPullBack, CameraZoomStep, ... (54)
+- settings: AimCameraDistance, AimFov, AimLookSensitivity, AimShoulderOffset, CameraAutoTurnDelay, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFov, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraMaxDistance, CameraMaxPitch, CameraMinDistance, CameraMinPitch, CameraSprintPullBack, CameraZoomStep, ClimbCameraExtraDistance, ... (52)
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
 ### Game/GameScene.Polish.cs (312 lines)
@@ -487,7 +487,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
 - used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
 
-### Game/GameSettings.cs (455 lines)
+### Game/GameSettings.cs (452 lines)
 - class **GameSettings**: Every tunable number in one place.
 - used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (72)
 
@@ -599,11 +599,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
 - used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (995 lines)
+### Game/Player.cs (1009 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
 - methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
-- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, EdgeBrake, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, ... (73)
+- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (69)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (46)
 
 ### Game/PlayerCover.cs (166 lines)
@@ -904,7 +904,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - **Traversal: pipes, ladders, swing bars and ropes**: LeapLockTime, PoleSideJump, PoleSideJumpUp, PoleGap, PoleClimbSpeed, PoleSlideSpeed, PoleHopVelocity, SwingGrabReach, SwingBodyLength, SwingPump, SwingDamping, SwingMaxAngle, SwingLaunchForward, SwingLaunchUp, SwingRegrabCooldown
 - **Crumbling and collapses (scripted climbing moments)**: CrumbleAfterDelay, CrumbleHoldDelay, CollapseWarning, CollapseStagger, CrumbleGravity, CrumbleShake, MaxDebris
 - **Ledge lips (the stone edge sticking out of a climbable wall that you hang from)**: LipDepth, LipHeight, LipSpacing, LipClearBelow, LipMinLength, LipPreference
-- **Camera**: CameraFov, CameraDistance, CameraMinDistance, CameraMaxDistance, CameraFocusHeight, CameraFollowShoulder, ShoulderSwapFrequency, CoverReach, CoverStandOff, CoverMinTop, CoverMaxTop, CoverSlideSpeed, CoverExitHold, CoverCameraDistance, CoverCameraHeight, CoverCameraPitch, CoverCameraShoulder, CoverFov, ClimbFov, ClimbCameraExtraDistance, CameraFollowSharpness, CameraFollowSharpnessUp, FaceCamera, StrafeSpeed, BackpedalSpeed, FaceCameraTwist, CameraAutoTurn, CameraAutoTurnDelay, CameraSprintPullBack, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraSprintFov
+- **Camera**: CameraFov, CameraDistance, CameraMinDistance, CameraMaxDistance, CameraFocusHeight, CameraFollowShoulder, ShoulderSwapFrequency, CoverReach, CoverStandOff, CoverMinTop, CoverMaxTop, CoverSlideSpeed, CoverExitHold, CoverCameraDistance, CoverCameraHeight, CoverCameraPitch, CoverCameraShoulder, CoverFov, ClimbFov, ClimbCameraExtraDistance, CameraFollowSharpness, CameraFollowSharpnessUp, CameraAutoTurnDelay, CameraSprintPullBack, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraSprintFov
 - **Presentation (the film look and the HUD)**: VignetteStrength, ColorWarmth, FilmGrain, TitleCardTime, AmmoHudLinger, ControlsHintTime, CameraMinPitch, CameraMaxPitch, MouseSensitivity, MouseAcceleration, MouseAccelerationSpeed, CameraZoomStep, CameraCollisionPadding
 - **Aiming & shooting (per-weapon numbers live in Weapons.cs)**: AimMoveSpeed, AimTurnSharpness, AimBlendSharpness, AimCameraDistance, AimShoulderOffset, AimFov, AimLookSensitivity, AimRecoilMultiplier, MuzzleHeight, MuzzleForward, MuzzleRight, WeaponSwitchDelay, GunVisibleAfterShot, HitMarkerTime
 - **Player health**: PlayerMaxHealth, PlayerRegenDelay, PlayerRegenRate, DamageFlashTime, DeathRestartTime

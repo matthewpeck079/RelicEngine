@@ -4,7 +4,6 @@
 # feet stand in a stagger (Art/render_body_source.py renders the source beside it). Colours are the Roblox game's
 # design sRGB values (build_explorer.py), drawn as such.
 level test_level.json
-set FaceCamera false
 at -20 0.05 8
 face -1 0
 waituntil player.State == Grounded 2

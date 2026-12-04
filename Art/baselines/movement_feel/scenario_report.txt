@@ -11,7 +11,7 @@ Scenario movement_feel.txt
     53    0.883s  line 17  wait 0.1                           player at -10.00 0.13 24.00, Airborne
     84    1.400s  line 18  PASS waituntil player.State == Grounded: 25 frames player at -10.00 0.00 24.00, Grounded
     84    1.400s  line 19  stop stand_jump, stand_jump        player at -10.00 0.00 24.00, Grounded
-       strip stand_jump.png: 2 rows x 8, worst one-frame flash -0.9
+       strip stand_jump.png: 2 rows x 8, worst one-frame flash -0.8
        trace stand_jump.csv: 32 frames. Airborne 0.52s -> Grounded 0.02s
        peak 0.98 m above the start, airborne 0.52s, moved 0.00 m across, top speed 0.00 m/s, ended -0.13 m up
     84    1.400s  line 22  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
@@ -27,41 +27,42 @@ Scenario movement_feel.txt
    194    3.233s  line 32  PASS player.Velocity.X > 3         player at -3.86 0.00 20.00, Grounded
    194    3.233s  line 33  PASS player.Velocity.Z ~ 0         player at -3.86 0.00 20.00, Grounded
    194    3.233s  line 34  wait 0.75                          player at -3.86 0.00 20.00, Grounded
-   239    3.983s  line 35  PASS player.Position.Z ~ 20        player at -4.54 0.00 20.00, Grounded
-   239    3.983s  line 36  PASS player.Velocity.X ~ -4.3      player at -4.54 0.00 20.00, Grounded
-   239    3.983s  line 37  release all                        player at -4.54 0.00 20.00, Grounded
-   239    3.983s  line 38  stop reversal                      player at -4.54 0.00 20.00, Grounded
+   239    3.983s  line 35  PASS player.Position.Z ~ 20        player at -4.60 0.00 20.00, Grounded
+   239    3.983s  line 36  PASS player.Velocity.X < -3        player at -4.60 0.00 20.00, Grounded
+   239    3.983s  line 37  PASS player.Facing.X < -0.99       player at -4.60 0.00 20.00, Grounded
+   239    3.983s  line 38  release all                        player at -4.60 0.00 20.00, Grounded
+   239    3.983s  line 39  stop reversal                      player at -4.60 0.00 20.00, Grounded
        trace reversal.csv: 116 frames. Grounded 1.93s
-       peak 0.00 m above the start, airborne 0.00s, moved 5.45 m across, top speed 7.80 m/s, ended 0 m up
-   239    3.983s  line 41  at -6 1.05 2.6                     player at -6.00 1.05 2.60, Airborne
-   240    4.000s  line 42  face 0 1                           player at -6.00 1.05 2.60, Airborne
-   240    4.000s  line 43  camera 0 0.2 5                     player at -6.00 1.05 2.60, Airborne
-   260    4.333s  line 44  PASS waituntil player.State == Grounded: 0 frames player at -6.00 1.00 2.60, Grounded
-   260    4.333s  line 45  trace hop_off                      player at -6.00 1.00 2.60, Grounded
-   260    4.333s  line 46  hold forward                       player at -6.00 1.00 2.60, Grounded
-   261    4.350s  line 47  press jump                         player at -6.00 1.00 2.60, Grounded
-   262    4.367s  line 48  wait 0.1                           player at -6.00 1.13 2.61, Airborne
-   298    4.967s  line 49  waitfor Grounded: 30 frames        player at -6.00 0.00 4.35, Grounded
-   298    4.967s  line 50  PASS player.Rolls == 0             player at -6.00 0.00 4.35, Grounded
-   298    4.967s  line 51  PASS player.landingTimer == 0      player at -6.00 0.00 4.35, Grounded
-   298    4.967s  line 52  release all                        player at -6.00 0.00 4.35, Grounded
-   298    4.967s  line 53  stop hop_off                       player at -6.00 0.00 4.35, Grounded
+       peak 0.00 m above the start, airborne 0.00s, moved 5.40 m across, top speed 7.80 m/s, ended 0 m up
+   239    3.983s  line 42  at -6 1.05 2.6                     player at -6.00 1.05 2.60, Airborne
+   240    4.000s  line 43  face 0 1                           player at -6.00 1.05 2.60, Airborne
+   240    4.000s  line 44  camera 0 0.2 5                     player at -6.00 1.05 2.60, Airborne
+   260    4.333s  line 45  PASS waituntil player.State == Grounded: 0 frames player at -6.00 1.00 2.60, Grounded
+   260    4.333s  line 46  trace hop_off                      player at -6.00 1.00 2.60, Grounded
+   260    4.333s  line 47  hold forward                       player at -6.00 1.00 2.60, Grounded
+   261    4.350s  line 48  press jump                         player at -6.00 1.00 2.60, Grounded
+   262    4.367s  line 49  wait 0.1                           player at -6.00 1.13 2.61, Airborne
+   298    4.967s  line 50  waitfor Grounded: 30 frames        player at -6.00 0.00 4.35, Grounded
+   298    4.967s  line 51  PASS player.Rolls == 0             player at -6.00 0.00 4.35, Grounded
+   298    4.967s  line 52  PASS player.landingTimer == 0      player at -6.00 0.00 4.35, Grounded
+   298    4.967s  line 53  release all                        player at -6.00 0.00 4.35, Grounded
+   298    4.967s  line 54  stop hop_off                       player at -6.00 0.00 4.35, Grounded
        trace hop_off.csv: 38 frames. Grounded 0.02s -> Airborne 0.60s -> Grounded 0.02s
        peak 1.11 m above the start, airborne 0.60s, moved 1.75 m across, top speed 3.04 m/s, ended -1.00 m up
-   298    4.967s  line 56  at 0 0.05 -1.4                     player at 0.00 0.05 -1.40, Airborne
-   299    4.983s  line 57  face 0 -1                          player at 0.00 0.05 -1.40, Airborne
-   299    4.983s  line 58  camera 0 0.2 5                     player at 0.00 0.05 -1.40, Airborne
-   319    5.317s  line 59  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -1.41, Grounded
-   319    5.317s  line 60  record climb every 2: cropped round the player (229x286 px) player at 0.00 0.00 -1.41, Grounded
-   319    5.317s  line 61  hold forward                       player at 0.00 0.00 -1.41, Grounded
-   320    5.333s  line 62  press jump                         player at -0.00 0.00 -1.41, Grounded
-   332    5.533s  line 63  PASS waituntil player.State == Hanging: 11 frames player at -0.00 0.80 -2.35, Hanging
-   332    5.533s  line 64  wait 0.6                           player at -0.00 0.80 -2.35, Hanging
-   392    6.533s  line 65  PASS waituntil player.State == Grounded: 24 frames player at -0.00 2.50 -3.46, Grounded
-   392    6.533s  line 66  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.46, Grounded
-   392    6.533s  line 67  release all                        player at -0.00 2.50 -3.46, Grounded
-   392    6.533s  line 68  stop climb                         player at -0.00 2.50 -3.46, Grounded
+   298    4.967s  line 57  at 0 0.05 -1.4                     player at 0.00 0.05 -1.40, Airborne
+   299    4.983s  line 58  face 0 -1                          player at 0.00 0.05 -1.40, Airborne
+   299    4.983s  line 59  camera 0 0.2 5                     player at 0.00 0.05 -1.40, Airborne
+   319    5.317s  line 60  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -1.42, Grounded
+   319    5.317s  line 61  record climb every 2: cropped round the player (229x286 px) player at 0.00 0.00 -1.42, Grounded
+   319    5.317s  line 62  hold forward                       player at 0.00 0.00 -1.42, Grounded
+   320    5.333s  line 63  press jump                         player at -0.00 0.00 -1.42, Grounded
+   332    5.533s  line 64  PASS waituntil player.State == Hanging: 11 frames player at -0.00 0.80 -2.35, Hanging
+   332    5.533s  line 65  wait 0.6                           player at -0.00 0.80 -2.35, Hanging
+   392    6.533s  line 66  PASS waituntil player.State == Grounded: 24 frames player at -0.00 2.50 -3.46, Grounded
+   392    6.533s  line 67  PASS player.Position.Y ~ 2.5       player at -0.00 2.50 -3.46, Grounded
+   392    6.533s  line 68  release all                        player at -0.00 2.50 -3.46, Grounded
+   392    6.533s  line 69  stop climb                         player at -0.00 2.50 -3.46, Grounded
        strip climb.png: 5 rows x 8, worst one-frame flash -1.5
 
-Expectations: 13 passed, 0 failed.
+Expectations: 14 passed, 0 failed.
 Done.

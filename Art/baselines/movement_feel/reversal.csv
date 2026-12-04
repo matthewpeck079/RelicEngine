@@ -108,10 +108,10 @@ time,x,y,z,vx,vy,vz,hspeed,state,on,held
 1.783,-3.902,0.001,20.000,-3.945,-2.000,0.000,3.945,Grounded,tag:ground,MoveBack+Run
 1.800,-3.970,0.001,20.000,-4.102,-2.000,0.000,4.102,Grounded,tag:ground,MoveBack+Run
 1.817,-4.040,0.001,20.000,-4.256,-2.000,0.000,4.256,Grounded,tag:ground,MoveBack+Run
-1.833,-4.112,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
-1.850,-4.184,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
-1.867,-4.255,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
-1.883,-4.327,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
-1.900,-4.399,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
-1.917,-4.470,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
-1.933,-4.542,0.001,20.000,-4.300,-2.000,0.000,4.300,Grounded,tag:ground,MoveBack+Run
+1.833,-4.113,0.001,20.000,-4.406,-2.000,0.000,4.406,Grounded,tag:ground,MoveBack+Run
+1.850,-4.188,0.001,20.000,-4.554,-2.000,0.000,4.554,Grounded,tag:ground,MoveBack+Run
+1.867,-4.266,0.001,20.000,-4.699,-2.000,0.000,4.699,Grounded,tag:ground,MoveBack+Run
+1.883,-4.346,0.001,20.000,-4.841,-2.000,0.000,4.841,Grounded,tag:ground,MoveBack+Run
+1.900,-4.429,0.001,20.000,-4.980,-2.000,0.000,4.980,Grounded,tag:ground,MoveBack+Run
+1.917,-4.513,0.001,20.000,-5.117,-2.000,0.000,5.117,Grounded,tag:ground,MoveBack+Run
+1.933,-4.600,0.001,20.000,-5.250,-2.000,0.000,5.250,Grounded,tag:ground,MoveBack+Run

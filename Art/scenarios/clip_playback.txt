@@ -6,7 +6,6 @@ set WalkSpeed 5.6                          # the coded jog this was tuned at (at
 set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
 set ClipDemo true
 set ClipIdleArms 0                         # this idle's arms are the point (hands on hips): play them as made
-set FaceCamera false                       # so the camera can come round to the front
 at 0 0.05 8                                # the start: nobody shooting
 face 1 0
 camera 150 0.15 3.2

@@ -4,7 +4,6 @@
 # sideways and the gun hid against the chest.) Shots still start where they did; the flash comes out of the drawn barrel.
 # Filmed from the side and front after a shot (the gun stays out; aiming locks the camera behind).
 level test_level.json
-set FaceCamera false
 set GunVisibleAfterShot 30
 at 0 0.05 8
 face 1 0

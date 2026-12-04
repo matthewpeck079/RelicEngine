@@ -3,7 +3,6 @@
 # for the walk's longest reach: standing, the knees were bent 35 degrees, a half-sit, on the player and every guard.)
 level test_level.json
 set FullSkeleton false                # films the 13-bone clip layer (CharacterRigClips), not Game/FullBody.cs
-set FaceCamera false
 at 0 0.05 8
 face 1 0
 waituntil player.State == Grounded 2

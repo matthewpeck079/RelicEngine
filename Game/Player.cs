@@ -380,9 +380,40 @@ public sealed partial class Player : Entity
         return !world.Raycast(knee + dir * distance, -Vector3.UnitY, 2.36f, out _, out _, static c => c.Solid);
     }
 
+    /// <summary>
+    /// Aiming on the ground, the legs walk on real mocap for the way he's going against his facing (the crosshair's): the
+    /// walk ahead, walk_back behind, a side-step either side (diagonals take the nearer), and he's moved at that clip's
+    /// own planted-foot pace as made (a side-step lurches within each step, so by its pace at that moment, as along
+    /// cover): the feet stay planted. Returns the pace; AimMoveSpeed without the full-skeleton body.
+    /// </summary>
+    float AimStepPace(Vector3 wishDir, float wishAmount, bool grounded, float dt)
+    {
+        float speed = new Vector2(Velocity.X, Velocity.Z).Length();
+        bool moving = grounded && (wishAmount > 0.01f || speed > 0.3f);
+        aimStepW = MathUtil.MoveTowardsF(aimStepW, moving ? 1f : 0f, dt / 0.15f);
+        if (wishAmount > 0.01f)
+        {
+            var facingDir = new Vector3(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
+            float ahead = Vector3.Dot(wishDir, facingDir), leftward = Vector3.Dot(wishDir, Vector3.Cross(Vector3.UnitY, facingDir));
+            float Score(string c) => c switch { "walk" => ahead, "walk_back" => -ahead, "strafe_left" => leftward, _ => -leftward };
+            string want = new[] { "walk", "walk_back", "strafe_left", "strafe_right" }.MaxBy(Score)!;
+            // (near a diagonal it keeps the clip it has, if that's one of the two nearest: flicking between them every
+            // frame read as a stumble)
+            if (want != aimStep && (aimStepW <= 0f || Score(aimStep) < Score(want) - 0.15f)) { aimStep = want; aimStepT = 0f; }
+        }
+        float pace = fullBody?.StepPace(aimStep, aimStepT) ?? -1f;
+        if (pace < 0f) return GameSettings.AimMoveSpeed;
+        if (moving) aimStepT += dt * (pace > 0.05f ? MathF.Min(1f, speed / pace) : 1f);   // the clip goes on as far as the body has
+        return pace;
+    }
+    string aimStep = "walk";
+    float aimStepT, aimStepW;
+    (string Clip, float T, float W)? AimStep => IsAiming && State == PlayerState.Grounded && aimStepW > 0f ? (aimStep, aimStepT, aimStepW) : null;
+
     void UpdateMovement(float dt)
     {
         bool grounded = State == PlayerState.Grounded;
+        if (!IsAiming) aimStepW = 0f;
         Vector3 wish = WishDirection();
         // A tap carries (the Roblox game's TapDistance): once you set off you go at least that far, even if the key is let
         // go at once. Not while aiming, not in the air, never on over an edge, given up after TapTime.
@@ -400,19 +431,10 @@ public sealed partial class Player : Entity
         Vector3 wishDir = wishAmount > 0.01f ? wish / wish.Length() : Vector3.Zero;
         Wish = wishDir * wishAmount;
 
-        float topSpeed = IsAiming ? GameSettings.AimMoveSpeed
+        float topSpeed = IsAiming ? AimStepPace(wishDir, wishAmount, grounded, dt)
                        : runHeld ? GameSettings.RunSpeed
                        : walkToggled ? GameSettings.SlowWalkSpeed
                        : GameSettings.WalkSpeed;
-        if (GameSettings.FaceCamera && !IsAiming && wishAmount > 0.01f)
-        {
-            // The body faces the view: straight ahead runs, and turning the stick off it eases down to a strafe, then a
-            // back-up (a hard switch at one angle felt robotic: the speed jumped as the stick crossed it).
-            float ahead = Vector3.Dot(wishDir, camera.FlatBasis().Forward);
-            float cap = ahead >= 0f ? MathUtil.Lerp(GameSettings.StrafeSpeed, topSpeed, MathUtil.SmoothStep(ahead))
-                                    : MathUtil.Lerp(GameSettings.StrafeSpeed, GameSettings.BackpedalSpeed, MathUtil.SmoothStep(-ahead));
-            topSpeed = MathF.Min(topSpeed, cap);
-        }
         if (landingTimer > 0f) topSpeed *= GameSettings.LandingSpeedFactor;
         float targetSpeed = topSpeed * wishAmount;
 
@@ -444,9 +466,9 @@ public sealed partial class Player : Entity
                 }
                 else
                 {
-                    // Steering: with the body facing the view (or aiming) it goes where the stick says at once (swinging
-                    // the run round in arcs read as drifting); facing where you run, it swings round (in arcs at a run).
-                    if (GameSettings.FaceCamera || IsAiming) dir = wishDir;
+                    // Steering: aiming, it goes where the stick says at once (the body faces the crosshair); facing
+                    // where you run, it swings round (in arcs at a run).
+                    if (IsAiming) dir = wishDir;
                     else
                     {
                         float turnRate = MathUtil.Lerp(GameSettings.TurnSpeedSlow, GameSettings.TurnSpeedFast,
@@ -480,19 +502,11 @@ public sealed partial class Player : Entity
         Velocity.Z = planar.Z;
         skidding = pivoting;
 
-        // Facing: toward the crosshair when aiming (or always, with FaceCamera: the back to the camera), else where you're going.
-        if (IsAiming || (GameSettings.FaceCamera && (leapTimer <= 0f || grounded)))
+        // Facing: toward the crosshair when aiming, else where you're going (standing, the way you stopped).
+        if (IsAiming)
         {
             var (camForward, _) = camera.FlatBasis();
-            float targetYaw = MathF.Atan2(camForward.X, camForward.Z);
-            if (!IsAiming && planar.LengthSquared() > 1f)
-            {
-                // Moving, the body twists a little into the way it's going (glued square to the view looked robotic);
-                // not when backing up toward the camera.
-                float off = MathF.IEEERemainder(MathF.Atan2(planar.X, planar.Z) - targetYaw, MathF.Tau);
-                if (MathF.Abs(off) < MathF.PI * 0.6f) targetYaw += Math.Clamp(off, -GameSettings.FaceCameraTwist, GameSettings.FaceCameraTwist);
-            }
-            facingYaw = MathUtil.LerpAngle(facingYaw, targetYaw, MathUtil.Damp(IsAiming ? GameSettings.AimTurnSharpness : GameSettings.TurnSharpness, dt));
+            facingYaw = MathUtil.LerpAngle(facingYaw, MathF.Atan2(camForward.X, camForward.Z), MathUtil.Damp(GameSettings.AimTurnSharpness, dt));
         }
         else if (leapTimer <= 0f || grounded)
         {
@@ -868,7 +882,7 @@ public sealed partial class Player : Entity
         {
             Vector3 aim = Vector3.Normalize(AimDir);
             full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
-                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, sideStep: CoverSideStep);
+                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, step: CoverSideStep ?? AimStep);
             if (GunOut) { heldGun = full.HeldGun; GunUp = full.HeldUp; }   // in his hands where the grip fit holds it
         }
         else if (full != null) full.DrawPosed(rig, feet, facingYaw, Color.White, GameSettings.CharacterRim, animDt);   // climbing, dead: the rig's pose, same body

@@ -4,7 +4,6 @@
 #   ShowRawClip:  a blue copy 0.9 m to his right, posed as the clips made it, before aiming, IK, grips and clamps,
 #                 so what the engine changes shows at a glance.
 level test_level.json
-set FaceCamera false
 set GunVisibleAfterShot 60
 set ShowSkeleton true
 set ShowRawClip true

@@ -1,7 +1,6 @@
 # A running jump seen from the side, from take-off to landing.
 # Run: dotnet run -- --scenario Art\scenarios\jump.txt      (pictures go to Art\shots\jump)
 level test_level.json
-set FaceCamera false     # the camera watches from the side while "right" runs: with FaceCamera on that would be a strafe
 
 at 30 0.05 30            # open ground south-east of the Test Ruins, running west
 face -1 0

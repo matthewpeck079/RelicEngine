@@ -255,9 +255,8 @@ waituntil player.State == Grounded 3
 get player.full.toeSlideAvg
 expect player.full.toeSlideAvg < 1.1                  # (0.94 here; 1.17 with the gait clips out of step)
 
-# 6: the same moves filmed side-on (the camera fixed to the player's left; with FaceCamera off so it doesn't turn him):
+# 6: the same moves filmed side-on (the camera fixed to the player's left: only the mouse turns it):
 # start and stop at the jog and the sprint, and the reverse (he brakes facing the way he's going, then turns and pushes off).
-set FaceCamera false
 level test_level.json
 at -10 0.05 20
 face 1 0

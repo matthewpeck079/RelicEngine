@@ -2,7 +2,6 @@
 # the AK's grip fit lays the index across the trigger, the pistol's slide slams back on each shot and locks back on an
 # empty magazine until the reload, the AK's bolt carrier rides back on each shot. (They were cylinders.)
 level test_level.json
-set FaceCamera false
 set GunVisibleAfterShot 30
 at -20 0.05 8
 face 1 0

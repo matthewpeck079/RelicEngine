@@ -1,0 +1,161 @@
+# Turn and run, like GTA (the user's choice; Game/Player.cs UpdateMovement, AimStepPace):
+#  1. Not aiming, he faces where he's going in every direction, at the normal walk / jog / sprint: pressing back or
+#     sideways from a jog he turns (a reversal brakes, plants and pushes off; a side turn swings round in an arc) and
+#     jogs there on the real jog. The camera stays where the mouse put it.
+#  2. Standing, he keeps the facing he stopped with.
+#  3. Aiming, he faces the crosshair and walks on real mocap for the way he's going: walk ahead, walk_back behind
+#     (the walk backwards until the model has the clip), the side-steps either side, each at its own pace as made.
+# Before: the body stayed locked with its back to the camera and jogged the forward cycle sideways at 5.2 m/s and
+# backwards at 4.3, its planted toes sliding 5.2-8.6 m/s.
+# Toe slide: player.full.toeSlideRecent, the planted toes' slide over about the last 10 planted frames (m/s).
+level test_level.json
+
+# 1: jogging along +x, then back (toward the camera)
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+get camera.Yaw
+hold forward
+wait 1.2
+record back_turn every 3
+trace back_turn
+release forward
+hold back
+wait 0.3
+expect player.Velocity.X > 0.5                    # braking the old way first...
+wait 1.2
+expect player.Velocity.X < -5.9                   # ...then jogging back the other way
+expect player.Facing.X < -0.99                    # facing it (within 8 degrees)
+expect player.full.clip == jog
+expect player.full.toeSlideRecent < 0.6
+expect camera.Yaw ~ -1.5708 0.01                   # the view didn't swing round after him
+stop
+release all
+wait 1.0
+expect player.Facing.X < -0.99                    # 2: standing, still facing the way he stopped
+expect camera.Yaw ~ -1.5708 0.01
+
+# 1: jogging along +x, then left (-z)
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1.2
+record left_turn every 3
+release forward
+hold left
+wait 1.0
+expect player.Facing.Z < -0.99
+expect player.Velocity.Z < -5.9
+expect player.full.clip == jog
+expect player.full.toeSlideRecent < 0.6
+stop
+release all
+wait 1.0
+expect player.Facing.Z < -0.99
+
+# 1: ...and right (+z)
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1.2
+record right_turn every 3
+release forward
+hold right
+wait 1.0
+expect player.Facing.Z > 0.99
+expect player.Velocity.Z > 5.9
+expect player.full.clip == jog
+expect player.full.toeSlideRecent < 0.6
+stop
+release all
+wait 1.0
+
+# The same three filmed side-on: the camera looks along +z, so "left" runs along +x
+at -25 0.05 20
+face 1 0
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+hold left
+wait 1.2
+record side_back_turn every 3
+release all
+hold right
+wait 1.5
+stop
+release all
+wait 1.0
+at -25 0.05 20
+face 1 0
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+hold left
+wait 1.2
+record side_left_turn every 3
+release all
+hold forward
+wait 1.2
+stop
+release all
+wait 1.0
+
+# 3: aiming: walk ahead, back, left, right
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+set AimCameraDistance 4.5                         # (films only: the over-the-shoulder view at 2 m cuts the legs off)
+set AimShoulderOffset 0.3
+press weapon1
+hold aim
+wait 0.5
+record aim_walk every 3
+hold forward
+wait 1.2
+expect player.full.clip == walk
+expect player.Velocity.hlength ~ 1.05 0.03
+expect player.Facing.X > 0.99
+expect player.full.toeSlideRecent < 0.3
+release forward
+wait 0.5
+stop
+record aim_back every 3
+hold back
+wait 1.5
+expect player.full.clip == walk_back
+expect player.Velocity.X < -0.9
+expect player.Facing.X > 0.99                     # still facing the crosshair
+expect player.full.toeSlideRecent < 0.4
+release back
+wait 0.5
+stop
+record aim_left every 3
+hold left
+wait 1.5
+expect player.full.clip == strafe_left
+expect player.Position.Z < 19.3                  # (it lurches within each step: so by how far it went, 0.7 m/s)
+expect player.Facing.X > 0.99
+expect player.full.toeSlideRecent < 0.6
+release left
+wait 0.5
+stop
+record aim_right every 3
+hold right
+wait 1.5
+expect player.full.clip == strafe_right
+expect player.Position.Z > 19.7
+expect player.full.toeSlideRecent < 0.6
+release right
+wait 0.5
+stop
+# ...and a diagonal (ahead and left): the nearer clip, moved along the diagonal
+hold forward left
+wait 1.5
+expect player.full.clip == walk
+expect player.full.toeSlideRecent < 1.4             # (1.10: the walk's feet go straight back while he goes 45 degrees across;
+# no clip walks diagonally, and blending two whose steps fall at different times drags the swinging feet)
+release all

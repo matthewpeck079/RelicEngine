@@ -1,6 +1,6 @@
 # Movement feel fixes, on the test level (it doesn't change under us):
-#  1. A full-speed reversal brakes to a stop on the same line, then backs up (it used to loop round sideways; then it
-#     flipped round in 0.15 s; with momentum it brakes 0.45 s from the sprint, PivotDeceleration 17.3).
+#  1. A full-speed reversal brakes to a stop on the same line, then turns and jogs back (it used to loop round sideways;
+#     then it flipped round in 0.15 s; with momentum it brakes 0.45 s from the sprint, PivotDeceleration 17.3).
 #  2. Hopping off a 1 m box while moving lands normally (LandingSoftSpeed 12; at 9 it counted as a hard landing and rolled).
 #  3. Hanging, holding toward the wall climbs on top, as jump does (ClimbHoldTime).
 #  4. Jumps don't hang at the top (ApexFloat 1): a standing jump is down in about 0.65 s (it was 0.73 s), same 1.28 m peak.
@@ -33,7 +33,8 @@ expect player.Velocity.X > 3              # still braking the old way...
 expect player.Velocity.Z ~ 0 0.05          # ...and not swinging round sideways
 wait 0.75
 expect player.Position.Z ~ 20 0.05        # back along the same line
-expect player.Velocity.X ~ -4.3 0.05     # backing up (FaceCamera: the body keeps its back to the view; BackpedalSpeed)
+expect player.Velocity.X < -3            # turned round and setting off back (it backed up at 4.3 with its back to the view)
+expect player.Facing.X < -0.99
 release all
 stop
 

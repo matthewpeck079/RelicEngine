@@ -67,6 +67,18 @@ public sealed unsafe class FullBody
         int f = (int)(t / FrameTime) % curve.Length;
         return curve[f < 0 ? f + curve.Length : f];
     }
+
+    /// <summary>How fast a stepping clip carries the body at time t (s) into it, as made (m/s): a side-step by its moment
+    /// (SideStepSpeed), a walk at its planted toes' steady pace; walk_back, until the model has it, is the walk played
+    /// backwards (StepClip). -1 without the clip.</summary>
+    public float StepPace(string clip, float t)
+    {
+        if (clip is "strafe_left" or "strafe_right") return SideStepSpeed(clip == "strafe_left", t);
+        return d.Clips.TryGetValue(StepClip(clip).Name, out int a) && d.Made[a] > 0f ? d.Made[a] : -1f;
+    }
+
+    /// <summary>The clip a step plays and which way in time: walk_back on a model without it is the walk backwards.</summary>
+    (string Name, float Way) StepClip(string clip) => clip == "walk_back" && !d.Clips.ContainsKey(clip) ? ("walk", -1f) : (clip, 1f);
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
     const float JumpPushOff = 5f / 24f;               // jump_start's feet leave the ground at its frame 5 (24 fps)
     const float LandWeight = 0.3f, LandTime = 0.5f;   // all of the landing clip is a deep squat: a little of it, briefly
@@ -762,6 +774,7 @@ public sealed unsafe class FullBody
     Vector3 toeLocal;
     float toeSlide, toeSlideAvg, slideSum; int slideN, slideFrame = -1;
     float startSlide, stopSlide, startSlideM, stopSlideM;
+    float toeSlideRecent;   // ...and over about the last 10 planted frames (a running mean), for a steady move's own slide
     int slideIn, stopTail;   // 1 starting, 2 stopping, 0 neither
     readonly (float Sum, int N)[] slideRun = new (float, int)[3];
     readonly Dictionary<int, Vector3> toeWas = new();   // each toe's place last frame, while it was down (world)
@@ -788,6 +801,7 @@ public sealed unsafe class FullBody
         {
             toeSlide = least / RelicEngine.Core.Clock.Delta;
             slideSum += toeSlide; toeSlideAvg = slideSum / ++slideN;
+            toeSlideRecent += (toeSlide - toeSlideRecent) * 0.1f;
             if (slideIn != 0)
             {
                 var (sum, count) = slideRun[slideIn] = (slideRun[slideIn].Sum + toeSlide, slideRun[slideIn].N + 1);
@@ -831,7 +845,7 @@ public sealed unsafe class FullBody
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
     /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
     public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
-                     float sinceShot = 10f, (bool Left, float T)? sideStep = null)
+                     float sinceShot = 10f, (string Clip, float T, float W)? step = null)
     {
         if (grounded != wasGrounded)
         {
@@ -842,8 +856,9 @@ public sealed unsafe class FullBody
             landT = grounded ? 0f : -1f;
             wasGrounded = grounded;
         }
-        // (a side-step is its own mode: starting and stopping one cross-fades)
-        Begin((grounded ? (sideStep is { } ss ? (ss.Left ? "step_left" : "step_right") : "ground") : "air") + (aim != null ? "+" + hold : ""));
+        // (a step is its own mode: starting, stopping and changing one cross-fades)
+        if (step is { } sc && !d.Clips.ContainsKey(StepClip(sc.Clip).Name)) step = null;
+        Begin((grounded ? (step is { } ss ? "step:" + ss.Clip : "ground") : "air") + (aim != null ? "+" + hold : ""));
         if (!grounded)
         {
             airT += dt;
@@ -854,12 +869,16 @@ public sealed unsafe class FullBody
         else
         {
             bool gun = aim != null && d.Clips.ContainsKey("rifle_aim");
-            // Side-stepping along cover: the side-step clip as made at the time the slide has reached in it (the slide
-            // moves him by the clip's own travel: SideStepSpeed), so its planted foot stays put.
-            if (sideStep is { } st && d.Clips.ContainsKey(st.Left ? "strafe_left" : "strafe_right"))
+            // Stepping (side-stepping along cover; walking, backing up or side-stepping while aiming): the clip as made at
+            // the time the body's travel has reached in it (he's moved by the clip's own pace: StepPace), so its planted
+            // foot stays put; setting off and stopping, eased from and into the stance by W.
+            if (step is { } st)
             {
-                Add(st.Left ? "strafe_left" : "strafe_right", st.T, true, 1f);
-                clip = st.Left ? "strafe_left" : "strafe_right";
+                var (name, way) = StepClip(st.Clip);
+                Add(name, st.T * way, true, st.W);
+                idleT += dt;
+                if (st.W < 1f) Add(gun ? GunGait[0].Name : PlayerGait[0].Name, idleT, true, 1f - st.W);
+                clip = st.Clip;
             }
             else Gait(gun ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
             if (landT >= 0f && landT < LandTime)

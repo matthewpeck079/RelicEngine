@@ -20,7 +20,7 @@ public sealed partial class Player
     float coverStepT;                 // how far into the side-step clip the slide is (s)
     bool coverStepLeft, coverStepping;
     /// <summary>Side-stepping along cover this step: which way (his left?) and how far into the clip (FullBody.Draw).</summary>
-    (bool Left, float T)? CoverSideStep => InCover && coverStepping ? (coverStepLeft, coverStepT) : null;
+    (string Clip, float T, float W)? CoverSideStep => InCover && coverStepping ? (coverStepLeft ? "strafe_left" : "strafe_right", coverStepT, 1f) : null;
 
     /// <summary>Planted against cover (Roblox InCover).</summary>
     public bool InCover => cover != null;

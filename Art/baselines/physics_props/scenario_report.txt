@@ -13,7 +13,7 @@ Scenario physics_props.txt
     53    0.883s  line 13  wait 2.5                           player at 36.00 0.00 63.20, Grounded
    203    3.383s  line 14  release all                        player at 40.00 0.00 63.20, Grounded
    203    3.383s  line 15  stop push, push                    player at 40.00 0.00 63.20, Grounded
-       strip push.png: 7 rows x 8, worst one-frame flash 0.0
+       strip push.png: 7 rows x 8, worst one-frame flash -0.1
        trace push.csv: 151 frames. Grounded 2.52s
        peak 0.00 m above the start, airborne 0.00s, moved 3.99 m across, top speed 4.07 m/s, ended 0 m up
    203    3.383s  line 16  get game.props.FarthestMoved = 3.5443 player at 40.00 0.00 63.20, Grounded

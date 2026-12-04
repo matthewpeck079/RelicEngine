@@ -290,12 +290,9 @@ public static class GameSettings
     public static float ClimbCameraExtraDistance = 0.71f;
     public static float CameraFollowSharpness = 20f;    // how tightly the view follows sideways (lower = more lag; 12 felt floaty)
     public static float CameraFollowSharpnessUp = 9f;   // ...and up and down (4.5 left the view drifting after every step and jump)
-    public static bool FaceCamera = true;               // the camera stays behind you: the mouse turns it and the body steps round to keep its back to it (false: you face where you run)
-    public static float StrafeSpeed = 5.2f;             // FaceCamera: moving sideways to the view (straight ahead runs; in between eases from one to the other)...
-    public static float BackpedalSpeed = 4.3f;          // ...and backing toward it (lower felt sluggish next to the 5.6 jog)
-    public static float FaceCameraTwist = 0.5f;         // radians the body may twist into the way it's moving (about 29 degrees)
-    public static float CameraAutoTurn = 1.1f;          // radians/s the view swings in behind you while running (only with FaceCamera off)
-    public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse
+    // (The mouse alone steers the view; not aiming, you turn and run where you press, like GTA. The body locked with its
+    // back to the camera, strafing at 5.2 and backing up at 4.3 on the forward jog, went at the user's choice.)
+    public static float CameraAutoTurnDelay = 1.2f;     // hanging: seconds after you last moved the mouse before the view squares up
     public static float CameraSprintPullBack = 0.7f;    // meters further back while sprinting
     public static float CameraLookAhead = 0.08f;        // the view leads this many seconds of your running speed (0.14 drifted)...
     public static float CameraLookAheadMax = 0.7f;      // ...at most this far (m)...
@@ -322,7 +319,7 @@ public static class GameSettings
     public static float CameraCollisionPadding = 0.25f;
 
     // ---------- Aiming & shooting (per-weapon numbers live in Weapons.cs) ----------
-    public static float AimMoveSpeed = 1.15f;           // the mocap walk's own pace (FullBody.GunGait); 2.6 was a run's
+    public static float AimMoveSpeed = 1.15f;           // aiming, without the full-skeleton body (with it, each direction's clip sets the pace: Player.AimStepPace); 2.6 was a run's
     public static float AimTurnSharpness = 25f;
     public static float AimBlendSharpness = 12f;
     public static float AimCameraDistance = 2f;         // the Roblox aim shot: 5.6 studs back...
