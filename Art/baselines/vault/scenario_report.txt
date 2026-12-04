@@ -35,7 +35,7 @@ Scenario vault.txt
    202    3.367s  line 41  release all                        player at 16.00 0.60 120.46, Grounded
    202    3.367s  line 42  wait 0.3                           player at 16.00 0.60 120.46, Grounded
    220    3.667s  line 43  stop walk_clamber, walk_clamber    player at 16.00 0.60 120.62, Grounded
-       strip walk_clamber.png: 4 rows x 8, worst one-frame flash -0.8
+       strip walk_clamber.png: 4 rows x 8, worst one-frame flash -1.2
        trace walk_clamber.csv: 59 frames. Grounded 0.12s -> Vaulting 0.55s -> Grounded 0.32s
        peak 0.60 m above the start, airborne 0.00s, moved 0.97 m across, top speed 3.88 m/s, ended +0.60 m up
    220    3.667s  line 44  shot walk_clamber_top              player at 16.00 0.60 120.62, Grounded
@@ -56,7 +56,7 @@ Scenario vault.txt
    379    6.317s  line 62  release all                        player at -0.00 1.00 120.46, Grounded
    379    6.317s  line 63  wait 0.3                           player at -0.00 1.00 120.46, Grounded
    397    6.617s  line 64  stop log                           player at -0.00 1.00 120.62, Grounded
-       strip log.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 1.2
+       strip log.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 1.9
    397    6.617s  line 65  PASS player.Position.Y ~ 1         player at -0.00 1.00 120.62, Grounded
    397    6.617s  line 66  shot log_top                       player at -0.00 1.00 120.62, Grounded
 
