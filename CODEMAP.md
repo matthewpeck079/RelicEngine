@@ -454,9 +454,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
 - used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
 
-### Game/FullBody.cs (1036 lines)
+### Game/FullBody.cs (1095 lines)
 - class **Model3**
-- methods: readonly, Unstep, For, Draw, DrawClip, DrawPosed, Fists
+- methods: readonly, SideStepSpeed, Unstep, For, Draw, DrawClip, DrawPosed, Fists
 - settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
 
 ### Game/GameActions.cs (70 lines)
@@ -606,7 +606,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: AimMoveSpeed, AimTurnSharpness, AirControl, AirDrag, ApexBand, ApexFloat, BackpedalSpeed, CharacterRim, ClimbUpInset, ClimbUpTime, CoyoteTime, DamageFlashTime, FaceCamera, FaceCameraTwist, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (70)
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (46)
 
-### Game/PlayerCover.cs (146 lines)
+### Game/PlayerCover.cs (166 lines)
 - class **Player**: Cover, ported from the Roblox game's CoverController: walk up to something waist- to chest-high and press C.
 - methods: DrawUi
 - settings: AimTurnSharpness, CoverExitHold, CoverMaxTop, CoverMinTop, CoverReach, CoverSlideSpeed, CoverStandOff, TurnSharpness
