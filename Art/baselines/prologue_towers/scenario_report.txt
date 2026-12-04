@@ -71,11 +71,11 @@ Scenario prologue_towers.txt
   3425   57.083s  line 74  camera 0 -0.2 5                    player at 57.00 11.31 25.00, Grounded
   3445   57.417s  line 75  wait 4                             player at 57.00 11.31 25.00, Grounded
   3685   61.417s  line 76  shot split_east                    player at 57.00 11.31 25.00, Grounded
-  3685   61.417s  line 77  at 27 2 55                         player at 27.00 2.00 55.00, Airborne
-  3686   61.433s  line 78  face 0 -1                          player at 27.00 2.23 55.00, Grounded
-  3686   61.433s  line 79  camera 0 -0.2 5                    player at 27.00 2.23 55.00, Grounded
-  3706   61.767s  line 80  wait 4                             player at 27.00 2.23 55.00, Grounded
-  3946   65.767s  line 81  shot split_north                   player at 27.00 2.23 55.00, Grounded
+  3685   61.417s  line 77  at 27 2 50                         player at 27.00 2.00 50.00, Airborne
+  3686   61.433s  line 78  face 0 -1                          player at 27.00 2.00 50.00, Airborne
+  3686   61.433s  line 79  camera 0 -0.2 5                    player at 27.00 2.00 50.00, Airborne
+  3706   61.767s  line 80  wait 4                             player at 27.00 1.87 50.00, Grounded
+  3946   65.767s  line 81  shot split_north                   player at 27.00 1.87 50.00, Grounded
   3946   65.767s  line 82  at -3 2 25                         player at -3.00 2.00 25.00, Airborne
   3947   65.783s  line 83  face 1 0                           player at -3.00 2.00 25.00, Airborne
   3947   65.783s  line 84  camera 0 -0.2 5                    player at -3.00 2.00 25.00, Airborne

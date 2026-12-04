@@ -132,14 +132,14 @@ Scenario vault_clamber.txt
   1036   17.267s  line 130 release all                        player at 87.50 0.00 27.65, Grounded
   1036   17.267s  line 131 wait 0.3                           player at 87.50 0.00 27.65, Grounded
   1054   17.567s  line 132 stop too_high_side, too_high       player at 87.50 0.00 27.65, Grounded
-       strip too_high_side.png: 7 rows x 8, worst one-frame flash -2.1
+       strip too_high_side.png: 7 rows x 8, worst one-frame flash 48.4
        trace too_high.csv: 109 frames. Grounded 0.98s -> Airborne 0.52s -> Grounded 0.32s
        peak 1.11 m above the start, airborne 0.52s, moved 5.65 m across, top speed 12.38 m/s, ended 0 m up
   1054   17.567s  line 133 at 87.5 0.05 22                    player at 87.50 0.05 22.00, Airborne
   1055   17.583s  line 134 face 0 1                           player at 87.50 0.05 22.00, Airborne
   1055   17.583s  line 135 camera 0 0.3 6                     player at 87.50 0.05 22.00, Airborne
   1075   17.917s  line 136 PASS waituntil player.State == Grounded: 0 frames player at 87.50 0.00 22.00, Grounded
-  1075   17.917s  line 137 record too_high_behind every 2: cropped round the player (169x211 px) player at 87.50 0.00 22.00, Grounded
+  1075   17.917s  line 137 record too_high_behind every 2: cropped round the player (169x212 px) player at 87.50 0.00 22.00, Grounded
   1075   17.917s  line 138 hold forward run                   player at 87.50 0.00 22.00, Grounded
   1134   18.900s  line 139 PASS waituntil player.Position.Z > 26.8: 58 frames player at 87.50 0.00 26.83, Grounded
   1134   18.900s  line 140 press jump                         player at 87.50 0.00 26.83, Grounded
@@ -150,7 +150,7 @@ Scenario vault_clamber.txt
   1166   19.433s  line 145 release all                        player at 87.50 0.00 27.65, Grounded
   1166   19.433s  line 146 wait 0.3                           player at 87.50 0.00 27.65, Grounded
   1184   19.733s  line 147 stop too_high_behind               player at 87.50 0.00 27.65, Grounded
-       strip too_high_behind.png: 7 rows x 8, worst one-frame flash -0.4
+       strip too_high_behind.png: 7 rows x 8, worst one-frame flash 1.4
   1184   19.733s  line 151 at -13 3.05 115                    player at -13.00 3.05 115.00, Airborne
   1185   19.750s  line 152 face 0 1                           player at -13.00 3.05 115.00, Airborne
   1185   19.750s  line 153 camera 90 0.1 6                    player at -13.00 3.05 115.00, Airborne
