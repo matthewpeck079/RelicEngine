@@ -350,7 +350,11 @@ public sealed unsafe class FullBody
         Add(gait[0].Name, idleT, true, w[0]);
         for (int i = 1; i < gait.Length; i++)
             if (d.Clips.TryGetValue(gait[i].Name, out int a)) Add(gait[i].Name, phase * Length(a), true, w[i]);
-        clip = gait[w[hi] >= 0.5f ? hi : hi - 1].Name;
+        // The body answers the stick at once (standing to a 6 m/s jog in 0.08 s), which snapped the legs from standing
+        // to full stride in four frames, and back on a stop: a change of gait eases across like any change of motion.
+        string now = gait[w[hi] >= 0.5f ? hi : hi - 1].Name;
+        if (now != clip && clip != "") { Array.Copy(lastT, fromT, lastT.Length); Array.Copy(lastR, fromR, lastR.Length); fadeT = 0f; }
+        clip = now;
     }
 
     /// <summary>The blend becomes the pose (cross-faded from the last one if the clip just changed); draw it.</summary>

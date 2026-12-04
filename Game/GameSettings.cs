@@ -102,7 +102,7 @@ public static class GameSettings
     // Roblox port: 1 stud = 1/2.8 m (the Roblox avatar is 5 studs = 1.8 m).
     public static float WalkSpeed = 6.07f;           // the normal pace: a jog, 17 studs/s in the Roblox game
     public static float SlowWalkSpeed = 1.79f;       // Ctrl toggles a careful walk (the Roblox walk, 5 studs/s)
-    public static float TapDistance = 3.57f;         // a tap of a move key carries you at least this far (10 studs), never over an edge...
+    public static float TapDistance = 0f;            // off. Above 0, a tap of a move key carries you at least this far, never over an edge (the Roblox game: 3.57 m; here a 0.1 s tap then ran 3.9 m: no small steps)...
     public static float TapTime = 1.5f;              // ...given up after this long (something in the way)
     public static float RunSpeed = 7.8f;             // Shift: sprint
     public static float GroundAcceleration = 60f;      // speeding up (30 and 40 felt sluggish and heavy off the mark)
