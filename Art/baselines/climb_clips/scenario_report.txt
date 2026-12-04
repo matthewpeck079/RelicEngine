@@ -107,7 +107,7 @@ Scenario climb_clips.txt
   1278   21.300s  line 111 get player.full.handSlideMax = 0.659 player at 37.40 2.59 9.08, OnPole
   1278   21.300s  line 112 get player.full.handSlideUpAvg = 0.0614 player at 37.40 2.59 9.08, OnPole
   1278   21.300s  line 113 stop pipe_open_hands               player at 37.40 2.59 9.08, OnPole
-       strip pipe_open_hands.png: 15 rows x 4, worst one-frame flash -1.0
+       strip pipe_open_hands.png: 15 rows x 4, worst one-frame flash 0.4
   1278   21.300s  line 114 camera 0                           player at 37.40 2.59 9.08, OnPole
   1298   21.633s  line 115 release all                        player at 37.40 2.66 9.08, OnPole
   1298   21.633s  line 116 wait 0.2                           player at 37.40 2.66 9.08, OnPole

@@ -505,7 +505,8 @@ public sealed partial class GameScene : Scene
             camera.CoverTarget = player.InCover && !player.IsAiming ? 1f : 0f;
             camera.ClimbTarget = climbing && !player.IsAiming ? 1f : 0f;
             camera.WallTurn = ScriptCamera == null && player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen;
-            camera.WallTurnDelay = GameSettings.CameraWallTurnDelay; camera.WallTurnRate = GameSettings.CameraWallTurnRate;
+            camera.PlayerVelocity = player.Velocity; camera.LeanMost = GameSettings.CameraCloseLean; camera.RiseMost = GameSettings.CameraCloseRise;
+            camera.WallTurnDelay = GameSettings.CameraWallTurnDelay; camera.WallTurnRate = GameSettings.CameraWallTurnRate; camera.WallTurnAhead = GameSettings.CameraWallTurnAhead;
             camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
             MeasureCloseView(player.RenderPosition(alpha));
             Vector3 f = camera.Forward;

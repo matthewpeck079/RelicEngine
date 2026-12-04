@@ -1081,6 +1081,48 @@ public static class SelfTest
             editor = app.CurrentScene as EditorScene;
             if (editor == null) yield break;
         }
+
+        // ================================================================ the camera never changes what happens in play
+        // The same fight twice, from the same seed and the same input: he stands in the combat range's corner with the
+        // guards shooting at him, looks their way (the same yaw and pitch both times) and lobs a grenade. Once the view is
+        // at its usual distance, pressed into the wall at his back (pulled in, rising and leaning over his head); once it's
+        // asked in close (0.6 m), so no wall holds it. The throw goes by the view's yaw and pitch, so it must land in the
+        // same place to the micrometre, and the guards, his health and the game's dice must come out the same: where the
+        // view sits only changes the picture. (Its turn round him is off here: that changes the yaw, which steers him by
+        // design.) Putting back the bug this guards (aim by the leaned picture, or one ulp off in it) fails it.
+        report.Add("");
+        report.Add("The camera never changes what happens in play:");
+        var outcomes = new List<string>();
+        var views = new List<(Vector3 At, float PulledIn)>();
+        float turnDelayWas = GameSettings.CameraWallTurnDelay;
+        GameSettings.CameraWallTurnDelay = 1e6f;
+        foreach (int shot in new[] { 0, 1 })
+        {
+            Clock.Reseed(4242);
+            app.ChangeScene(() => new GameScene("test_level.json"));
+            yield return 30;
+            if (app.CurrentScene is not GameScene fight || fight.TestPlayer is not Player fighter) { Check("The fight level plays", false); yield break; }
+            fighter.TeleportTo(new Vector3(-61f, 0.05f, -24f));
+            fighter.FaceDirection(Vector3.Normalize(new Vector3(-1f, 0f, 1f)));
+            fight.TestCamera.Yaw = MathF.PI / 2f;   // looking west, at the guards: the view behind him is east, into the wall
+            fight.TestCamera.Pitch = 0.2f;
+            if (shot == 1) fight.TestCamera.Distance = 0.6f;
+            float mostIn = 0f;
+            for (int i = 0; i < 24; i++) { yield return 10; mostIn = MathF.Max(mostIn, fight.TestCamera.PulledIn); }
+            Input.FakePress(GameActions.Grenade);
+            yield return 40;
+            string lob = fight.Entities.OfType<Grenade>().Select(g => $"{g.Position.X:0.000000} {g.Position.Y:0.000000} {g.Position.Z:0.000000}").FirstOrDefault() ?? "none";
+            for (int i = 0; i < 24; i++) { yield return 10; mostIn = MathF.Max(mostIn, fight.TestCamera.PulledIn); }
+            var guards = fight.Entities.OfType<Enemy>().Select(e => $"{e.Position.X:0.0000} {e.Position.Y:0.0000} {e.Position.Z:0.0000}");
+            outcomes.Add($"grenade at {lob}; guards {string.Join(", ", guards)}; health {fighter.Health:0.00}; next die {Clock.Random.Next()}");
+            views.Add((fight.TestCamera.Camera.Position, mostIn));
+        }
+        GameSettings.CameraWallTurnDelay = turnDelayWas;
+        Check("...the two views were really different (one pressed into the wall at his back, one asked in close)",
+              views[0].PulledIn > 1.5f && views[1].PulledIn < 0.1f,
+              $"{Vector3.Distance(views[0].At, views[1].At):0.0} m apart, pulled in at most {views[0].PulledIn:0.00} and {views[1].PulledIn:0.00} m");
+        Check("...and the fight came out the same: his grenade, the guards, his health, the dice", outcomes[0] == outcomes[1] && outcomes[0].Contains("health 100.00") == false,
+              outcomes[0] == outcomes[1] ? outcomes[0] : $"{outcomes[0]}  vs  {outcomes[1]}");
     }
 
     static PlayerShooting? gunFor(GameScene g) => g.TestShooting;
