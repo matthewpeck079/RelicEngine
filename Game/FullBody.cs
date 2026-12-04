@@ -46,7 +46,7 @@ public sealed unsafe class FullBody
         public (int Index1, int Middle1, int Pinky1)[] Knuckles = new (int, int, int)[2];   // [0] left, [1] right
         public float[] Limit = null!;   // how far each joint may turn from its rest pose (degrees; see JointLimit)
         public bool[] InIndex1 = null!, InIndex2 = null!;
-        public int Spine1 = -1, Spine2 = -1, Chest = -1, Neck = -1, MiddleR = -1;
+        public int Spine1 = -1, Spine2 = -1, Chest = -1, Neck = -1, Head = -1, MiddleR = -1;
         // The guns' places in the hands, fitted for the Roblox game (Art/build_roblox_body.py): a bone under the hand
         // whose frame is the gun's own (GunModels' gun space). -1 on a model without them (the crew).
         public int GunR = -1, GunL = -1, GunP = -1;   // the AK in the right hand, the AK in the left, the CZ in the right
@@ -126,7 +126,7 @@ public sealed unsafe class FullBody
         d.FistR = index.Where(kv => kv.Key == "DEF-hand.R" || kv.Key.StartsWith("DEF-f_") && kv.Key.EndsWith(".R")).Select(kv => kv.Value).ToArray();
         d.FistL = index.Where(kv => kv.Key == "DEF-hand.L" || kv.Key.StartsWith("DEF-f_") && kv.Key.EndsWith(".L")).Select(kv => kv.Value).ToArray();
         d.Spine1 = index["DEF-spine.001"]; d.Chest = index.GetValueOrDefault("DEF-spine.003", d.Spine1);
-        d.Spine2 = index.GetValueOrDefault("DEF-spine.002", -1); d.Neck = index.GetValueOrDefault("DEF-neck", -1);
+        d.Spine2 = index.GetValueOrDefault("DEF-spine.002", -1); d.Neck = index.GetValueOrDefault("DEF-neck", -1); d.Head = index.GetValueOrDefault("DEF-head", -1);
         int gi = 0;
         foreach (var (gun, hand) in new[] { ("gun_rifle.R", "DEF-hand.R"), ("gun_rifle.L", "DEF-hand.L"), ("gun_pistol.R", "DEF-hand.R") })
         {
@@ -243,7 +243,7 @@ public sealed unsafe class FullBody
     float phase, idleT, loopT, airT, landT = -1f;
     bool wasGrounded = true, jumped;
     string clip = "";
-    float hipsY;
+    float hipsY, headPitch, headSide;
     internal string Clip => clip;
     internal string Layer => layer;
     internal string MaxAt => maxAt;
@@ -596,6 +596,12 @@ public sealed unsafe class FullBody
         Wrists(apply: true);
         for (int b = 0; b < d.Bones; b++) d.Pose[b] = new Transform { Translation = lastT[b], Rotation = lastR[b], Scale = Vector3.One };
         hipsY = lastT[d.Hips].Y;
+        if (d.Head >= 0)
+        {   // scenarios: player.full.headPitch / headSide, the head bone's lean forward / sideways (degrees; the model faces +Z)
+            Vector3 up = Vector3.Transform(Vector3.UnitY, lastR[d.Head]);
+            headPitch = MathF.Atan2(up.Z, up.Y) * 180f / MathF.PI;
+            headSide = MathF.Atan2(up.X, up.Y) * 180f / MathF.PI;
+        }
         lastFeet = feet; lastYaw = yaw;
         MeasureToeSlide();
         UpdateModelAnimation(d.Model, d.Blended, 0);
@@ -698,13 +704,35 @@ public sealed unsafe class FullBody
         // it (after every limit), and gripTurn, how far it is turned off that (degrees)
         if (heldBone == d.GunR && d.GunR >= 0)
         {
-            var fit = d.GunInHand[1];
-            Quaternion want = Quaternion.Normalize(lastR[d.GunR] * Quaternion.Inverse(fit.Q));
-            gripErr = Vector3.Distance(lastT[d.HandL], lastT[d.GunR] - Vector3.Transform(fit.T, want));
-            Quaternion off = want * Quaternion.Inverse(lastR[d.HandL]);
+            // (against where ShoulderFitted put it: fit23's hand, slid to the handguard's middle and turned on its palm)
+            gripErr = Vector3.Distance(lastT[d.HandL], supportWant.Wrist);
+            Quaternion off = supportWant.Rot * Quaternion.Inverse(lastR[d.HandL]);
             gripTurn = 2f * MathF.Acos(Math.Clamp(MathF.Abs(off.W), 0f, 1f)) * 180f / MathF.PI;
+            // scenarios: which way each palm faces on the AK (its plane: wrist, index and pinky knuckles; mirrored
+            // for the left hand), against the gun's up and left. A support hand cups the handguard from below:
+            // palmUpL near 1. The right hand closes round the grip from its right: palmLeftR near 1.
+            Vector3 up = Vector3.Transform(Vector3.UnitY, lastR[d.GunR]), left = Vector3.Transform(Vector3.UnitX, lastR[d.GunR]);
+            Vector3 Palm(int hand, int side)
+            {
+                var k = d.Knuckles[side];
+                if (k.Index1 < 0 || k.Pinky1 < 0) return Vector3.Zero;
+                Vector3 n = Vector3.Cross(lastT[k.Index1] - lastT[hand], lastT[k.Pinky1] - lastT[hand]) * (side == 1 ? 1f : -1f);
+                return n.LengthSquared() > 1e-12f ? Vector3.Normalize(n) : Vector3.Zero;
+            }
+            Vector3 pl = Palm(d.HandL, 0), pr = Palm(d.HandR, 1);
+            palmUpL = Vector3.Dot(pl, up); palmLeftL = Vector3.Dot(pl, left);
+            palmUpR = Vector3.Dot(pr, up); palmLeftR = Vector3.Dot(pr, left);
+            // ...where the support knuckles sit along the gun (m from its back end: the handguard is 0.50-0.66), and
+            // how far the left wrist bends (forearm against the hand's line to its middle knuckle, degrees)
+            if (d.FistL.Length > 0)
+                supportAlong = Vector3.Dot(Mean(d.FistL) - lastT[d.GunR], Vector3.Transform(Vector3.UnitZ, lastR[d.GunR]));
+            int midL = d.Knuckles[0].Middle1, foreL = d.ForearmHand[0].Forearm;
+            if (midL >= 0 && foreL >= 0)
+                wristBendL = MathF.Acos(Math.Clamp(Vector3.Dot(Vector3.Normalize(lastT[d.HandL] - lastT[foreL]),
+                    Vector3.Normalize(lastT[midL] - lastT[d.HandL])), -1f, 1f)) * 180f / MathF.PI;
         }
     }
+    float palmUpL, palmLeftL, palmUpR, palmLeftR, supportAlong, wristBendL;
 
     int heldBone = -1;   // the gun bone holding the gun this frame (fitted models), or -1
     float gripErr, gripTurn, reachShortL, reachShortR;   // scenarios: how far each wrist stopped short of where the fit wants it (m)
@@ -743,17 +771,41 @@ public sealed unsafe class FullBody
         {
             Quaternion handRot = Quaternion.Normalize(gun * Quaternion.Inverse(fit.Q));
             Vector3 wrist = back - Vector3.Transform(fit.T, handRot);
-            // The left elbow goes where the forearm runs straight into the hand (where its knuckles point back from
-            // the wrist): under the handguard its own way, so the wrist hardly bends (the fixed pole bent it 49 degrees
-            // sideways, past its range, and the limit turned the hand off the gun).
+            // The gun slid back through the support hand (the user: "move the gun to fit his hand better"): fit23 and
+            // the stance clip cup it at the very back of the handguard against the magazine (0.53 m from the butt),
+            // close to the body, so the left arm folded with its elbow straight under the hand and the wrist bent
+            // hard back. Its palm sits under the handguard's middle instead (0.58 m), turned as the fit turns it.
+            if (hand == d.HandL) wrist += along * SupportSlide;
+            // The support elbow hangs down and out under the gun, and the hand turns about its palm (which faces the
+            // gun's up, as fit23 and the stance clip have it: palm up under the handguard) until its line runs on
+            // from the forearm, the knuckles kept where they cup the handguard. fit23 lays the hand straight across
+            // the gun; held that way the wrist is only straight with the elbow out at shoulder height and the forearm
+            // flat across the chest, which read as the hand on backwards.
             int mid = d.Knuckles[hand == d.HandL ? 0 : 1].Middle1;
-            Vector3 elbowTo = pole;
-            if (hand == d.HandL && mid >= 0)
+            if (hand == d.HandL && mid >= 0 && d.FistL.Length > 0)
             {
-                Vector3 len = Vector3.Normalize(Vector3.Transform(d.BindPos[mid] - d.BindPos[hand], handRot * Quaternion.Inverse(d.BindRot[hand])));
-                elbowTo = wrist - len * Vector3.Distance(lastT[fore], lastT[hand]) - lastT[upper];
+                Vector3 palm = Vector3.Transform(Vector3.UnitY, gun);
+                Vector3 fistBind = Vector3.Zero;
+                foreach (int k in d.FistL) fistBind += d.BindPos[k] / d.FistL.Length;
+                Quaternion fitRot = handRot;
+                Vector3 FistOff(Quaternion r) => Vector3.Transform(fistBind - d.BindPos[hand], r * Quaternion.Inverse(d.BindRot[hand]));
+                Vector3 knuckles = wrist + FistOff(fitRot);
+                Vector3 OnPalm(Vector3 v) { v -= palm * Vector3.Dot(v, palm); return v.LengthSquared() > 1e-10f ? Vector3.Normalize(v) : Vector3.Zero; }
+                Vector3 line0 = OnPalm(Vector3.Transform(d.BindPos[mid] - d.BindPos[hand], fitRot * Quaternion.Inverse(d.BindRot[hand])));
+                for (int it = 0; it < 3; it++)
+                {
+                    Reach(upper, fore, hand, wrist, pole);
+                    Vector3 forearm = OnPalm(wrist - lastT[fore]);
+                    if (line0 == Vector3.Zero || forearm == Vector3.Zero) break;
+                    float yaw = MathF.Atan2(Vector3.Dot(Vector3.Cross(line0, forearm), palm), Vector3.Dot(line0, forearm));
+                    yaw = Math.Clamp(yaw, -SupportTurnMost, SupportTurnMost);
+                    handRot = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(palm, yaw) * fitRot);
+                    wrist = knuckles - FistOff(handRot);
+                    supportTurn = yaw * 180f / MathF.PI;
+                }
             }
-            Reach(upper, fore, hand, wrist, elbowTo);
+            supportWant = hand == d.HandL ? (wrist, handRot) : supportWant;
+            Reach(upper, fore, hand, wrist, pole);
             if (hand == d.HandL) reachShortL = Vector3.Distance(lastT[hand], wrist); else reachShortR = Vector3.Distance(lastT[hand], wrist);
             // The forearm rolls the hand over (pronation): all of the hand's roll about the forearm goes into it, so the
             // wrist only bends (a wrist rolled past its range was cut back and turned the hand off the gun).
@@ -769,6 +821,11 @@ public sealed unsafe class FullBody
             Turn(hand, Quaternion.Normalize(handRot * Quaternion.Inverse(lastR[hand])), lastT[hand]);
         }
     }
+
+    public static float SupportSlide = 0.052f;   // m the support hand sits further forward on the AK than fit23 (see ShoulderFitted)
+    const float SupportTurnMost = 70f * MathF.PI / 180f;   // the most the support hand turns about its palm off fit23's
+    (Vector3 Wrist, Quaternion Rot) supportWant;   // where ShoulderFitted wants the left hand (gripErr / gripTurn measure it)
+    float supportTurn;   // scenarios: player.full.supportTurn, how far the support hand turned about its palm off fit23's (degrees)
 
     static Vector3 Flat(Vector3 v, Vector3 fallback)
     {

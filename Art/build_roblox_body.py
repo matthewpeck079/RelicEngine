@@ -34,9 +34,9 @@ UAL = next(os.path.join(d, f) for d, _, fs in os.walk(os.path.join(MOCAP, "quate
            for f in fs if f == "AnimationLibrary_Godot_Standard.glb")
 RIFLE_SRC = os.path.join(MOCAP, "mesh2motion", "rifle-idle.glb")
 S = 2.7277                      # studs per metre on this body (the Roblox game's: 5.07 studs tall)
-AK = dict(blend=os.path.join(SRC, "ak2", "out", "akm.blend"), scale=0.855,
+AK = dict(blend=os.path.join(SRC, "ak2", "out", "akm.blend"), swap=os.path.join(SRC, "ak2", "swap_akm.lua"), scale=0.855,
           parts={"ak_body": ["AK_Steel", "AK_Wood", "AK_Grip"], "ak_mag": ["Magazine"], "ak_bolt": ["Slide"]})
-CZ = dict(blend=os.path.join(SRC, "cz", "out", "cz75.blend"), scale=0.62,
+CZ = dict(blend=os.path.join(SRC, "cz", "out", "cz75.blend"), swap=os.path.join(SRC, "cz", "swap_cz.lua"), scale=0.62,
           parts={"pistol_frame": ["CZ_Frame", "Grips", "Hammer", "SlideStop"], "pistol_mag": ["Magazine"], "pistol_slide": ["Slide"]})
 A = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))   # gun model (Blender) -> Frame coords: (x, -z, y)
 G = Matrix.Diagonal((-1, 1, -1, 1))   # Frame (Roblox: -Z forward, X right) -> gun space (+Z forward, X left)
@@ -71,7 +71,18 @@ def load_gun(gun):
     with bpy.data.libraries.load(gun["blend"]) as (src, dst):
         dst.objects = [n for ps in gun["parts"].values() for n in ps]
     for o in dst.objects: bpy.context.scene.collection.objects.link(o)
-    return {o.name: o for o in dst.objects}
+    objs = {o.name: o for o in dst.objects}
+    # Each part's colour as the Roblox game set it (swap_*.lua, Color3.fromRGB: sRGB), not the blend's own (the CZ's
+    # slide came out 60 grey where the game had 32). Stored linear here; display_colours turns it back to that sRGB.
+    import re
+    lua = open(gun["swap"]).read()
+    lin = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    for name, r, g, b in re.findall(r"(\w+)\s*=\s*\{\s*Vector3[^{}]*?Color3\.fromRGB\((\d+),\s*(\d+),\s*(\d+)\)", lua):
+        o = objs.get(name)
+        if not o or not o.active_material: continue
+        bsdf = next(n for n in o.active_material.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        bsdf.inputs["Base Color"].default_value = (lin(int(r) / 255), lin(int(g) / 255), lin(int(b) / 255), 1)
+    return objs
 
 def frame_points(objs, gun, names):
     """Every vertex of these parts in the gun's Frame coords (studs)."""
@@ -252,25 +263,153 @@ def rifle_poses(rig):
 
 def seat_face(meshes):
     """The eyes and brows (Explorer_Face, one material each) are flat pieces in front of a curved face: at the sides
-    of the head they stood 1-2 cm proud and floated off it in profile. Slide each piece straight back (+Y: the body
-    faces -Y) until its back is 1 mm off the skin under its middle."""
+    of the head they stood 1-2 cm proud and floated off it in profile. Press every vertex straight back (+Y: the body
+    faces -Y) onto the skin under it, keeping the piece's thickness, its back 1 mm inside the skin: each piece bends
+    round the face and stands only ~4 mm proud, from any side (a rigid slide still left the outer ends 1 cm out)."""
     from mathutils.bvhtree import BVHTree
     face = next((o for o in meshes if o.name == "Explorer_Face"), None)
     skin = next((o for o in meshes if o.name == "Explorer_Skin"), None)
     if not face or not skin: return
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(face.data)   # a box's flat front would cut through the curved face between its ends
+    for _ in range(4):   # halve the long edges (> 6 mm) until none are left
+        long = [e for e in bm.edges if e.calc_length() > 0.006]
+        if not long: break
+        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
+    bm.to_mesh(face.data); bm.free()
     dg = bpy.context.evaluated_depsgraph_get()
     bvh = BVHTree.FromObject(skin.evaluated_get(dg), dg)   # object space; both sit at the origin unturned
     for mi in range(len(face.data.materials)):
         idx = {i for p in face.data.polygons if p.material_index == mi for i in p.vertices}
         if not idx: continue
         vs = [face.data.vertices[i] for i in idx]
-        mid = sum((v.co for v in vs), Vector()) / len(vs)
         back = max(v.co.y for v in vs)
-        hit = bvh.ray_cast(Vector((mid.x, back - 0.05, mid.z)), Vector((0, 1, 0)), 0.2)[0]
-        if hit is None: continue
-        shift = (hit.y - 0.001) - back
-        for v in vs: v.co.y += shift
-        log("face piece", face.data.materials[mi].name, "moved back", round(shift * 1000, 1), "mm")
+        moved = []
+        for v in vs:
+            hit = bvh.ray_cast(Vector((v.co.x, back - 0.05, v.co.z)), Vector((0, 1, 0)), 0.2)[0]
+            if hit is None: continue
+            to = hit.y + 0.001 - (back - v.co.y)
+            moved.append(to - v.co.y); v.co.y = to
+        if moved: log("face piece", face.data.materials[mi].name, "pressed back", round(min(moved) * 1000, 1), "to",
+                      round(max(moved) * 1000, 1), "mm")
+
+def close_nape(meshes):
+    """The hair is the skin's faces above a hairline (build_explorer.py); at the back middle one skin vertex fell
+    under the line, so the hair's edge rose 3 cm there and a V of neck showed at the nape. Drop that edge vertex onto
+    the line between its two edge neighbours (before the shell is thickened)."""
+    import bmesh
+    hair = next((o for o in meshes if o.name == "Explorer_Hair"), None)
+    if not hair: return
+    bm = bmesh.new(); bm.from_mesh(hair.data)
+    for v in bm.verts:
+        if abs(v.co.x) > 0.005 or v.co.y < 0.08: continue   # the back middle (the body faces -Y)
+        nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+        if len(nb) == 2 and all(n.co.z < v.co.z - 0.01 for n in nb):
+            to = (nb[0].co + nb[1].co) / 2 + Vector((0, 0.002, 0))
+            log("nape: hair edge dropped", round((v.co.z - to.z) * 1000), "mm")
+            v.co = to
+    bm.to_mesh(hair.data); bm.free()
+
+def edge_loops(bm):
+    """The open edges as rings: [(verts in order, edges)]."""
+    out, seen = [], set()
+    for e in bm.edges:
+        if not e.is_boundary or e in seen: continue
+        ring, edges, v, cur = [e.verts[0]], [], e.verts[0], e
+        while True:
+            seen.add(cur); edges.append(cur)
+            v = cur.other_vert(v)
+            nxt = next((x for x in v.link_edges if x.is_boundary and x not in seen), None)
+            if nxt is None: break
+            ring.append(v); cur = nxt
+        out.append((ring, edges))
+    return out
+
+def close_shells(meshes):
+    """The clothes are shells of the skin's faces per region (build_explorer.py), and the skin under them was cut
+    away. Two faults came of it (they show in the blend too):
+    - each shell is strips with a ~6 mm slit between them (the body's split seams, pulled apart by the smoothing):
+      pale lines round the shirt and the jeans' knees. Weld each slit's two rings together.
+    - the row of faces where the jeans meet the boots was in neither, and the skin there was cut: 2-13 cm of nothing
+      between the hem and the boot top (the boots looked off the shins). Carry the jeans' hems down inside the
+      boots' tops."""
+    import bmesh
+    by = {o.name: o for o in meshes}
+    boot_tops = []
+    if "Explorer_Boots" in by:
+        bm = bmesh.new(); bm.from_mesh(by["Explorer_Boots"].data)
+        for ring, _ in edge_loops(bm):
+            c = sum((v.co for v in ring), Vector()) / len(ring)
+            r = sum(((v.co - c).xy.length for v in ring)) / len(ring)
+            boot_tops.append((c, r, min(v.co.z for v in ring)))
+        bm.free()
+    for name in ("Explorer_Jeans", "Explorer_Shirt", "Explorer_Boots"):
+        o = by.get(name)
+        if not o: continue
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
+        rings = [(r, es, sum((v.co for v in r), Vector()) / len(r)) for r, es in edge_loops(bm)]
+        used, bridged, new_faces = set(), 0, []
+        for i, (ra, ea, ca) in enumerate(rings):
+            if i in used: continue
+            # a slit (~6 mm), or two strips overlapping (up to 4 cm, one edge under the other: the layers z-fought)
+            best = min(((j, (cb - ca).length) for j, (rb, eb, cb) in enumerate(rings)
+                        if j != i and j not in used and len(rb) == len(ra)
+                        and (cb - ca).xy.length < 0.015 and abs(cb.z - ca.z) < 0.05), key=lambda t: t[1], default=None)
+            if best is None: continue
+            j = best[0]; used |= {i, j}
+            # weld across the slit: each vertex and its nearest on the other edge meet halfway (a bridge folded the
+            # two edges, one partly under the other, into a Z, and the thickened layers crossed: dashed lines)
+            rb, n = rings[j][0], len(ra)
+            # one to one, round the ring: the turn and direction that pair them closest
+            order = min(([rb[(k + s * t) % n] for t in range(n)] for k in range(n) for s in (1, -1)),
+                        key=lambda o: sum((u.co - v.co).length for u, v in zip(o, ra)))
+            for v, w in zip(ra, order):
+                mid = (v.co + w.co) / 2
+                v.co = mid; w.co = mid
+            bmesh.ops.remove_doubles(bm, verts=list(set(ra) | set(rb)), dist=1e-5)
+            bridged += 1
+        # slits whose two edges have different counts: each vertex of the shorter edge meets its nearest on the
+        # longer halfway; the longer's others go onto the middle of their two nearest (already met) neighbours
+        for i, (ra, ea, ca) in enumerate(rings):
+            if i in used: continue
+            best = min(((j, (cb - ca).length) for j, (rb, eb, cb) in enumerate(rings) if j != i and j not in used
+                        and 0.6 < len(rb) / len(ra) < 1.67), key=lambda t: t[1], default=None)
+            if best is None or best[1] > 0.015: continue
+            j = best[0]; used |= {i, j}
+            a, b = (ra, rings[j][0]) if len(ra) <= len(rings[j][0]) else (rings[j][0], ra)
+            met = []
+            for v in a:
+                w = min(b, key=lambda u: (u.co - v.co).length)
+                mid = (v.co + w.co) / 2
+                v.co = mid; w.co = mid.copy(); met.append(w)
+            for w in b:
+                if w in met: continue
+                p, q = sorted(a, key=lambda u: (u.co - w.co).length)[:2]
+                w.co = (p.co + q.co) / 2
+            bmesh.ops.remove_doubles(bm, verts=list(set(a) | set(b)), dist=1e-5)
+            bridged += 1
+        left = [(len(r), round(c.z, 2)) for k, (r, _, c) in enumerate(rings) if k not in used]
+        log(name, "open edges left (verts, height):", left)
+        hems = 0
+        if name == "Explorer_Jeans" and boot_tops:
+            for i, (ring, edges, c) in enumerate(rings):
+                if i in used or max(v.co.z for v in ring) > 0.4: continue
+                bc, br, bz = min((b for b in boot_tops if b[2] > 0.15), key=lambda b: (b[0] - c).xy.length)
+                r = sum(((v.co - c).xy.length for v in ring)) / len(ring)
+                ext = bmesh.ops.extrude_edge_only(bm, edges=edges)
+                for v in (g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)):
+                    d = (v.co - c).xy * (0.9 * br / r)
+                    v.co = Vector((bc.x + d.x, bc.y + d.y, bz - 0.03))
+                new_faces += [g for g in ext["geom"] if isinstance(g, bmesh.types.BMFace)]
+                hems += 1
+        # the new faces face the same way as the shell beside them (the shell's thickness goes outward)
+        bm.normal_update()
+        for f in new_faces:
+            near = [g for e in f.edges for g in e.link_faces if g is not f and g not in new_faces]
+            if near and sum((g.normal for g in near), Vector()).dot(f.normal) < 0: f.normal_flip()
+            f.smooth = True   # shaded with the shell (flat, each thin bridge quad lit on its own: dashed lines)
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+        log(name, "slits welded", bridged, "hems carried into the boots", hems)
 
 LOOKS = {
     "explorer": dict(blend="explorer_new.blend", out="explorer_full.glb", skin=None),
@@ -284,6 +423,8 @@ def build_body(who, guns):
     rig = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     assert rig.matrix_world == Matrix.Identity(4), "the rig must sit at the origin unturned"
     meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    close_nape(meshes)
+    close_shells(meshes)
     for o in meshes:   # bake the shell thickness (Solidify) into the mesh; keep the Armature modifier
         bpy.context.view_layer.objects.active = o
         for m in list(o.modifiers):

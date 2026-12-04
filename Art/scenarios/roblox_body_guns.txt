@@ -44,6 +44,13 @@ get player.full.reachShortR
 expect player.full.gripErr < 0.01               # both hands on the one AK, each where its fit holds it
 get player.full.triggerReach
 expect player.full.triggerReach < 0.01          # fit23's index across the trigger
+# The support hand cups the handguard from below, palm up (fit23's roll), under its middle (0.50-0.66 m from the butt;
+# fit23 had it against the magazine), turned on its palm to run on from the forearm, the elbow down under the gun.
+expect player.full.palmUpL > 0.9
+expect player.full.palmLeftR > 0.9               # the right palm on the grip's right side
+expect player.full.supportAlong ~ 0.575 0.03
+get player.full.supportTurn
+expect player.full.wristBendL < 45
 press fire
 wait 0.3
 release all
@@ -53,14 +60,20 @@ camera 150 0.05 2.4
 shot rifle_front
 camera 30 0.1 2.4
 shot rifle_back
-camera 70 0.1 0.6 gun
+camera 70 0.1 0.6 gun             # "camera 90" films his right side, 270 his left
 shot rifle_hands_right
-camera 110 0.15 0.6 gun
+camera 270 0.05 0.6 gun
 shot rifle_hands_left
 camera 180 0.9 0.55 gun
 shot rifle_hands_above
 camera 90 -0.6 0.55 gun
 shot rifle_hands_below
+camera 270 -0.6 0.55 gun
+shot rifle_hands_below_left
+camera 180 0.05 2.2
+shot rifle_front_2m
+camera 270 0.05 2.2
+shot rifle_side_left_2m
 camera free
 hold aim
 wait 0.3
