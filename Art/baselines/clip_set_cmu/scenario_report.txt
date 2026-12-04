@@ -9,21 +9,21 @@ Scenario clip_set_cmu.txt
     52    0.867s  line 10  wait 0.4                           player at -20.00 0.00 8.00, Grounded
     76    1.267s  line 11  hold left                          player at -20.00 0.00 8.00, Grounded
     77    1.283s  line 12  wait 1                             player at -20.00 0.00 8.00, Grounded
-   137    2.283s  line 13  PASS player.rig.pelvis.Y > 0.85    player at -24.60 0.00 8.00, Grounded
-   137    2.283s  line 14  PASS player.rig.pelvis.Y < 1.0     player at -24.60 0.00 8.00, Grounded
-   137    2.283s  line 15  PASS player.rig.pelvis.Z > 7.85    player at -24.60 0.00 8.00, Grounded
-   137    2.283s  line 16  PASS player.rig.pelvis.Z < 8.15    player at -24.60 0.00 8.00, Grounded
-   137    2.283s  line 17  shot cmu_run                       player at -24.60 0.00 8.00, Grounded
-   137    2.283s  line 18  wait 0.15                          player at -24.60 0.00 8.00, Grounded
-   146    2.433s  line 19  PASS player.rig.pelvis.Z > 7.85    player at -25.51 0.00 8.00, Grounded
-   146    2.433s  line 20  PASS player.rig.pelvis.Z < 8.15    player at -25.51 0.00 8.00, Grounded
-   146    2.433s  line 21  hold run                           player at -25.51 0.00 8.00, Grounded
-   147    2.450s  line 22  wait 1                             player at -25.61 0.00 8.00, Grounded
-   207    3.450s  line 23  PASS player.rig.pelvis.Y > 0.85    player at -33.21 0.00 8.00, Grounded
-   207    3.450s  line 24  PASS player.rig.pelvis.Z > 7.85    player at -33.21 0.00 8.00, Grounded
-   207    3.450s  line 25  PASS player.rig.pelvis.Z < 8.15    player at -33.21 0.00 8.00, Grounded
-   207    3.450s  line 26  shot cmu_sprint                    player at -33.21 0.00 8.00, Grounded
-   207    3.450s  line 27  release all                        player at -33.21 0.00 8.00, Grounded
+   137    2.283s  line 13  PASS player.rig.pelvis.Y > 0.85    player at -23.80 0.00 8.06, Grounded
+   137    2.283s  line 14  PASS player.rig.pelvis.Y < 1.0     player at -23.80 0.00 8.06, Grounded
+   137    2.283s  line 15  PASS player.rig.pelvis.Z > 7.85    player at -23.80 0.00 8.06, Grounded
+   137    2.283s  line 16  PASS player.rig.pelvis.Z < 8.15    player at -23.80 0.00 8.06, Grounded
+   137    2.283s  line 17  shot cmu_run                       player at -23.80 0.00 8.06, Grounded
+   137    2.283s  line 18  wait 0.15                          player at -23.80 0.00 8.06, Grounded
+   146    2.433s  line 19  PASS player.rig.pelvis.Z > 7.85    player at -24.71 0.00 8.06, Grounded
+   146    2.433s  line 20  PASS player.rig.pelvis.Z < 8.15    player at -24.71 0.00 8.06, Grounded
+   146    2.433s  line 21  hold run                           player at -24.71 0.00 8.06, Grounded
+   147    2.450s  line 22  wait 1                             player at -24.81 0.00 8.06, Grounded
+   207    3.450s  line 23  PASS player.rig.pelvis.Y > 0.85    player at -32.40 0.00 8.06, Grounded
+   207    3.450s  line 24  PASS player.rig.pelvis.Z > 7.85    player at -32.40 0.00 8.06, Grounded
+   207    3.450s  line 25  PASS player.rig.pelvis.Z < 8.15    player at -32.40 0.00 8.06, Grounded
+   207    3.450s  line 26  shot cmu_sprint                    player at -32.40 0.00 8.06, Grounded
+   207    3.450s  line 27  release all                        player at -32.40 0.00 8.06, Grounded
 
 Expectations: 9 passed, 0 failed.
 Done.

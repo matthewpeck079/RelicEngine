@@ -80,6 +80,17 @@ public sealed unsafe class FullBody
         return d.Clips.TryGetValue(StepClip(clip).Name, out int a) && d.Made[a] > 0f ? d.Made[a] : -1f;
     }
 
+    /// <summary>A stepping clip's speed as made (its planted toes' median pace), -1 without it.</summary>
+    public float StepMade(string clip) => d.Clips.TryGetValue(StepClip(clip).Name, out int a) && d.Made[a] > 0f ? d.Made[a] : -1f;
+
+    /// <summary>A stepping clip's cycle (s).</summary>
+    public float StepLength(string clip) => d.Clips.TryGetValue(StepClip(clip).Name, out int a) ? Length(a) : 1f;
+
+    /// <summary>Where a stepping clip is (s, as made) at a share of a cycle shared with others, lined up on the left foot
+    /// coming down in each, so blended clips' steps fall together.</summary>
+    public float StepTime(string clip, float phase) =>
+        d.Clips.TryGetValue(StepClip(clip).Name, out int a) ? ((phase + d.Down[a]) % 1f + 1f) % 1f * Length(a) : 0f;
+
     /// <summary>The clip a step plays and which way in time: walk_back on a model without it is the walk backwards.</summary>
     (string Name, float Way) StepClip(string clip) => clip == "walk_back" && !d.Clips.ContainsKey(clip) ? ("walk", -1f) : (clip, 1f);
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
@@ -111,6 +122,7 @@ public sealed unsafe class FullBody
         public int[] Toes = Array.Empty<int>();
         public float[] Mid = Array.Empty<float>();   // each clip's left mid-stance, as a share of the clip (see MidStance)
         public float[] Made = Array.Empty<float>();  // each clip's planted-toe speed as the game plays it (see MadeSpeed)
+        public float[] Down = Array.Empty<float>();  // each clip's left foot coming down, as a share of the clip (see FootDown)
         public readonly Dictionary<string, float> Starts = new();   // StartPhase, per standing clip, walk and side
         public int[] Mirror = null!;   // each bone's twin on the other side (itself on the middle line)
         public Vector3[] TmpT = null!; public Quaternion[] TmpR = null!;
@@ -166,9 +178,13 @@ public sealed unsafe class FullBody
         SkinnedBody.BindFrames(rigBind, d.RigBindRot, d.RigBindDir, d.RigBindSide);
         d.Hips = index["DEF-hips"];
         d.Toes = new[] { "DEF-toe.L", "DEF-toe.R" }.Where(index.ContainsKey).Select(t => index[t]).ToArray();
-        d.Mid = new float[count]; d.Made = new float[count];
+        d.Mid = new float[count]; d.Made = new float[count]; d.Down = new float[count];
         if (d.Toes.Length == 2)
-            for (int a = 0; a < count; a++) { d.Mid[a] = MidStance(d.Anims[a], d.Toes[0], d.Hips); d.Made[a] = MadeSpeed(d.Anims[a], d.Toes); }
+            for (int a = 0; a < count; a++)
+            {
+                d.Mid[a] = MidStance(d.Anims[a], d.Toes[0], d.Hips); d.Made[a] = MadeSpeed(d.Anims[a], d.Toes);
+                d.Down[a] = FootDown(d.Anims[a], d.Toes[0]);
+            }
         d.HandR = index.GetValueOrDefault("DEF-hand.R", -1);
         d.HandL = index.GetValueOrDefault("DEF-hand.L", -1);
         d.ArmR = index["DEF-upper_arm.R"]; d.ArmL = index["DEF-upper_arm.L"];
@@ -290,6 +306,20 @@ public sealed unsafe class FullBody
             if (an.FramePoses[f][toe].Translation.Y < low + 0.03f && z0 >= 0f && z1 < 0f)
                 return (f + z0 / (z0 - z1)) / (n - 1);
         }
+        return 0f;
+    }
+
+    /// <summary>Where in a stepping clip (a share of it) the left toe comes down to the ground: the walk and a side-step
+    /// blended for a diagonal are lined up on it (mid-stance means nothing in a side-step, whose toes hardly go forward
+    /// or back). 0 for a clip whose foot never lifts.</summary>
+    static float FootDown(ModelAnimation an, int toe)
+    {
+        int n = an.FrameCount;
+        float low = float.MaxValue;
+        for (int f = 0; f < n; f++) low = MathF.Min(low, an.FramePoses[f][toe].Translation.Y);
+        for (int f = 1; f < n; f++)
+            if (an.FramePoses[f][toe].Translation.Y < low + 0.03f && an.FramePoses[f - 1][toe].Translation.Y >= low + 0.03f)
+                return (float)f / (n - 1);
         return 0f;
     }
 
@@ -848,7 +878,7 @@ public sealed unsafe class FullBody
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
     /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
     public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
-                     float sinceShot = 10f, (string Clip, float T, float W)? step = null)
+                     float sinceShot = 10f, (string Clip, float T, float W)[]? steps = null)
     {
         if (grounded != wasGrounded)
         {
@@ -860,8 +890,9 @@ public sealed unsafe class FullBody
             wasGrounded = grounded;
         }
         // (a step is its own mode: starting, stopping and changing one cross-fades)
-        if (step is { } sc && !d.Clips.ContainsKey(StepClip(sc.Clip).Name)) step = null;
-        Begin((grounded ? (step is { } ss ? "step:" + ss.Clip : "ground") : "air") + (aim != null ? "+" + hold : ""));
+        steps = steps?.Where(s => s.W > 0f && d.Clips.ContainsKey(StepClip(s.Clip).Name)).ToArray();
+        if (steps is { Length: 0 }) steps = null;
+        Begin((grounded ? (steps != null ? "step:" + steps.MaxBy(s => s.W).Clip : "ground") : "air") + (aim != null ? "+" + hold : ""));
         if (!grounded)
         {
             airT += dt;
@@ -874,14 +905,19 @@ public sealed unsafe class FullBody
             bool gun = aim != null && d.Clips.ContainsKey("rifle_aim");
             // Stepping (side-stepping along cover; walking, backing up or side-stepping while aiming): the clip as made at
             // the time the body's travel has reached in it (he's moved by the clip's own pace: StepPace), so its planted
-            // foot stays put; setting off and stopping, eased from and into the stance by W.
-            if (step is { } st)
+            // foot stays put; a diagonal blends two (in step); setting off and stopping, eased from and into the stance.
+            if (steps != null)
             {
-                var (name, way) = StepClip(st.Clip);
-                Add(name, st.T * way, true, st.W);
+                float sum = 0f;
+                foreach (var st in steps)
+                {
+                    var (name, way) = StepClip(st.Clip);
+                    Add(name, st.T * way, true, st.W);
+                    sum += st.W;
+                }
                 idleT += dt;
-                if (st.W < 1f) Add(gun ? GunGait[0].Name : PlayerGait[0].Name, idleT, true, 1f - st.W);
-                clip = st.Clip;
+                if (sum < 1f) Add(gun ? GunGait[0].Name : PlayerGait[0].Name, idleT, true, 1f - sum);
+                clip = steps.MaxBy(s => s.W).Clip;
             }
             else Gait(gun ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
             if (landT >= 0f && landT < LandTime)

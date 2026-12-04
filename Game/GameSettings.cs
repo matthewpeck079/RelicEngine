@@ -114,7 +114,8 @@ public static class GameSettings
     public static float AirAcceleration = 30f;         // steering in the air (m/s²), apart from the ground's push (so jumps aren't locked in)
     public static float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
     public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
-    public static float PivotAngle = 130f;             // reversing more sharply than this at speed brakes to a stop first...
+    public static float TurnRate = 680f;               // degrees/s the body turns at most, on the spot or running (a half turn in about 0.26 s)
+    public static float PivotAngle = 130f;            // reversing more sharply than this at speed brakes to a stop first...
     public static float PivotDeceleration = 17.3f;     // ...this hard (0.35 s to shed the jog), then pushes off the other way
     public static float AirControl = 0.5f;             // a standing jump drifts up to this fraction of the ground pace: you can steer, never jump further
     public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)

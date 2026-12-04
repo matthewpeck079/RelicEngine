@@ -27,13 +27,13 @@ Scenario movement_feel.txt
    194    3.233s  line 32  PASS player.Velocity.X > 3         player at -3.86 0.00 20.00, Grounded
    194    3.233s  line 33  PASS player.Velocity.Z ~ 0         player at -3.86 0.00 20.00, Grounded
    194    3.233s  line 34  wait 0.75                          player at -3.86 0.00 20.00, Grounded
-   239    3.983s  line 35  PASS player.Position.Z ~ 20        player at -4.60 0.00 20.00, Grounded
-   239    3.983s  line 36  PASS player.Velocity.X < -3        player at -4.60 0.00 20.00, Grounded
-   239    3.983s  line 37  PASS player.Facing.X < -0.99       player at -4.60 0.00 20.00, Grounded
-   239    3.983s  line 38  release all                        player at -4.60 0.00 20.00, Grounded
-   239    3.983s  line 39  stop reversal                      player at -4.60 0.00 20.00, Grounded
+   239    3.983s  line 35  PASS player.Position.Z ~ 20        player at -4.03 0.00 20.06, Grounded
+   239    3.983s  line 36  PASS player.Velocity.X < -3        player at -4.03 0.00 20.06, Grounded
+   239    3.983s  line 37  PASS player.Facing.X < -0.99       player at -4.03 0.00 20.06, Grounded
+   239    3.983s  line 38  release all                        player at -4.03 0.00 20.06, Grounded
+   239    3.983s  line 39  stop reversal                      player at -4.03 0.00 20.06, Grounded
        trace reversal.csv: 116 frames. Grounded 1.93s
-       peak 0.00 m above the start, airborne 0.00s, moved 5.40 m across, top speed 7.80 m/s, ended 0 m up
+       peak 0.00 m above the start, airborne 0.00s, moved 5.97 m across, top speed 7.80 m/s, ended 0 m up
    239    3.983s  line 42  at -6 1.05 2.6                     player at -6.00 1.05 2.60, Airborne
    240    4.000s  line 43  face 0 1                           player at -6.00 1.05 2.60, Airborne
    240    4.000s  line 44  camera 0 0.2 5                     player at -6.00 1.05 2.60, Airborne

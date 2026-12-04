@@ -12,144 +12,172 @@ Scenario turn_and_run.txt
    125    2.083s  line 22  trace back_turn                    player at -19.18 0.00 20.00, Grounded
    125    2.083s  line 23  release forward                    player at -19.18 0.00 20.00, Grounded
    125    2.083s  line 24  hold back                          player at -19.18 0.00 20.00, Grounded
-   126    2.100s  line 25  wait 0.3                           player at -19.09 0.00 20.00, Grounded
-   144    2.400s  line 26  PASS player.Velocity.X > 0.5       player at -18.15 0.00 20.00, Grounded
-   144    2.400s  line 27  wait 1.2                           player at -18.15 0.00 20.00, Grounded
-   216    3.600s  line 28  PASS player.Velocity.X < -5.9      player at -23.77 0.00 20.00, Grounded
-   216    3.600s  line 29  PASS player.Facing.X < -0.99       player at -23.77 0.00 20.00, Grounded
-   216    3.600s  line 30  PASS player.full.clip == jog       player at -23.77 0.00 20.00, Grounded
-   216    3.600s  line 31  PASS player.full.toeSlideRecent < 0.6 player at -23.77 0.00 20.00, Grounded
-   216    3.600s  line 32  PASS camera.Yaw ~ -1.5708          player at -23.77 0.00 20.00, Grounded
-   216    3.600s  line 33  stop back_turn, back_turn          player at -23.77 0.00 20.00, Grounded
-       strip back_turn.png: 4 rows x 8, worst one-frame flash 4.0
-       trace back_turn.csv: 91 frames. Grounded 1.52s
-       peak 0.00 m above the start, airborne 0.00s, moved 4.69 m across, top speed 6.07 m/s, ended 0 m up
-   216    3.600s  line 34  release all                        player at -23.77 0.00 20.00, Grounded
-   216    3.600s  line 35  wait 1.0                           player at -23.77 0.00 20.00, Grounded
-   276    4.600s  line 36  PASS player.Facing.X < -0.99       player at -25.11 0.00 20.00, Grounded
-   276    4.600s  line 37  PASS camera.Yaw ~ -1.5708          player at -25.11 0.00 20.00, Grounded
-   276    4.600s  line 40  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
-   277    4.617s  line 41  face 1 0                           player at -25.00 0.05 20.00, Airborne
-   277    4.617s  line 42  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
-   297    4.950s  line 43  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
-   297    4.950s  line 44  hold forward                       player at -25.00 0.00 20.00, Grounded
-   298    4.967s  line 45  wait 1.2                           player at -25.00 0.00 20.00, Grounded
-   370    6.167s  line 46  record left_turn every 3: cropped round the player (167x208 px) player at -19.18 0.00 20.00, Grounded
-   370    6.167s  line 47  release forward                    player at -19.18 0.00 20.00, Grounded
-   370    6.167s  line 48  hold left                          player at -19.18 0.00 20.00, Grounded
-   371    6.183s  line 49  wait 1.0                           player at -19.08 0.00 19.99, Grounded
-   431    7.183s  line 50  PASS player.Facing.Z < -0.99       player at -18.51 0.00 14.20, Grounded
-   431    7.183s  line 51  PASS player.Velocity.Z < -5.9      player at -18.51 0.00 14.20, Grounded
-   431    7.183s  line 52  PASS player.full.clip == jog       player at -18.51 0.00 14.20, Grounded
-   431    7.183s  line 53  PASS player.full.toeSlideRecent < 0.6 player at -18.51 0.00 14.20, Grounded
-   431    7.183s  line 54  stop left_turn                     player at -18.51 0.00 14.20, Grounded
+   126    2.100s  line 25  wait 0.25                          player at -19.09 0.00 20.00, Grounded
+   141    2.350s  line 26  PASS player.Velocity.X > 0.5       player at -18.20 0.00 20.00, Grounded
+   141    2.350s  line 27  PASS player.Facing.X > 0.99        player at -18.20 0.00 20.00, Grounded
+   164    2.733s  line 28  PASS waituntil player.Facing.X < -0.99: 23 frames player at -18.41 0.00 20.06, Grounded
+   164    2.733s  line 30  PASS player.Velocity.X < 0.3       player at -18.41 0.00 20.06, Grounded
+   164    2.733s  line 31  wait 1.0                           player at -18.41 0.00 20.06, Grounded
+   224    3.733s  line 32  PASS player.Velocity.X < -5.9      player at -23.86 0.00 20.06, Grounded
+   224    3.733s  line 33  PASS player.Facing.X < -0.99       player at -23.86 0.00 20.06, Grounded
+   224    3.733s  line 34  PASS player.full.clip == jog       player at -23.86 0.00 20.06, Grounded
+   224    3.733s  line 35  PASS player.full.toeSlideRecent < 0.6 player at -23.86 0.00 20.06, Grounded
+   224    3.733s  line 36  PASS camera.Yaw ~ -1.5708          player at -23.86 0.00 20.06, Grounded
+   224    3.733s  line 37  stop back_turn, back_turn          player at -23.86 0.00 20.06, Grounded
+       strip back_turn.png: 5 rows x 8, worst one-frame flash -1.0
+       trace back_turn.csv: 99 frames. Grounded 1.65s
+       peak 0.00 m above the start, airborne 0.00s, moved 4.78 m across, top speed 6.07 m/s, ended 0 m up
+   224    3.733s  line 38  release all                        player at -23.86 0.00 20.06, Grounded
+   224    3.733s  line 39  wait 1.0                           player at -23.86 0.00 20.06, Grounded
+   284    4.733s  line 40  PASS player.Facing.X < -0.99       player at -25.20 0.00 20.06, Grounded
+   284    4.733s  line 41  PASS camera.Yaw ~ -1.5708          player at -25.20 0.00 20.06, Grounded
+   284    4.733s  line 45  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   285    4.750s  line 46  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   285    4.750s  line 47  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+   305    5.083s  line 48  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   305    5.083s  line 49  wait 0.5                           player at -25.00 0.00 20.00, Grounded
+   335    5.583s  line 50  record stand_back_turn every 2: cropped round the player (163x204 px) player at -25.00 0.00 20.00, Grounded
+   335    5.583s  line 51  get player.full.slideSum = 138.5683 player at -25.00 0.00 20.00, Grounded
+   335    5.583s  line 52  get player.full.slideN = 214       player at -25.00 0.00 20.00, Grounded
+   335    5.583s  line 53  hold back                          player at -25.00 0.00 20.00, Grounded
+   336    5.600s  line 54  wait 0.1                           player at -25.00 0.00 20.00, Grounded
+   342    5.700s  line 55  PASS player.Facing.X > 0.1         player at -25.00 0.00 20.00, Grounded
+   342    5.700s  line 56  PASS player.Velocity.hlength < 0.05 player at -25.00 0.00 20.00, Grounded
+   355    5.917s  line 57  PASS waituntil player.Facing.X < -0.99: 13 frames player at -25.26 0.00 20.06, Grounded
+   355    5.917s  line 58  get player.full.slideSum = 199.34  player at -25.26 0.00 20.06, Grounded
+   355    5.917s  line 59  get player.full.slideN = 234       player at -25.26 0.00 20.06, Grounded
+   355    5.917s  line 60  wait 0.8                           player at -25.26 0.00 20.06, Grounded
+   403    6.717s  line 61  PASS player.Velocity.X < -5        player at -29.50 0.00 20.06, Grounded
+   403    6.717s  line 62  stop stand_back_turn               player at -29.50 0.00 20.06, Grounded
+       strip stand_back_turn.png: 5 rows x 8, worst one-frame flash -0.8
+   403    6.717s  line 63  release all                        player at -29.50 0.00 20.06, Grounded
+   403    6.717s  line 64  wait 1.0                           player at -29.50 0.00 20.06, Grounded
+   463    7.717s  line 67  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   464    7.733s  line 68  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   464    7.733s  line 69  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+   484    8.067s  line 70  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   484    8.067s  line 71  hold forward                       player at -25.00 0.00 20.00, Grounded
+   485    8.083s  line 72  wait 1.2                           player at -25.00 0.00 20.00, Grounded
+   557    9.283s  line 73  record left_turn every 3: cropped round the player (167x208 px) player at -19.18 0.00 20.00, Grounded
+   557    9.283s  line 74  release forward                    player at -19.18 0.00 20.00, Grounded
+   557    9.283s  line 75  hold left                          player at -19.18 0.00 20.00, Grounded
+   558    9.300s  line 76  wait 1.0                           player at -19.08 0.00 19.99, Grounded
+   618   10.300s  line 77  PASS player.Facing.Z < -0.99       player at -18.51 0.00 14.20, Grounded
+   618   10.300s  line 78  PASS player.Velocity.Z < -5.9      player at -18.51 0.00 14.20, Grounded
+   618   10.300s  line 79  PASS player.full.clip == jog       player at -18.51 0.00 14.20, Grounded
+   618   10.300s  line 80  PASS player.full.toeSlideRecent < 0.6 player at -18.51 0.00 14.20, Grounded
+   618   10.300s  line 81  stop left_turn                     player at -18.51 0.00 14.20, Grounded
        strip left_turn.png: 3 rows x 8, worst one-frame flash -1.6
-   431    7.183s  line 55  release all                        player at -18.51 0.00 14.20, Grounded
-   431    7.183s  line 56  wait 1.0                           player at -18.51 0.00 14.20, Grounded
-   491    8.183s  line 57  PASS player.Facing.Z < -0.99       player at -18.51 0.00 12.87, Grounded
-   491    8.183s  line 60  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
-   492    8.200s  line 61  face 1 0                           player at -25.00 0.05 20.00, Airborne
-   492    8.200s  line 62  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
-   512    8.533s  line 63  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
-   512    8.533s  line 64  hold forward                       player at -25.00 0.00 20.00, Grounded
-   513    8.550s  line 65  wait 1.2                           player at -25.00 0.00 20.00, Grounded
-   585    9.750s  line 66  record right_turn every 3: cropped round the player (167x208 px) player at -19.18 0.00 20.00, Grounded
-   585    9.750s  line 67  release forward                    player at -19.18 0.00 20.00, Grounded
-   585    9.750s  line 68  hold right                         player at -19.18 0.00 20.00, Grounded
-   586    9.767s  line 69  wait 1.0                           player at -19.08 0.00 20.01, Grounded
-   646   10.767s  line 70  PASS player.Facing.Z > 0.99        player at -18.51 0.00 25.80, Grounded
-   646   10.767s  line 71  PASS player.Velocity.Z > 5.9       player at -18.51 0.00 25.80, Grounded
-   646   10.767s  line 72  PASS player.full.clip == jog       player at -18.51 0.00 25.80, Grounded
-   646   10.767s  line 73  PASS player.full.toeSlideRecent < 0.6 player at -18.51 0.00 25.80, Grounded
-   646   10.767s  line 74  stop right_turn                    player at -18.51 0.00 25.80, Grounded
+   618   10.300s  line 82  release all                        player at -18.51 0.00 14.20, Grounded
+   618   10.300s  line 83  wait 1.0                           player at -18.51 0.00 14.20, Grounded
+   678   11.300s  line 84  PASS player.Facing.Z < -0.99       player at -18.51 0.00 12.87, Grounded
+   678   11.300s  line 87  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   679   11.317s  line 88  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   679   11.317s  line 89  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+   699   11.650s  line 90  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   699   11.650s  line 91  hold forward                       player at -25.00 0.00 20.00, Grounded
+   700   11.667s  line 92  wait 1.2                           player at -25.00 0.00 20.00, Grounded
+   772   12.867s  line 93  record right_turn every 3: cropped round the player (167x208 px) player at -19.18 0.00 20.00, Grounded
+   772   12.867s  line 94  release forward                    player at -19.18 0.00 20.00, Grounded
+   772   12.867s  line 95  hold right                         player at -19.18 0.00 20.00, Grounded
+   773   12.883s  line 96  wait 1.0                           player at -19.08 0.00 20.01, Grounded
+   833   13.883s  line 97  PASS player.Facing.Z > 0.99        player at -18.51 0.00 25.80, Grounded
+   833   13.883s  line 98  PASS player.Velocity.Z > 5.9       player at -18.51 0.00 25.80, Grounded
+   833   13.883s  line 99  PASS player.full.clip == jog       player at -18.51 0.00 25.80, Grounded
+   833   13.883s  line 100 PASS player.full.toeSlideRecent < 0.6 player at -18.51 0.00 25.80, Grounded
+   833   13.883s  line 101 stop right_turn                    player at -18.51 0.00 25.80, Grounded
        strip right_turn.png: 3 rows x 8, worst one-frame flash -1.9
-   646   10.767s  line 75  release all                        player at -18.51 0.00 25.80, Grounded
-   646   10.767s  line 76  wait 1.0                           player at -18.51 0.00 25.80, Grounded
-   706   11.767s  line 79  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
-   707   11.783s  line 80  face 1 0                           player at -25.00 0.05 20.00, Airborne
-   707   11.783s  line 81  camera 90 0.1 5                    player at -25.00 0.05 20.00, Airborne
-   727   12.117s  line 82  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
-   727   12.117s  line 83  hold left                          player at -25.00 0.00 20.00, Grounded
-   728   12.133s  line 84  wait 1.2                           player at -25.00 0.00 20.00, Grounded
-   800   13.333s  line 85  record side_back_turn every 3: cropped round the player (226x282 px) player at -30.82 0.00 20.00, Grounded
-   800   13.333s  line 86  release all                        player at -30.82 0.00 20.00, Grounded
-   800   13.333s  line 87  hold right                         player at -30.82 0.00 20.00, Grounded
-   801   13.350s  line 88  wait 1.5                           player at -30.91 0.00 20.00, Grounded
-   891   14.850s  line 89  stop side_back_turn                player at -26.23 0.00 20.00, Grounded
-       strip side_back_turn.png: 4 rows x 8, worst one-frame flash 0.5
-   891   14.850s  line 90  release all                        player at -26.23 0.00 20.00, Grounded
-   891   14.850s  line 91  wait 1.0                           player at -26.23 0.00 20.00, Grounded
-   951   15.850s  line 92  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
-   952   15.867s  line 93  face 1 0                           player at -25.00 0.05 20.00, Airborne
-   952   15.867s  line 94  camera 90 0.1 5                    player at -25.00 0.05 20.00, Airborne
-   972   16.200s  line 95  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
-   972   16.200s  line 96  hold left                          player at -25.00 0.00 20.00, Grounded
-   973   16.217s  line 97  wait 1.2                           player at -25.00 0.00 20.00, Grounded
-  1045   17.417s  line 98  record side_left_turn every 3: cropped round the player (226x282 px) player at -30.82 0.00 20.00, Grounded
-  1045   17.417s  line 99  release all                        player at -30.82 0.00 20.00, Grounded
-  1045   17.417s  line 100 hold forward                       player at -30.82 0.00 20.00, Grounded
-  1046   17.433s  line 101 wait 1.2                           player at -30.92 0.00 19.99, Grounded
-  1118   18.633s  line 102 stop side_left_turn                player at -31.49 0.00 12.99, Grounded
-       strip side_left_turn.png: 3 rows x 8, worst one-frame flash -0.7
-  1118   18.633s  line 103 release all                        player at -31.49 0.00 12.99, Grounded
-  1118   18.633s  line 104 wait 1.0                           player at -31.49 0.00 12.99, Grounded
-  1178   19.633s  line 107 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
-  1179   19.650s  line 108 face 1 0                           player at -25.00 0.05 20.00, Airborne
-  1179   19.650s  line 109 camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
-  1199   19.983s  line 110 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
-  1199   19.983s  line 111 set AimCameraDistance 2 -> 4.5     player at -25.00 0.00 20.00, Grounded
-  1199   19.983s  line 112 set AimShoulderOffset 0.75 -> 0.3  player at -25.00 0.00 20.00, Grounded
-  1199   19.983s  line 113 press weapon1                      player at -25.00 0.00 20.00, Grounded
-  1200   20.000s  line 114 hold aim                           player at -25.00 0.00 20.00, Grounded
-  1201   20.017s  line 115 wait 0.5                           player at -25.00 0.00 20.00, Grounded
-  1231   20.517s  line 116 record aim_walk every 3: cropped round the player (309x386 px) player at -25.00 0.00 20.00, Grounded
-  1231   20.517s  line 117 hold forward                       player at -25.00 0.00 20.00, Grounded
-  1232   20.533s  line 118 wait 1.2                           player at -25.00 0.00 20.00, Grounded
-  1304   21.733s  line 119 PASS player.full.clip == walk      player at -23.76 0.00 20.00, Grounded
-  1304   21.733s  line 120 PASS player.Velocity.hlength ~ 1.05 player at -23.76 0.00 20.00, Grounded
-  1304   21.733s  line 121 PASS player.Facing.X > 0.99        player at -23.76 0.00 20.00, Grounded
-  1304   21.733s  line 122 PASS player.full.toeSlideRecent < 0.3 player at -23.76 0.00 20.00, Grounded
-  1304   21.733s  line 123 release forward                    player at -23.76 0.00 20.00, Grounded
-  1304   21.733s  line 124 wait 0.5                           player at -23.76 0.00 20.00, Grounded
-  1334   22.233s  line 125 stop aim_walk                      player at -23.72 0.00 20.00, Grounded
+   833   13.883s  line 102 release all                        player at -18.51 0.00 25.80, Grounded
+   833   13.883s  line 103 wait 1.0                           player at -18.51 0.00 25.80, Grounded
+   893   14.883s  line 106 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   894   14.900s  line 107 face 1 0                           player at -25.00 0.05 20.00, Airborne
+   894   14.900s  line 108 camera 90 0.1 5                    player at -25.00 0.05 20.00, Airborne
+   914   15.233s  line 109 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   914   15.233s  line 110 hold left                          player at -25.00 0.00 20.00, Grounded
+   915   15.250s  line 111 wait 1.2                           player at -25.00 0.00 20.00, Grounded
+   987   16.450s  line 112 record side_back_turn every 3: cropped round the player (226x282 px) player at -30.01 0.00 20.06, Grounded
+   987   16.450s  line 113 release all                        player at -30.01 0.00 20.06, Grounded
+   987   16.450s  line 114 hold right                         player at -30.01 0.00 20.06, Grounded
+   988   16.467s  line 115 wait 1.5                           player at -30.11 0.00 20.06, Grounded
+  1078   17.967s  line 116 stop side_back_turn                player at -26.14 0.00 20.12, Grounded
+       strip side_back_turn.png: 4 rows x 8, worst one-frame flash -1.7
+  1078   17.967s  line 117 release all                        player at -26.14 0.00 20.12, Grounded
+  1078   17.967s  line 118 wait 1.0                           player at -26.14 0.00 20.12, Grounded
+  1138   18.967s  line 119 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+  1139   18.983s  line 120 face 1 0                           player at -25.00 0.05 20.00, Airborne
+  1139   18.983s  line 121 camera 90 0.1 5                    player at -25.00 0.05 20.00, Airborne
+  1159   19.317s  line 122 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+  1159   19.317s  line 123 hold left                          player at -25.00 0.00 20.00, Grounded
+  1160   19.333s  line 124 wait 1.2                           player at -25.00 0.00 20.00, Grounded
+  1232   20.533s  line 125 record side_left_turn every 3: cropped round the player (226x282 px) player at -30.01 0.00 20.06, Grounded
+  1232   20.533s  line 126 release all                        player at -30.01 0.00 20.06, Grounded
+  1232   20.533s  line 127 hold forward                       player at -30.01 0.00 20.06, Grounded
+  1233   20.550s  line 128 wait 1.2                           player at -30.11 0.00 20.05, Grounded
+  1305   21.750s  line 129 stop side_left_turn                player at -30.69 0.00 13.05, Grounded
+       strip side_left_turn.png: 3 rows x 8, worst one-frame flash -1.5
+  1305   21.750s  line 130 release all                        player at -30.69 0.00 13.05, Grounded
+  1305   21.750s  line 131 wait 1.0                           player at -30.69 0.00 13.05, Grounded
+  1365   22.750s  line 134 at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+  1366   22.767s  line 135 face 1 0                           player at -25.00 0.05 20.00, Airborne
+  1366   22.767s  line 136 camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+  1386   23.100s  line 137 PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+  1386   23.100s  line 138 set AimCameraDistance 2 -> 4.5     player at -25.00 0.00 20.00, Grounded
+  1386   23.100s  line 139 set AimShoulderOffset 0.75 -> 0.3  player at -25.00 0.00 20.00, Grounded
+  1386   23.100s  line 140 press weapon1                      player at -25.00 0.00 20.00, Grounded
+  1387   23.117s  line 141 hold aim                           player at -25.00 0.00 20.00, Grounded
+  1388   23.133s  line 142 wait 0.5                           player at -25.00 0.00 20.00, Grounded
+  1418   23.633s  line 143 record aim_walk every 3: cropped round the player (309x386 px) player at -25.00 0.00 20.00, Grounded
+  1418   23.633s  line 144 hold forward                       player at -25.00 0.00 20.00, Grounded
+  1419   23.650s  line 145 wait 1.2                           player at -25.00 0.00 20.00, Grounded
+  1491   24.850s  line 146 PASS player.full.clip == walk      player at -23.76 0.00 20.00, Grounded
+  1491   24.850s  line 147 PASS player.Velocity.hlength ~ 1.05 player at -23.76 0.00 20.00, Grounded
+  1491   24.850s  line 148 PASS player.Facing.X > 0.99        player at -23.76 0.00 20.00, Grounded
+  1491   24.850s  line 149 PASS player.full.toeSlideRecent < 0.3 player at -23.76 0.00 20.00, Grounded
+  1491   24.850s  line 150 release forward                    player at -23.76 0.00 20.00, Grounded
+  1491   24.850s  line 151 wait 0.5                           player at -23.76 0.00 20.00, Grounded
+  1521   25.350s  line 152 stop aim_walk                      player at -23.72 0.00 20.00, Grounded
        strip aim_walk.png: 5 rows x 8, worst one-frame flash -0.0
-  1334   22.233s  line 126 record aim_back every 3: cropped round the player (309x387 px) player at -23.72 0.00 20.00, Grounded
-  1334   22.233s  line 127 hold back                          player at -23.72 0.00 20.00, Grounded
-  1335   22.250s  line 128 wait 1.5                           player at -23.72 0.00 20.00, Grounded
-  1425   23.750s  line 129 PASS player.full.clip == walk_back player at -25.11 0.00 20.00, Grounded
-  1425   23.750s  line 130 PASS player.Position.X < -24.9     player at -25.11 0.00 20.00, Grounded
-  1425   23.750s  line 131 PASS player.Facing.X > 0.99        player at -25.11 0.00 20.00, Grounded
-  1425   23.750s  line 132 PASS player.full.toeSlideRecent < 0.3 player at -25.11 0.00 20.00, Grounded
-  1425   23.750s  line 133 release back                       player at -25.11 0.00 20.00, Grounded
-  1425   23.750s  line 134 wait 0.5                           player at -25.11 0.00 20.00, Grounded
-  1455   24.250s  line 135 stop aim_back                      player at -25.11 0.00 20.00, Grounded
+  1521   25.350s  line 153 record aim_back every 3: cropped round the player (309x387 px) player at -23.72 0.00 20.00, Grounded
+  1521   25.350s  line 154 hold back                          player at -23.72 0.00 20.00, Grounded
+  1522   25.367s  line 155 wait 1.5                           player at -23.72 0.00 20.00, Grounded
+  1612   26.867s  line 156 PASS player.full.clip == walk_back player at -25.04 0.00 20.00, Grounded
+  1612   26.867s  line 157 PASS player.Position.X < -24.9     player at -25.04 0.00 20.00, Grounded
+  1612   26.867s  line 158 PASS player.Facing.X > 0.99        player at -25.04 0.00 20.00, Grounded
+  1612   26.867s  line 159 PASS player.full.toeSlideRecent < 0.3 player at -25.04 0.00 20.00, Grounded
+  1612   26.867s  line 160 release back                       player at -25.04 0.00 20.00, Grounded
+  1612   26.867s  line 161 wait 0.5                           player at -25.04 0.00 20.00, Grounded
+  1642   27.367s  line 162 stop aim_back                      player at -25.10 0.00 20.00, Grounded
        strip aim_back.png: 5 rows x 8, worst one-frame flash -0.0
-  1455   24.250s  line 136 record aim_left every 3: cropped round the player (309x387 px) player at -25.11 0.00 20.00, Grounded
-  1455   24.250s  line 137 hold left                          player at -25.11 0.00 20.00, Grounded
-  1456   24.267s  line 138 wait 1.5                           player at -25.11 0.00 20.00, Grounded
-  1546   25.767s  line 139 PASS player.full.clip == strafe_left player at -25.11 0.00 18.96, Grounded
-  1546   25.767s  line 140 PASS player.Position.Z < 19.3      player at -25.11 0.00 18.96, Grounded
-  1546   25.767s  line 141 PASS player.Facing.X > 0.99        player at -25.11 0.00 18.96, Grounded
-  1546   25.767s  line 142 PASS player.full.toeSlideRecent < 0.6 player at -25.11 0.00 18.96, Grounded
-  1546   25.767s  line 143 release left                       player at -25.11 0.00 18.96, Grounded
-  1546   25.767s  line 144 wait 0.5                           player at -25.11 0.00 18.96, Grounded
-  1576   26.267s  line 145 stop aim_left                      player at -25.11 0.00 18.96, Grounded
+  1642   27.367s  line 163 record aim_left every 3: cropped round the player (309x387 px) player at -25.10 0.00 20.00, Grounded
+  1642   27.367s  line 164 hold left                          player at -25.10 0.00 20.00, Grounded
+  1643   27.383s  line 165 wait 1.5                           player at -25.10 0.00 20.00, Grounded
+  1733   28.883s  line 166 PASS player.full.clip == strafe_left player at -25.10 0.00 18.91, Grounded
+  1733   28.883s  line 167 PASS player.Position.Z < 19.3      player at -25.10 0.00 18.91, Grounded
+  1733   28.883s  line 168 PASS player.Facing.X > 0.99        player at -25.10 0.00 18.91, Grounded
+  1733   28.883s  line 169 PASS player.full.toeSlideRecent < 0.6 player at -25.10 0.00 18.91, Grounded
+  1733   28.883s  line 170 release left                       player at -25.10 0.00 18.91, Grounded
+  1733   28.883s  line 171 wait 0.5                           player at -25.10 0.00 18.91, Grounded
+  1763   29.383s  line 172 stop aim_left                      player at -25.10 0.00 18.88, Grounded
        strip aim_left.png: 5 rows x 8, worst one-frame flash -0.0
-  1576   26.267s  line 146 record aim_right every 3: cropped round the player (309x387 px) player at -25.11 0.00 18.96, Grounded
-  1576   26.267s  line 147 hold right                         player at -25.11 0.00 18.96, Grounded
-  1577   26.283s  line 148 wait 1.5                           player at -25.11 0.00 18.96, Grounded
-  1667   27.783s  line 149 PASS player.full.clip == strafe_right player at -25.11 0.00 20.00, Grounded
-  1667   27.783s  line 150 PASS player.Position.Z > 19.7      player at -25.11 0.00 20.00, Grounded
-  1667   27.783s  line 151 PASS player.full.toeSlideRecent < 0.6 player at -25.11 0.00 20.00, Grounded
-  1667   27.783s  line 152 release right                      player at -25.11 0.00 20.00, Grounded
-  1667   27.783s  line 153 wait 0.5                           player at -25.11 0.00 20.00, Grounded
-  1697   28.283s  line 154 stop aim_right                     player at -25.11 0.00 20.00, Grounded
+  1763   29.383s  line 173 record aim_right every 3: cropped round the player (309x387 px) player at -25.10 0.00 18.88, Grounded
+  1763   29.383s  line 174 hold right                         player at -25.10 0.00 18.88, Grounded
+  1764   29.400s  line 175 wait 1.5                           player at -25.10 0.00 18.88, Grounded
+  1854   30.900s  line 176 PASS player.full.clip == strafe_right player at -25.10 0.00 19.94, Grounded
+  1854   30.900s  line 177 PASS player.Position.Z > 19.7      player at -25.10 0.00 19.94, Grounded
+  1854   30.900s  line 178 PASS player.full.toeSlideRecent < 0.6 player at -25.10 0.00 19.94, Grounded
+  1854   30.900s  line 179 release right                      player at -25.10 0.00 19.94, Grounded
+  1854   30.900s  line 180 wait 0.5                           player at -25.10 0.00 19.94, Grounded
+  1884   31.400s  line 181 stop aim_right                     player at -25.10 0.00 19.95, Grounded
        strip aim_right.png: 5 rows x 8, worst one-frame flash -0.0
-  1697   28.283s  line 156 hold forward left                  player at -25.11 0.00 20.00, Grounded
-  1698   28.300s  line 157 wait 1.5                           player at -25.11 0.00 20.00, Grounded
-  1788   29.800s  line 158 PASS player.full.clip == walk      player at -24.01 0.00 18.90, Grounded
-  1788   29.800s  line 159 PASS player.full.toeSlideRecent < 1.4 player at -24.01 0.00 18.90, Grounded
-  1788   29.800s  line 161 release all                        player at -24.01 0.00 18.90, Grounded
+  1884   31.400s  line 183 record aim_diagonal every 3: cropped round the player (309x387 px) player at -25.10 0.00 19.95, Grounded
+  1884   31.400s  line 184 hold forward left                  player at -25.10 0.00 19.95, Grounded
+  1885   31.417s  line 185 wait 1.5                           player at -25.10 0.00 19.95, Grounded
+  1975   32.917s  line 186 PASS player.full.clip == strafe_left player at -24.29 0.00 19.43, Grounded
+  1975   32.917s  line 187 wait 1.5                           player at -24.29 0.00 19.43, Grounded
+  2065   34.417s  line 188 PASS player.full.toeSlideRecent < 0.4 player at -23.47 0.00 18.91, Grounded
+  2065   34.417s  line 189 stop aim_diagonal                  player at -23.47 0.00 18.91, Grounded
+       strip aim_diagonal.png: 8 rows x 8, worst one-frame flash -0.2
+  2065   34.417s  line 190 release all                        player at -23.47 0.00 18.91, Grounded
 
-Expectations: 40 passed, 0 failed.
+Expectations: 48 passed, 0 failed.
 Done.

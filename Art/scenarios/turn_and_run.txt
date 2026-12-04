@@ -22,10 +22,14 @@ record back_turn every 3
 trace back_turn
 release forward
 hold back
-wait 0.3
-expect player.Velocity.X > 0.5                    # braking the old way first...
-wait 1.2
-expect player.Velocity.X < -5.9                   # ...then jogging back the other way
+wait 0.25
+expect player.Velocity.X > 0.5                    # braking the old way first, facing it...
+expect player.Facing.X > 0.99
+waituntil player.Facing.X < -0.99 0.5             # ...then turned round on the spot by about 0.6 s (a half turn
+# in about 0.26 s: TurnRate 680 degrees/s; it snapped round in two frames)...
+expect player.Velocity.X < 0.3
+wait 1.0
+expect player.Velocity.X < -5.9                   # ...and jogging back the other way
 expect player.Facing.X < -0.99                    # facing it (within 8 degrees)
 expect player.full.clip == jog
 expect player.full.toeSlideRecent < 0.6
@@ -35,6 +39,29 @@ release all
 wait 1.0
 expect player.Facing.X < -0.99                    # 2: standing, still facing the way he stopped
 expect camera.Yaw ~ -1.5708 0.01
+
+# 1: standing, facing +x, then back: he turns on the spot (pushing off as he comes past side-on), never stepping
+# backward or sideways to his facing, and sets off the other way
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+wait 0.5
+record stand_back_turn every 2
+get player.full.slideSum
+get player.full.slideN
+hold back
+wait 0.1
+expect player.Facing.X > 0.1                     # still coming round at 0.1 s (it snapped round in a frame or two)
+expect player.Velocity.hlength < 0.05              # not stepping off backward while he turns
+waituntil player.Facing.X < -0.99 0.25           # round by about 0.3 s
+get player.full.slideSum                          # (the turn's own toe slide: these two less the two above)
+get player.full.slideN
+wait 0.8
+expect player.Velocity.X < -5
+stop
+release all
+wait 1.0
 
 # 1: jogging along +x, then left (-z)
 at -25 0.05 20
@@ -153,9 +180,11 @@ release right
 wait 0.5
 stop
 # ...and a diagonal (ahead and left): the nearer clip, moved along the diagonal
+record aim_diagonal every 3
 hold forward left
 wait 1.5
-expect player.full.clip == walk
-expect player.full.toeSlideRecent < 1.4             # (1.10: the walk's feet go straight back while he goes 45 degrees across;
-# no clip walks diagonally, and blending two whose steps fall at different times drags the swinging feet)
+expect player.full.clip == strafe_left
+wait 1.5
+expect player.full.toeSlideRecent < 0.4              # the walk and the side-step blended in step: 0.12 (the walk alone slid 1.1)
+stop
 release all

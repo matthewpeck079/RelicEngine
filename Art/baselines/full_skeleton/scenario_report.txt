@@ -37,9 +37,9 @@ Scenario full_skeleton.txt
    314    5.233s  line 45  wait 1                             player at -0.18 0.00 8.00, Grounded
    374    6.233s  line 46  PASS player.full.clip == walk      player at 0.85 0.00 8.00, Grounded
    374    6.233s  line 47  PASS player.full.layer == pistol_aim player at 0.85 0.00 8.00, Grounded
-   374    6.233s  line 48  get player.full.hipsY = 0.9077     player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 48  get player.full.hipsY = 0.9037     player at 0.85 0.00 8.00, Grounded
    374    6.233s  line 49  PASS player.full.hipsY > 0.85      player at 0.85 0.00 8.00, Grounded
-   374    6.233s  line 50  get player.full.toeSlideAvg = 0.3768 player at 0.85 0.00 8.00, Grounded
+   374    6.233s  line 50  get player.full.toeSlideAvg = 0.3597 player at 0.85 0.00 8.00, Grounded
    374    6.233s  line 51  PASS player.full.toeSlideAvg < 0.6 player at 0.85 0.00 8.00, Grounded
    374    6.233s  line 52  shot gun_walk                      player at 0.85 0.00 8.00, Grounded
    374    6.233s  line 53  release all                        player at 0.85 0.00 8.00, Grounded

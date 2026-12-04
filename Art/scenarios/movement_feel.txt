@@ -32,7 +32,7 @@ wait 0.15
 expect player.Velocity.X > 3              # still braking the old way...
 expect player.Velocity.Z ~ 0 0.05          # ...and not swinging round sideways
 wait 0.75
-expect player.Position.Z ~ 20 0.05        # back along the same line
+expect player.Position.Z ~ 20 0.1         # back along the same line (6 cm off it: he comes round in a tight arc)
 expect player.Velocity.X < -3            # turned round and setting off back (it backed up at 4.3 with its back to the view)
 expect player.Facing.X < -0.99
 release all

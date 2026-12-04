@@ -9,12 +9,12 @@ Scenario look_turn.txt
     58    0.967s  line 10  shot after_look_right              player at 0.00 0.00 8.00, Grounded
     66    1.100s  line 12  look at 0 30: 8 frames, camera heading 360° player at 0.00 0.00 8.00, Grounded
     66    1.100s  line 13  hold forward run                   player at 0.00 0.00 8.00, Grounded
-    67    1.117s  line 14  wait 1                             player at -0.00 0.00 8.00, Grounded
-   127    2.117s  line 15  release all                        player at -0.01 0.00 13.09, Grounded
-   127    2.117s  line 16  wait 0.3                           player at -0.01 0.00 13.09, Grounded
-   145    2.417s  line 17  PASS player.Position.Z > 12        player at -0.01 0.00 14.81, Grounded
-   145    2.417s  line 18  PASS player.Position.X ~ 0         player at -0.01 0.00 14.81, Grounded
-   145    2.417s  line 19  shot after_look_at                 player at -0.01 0.00 14.81, Grounded
+    67    1.117s  line 14  wait 1                             player at 0.00 0.00 8.00, Grounded
+   127    2.117s  line 15  release all                        player at -0.07 0.00 12.08, Grounded
+   127    2.117s  line 16  wait 0.3                           player at -0.07 0.00 12.08, Grounded
+   145    2.417s  line 17  PASS player.Position.Z > 12        player at -0.07 0.00 13.79, Grounded
+   145    2.417s  line 18  PASS player.Position.X ~ 0         player at -0.07 0.00 13.79, Grounded
+   145    2.417s  line 19  shot after_look_at                 player at -0.07 0.00 13.79, Grounded
 
 Expectations: 3 passed, 0 failed.
 Done.
