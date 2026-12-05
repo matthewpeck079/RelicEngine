@@ -11,10 +11,15 @@ let built = false;
 
 async function exe(ctx) {
   const dir = path.join(ctx.root, "Tools", "RelicRoslyn");
-  const out = path.join(dir, "bin", "Release", "net8.0", "RelicRoslyn.exe");
+  // Built into a folder named after its sources' newest change: a helper another MCP server is still running (an older
+  // build) then never locks this one out (rebuilding over a running RelicRoslyn.exe failed "being used by another process").
+  const stamp = Math.max(...fs.readdirSync(dir).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => fs.statSync(path.join(dir, f)).mtimeMs)).toString(36);
+  const outDir = path.join(dir, "bin", "Release", `b${stamp}`);
+  const out = path.join(outDir, "RelicRoslyn.exe");
   if (!built) {
     if (helper) { helper.child.kill(); helper = null; }
-    const r = await ctx.run("dotnet", ["build", path.join(dir, "RelicRoslyn.csproj"), "-c", "Release", "-nologo", "-v", "q"], { timeoutSec: 600 });
+    const r = fs.existsSync(out) ? { code: 0 }
+      : await ctx.run("dotnet", ["build", path.join(dir, "RelicRoslyn.csproj"), "-c", "Release", "-nologo", "-v", "q", `-p:OutDir=${outDir}${path.sep}`], { timeoutSec: 600 });
     if (r.code !== 0) throw new Error("the C# code tools didn't build:\n" + (r.stdout + r.stderr).split(/\r?\n/).filter((l) => / error /.test(l)).slice(0, 8).join("\n"));
     built = true;
   }

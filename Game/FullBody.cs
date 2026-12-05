@@ -8,7 +8,8 @@ namespace RelicEngine.Game;
 /// <summary>
 /// A character on a full skeleton (Quaternius' Rigify bones: three spine bones, neck, collarbones, hands, toes)
 /// playing motion-capture clips as made, with no rig and no foot or arm corrections. GameSettings.FullSkeleton.
-///   explorer_full.glb (Art/build_explorer_full.py): the player, on the ground and in the air (Draw).
+///   explorer_full.glb and wade_full.glb (Art/build_roblox_body.py -- explorer|wade): the player, on the ground and
+///   in the air (Draw), and Wade (DrawClip). Art/build_explorer_full.py now writes the old explorer_fab_full.glb.
 ///   crew_full.glb (Art/build_crew_full.py): every enemy, Quaternius' mannequin in crew colours (DrawClip).
 /// When physics has the body (a ragdoll, a flinch, getting up) it follows the 13-bone CharacterRig instead
 /// (DrawPosed): each rig bone turns its full-skeleton bone, the bones in between turn with their parent.

@@ -64,9 +64,9 @@ export default [
       await ctx.buildGame();
       const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
       const folder = path.join(ctx.root, "Art", "shots", `play_${a.level.replace(/\.json$/, "")}_${stamp}`);
-      const args = ["run", "--project", "RelicEngine.csproj", "--no-build", "--", "--play-session", a.level, "--out", folder,
+      const args = ["--play-session", a.level, "--out", folder,
         ...(a.test_mode ? ["--test-mode"] : []), ...(a.seed ? ["--seed", String(a.seed)] : [])];
-      const child = spawn("dotnet", args, { cwd: ctx.root, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+      const child = spawn(path.join(ctx.gameDir, "RelicEngine.exe"), args, { cwd: ctx.root, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
       const s = { child, folder, level: a.level, replies: [], waiting: null, stderr: "" };
       let buf = "";
       child.stdout.on("data", (d) => {

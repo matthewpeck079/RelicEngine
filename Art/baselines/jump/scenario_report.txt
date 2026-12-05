@@ -6,16 +6,16 @@ Scenario jump.txt
     32    0.533s  line 7   camera 90 0.1 5                    player at 30.00 0.05 30.00, Airborne
     52    0.867s  line 8   hold right run                     player at 30.00 0.00 30.00, Grounded
     53    0.883s  line 9   wait 0.6                           player at 30.00 0.00 30.00, Grounded
-    89    1.483s  line 10  record running_jump every 2: cropped round the player (226x282 px) player at 27.82 0.00 30.00, Grounded
-    89    1.483s  line 11  trace running_jump                 player at 27.82 0.00 30.00, Grounded
-    89    1.483s  line 12  press jump                         player at 27.82 0.00 30.00, Grounded
-    90    1.500s  line 13  wait 0.1                           player at 27.66 0.13 30.00, Airborne
-   121    2.017s  line 14  waitfor Grounded: 25 frames        player at 22.55 0.00 30.00, Grounded
-   121    2.017s  line 15  wait 0.4                           player at 22.55 0.00 30.00, Grounded
-   145    2.417s  line 16  release all                        player at 19.61 0.00 30.00, Grounded
-   145    2.417s  line 17  stop running_jump, running_jump    player at 19.61 0.00 30.00, Grounded
-       strip running_jump.png: 4 rows x 8, worst one-frame flash -1.3
+    89    1.483s  line 10  record running_jump every 2: cropped round the player (214x267 px) player at 27.24 0.00 30.00, Grounded
+    89    1.483s  line 11  trace running_jump                 player at 27.24 0.00 30.00, Grounded
+    89    1.483s  line 12  press jump                         player at 27.24 0.00 30.00, Grounded
+    90    1.500s  line 13  wait 0.1                           player at 27.04 0.13 30.00, Airborne
+   121    2.017s  line 14  waitfor Grounded: 25 frames        player at 20.68 0.00 30.00, Grounded
+   121    2.017s  line 15  wait 0.4                           player at 20.68 0.00 30.00, Grounded
+   145    2.417s  line 16  release all                        player at 17.56 0.00 30.00, Grounded
+   145    2.417s  line 17  stop running_jump, running_jump    player at 17.56 0.00 30.00, Grounded
+       strip running_jump.png: 4 rows x 8, worst one-frame flash -2.2
        trace running_jump.csv: 56 frames. Airborne 0.52s -> Grounded 0.42s
-       peak 0.98 m above the start, airborne 0.52s, moved 8.05 m across, top speed 9.95 m/s, ended -0.13 m up
+       peak 0.98 m above the start, airborne 0.52s, moved 9.48 m across, top speed 12.38 m/s, ended -0.13 m up
 
 Done.

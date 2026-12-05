@@ -11,7 +11,7 @@ Scenario climb_stone_gap.txt
     88    1.467s  line 13  release all                        player at 33.50 0.02 0.65, Hanging
     88    1.467s  line 14  PASS player.State == Hanging       player at 33.50 0.02 0.65, Hanging
     88    1.467s  line 15  PASS player.Position.X ~ 33.5      player at 33.50 0.02 0.65, Hanging
-    88    1.467s  line 16  record gap_leap_strip every 3: cropped round the player (402x502 px) player at 33.50 0.02 0.65, Hanging
+    88    1.467s  line 16  record gap_leap_strip every 3: cropped round the player (402x503 px) player at 33.50 0.02 0.65, Hanging
     88    1.467s  line 17  hold right                         player at 33.50 0.02 0.65, Hanging
    132    2.200s  line 18  PASS waituntil player.Leaps == 1: 43 frames player at 33.60 0.02 0.65, Hanging
    140    2.333s  line 19  waitfor Airborne: 8 frames         player at 33.53 0.02 0.65, Airborne
@@ -19,7 +19,7 @@ Scenario climb_stone_gap.txt
    160    2.667s  line 21  release all                        player at 34.65 0.02 0.65, Hanging
    160    2.667s  line 22  wait 0.3                           player at 34.65 0.02 0.65, Hanging
    178    2.967s  line 23  stop gap_leap_strip                player at 34.65 0.02 0.65, Hanging
-       strip gap_leap_strip.png: 4 rows x 8, worst one-frame flash -0.1
+       strip gap_leap_strip.png: 4 rows x 8, worst one-frame flash 0.1
    178    2.967s  line 24  PASS player.Position.X > 34.4      player at 34.65 0.02 0.65, Hanging
    178    2.967s  line 25  PASS player.Position.Y ~ 0.02      player at 34.65 0.02 0.65, Hanging
    178    2.967s  line 26  shot gap_leap                      player at 34.65 0.02 0.65, Hanging

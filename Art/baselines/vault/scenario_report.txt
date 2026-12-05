@@ -8,57 +8,57 @@ Scenario vault.txt
     53    0.883s  line 12  PASS waituntil player.State == Grounded: 0 frames player at 4.00 0.00 0.50, Grounded
     53    0.883s  line 13  record mantle every 2: cropped round the player (204x254 px) player at 4.00 0.00 0.50, Grounded
     53    0.883s  line 14  hold forward run                   player at 4.00 0.00 0.50, Grounded
-    82    1.367s  line 15  PASS waituntil player.State == Vaulting: 28 frames player at 4.00 0.02 1.86, Vaulting
-    82    1.367s  line 16  PASS player.Vaults == 1            player at 4.00 0.02 1.86, Vaulting
-    82    1.367s  line 17  PASS player.VaultWasClamber == True player at 4.00 0.02 1.86, Vaulting
-   122    2.033s  line 18  PASS waituntil player.State == Grounded: 40 frames player at 4.00 0.80 3.48, Grounded
-   122    2.033s  line 19  release all                        player at 4.00 0.80 3.48, Grounded
-   122    2.033s  line 20  wait 0.3                           player at 4.00 0.80 3.48, Grounded
-   140    2.333s  line 21  stop mantle                        player at 4.00 0.80 3.65, Grounded
-       strip mantle.png: 6 rows x 8, worst one-frame flash -1.8
-   140    2.333s  line 22  PASS player.Position.Y ~ 0.8       player at 4.00 0.80 3.65, Grounded
-   140    2.333s  line 23  shot mantle_top                    player at 4.00 0.80 3.65, Grounded
-   140    2.333s  line 27  at 16 0.05 119.645                 player at 16.00 0.05 119.65, Airborne
-   141    2.350s  line 28  face 0 1                           player at 16.00 0.05 119.65, Airborne
-   141    2.350s  line 29  camera 0 0.3 6                     player at 16.00 0.05 119.65, Airborne
-   161    2.683s  line 30  PASS waituntil player.State == Grounded: 0 frames player at 16.00 0.00 119.65, Grounded
-   161    2.683s  line 31  record walk_clamber every 2: cropped round the player (164x204 px) player at 16.00 0.00 119.65, Grounded
-   161    2.683s  line 32  trace walk_clamber                 player at 16.00 0.00 119.65, Grounded
-   161    2.683s  line 33  hold forward                       player at 16.00 0.00 119.65, Grounded
-   162    2.700s  line 34  wait 0.05                          player at 16.00 0.00 119.65, Grounded
-   165    2.750s  line 35  PASS player.State == Grounded      player at 16.00 0.00 119.65, Grounded
-   169    2.817s  line 36  PASS waituntil player.State == ClimbingUp: 4 frames player at 16.00 0.00 119.70, ClimbingUp
-   169    2.817s  line 37  PASS player.Vaults == 2            player at 16.00 0.00 119.70, ClimbingUp
-   169    2.817s  line 38  PASS player.VaultWasClamber == True player at 16.00 0.00 119.70, ClimbingUp
-   196    3.267s  line 39  PASS waituntil player.State == Grounded: 27 frames player at 16.00 0.60 120.46, Grounded
-   196    3.267s  line 40  PASS player.Position.Y ~ 0.6       player at 16.00 0.60 120.46, Grounded
-   196    3.267s  line 41  release all                        player at 16.00 0.60 120.46, Grounded
-   196    3.267s  line 42  wait 0.3                           player at 16.00 0.60 120.46, Grounded
-   214    3.567s  line 43  stop walk_clamber, walk_clamber    player at 16.00 0.60 120.46, Grounded
-       strip walk_clamber.png: 4 rows x 8, worst one-frame flash -1.5
+    78    1.300s  line 15  PASS waituntil player.State == Vaulting: 24 frames player at 4.00 0.02 1.81, Vaulting
+    78    1.300s  line 16  PASS player.Vaults == 1            player at 4.00 0.02 1.81, Vaulting
+    78    1.300s  line 17  PASS player.VaultWasClamber == True player at 4.00 0.02 1.81, Vaulting
+   117    1.950s  line 18  PASS waituntil player.State == Grounded: 39 frames player at 4.00 0.80 3.46, Grounded
+   117    1.950s  line 19  release all                        player at 4.00 0.80 3.46, Grounded
+   117    1.950s  line 20  wait 0.3                           player at 4.00 0.80 3.46, Grounded
+   135    2.250s  line 21  stop mantle                        player at 4.00 0.80 3.62, Grounded
+       strip mantle.png: 6 rows x 8, worst one-frame flash -1.5
+   135    2.250s  line 22  PASS player.Position.Y ~ 0.8       player at 4.00 0.80 3.62, Grounded
+   135    2.250s  line 23  shot mantle_top                    player at 4.00 0.80 3.62, Grounded
+   135    2.250s  line 27  at 16 0.05 119.645                 player at 16.00 0.05 119.65, Airborne
+   136    2.267s  line 28  face 0 1                           player at 16.00 0.05 119.65, Airborne
+   136    2.267s  line 29  camera 0 0.3 6                     player at 16.00 0.05 119.65, Airborne
+   156    2.600s  line 30  PASS waituntil player.State == Grounded: 0 frames player at 16.00 0.00 119.65, Grounded
+   156    2.600s  line 31  record walk_clamber every 2: cropped round the player (164x204 px) player at 16.00 0.00 119.65, Grounded
+   156    2.600s  line 32  trace walk_clamber                 player at 16.00 0.00 119.65, Grounded
+   156    2.600s  line 33  hold forward                       player at 16.00 0.00 119.65, Grounded
+   157    2.617s  line 34  wait 0.05                          player at 16.00 0.00 119.65, Grounded
+   160    2.667s  line 35  PASS player.State == Grounded      player at 16.00 0.00 119.65, Grounded
+   164    2.733s  line 36  PASS waituntil player.State == ClimbingUp: 4 frames player at 16.00 0.00 119.69, ClimbingUp
+   164    2.733s  line 37  PASS player.Vaults == 2            player at 16.00 0.00 119.69, ClimbingUp
+   164    2.733s  line 38  PASS player.VaultWasClamber == True player at 16.00 0.00 119.69, ClimbingUp
+   191    3.183s  line 39  PASS waituntil player.State == Grounded: 27 frames player at 16.00 0.60 120.46, Grounded
+   191    3.183s  line 40  PASS player.Position.Y ~ 0.6       player at 16.00 0.60 120.46, Grounded
+   191    3.183s  line 41  release all                        player at 16.00 0.60 120.46, Grounded
+   191    3.183s  line 42  wait 0.3                           player at 16.00 0.60 120.46, Grounded
+   209    3.483s  line 43  stop walk_clamber, walk_clamber    player at 16.00 0.60 120.46, Grounded
+       strip walk_clamber.png: 4 rows x 8, worst one-frame flash -0.8
        trace walk_clamber.csv: 53 frames. Grounded 0.12s -> ClimbingUp 0.45s -> Grounded 0.32s
-       peak 0.60 m above the start, airborne 0.00s, moved 0.81 m across, top speed 0.24 m/s, ended +0.60 m up
-   214    3.567s  line 44  shot walk_clamber_top              player at 16.00 0.60 120.46, Grounded
-   214    3.567s  line 48  at 0 0.05 112                      player at 0.00 0.05 112.00, Airborne
-   215    3.583s  line 49  face 0 1                           player at 0.00 0.05 112.00, Airborne
-   215    3.583s  line 50  camera 0 0.3 6                     player at 0.00 0.05 112.00, Airborne
-   235    3.917s  line 51  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 112.00, Grounded
-   235    3.917s  line 52  record log every 2: cropped round the player (161x201 px) player at 0.00 0.00 112.00, Grounded
-   235    3.917s  line 53  hold forward run                   player at 0.00 0.00 112.00, Grounded
-   236    3.933s  line 54  wait 1.6                           player at -0.00 0.00 112.00, Grounded
-   332    5.533s  line 55  PASS player.Vaults == 2            player at -0.00 0.00 119.65, Grounded
-   332    5.533s  line 56  PASS player.Position.Z < 119.7     player at -0.00 0.00 119.65, Grounded
-   332    5.533s  line 57  press jump                         player at -0.00 0.00 119.65, Grounded
-   333    5.550s  line 58  PASS waituntil player.State == ClimbingUp: 0 frames player at -0.00 0.01 119.66, ClimbingUp
-   333    5.550s  line 59  PASS player.Vaults == 3            player at -0.00 0.01 119.66, ClimbingUp
-   333    5.550s  line 60  PASS player.VaultWasClamber == True player at -0.00 0.01 119.66, ClimbingUp
-   386    6.433s  line 61  PASS waituntil player.State == Grounded: 53 frames player at -0.00 1.00 120.46, Grounded
-   386    6.433s  line 62  release all                        player at -0.00 1.00 120.46, Grounded
-   386    6.433s  line 63  wait 0.3                           player at -0.00 1.00 120.46, Grounded
-   404    6.733s  line 64  stop log                           player at -0.00 1.00 120.46, Grounded
-       strip log.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.4
-   404    6.733s  line 65  PASS player.Position.Y ~ 1         player at -0.00 1.00 120.46, Grounded
-   404    6.733s  line 66  shot log_top                       player at -0.00 1.00 120.46, Grounded
+       peak 0.60 m above the start, airborne 0.00s, moved 0.81 m across, top speed 0.30 m/s, ended +0.60 m up
+   209    3.483s  line 44  shot walk_clamber_top              player at 16.00 0.60 120.46, Grounded
+   209    3.483s  line 48  at 0 0.05 112                      player at 0.00 0.05 112.00, Airborne
+   210    3.500s  line 49  face 0 1                           player at 0.00 0.05 112.00, Airborne
+   210    3.500s  line 50  camera 0 0.3 6                     player at 0.00 0.05 112.00, Airborne
+   230    3.833s  line 51  PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 112.00, Grounded
+   230    3.833s  line 52  record log every 2: cropped round the player (161x201 px) player at 0.00 0.00 112.00, Grounded
+   230    3.833s  line 53  hold forward run                   player at 0.00 0.00 112.00, Grounded
+   231    3.850s  line 54  wait 1.6                           player at -0.00 0.00 112.00, Grounded
+   327    5.450s  line 55  PASS player.Vaults == 2            player at -0.00 0.00 119.65, Grounded
+   327    5.450s  line 56  PASS player.Position.Z < 119.7     player at -0.00 0.00 119.65, Grounded
+   327    5.450s  line 57  press jump                         player at -0.00 0.00 119.65, Grounded
+   328    5.467s  line 58  PASS waituntil player.State == ClimbingUp: 0 frames player at -0.00 0.01 119.66, ClimbingUp
+   328    5.467s  line 59  PASS player.Vaults == 3            player at -0.00 0.01 119.66, ClimbingUp
+   328    5.467s  line 60  PASS player.VaultWasClamber == True player at -0.00 0.01 119.66, ClimbingUp
+   381    6.350s  line 61  PASS waituntil player.State == Grounded: 53 frames player at -0.00 1.00 120.46, Grounded
+   381    6.350s  line 62  release all                        player at -0.00 1.00 120.46, Grounded
+   381    6.350s  line 63  wait 0.3                           player at -0.00 1.00 120.46, Grounded
+   399    6.650s  line 64  stop log                           player at -0.00 1.00 120.46, Grounded
+       strip log.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 1.2
+   399    6.650s  line 65  PASS player.Position.Y ~ 1         player at -0.00 1.00 120.46, Grounded
+   399    6.650s  line 66  shot log_top                       player at -0.00 1.00 120.46, Grounded
 
 Expectations: 21 passed, 0 failed.
 Done.

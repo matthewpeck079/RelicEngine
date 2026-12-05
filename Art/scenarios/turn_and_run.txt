@@ -22,8 +22,8 @@ record back_turn every 3
 trace back_turn
 release forward
 hold back
-wait 0.25
-expect player.Velocity.X > 0.5                    # braking the old way first, facing it...
+wait 0.15
+expect player.Velocity.X > 0.5                    # braking the old way first, facing it (PivotDeceleration 22: 0.28 s to stop)...
 expect player.Facing.X > 0.99
 waituntil player.Facing.X < -0.99 0.5             # ...then turned round on the spot by about 0.6 s (a half turn
 # in about 0.26 s: TurnRate 680 degrees/s; it snapped round in two frames)...

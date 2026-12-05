@@ -7,24 +7,24 @@ Scenario ground_flicker.txt
     52    0.867s  line 13  PASS waituntil player.State == Grounded: 0 frames player at 8.00 7.20 -132.00, Grounded
     52    0.867s  line 14  record walkway every 1 full: whole frames player at 8.00 7.20 -132.00, Grounded
     52    0.867s  line 15  hold forward run                   player at 8.00 7.20 -132.00, Grounded
-   201    3.350s  line 16  PASS waituntil player.Position.Z < -148.5: 148 frames player at 8.00 7.20 -148.54, Grounded
-   201    3.350s  line 17  release all                        player at 8.00 7.20 -148.54, Grounded
-   201    3.350s  line 18  wait 0.3                           player at 8.00 7.20 -148.54, Grounded
-   219    3.650s  line 19  stop walkway                       player at 8.00 7.20 -149.80, Grounded
-       strip walkway.png: 18 rows x 4 (only the first 72 frames), worst one-frame flash -0.0
-   219    3.650s  line 20  PASS strip.Flicker < 2             player at 8.00 7.20 -149.80, Grounded
-   219    3.650s  line 23  level test_level.json (already open) player at 8.00 7.20 -149.80, Grounded
-   219    3.650s  line 24  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
-   220    3.667s  line 25  face 1 0                           player at -10.00 0.05 20.00, Airborne
-   220    3.667s  line 26  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
-   240    4.000s  line 27  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
-   240    4.000s  line 28  record ground every 1: cropped round the player (159x198 px) player at -10.00 0.00 20.00, Grounded
-   240    4.000s  line 29  hold forward                       player at -10.00 0.00 20.00, Grounded
-   241    4.017s  line 30  wait 1.2                           player at -10.00 0.00 20.00, Grounded
-   313    5.217s  line 31  stop ground                        player at -4.18 0.00 20.00, Grounded
+   195    3.250s  line 16  PASS waituntil player.Position.Z < -148.5: 142 frames player at 8.00 7.20 -148.54, Grounded
+   195    3.250s  line 17  release all                        player at 8.00 7.20 -148.54, Grounded
+   195    3.250s  line 18  wait 0.3                           player at 8.00 7.20 -148.54, Grounded
+   213    3.550s  line 19  stop walkway                       player at 8.00 7.20 -149.80, Grounded
+       strip walkway.png: 18 rows x 4 (only the first 72 frames), worst one-frame flash -0.1
+   213    3.550s  line 20  PASS strip.Flicker < 2             player at 8.00 7.20 -149.80, Grounded
+   213    3.550s  line 23  level test_level.json (already open) player at 8.00 7.20 -149.80, Grounded
+   213    3.550s  line 24  at -10 0.05 20                     player at -10.00 0.05 20.00, Airborne
+   214    3.567s  line 25  face 1 0                           player at -10.00 0.05 20.00, Airborne
+   214    3.567s  line 26  camera 0 0.3 6                     player at -10.00 0.05 20.00, Airborne
+   234    3.900s  line 27  PASS waituntil player.State == Grounded: 0 frames player at -10.00 0.00 20.00, Grounded
+   234    3.900s  line 28  record ground every 1: cropped round the player (159x198 px) player at -10.00 0.00 20.00, Grounded
+   234    3.900s  line 29  hold forward                       player at -10.00 0.00 20.00, Grounded
+   235    3.917s  line 30  wait 1.2                           player at -10.00 0.00 20.00, Grounded
+   307    5.117s  line 31  stop ground                        player at -3.78 0.00 20.00, Grounded
        strip ground.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.3
-   313    5.217s  line 32  PASS strip.Flicker < 2             player at -4.18 0.00 20.00, Grounded
-   313    5.217s  line 33  release all                        player at -4.18 0.00 20.00, Grounded
+   307    5.117s  line 32  PASS strip.Flicker < 2             player at -3.78 0.00 20.00, Grounded
+   307    5.117s  line 33  release all                        player at -3.78 0.00 20.00, Grounded
 
 Expectations: 5 passed, 0 failed.
 Done.

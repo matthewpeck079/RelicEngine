@@ -57,7 +57,7 @@ export default [
       if (!a.resume) {
         if (fs.existsSync(dir)) throw new Error(`run ${name} already exists`);
         await ctx.buildGame();
-        fs.cpSync(path.join(ctx.root, "bin", "Debug", "net8.0"), game, { recursive: true });
+        fs.cpSync(ctx.gameDir, game, { recursive: true });
       } else if (!fs.existsSync(game)) throw new Error(`no run ${name} to resume`);
       fs.rmSync(path.join(dir, "STOP"), { force: true });
       const out = fs.openSync(path.join(dir, "train.log"), "a");

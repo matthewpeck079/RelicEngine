@@ -287,7 +287,7 @@ export default [
           else { const lost = writeLevel(file, lv); how = `rewritten in the editor's style (an id's place couldn't be found exactly)${lost.length ? `; ${lost.length} comment(s) couldn't be kept (in the backup)` : ""}`; }
           readLevel(file);   // must still parse
           assigned += edits.length;
-          notes.push(`${f}: gave ${edits.length} id(s), ${how}${lv.header.some((h) => /gen_\w+\.py/.test(h)) ? " - NOTE: this level is written by a script (see its header); rerunning it drops the ids unless the script writes them too" : ""}`);
+          notes.push(`${f}: gave ${edits.length} id(s), ${how}${lv.header.some((h) => /Art\/\w+\.py|rerun overwrites/i.test(h)) ? ` - NOTE: this level is written by ${lv.header.join(" ").match(/Art\/\w+\.py/)?.[0] ?? "a script (see its header)"}; rerunning it drops the ids unless the script writes them too` : ""}`);
         }
         const { story } = a.level ? {} : readStory(ctx);
         const lines = story ? storyLines(story) : [], usedIds = new Set(lines.map((r) => r.id).filter(Boolean));

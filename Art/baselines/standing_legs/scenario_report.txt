@@ -12,11 +12,11 @@ Scenario standing_legs.txt
    115    1.917s  line 13  shot standing_side                 player at 0.00 0.00 8.00, Grounded
    115    1.917s  line 14  hold left                          player at 0.00 0.00 8.00, Grounded
    116    1.933s  line 15  wait 0.7                           player at 0.00 0.00 8.00, Grounded
-   158    2.633s  line 16  shot walking_side                  player at -1.98 0.00 8.06, Grounded
-   158    2.633s  line 17  release all                        player at -1.98 0.00 8.06, Grounded
-   158    2.633s  line 18  wait 1.2                           player at -1.98 0.00 8.06, Grounded
-   230    3.833s  line 19  PASS player.rig.pelvis.Y > 0.95    player at -3.29 0.00 8.06, Grounded
-   230    3.833s  line 20  shot stopped_side                  player at -3.29 0.00 8.06, Grounded
+   158    2.633s  line 16  shot walking_side                  player at -2.37 0.00 8.07, Grounded
+   158    2.633s  line 17  release all                        player at -2.37 0.00 8.07, Grounded
+   158    2.633s  line 18  wait 1.2                           player at -2.37 0.00 8.07, Grounded
+   230    3.833s  line 19  PASS player.rig.pelvis.Y > 0.95    player at -3.70 0.00 8.07, Grounded
+   230    3.833s  line 20  shot stopped_side                  player at -3.70 0.00 8.07, Grounded
 
 Expectations: 3 passed, 0 failed.
 Done.

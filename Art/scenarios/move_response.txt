@@ -1,0 +1,72 @@
+# How quickly he answers the stick on the ground (Game/Player.cs UpdateMovement; GameSettings Movement):
+#  1. Setting off from a stand reaches the jog in about 0.43 s and the sprint in about 0.61 s, still a strong first push
+#     that tapers (GroundAcceleration 18 less AccelerationFalloff per m/s). It took 0.62 s / 0.9 s, which read as wading;
+#     22 was quicker still but the feet skated on the push-off.
+#  2. Letting go still runs down over steps (the user's "you take longer to slow down"): 0.45 s and about 1.3 m from the
+#     jog. Unchanged on purpose.
+#  3. Reversing from a jog brakes (PivotDeceleration 22), plants and pushes off the other way, back at the jog in about
+#     0.78 s (it took 1.02 s).
+# Toe slide: player.full.toeSlideRecent, the planted toes' slide over about the last 10 planted frames (m/s).
+level test_level.json
+
+# 1: from a stand to the jog, then to the sprint
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+wait 0.5
+record start_jog every 2
+trace start_jog
+hold forward
+wait 0.2
+expect player.Velocity.hlength > 3.0               # a strong first push (2.7 before)
+wait 0.25
+expect player.Velocity.hlength > 5.9               # at the jog (6.07) by 0.45 s (4.9 before)
+wait 0.55
+expect player.full.clip == jog
+expect player.full.toeSlideRecent < 0.6
+stop
+
+# 2: letting go from the jog: runs down over steps, as before
+trace stop_jog
+release forward
+wait 0.25
+expect player.Velocity.hlength > 1.5               # still running down (not a snap stop)
+waituntil player.Velocity.hlength < 0.05 0.5
+stop
+release all
+wait 0.5
+
+# 1: the sprint
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+wait 0.5
+trace start_sprint
+hold forward run
+wait 0.65
+expect player.Velocity.hlength > 7.6               # at the sprint (7.8) by 0.65 s (0.9 s before)
+stop
+release all
+wait 1.0
+
+# 3: reversing from the jog
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1.2
+record reverse every 3
+trace reverse
+release forward
+hold back
+wait 0.15
+expect player.Velocity.X > 0.5                     # braking the old way first (a plant, not a flip)
+waituntil player.Velocity.X < -5.9 0.75            # back at the jog the other way by about 0.78 s (1.02 s before)
+expect player.Facing.X < -0.99
+wait 1.0
+expect player.full.toeSlideRecent < 0.6           # settled into the jog's stride (0.44 a second in; 0.38 before)
+stop
+release all

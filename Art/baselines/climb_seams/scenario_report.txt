@@ -56,7 +56,7 @@ Scenario climb_seams.txt
    569    9.483s  line 63  press jump                         player at 24.30 0.00 2.20, Grounded
    586    9.767s  line 64  waitfor Hanging: 16 frames         player at 24.30 0.02 0.65, Hanging
    586    9.767s  line 65  release all                        player at 24.30 0.02 0.65, Hanging
-   586    9.767s  line 66  record chain every 3: cropped round the player (300x375 px) player at 24.30 0.02 0.65, Hanging
+   586    9.767s  line 66  record chain every 3: cropped round the player (301x376 px) player at 24.30 0.02 0.65, Hanging
    586    9.767s  line 67  hold right jump                    player at 24.30 0.02 0.65, Hanging
    587    9.783s  line 68  press jump                         player at 24.30 0.02 0.65, Hanging
    613   10.217s  line 69  PASS waituntil player.Leaps == 3: 25 frames player at 25.71 0.22 0.65, Hanging
@@ -65,7 +65,7 @@ Scenario climb_seams.txt
    640   10.667s  line 72  release all                        player at 27.20 0.02 0.65, Hanging
    640   10.667s  line 73  wait 0.3                           player at 27.20 0.02 0.65, Hanging
    658   10.967s  line 74  stop chain                         player at 27.20 0.02 0.65, Hanging
-       strip chain.png: 3 rows x 8, worst one-frame flash -0.8
+       strip chain.png: 3 rows x 8, worst one-frame flash -0.4
    658   10.967s  line 75  PASS player.Position.X > 27.0      player at 27.20 0.02 0.65, Hanging
    658   10.967s  line 76  PASS player.Position.Y ~ 0.02      player at 27.20 0.02 0.65, Hanging
 

@@ -10,16 +10,16 @@ Scenario jump_grab.txt
     53    0.883s  line 10  trace grab_try                     player at 63.50 0.00 52.00, Grounded
     53    0.883s  line 11  hold forward                       player at 63.50 0.00 52.00, Grounded
     54    0.900s  line 12  wait 0.6                           player at 63.50 0.00 52.00, Grounded
-    90    1.500s  line 13  press jump                         player at 63.50 0.00 49.83, Grounded
-   104    1.733s  line 14  PASS waituntil player.State == Hanging: 13 frames player at 63.50 0.32 47.35, Hanging
-   104    1.733s  line 15  stop grab_try, grab_try            player at 63.50 0.32 47.35, Hanging
-       strip grab_try.png: 4 rows x 8, worst one-frame flash 0.5
-       trace grab_try.csv: 51 frames. Grounded 0.62s -> Airborne 0.22s -> Hanging 0.02s
-       peak 1.07 m above the start, airborne 0.22s, moved 4.65 m across, top speed 8.38 m/s, ended +0.32 m up
-   104    1.733s  line 16  PASS player.State == Hanging       player at 63.50 0.32 47.35, Hanging
-   104    1.733s  line 17  PASS player.Position.Z ~ 47.37     player at 63.50 0.32 47.35, Hanging
-   104    1.733s  line 18  shot grab_end                      player at 63.50 0.32 47.35, Hanging
-   104    1.733s  line 19  events grab_events: 6 (4 state, 1 triggered, 1 log) player at 63.50 0.32 47.35, Hanging
+    90    1.500s  line 13  press jump                         player at 63.50 0.00 49.42, Grounded
+   102    1.700s  line 14  PASS waituntil player.State == Hanging: 11 frames player at 63.50 0.32 47.35, Hanging
+   102    1.700s  line 15  stop grab_try, grab_try            player at 63.50 0.32 47.35, Hanging
+       strip grab_try.png: 3 rows x 8, worst one-frame flash 0.1
+       trace grab_try.csv: 49 frames. Grounded 0.62s -> Airborne 0.18s -> Hanging 0.02s
+       peak 0.99 m above the start, airborne 0.18s, moved 4.64 m across, top speed 8.46 m/s, ended +0.32 m up
+   102    1.700s  line 16  PASS player.State == Hanging       player at 63.50 0.32 47.35, Hanging
+   102    1.700s  line 17  PASS player.Position.Z ~ 47.37     player at 63.50 0.32 47.35, Hanging
+   102    1.700s  line 18  shot grab_end                      player at 63.50 0.32 47.35, Hanging
+   102    1.700s  line 19  events grab_events: 6 (4 state, 1 triggered, 1 log) player at 63.50 0.32 47.35, Hanging
 
 Expectations: 4 passed, 0 failed.
 Done.

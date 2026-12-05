@@ -243,7 +243,7 @@ public sealed class GameAudio : Entity
         }
     }
 
-    /// <summary>Louder the closer a place is to the player (silent past range).</summary>
+    /// <summary>Louder the closer a place is to the player; never below 15% (at range and beyond), so cull far sounds yourself.</summary>
     float Near(Vector3 at, float loud, float range = 60f)
         => loud * Math.Clamp(1f - Vector3.Distance(at, player.Position) / range, 0.15f, 1f);
 

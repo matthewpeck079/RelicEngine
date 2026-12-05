@@ -37,7 +37,7 @@ public sealed partial class Player
         if (from < 0f)
         {
             from = start;
-            if (fullBody is FullBody b && b.Has(ClimbUpClip))
+            if (ClipBody is FullBody b && b.Has(ClimbUpClip))
             {
                 float need = climbEnd.Y - climbStart.Y, endY = b.HipsAt(ClimbUpClip, to).Y;
                 for (float s = start; s < to - 0.3f; s += 0.02f)
@@ -55,7 +55,7 @@ public sealed partial class Player
     /// clip's hips go, or (no body drawn yet) a code curve.</summary>
     (float Up, float Forward) ClimbUpProgress(float t)
     {
-        if (fullBody is FullBody b && b.Has(ClimbUpClip))
+        if (ClipBody is FullBody b && b.Has(ClimbUpClip))
         {
             Vector3 h0 = b.HipsAt(ClimbUpClip, climbClipFrom), h = b.HipsAt(ClimbUpClip, MathUtil.Lerp(climbClipFrom, climbClipTo, t)) - h0;
             Vector3 e = b.HipsAt(ClimbUpClip, climbClipTo) - h0;
@@ -218,7 +218,7 @@ public sealed partial class Player
         Velocity = Vector3.Zero;
         climbStart = Position;
         climbEnd = new Vector3(Position.X + dir.X * standAhead, top + PhysicsWorld.Skin, Position.Z + dir.Z * standAhead);
-        float lip = fullBody?.Mark(ClimbUpClip, "lip", 1) ?? float.NaN;
+        float lip = ClipBody?.Mark(ClimbUpClip, "lip", 1) ?? float.NaN;
         BeginClimbUp(-1f, Position + dir * (faceAhead - (float.IsNaN(lip) ? 0.09f : lip)));
     }
 
@@ -231,7 +231,7 @@ public sealed partial class Player
     /// reach (give or take WallClimbStretch); false: leap or step as before.</summary>
     bool TryWallClimb(Hold h)
     {
-        if (fullBody is not FullBody b || !b.Has(WallClimbClip) || Vector3.Dot(h.N, ledgeNormal) < 0.9f) return false;
+        if (ClipBody is not FullBody b || !b.Has(WallClimbClip) || Vector3.Dot(h.N, ledgeNormal) < 0.9f) return false;
         float cycle = b.ClimbSoFar(WallClimbClip, b.ClipLength(WallClimbClip));
         Vector3 d = h.Hang - Position;
         float dv = MathF.Abs(d.Y), stretch = dv / MathF.Max(cycle, 1e-3f);

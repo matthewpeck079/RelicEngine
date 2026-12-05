@@ -8,28 +8,28 @@ Scenario stairs.txt
     53    0.883s  line 8   PASS waituntil player.State == Grounded: 0 frames player at 8.00 0.00 -116.00, Grounded
     53    0.883s  line 9   record stairs every 4: cropped round the player (174x217 px) player at 8.00 0.00 -116.00, Grounded
     53    0.883s  line 10  hold forward                       player at 8.00 0.00 -116.00, Grounded
-   158    2.633s  line 12  PASS waituntil player.Position.Y > 2.9: 104 frames player at 8.00 3.00 -125.05, Grounded
-   158    2.633s  line 13  PASS player.Position.Y ~ 3.0       player at 8.00 3.00 -125.05, Grounded
-   158    2.633s  line 14  PASS player.State == Grounded      player at 8.00 3.00 -125.05, Grounded
-   178    2.967s  line 16  PASS waituntil player.Position.Z < -127: 20 frames player at 8.00 3.00 -127.08, Grounded
-   178    2.967s  line 17  press jump                         player at 8.00 3.00 -127.08, Grounded
-   190    3.167s  line 18  PASS waituntil player.State == Hanging: 11 frames player at 8.00 3.00 -126.85, Hanging
-   190    3.167s  line 19  PASS player.State == Hanging       player at 8.00 3.00 -126.85, Hanging
-   190    3.167s  line 20  press jump                         player at 8.00 3.00 -126.85, Hanging
-   275    4.583s  line 21  PASS waituntil player.State == Grounded: 84 frames player at 8.00 5.10 -127.96, Grounded
-   275    4.583s  line 22  PASS player.Position.Y ~ 5.1       player at 8.00 5.10 -127.96, Grounded
-   311    5.183s  line 24  PASS waituntil player.Position.Z < -130: 36 frames player at 8.00 5.10 -130.03, Grounded
-   311    5.183s  line 25  press jump                         player at 8.00 5.10 -130.03, Grounded
-   323    5.383s  line 26  PASS waituntil player.State == Hanging: 11 frames player at 8.00 5.10 -129.85, Hanging
-   323    5.383s  line 27  PASS player.State == Hanging       player at 8.00 5.10 -129.85, Hanging
-   323    5.383s  line 28  press jump                         player at 8.00 5.10 -129.85, Hanging
-   408    6.800s  line 29  PASS waituntil player.State == Grounded: 84 frames player at 8.00 7.20 -130.96, Grounded
-   408    6.800s  line 30  release all                        player at 8.00 7.20 -130.96, Grounded
-   408    6.800s  line 31  stop stairs                        player at 8.00 7.20 -130.96, Grounded
+   154    2.567s  line 12  PASS waituntil player.Position.Y > 2.9: 100 frames player at 8.00 3.00 -125.05, Grounded
+   154    2.567s  line 13  PASS player.Position.Y ~ 3.0       player at 8.00 3.00 -125.05, Grounded
+   154    2.567s  line 14  PASS player.State == Grounded      player at 8.00 3.00 -125.05, Grounded
+   174    2.900s  line 16  PASS waituntil player.Position.Z < -127: 20 frames player at 8.00 3.00 -127.07, Grounded
+   174    2.900s  line 17  press jump                         player at 8.00 3.00 -127.07, Grounded
+   186    3.100s  line 18  PASS waituntil player.State == Hanging: 11 frames player at 8.00 3.00 -126.85, Hanging
+   186    3.100s  line 19  PASS player.State == Hanging       player at 8.00 3.00 -126.85, Hanging
+   186    3.100s  line 20  press jump                         player at 8.00 3.00 -126.85, Hanging
+   271    4.517s  line 21  PASS waituntil player.State == Grounded: 84 frames player at 8.00 5.10 -127.96, Grounded
+   271    4.517s  line 22  PASS player.Position.Y ~ 5.1       player at 8.00 5.10 -127.96, Grounded
+   303    5.050s  line 24  PASS waituntil player.Position.Z < -130: 32 frames player at 8.00 5.10 -130.03, Grounded
+   303    5.050s  line 25  press jump                         player at 8.00 5.10 -130.03, Grounded
+   315    5.250s  line 26  PASS waituntil player.State == Hanging: 11 frames player at 8.00 5.10 -129.85, Hanging
+   315    5.250s  line 27  PASS player.State == Hanging       player at 8.00 5.10 -129.85, Hanging
+   315    5.250s  line 28  press jump                         player at 8.00 5.10 -129.85, Hanging
+   400    6.667s  line 29  PASS waituntil player.State == Grounded: 84 frames player at 8.00 7.20 -130.96, Grounded
+   400    6.667s  line 30  release all                        player at 8.00 7.20 -130.96, Grounded
+   400    6.667s  line 31  stop stairs                        player at 8.00 7.20 -130.96, Grounded
        strip stairs.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 2.1
-   408    6.800s  line 32  PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -130.96, Grounded
-   408    6.800s  line 33  PASS player.State == Grounded      player at 8.00 7.20 -130.96, Grounded
-   408    6.800s  line 34  shot stairs_top                    player at 8.00 7.20 -130.96, Grounded
+   400    6.667s  line 32  PASS player.Position.Y ~ 7.2       player at 8.00 7.20 -130.96, Grounded
+   400    6.667s  line 33  PASS player.State == Grounded      player at 8.00 7.20 -130.96, Grounded
+   400    6.667s  line 34  shot stairs_top                    player at 8.00 7.20 -130.96, Grounded
 
 Expectations: 15 passed, 0 failed.
 Done.

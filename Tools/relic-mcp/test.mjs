@@ -143,7 +143,11 @@ await call("settings_set", { name: "WindowTitle", value: "x" }, has("const"), { 
   fs.mkdirSync(path.join(copy, "bin/Debug/net8.0"), { recursive: true }); fs.copyFileSync(path.join(root, "bin/Debug/net8.0/Raylib-cs.dll"), path.join(copy, "bin/Debug/net8.0/Raylib-cs.dll"));
   fs.mkdirSync(path.join(copy, "Tests/bin/Debug/net8.0"), { recursive: true });
   for (const f of fs.readdirSync(path.join(root, "Tests/bin/Debug/net8.0")).filter((x) => /^xunit.*\.dll$/.test(x))) fs.copyFileSync(path.join(root, "Tests/bin/Debug/net8.0", f), path.join(copy, "Tests/bin/Debug/net8.0", f));
-  const exe = path.join(root, "Tools/RelicRoslyn/bin/Release/net8.0/RelicRoslyn.exe"), target = path.join(copy, "Editor/GymSession.cs");
+  // the newest helper build (code_roslyn.mjs builds each source change into its own bin/Release/b<stamp> folder)
+  const rel = path.join(root, "Tools/RelicRoslyn/bin/Release");
+  const exe = fs.readdirSync(rel).filter((d) => /^b/.test(d) && fs.existsSync(path.join(rel, d, "RelicRoslyn.exe")))
+    .map((d) => path.join(rel, d, "RelicRoslyn.exe")).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+  const target = path.join(copy, "Editor/GymSession.cs");
   const before = fs.readFileSync(target, "utf8");
   const run = (...a) => JSON.parse((require_spawn(exe, a, copy)).trim().split(/\r?\n/).pop());
   const ren = run("rename", "GymSession.Observe", "ObserveWorld", "--apply");
@@ -181,7 +185,8 @@ await call("level_lint", { level: "nope_level.json" }, null, { expectError: true
   pass((await rpc("prompts/get", { name: "new-level", arguments: {} })).error?.code === -32602, "prompts/get wants its required arguments");
 }
 // ---- the story across levels, and stable line ids (only ever given in a throwaway level here)
-await call("story_lint", { skip_map: true }, has("Story flow", "start test_level.json", "lines in"));
+// the start is story.json's first chapter when there is one, else game.json / GameSettings, so don't name a level
+await call("story_lint", { skip_map: true }, has("Story flow (start ", ".json, from ", "lines in"));
 await call("story_lint", { skip_map: true }, has("story.json: ", "chapters ("));
 {
   const lv = path.join(root, "Content", "Levels", "mcp_story_selftest.json");
@@ -255,7 +260,8 @@ if (!quick) {
   const ended = await call("play_end", { notes: "selftest" }, has("SESSION ENDED", "recording:", "session.relicrec"));
   const playFolder = ended.match(/pictures in (Art\/shots\/play_[^\s,]+)/)?.[1];
   const recPath = ended.match(/recording: (\S+)/)?.[1];
-  if (recPath) await call("replay", { file: recPath }, has("Player at -0.00 2.50 -3.50"));   // the recording replays exactly to where the session ended
+  // the recording plays back to its end (exactness is replay_verify's job, next: a hard-coded end spot broke on every level edit)
+  if (recPath) await call("replay", { file: recPath }, (t) => (/Ended at frame (\d+) of \1\b/.test(t) && t.includes("Player at")) || "didn't play to its end");
   // every frame of it checks out against the state the recording kept, and a changed setting is caught at the first jump
   if (recPath) await call("replay_verify", { file: recPath, twice: true }, has("Replay check: EXACT", "the same fingerprint both times"));
   if (recPath) await call("replay_verify", { file: recPath, set: ["JumpVelocity=9"] }, has("WENT DIFFERENTLY", "player differed", "Settings differ from the recording (JumpVelocity=9)"));
@@ -288,6 +294,12 @@ if (!quick) {
   await call("sound_synth", { name: "mcp_selftest_chime", recipe }, has("mcp_selftest_chime_0.wav", "mcp_selftest_chime_1.wav", "peak -1.9 dB"));
   await call("sound_synth", { name: "mcp_selftest_bad", recipe: { layers: [{ osc: "kazoo" }] } }, has("unknown osc"), { expectError: true });
   await call("sound_analyze", { file: "Art/shots/sound_lab/mcp_selftest_chime_0.wav" }, has("brightness", "0.3s"));
+  // the lab resamples (sound_install always writes 44.1 kHz): a 48 kHz tone keeps its length and level
+  await call("sound_synth", { name: "mcp_selftest_48k", recipe: { rate: 48000, length: 0.5, layers: [{ osc: "sine", freq: 1000, env: { a: 0.01, d: 0.01, s: 1, r: 0.01 } }], fx: [{ type: "normalize", peak: 0.5 }] } }, has("48000 Hz"));
+  require_spawn(path.join(root, "Tools/SoundLab/bin/Debug/net8.0/SoundLab.exe"),
+    ["convert", "Art/shots/sound_lab/mcp_selftest_48k.wav", "Art/shots/sound_lab/mcp_selftest_44k.wav", "--rate", "44100"], root);
+  await call("sound_analyze", { file: "Art/shots/sound_lab/mcp_selftest_44k.wav" }, (t) => (t.includes("0.5s 44100 Hz") && /peak -6\.[0-2] dB/.test(t)) || "resample: " + t.split("\n")[0]);
+  await call("sound_game", {}, has("ShotEffects.cs:", "Grenades.cs:"));   // impacts, brass and grenade bounces are found where they're raised
   await call("sound_vsts", { filter: "Valhalla" }, has("ValhallaRoom", "licence list"));
   // not in licensed.txt, so it must be refused before anything loads (this also runs the invisible-desktop path)
   await call("sound_vst_params", { plugin: "ValhallaRoom" }, has("isn't in", "licensed.txt"), { expectError: true });

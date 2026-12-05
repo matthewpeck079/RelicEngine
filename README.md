@@ -28,7 +28,7 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 | Key | Action |
 |---|---|
 | WASD / arrows | Move (relative to the camera): a jog, like Uncharted |
-| Mouse | Look around · wheel to zoom (the camera swings in behind you as you run) |
+| Mouse | Look around · wheel to zoom (leave the mouse still for a moment and the camera pans gently with you as you run) |
 | Shift | Sprint |
 | Space | Jump · while hanging: climb up, or hop to the ledge above |
 | A / D while hanging | Shimmy along the ledge |
@@ -243,8 +243,12 @@ Art/
   `groundcover` (leaf litter), `pebbles`, and `flow` (streaks moving along a stream's surface).
 - **Streams and rivers:** give the level a `waterLevel` a little below the ground, leave a gap in the ground boxes
   with a stream-bed box underneath, and set `"waveScale"` small (e.g. 0.06) so the water lies calm.
-- **The test level** (`test_level.json`, written by `Art/gen_test_level.py`) is the only level: every mechanic in
-  one place, each piece labelled with its size. The old Test Ruins in the middle (spawn, stepped cliff, ledge wall,
+- **The levels** in `Content/Levels`: `prologue.json` (the story's chapter 1, where NEW GAME starts; built by
+  `Art/port_roblox_level.py` with our changes in `Art/port_prologue_edits.py`), `story_test.json` (zones and scripted
+  events, `Art/gen_story_test_level.py`), `climb_moves.json` (hand-written, for the climb scenarios) and the test level.
+  Each file's first comment lines name what writes it; change that script, not the JSON.
+- **The test level** (`test_level.json`, written by `Art/gen_test_level.py`, the start level in `GameSettings`): every
+  mechanic in one place, each piece labelled with its size. The old Test Ruins in the middle (spawn, stepped cliff, ledge wall,
   floating platforms); east, a measuring range (gaps 1-8 m, walls 0.5-2 m, climbable walls 1.5-4 m); north, a
   climbing course (ledge column, side leaps, an overhanging ledge, pipe, ladder, back leap, crumbling ledges, swing
   bar, rope, a broken stair); west, a walled combat range with three guards and cover; south, a pool, a camp of

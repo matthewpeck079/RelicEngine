@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
+const gameDir = path.join(root, "bin", "Mcp");
 const log = (...a) => process.stderr.write("[relic-mcp] " + a.join(" ") + "\n");
 const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g;
 
@@ -65,14 +66,17 @@ const ctx = {
     if (p !== root && !p.startsWith(root + path.sep)) throw new Error(`${rel} is outside the project`);
     return p;
   },
+  /** Where the tools build and run the game: its own folder (like Art\scenarios.ps1's bin\Scenarios), so the user's live
+   *  window (dotnet watch, bin\Debug) or a check script never locks it. */
+  gameDir,
   async buildGame() {
-    const r = await run("dotnet", ["build", "RelicEngine.csproj", "-nologo", "-v", "q"], { timeoutSec: 300 });
+    const r = await run("dotnet", ["build", "RelicEngine.csproj", "-nologo", "-v", "q", `-p:OutDir=${gameDir}${path.sep}`], { timeoutSec: 300 });
     if (r.code !== 0) {
       const errs = (r.stdout + r.stderr).split(/\r?\n/).filter((l) => / error |error MSB|being used by another process/.test(l)).slice(0, 12);
-      throw new Error("Build failed (is the game or editor running from bin\\? it locks the files):\n" + (errs.join("\n") || (r.stdout + r.stderr).slice(-3000)));
+      throw new Error("Build failed (is a game still running from bin\\Mcp? it locks the files):\n" + (errs.join("\n") || (r.stdout + r.stderr).slice(-3000)));
     }
   },
-  game: (args, opts) => run("dotnet", ["run", "--project", "RelicEngine.csproj", "--no-build", "--", ...args], opts),
+  game: (args, opts) => run(path.join(gameDir, "RelicEngine.exe"), args, opts),
   /** Progress for the call running now, when the client asked for it (params._meta.progressToken): always rising. */
   progress(done, total, message) {
     const p = current;

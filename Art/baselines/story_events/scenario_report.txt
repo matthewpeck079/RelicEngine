@@ -74,32 +74,32 @@ Scenario story_events.txt
   2010   33.500s  line 88  hold forward                       player at 72.40 3.00 -4.00, Grounded
   2011   33.517s  line 89  hold run                           player at 72.40 3.00 -4.00, Grounded
   2012   33.533s  line 90  wait 1.6                           player at 72.41 3.00 -4.00, Grounded
-  2108   35.133s  line 91  shot walkway_running               player at 82.30 3.00 -4.00, Grounded
-  2171   36.183s  line 92  PASS waituntil player.Position.X > 90.4: 63 frames player at 90.50 3.00 -4.00, Grounded
-  2171   36.183s  line 93  release all                        player at 90.50 3.00 -4.00, Grounded
-  2171   36.183s  line 94  wait 0.5                           player at 90.50 3.00 -4.00, Grounded
-  2201   36.683s  line 95  PASS player.Position.X > 89.5      player at 91.80 3.00 -4.00, Grounded
-  2201   36.683s  line 96  PASS player.Position.Y ~ 3.0       player at 91.80 3.00 -4.00, Grounded
-  2201   36.683s  line 97  wait 3                             player at 91.80 3.00 -4.00, Grounded
-  2381   39.683s  line 98  PASS game.TestCrumbling.Walkway == gone player at 91.80 3.00 -4.00, Grounded
-  2381   39.683s  line 101 at 99.55 0.05 -8.8                 player at 99.55 0.05 -8.80, Airborne
-  2382   39.700s  line 102 wait 0.6                           player at 99.55 0.05 -8.80, Airborne
-  2418   40.300s  line 103 PASS game.TestCrumbling.Levers == none player at 99.55 0.00 -8.80, Grounded
-  2418   40.300s  line 104 at 99.55 0.05 0.8                  player at 99.55 0.05 0.80, Airborne
-  2419   40.317s  line 105 wait 0.6                           player at 99.55 0.05 0.80, Airborne
-  2455   40.917s  line 106 PASS game.TestCrumbling.Levers != none player at 99.55 0.00 0.80, Grounded
-  2455   40.917s  line 107 wait 3.5                           player at 99.55 0.00 0.80, Grounded
-  2665   44.417s  line 108 PASS game.TestCrumbling.Levers == open player at 99.55 0.00 0.80, Grounded
-  2665   44.417s  line 109 at 104.5 0.05 -4                   player at 104.50 0.05 -4.00, Airborne
-  2666   44.433s  line 110 face 1 0                           player at 104.50 0.05 -4.00, Airborne
-  2666   44.433s  line 111 camera 0                           player at 104.50 0.05 -4.00, Airborne
-  2686   44.767s  line 112 hold forward                       player at 104.50 0.00 -4.00, Grounded
-  2687   44.783s  line 113 wait 2                             player at 104.50 0.00 -4.00, Grounded
-  2807   46.783s  line 114 release all                        player at 115.17 0.00 -4.00, Grounded
-  2807   46.783s  line 115 PASS player.Position.X > 107       player at 115.17 0.00 -4.00, Grounded
-  2807   46.783s  line 116 camera 270 0.15 6                  player at 115.17 0.00 -4.00, Grounded
-  2827   47.117s  line 117 shot vault_open                    player at 116.43 0.00 -4.00, Grounded
-  2827   47.117s  line 118 events event_log: 119 (40 log, 28 state, 26 beat, 9 finished, 8 triggered, 8 started) player at 116.43 0.00 -4.00, Grounded
+  2108   35.133s  line 91  shot walkway_running               player at 83.09 3.00 -4.00, Grounded
+  2165   36.083s  line 92  PASS waituntil player.Position.X > 90.4: 57 frames player at 90.50 3.00 -4.00, Grounded
+  2165   36.083s  line 93  release all                        player at 90.50 3.00 -4.00, Grounded
+  2165   36.083s  line 94  wait 0.5                           player at 90.50 3.00 -4.00, Grounded
+  2195   36.583s  line 95  PASS player.Position.X > 89.5      player at 91.80 3.00 -4.00, Grounded
+  2195   36.583s  line 96  PASS player.Position.Y ~ 3.0       player at 91.80 3.00 -4.00, Grounded
+  2195   36.583s  line 97  wait 3                             player at 91.80 3.00 -4.00, Grounded
+  2375   39.583s  line 98  PASS game.TestCrumbling.Walkway == gone player at 91.80 3.00 -4.00, Grounded
+  2375   39.583s  line 101 at 99.55 0.05 -8.8                 player at 99.55 0.05 -8.80, Airborne
+  2376   39.600s  line 102 wait 0.6                           player at 99.55 0.05 -8.80, Airborne
+  2412   40.200s  line 103 PASS game.TestCrumbling.Levers == none player at 99.55 0.00 -8.80, Grounded
+  2412   40.200s  line 104 at 99.55 0.05 0.8                  player at 99.55 0.05 0.80, Airborne
+  2413   40.217s  line 105 wait 0.6                           player at 99.55 0.05 0.80, Airborne
+  2449   40.817s  line 106 PASS game.TestCrumbling.Levers != none player at 99.55 0.00 0.80, Grounded
+  2449   40.817s  line 107 wait 3.5                           player at 99.55 0.00 0.80, Grounded
+  2659   44.317s  line 108 PASS game.TestCrumbling.Levers == open player at 99.55 0.00 0.80, Grounded
+  2659   44.317s  line 109 at 104.5 0.05 -4                   player at 104.50 0.05 -4.00, Airborne
+  2660   44.333s  line 110 face 1 0                           player at 104.50 0.05 -4.00, Airborne
+  2660   44.333s  line 111 camera 0                           player at 104.50 0.05 -4.00, Airborne
+  2680   44.667s  line 112 hold forward                       player at 104.50 0.00 -4.00, Grounded
+  2681   44.683s  line 113 wait 2                             player at 104.50 0.00 -4.00, Grounded
+  2801   46.683s  line 114 release all                        player at 115.57 0.00 -4.00, Grounded
+  2801   46.683s  line 115 PASS player.Position.X > 107       player at 115.57 0.00 -4.00, Grounded
+  2801   46.683s  line 116 camera 270 0.15 6                  player at 115.57 0.00 -4.00, Grounded
+  2821   47.017s  line 117 shot vault_open                    player at 116.83 0.00 -4.00, Grounded
+  2821   47.017s  line 118 events event_log: 119 (40 log, 28 state, 26 beat, 9 finished, 8 triggered, 8 started) player at 116.83 0.00 -4.00, Grounded
 
 Expectations: 24 passed, 0 failed.
 Done.

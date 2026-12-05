@@ -394,7 +394,7 @@ public sealed partial class Player : Entity
         float speed = new Vector2(Velocity.X, Velocity.Z).Length();
         bool moving = grounded && (wishAmount > 0.01f || speed > 0.3f);
         aimStepW = MathUtil.MoveTowardsF(aimStepW, moving ? 1f : 0f, dt / 0.15f);
-        if (fullBody is not FullBody body) return GameSettings.AimMoveSpeed;
+        if (ClipBody is not FullBody body) return GameSettings.AimMoveSpeed;
         var facingDir = new Vector3(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
         var leftDir = Vector3.Cross(Vector3.UnitY, facingDir);
         if (wishAmount > 0.01f)
@@ -427,7 +427,7 @@ public sealed partial class Player : Entity
     readonly (string Clip, float W)[] aimSteps = { ("walk", 1f), ("strafe_left", 0f) };
     float aimPhase, aimStepW;
     Vector3? aimStepDir;   // the way the aiming steps carry him this frame
-    (string Clip, float T, float W)[]? AimStep => IsAiming && State == PlayerState.Grounded && aimStepW > 0f && fullBody is FullBody body
+    (string Clip, float T, float W)[]? AimStep => IsAiming && State == PlayerState.Grounded && aimStepW > 0f && ClipBody is FullBody body
         ? aimSteps.Where(s => s.W > 0f).Select(s => (s.Clip, body.StepTime(s.Clip, aimPhase), s.W * aimStepW)).ToArray() : null;
 
     void UpdateMovement(float dt)
@@ -941,8 +941,7 @@ public sealed partial class Player : Entity
         animFrame = Clock.Frame;
         rig.Animate(BodyInput(feet), animDt);
         bool rifle = GunLength > 0.45f;
-        if (fullBodyOf != BodyModel) { fullBody = null; fullBodyOf = BodyModel; }
-        full = GameSettings.FullSkeleton ? fullBody ??= FullBody.For(BodyModel) : null;
+        full = ClipBody;
         heldGun = null; GunUp = null;
         if (animDt > 0f) ClimbClip = "";
         if (full != null && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne)
@@ -970,6 +969,20 @@ public sealed partial class Player : Entity
     public string BodyModel = "explorer_full";
     string fullBodyOf = "explorer_full";
     FullBody? fullBody, full;   // the full-skeleton body; full: when it drew the player this frame (GameSettings.FullSkeleton)
+
+    /// <summary>The full-skeleton body's clips, for play code as well as drawing: the climb-up, wall climbs, ladders, the
+    /// clamber, cover steps and aim steps all move as their clips do. Loaded here, never only by drawing: with drawing off
+    /// (the learning bots' gym) every one of them fell back to its code curve, so a bot's run and its replay (drawn) went
+    /// differently. Not without a window (unit tests have no GPU to load a model): there the code curves stand in.</summary>
+    FullBody? ClipBody
+    {
+        get
+        {
+            if (fullBodyOf != BodyModel) { fullBody = null; fullBodyOf = BodyModel; }
+            if (!GameSettings.FullSkeleton) return null;
+            return fullBody ??= IsWindowReady() ? FullBody.For(BodyModel) : null;
+        }
+    }
 
     /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>
     public bool GunOut;

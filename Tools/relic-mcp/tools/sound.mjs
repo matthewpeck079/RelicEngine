@@ -56,7 +56,7 @@ const recipesDir = (ctx) => path.join(ctx.root, "Art", "sound_recipes");
 const soundsDir = (ctx) => path.join(ctx.root, "Content", "Sounds");
 
 function stats(s) {
-  return `${s.seconds}s ${s.channels}ch, peak ${s.peak_db} dB, rms ${s.rms_db} dB, crest ${s.crest_db} dB, starts ${s.starts_at_s}s, audible until ${s.audible_until_s}s, brightness ${s.brightness_hz} Hz, energy ${s.energy_low_mid_high}${s.warnings?.length ? "\n  WARN " + s.warnings.join("; ") : ""}`;
+  return `${s.seconds}s ${s.rate} Hz ${s.channels}ch, peak ${s.peak_db} dB, rms ${s.rms_db} dB, crest ${s.crest_db} dB, starts ${s.starts_at_s}s, audible until ${s.audible_until_s}s, brightness ${s.brightness_hz} Hz, energy ${s.energy_low_mid_high}${s.warnings?.length ? "\n  WARN " + s.warnings.join("; ") : ""}`;
 }
 
 /** The game's sounds: GameAudio's Table (name, variants, how it's made) and where each is played. */
@@ -64,8 +64,17 @@ function gameSounds(ctx) {
   const src = fs.readFileSync(path.join(ctx.root, "Game", "GameAudio.cs"), "utf8");
   const lines = src.split(/\r?\n/);
   const table = [...src.matchAll(/\("([a-z_]+)",\s*(\d+),\s*([^\n]*?)\),?\s*$/gm)].map((m) => ({ name: m[1], variants: +m[2], made: m[3].trim() }));
+  // Cosmetic sounds raised elsewhere through ShotEffects.OnSound, which GameAudio plays: by name, by a prefix
+  // ("impact_" + material) or handed to a helper as a string ("casing").
+  const game = path.join(ctx.root, "Game");
+  const others = fs.readdirSync(game).filter((f) => f.endsWith(".cs") && f !== "GameAudio.cs")
+    .flatMap((f) => fs.readFileSync(path.join(game, f), "utf8").split(/\r?\n/).map((l, i) => ({ f, n: i + 1, l })))
+    .filter((x) => /OnSound|StepBits\(/.test(x.l));
   for (const t of table) {
     t.played = lines.map((l, i) => [l, i + 1]).filter(([l]) => l.includes(`"${t.name}"`) && /Play\(|OnStone|\?/.test(l) && !l.trim().startsWith("(\"")).map(([l, n]) => `GameAudio.cs:${n}: ${l.trim()}`);
+    const prefix = t.name.includes("_") ? t.name.slice(0, t.name.indexOf("_") + 1) : null;
+    for (const x of others)
+      if (x.l.includes(`"${t.name}"`) || (prefix && x.l.includes(`"${prefix}" +`))) t.played.push(`${x.f}:${x.n}: ${x.l.trim()}`);
     const dir = soundsDir(ctx);
     t.files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => new RegExp(`^${t.name}(_\\d+)?\\.wav$`, "i").test(f)).sort((a, b) => (+(a.match(/_(\d+)\./)?.[1] ?? 0)) - (+(b.match(/_(\d+)\./)?.[1] ?? 0))) : [];
   }
@@ -158,7 +167,7 @@ export default [
   },
   {
     name: "sound_install",
-    description: "Put lab sounds in the game: they replace a game sound (names from sound_game) as Content/Sounds/<sound>_0..N.wav, one per variant, written as 16-bit (mono unless stereo: true), and the game plays them instead of the code version. `from` = lab names or .wav paths (a lab name with variants brings all of them). The recipe/spec goes to Art/sound_recipes/ so it can be made again. Old files for that sound are moved to Art/shots/sound_lab/replaced/.",
+    description: "Put lab sounds in the game: they replace a game sound (names from sound_game) as Content/Sounds/<sound>_0..N.wav, one per variant, written as 16-bit 44.1 kHz (resampled if needed; mono unless stereo: true), and the game plays them instead of the code version. `from` = lab names or .wav paths (a lab name with variants brings all of them). The recipe/spec goes to Art/sound_recipes/ so it can be made again. Old files for that sound are moved to Art/shots/sound_lab/replaced/.",
     inputSchema: { type: "object", required: ["sound", "from"], properties: { sound: { type: "string" }, from: { type: "array", items: { type: "string" } }, stereo: { type: "boolean" } } },
     async run(a, ctx) {
       ctx.safeName(a.sound);
@@ -190,10 +199,14 @@ export default [
       const out = [];
       for (let i = 0; i < sources.length; i++) {
         const dst = path.join(dir, `${a.sound}_${i}.wav`);
-        const r = await runLab(ctx, ["convert", sources[i], dst, "--bits", "16", ...(a.stereo ? [] : ["--mono"])]);
+        // 44.1 kHz 16-bit is what the game's files are (Tests/SoundFileTests.cs), whatever rate the source was made at
+        const r = await runLab(ctx, ["convert", sources[i], dst, "--bits", "16", "--rate", "44100", ...(a.stereo ? [] : ["--mono"])]);
         out.push(`${rel(ctx, dst)} <- ${rel(ctx, sources[i])}: ${stats(r.stats)}`);
       }
-      return { text: `${a.sound} now plays ${sources.length} file variant(s) (was ${old.length ? old.join(", ") : "made in code, " + target.variants + " variants"}):\n${out.join("\n")}\nIt's played from: ${target.played.join("; ") || "the level's bed loop"}. Rebuild/run the game to hear it.` };
+      const credits = path.join(dir, "CREDITS.md");
+      const credited = fs.existsSync(credits) && new RegExp(`\\b${a.sound}_0\\b`).test(fs.readFileSync(credits, "utf8"));
+      const warn = credited ? "" : `\nWARN Content/Sounds/CREDITS.md has no row naming ${a.sound}_0: add one (source, author, page, licence words, or the recipe for a made sound), or SoundFileTests' Every_sound_file_is_credited fails.`;
+      return { text: `${a.sound} now plays ${sources.length} file variant(s) (was ${old.length ? old.join(", ") : "made in code, " + target.variants + " variants"}):\n${out.join("\n")}\nIt's played from: ${target.played.join("; ") || "the level's bed loop"}. Rebuild/run the game to hear it.${warn}` };
     },
   },
   {

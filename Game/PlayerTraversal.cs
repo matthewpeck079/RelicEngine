@@ -557,7 +557,7 @@ public sealed partial class Player
     {
         moveT += dt;
         float a = Math.Clamp(moveT / moveTime, 0f, 1f), s = MathUtil.SmoothStep(a);
-        if (wallClimbing && fullBody is FullBody wb) s = WallClimbProgress(wb, a);   // up or down as the clip's hands pull
+        if (wallClimbing && ClipBody is FullBody wb) s = WallClimbProgress(wb, a);   // up or down as the clip's hands pull
         Position = Vector3.Lerp(moveFrom, moveTo, s) + new Vector3(0f, MathF.Sin(MathF.PI * a) * moveArc, 0f);
         facingYaw = MathUtil.LerpAngle(yawFrom, yawTo, s);
         flightPos = Position;
@@ -853,7 +853,7 @@ public sealed partial class Player
         poleSpeed = MathUtil.MoveTowardsF(poleSpeed, wantSpeed, 14f * dt);
         float y = Position.Y + poleSpeed * dt, clipWas = poleClipT;
         string clip = ladder ? "ladder_climb" : "pipe_climb";
-        if (fullBody is FullBody body && body.Has(clip) && (ladder || poleSpeed >= 0f) && body.Mark(clip, "climb_per_loop") is float loop && !float.IsNaN(loop))
+        if (ClipBody is FullBody body && body.Has(clip) && (ladder || poleSpeed >= 0f) && body.Mark(clip, "climb_per_loop") is float loop && !float.IsNaN(loop))
         {
             // Moved by the clip: its time runs (backwards, down a ladder) at the stick's push, the body rising as far as
             // it climbs (in surges, as the mocap does), so the hand holding on stays put. A ladder's place in the loop

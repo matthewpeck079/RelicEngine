@@ -13,7 +13,7 @@ namespace SoundLab;
 ///   render &lt;spec.json&gt;                     run sound through a chain of VST3s (and/or play notes into an instrument)
 ///   synth &lt;recipe.json&gt; &lt;out.wav&gt;          make a sound from nothing (Synth.cs); "variants": N writes out_0..N-1
 ///   analyze &lt;file.wav&gt; [--png out.png]     levels, timing, brightness, warnings; a waveform + spectrogram picture
-///   convert &lt;in.wav&gt; &lt;out.wav&gt; [--bits 16] [--mono] [--fx fx.json]
+///   convert &lt;in.wav&gt; &lt;out.wav&gt; [--bits 16] [--mono] [--rate 44100] [--fx fx.json]
 /// Every command prints a JSON report, and also writes it to --report &lt;file&gt; when given (for invisible runs).
 /// </summary>
 static class Program
@@ -30,7 +30,7 @@ static class Program
         int ri = Array.IndexOf(args, "--report");
         if (ri >= 0 && ri + 1 < args.Length) { reportPath = args[ri + 1]; args = args.Where((_, i) => i != ri && i != ri + 1).ToArray(); }
         string? Opt(string n) => Array.IndexOf(args, n) is int i && i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        string[] valued = { "--class", "--filter", "--png", "--bits", "--fx" };
+        string[] valued = { "--class", "--filter", "--png", "--bits", "--fx", "--rate" };
         var pos = args.Where((a, i) => !a.StartsWith("--") && (i == 0 || !valued.Contains(args[i - 1]))).ToArray();
         try
         {
@@ -43,7 +43,7 @@ static class Program
                 "render" => Render(Need(pos, 1, "render <spec.json>")),
                 "synth" => SynthCmd(Need(pos, 1, "synth <recipe.json> <out.wav>"), Need(pos, 2, "synth <recipe.json> <out.wav>")),
                 "analyze" => AnalyzeCmd(Need(pos, 1, "analyze <file.wav>"), Opt("--png")),
-                "convert" => Convert(Need(pos, 1, "convert <in> <out>"), Need(pos, 2, "convert <in> <out>"), int.Parse(Opt("--bits") ?? "16"), args.Contains("--mono"), Opt("--fx")),
+                "convert" => Convert(Need(pos, 1, "convert <in> <out>"), Need(pos, 2, "convert <in> <out>"), int.Parse(Opt("--bits") ?? "16"), args.Contains("--mono"), Opt("--fx"), Opt("--rate") is string r ? int.Parse(r) : null),
                 _ => throw new ArgumentException("commands: scan, list, probe, params, render, synth, analyze, convert (see Tools/SoundLab/Program.cs)"),
             };
             Report(new Dictionary<string, object> { ["ok"] = true, ["result"] = result });
@@ -292,10 +292,11 @@ static class Program
         return new { file = wav, png, stats = Analyze.Stats(a) };
     }
 
-    static object Convert(string inPath, string outPath, int bits, bool mono, string? fxPath)
+    static object Convert(string inPath, string outPath, int bits, bool mono, string? fxPath, int? rate)
     {
         var a = Audio.Read(inPath);
         if (mono) a = a.WithChannels(1);
+        if (rate is int to) a = a.WithRate(to);
         if (fxPath != null) foreach (var f in JsonDocument.Parse(File.ReadAllText(fxPath), Loose).RootElement.EnumerateArray()) Effects.Apply(a, f, new Random(1));
         a.Write(outPath, bits);
         return new { file = outPath, stats = Analyze.Stats(a) };

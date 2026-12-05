@@ -106,8 +106,10 @@ public static class GameSettings
     public static float TapTime = 1.5f;              // ...given up after this long (something in the way)
     public static float RunSpeed = 7.8f;             // Shift: sprint
     // Real momentum (the user: "you take longer to slow down... you start at a slight step and start jogging"; 60 and 60
-    // snapped to the jog in 0.08 s and stopped in 0.12 s): a strong first push that tapers, 0.6 s to the jog, 0.9 s to the sprint...
-    public static float GroundAcceleration = 14.2f;    // m/s² off the mark...
+    // snapped to the jog in 0.08 s and stopped in 0.12 s): a strong first push that tapers, 0.43 s to the jog, 0.61 s to the sprint
+    // (14.2 took 0.62 s / 0.9 s and read as wading next to a third-person shooter; 22 got there in 0.34 s but the feet
+    // skated on the push-off, 1.2 m/s toe slide after a reversal; Art/scenarios/move_response.txt)...
+    public static float GroundAcceleration = 18f;      // m/s² off the mark...
     public static float AccelerationFalloff = 1.2f;    // ...less this much per m/s you're already going
     public static float GroundDeceleration = 13.5f;    // letting go: 0.45 s and 1.4 m from the jog, 0.58 s and 2.3 m from the sprint, 0.13 s from the walk
     public static float EdgeBrake = 60f;               // ...but a drop ahead with the keys let go stops you this hard, short of it
@@ -116,7 +118,7 @@ public static class GameSettings
     public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
     public static float TurnRate = 680f;               // degrees/s the body turns at most, on the spot or running (a half turn in about 0.26 s)
     public static float PivotAngle = 130f;            // reversing more sharply than this at speed brakes to a stop first...
-    public static float PivotDeceleration = 17.3f;     // ...this hard (0.35 s to shed the jog), then pushes off the other way
+    public static float PivotDeceleration = 22f;       // ...this hard (0.28 s to shed the jog), then pushes off the other way: back at the jog in 0.78 s (17.3: 1.02 s)
     public static float AirControl = 0.5f;             // a standing jump drifts up to this fraction of the ground pace: you can steer, never jump further
     public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)
     public static float RunJumpBoost = 1.25f;          // running jumps launch forward this much faster (keeps the 6.3 m running jump now there's no apex hang)

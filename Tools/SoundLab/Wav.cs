@@ -95,6 +95,33 @@ public sealed class Audio
         return a;
     }
 
+    /// <summary>The same sound at another sample rate: windowed-sinc (Hann, 32 zero crossings each side), low-passed
+    /// below the lower rate's Nyquist so going down doesn't alias. The game wants 44100 Hz (Tests/SoundFileTests.cs).</summary>
+    public Audio WithRate(int rate)
+    {
+        if (rate <= 0) throw new ArgumentException("rate must be positive");
+        if (rate == Rate) return this;
+        double ratio = (double)rate / Rate, cutoff = Math.Min(1.0, ratio), half = 32 / cutoff;
+        var a = new Audio(rate, Ch.Length, (int)Math.Round(Length * ratio));
+        for (int c = 0; c < Ch.Length; c++)
+        {
+            float[] src = Ch[c], dst = a.Ch[c];
+            for (int i = 0; i < dst.Length; i++)
+            {
+                double t = i / ratio, sum = 0;
+                int lo = Math.Max(0, (int)Math.Ceiling(t - half)), hi = Math.Min(src.Length - 1, (int)Math.Floor(t + half));
+                for (int k = lo; k <= hi; k++)
+                {
+                    double d = k - t, x = d * cutoff;
+                    double sinc = Math.Abs(x) < 1e-12 ? 1 : Math.Sin(Math.PI * x) / (Math.PI * x);
+                    sum += src[k] * sinc * (0.5 + 0.5 * Math.Cos(Math.PI * d / half));
+                }
+                dst[i] = (float)(sum * cutoff);
+            }
+        }
+        return a;
+    }
+
     public float Peak() { float p = 0; foreach (var c in Ch) foreach (var s in c) p = MathF.Max(p, MathF.Abs(s)); return p; }
 
     public void Normalize(float peak)

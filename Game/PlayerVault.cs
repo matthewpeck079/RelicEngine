@@ -148,7 +148,7 @@ public sealed partial class Player
         float vAlong = Math.Clamp(Vector3.Dot(Velocity, dir), 0f, GameSettings.VaultMaxSpeed);
         float vh = Math.Clamp(MathF.Max(vAlong, vaultRecent), GameSettings.VaultMinSpeed, GameSettings.VaultMaxSpeed);
         vaultFall = false;
-        if (!p.Over && vAlong < GameSettings.AutoRunSpeed && fullBody is FullBody fb && fb.Has("ledge_climb_up"))
+        if (!p.Over && vAlong < GameSettings.AutoRunSpeed && ClipBody is FullBody fb && fb.Has("ledge_climb_up"))
         {
             // No run-up: clamber_up starts and ends mid-run, so a stand clambers with the end of the pull-up instead.
             Vaults++;

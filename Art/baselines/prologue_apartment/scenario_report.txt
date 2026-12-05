@@ -1,0 +1,44 @@
+Scenario prologue_apartment.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -8.75 19.35 68.40, Grounded
+    31    0.517s  line 5   at spawn                           player at -8.75 19.35 68.40, Airborne
+    32    0.533s  line 6   wait 0.5                           player at -8.75 19.35 68.40, Grounded
+    62    1.033s  line 7   PASS player.State == Grounded      player at -8.75 19.35 68.40, Grounded
+    62    1.033s  line 8   face 0 1                           player at -8.75 19.35 68.40, Grounded
+    62    1.033s  line 9   camera 0 0.15 4                    player at -8.75 19.35 68.40, Grounded
+    82    1.367s  line 10  wait 0.3                           player at -8.75 19.35 68.40, Grounded
+   100    1.667s  line 11  shot from_spawn                    player at -8.75 19.35 68.40, Grounded
+   100    1.667s  line 13  at 3.0 0.95 -14                    player at 3.00 0.95 -14.00, Airborne
+   101    1.683s  line 14  face 0 1                           player at 3.00 1.08 -14.00, Grounded
+   101    1.683s  line 15  camera 0 0.2 5                     player at 3.00 1.08 -14.00, Grounded
+   121    2.017s  line 16  wait 0.3                           player at 3.00 1.08 -14.00, Grounded
+   139    2.317s  line 17  shot front                         player at 3.00 1.08 -14.00, Grounded
+   139    2.317s  line 18  camera 0                           player at 3.00 1.08 -14.00, Grounded
+   159    2.650s  line 19  hold forward                       player at 3.00 1.08 -14.00, Grounded
+   160    2.667s  line 20  wait 6                             player at 3.00 1.08 -14.00, Grounded
+   520    8.667s  line 21  release all                        player at 3.00 1.08 1.05, Grounded
+   520    8.667s  line 22  wait 0.3                           player at 3.00 1.08 1.05, Grounded
+   538    8.967s  line 23  PASS player.State == Grounded      player at 3.00 1.08 1.05, Grounded
+   538    8.967s  line 24  PASS player.Position.Z ~ 1.05      player at 3.00 1.08 1.05, Grounded
+   538    8.967s  line 25  shot parking                       player at 3.00 1.08 1.05, Grounded
+   538    8.967s  line 27  at -11 0.95 3.0                    player at -11.00 0.95 3.00, Airborne
+   539    8.983s  line 28  face 1 0                           player at -11.00 0.95 3.00, Airborne
+   539    8.983s  line 29  camera 0                           player at -11.00 0.95 3.00, Airborne
+   559    9.317s  line 30  hold forward                       player at -11.00 0.90 3.00, Grounded
+   560    9.333s  line 31  wait 6                             player at -11.00 0.90 3.00, Grounded
+   920   15.333s  line 32  release all                        player at 2.20 0.90 3.00, Grounded
+   920   15.333s  line 33  wait 0.3                           player at 2.20 0.90 3.00, Grounded
+   938   15.633s  line 34  PASS player.Position.X ~ 2.15      player at 2.20 0.90 3.00, Grounded
+   938   15.633s  line 36  at 16 0.95 -14                     player at 16.00 0.95 -14.00, Airborne
+   939   15.650s  line 37  face -1 0.8                        player at 16.00 0.95 -14.00, Airborne
+   939   15.650s  line 38  camera 0 0.25 6                    player at 16.00 0.95 -14.00, Airborne
+   959   15.983s  line 39  wait 0.3                           player at 16.00 0.90 -14.00, Grounded
+   977   16.283s  line 40  shot corner_se                     player at 16.00 0.90 -14.00, Grounded
+   977   16.283s  line 41  at 16 0.95 14                      player at 16.00 0.95 14.00, Airborne
+   978   16.300s  line 42  face -1 -1                         player at 16.00 45.55 14.00, Grounded
+   978   16.300s  line 43  camera 0 0.25 6                    player at 16.00 45.55 14.00, Grounded
+   998   16.633s  line 44  wait 0.3                           player at 16.00 45.55 14.00, Grounded
+  1016   16.933s  line 45  shot corner_ne                     player at 16.00 45.55 14.00, Grounded
+
+Expectations: 4 passed, 0 failed.
+Done.

@@ -1,0 +1,70 @@
+Scenario move_response.txt
+
+    31    0.517s  line 10  level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 13  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+    32    0.533s  line 14  face 1 0                           player at -25.00 0.05 20.00, Airborne
+    32    0.533s  line 15  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+    52    0.867s  line 16  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 17  wait 0.5                           player at -25.00 0.00 20.00, Grounded
+    82    1.367s  line 18  record start_jog every 2: cropped round the player (164x205 px) player at -25.00 0.00 20.00, Grounded
+    82    1.367s  line 19  trace start_jog                    player at -25.00 0.00 20.00, Grounded
+    82    1.367s  line 20  hold forward                       player at -25.00 0.00 20.00, Grounded
+    83    1.383s  line 21  wait 0.2                           player at -25.00 0.00 20.00, Grounded
+    95    1.583s  line 22  PASS player.Velocity.hlength > 3.0 player at -24.60 0.00 20.00, Grounded
+    95    1.583s  line 23  wait 0.25                          player at -24.60 0.00 20.00, Grounded
+   110    1.833s  line 24  PASS player.Velocity.hlength > 5.9 player at -23.34 0.00 20.00, Grounded
+   110    1.833s  line 25  wait 0.55                          player at -23.34 0.00 20.00, Grounded
+   143    2.383s  line 26  PASS player.full.clip == jog       player at -20.00 0.00 20.00, Grounded
+   143    2.383s  line 27  PASS player.full.toeSlideRecent < 0.6 player at -20.00 0.00 20.00, Grounded
+   143    2.383s  line 28  stop start_jog, start_jog          player at -20.00 0.00 20.00, Grounded
+       strip start_jog.png: 4 rows x 8, worst one-frame flash -0.5
+       trace start_jog.csv: 61 frames. Grounded 1.02s
+       peak 0.00 m above the start, airborne 0.00s, moved 5.00 m across, top speed 6.07 m/s, ended 0 m up
+   143    2.383s  line 31  trace stop_jog                     player at -20.00 0.00 20.00, Grounded
+   143    2.383s  line 32  release forward                    player at -20.00 0.00 20.00, Grounded
+   143    2.383s  line 33  wait 0.25                          player at -20.00 0.00 20.00, Grounded
+   158    2.633s  line 34  PASS player.Velocity.hlength > 1.5 player at -18.91 0.00 20.00, Grounded
+   170    2.833s  line 35  PASS waituntil player.Velocity.hlength < 0.05: 12 frames player at -18.66 0.00 20.00, Grounded
+   170    2.833s  line 36  stop stop_jog                      player at -18.66 0.00 20.00, Grounded
+       trace stop_jog.csv: 27 frames. Grounded 0.45s
+       peak 0.00 m above the start, airborne 0.00s, moved 1.24 m across, top speed 5.85 m/s, ended 0 m up
+   170    2.833s  line 37  release all                        player at -18.66 0.00 20.00, Grounded
+   170    2.833s  line 38  wait 0.5                           player at -18.66 0.00 20.00, Grounded
+   200    3.333s  line 41  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   201    3.350s  line 42  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   201    3.350s  line 43  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+   221    3.683s  line 44  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   221    3.683s  line 45  wait 0.5                           player at -25.00 0.00 20.00, Grounded
+   251    4.183s  line 46  trace start_sprint                 player at -25.00 0.00 20.00, Grounded
+   251    4.183s  line 47  hold forward run                   player at -25.00 0.00 20.00, Grounded
+   252    4.200s  line 48  wait 0.65                          player at -25.00 0.00 20.00, Grounded
+   291    4.850s  line 49  PASS player.Velocity.hlength > 7.6 player at -21.85 0.00 20.00, Grounded
+   291    4.850s  line 50  stop start_sprint                  player at -21.85 0.00 20.00, Grounded
+       trace start_sprint.csv: 40 frames. Grounded 0.67s
+       peak 0.00 m above the start, airborne 0.00s, moved 3.14 m across, top speed 7.80 m/s, ended 0 m up
+   291    4.850s  line 51  release all                        player at -21.85 0.00 20.00, Grounded
+   291    4.850s  line 52  wait 1.0                           player at -21.85 0.00 20.00, Grounded
+   351    5.850s  line 55  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   352    5.867s  line 56  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   352    5.867s  line 57  camera 0 0.3 6                     player at -25.00 0.05 20.00, Airborne
+   372    6.200s  line 58  PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+   372    6.200s  line 59  hold forward                       player at -25.00 0.00 20.00, Grounded
+   373    6.217s  line 60  wait 1.2                           player at -25.00 0.00 20.00, Grounded
+   445    7.417s  line 61  record reverse every 3: cropped round the player (167x209 px) player at -18.78 0.00 20.00, Grounded
+   445    7.417s  line 62  trace reverse                      player at -18.78 0.00 20.00, Grounded
+   445    7.417s  line 63  release forward                    player at -18.78 0.00 20.00, Grounded
+   445    7.417s  line 64  hold back                          player at -18.78 0.00 20.00, Grounded
+   446    7.433s  line 65  wait 0.15                          player at -18.69 0.00 20.00, Grounded
+   455    7.583s  line 66  PASS player.Velocity.X > 0.5       player at -18.09 0.00 20.00, Grounded
+   493    8.217s  line 67  PASS waituntil player.Velocity.X < -5.9: 38 frames player at -19.32 0.00 20.07, Grounded
+   493    8.217s  line 68  PASS player.Facing.X < -0.99       player at -19.32 0.00 20.07, Grounded
+   493    8.217s  line 69  wait 1.0                           player at -19.32 0.00 20.07, Grounded
+   553    9.217s  line 70  PASS player.full.toeSlideRecent < 0.6 player at -25.39 0.00 20.07, Grounded
+   553    9.217s  line 71  stop reverse, reverse              player at -25.39 0.00 20.07, Grounded
+       strip reverse.png: 5 rows x 8, worst one-frame flash -1.1
+       trace reverse.csv: 108 frames. Grounded 1.80s
+       peak 0.00 m above the start, airborne 0.00s, moved 6.71 m across, top speed 6.07 m/s, ended 0 m up
+   553    9.217s  line 72  release all                        player at -25.39 0.00 20.07, Grounded
+
+Expectations: 14 passed, 0 failed.
+Done.

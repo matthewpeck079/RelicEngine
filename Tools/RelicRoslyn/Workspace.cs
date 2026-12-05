@@ -52,7 +52,8 @@ sealed class CodeBase
         foreach (var f in Directory.EnumerateFiles(Root, "*.cs", SearchOption.TopDirectoryOnly)) yield return f;
         foreach (var dir in Directory.EnumerateDirectories(Root))
         {
-            if (Skip.Contains(Path.GetFileName(dir), StringComparer.OrdinalIgnoreCase)) continue;
+            // MSBuild's default excludes skip every folder starting with "." (.claude/worktrees holds whole copies of the repo)
+            if (Skip.Contains(Path.GetFileName(dir), StringComparer.OrdinalIgnoreCase) || Path.GetFileName(dir).StartsWith('.')) continue;
             foreach (var f in Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories))
                 if (!f.Split(Path.DirectorySeparatorChar).Any(p => p is "bin" or "obj")) yield return f;
         }

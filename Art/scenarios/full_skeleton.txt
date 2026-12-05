@@ -1,5 +1,5 @@
 # The explorer on a full skeleton (GameSettings.FullSkeleton, Game/FullBody.cs): Quaternius' motion capture played as
-# made on a 23-bone skeleton (Art/build_explorer_full.py), with no rig corrections. Before, the 13-bone rig and its
+# made on Quaternius' 53-bone Rigify skeleton plus gun bones (Art/build_roblox_body.py), with no rig corrections. Before, the 13-bone rig and its
 # corrections straightened the elbows, dropped the head and pinned the arms. Standing, jogging, sprinting and jumping
 # each play their own clip; the landing keeps only a touch of the clip's squat.
 level test_level.json

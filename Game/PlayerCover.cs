@@ -138,7 +138,7 @@ public sealed partial class Player
             bool left = Vector3.Dot(coverTangent * MathF.Sign(slide), Vector3.Cross(Vector3.UnitY, facingDir)) > 0f;
             if (left != coverStepLeft || !coverStepping) coverStepT = 0f;   // each way starts its step from the clip's start
             coverStepLeft = left;
-            if (fullBody?.SideStepSpeed(left, coverStepT) is float clip && clip >= 0f) pace = clip;
+            if (ClipBody?.SideStepSpeed(left, coverStepT) is float clip && clip >= 0f) pace = clip;
             coverStepT += dt;
         }
         float s = Math.Clamp(coverS + MathF.Sign(slide) * pace * dt, -coverHalf, coverHalf);

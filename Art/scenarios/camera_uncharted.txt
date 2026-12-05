@@ -55,7 +55,7 @@ look 20
 expect camera.SinceMouse < 0.05
 get camera.Yaw
 wait 1.0
-expect camera.Yaw ~ 1.4651 0.002                 # the mouse has it: no drift for the delay (1.2 s)...
+expect camera.Yaw ~ 1.5263 0.002                 # the mouse has it: no drift for the delay (1.2 s): the get above...
 wait 1.5
 expect camera.Yaw > 1.8                           # ...then it follows again
 release all

@@ -47,7 +47,8 @@ export default [
     description: "dotnet test Tests: the fast tests (physics, the player's moves, every level file, recordings). Summary and failures. filter = dotnet test --filter expression.",
     inputSchema: { type: "object", properties: { filter: { type: "string" } } },
     async run(a, ctx) {
-      const r = await ctx.run("dotnet", ["test", "Tests", "-nologo", ...(a.filter ? ["--filter", a.filter] : [])], { timeoutSec: 600 });
+      // its own output folder, as Art\check.ps1 does: the live window holds bin\Debug, which the test build also writes
+      const r = await ctx.run("dotnet", ["test", "Tests", "-nologo", `-p:OutDir=${path.join(ctx.root, "bin", "Tests")}${path.sep}`, ...(a.filter ? ["--filter", a.filter] : [])], { timeoutSec: 600 });
       const lines = (r.stdout + r.stderr).split(/\r?\n/);
       const keep = lines.filter((l) => /Passed!|Failed!|^\s+Failed |error CS|Error Message|Assert|Expected|Actual|Stack Trace|   at /.test(l)).slice(0, 120);
       return { text: `exit ${r.code}\n${keep.join("\n") || lastLines(r.stdout, 30)}`, isError: r.code !== 0 };

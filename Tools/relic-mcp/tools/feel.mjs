@@ -48,7 +48,7 @@ const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(4).replace(/0+$/
 async function runOnce(ctx, scenario, set, n) {
   const out = path.join(ctx.scratch, "feel", `${path.basename(scenario, ".txt")}_${process.pid}_${n}`);
   fs.rmSync(out, { recursive: true, force: true });
-  const exe = path.join(ctx.root, "bin", "Debug", "net8.0", "RelicEngine.exe");
+  const exe = path.join(ctx.gameDir, "RelicEngine.exe");
   const args = ["--scenario", scenario, "--out", out, ...Object.entries(set).flatMap(([k, v]) => ["--set", `${k}=${fmt(v)}`])];
   const r = await ctx.run(exe, args, { timeoutSec: 300 });
   const rep = path.join(out, "scenario_report.txt");
