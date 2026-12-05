@@ -200,9 +200,14 @@ stop
   - Never use `ViewForward` or `Camera.Position` for play. They include the lean over his head near walls.
   - The self-test "The camera never changes what happens in play" (Editor/SelfTest.cs) throws the same grenade with
     the view pressed into a wall and with it asked in close. The two must match to the micrometre.
-- **Yaw changes are play.** Input follows the view, so anything that turns `Yaw` on its own steers him: the soft
-  follow, the wall turn, hanging `AutoTurn`, `LookPoints`. Keep these mouse-idle-only and deterministic: use
-  `Clock.Delta`, never wall time. The self-test turns the wall turn off for exactly this reason.
+- **Yaw changes are play.** Input follows the view, so anything that turns `Yaw` on its own steers him: the wall turn,
+  hanging `AutoTurn`, `LookPoints`. Keep these mouse-idle-only and deterministic: use `Clock.Delta`, never wall time.
+  The self-test turns the wall turn off for exactly this reason.
+- **The soft follow does not steer.** Its pan is summed in `camera.AutoTurned`, and `Player.WishDirection` takes it
+  back out while the same keys stay held. Before, holding a side key ran him round a 5.5 m circle, which the user found
+  weird. Holding a side key, he runs straight and the view comes round behind him; changing keys re-reads the view.
+  Don't add the wall turn to `AutoTurned`: backing into a corner, being steered along the wall keeps him in view
+  (`camera_uncharted` fails without it).
 - **`PulledIn` counts walls only.** Counting the ease back out after a pitch change as "held in" once switched
   `Forward` between two formulas and moved grenades (f39fa56).
 - **The camera runs in `GameScene.Draw`, not `FixedUpdate`.** It still runs headless (`DrawWorld` off), because

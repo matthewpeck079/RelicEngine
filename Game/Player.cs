@@ -356,9 +356,24 @@ public sealed partial class Player : Entity
         StoryLog.Add("Fell off: back on safe ground");
     }
 
+    // The input's frame is the view's yaw less the soft follow's pan since these keys were pressed (camera.AutoTurned).
+    // Holding a side key, the soft follow panned the view in behind him and "right" turned with it, so he ran a 5.5 m
+    // circle for as long as it was held; now he runs straight the way pressed and the view comes round behind him. The
+    // mouse, a script, a bot and the wall turn (which steers him along a wall he backs into) still steer at once.
+    // Pressing, letting go or changing a key (a stick turned past about 15 degrees) reads the view afresh; so does aiming.
+    float autoAtPress;
+    Vector2 inputFor;   // the keys the frame was taken for (zero: none held)
     Vector3 WishDirection()
     {
-        var (forward, right) = camera.FlatBasis();
+        if (moveInput.LengthSquared() < 0.01f || inputFor.LengthSquared() < 0.01f || IsAiming
+            || Vector2.Dot(Vector2.Normalize(moveInput), Vector2.Normalize(inputFor)) < 0.966f)
+        {
+            autoAtPress = camera.AutoTurned;
+            inputFor = moveInput;
+        }
+        float yaw = camera.Yaw - (camera.AutoTurned - autoAtPress);
+        var forward = new Vector3(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw));
+        var right = Vector3.Cross(forward, Vector3.UnitY);
         Vector3 wish = right * moveInput.X + forward * moveInput.Y;
         return wish.LengthSquared() > 1f ? Vector3.Normalize(wish) : wish;
     }

@@ -482,6 +482,7 @@ public sealed partial class GameScene : Scene
             camera.ExtraDistance = player.Sprinting ? GameSettings.CameraSprintPullBack : 0f;
             if (ScriptCamera is var (holdYaw, holdPitch, holdDistance))
             {
+                camera.ScriptMoved |= holdYaw != camera.Yaw || holdPitch != camera.Pitch || holdDistance != camera.Distance;
                 camera.Yaw = holdYaw; camera.Pitch = holdPitch; camera.Distance = holdDistance;
             }
             else if (player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen)

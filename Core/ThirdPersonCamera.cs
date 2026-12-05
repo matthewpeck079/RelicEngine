@@ -191,6 +191,12 @@ public sealed class ThirdPersonCamera
         Yaw += Math.Clamp(diff, -rate * dt * speed01, rate * dt * speed01);
     }
 
+    /// <summary>How far (radians, summed) SoftFollow has panned the view on its own. The player takes it back out of his
+    /// input's frame while the same keys stay held, so the view coming round behind him doesn't steer him round in a
+    /// circle (Player.WishDirection). The wall turn and the hanging AutoTurn still steer: backing into a wall, being
+    /// turned along it is what keeps him in view.</summary>
+    public float AutoTurned;
+
     /// <summary>
     /// Uncharted's exploring camera, only while the mouse is left alone (it waits `delay` s after the mouse last moved,
     /// then eases in over 0.6 s; any mouse move takes over at once). The view pans with him by how far across it he's
@@ -209,10 +215,13 @@ public sealed class ThirdPersonCamera
         float d = MathF.IEEERemainder(MathF.Atan2(-flat.X, -flat.Z) - Yaw, MathF.Tau);   // off the view that looks his way
         float most = rate * dt * ease * moving * MathF.Abs(MathF.Sin(d));
         // In behind him; only clearly coming at the view (past about 115 degrees) does it pan to keep facing him. (Split at
-        // 90, running straight across held the view at the split: input is by the view, so a held sideways key keeps
-        // him exactly across it; panning behind him, holding a side curves him round in a wide circle, as in Uncharted.)
+        // 90, running straight across held the view at the split.) Its turns are summed in AutoTurned, which the player
+        // takes back out of his input while the keys stay held: holding a side key he runs straight and the view comes
+        // round behind him (it used to steer him round a 5.5 m circle, which the user found weird).
         float toward = MathF.Abs(d) <= 2f ? d : d > 0f ? d - MathF.PI : d + MathF.PI;
-        Yaw += Math.Clamp(toward, -most, most);
+        float step = Math.Clamp(toward, -most, most);
+        Yaw += step;
+        AutoTurned += step;
         Pitch = MathUtil.Lerp(Pitch, restPitch, MathUtil.Damp(pitchSettle * ease * moving, dt));
     }
 
@@ -259,6 +268,9 @@ public sealed class ThirdPersonCamera
     public float PulledIn { get; private set; }
     Vector3 offsetWas;                     // the view's place relative to the focus last frame
     float positionStep, positionStepMax;     // scenarios: how far that moved this frame (no cuts, no mouse), and the most it ever has (m)
+    /// <summary>Set by a scenario's scripted camera when it moves the view this frame: never counted in the step limits
+    /// above, however small (a 0.14 rad script turn, under the cut threshold, read as a 0.44 m jump).</summary>
+    public bool ScriptMoved;
 
     // How far back the view could go from `from` along `dir` before a wall (less the padding).
     float Boom(PhysicsWorld world, Vector3 from, Vector3 dir, float length) =>
@@ -365,7 +377,7 @@ public sealed class ThirdPersonCamera
                 float turn = MathF.Min(MathF.Abs(found) * 3f, WallTurnRate) * ease * dt;   // slows as it gets there
                 // ...and with the pull-in never more than 0.24 m a frame round him (the last frame's pull-in, as the guide)
                 turn = MathF.Min(turn, MathF.Sqrt(MathF.Max(0f, 0.0576f - distanceStep * distanceStep)) / MathF.Max(currentDistance, 0.3f));
-                Yaw += turnSide * turn;
+                Yaw += turnSide * turn;   // (not in AutoTurned: backing into a wall it steers him along it, which keeps him in view)
                 WallTurning = true;
             }
         }
@@ -433,7 +445,7 @@ public sealed class ThirdPersonCamera
         // Only a wall: easing back out after a pitch change or a zoom isn't being held in (the lean and the fade go by this).
         PulledIn = sinceBlocked < 1.5f ? MathF.Max(0f, baseDistance - currentDistance) : 0f;
         distanceStep = MathF.Abs(currentDistance - distanceWas);
-        if (!teleported && !cut && dt > 0f) distanceStepMax = MathF.Max(distanceStepMax, distanceStep);
+        if (!teleported && !cut && !ScriptMoved && dt > 0f) distanceStepMax = MathF.Max(distanceStepMax, distanceStep);
 
         Vector3 position = focus + dir * currentDistance;
         Vector3 look = -dir;
@@ -467,7 +479,8 @@ public sealed class ThirdPersonCamera
         if (MinHeight is float minY && position.Y < minY) position.Y = minY;
         positionStep = Vector3.Distance(position - anchor, offsetWas);
         offsetWas = position - anchor;
-        if (!teleported && !cut && dt > 0f && sinceMouse > dt) positionStepMax = MathF.Max(positionStepMax, positionStep);
+        if (!teleported && !cut && !ScriptMoved && dt > 0f && sinceMouse > dt) positionStepMax = MathF.Max(positionStepMax, positionStep);
+        ScriptMoved = false;
 
         playTarget = focus;   // (aiming and throwing go by the view as it was before any rise or lean: exactly the old numbers)
         camera.Position = position;
