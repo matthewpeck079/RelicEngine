@@ -106,7 +106,7 @@ public abstract class Scene
         DrawBackground();
         BeginMode3D(Camera);
         DrawWorld3D(alpha);
-        GpuTimer.Mark("gpu: sky and world");
+        GpuTimer.Mark("gpu: world (the rest)");
         foreach (var e in entities)
             using (Profiler.Measure(Names(e).Draw))
             {
@@ -119,7 +119,7 @@ public abstract class Scene
         EndMode3D();
         GpuTimer.Mark("gpu: see-through things");
         using (Profiler.Measure("draw: after the world (post-process...)")) EndWorldPass(alpha);
-        GpuTimer.Mark("gpu: post-process");
+        GpuTimer.Mark("gpu: post: the rest (anti-aliasing...)");
         DebugDraw.DrawOver(Camera);
 
         if (!HideEntityUi)

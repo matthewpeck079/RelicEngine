@@ -146,7 +146,9 @@ public sealed class DecorRenderer
     }
 
     bool InView(DecorData d, Camera3D camera, float maxDistance)
-        => d.Hazy || !bounds.TryGetValue(d, out var b) || Culling.InView(camera, b.Center, b.Radius, maxDistance);
+        => d.Hazy || !bounds.TryGetValue(d, out var b) || Culling.InView(camera, b.Center, b.Radius, maxDistance,
+               // models fill their size box (the sphere holds them all): also skip those off the picture's sides
+               d.Shape.Equals("model", StringComparison.OrdinalIgnoreCase) ? 1.25f : 0f);
 
     /// <summary>The level editor shows things you can't see in the game (fill lights) as little markers.</summary>
     public static bool ShowHelpers;

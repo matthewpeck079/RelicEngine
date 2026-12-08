@@ -12,7 +12,7 @@ namespace RelicEngine.Core;
 public static unsafe class GpuTimer
 {
     const uint GlTimestamp = 0x8E28, GlQueryResult = 0x8866, GlQueryResultAvailable = 0x8867;
-    const int Frames = 4, Marks = 16;
+    const int Frames = 4, Marks = 32;
 
     [DllImport("opengl32.dll", CharSet = CharSet.Ansi)] static extern IntPtr wglGetProcAddress(string name);
     static delegate* unmanaged<int, uint*, void> genQueries;
@@ -30,6 +30,7 @@ public static unsafe class GpuTimer
     public static void Mark(string name)
     {
         if (!Profiler.On || failed || !Ready() || counts[slot] >= Marks) return;
+        Raylib_cs.Rlgl.DrawRenderBatchActive();   // queued shapes count toward the part that made them
         int k = slot * Marks + counts[slot]++;
         names[k] = name;
         queryCounter(ids![k], GlTimestamp);

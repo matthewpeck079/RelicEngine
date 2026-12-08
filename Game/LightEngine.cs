@@ -68,8 +68,9 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
 {
     vec3 L = normalize(sunDir);
     float ndl = dot(n, L);
-    float sh = sunShadow(p, n, ndl);
     float diff = max(ndl, 0.0) + translucent * max(-ndl, 0.0);
+    // No sun reaches it (diff 0, so no highlight either): the shadow would be multiplied by 0, skip its 12-24 lookups.
+    float sh = diff > 0.0 ? sunShadow(p, n, ndl) : 1.0;
     vec3 sky = mix(bounceColor, ambientColor, n.y * 0.5 + 0.5);
     vec3 lit = sky + sunColor * diff * sh;
     for (int i = 0; i < 16; i++)

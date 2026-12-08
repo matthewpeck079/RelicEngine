@@ -678,17 +678,23 @@ public sealed partial class GameScene : Scene
         ModelShading.SetViewFades(player != null ? player.RenderPosition(alpha) + new Vector3(0f, 0.9f, 0f) : null);
 
         float drawDistance = DrawDistance;
+        GpuTimer.Mark("gpu: sky");
         using (Profiler.Measure("draw: level boxes and models"))
             LevelDrawing.DrawColliders(world.Colliders.Concat(drawOnly), Camera, lighting, drawDistance);
 
+        GpuTimer.Mark("gpu: level boxes and models");
         using (Profiler.Measure("draw: physics props")) props?.Draw(alpha, lighting, Camera, drawDistance);
+        GpuTimer.Mark("gpu: physics props");
         lighting?.SetSurface(Surface.None);
         using (Profiler.Measure("draw: terrain")) terrain?.Draw(lighting);
+        GpuTimer.Mark("gpu: terrain");
         lighting?.SetSurface(Surface.None);
         using (Profiler.Measure("draw: decor (trees, plants, props)")) decor?.Draw(Camera, drawDistance, lighting);
+        GpuTimer.Mark("gpu: decor");
         // Painted foliage; leaves part round the player walking through it.
         using (Profiler.Measure("draw: foliage layer"))
             foliage?.Draw(Camera, drawDistance, player != null ? player.RenderPosition(alpha) + new Vector3(0f, 0.9f, 0f) : null);
+        GpuTimer.Mark("gpu: foliage");
         using (Profiler.Measure("draw: ambience")) ambience?.Draw(Camera);
         ModelShading.SetViewFades(null);   // off again before the shadow map and anything else drawn with these shaders
 
