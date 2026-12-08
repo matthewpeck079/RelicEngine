@@ -166,7 +166,7 @@ public sealed class PhysicsProps : Entity
             Vector3 pos = b.Asleep ? b.Position : Vector3.Lerp(prevPos[i], b.Position, alpha);
             Quaternion rot = b.Asleep ? b.Rotation : Quaternion.Slerp(prevRot[i], b.Rotation, alpha);
             float reach = looks[i].Bounds.Size.Length() * 0.5f + (looks[i].Style == "tree" ? 7f : 0f);
-            if (!Culling.InView(camera, pos, reach, maxDistance)) continue;
+            if (!Culling.InView(camera, pos, reach, maxDistance, looks[i].Style == "rock" ? 1.8f : 1.25f)) continue;   // (margins as LevelDrawing.DrawColliders)
             Rlgl.DrawRenderBatchActive();
             Rlgl.PushMatrix();
             Rlgl.Translatef(pos.X, pos.Y, pos.Z);

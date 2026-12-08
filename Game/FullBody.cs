@@ -105,6 +105,7 @@ public sealed unsafe class FullBody
         public ModelAnimation* Anims;
         public ModelAnimation Blended;     // one frame, pointing at Pose: what raylib skins the mesh to
         public Transform* Pose;
+        public Transform[]? SkinnedPose;   // the pose the mesh was last skinned to (null: unknown), so the same pose isn't skinned twice
         public readonly Dictionary<string, int> Clips = new();
         public int Bones, Hips, HandR = -1, HandL = -1, ArmR = -1, ArmL = -1;
         public bool[] InArm = null!;   // an upper arm or below it (what aiming turns)
@@ -943,6 +944,7 @@ public sealed unsafe class FullBody
         if (!GameSettings.ShowRawClip || !hasRaw) return;
         for (int b = 0; b < d.Bones; b++) d.Pose[b] = new Transform { Translation = rawT[b], Rotation = rawR[b], Scale = Vector3.One };
         UpdateModelAnimation(d.Model, d.Blended, 0);
+        d.SkinnedPose = null;   // the mesh now holds the ghost's pose
         Vector3 right = Vector3.Transform(-Vector3.UnitX, Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw));
         DrawModelEx(d.Model, feet + right * 0.9f, Vector3.UnitY, yaw * (180f / MathF.PI), Vector3.One, new Color((byte)150, (byte)180, (byte)255, (byte)255));
     }
@@ -1018,8 +1020,20 @@ public sealed unsafe class FullBody
         }
     }
 
+    /// <summary>Skins the mesh to d.Pose (CPU skinning: the body's biggest cost), unless the mesh already holds exactly
+    /// that pose: the shadow pass and the screen draw the same pose each frame, and the result would be the same bytes.</summary>
+    void Skin()
+    {
+        var pose = new ReadOnlySpan<Transform>(d.Pose, d.Bones);
+        if (d.SkinnedPose != null && MemoryMarshal.AsBytes(pose).SequenceEqual(MemoryMarshal.AsBytes(d.SkinnedPose.AsSpan()))) return;
+        UpdateModelAnimation(d.Model, d.Blended, 0);
+        d.SkinnedPose ??= new Transform[d.Bones];
+        pose.CopyTo(d.SkinnedPose);
+    }
+
     void Render(Vector3 feet, float yaw, Color tint, float rim)
     {
+        var poseScope = RelicEngine.Core.Profiler.Measure("body: pose fixes");
         if (!hasRaw) SnapshotRaw();
         SpreadForearmTwist();
         CheckJoints();   // before the clamp: what it had to fix (scenarios watch this stay small)
@@ -1037,7 +1051,9 @@ public sealed unsafe class FullBody
         }
         lastFeet = feet; lastYaw = yaw;
         MeasureToeSlide();
-        UpdateModelAnimation(d.Model, d.Blended, 0);
+        poseScope.Dispose();
+        using (RelicEngine.Core.Profiler.Measure("body: skin")) Skin();
+        using var drawScope = RelicEngine.Core.Profiler.Measure("body: draw meshes");
         Rlgl.DisableBackfaceCulling();
         ModelShading.SetSurface(Surface.None);
         ModelShading.SetRim(rim);

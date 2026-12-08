@@ -138,13 +138,16 @@ void main()
     }
 }
 
-/// <summary>Skip drawing things that are behind the camera or lost in the fog.</summary>
+/// <summary>Skip drawing things that are behind the camera, off the sides of the picture or lost in the fog.</summary>
 public static class Culling
 {
     /// <summary>While the shadow map is drawn: everything over this square (center x/z, half size) is "in view".</summary>
     public static (Vector2 Center, float Half)? Box;
 
-    public static bool InView(Camera3D camera, Vector3 center, float radius, float maxDistance)
+    /// <summary>sideMargin above 0: also skip what's wholly off the sides of the picture, testing the radius times this
+    /// (more than 1 for things whose drawing can reach past their sphere; the behind and fog tests keep the radius as
+    /// given). Callers opt in only where the radius is known to hold the whole drawing.</summary>
+    public static bool InView(Camera3D camera, Vector3 center, float radius, float maxDistance, float sideMargin = 0f)
     {
         if (Box is { } box)
             return MathF.Abs(center.X - box.Center.X) < box.Half + radius && MathF.Abs(center.Z - box.Center.Y) < box.Half + radius;
@@ -157,6 +160,23 @@ public static class Culling
         float len = forward.Length();
         if (len < 1e-5f) return true;
         // Whole sphere behind the camera plane?
-        return Vector3.Dot(toThing, forward / len) > -radius;
+        forward /= len;
+        float ahead = Vector3.Dot(toThing, forward);
+        if (ahead <= -radius) return false;
+        if (sideMargin <= 0f || camera.Projection != CameraProjection.Perspective || camera.FovY <= 0f) return true;
+
+        // Whole sphere past a side of the picture? The same frustum BeginMode3D draws with (its aspect is the
+        // framebuffer's), widened 5% so nothing at an edge is ever cut; leaves out only what can't be on screen.
+        int fw = Rlgl.GetFramebufferWidth(), fh = Rlgl.GetFramebufferHeight();
+        if (fw <= 0 || fh <= 0) return true;
+        Vector3 right = Vector3.Cross(forward, camera.Up);
+        if (right.LengthSquared() < 1e-8f) return true;
+        right = Vector3.Normalize(right);
+        Vector3 up = Vector3.Cross(right, forward);
+        float tanV = MathF.Tan(camera.FovY * 0.5f * (MathF.PI / 180f)) * 1.05f, tanH = tanV * fw / fh;
+        float x = MathF.Abs(Vector3.Dot(toThing, right)), y = MathF.Abs(Vector3.Dot(toThing, up));
+        radius *= sideMargin;
+        return x - ahead * tanH <= radius * MathF.Sqrt(1f + tanH * tanH)
+            && y - ahead * tanV <= radius * MathF.Sqrt(1f + tanV * tanV);
     }
 }

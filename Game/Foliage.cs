@@ -536,7 +536,7 @@ public sealed class FoliageRenderer
             int n = 0;
             foreach (var (center, plants) in b.Cells.Values)
             {
-                if (!Culling.InView(camera, center, cellReach, cull)) continue;
+                if (!Culling.InView(camera, center, cellReach, cull, 1.25f)) continue;
                 if (n + plants.Count > buffer.Length) Array.Resize(ref buffer, Math.Max(buffer.Length * 2, n + plants.Count));
                 foreach (int i in plants) buffer[n++] = b.Plants[i].Final;
             }

@@ -100,10 +100,13 @@ public abstract class Scene
 
     public virtual void Draw(float alpha)
     {
+        GpuTimer.Mark("start");
         using (Profiler.Measure("draw: before the world (shadow map...)")) BeginWorldPass(alpha);
+        GpuTimer.Mark("gpu: shadow map");
         DrawBackground();
         BeginMode3D(Camera);
         DrawWorld3D(alpha);
+        GpuTimer.Mark("gpu: sky and world");
         foreach (var e in entities)
             using (Profiler.Measure(Names(e).Draw))
             {
@@ -111,14 +114,18 @@ public abstract class Scene
                 e.Draw3D(alpha);
                 AfterEntityDraw(e);
             }
+        GpuTimer.Mark("gpu: characters and things");
         using (Profiler.Measure("draw: see-through things")) DrawTransparent3D(alpha);
         EndMode3D();
+        GpuTimer.Mark("gpu: see-through things");
         using (Profiler.Measure("draw: after the world (post-process...)")) EndWorldPass(alpha);
+        GpuTimer.Mark("gpu: post-process");
         DebugDraw.DrawOver(Camera);
 
         if (!HideEntityUi)
             foreach (var e in entities) e.DrawUi();
         DrawHud();
+        GpuTimer.Mark("gpu: hud");
     }
 
     /// <summary>Before the world is drawn (shadow maps, starting a post-process picture).</summary>

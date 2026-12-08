@@ -53,6 +53,8 @@ public sealed class TreasureGlint : Entity
     {
         if (Scene == null) return;
         Camera3D cam = Scene.Camera;
+        // Off screen: nothing to draw. Reach: the longest ray at full flare (1 + 1.6), or the biggest halo.
+        if (!Culling.InView(cam, position, MathF.Max(GameSettings.GlintRayLength * 2.6f, 0.3f) + 0.15f, float.MaxValue, 1.25f)) return;
 
         // Billboard basis: rays lie in a plane facing the camera.
         Vector3 toCam = cam.Position - position;

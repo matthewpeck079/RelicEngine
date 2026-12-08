@@ -20,7 +20,9 @@ public static class LevelDrawing
         {
             if (c.Owner != null || !c.Visible) continue; // entities with colliders draw themselves
             float radius = c.Bounds.Size.Length() * 0.5f + (c.Style == "tree" ? 7f : 0f); // canopies spread past the trunk
-            if (Culling.InView(camera, c.Bounds.Center, radius, drawDistance)) DrawCollider(c, lighting);
+            // Models can reach past their box (a rock is drawn 12% wider and sunk 40% of its height; heaps sink): a
+            // margin so the view's sides never cut one that's partly on screen.
+            if (Culling.InView(camera, c.Bounds.Center, radius, drawDistance, c.Style == "rock" ? 1.8f : 1.25f)) DrawCollider(c, lighting);
         }
     }
 
