@@ -530,8 +530,9 @@ public sealed class FoliageRenderer
         Rlgl.DrawRenderBatchActive();
         Rlgl.DisableBackfaceCulling();
         float cellReach = GameSettings.FoliageCellSize * 0.75f + 2f;
-        foreach (var b in batches)
+        for (int bi = 0; bi < batches.Count; bi++)
         {
+            var b = batches[bi];
             float cull = MathF.Min(b.Type.CullDistance, maxDistance);
             int n = 0;
             foreach (var (center, plants) in b.Cells.Values)
@@ -543,14 +544,15 @@ public sealed class FoliageRenderer
             if (n == 0) continue;
             DrawnLastFrame += n;
             FoliageShading.SetKind(b.Type, cull * (1f - GameSettings.FoliageFadeFraction), cull);
-            DrawBatch(b.Model, n);
+            DrawBatch(b.Model, n, (bi, LightEngine.InShadowPass));
         }
         Rlgl.EnableBackfaceCulling();
     }
 
-    unsafe void DrawBatch(string modelName, int count)
+    unsafe void DrawBatch(string modelName, int count, (int, bool) slot)
     {
         if (!ModelLibrary.TryGet(modelName, out var model, out _, out var leafKinds)) return;
+        uint vbo = FoliageShading.InstancingOk ? Instances(slot, count) : 0;
         for (int i = 0; i < model.MeshCount; i++)
         {
             int mi = model.MeshMaterial[i];
@@ -560,7 +562,7 @@ public sealed class FoliageRenderer
             {
                 FoliageShading.SetPart(kind);
                 mat.Shader = FoliageShading.Shader;
-                DrawMeshInstanced(model.Meshes[i], mat, buffer, count);
+                if (vbo == 0 || !DrawInstanced(model.Meshes[i], mat, vbo, count)) DrawMeshInstanced(model.Meshes[i], mat, buffer, count);
                 CallsLastFrame++;
             }
             else
@@ -572,5 +574,92 @@ public sealed class FoliageRenderer
                 CallsLastFrame += count;
             }
         }
+    }
+
+    // raylib's DrawMeshInstanced makes, fills and frees a buffer of the plants' matrices for every mesh of every draw.
+    // Here each batch and pass (screen, shadow) keeps one, shared by the model's meshes and refilled only when its
+    // matrices change (most frames none do: the wind is in the shader). The draw itself is raylib 5.5's, step for step.
+    sealed class Kept { public uint Vbo; public int Capacity, Count = -1; public Matrix4x4[] Data = Array.Empty<Matrix4x4>(); }
+    static readonly Dictionary<(int, bool), Kept> kept = new();   // static: renderers come and go with levels; a slot's contents are always compared, so sharing is safe
+    Matrix4x4[] upload = new Matrix4x4[512];
+
+    /// <summary>The kept buffer for this slot holding buffer[0..count), laid out as raylib's MatrixToFloatV lays it.</summary>
+    unsafe uint Instances((int, bool) slot, int count)
+    {
+        if (upload.Length < count) Array.Resize(ref upload, Math.Max(upload.Length * 2, count));
+        for (int i = 0; i < count; i++) upload[i] = Matrix4x4.Transpose(buffer[i]);
+        if (!kept.TryGetValue(slot, out var k)) kept[slot] = k = new Kept();
+        var now = upload.AsSpan(0, count);
+        if (k.Count == count && System.Runtime.InteropServices.MemoryMarshal.AsBytes(now).SequenceEqual(
+                System.Runtime.InteropServices.MemoryMarshal.AsBytes(k.Data.AsSpan(0, count)))) return k.Vbo;
+        if (k.Vbo == 0 || k.Capacity < count)
+        {
+            if (k.Vbo != 0) Rlgl.UnloadVertexBuffer(k.Vbo);
+            k.Capacity = Math.Max(count, k.Capacity * 2);
+            k.Data = new Matrix4x4[k.Capacity];
+            k.Vbo = Rlgl.LoadVertexBuffer(null, k.Capacity * sizeof(Matrix4x4), true);
+        }
+        fixed (Matrix4x4* p = upload) Rlgl.UpdateVertexBuffer(k.Vbo, p, count * sizeof(Matrix4x4), 0);
+        now.CopyTo(k.Data);
+        k.Count = count;
+        return k.Vbo;
+    }
+
+    /// <summary>raylib 5.5's DrawMeshInstanced (rmodels.c) with the instance buffer given. False, drawing nothing, where
+    /// raylib would also do what this leaves out (a specular colour, bone matrices: the foliage shader has neither).</summary>
+    static unsafe bool DrawInstanced(Mesh mesh, Material material, uint vbo, int instances)
+    {
+        int* locs = material.Shader.Locs;
+        int model = locs[(int)ShaderLocationIndex.MatrixModel];
+        if (model < 0 || mesh.VaoId == 0 || locs[(int)ShaderLocationIndex.ColorSpecular] != -1
+            || locs[(int)ShaderLocationIndex.BoneMatrices] != -1 && mesh.BoneMatrices != null) return false;
+        Rlgl.EnableShader(material.Shader.Id);
+        if (locs[(int)ShaderLocationIndex.ColorDiffuse] != -1)
+        {
+            Color c = material.Maps[(int)MaterialMapIndex.Albedo].Color;
+            var v = new Vector4(c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f);
+            Rlgl.SetUniform(locs[(int)ShaderLocationIndex.ColorDiffuse], &v, (int)ShaderUniformDataType.Vec4, 1);
+        }
+        Matrix4x4 matModel = Matrix4x4.Identity, matView = Rlgl.GetMatrixModelview(), matProjection = Rlgl.GetMatrixProjection();
+        if (locs[(int)ShaderLocationIndex.MatrixView] != -1) Rlgl.SetUniformMatrix(locs[(int)ShaderLocationIndex.MatrixView], matView);
+        if (locs[(int)ShaderLocationIndex.MatrixProjection] != -1) Rlgl.SetUniformMatrix(locs[(int)ShaderLocationIndex.MatrixProjection], matProjection);
+        Rlgl.EnableVertexArray(mesh.VaoId);
+        Rlgl.EnableVertexBuffer(vbo);
+        for (int i = 0; i < 4; i++)
+        {
+            Rlgl.EnableVertexAttribute((uint)(model + i));
+            Rlgl.SetVertexAttribute((uint)(model + i), 4, 0x1406, false, sizeof(Matrix4x4), i * sizeof(Vector4));   // GL_FLOAT
+            Rlgl.SetVertexAttributeDivisor((uint)(model + i), 1);
+        }
+        Rlgl.DisableVertexBuffer();
+        Rlgl.DisableVertexArray();
+        Matrix4x4 matModelView = Raymath.MatrixMultiply(Rlgl.GetMatrixTransform(), matView);
+        if (locs[(int)ShaderLocationIndex.MatrixNormal] != -1)
+            Rlgl.SetUniformMatrix(locs[(int)ShaderLocationIndex.MatrixNormal], Raymath.MatrixTranspose(Raymath.MatrixInvert(matModel)));
+        for (int i = 0; i < 12; i++)   // MAX_MATERIAL_MAPS
+        {
+            if (material.Maps[i].Texture.Id == 0) continue;
+            Rlgl.ActiveTextureSlot(i);
+            if (i is (int)MaterialMapIndex.Irradiance or (int)MaterialMapIndex.Prefilter or (int)MaterialMapIndex.Cubemap) Rlgl.EnableTextureCubemap(material.Maps[i].Texture.Id);
+            else Rlgl.EnableTexture(material.Maps[i].Texture.Id);
+            int unit = i;
+            Rlgl.SetUniform(locs[(int)ShaderLocationIndex.MapAlbedo + i], &unit, (int)ShaderUniformDataType.Int, 1);
+        }
+        Rlgl.EnableVertexArray(mesh.VaoId);
+        Rlgl.SetUniformMatrix(locs[(int)ShaderLocationIndex.MatrixMvp], Raymath.MatrixMultiply(matModelView, matProjection));
+        if (mesh.Indices != null) Rlgl.DrawVertexArrayElementsInstanced(0, mesh.TriangleCount * 3, null, instances);
+        else Rlgl.DrawVertexArrayInstanced(0, mesh.VertexCount, instances);
+        for (int i = 0; i < 12; i++)
+        {
+            if (material.Maps[i].Texture.Id == 0) continue;
+            Rlgl.ActiveTextureSlot(i);
+            if (i is (int)MaterialMapIndex.Irradiance or (int)MaterialMapIndex.Prefilter or (int)MaterialMapIndex.Cubemap) Rlgl.DisableTextureCubemap();
+            else Rlgl.DisableTexture();
+        }
+        Rlgl.DisableVertexArray();
+        Rlgl.DisableVertexBuffer();
+        Rlgl.DisableVertexBufferElement();
+        Rlgl.DisableShader();
+        return true;
     }
 }
