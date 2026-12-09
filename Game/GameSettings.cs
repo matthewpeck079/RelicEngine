@@ -50,7 +50,7 @@ public static class GameSettings
     public static float ShadowRefreshDistance = 6f;    // the cached static shadows are redrawn once you're this far (m) from their centre...
     public static int ShadowRefreshFrames = 4;         // ...spread over this many frames (no spike)
     public static float AoRadius = 0.9f;               // ambient occlusion reach (meters)
-    public static float BloomMix = 0.08f;              // the mip-chain bloom mixed in (times the level's Bloom): no threshold, everything glows a little, bright things most
+    public static float BloomMix = 0.035f;             // the mip-chain bloom mixed in (times the level's Bloom): no threshold, everything glows a little, bright things most
     public static float ToneMapper = 1f;               // 1 = AgX (Blender's curve: highlights go to white, not neon), 0 = the old ACES fit
     public static float AgxGain = 1.3f;                 // AgX exposure trim, to match the ACES brightness
     public static float AgxPower = 1.25f;              // AgX look: contrast punch (1 = the flat base curve)
