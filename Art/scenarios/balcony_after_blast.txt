@@ -1,0 +1,64 @@
+# After the rocket drops him into the first storey's north flat, its balcony door (open in the model) lets him out onto
+# its balcony, and its rails hold him there (Art/build_city.py: the balconies off the flats below yours are standable,
+# not one solid column, and big_flat opens their doors). Also the first storey's south flat and storey 2's open one.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == blast 3
+waituntil game.TestCrumbling.Knock == falling 6
+waituntil game.TestCrumbling.Knock == none 6
+wait 6
+expect player.Position.Y < 9.5
+# from the room out through the balcony door
+at -8.4 9.2 74.46
+face 1 0
+camera 0 -0.1 3
+wait 0.5
+shot door
+hold forward
+wait 2
+release all
+expect player.Position.X > -6.0
+expect player.Position.Y ~ 9.15 0.1
+shot on_balcony
+# along it to both side rails, never off it
+face 0 1
+camera 0
+hold forward
+wait 2
+release all
+expect player.Position.Z ~ 75.8 0.15
+face 0 -1
+camera 0
+hold forward
+wait 3
+release all
+expect player.Position.Z ~ 73.1 0.15
+expect player.Position.Y ~ 9.15 0.1
+# the first storey's south flat and storey 2's open flat: out onto theirs too
+at -8.4 9.2 69.54
+face 1 0
+camera 0
+wait 0.4
+hold forward
+wait 2
+release all
+expect player.Position.X > -6.0
+expect player.Position.Y ~ 9.15 0.1
+at -8.4 13.4 69.54
+face 1 0
+camera 0
+wait 0.4
+hold forward
+wait 2
+release all
+expect player.Position.X > -6.0
+expect player.Position.Y ~ 13.35 0.1
