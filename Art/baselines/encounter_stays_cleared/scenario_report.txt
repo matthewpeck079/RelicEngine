@@ -16,7 +16,7 @@ Scenario encounter_stays_cleared.txt
    223    3.717s  line 17  wait 1                             player at 1.50 0.90 65.66, Grounded
    283    4.717s  line 18  PASS event.encounter_clear == 1    player at 1.50 0.90 65.52, Grounded
    283    4.717s  line 19  PASS flag.street_clear == true     player at 1.50 0.90 65.52, Grounded
-   283    4.717s  line 20  PASS game.TestStory.ObjectiveStep == 2 player at 1.50 0.90 65.52, Grounded
+   283    4.717s  line 20  PASS game.TestStory.ObjectiveStep == 4 player at 1.50 0.90 65.52, Grounded
    283    4.717s  line 22  debug Debug: Die (test the death screen) player at 1.50 0.90 65.52, Grounded
    283    4.717s  line 23  PASS waituntil player.IsDead == true: 0 frames player at 1.50 0.90 65.52, Grounded
    283    4.717s  line 24  wait 1.2                           player at 1.50 0.90 65.52, Grounded
@@ -26,7 +26,7 @@ Scenario encounter_stays_cleared.txt
    387    6.450s  line 28  PASS player.Position.Z ~ 65.6      player at 1.50 0.90 65.64, Grounded
    387    6.450s  line 29  PASS count.Enemy == 0              player at 1.50 0.90 65.64, Grounded
    387    6.450s  line 30  PASS flag.street_clear == true     player at 1.50 0.90 65.64, Grounded
-   387    6.450s  line 31  PASS game.TestStory.ObjectiveStep == 2 player at 1.50 0.90 65.64, Grounded
+   387    6.450s  line 31  PASS game.TestStory.ObjectiveStep == 4 player at 1.50 0.90 65.64, Grounded
    387    6.450s  line 33  camera 0                           player at 1.50 0.90 65.64, Grounded
    407    6.783s  line 34  hold forward                       player at 1.50 0.90 65.64, Grounded
    408    6.800s  line 35  wait 2                             player at 1.50 0.90 65.64, Grounded

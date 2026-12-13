@@ -24,7 +24,7 @@ waituntil event.woke == 3 4
 release all
 wait 0.3
 expect game.TestEnemiesDormant == 0
-expect game.TestStory.ObjectiveStep == 1
+expect game.TestStory.ObjectiveStep == 3
 expect game.TestStory.ObjectiveText == Take_out_the_armed_men_in_the_street.
 expect event.hint == 2                        # Move (the flat, done by walking), then Aim
 expect game.TestStory.HintId == Aim
@@ -41,7 +41,7 @@ wait 0.5
 expect player.Position.Z ~ 71.5 1
 expect player.Position.Y ~ 0.9 0.2
 expect game.TestEnemiesDormant == 3
-expect game.TestStory.ObjectiveStep == 1
+expect game.TestStory.ObjectiveStep == 3
 camera 0
 hold forward
 waituntil event.woke == 6 4
@@ -63,7 +63,7 @@ release all
 wait 0.3
 expect event.hurt >= 1
 expect event.encounter_clear == 0
-expect game.TestStory.ObjectiveStep == 1       # one still standing: no calm yet
+expect game.TestStory.ObjectiveStep == 3       # one still standing: no calm yet
 # The two Mercenaries duck from cover to cover (that's the combat AI's scenarios): the F3 button drops them.
 debug Debug: Defeat every enemy
 wait 1
@@ -71,7 +71,7 @@ expect event.encounter_clear == 1
 expect player.IsDead == false
 expect game.TestShooting.Reserve > 0
 # The calm after it: the objective moves on, the flag is set, the after-fight lines play.
-expect game.TestStory.ObjectiveStep == 2
+expect game.TestStory.ObjectiveStep == 4
 expect game.TestStory.ObjectiveText == Get_to_the_station_gate._Wade's_waiting.
 expect flag.street_clear == true
 expect hud.Subtitle.Length > 0

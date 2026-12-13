@@ -17,7 +17,7 @@ debug Debug: Defeat every enemy
 wait 1
 expect event.encounter_clear == 1
 expect flag.street_clear == true
-expect game.TestStory.ObjectiveStep == 2
+expect game.TestStory.ObjectiveStep == 4
 # Die after the fight: back where the fight was won (Story.cs moves the restart point there), and the street is empty.
 debug Debug: Die (test the death screen)
 waituntil player.IsDead == true 2
@@ -28,7 +28,7 @@ wait 0.5
 expect player.Position.Z ~ 65.6 1
 expect count.Enemy == 0
 expect flag.street_clear == true
-expect game.TestStory.ObjectiveStep == 2
+expect game.TestStory.ObjectiveStep == 4
 # Walking through the strip again wakes nobody.
 camera 0
 hold forward

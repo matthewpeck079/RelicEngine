@@ -51,19 +51,27 @@ Scenario prologue_stairs.txt
    699   11.650s  line 58  release all                        player at -20.38 4.95 72.90, Grounded
    699   11.650s  line 59  wait 0.3                           player at -20.38 4.95 72.90, Grounded
    717   11.950s  line 60  PASS player.Position.Y ~ 4.95      player at -20.19 4.95 72.90, Grounded
-   717   11.950s  line 62  face 0 -1                          player at -20.19 4.95 72.90, Grounded
-   717   11.950s  line 63  camera 0                           player at -20.19 4.95 72.90, Grounded
-   737   12.283s  line 64  wait 0.3                           player at -20.19 4.95 72.90, Grounded
-   755   12.583s  line 65  shot rubble                        player at -20.19 4.95 72.90, Grounded
-   755   12.583s  line 66  hold forward                       player at -20.19 4.95 72.90, Grounded
-   756   12.600s  line 67  wait 2                             player at -20.19 4.95 72.90, Grounded
-   876   14.600s  line 68  release all                        player at -20.19 4.95 72.30, Grounded
-   876   14.600s  line 69  wait 0.3                           player at -20.19 4.95 72.30, Grounded
-   894   14.900s  line 70  PASS player.Position.Y ~ 4.95      player at -20.19 4.95 72.30, Grounded
-   894   14.900s  line 71  PASS player.Position.Z > 72.1      player at -20.19 4.95 72.30, Grounded
-   894   14.900s  line 72  camera 60 0.3 3                    player at -20.19 4.95 72.30, Grounded
-   914   15.233s  line 73  wait 0.3                           player at -20.19 4.95 72.30, Grounded
-   932   15.533s  line 74  shot rubble_side                   player at -20.19 4.95 72.30, Grounded
+   717   11.950s  line 62  at -20.15 4.97 70.95               player at -20.15 4.97 70.95, Airborne
+   718   11.967s  line 63  face -1 0                          player at -20.15 4.97 70.95, Airborne
+   718   11.967s  line 64  camera 0                           player at -20.15 4.97 70.95, Airborne
+   738   12.300s  line 65  wait 0.3                           player at -20.15 4.95 70.95, Grounded
+   756   12.600s  line 66  shot last_flight                   player at -20.15 4.95 70.95, Grounded
+   756   12.600s  line 67  hold forward                       player at -20.15 4.95 70.95, Grounded
+   858   14.300s  line 68  PASS waituntil player.Position.X < -23.9: 101 frames player at -23.92 3.00 70.95, Grounded
+   858   14.300s  line 69  release all                        player at -23.92 3.00 70.95, Grounded
+   858   14.300s  line 70  wait 0.3                           player at -23.92 3.00 70.95, Grounded
+   876   14.600s  line 71  PASS player.State == Grounded      player at -24.10 3.00 70.95, Grounded
+   876   14.600s  line 72  at -24.3 3.02 72.9                 player at -24.30 3.02 72.90, Airborne
+   877   14.617s  line 73  face 1 0                           player at -24.30 3.02 72.90, Airborne
+   877   14.617s  line 74  camera 0                           player at -24.30 3.02 72.90, Airborne
+   897   14.950s  line 75  wait 0.3                           player at -24.30 3.00 72.90, Grounded
+   915   15.250s  line 76  hold forward                       player at -24.30 3.00 72.90, Grounded
+  1014   16.900s  line 77  PASS waituntil player.Position.X > -20.4: 98 frames player at -20.35 1.05 72.90, Grounded
+  1014   16.900s  line 78  release all                        player at -20.35 1.05 72.90, Grounded
+  1014   16.900s  line 79  wait 0.3                           player at -20.35 1.05 72.90, Grounded
+  1032   17.200s  line 80  PASS player.State == Grounded      player at -20.00 1.05 72.90, Grounded
+  1032   17.200s  line 81  PASS player.Position.Y ~ 1.05      player at -20.00 1.05 72.90, Grounded
+  1032   17.200s  line 82  shot ground_floor                  player at -20.00 1.05 72.90, Grounded
 
-Expectations: 14 passed, 0 failed.
+Expectations: 17 passed, 0 failed.
 Done.

@@ -1,7 +1,7 @@
 # The stairwell in the street's far-end block (Art/build_city.py, stairwell() and big_flat()): from the flat you start
 # in, out through its front door into the building corridor, then down a half-turn stair (a flight down the left half to
 # a landing at the back, a flight back down the right half) storey by storey past the shut flat doors, to the first
-# storey, where rubble buries the flight down to the ground floor. 4.2 m storeys, 1.75 m flights. World: the block's
+# storey, and on down the last flight to the ground floor (the corner shop, store()). 4.2 m storeys, 1.75 m flights. World: the block's
 # back is at -x; its middle (model x 0) at z 72; the left flight is z 70.2-72, the right 72-73.8.
 level prologue.json
 wait 0.5
@@ -41,7 +41,7 @@ wait 0.3
 expect player.State == Grounded
 expect player.Position.Y ~ 17.55 0.1
 shot fourth_storey_landing
-# The last storey down: from the second storey's landing to the first storey's.
+# Another storey down: from the second storey's landing to the first storey's.
 at -20.15 9.17 70.95
 face -1 0
 camera 0
@@ -58,17 +58,25 @@ waituntil player.Position.X > -20.4 6
 release all
 wait 0.3
 expect player.Position.Y ~ 4.95 0.1
-# The way on down is buried: turning to the next flight, the rubble stops you.
-face 0 -1
+# The way on down is clear: the last storey's two flights, to the ground floor by the shop (store_alley.txt goes on in).
+at -20.15 4.97 70.95
+face -1 0
 camera 0
 wait 0.3
-shot rubble
+shot last_flight
 hold forward
-wait 2
+waituntil player.Position.X < -23.9 6
 release all
 wait 0.3
-expect player.Position.Y ~ 4.95 0.1
-expect player.Position.Z > 72.1
-camera 60 0.3 3
+expect player.State == Grounded
+at -24.3 3.02 72.9
+face 1 0
+camera 0
 wait 0.3
-shot rubble_side
+hold forward
+waituntil player.Position.X > -20.4 6
+release all
+wait 0.3
+expect player.State == Grounded
+expect player.Position.Y ~ 1.05 0.15
+shot ground_floor

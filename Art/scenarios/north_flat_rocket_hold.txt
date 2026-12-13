@@ -10,7 +10,7 @@ wait 0.5
 press interact
 wait 0.8
 hold forward
-waituntil game.TestCrumbling.NorthRocket == blast 6
+waituntil game.TestCrumbling.NorthRocket == blast 10   # (the helicopter comes in and aims first)
 expect game.TestCrumbling.RocketMiss < 2
 expect game.TestCrumbling.RocketMiss > 0.6
 expect event.rocket_impact == 1

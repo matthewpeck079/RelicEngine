@@ -20,24 +20,24 @@ shot opening_objective
 # the yard moves it on (Bark_ProYard)
 at 0 1.0 -15.84
 wait 0.3
-expect game.TestStory.ObjectiveStep == 3
+expect game.TestStory.ObjectiveStep == 5
 expect game.TestStory.ObjectiveText == Find_a_way_into_the_station.
 wait 1
 shot yard_objective
 # the east side's checkpoint (Pro_CP2) moves it to the last step and the autosave keeps it
 at 15.12 1.0 -1.26
 wait 0.3
-expect game.TestStory.ObjectiveStep == 5
-expect game.TestStory.SaveObjective == 5
-# walking back past the chained door's zone (step 3) never moves it back
+expect game.TestStory.ObjectiveStep == 7
+expect game.TestStory.SaveObjective == 7
+# walking back past the chained door's zone (step 6) never moves it back
 at 0 1.0 -6.12
 wait 0.3
-expect game.TestStory.ObjectiveStep == 5
+expect game.TestStory.ObjectiveStep == 7
 # quit and Continue: the save brings it back
 debug Story: Quit and Continue
 waituntil scene.type == GameScene 3
 wait 0.5
-expect game.TestStory.ObjectiveStep == 5
+expect game.TestStory.ObjectiveStep == 7
 wait 6
 shot continued_objective
 # a death keeps it too (off the start flat's balcony, like fall_balcony_death)
@@ -51,6 +51,6 @@ waituntil player.IsDead == true 6
 release all
 waituntil player.IsDead == false 8
 wait 0.5
-expect game.TestStory.ObjectiveStep == 5
+expect game.TestStory.ObjectiveStep == 7
 expect game.TestStory.ObjectiveText.Length > 10
 events objective_events

@@ -9,16 +9,16 @@ Scenario north_flat_rocket_hold.txt
    142    2.367s  line 10  press interact                     player at -17.95 21.75 75.60, Grounded
    143    2.383s  line 11  wait 0.8                           player at -17.95 21.75 75.60, Grounded
    191    3.183s  line 12  hold forward                       player at -17.95 21.75 75.60, Grounded
-   501    8.350s  line 13  PASS waituntil game.TestCrumbling.NorthRocket == blast: 309 frames player at -11.39 21.75 75.60, Grounded
-   501    8.350s  line 14  PASS game.TestCrumbling.RocketMiss < 2 player at -11.39 21.75 75.60, Grounded
-   501    8.350s  line 15  PASS game.TestCrumbling.RocketMiss > 0.6 player at -11.39 21.75 75.60, Grounded
-   501    8.350s  line 16  PASS event.rocket_impact == 1      player at -11.39 21.75 75.60, Grounded
-   605   10.083s  line 17  PASS waituntil player.Position.Y < 10: 104 frames player at -9.87 9.71 75.60, Airborne
-   605   10.083s  line 18  release all                        player at -9.87 9.71 75.60, Airborne
-   667   11.117s  line 19  PASS waituntil game.TestCrumbling.Knock == falling: 62 frames player at -9.56 9.15 75.60, Grounded
-   903   15.050s  line 20  PASS waituntil game.TestCrumbling.Knock == none: 236 frames player at -9.92 9.15 75.75, Airborne
-   903   15.050s  line 21  PASS player.IsDead == false        player at -9.92 9.15 75.75, Airborne
-   903   15.050s  line 22  PASS event.rocket_impact == 1      player at -9.92 9.15 75.75, Airborne
+   591    9.850s  line 13  PASS waituntil game.TestCrumbling.NorthRocket == blast: 399 frames player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 14  PASS game.TestCrumbling.RocketMiss < 2 player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 15  PASS game.TestCrumbling.RocketMiss > 0.6 player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 16  PASS event.rocket_impact == 1      player at -11.39 21.75 75.60, Grounded
+   696   11.600s  line 17  PASS waituntil player.Position.Y < 10: 105 frames player at -9.90 9.96 75.60, Airborne
+   696   11.600s  line 18  release all                        player at -9.90 9.96 75.60, Airborne
+   758   12.633s  line 19  PASS waituntil game.TestCrumbling.Knock == falling: 62 frames player at -9.56 9.15 75.60, Grounded
+   994   16.567s  line 20  PASS waituntil game.TestCrumbling.Knock == none: 236 frames player at -9.92 9.15 75.75, Airborne
+   994   16.567s  line 21  PASS player.IsDead == false        player at -9.92 9.15 75.75, Airborne
+   994   16.567s  line 22  PASS event.rocket_impact == 1      player at -9.92 9.15 75.75, Airborne
 
 Expectations: 9 passed, 0 failed.
 Done.

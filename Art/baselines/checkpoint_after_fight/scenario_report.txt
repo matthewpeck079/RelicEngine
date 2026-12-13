@@ -30,7 +30,7 @@ Scenario checkpoint_after_fight.txt
    400    6.667s  line 32  PASS player.Health == 100          player at 4.60 1.08 45.50, Grounded
    400    6.667s  line 33  PASS count.Enemy == 0              player at 4.60 1.08 45.50, Grounded
    400    6.667s  line 34  PASS flag.street_clear == true     player at 4.60 1.08 45.50, Grounded
-   400    6.667s  line 35  PASS game.TestStory.ObjectiveStep == 2 player at 4.60 1.08 45.50, Grounded
+   400    6.667s  line 35  PASS game.TestStory.ObjectiveStep == 4 player at 4.60 1.08 45.50, Grounded
    400    6.667s  line 36  shot restart_after_fight           player at 4.60 1.08 45.50, Grounded
 
 Expectations: 14 passed, 0 failed.

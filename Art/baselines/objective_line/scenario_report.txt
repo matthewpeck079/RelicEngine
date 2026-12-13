@@ -14,26 +14,26 @@ Scenario objective_line.txt
    176    2.933s  line 16  PASS game.TestStory.ObjectiveStep == -1 player at -9.60 21.75 63.55, Grounded
    176    2.933s  line 17  PASS game.TestStory.ObjectiveText.Length > 10 player at -9.60 21.75 63.55, Grounded
    176    2.933s  line 18  wait 8                             player at -9.60 21.75 63.55, Grounded
-   656   10.933s  line 19  shot opening_objective             player at -9.76 21.75 63.60, Grounded
+   656   10.933s  line 19  shot opening_objective             player at -9.60 21.75 63.55, Grounded
    656   10.933s  line 21  at 0 1.0 -15.84                    player at 0.00 1.00 -15.84, Airborne
    657   10.950s  line 22  wait 0.3                           player at 0.00 1.00 -15.84, Airborne
-   675   11.250s  line 23  PASS game.TestStory.ObjectiveStep == 3 player at 0.00 0.94 -15.84, Grounded
-   675   11.250s  line 24  PASS game.TestStory.ObjectiveText == Find_a_way_into_the_station. player at 0.00 0.94 -15.84, Grounded
-   675   11.250s  line 25  wait 1                             player at 0.00 0.94 -15.84, Grounded
-   735   12.250s  line 26  shot yard_objective                player at 0.00 0.94 -15.84, Grounded
+   675   11.250s  line 23  PASS game.TestStory.ObjectiveStep == 5 player at 0.00 0.97 -15.84, Grounded
+   675   11.250s  line 24  PASS game.TestStory.ObjectiveText == Find_a_way_into_the_station. player at 0.00 0.97 -15.84, Grounded
+   675   11.250s  line 25  wait 1                             player at 0.00 0.97 -15.84, Grounded
+   735   12.250s  line 26  shot yard_objective                player at 0.00 0.97 -15.84, Grounded
    735   12.250s  line 28  at 15.12 1.0 -1.26                 player at 15.12 1.00 -1.26, Airborne
    736   12.267s  line 29  wait 0.3                           player at 15.12 1.00 -1.26, Airborne
-   754   12.567s  line 30  PASS game.TestStory.ObjectiveStep == 5 player at 15.12 0.90 -1.26, Grounded
-   754   12.567s  line 31  PASS game.TestStory.SaveObjective == 5 player at 15.12 0.90 -1.26, Grounded
+   754   12.567s  line 30  PASS game.TestStory.ObjectiveStep == 7 player at 15.12 0.93 -1.26, Grounded
+   754   12.567s  line 31  PASS game.TestStory.SaveObjective == 7 player at 15.12 0.93 -1.26, Grounded
    754   12.567s  line 33  at 0 1.0 -6.12                     player at 0.00 1.00 -6.12, Airborne
    755   12.583s  line 34  wait 0.3                           player at 0.00 1.00 -6.12, Airborne
-   773   12.883s  line 35  PASS game.TestStory.ObjectiveStep == 5 player at 0.00 0.94 -6.12, Grounded
-   773   12.883s  line 37  debug Story: Quit and Continue (reload the save) player at 0.00 0.94 -6.12, Grounded
-   773   12.883s  line 38  PASS waituntil scene.type == GameScene: 0 frames player at 0.00 0.94 -6.12, Grounded
-   773   12.883s  line 39  wait 0.5                           player at 0.00 0.94 -6.12, Grounded
-   803   13.383s  line 40  PASS game.TestStory.ObjectiveStep == 5 player at 15.12 0.90 -1.26, Grounded
-   803   13.383s  line 41  wait 6                             player at 15.12 0.90 -1.26, Grounded
-  1163   19.383s  line 42  shot continued_objective           player at 15.12 0.90 -1.26, Grounded
+   773   12.883s  line 35  PASS game.TestStory.ObjectiveStep == 7 player at 0.00 0.97 -6.12, Grounded
+   773   12.883s  line 37  debug Story: Quit and Continue (reload the save) player at 0.00 0.97 -6.12, Grounded
+   773   12.883s  line 38  PASS waituntil scene.type == GameScene: 0 frames player at 0.00 0.97 -6.12, Grounded
+   773   12.883s  line 39  wait 0.5                           player at 0.00 0.97 -6.12, Grounded
+   803   13.383s  line 40  PASS game.TestStory.ObjectiveStep == 7 player at 15.12 0.93 -1.26, Grounded
+   803   13.383s  line 41  wait 6                             player at 15.12 0.93 -1.26, Grounded
+  1163   19.383s  line 42  shot continued_objective           player at 15.12 0.93 -1.26, Grounded
   1163   19.383s  line 44  at -6.0 21.8 69.54                 player at -6.00 21.80 69.54, Airborne
   1164   19.400s  line 45  face 1 0                           player at -6.00 21.80 69.54, Airborne
   1164   19.400s  line 46  camera 0                           player at -6.00 21.80 69.54, Airborne
@@ -42,11 +42,11 @@ Scenario objective_line.txt
   1215   20.250s  line 49  press jump                         player at -6.00 21.75 69.54, Grounded
   1308   21.800s  line 50  PASS waituntil player.IsDead == true: 92 frames player at -2.60 1.12 69.54, Airborne
   1308   21.800s  line 51  release all                        player at -2.60 1.12 69.54, Airborne
-  1764   29.400s  line 52  PASS waituntil player.IsDead == false: 456 frames player at 15.12 0.90 -1.26, Grounded
-  1764   29.400s  line 53  wait 0.5                           player at 15.12 0.90 -1.26, Grounded
-  1794   29.900s  line 54  PASS game.TestStory.ObjectiveStep == 5 player at 15.12 0.90 -1.26, Grounded
-  1794   29.900s  line 55  PASS game.TestStory.ObjectiveText.Length > 10 player at 15.12 0.90 -1.26, Grounded
-  1794   29.900s  line 56  events objective_events: 131 (51 added, 19 log, 17 state, 9 triggered, 5 objective, 3 respawned, 3 bark, 2 chapter begins, 2 beat, 1 chose, 1 cutscene, 1 cutscene skipped, 1 cutscene ended, 1 asleep, 1 started, 1 flag, 1 boom, 1 thrown, 1 gets up, 1 awake, 1 finished, 1 hint, 1 walks to, 1 autosaved, 1 falling to death, 1 fell to death, 1 ragdoll, 1 bleeding, 1 kit restored) player at 15.12 0.90 -1.26, Grounded
+  1764   29.400s  line 52  PASS waituntil player.IsDead == false: 456 frames player at 15.12 0.93 -1.26, Grounded
+  1764   29.400s  line 53  wait 0.5                           player at 15.12 0.93 -1.26, Grounded
+  1794   29.900s  line 54  PASS game.TestStory.ObjectiveStep == 7 player at 15.12 0.93 -1.26, Grounded
+  1794   29.900s  line 55  PASS game.TestStory.ObjectiveText.Length > 10 player at 15.12 0.93 -1.26, Grounded
+  1794   29.900s  line 56  events objective_events: 113 (51 added, 15 state, 14 log, 9 triggered, 5 objective, 3 respawned, 2 chapter begins, 2 bark, 1 chose, 1 cutscene, 1 cutscene skipped, 1 cutscene ended, 1 hint, 1 walks to, 1 autosaved, 1 falling to death, 1 fell to death, 1 ragdoll, 1 bleeding, 1 kit restored) player at 15.12 0.93 -1.26, Grounded
 
 Expectations: 16 passed, 0 failed.
 Done.
