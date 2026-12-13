@@ -1,0 +1,28 @@
+# Low health reads as "one more hit": under LowHealthBelow (35%) the colour drains and the picture dims
+# (game.lowHealth, PostProcess.Drain) and a heartbeat plays (GameAudio, sound.heartbeat), faster the lower he is.
+# Regen lifts him past the line: the beat stops and the colour comes back.
+level story_test.json
+wait 0.5
+expect game.lowHealth == 0
+expect game.audio.Heartbeat == false
+debug Debug: Take 25 damage
+debug Debug: Take 25 damage
+wait 0.2
+expect player.Health == 50
+expect game.audio.Heartbeat == false              # hurt, not about to die: red edges only
+expect game.lowHealth == 0
+shot hurt_half
+debug Debug: Take 25 damage
+wait 0.6
+expect player.Health == 25
+expect game.audio.Heartbeat == true
+expect game.lowHealth > 0.6
+expect sound.heartbeat >= 1
+shot about_to_die
+wait 2
+expect sound.heartbeat >= 3                        # beating, not one sound
+waituntil game.audio.Heartbeat == false 10         # regen past 35%
+wait 0.6
+expect game.lowHealth == 0
+expect player.Health > 35
+shot recovered

@@ -1,0 +1,45 @@
+# The sofa's pillows start on the floor by its foot end (Art/port_prologue_edits.py pillows_on_floor). Holding E
+# there (a press does nothing) and he walks over, picks them up (pick_up: UAL2 Farm_Harvest), carries them
+# (walk_carry: UAL2 Walk_Carry_Loop) and lowers them onto the sofa, exactly where the level's decor has them
+# (Game/Interactables.Carry.cs): use.CarryError 0. Once: no prompt after, and a reload keeps them there (flag).
+level prologue.json
+wait 1
+at -10.3 21.77 63.55
+face -1 0
+camera 0
+wait 0.6
+shot pillows_on_floor
+expect use.PromptKey == put_the_pillows_back
+expect use.CarryError > 0.5
+press interact
+wait 0.5
+expect use.CarryBeat == none
+hold interact
+wait 0.8
+release all
+expect use.CarryBeat != none
+expect flag.pillows_back == true
+record carry every 3 frames
+waituntil use.CarryBeat == pick 4
+wait 0.95
+shot picked_up
+waituntil use.CarryBeat == carry 4
+wait 0.9
+shot carrying
+waituntil use.CarryBeat == put 6
+wait 0.3
+shot putting_down
+waituntil use.CarryBeat == none 6
+stop
+expect use.CarryError == 0
+expect use.CarriesDone == 1
+wait 0.5
+expect player.State == Grounded
+shot pillows_back
+# No prompt for them again, on the sofa or the floor.
+at -9.75 21.77 63.65
+face 0 -1
+camera 0
+wait 0.4
+expect use.Prompt == null
+events pillows_put_back

@@ -1,0 +1,97 @@
+# The jump's body: on the run he leaps off whichever foot is behind him (CMU's running leap, run_jump), played by how far
+# through the air he is, and lands on the front foot already running; on the spot his legs tuck, then reach for the ground
+# before it arrives. The arc itself is unchanged. (Before: one sitting pose for every jump, held until after touchdown.)
+level test_level.json
+at 30 0.05 30
+face -1 0
+camera 90 0.1 5
+wait 0.5
+
+# On the spot: tucked at the top, legs down for the landing.
+record on_the_spot every 2
+hold jump
+press jump
+waituntil player.Velocity.Y < 0 1
+expect player.full.clip == jump_start
+get player.full.footReach
+expect player.full.footReach < 0.72
+waituntil player.Position.Y < 0.2 1
+get player.full.footReach
+expect player.full.footReach > 0.78
+waituntil player.State == Grounded 1
+wait 0.4
+stop
+release all
+expect player.full.hipsY > 0.8
+
+# Sprinting, from the side: the leap, its front foot down at the landing, then straight into the stride.
+at 30 0.05 30
+face -1 0
+camera 90 0.1 5
+hold right run
+wait 1.2
+record sprint every 2
+hold jump
+press jump
+wait 0.1
+expect player.full.clip == run_jump
+waituntil player.Position.Y > 0.9 1
+waituntil player.Position.Y < 0.25 1
+get player.full.leapP
+expect player.full.leapP > 0.8
+expect player.full.footReach > 0.7
+waituntil player.State == Grounded 1
+wait 0.067
+get player.full.toeSlide
+expect player.full.toeSlide > 0         # (a toe is down and measured)
+expect player.full.toeSlide < 1.5       # the planted foot holds (4 m/s and more when the leap faded into the run only after landing)
+wait 0.03
+expect player.full.hipsY > 0.7          # no squat
+wait 0.3
+expect player.full.clip == sprint
+get player.LastJumpDistance
+expect player.LastJumpDistance > 6
+stop
+release all
+wait 1
+
+# From behind, jogging, and let go of everything in the air: lands and stops.
+at 30 0.05 30
+face -1 0
+camera 0 0.15 4.5
+hold forward
+wait 1
+record behind_to_a_stop every 2
+hold jump
+press jump
+wait 0.2
+expect player.full.clip == run_jump
+release all
+waituntil player.State == Grounded 2
+wait 0.7
+stop
+expect player.full.clip == idle
+wait 0.3
+
+# A tapped short hop at a jog: the same leap, quicker, still landing on its front foot.
+at 30 0.05 30
+face -1 0
+camera 90 0.1 5
+hold right
+wait 1
+record short_hop every 2
+hold jump
+press jump
+wait 0.03
+release jump
+waituntil player.Velocity.Y < -1 1
+waituntil player.Position.Y < 0.12 1
+get player.full.leapP
+expect player.full.leapP > 0.7
+waituntil player.State == Grounded 1
+wait 0.4
+stop
+release all
+wait 0.5
+get player.full.maxOver
+expect player.full.maxOver < 25

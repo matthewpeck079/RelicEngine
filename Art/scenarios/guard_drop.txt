@@ -1,0 +1,36 @@
+# Guards drop ammo (level guard "drops": "ammo", Enemy.Die): where it falls it leaves the Ammo point kind's box,
+# a fixed amount (AmmoPickupAmount magazines), no loot roll. Walking over it tops up the reserve as any ammo box does.
+level guard_drop.json
+camera 0
+waituntil player.State == Grounded 2
+press weapon1
+wait 0.3
+expect count.AmmoPickup == 0
+expect game.shooting.Reserve == 64
+# Wake it and drop it (three pistol rounds a Rusher).
+at 0 0.05 6
+wait 0.2
+camera free
+hold aim
+wait 0.5
+look at 0 1.2 14
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+release all
+wait 0.3
+expect event.killed == 1
+expect event.dropped == 1
+expect count.AmmoPickup == 1
+shot dropped
+# Walk up to it: picked up, the pistol's reserve gets a magazine.
+camera 0
+hold forward
+waituntil count.AmmoPickup == 0 6
+release all
+wait 0.3
+expect game.shooting.Reserve == 80
+expect sound.ammo == 1

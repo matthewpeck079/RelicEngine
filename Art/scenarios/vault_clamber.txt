@@ -1,11 +1,11 @@
 # Vault and clamber (Game/PlayerVault.cs, the Roblox game's Vault.lua): each case filmed from the side (traced, so
-# feel_measure has numbers) and from behind. Running into something up to AutoClamberHeight (0.91 m) goes over it if
-# it's thin (VaultMaxDepth 0.86 m), or up onto it if it's deeper; a jump pressed at one up to ClamberHeight (1.57 m)
-# does it instead of the jump; anything higher, and jump is just a jump.
+# feel_measure has numbers) and from behind. Space pressed while moving at something up to ClamberHeight (1.57 m)
+# goes over it if it's thin (VaultMaxDepth 0.86 m), or up onto it if it's deeper, instead of the jump; anything higher,
+# and jump is just a jump. (Running into one without Space stops you: vault_on_purpose.txt.)
 level test_level.json
 debugdraw on
 
-# 1. Vault over the thin wall (0.7 m high, 0.3 m deep, x 30-34 at z 120) at a run: down the far side still running.
+# 1. Vault over the thin wall (0.7 m high, 0.3 m deep, x 30-34 at z 120): Space at a run, down the far side still running.
 at 32 0.05 113
 face 0 1
 camera 90 0.1 5           # from the side: "right" runs the way the player faces
@@ -13,7 +13,9 @@ waituntil player.State == Grounded 2
 record thin_vault_side every 2
 trace thin_vault
 hold right run
-waituntil player.State == Vaulting 3
+waituntil player.Position.Z > 117.8 3     # within reach of its face: Space
+press jump
+waituntil player.State == Vaulting 0.3
 expect player.Vaults == 1
 expect player.VaultWasClamber == False
 expect player.Position.Z < 120               # started ahead of the wall, not from against it
@@ -33,7 +35,9 @@ camera 0 0.3 6            # from behind
 waituntil player.State == Grounded 2
 record thin_vault_behind every 2
 hold forward run
-waituntil player.State == Vaulting 3
+waituntil player.Position.Z > 117.8 3     # within reach of its face: Space
+press jump
+waituntil player.State == Vaulting 0.3
 wait 0.15
 shot thin_vault_over_behind
 waituntil player.State == Grounded 1
@@ -42,7 +46,7 @@ wait 0.4
 release all
 stop
 
-# 2. Clamber onto the 0.75 m plain wall (3 m deep, x 56-59, face at z 28) by running into it.
+# 2. Clamber onto the 0.75 m plain wall (3 m deep, x 56-59, face at z 28): Space running at it.
 at 57.5 0.05 22
 face 0 1
 camera 90 0.1 5
@@ -50,7 +54,9 @@ waituntil player.State == Grounded 2
 record clamber_auto_side every 2
 trace clamber_auto
 hold right run
-waituntil player.State == Vaulting 3
+waituntil player.Position.Z > 25.8 3     # within reach of its face: Space
+press jump
+waituntil player.State == Vaulting 0.3
 expect player.VaultWasClamber == True
 waituntil player.State == Grounded 2
 expect player.Position.Y ~ 0.75 0.05         # standing on top
@@ -65,7 +71,9 @@ camera 0 0.3 6
 waituntil player.State == Grounded 2
 record clamber_auto_behind every 2
 hold forward run
-waituntil player.State == Vaulting 3
+waituntil player.Position.Z > 25.8 3     # within reach of its face: Space
+press jump
+waituntil player.State == Vaulting 0.3
 wait 0.25
 shot clamber_auto_behind
 waituntil player.State == Grounded 2
@@ -82,7 +90,7 @@ waituntil player.State == Grounded 2
 record clamber_jump_side every 2
 trace clamber_jump
 hold right run
-waituntil player.Position.Z > 26.8 2         # within VaultReach + speed * VaultReachPerSpeed (1.41 m) of the face
+waituntil player.Position.Z > 26.8 2         # within VaultReach + speed * VaultReachPerSpeed (2.42 m at the sprint) of the face
 press jump
 waituntil player.State == Vaulting 0.3
 expect player.VaultWasClamber == True
@@ -155,7 +163,9 @@ waituntil player.State == Grounded 2
 record vault_fall_side every 2
 trace vault_fall
 hold right run
-waituntil player.State == Vaulting 3
+waituntil player.Position.Z > 118.5 3     # within reach of its face: Space
+press jump
+waituntil player.State == Vaulting 0.3
 expect player.Vaults == 7
 expect player.VaultWasClamber == False
 waituntil player.State == Airborne 1         # came out of it falling
@@ -172,7 +182,9 @@ camera 0 0.3 6
 waituntil player.State == Grounded 2
 record vault_fall_behind every 2
 hold forward run
-waituntil player.State == Vaulting 3
+waituntil player.Position.Z > 118.5 3     # within reach of its face: Space
+press jump
+waituntil player.State == Vaulting 0.3
 waituntil player.State == Airborne 1
 shot vault_fall_behind
 waituntil player.State == Grounded 2

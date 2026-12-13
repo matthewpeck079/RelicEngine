@@ -1,0 +1,34 @@
+# In the flat the camera moves only with the mouse (Game/GameScene.cs indoorsStill). Before, with the mouse left alone,
+# the soft follow panned round him, the wall turn swung the view off every wall and the lead slid it ahead: in the tight
+# rooms the user had to fight it back. Here he runs across his living room, along the hall, sideways and back, and
+# stands, with no mouse at all: the view's yaw never changes (walls may only pull it in).
+level prologue.json
+wait 1
+at -9.75 21.77 68.45
+wait 0.5
+face -1 0
+camera 0
+camera free
+wait 0.5
+expect player.Indoors > 0.9
+expect camera.Yaw ~ 1.5708 0.001
+record flat_still every 6
+hold forward
+waituntil player.Position.X < -15 6
+release all
+hold left
+wait 1.5
+release all
+hold right
+wait 1.5
+release all
+hold back
+waituntil player.Position.X > -12 6
+release all
+hold right
+wait 1.2
+release all
+wait 3
+stop
+expect camera.SinceMouse > 8                    # no mouse the whole way
+expect camera.Yaw ~ 1.5708 0.001                # and the view never turned

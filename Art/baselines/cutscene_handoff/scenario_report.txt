@@ -1,0 +1,24 @@
+Scenario cutscene_handoff.txt
+
+    31    0.517s  line 4   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   at -6 0.05 -5                      player at -6.00 0.05 -5.00, Airborne
+    62    1.033s  line 7   wait 0.3                           player at -6.00 0.05 -5.00, Airborne
+    80    1.333s  line 8   PASS game.TestStory.Cutscene == Pro_Station player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 9   PASS waituntil game.TestStory.Cutscene == none: 372 frames player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 10  get game.HandoffGap = 4.8108       player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 11  PASS game.HandoffGap > 0.5         player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 12  shot handoff_start                 player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 13  wait 0.2                           player at -6.00 0.00 -5.00, Grounded
+   464    7.733s  line 14  get game.HandoffGap = 3.9484       player at -6.00 0.00 -5.00, Grounded
+   464    7.733s  line 15  shot handoff_mid                   player at -6.00 0.00 -5.00, Grounded
+   464    7.733s  line 16  wait 0.2                           player at -6.00 0.00 -5.00, Grounded
+   476    7.933s  line 17  get game.HandoffGap = 2.258        player at -6.00 0.00 -5.00, Grounded
+   476    7.933s  line 18  wait 0.6                           player at -6.00 0.00 -5.00, Grounded
+   512    8.533s  line 19  PASS game.HandoffGap < 0.01        player at -6.00 0.00 -5.00, Grounded
+   512    8.533s  line 20  shot handoff_done                  player at -6.00 0.00 -5.00, Grounded
+   512    8.533s  line 22  set CutsceneBlendTime 0.8 -> 0     player at -6.00 0.00 -5.00, Grounded
+   512    8.533s  line 23  PASS game.HandoffGap < 0.01        player at -6.00 0.00 -5.00, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

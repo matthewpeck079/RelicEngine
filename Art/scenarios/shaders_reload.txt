@@ -1,0 +1,12 @@
+# What the live window does after a code update (LiveReload.ReloadShaders): the shaders made once per run (models,
+# foliage, the waterfall, the shadow depth copy) are dropped and built again, and every loaded model moves onto the
+# new model shader. "after" must look like "before": a missed model or a stale location shows as a flat or broken
+# picture, or a crash. (A GLSL typo failing the run is checked by Art\check.ps1: "a broken shader fails the run".)
+level test_level.json
+camera 0 0.25 5
+waituntil player.State == Grounded 2
+wait 0.3
+shot before
+shaders reload
+wait 0.3
+shot after

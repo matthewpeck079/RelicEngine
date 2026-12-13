@@ -30,7 +30,7 @@ public class RobloxBodyTests
     {
         var g = Gltf(file);
         var clips = g.GetProperty("animations").EnumerateArray().Select(a => a.GetProperty("name").GetString()).ToHashSet();
-        foreach (string c in new[] { "idle", "walk", "jog", "sprint", "jump_start", "jump", "land", "pistol_aim", "rifle_aim",
+        foreach (string c in new[] { "idle", "walk", "jog", "sprint", "jump_start", "jump", "land", "run_jump", "pistol_aim", "rifle_aim",
                                          "strafe_left", "strafe_right", "walk_back",
                                          "ledge_hang", "ledge_climb_up", "ladder_climb", "pipe_climb", "wall_climb",
                                          "clamber_up", "rope_hang", "rope_swing",

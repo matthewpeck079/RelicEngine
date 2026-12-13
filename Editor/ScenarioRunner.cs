@@ -31,8 +31,9 @@ namespace RelicEngine.Editor;
 ///   wait 0.5                    let the game run
 ///   waitfor grounded 3          run until the player is in this state (grounded, airborne, hanging...), at most 3 s
 ///   shot name                   save a picture: name.png
-///   record name every 3 [full]  start a motion strip: every 3rd frame (20 a second) cropped round the player,
-///                               or the whole picture with "full"
+///   record name every 3 [full] [frames]  start a motion strip: every 3rd frame (20 a second) cropped round the
+///                               player, or the whole picture with "full"; "frames" also saves every one full size
+///                               as name/f0000.png, f0001.png... (no 72-frame limit; GIFs: the MCP's film tool)
 ///   trace name                  start writing the player's state every frame to name.csv (position, velocity,
 ///                               state, what they stand on, keys held), with a summary in the report: time in each
 ///                               state, peak height, airtime, distance, top speed
@@ -184,11 +185,12 @@ public static class ScenarioRunner
             {
                 case "level":
                     if (w.Length < 2) { error = "level needs a file name"; break; }
-                    if (game?.LevelFile == w[1]) { Log($"level {w[1]} (already open)"); break; }
+                    bool fresh = w.Length > 2 && w[2] == "fresh";   // "level x.json fresh": load it again even if it's open (a second take)
+                    if (game?.LevelFile == w[1] && !fresh) { Log($"level {w[1]} (already open)"); break; }
                     string file = w[1];
                     app.ChangeScene(() => new GameScene(file));
                     yield return 2;
-                    for (int i = 0; i < 600 && (Game()?.LevelFile != file); i++) yield return 1;
+                    for (int i = 0; i < 600 && (Game()?.LevelFile != file || Game() == game); i++) yield return 1;
                     if (Game()?.LevelFile != file) { error = $"level {file} didn't open"; break; }
                     yield return SettleFrames;
                     spawn = Game()?.TestPlayer?.Position ?? spawn;
@@ -237,11 +239,13 @@ public static class ScenarioRunner
                     if (game == null || player == null) { error = "no game here"; break; }
                     if (w.Length > 1 && w[1] == "free") { game.ScriptCamera = null; game.ScriptFocus = null; Log("camera free"); break; }
                     // "... gun": round the middle of the held gun (close-ups of the hands on it); "... hands": round the
-                    // middle of the drawn body's two fists (close-ups of the hands on a rung, a pipe, a lip); else the player
-                    bool onGun = w[^1] == "gun", onHands = w[^1] == "hands";
+                    // middle of the drawn body's two fists (close-ups of the hands on a rung, a pipe, a lip); "... head": his eyes' height
+                    // standing (face close-ups); else the player
+                    bool onGun = w[^1] == "gun", onHands = w[^1] == "hands", onHead = w[^1] == "head";
                     game.ScriptFocus = onGun ? () => { var (b, a) = player.DrawnGun(player.Position); return b + a * (player.GunLength > 0.45f ? 0.35f : 0.05f); }
-                                     : onHands ? () => player.DrawnHands ?? player.Position + new Vector3(0f, 1.6f, 0f) : null;
-                    string[] cw = onGun || onHands ? w[..^1] : w;
+                                     : onHands ? () => player.DrawnHands ?? player.Position + new Vector3(0f, 1.6f, 0f)
+                                     : onHead ? () => player.Position + new Vector3(0f, 1.68f, 0f) : null;
+                    string[] cw = onGun || onHands || onHead ? w[..^1] : w;
                     if (Numbers(cw, 1) is not float[] cam) { error = "camera needs degrees [pitch] [distance], or free"; break; }
                     float pitch = cw.Length > 2 && Numbers(cw, 2) is float[] c2 ? c2[1] : game.TestCamera.Pitch;
                     float distance = cw.Length > 3 && Numbers(cw, 3) is float[] c3 ? c3[2] : game.TestCamera.Distance;
@@ -298,7 +302,9 @@ public static class ScenarioRunner
                     int every = 3;
                     int e = Array.IndexOf(w, "every");
                     if (e > 0 && e + 1 < w.Length && !int.TryParse(w[e + 1], out every)) { error = "every needs a whole number"; break; }
-                    strip.Start(w[1], Math.Max(1, every), w.Contains("full"), Game());
+                    // "frames" empties a folder of this name: a plain name only, never a path out of the run's folder
+                    if (w.Skip(2).Contains("frames") && !System.Text.RegularExpressions.Regex.IsMatch(w[1], @"^[\w-]+$")) { error = "a record with frames needs a plain name (letters, digits, _ and -)"; break; }
+                    strip.Start(w[1], Math.Max(1, every), w.Contains("full"), Game(), w.Skip(2).Contains("frames") ? folder : null);
                     Log(string.Join(' ', w) + ": " + strip.Describe());
                     break;
 
@@ -316,10 +322,28 @@ public static class ScenarioRunner
                     wait = 1;
                     break;
 
+                case "shaders":   // "shaders reload [typo]": what the live window does after a code update ("typo": every rebuilt shader gets a GLSL typo)
+                    if (w.Length < 2 || w[1] != "reload") { error = "shaders needs reload [typo]"; break; }
+                    ShaderCheck.Typo = w.Contains("typo");
+                    LiveReload.ReloadShaders();
+                    Log(string.Join(' ', w));
+                    wait = 1;
+                    break;
+
                 case "debugdraw":
                     DebugDraw.On = w.Length < 2 || w[1] != "off";
                     Log(string.Join(' ', w));
                     wait = 1;   // so the next picture is drawn with it
+                    break;
+
+                case "profile":   // "profile on" ... "profile off <name>": what each part of those frames took, to <name>.txt
+                    if (w.Length > 1 && w[1] == "on") { Profiler.Reset(); Profiler.On = true; }
+                    else
+                    {
+                        Profiler.On = false;
+                        File.WriteAllLines(Path.Combine(folder, (w.Length > 2 ? w[2] : "profile") + ".txt"), Profiler.Report());
+                    }
+                    Log(string.Join(' ', w));   // (the times only go to the file: the report must repeat exactly)
                     break;
 
                 case "events":
@@ -346,6 +370,15 @@ public static class ScenarioRunner
                     int colon = rest.IndexOf(':');
                     if (game == null || colon < 0) { error = "debug needs a game and \"<menu title>: <action>\""; break; }
                     string title = rest[..colon].Trim(), label = rest[(colon + 1)..].Trim();
+                    // ...or a button on one of the menu's own tabs: "debug Debug: Refill ammo" (tab: button).
+                    var tab = game.TestMenuTabs.FirstOrDefault(t => t.Name.Equals(title, StringComparison.OrdinalIgnoreCase));
+                    var button = tab?.Build().OfType<DebugMenu.Button>().FirstOrDefault(b => b.Label.StartsWith(label, StringComparison.OrdinalIgnoreCase));
+                    if (button != null)
+                    {
+                        button.Run();
+                        Log($"debug {tab!.Name}: {button.Label}");
+                        break;
+                    }
                     var panel = game.Entities.OfType<IStoryDebug>().FirstOrDefault(d => d.DebugTitle.StartsWith(title, StringComparison.OrdinalIgnoreCase));
                     (string Label, Action Run)? action = null;
                     foreach (var a in panel?.DebugActions ?? Enumerable.Empty<(string, Action)>())
@@ -472,6 +505,44 @@ public static class ScenarioRunner
                     break;
                 }
 
+                case "walkto":
+                {
+                    // "walkto x z [seconds]": walks him to a point the way a player does, the view (mouse) kept on it and
+                    // forward held, and measures how cleanly he got there: walk.Reached, Time, WallFrames (touching a
+                    // wall), StuckFrames (under 0.5 m/s after setting off), Slowest, Mean (straight-line m/s).
+                    if (game == null || player == null) { error = "no game here"; break; }
+                    var inv = CultureInfo.InvariantCulture;
+                    if (w.Length < 3 || !float.TryParse(w[1], NumberStyles.Float, inv, out float tx) || !float.TryParse(w[2], NumberStyles.Float, inv, out float tz))
+                        { error = "walkto needs x z [seconds]"; break; }
+                    float walkLimit = w.Length > 3 && float.TryParse(w[3], NumberStyles.Float, inv, out float wl) ? wl : 8f;
+                    var view = game.TestCamera;
+                    var goal = new Vector2(tx, tz);
+                    float startDist = Vector2.Distance(goal, new Vector2(player.Position.X, player.Position.Z));
+                    int grace = new Vector2(player.Velocity.X, player.Velocity.Z).Length() < 1f ? Frames(0.4f) : 0;
+                    Walk.Reset();
+                    string? forward = ActionName("forward");
+                    if (forward != null) Input.FakeDown.Add(forward);
+                    int f = 0;
+                    for (; f < Frames(walkLimit); f++)
+                    {
+                        var to = goal - new Vector2(player.Position.X, player.Position.Z);
+                        if (to.Length() < 0.35f) { Walk.Reached = true; break; }
+                        float yawErr = MathF.IEEERemainder(MathF.Atan2(-to.X, -to.Y) - view.Yaw, MathF.Tau);   // camera forward is (-sin yaw, -cos yaw)
+                        Input.FakeMouseDelta = new Vector2(Math.Clamp(-yawErr / view.MouseSensitivity, -80f, 80f), 0f);
+                        float speed = new Vector2(player.Velocity.X, player.Velocity.Z).Length();
+                        if (player.SinceWall <= 0f) Walk.WallFrames++;
+                        if (f >= grace) { if (speed < 0.5f) Walk.StuckFrames++; Walk.Slowest = MathF.Min(Walk.Slowest, speed); }
+                        yield return 1;
+                    }
+                    Input.FakeMouseDelta = Vector2.Zero;
+                    if (forward != null) Input.FakeDown.Remove(forward);
+                    Walk.Time = f * Clock.ReplayStep;
+                    Walk.Mean = Walk.Time > 0f ? startDist / Walk.Time : 0f;
+                    if (Walk.Slowest == float.MaxValue) Walk.Slowest = 0f;
+                    Log(FormattableString.Invariant($"walkto {tx:0.##} {tz:0.##}: {(Walk.Reached ? "reached" : "NOT reached")} in {Walk.Time:0.00} s, mean {Walk.Mean:0.00} m/s, slowest {Walk.Slowest:0.00}, {Walk.WallFrames} wall frames, {Walk.StuckFrames} stuck"));
+                    break;
+                }
+
                 default:
                     error = $"don't know '{w[0]}'";
                     break;
@@ -595,6 +666,15 @@ public static class ScenarioRunner
     }
 
     /// <summary>A motion strip: frames taken at a steady rate, laid out in rows, each with its time.</summary>
+    /// <summary>The last walkto's numbers (probe root "walk").</summary>
+    internal static class Walk
+    {
+        public static bool Reached;
+        public static float Time, Slowest, Mean;
+        public static int WallFrames, StuckFrames;
+        public static void Reset() { Reached = false; Time = Mean = 0f; Slowest = float.MaxValue; WallFrames = StuckFrames = 0; }
+    }
+
     internal sealed class Strip
     {
         public bool Active;
@@ -605,11 +685,23 @@ public static class ScenarioRunner
         double startTime;
         readonly List<(Image Image, double Time)> tiles = new();
         bool overflow;
+        string? framesDir;   // "frames": every tile is also saved here full size
+        int frameCount;
 
-        public void Start(string name, int every, bool full, GameScene? game)
+        /// <summary>How many full-size frames the last strip saved ("record ... frames"; expect strip.Frames == 10).</summary>
+        public static int Frames;
+
+        public void Start(string name, int every, bool full, GameScene? game, string? framesIn = null)
         {
             Name = name; this.every = every; this.full = full;
             Active = true; overflow = false; startFrame = Clock.Frame; startTime = Clock.Now;
+            frameCount = 0;
+            framesDir = framesIn == null ? null : Path.Combine(framesIn, name);
+            if (framesDir != null)
+            {
+                if (Directory.Exists(framesDir)) Directory.Delete(framesDir, true);   // a longer earlier take's frames would play on
+                Directory.CreateDirectory(framesDir);
+            }
             // The crop box is sized once, from how tall the player stands on screen now, so every tile is to the same scale.
             boxH = 0f;
             if (!full && game?.TestPlayer is Player p && EngineApp.Instance?.Target is RenderTexture2D t)
@@ -621,7 +713,8 @@ public static class ScenarioRunner
             }
         }
 
-        public string Describe() => full || boxH <= 0f ? "whole frames" : $"cropped round the player ({boxH * 0.8f:0}x{boxH:0} px)";
+        public string Describe() => (full || boxH <= 0f ? "whole frames" : $"cropped round the player ({boxH * 0.8f:0}x{boxH:0} px)")
+                                    + (framesDir != null ? $", each saved full size in {Name}/" : "");
 
         static (Vector2 Feet, Vector2 Head) PlayerOnScreen(GameScene game, Player p, int w, int h)
             => (GetWorldToScreenEx(p.Position, game.Camera, w, h),
@@ -630,13 +723,19 @@ public static class ScenarioRunner
         public void Capture(EngineApp app, int frame)
         {
             if ((Clock.Frame - startFrame) % every != 0) return;
-            if (tiles.Count >= MaxTiles) { overflow = true; return; }
+            if (tiles.Count >= MaxTiles) { overflow = true; if (framesDir == null) return; }
             var image = Grab(app);
-            if (CropBox(app, image.Width, image.Height) is var (x, y, w, h))
+            var box = CropBox(app, image.Width, image.Height);
+            if (box is var (x, y, w, h)) ImageCrop(ref image, new Rectangle(x, y, w, h));
+            if (framesDir != null)
             {
-                ImageCrop(ref image, new Rectangle(x, y, w, h));
-                ImageResizeNN(ref image, 192, 240);   // square pixels, so the strips stay crisp
+                var copy = ImageCopy(image);
+                ImageFormat(ref copy, PixelFormat.UncompressedR8G8B8);
+                ExportImage(copy, Path.Combine(framesDir, $"f{frameCount++:0000}.png"));
+                UnloadImage(copy);
+                if (tiles.Count >= MaxTiles) { UnloadImage(image); return; }
             }
+            if (box != null) ImageResizeNN(ref image, 192, 240);   // square pixels, so the strips stay crisp
             else ImageResizeNN(ref image, image.Width / 4, image.Height / 4);
             tiles.Add((image, Clock.Now - startTime));
         }
@@ -677,6 +776,7 @@ public static class ScenarioRunner
         public void Save(string folder, List<string> report)
         {
             Active = false;
+            Frames = frameCount;
             if (tiles.Count == 0) { report.Add($"       strip {Name}: no frames"); return; }
             Flicker = WorstFlash(tiles.Select(t => Brightness(t.Image)).ToList());
             int tw = tiles[0].Image.Width, th = tiles[0].Image.Height;
@@ -698,7 +798,8 @@ public static class ScenarioRunner
             ExportImage(sheet, Path.Combine(folder, Name + ".png"));
             UnloadImage(sheet);
             report.Add($"       strip {Name}.png: {rows} rows x {cols}" + (overflow ? $" (only the first {MaxTiles} frames)" : "") +
-                       FormattableString.Invariant($", worst one-frame flash {Flicker:0.0}"));
+                       FormattableString.Invariant($", worst one-frame flash {Flicker:0.0}") +
+                       (framesDir != null ? $"; {frameCount} full-size frames in {Name}/ (every {every})" : ""));
         }
     }
 }

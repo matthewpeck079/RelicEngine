@@ -1,0 +1,58 @@
+# Enemy cover (Enemy.TakeCover, GameSettings.EnemyCover*): a guard that's shot ducks behind the nearest tall cover you
+# can't see it through, hides 1.5-3 s (no shots at you), steps back out to where it stood and fires (the wind-up is
+# your window), then ducks again. The level is one Mercenary beside a wall; you shoot it once from 14 m.
+level enemy_cover.json
+camera 0
+waituntil player.State == Grounded 2
+expect event.cover == 0
+camera free
+hold aim
+wait 0.5
+look at 0 1.2 14
+press fire
+wait 0.3
+release all
+expect event.hurt == 1
+waituntil event.cover >= 1 1                       # it heads for the wall...
+waituntil event.cover >= 2 4                       # ...and is hidden behind it
+expect event.cover == 2                            # all the way in: not flushed out again
+expect game.TestEnemyHealthMax > 60                # one round in it (95 - 26)
+# A round at it behind the wall: the wall takes it.
+hold aim
+wait 0.3
+look at 1.4 1.2 15.8
+press fire
+wait 0.2
+release all
+expect game.TestEnemyHealthMax > 60                # untouched
+expect event.peek == 0
+camera 0
+shot hidden
+expect game.TestEnemiesWindingUp == 0              # hidden: it holds its fire
+waituntil event.peek >= 1 4                        # steps back out...
+waituntil game.TestEnemiesWindingUp >= 1 2         # ...and winds up a shot
+shot peeking
+# Hit while it's out: it ducks back at once.
+camera free
+hold aim
+wait 0.3
+look at 0 1.2 14
+press fire
+wait 0.2
+release all
+expect game.TestEnemyHealthMax < 60                # your window: hit
+waituntil event.cover >= 4 4                       # then ducks again (ducking back: shot, hidden)
+expect event.cover == 4
+expect game.TestEnemiesWindingUp == 0
+expect game.TestEnemiesAlert == 1                  # still fighting, not searching
+waituntil event.peek >= 2 6                        # and comes out again
+waituntil event.cover >= 6 4                       # and ducks again
+# Flanked: walk round to where you can see behind the wall and it's flushed out (finds other cover or fights).
+at 6 0.05 18
+face -1 -0.6
+camera 0
+wait 0.2
+expect event.cover >= 7
+shot flushed
+expect event.killed == 0
+events cover_events

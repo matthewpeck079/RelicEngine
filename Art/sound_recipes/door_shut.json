@@ -1,0 +1,82 @@
+{
+  "length": 0.6,
+  "seed": 5,
+  "variants": 2,
+  "vary": {
+    "pitch": 1.5
+  },
+  "layers": [
+    {
+      "osc": "sine",
+      "start": 0,
+      "length": 0.35,
+      "freq": [
+        [
+          0,
+          110
+        ],
+        [
+          0.2,
+          60
+        ]
+      ],
+      "amp": 0.8,
+      "env": {
+        "a": 0.001,
+        "d": 0.25,
+        "s": 0,
+        "r": 0.05
+      }
+    },
+    {
+      "osc": "brown",
+      "start": 0,
+      "length": 0.3,
+      "amp": 0.7,
+      "env": {
+        "a": 0.001,
+        "d": 0.2,
+        "s": 0,
+        "r": 0.05
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 700
+      }
+    },
+    {
+      "osc": "noise",
+      "start": 0.03,
+      "length": 0.05,
+      "amp": 0.35,
+      "env": {
+        "a": 0.001,
+        "d": 0.04,
+        "s": 0,
+        "r": 0.01
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 2800,
+        "q": 3
+      }
+    }
+  ],
+  "fx": [
+    {
+      "type": "reverb",
+      "size": 0.3,
+      "damp": 0.6,
+      "mix": 0.18
+    },
+    {
+      "type": "normalize",
+      "peak": 0.85
+    },
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# Vaulting the start flat's balcony rail (prologue): the view holds the height he left from, as for a jump.
+# It used to rise 0.8 m with him behind the doorway's lintel (which has no collider) and fill the screen with brown wall.
+level prologue.json
+at -6.0 21.8 69.54
+face 1 0
+camera 0 0.25 4.5
+camera free
+wait 0.5
+hold forward
+press jump
+wait 0.15
+expect player.State == Vaulting
+wait 0.3
+shot mid
+expect player.State == Vaulting
+expect camera.PlayPosition.Y < 24.5      # held near the take-off view (it rose 0.8 m behind the lintel; the flat is 2.4 m higher now)
+wait 0.2
+shot over
+expect camera.PlayPosition.Y < 24.5      # held near the take-off view (it rose 0.8 m behind the lintel; the flat is 2.4 m higher now)

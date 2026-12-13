@@ -1,0 +1,45 @@
+Scenario options_accessibility.txt
+
+    31    0.517s  line 5   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 6   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 7   press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    62    1.033s  line 8   press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    63    1.050s  line 9   press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    64    1.067s  line 10  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    65    1.083s  line 11  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    66    1.100s  line 12  PASS game.showOptions == true      player at 0.00 0.00 0.00, Grounded
+    66    1.100s  line 14  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    67    1.117s  line 15  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    68    1.133s  line 16  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    69    1.150s  line 17  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 18  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    71    1.183s  line 19  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    72    1.200s  line 20  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 21  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    74    1.233s  line 22  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    75    1.250s  line 23  PASS settings.SubtitleScale ~ 1.4  player at 0.00 0.00 0.00, Grounded
+    75    1.250s  line 25  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    76    1.267s  line 26  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    77    1.283s  line 27  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    78    1.300s  line 28  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    79    1.317s  line 29  PASS settings.SubtitleBackdrop ~ 1 player at 0.00 0.00 0.00, Grounded
+    79    1.317s  line 31  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    80    1.333s  line 32  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    81    1.350s  line 33  PASS settings.InvertLookY == true  player at 0.00 0.00 0.00, Grounded
+    81    1.350s  line 34  shot options_accessibility         player at 0.00 0.00 0.00, Grounded
+    81    1.350s  line 35  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    82    1.367s  line 36  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    83    1.383s  line 37  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+    95    1.583s  line 38  PASS game.Paused == false          player at 0.00 0.00 0.00, Grounded
+    95    1.583s  line 39  PASS camera.InvertY == true        player at 0.00 0.00 0.00, Grounded
+   107    1.783s  line 42  PASS camera.Pitch < -0.1           player at 0.00 0.00 0.00, Grounded
+   107    1.783s  line 44  set InvertLookY True -> False      player at 0.00 0.00 0.00, Grounded
+   107    1.783s  line 45  wait 0.1                           player at 0.00 0.00 0.00, Grounded
+   137    2.283s  line 47  PASS camera.Pitch > 0.2            player at 0.00 0.00 0.00, Grounded
+   137    2.283s  line 49  at -6 0.05 -5                      player at -6.00 0.05 -5.00, Airborne
+   138    2.300s  line 50  wait 1.8                           player at -6.00 0.05 -5.00, Airborne
+   246    4.100s  line 51  PASS hud.Subtitle.Length > 0       player at -6.00 0.00 -5.00, Grounded
+   246    4.100s  line 52  shot big_subtitle                  player at -6.00 0.00 -5.00, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

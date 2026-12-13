@@ -1,0 +1,42 @@
+Scenario dev_panel.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   PASS player.State == Grounded      player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   get game.TestShooting.Magazine = 17 player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 9   hold aim                           player at -9.75 21.75 68.80, Grounded
+    92    1.533s  line 10  wait 0.5                           player at -9.75 21.75 68.80, Grounded
+   122    2.033s  line 11  press fire                         player at -9.75 21.75 68.80, Grounded
+   123    2.050s  line 12  wait 0.3                           player at -9.75 21.75 68.80, Grounded
+   141    2.350s  line 13  press fire                         player at -9.75 21.75 68.80, Grounded
+   142    2.367s  line 14  wait 0.3                           player at -9.75 21.75 68.80, Grounded
+   160    2.667s  line 15  release all                        player at -9.75 21.75 68.80, Grounded
+   160    2.667s  line 16  wait 0.3                           player at -9.75 21.75 68.80, Grounded
+   178    2.967s  line 17  get game.TestShooting.Magazine = 15 player at -9.75 21.75 68.80, Grounded
+   178    2.967s  line 18  PASS game.TestShooting.Magazine < 17 player at -9.75 21.75 68.80, Grounded
+   178    2.967s  line 19  debug Debug: Refill ammo and grenades player at -9.75 21.75 68.80, Grounded
+   178    2.967s  line 20  wait 0.1                           player at -9.75 21.75 68.80, Grounded
+   184    3.067s  line 21  PASS game.TestShooting.Magazine == 17 player at -9.75 21.75 68.80, Grounded
+   184    3.067s  line 23  get count.Enemy = 3                player at -9.75 21.75 68.80, Grounded
+   184    3.067s  line 24  debug Debug: Target dummy in front of me player at -9.75 21.75 68.80, Grounded
+   184    3.067s  line 25  wait 0.2                           player at -9.75 21.75 68.80, Grounded
+   196    3.267s  line 26  PASS count.Enemy == 4              player at -9.75 21.75 68.80, Grounded
+   196    3.267s  line 27  camera 0 0.15 5                    player at -9.75 21.75 68.80, Grounded
+   216    3.600s  line 28  wait 0.3                           player at -9.75 21.75 68.80, Grounded
+   234    3.900s  line 29  shot dummy                         player at -9.75 21.75 68.80, Grounded
+   234    3.900s  line 30  camera free                        player at -9.75 21.75 68.80, Grounded
+   234    3.900s  line 31  wait 8                             player at -9.75 21.75 68.80, Grounded
+   714   11.900s  line 32  PASS player.Health == 100          player at -9.75 21.75 68.80, Grounded
+   714   11.900s  line 33  debug Debug: Remove the target dummies (1) player at -9.75 21.75 68.80, Grounded
+   714   11.900s  line 34  wait 0.1                           player at -9.75 21.75 68.80, Grounded
+   720   12.000s  line 35  PASS count.Enemy == 3              player at -9.75 21.75 68.80, Grounded
+   720   12.000s  line 37  debug Teleport: Pro CP1 (701)      player at 1.44 0.95 -22.32, Airborne
+   720   12.000s  line 38  wait 0.5                           player at 1.44 0.95 -22.32, Airborne
+   750   12.500s  line 39  PASS player.Position.X ~ 1.44      player at 1.44 0.90 -22.32, Grounded
+   750   12.500s  line 40  PASS player.Position.Z ~ -22.32    player at 1.44 0.90 -22.32, Grounded
+   750   12.500s  line 42  debug Story: Start chapter 1: Field Station Seven player at 1.44 0.90 -22.32, Grounded
+   750   12.500s  line 43  wait 1.5                           player at 1.44 0.90 -22.32, Grounded
+   840   14.000s  line 44  PASS game.TestStory.Cutscene == Pro_Intro player at 1.44 0.90 -22.32, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

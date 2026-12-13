@@ -163,7 +163,7 @@ void main()
         this.level = level;
         waveScale = GameSettings.WaveHeightScale * levelWaveScale;
 
-        shader = LoadShaderFromMemory(VertexShader, FragmentShader);
+        shader = ShaderCheck.Load("Water", VertexShader, FragmentShader);
         timeLoc = GetShaderLocation(shader, "time");
         cameraLoc = GetShaderLocation(shader, "cameraPos");
         waveScaleLoc = GetShaderLocation(shader, "waveScale");

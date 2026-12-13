@@ -1,0 +1,17 @@
+// Relic Engine level file: one guard beside a tall wall, for Art/scenarios/enemy_cover.txt.
+// Shot, the Mercenary ducks behind the wall (out of your sight), hides, steps back out to fire, and ducks again.
+{
+  "name": "Enemy cover",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "guardPerception": true,
+  "boxes": [
+    {"position": [0, -0.5, 5], "size": [30, 1, 40], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [1.6, 1.25, 14], "size": [1.2, 2.5, 0.4], "color": "#8A8378", "tag": "cover-wall"}
+  ],
+  "guards": [
+    {"position": [0, 0, 14], "type": "Mercenary"}
+  ]
+}

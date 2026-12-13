@@ -1,0 +1,40 @@
+# A hit, a headshot and a takedown each read differently (PlayerShooting.LastHit, GameScene.Polish DrawCrosshair,
+# GameAudio "headshot"; Pragmatic juice step 8: give the killing blow everything). A body hit: the small red X.
+# A headshot: a gold X that pops in big, plus a crisp tick. A takedown: a thicker red X that grows out and stays
+# longer (KillMarkerTime). Hit-stop is sized to the attack (Juice.EnemyHit, HitStopGap): a full-auto stream
+# doesn't freeze on every round, but the kill always does.
+level test_level.json
+set StaggerFallSpeed 99                    # no knockdown: the head stays where the aim is
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+# 1. A pistol round in the back of a guard's head, from 5 m.
+press weapon1
+hold aim
+wait 0.5
+look at -103 1.7 -8
+wait 0.2
+press fire
+wait 0.05
+expect game.shooting.LastHit == Head
+expect sound.headshot == 1
+shot headshot                              # the gold X
+expect count.Enemy == 3
+# 2. The rifle finishes him.
+wait 0.6
+press weapon2
+wait 0.5
+look at -103 1.2 -8
+expect juice.HitStops == 1
+hold fire
+waituntil game.shooting.LastHit == Kill 4
+release fire
+expect game.shooting.LastHit == Kill
+wait 0.1
+shot kill                                  # the big X, growing out
+expect sound.hit == 3                      # three hits landed (the headshot, then two rifle rounds on a 95-health guard)...
+expect juice.HitStops == 3                 # ...but three freezes: the headshot, the first rifle round and the kill
+expect player.Health > 0
+expect sound.headshot == 1                 # body hits don't tick
+release all

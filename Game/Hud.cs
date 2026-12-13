@@ -27,6 +27,41 @@ public static class Hud
     }
     static bool notice;   // a short notice with its own time ("Picked up ammo"): a story line doesn't wait for it
 
+    // A found note (level thing "note"): a page of text over the frozen game (GameScene) until Interact, Confirm or Esc.
+    static string? note;
+    static float noteAge;
+    public static bool NoteOpen => note != null;
+    public static string Note => note ?? "";
+    public static void OpenNote(string text) { note = text; noteAge = 0f; NoteOpened?.Invoke(); }
+    /// <summary>GameAudio's paper rustle: the open note freezes the game, so its event reading waits until it's put down.</summary>
+    public static event Action? NoteOpened;
+    public static void CloseNote() => note = null;
+
+    /// <summary>The note page: serif text on a dark sheet in the middle, paragraphs at each newline, how to close it under.</summary>
+    public static void DrawNote()
+    {
+        if (note == null) return;
+        noteAge += RelicEngine.Core.Clock.Delta;
+        float a = Math.Clamp(noteAge / 0.15f, 0f, 1f);
+        const float size = 26f;
+        int w = GetScreenWidth(), h = GetScreenHeight();
+        float width = MathF.Min(w * 0.6f, HudStyle.Px(760)), lineH = HudStyle.Px(size) * 1.45f;
+        var lines = new List<string>();
+        foreach (string para in note.Split('\n'))
+        {
+            if (lines.Count > 0) lines.Add("");
+            lines.AddRange(para.Trim().Length == 0 ? new List<string>() : HudStyle.Wrap(para.Trim(), width, size, serif: true));
+        }
+        DrawRectangle(0, 0, w, h, HudStyle.Fade(Color.Black, a * 0.6f));
+        float x = (w - width) / 2f, y = (h - lines.Count * lineH) / 2f;
+        var sheet = new Rectangle(x - HudStyle.Px(40), y - HudStyle.Px(36), width + HudStyle.Px(80), lines.Count * lineH + HudStyle.Px(96));
+        HudStyle.Panel(sheet, a, 14f);
+        HudStyle.Panel(sheet, a, 14f);   // twice: a page to read needs a darker backing than a subtitle's
+        for (int i = 0; i < lines.Count; i++) HudStyle.Text(lines[i], x, y + i * lineH, size, HudStyle.Fade(HudStyle.Ink, a), serif: true);
+        string close = "E  /  Esc   Close";
+        HudStyle.Text(close, x + width - HudStyle.Measure(close, 20), y + lines.Count * lineH + HudStyle.Px(22), 20, HudStyle.Fade(HudStyle.Dim, a));
+    }
+
     static float subtitleAge;
 
     static void Show(string text, float seconds)
@@ -99,6 +134,7 @@ public static class Hud
     {
         subtitle = "";
         subtitleTimer = 0f;
+        note = null;
         nextLines.Clear();
         waitingTurn.Clear();
     }
@@ -130,11 +166,11 @@ public static class Hud
     /// </summary>
     public static void DrawSubtitle()
     {
-        if (subtitle.Length == 0) return;
+        if (subtitle.Length == 0 || !GameSettings.Subtitles) return;
         float a = Math.Clamp(subtitleAge / 0.18f, 0f, 1f) * Math.Clamp(subtitleTimer / 0.3f, 0f, 1f);
         if (a <= 0.01f) return;
         var (speaker, words) = Split(subtitle);
-        const float size = 30f;
+        float size = 30f * GameSettings.SubtitleScale;
         int w = GetScreenWidth(), h = GetScreenHeight();
         string name = speaker != null ? speaker + ":  " : "";
         float nameW = name.Length > 0 ? HudStyle.Measure(name, size, bold: true) : 0f;
@@ -143,7 +179,7 @@ public static class Hud
         float widest = lines.Max(l => HudStyle.Measure(l, size)) + nameW;
         float y = h * 0.84f - (lines.Count - 1) * lineH + (1f - a) * HudStyle.Px(6);
         float x = (w - widest) / 2;
-        HudStyle.Panel(new Rectangle(x - HudStyle.Px(22), y - HudStyle.Px(10), widest + HudStyle.Px(44), lines.Count * lineH + HudStyle.Px(14)), a * 0.85f);
+        HudStyle.Panel(new Rectangle(x - HudStyle.Px(22), y - HudStyle.Px(10), widest + HudStyle.Px(44), lines.Count * lineH + HudStyle.Px(14)), a * GameSettings.SubtitleBackdrop);
         if (name.Length > 0) HudStyle.Text(name, x, y, size, HudStyle.Fade(HudStyle.Gold, a), bold: true);
         for (int i = 0; i < lines.Count; i++)
             HudStyle.Text(lines[i], x + nameW, y + i * lineH, size, HudStyle.Fade(HudStyle.Ink, a));
@@ -151,8 +187,9 @@ public static class Hud
 
     static float promptAlpha;
 
-    /// <summary>"Press E to pick up": a key cap and the words, fading in under the middle of the screen.</summary>
-    public static void DrawPrompt(string text)
+    /// <summary>"Press E to pick up": a key cap and the words, fading in under the middle of the screen. fill (0..1, a
+    /// "Hold E" prompt's held share) fills a thin bar along the panel's foot.</summary>
+    public static void DrawPrompt(string text, float fill = -1f)
     {
         if (RelicEngine.Core.Input.Blocked != null) return;   // a cutscene has the controls: no "Press E" over it
         promptAlpha = MathF.Min(1f, promptAlpha + RelicEngine.Core.Clock.Delta * 14f);   // (Update fades it out when it stops being drawn)
@@ -177,5 +214,8 @@ public static class Hud
         HudStyle.Panel(new Rectangle(x - HudStyle.Px(14), cy - HudStyle.Px(26), total + HudStyle.Px(28), HudStyle.Px(52)), a * 0.7f, 26f);
         float kw = HudStyle.KeyCap(key, x, cy, size * 0.8f, a);
         HudStyle.Text(words, x + kw + HudStyle.Px(12), cy - HudStyle.Px(size) * 0.62f, size, HudStyle.Fade(HudStyle.Ink, a), bold: true);
+        if (fill > 0f)
+            DrawRectangleRec(new Rectangle(x - HudStyle.Px(8), cy + HudStyle.Px(20), (total + HudStyle.Px(16)) * MathF.Min(fill, 1f), HudStyle.Px(3)),
+                             HudStyle.Fade(HudStyle.Ink, a * 0.9f));
     }
 }

@@ -118,6 +118,7 @@ public sealed class Collider
 
     internal int Seq;     // order of adding: queries visit candidates in this order, exactly as the plain list did
     internal int Stamp;   // last query that collected it (no duplicates from several cells)
+    public bool InWorld { get; internal set; }   // (PhysicsWorld: added and not removed; a grid cell never hands back one that left)
 }
 
 public struct MoveResult
@@ -139,9 +140,46 @@ public sealed class PhysicsWorld
     /// <summary>Goes up whenever a collider is added or removed (systems that index the level rebuild then).</summary>
     public int Version { get; private set; }
 
-    public Collider Add(Collider c) { c.Seq = nextSeq++; colliders.Add(c); Version++; return c; }
-    public void Remove(Collider c) { colliders.Remove(c); Version++; }
-    public void Clear() { colliders.Clear(); Version++; }
+    public Collider Add(Collider c)
+    {
+        c.Seq = nextSeq++; colliders.Add(c); c.InWorld = true;
+        bool kept = indexedVersion == Version;
+        Version++;
+        if (kept) { Enter(c); indexedVersion = Version; }   // (the grid kept up to date, not built again: a blast moves hundreds a second)
+        return c;
+    }
+
+    public void Remove(Collider c)
+    {
+        if (!colliders.Remove(c)) return;
+        c.InWorld = false;
+        bool kept = indexedVersion == Version;
+        Version++;
+        if (kept) { Leave(c); indexedVersion = Version; }
+    }
+
+    /// <summary>One collider into the built grid (as Index puts it), or out of it again.</summary>
+    void Enter(Collider c)
+    {
+        if (!c.Static) { moving.Add(c); return; }
+        staticBounds = staticBounds.Min.X <= staticBounds.Max.X ? new Aabb(Vector3.Min(staticBounds.Min, c.Bounds.Min), Vector3.Max(staticBounds.Max, c.Bounds.Max)) : c.Bounds;
+        for (int x = CellOf(c.Bounds.Min.X); x <= CellOf(c.Bounds.Max.X); x++)
+            for (int z = CellOf(c.Bounds.Min.Z); z <= CellOf(c.Bounds.Max.Z); z++)
+            {
+                if (!grid.TryGetValue(Key(x, z), out var list)) grid[Key(x, z)] = list = new List<Collider>(4);
+                list.Add(c);
+            }
+    }
+
+    void Leave(Collider c)
+    {
+        if (!c.Static) { moving.Remove(c); return; }
+        for (int x = CellOf(c.Bounds.Min.X); x <= CellOf(c.Bounds.Max.X); x++)
+            for (int z = CellOf(c.Bounds.Min.Z); z <= CellOf(c.Bounds.Max.Z); z++)
+                if (grid.TryGetValue(Key(x, z), out var list)) list.Remove(c);
+        // (staticBounds stays as wide: it only clips queries, wider is never wrong)
+    }
+    public void Clear() { foreach (var c in colliders) c.InWorld = false; colliders.Clear(); Version++; }
 
     // ---- Broad phase: a grid of 4 m columns holding the Static colliders (big levels: the Roblox port has ~11k boxes).
     // Every query gathers the colliders from the cells it touches plus everything that moves, in the order they were
@@ -193,28 +231,46 @@ public sealed class PhysicsWorld
     {
         if (!grid.TryGetValue(Key(x, z), out var list)) return;
         foreach (var c in list)
-            if (c.Stamp != stamp) { c.Stamp = stamp; into.Add(c); }
+            if (c.Stamp != stamp && c.InWorld) { c.Stamp = stamp; into.Add(c); }
     }
 
     /// <summary>The colliders that could touch this box (all of them in a small world), in adding order. Give it back.</summary>
     IReadOnlyList<Collider> Near(Aabb box)
     {
         if (colliders.Count < GridMin) return colliders;
+        var list = Gather(box);
+        if (list == null) return colliders;
+        list.Sort(BySeq);
+        return list;
+    }
+
+    /// <summary>The level's solid boxes (no owner) touching this box, in adding order, into a list of the caller's.</summary>
+    internal void LevelTouching(Aabb box, List<Collider> into)
+    {
+        into.Clear();
+        var near = colliders.Count < GridMin ? null : Gather(box);
+        foreach (var c in near ?? colliders)
+            if (c.Solid && c.Owner == null && c.Bounds.Intersects(box)) into.Add(c);
+        if (near != null) { Give(near); into.Sort(BySeq); }
+    }
+
+    /// <summary>What's in the grid's cells under this box and everything that moves, in no order; null: look at everything.</summary>
+    List<Collider>? Gather(Aabb box)
+    {
         Index();
         int x0 = CellOf(MathF.Max(box.Min.X, staticBounds.Min.X)), x1 = CellOf(MathF.Min(box.Max.X, staticBounds.Max.X));
         int z0 = CellOf(MathF.Max(box.Min.Z, staticBounds.Min.Z)), z1 = CellOf(MathF.Min(box.Max.Z, staticBounds.Max.Z));
-        if ((long)(x1 - x0 + 1) * (z1 - z0 + 1) > 20000) return colliders;   // a box over most of the level: just look at everything
+        if ((long)(x1 - x0 + 1) * (z1 - z0 + 1) > 20000) return null;   // a box over most of the level: just look at everything
         var list = Take();
         stamp++;
         for (int x = x0; x <= x1; x++)
             for (int z = z0; z <= z1; z++)
                 Collect(list, x, z);
         list.AddRange(moving);
-        list.Sort(BySeq);
         return list;
     }
 
-    /// <summary>The colliders whose columns the ray passes over (2D walk of the grid), in adding order. Give it back.</summary>
+    /// <summary>The colliders whose columns the ray passes over (2D walk of the grid), in no order. Give it back.</summary>
     IReadOnlyList<Collider> Along(Vector3 origin, Vector3 dir, float maxDistance)
     {
         if (colliders.Count < GridMin) return colliders;
@@ -255,7 +311,6 @@ public sealed class PhysicsWorld
             }
         }
         list.AddRange(moving);
-        list.Sort(BySeq);
         return list;
     }
 
@@ -383,13 +438,19 @@ public sealed class PhysicsWorld
     {
         distance = maxDistance;
         hit = null;
+        // The ray's own box (and a hair): a collider clear of it is passed over before the slower slab test.
+        Vector3 end = origin + dir * maxDistance, pad = new(0.01f);
+        Vector3 lo = Vector3.Min(origin, end) - pad, hi = Vector3.Max(origin, end) + pad;
         var near = Along(origin, dir, maxDistance);
         try
         {
             foreach (var c in near)
             {
-                if (filter != null && !filter(c)) continue;
-                if (c.Bounds.Raycast(origin, dir, out float t) && t > 1e-4f && t < distance)
+                Vector3 mn = c.Bounds.Min, mx = c.Bounds.Max;
+                if (mn.Y > hi.Y || mx.Y < lo.Y || mn.X > hi.X || mx.X < lo.X || mn.Z > hi.Z || mx.Z < lo.Z) continue;
+                // (equally near: the one added first, as if they came in order; sorting them cost most of a blast's physics)
+                if (c.Bounds.Raycast(origin, dir, out float t) && t > 1e-4f && (t < distance || t == distance && hit != null && c.Seq < hit.Seq)
+                    && (filter == null || filter(c)))   // (asked last: most of a column is nowhere near the ray)
                 {
                     distance = t;
                     hit = c;

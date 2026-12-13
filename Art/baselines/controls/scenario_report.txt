@@ -1,0 +1,61 @@
+Scenario controls.txt
+
+    31    0.517s  line 4   level controls.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 9   at -8 0.05 2.2                     player at -8.00 0.05 2.20, Airborne
+    52    0.867s  line 10  face 0 1                           player at -8.00 0.05 2.20, Airborne
+    52    0.867s  line 11  camera 0                           player at -8.00 0.05 2.20, Airborne
+    72    1.200s  line 12  wait 0.3                           player at -8.00 0.00 2.20, Grounded
+    90    1.500s  line 13  press cover                        player at -8.00 0.00 2.20, Grounded
+    91    1.517s  line 14  wait 0.6                           player at -8.00 0.00 2.20, Grounded
+   127    2.117s  line 15  PASS player.InCover == False       player at -8.00 0.00 2.20, Grounded
+   127    2.117s  line 18  at 0 0.05 2.2                      player at 0.00 0.05 2.20, Airborne
+   128    2.133s  line 19  face 0 1                           player at 0.00 0.05 2.20, Airborne
+   128    2.133s  line 20  camera 0                           player at 0.00 0.05 2.20, Airborne
+   148    2.467s  line 21  wait 0.3                           player at 0.00 0.00 2.20, Grounded
+   166    2.767s  line 22  press cover                        player at 0.00 0.00 2.20, Grounded
+   167    2.783s  line 23  wait 0.6                           player at 0.00 0.00 2.55, Grounded
+   203    3.383s  line 24  PASS player.InCover == True        player at 0.00 0.00 2.55, Grounded
+   203    3.383s  line 25  shot flagged_cover                 player at 0.00 0.00 2.55, Grounded
+   703   11.717s  line 26  PASS waituntil event.covered >= 1: 500 frames player at 0.00 0.00 2.55, Grounded
+   703   11.717s  line 27  PASS player.Health == 100          player at 0.00 0.00 2.55, Grounded
+   703   11.717s  line 28  PASS event.hurt == 0               player at 0.00 0.00 2.55, Grounded
+   703   11.717s  line 29  events controls_events: 16 (5 aim, 5 shot, 4 state, 1 cover, 1 covered) player at 0.00 0.00 2.55, Grounded
+   703   11.717s  line 30  press cover                        player at 0.00 0.00 2.55, Grounded
+   704   11.733s  line 31  wait 0.4                           player at 0.00 0.00 2.55, Grounded
+   728   12.133s  line 32  PASS player.InCover == False       player at 0.00 0.00 2.55, Grounded
+   728   12.133s  line 35  press shoulderleft                 player at 0.00 0.00 2.55, Grounded
+   729   12.150s  line 36  wait 0.3                           player at 0.00 0.00 2.55, Grounded
+   747   12.450s  line 37  PASS camera.ShoulderSide == -1     player at 0.00 0.00 2.55, Grounded
+   747   12.450s  line 38  shot shoulder_left                 player at 0.00 0.00 2.55, Grounded
+   747   12.450s  line 39  press shoulderright                player at 0.00 0.00 2.55, Grounded
+   748   12.467s  line 40  wait 0.3                           player at 0.00 0.00 2.55, Grounded
+   766   12.767s  line 41  PASS camera.ShoulderSide == 1      player at 0.00 0.00 2.55, Grounded
+   766   12.767s  line 42  shot shoulder_right                player at 0.00 0.00 2.55, Grounded
+   766   12.767s  line 45  at -4 0.05 -4                      player at -4.00 0.05 -4.00, Airborne
+   767   12.783s  line 46  face 0 1                           player at -4.00 0.05 -4.00, Airborne
+   767   12.783s  line 47  camera 0                           player at -4.00 0.05 -4.00, Airborne
+   787   13.117s  line 48  wait 0.3                           player at -4.00 0.00 -4.00, Grounded
+   805   13.417s  line 49  press crouch                       player at -4.00 0.00 -4.00, Grounded
+   806   13.433s  line 50  wait 0.6                           player at -4.00 0.00 -4.00, Grounded
+   842   14.033s  line 51  PASS player.Crouched == True       player at -4.00 0.00 -4.00, Grounded
+   842   14.033s  line 52  shot crouch_idle                   player at -4.00 0.00 -4.00, Grounded
+   842   14.033s  line 53  hold forward                       player at -4.00 0.00 -4.00, Grounded
+   843   14.050s  line 54  wait 1.2                           player at -4.00 0.00 -4.00, Grounded
+   915   15.250s  line 55  PASS player.Crouched == True       player at -4.00 0.00 -2.46, Grounded
+   915   15.250s  line 56  PASS player.Velocity.Z < 1.4       player at -4.00 0.00 -2.46, Grounded
+   915   15.250s  line 57  shot crouch_walk                   player at -4.00 0.00 -2.46, Grounded
+   915   15.250s  line 58  hold run                           player at -4.00 0.00 -2.46, Grounded
+   916   15.267s  line 59  wait 0.3                           player at -4.00 0.00 -2.44, Grounded
+   934   15.567s  line 60  release all                        player at -4.00 0.00 -1.30, Grounded
+   934   15.567s  line 61  PASS player.Crouched == False      player at -4.00 0.00 -1.30, Grounded
+   934   15.567s  line 62  press crouch                       player at -4.00 0.00 -1.30, Grounded
+   935   15.583s  line 63  wait 0.2                           player at -4.00 0.00 -1.21, Grounded
+   947   15.783s  line 64  PASS player.Crouched == True       player at -4.00 0.00 -0.40, Grounded
+   947   15.783s  line 65  press crouch                       player at -4.00 0.00 -0.40, Grounded
+   948   15.800s  line 66  wait 0.2                           player at -4.00 0.00 -0.36, Grounded
+   960   16.000s  line 67  PASS player.Crouched == False      player at -4.00 0.00 -0.14, Grounded
+
+Expectations: 15 passed, 0 failed.
+Done.

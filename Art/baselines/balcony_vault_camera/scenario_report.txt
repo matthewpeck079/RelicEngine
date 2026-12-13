@@ -1,0 +1,22 @@
+Scenario balcony_vault_camera.txt
+
+    31    0.517s  line 3   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 4   at -6.0 21.8 69.54                 player at -6.00 21.80 69.54, Airborne
+    32    0.533s  line 5   face 1 0                           player at -6.00 21.80 69.54, Airborne
+    32    0.533s  line 6   camera 0 0.25 4.5                  player at -6.00 21.80 69.54, Airborne
+    52    0.867s  line 7   camera free                        player at -6.00 21.75 69.54, Grounded
+    52    0.867s  line 8   wait 0.5                           player at -6.00 21.75 69.54, Grounded
+    82    1.367s  line 9   hold forward                       player at -6.00 21.75 69.54, Grounded
+    83    1.383s  line 10  press jump                         player at -6.00 21.75 69.54, Grounded
+    84    1.400s  line 11  wait 0.15                          player at -5.99 21.83 69.54, Vaulting
+    93    1.550s  line 12  PASS player.State == Vaulting      player at -5.92 22.54 69.54, Vaulting
+    93    1.550s  line 13  wait 0.3                           player at -5.92 22.54 69.54, Vaulting
+   111    1.850s  line 14  shot mid                           player at -5.19 22.54 69.54, Vaulting
+   111    1.850s  line 15  PASS player.State == Vaulting      player at -5.19 22.54 69.54, Vaulting
+   111    1.850s  line 16  PASS camera.PlayPosition.Y < 24.5  player at -5.19 22.54 69.54, Vaulting
+   111    1.850s  line 17  wait 0.2                           player at -5.19 22.54 69.54, Vaulting
+   123    2.050s  line 18  shot over                          player at -4.68 22.11 69.54, Vaulting
+   123    2.050s  line 19  PASS camera.PlayPosition.Y < 24.5  player at -4.68 22.11 69.54, Vaulting
+
+Expectations: 4 passed, 0 failed.
+Done.

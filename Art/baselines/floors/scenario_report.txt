@@ -1,0 +1,50 @@
+Scenario floors.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -9.0 21.8 69.0                  player at -9.00 21.80 69.00, Airborne
+    92    1.533s  line 8   face 0 -1                          player at -9.00 21.80 69.00, Airborne
+    92    1.533s  line 9   camera 0 0.42 2.6                  player at -9.00 21.80 69.00, Airborne
+   112    1.867s  line 10  wait 0.6                           player at -9.00 21.75 69.00, Grounded
+   148    2.467s  line 11  PASS player.State == Grounded      player at -9.00 21.75 69.00, Grounded
+   148    2.467s  line 12  shot living                        player at -9.00 21.75 69.00, Grounded
+   148    2.467s  line 13  face 1 0                           player at -9.00 21.75 69.00, Grounded
+   148    2.467s  line 14  camera 0 0.42 2.6                  player at -9.00 21.75 69.00, Grounded
+   168    2.800s  line 15  wait 0.6                           player at -9.00 21.75 69.00, Grounded
+   204    3.400s  line 16  PASS player.State == Grounded      player at -9.00 21.75 69.00, Grounded
+   204    3.400s  line 17  shot living_window                 player at -9.00 21.75 69.00, Grounded
+   204    3.400s  line 18  at -15.3 21.8 69.6                 player at -15.30 21.80 69.60, Airborne
+   205    3.417s  line 19  face 0 1                           player at -15.30 21.80 69.60, Airborne
+   205    3.417s  line 20  camera 0 0.5 2.2                   player at -15.30 21.80 69.60, Airborne
+   225    3.750s  line 21  wait 0.6                           player at -15.30 21.75 69.60, Grounded
+   261    4.350s  line 22  PASS player.State == Grounded      player at -15.30 21.75 69.60, Grounded
+   261    4.350s  line 23  shot kitchen                       player at -15.30 21.75 69.60, Grounded
+   261    4.350s  line 24  at -13.75 21.8 64.9                player at -13.75 21.80 64.90, Airborne
+   262    4.367s  line 25  face -1 0                          player at -13.75 21.80 64.90, Airborne
+   262    4.367s  line 26  camera 0 0.6 1.6                   player at -13.75 21.80 64.90, Airborne
+   282    4.700s  line 27  wait 0.6                           player at -13.75 21.75 64.90, Grounded
+   318    5.300s  line 28  PASS player.State == Grounded      player at -13.75 21.75 64.90, Grounded
+   318    5.300s  line 29  shot bedroom                       player at -13.75 21.75 64.90, Grounded
+   318    5.300s  line 30  at -18.2 21.8 67.0                 player at -18.20 21.80 67.00, Airborne
+   319    5.317s  line 31  face 0 1                           player at -18.20 21.80 67.00, Airborne
+   319    5.317s  line 32  camera 0 0.35 3                    player at -18.20 21.80 67.00, Airborne
+   339    5.650s  line 33  wait 0.6                           player at -18.20 21.75 67.00, Grounded
+   375    6.250s  line 34  PASS player.State == Grounded      player at -18.20 21.75 67.00, Grounded
+   375    6.250s  line 35  shot corridor                      player at -18.20 21.75 67.00, Grounded
+   375    6.250s  line 36  at -19.3 21.8 71.0                 player at -19.30 21.80 71.00, Airborne
+   376    6.267s  line 37  face -1 0                          player at -19.30 21.80 71.00, Airborne
+   376    6.267s  line 38  camera 0 0.5 2.4                   player at -19.30 21.80 71.00, Airborne
+   396    6.600s  line 39  wait 0.6                           player at -19.30 21.75 71.00, Grounded
+   432    7.200s  line 40  PASS player.State == Grounded      player at -19.30 21.75 71.00, Grounded
+   432    7.200s  line 41  shot stairs                        player at -19.30 21.75 71.00, Grounded
+   432    7.200s  line 43  at -9.0 21.8 69.0                  player at -9.00 21.80 69.00, Airborne
+   433    7.217s  line 44  face 0 -1                          player at -9.00 21.80 69.00, Airborne
+   433    7.217s  line 45  camera 0 0.42 2.6                  player at -9.00 21.80 69.00, Airborne
+   453    7.550s  line 46  wait 0.6                           player at -9.00 21.75 69.00, Grounded
+   489    8.150s  line 47  set FloorGrime 1 -> 0              player at -9.00 21.75 69.00, Grounded
+   489    8.150s  line 48  wait 0.05                          player at -9.00 21.75 69.00, Grounded
+   492    8.200s  line 49  shot living_off                    player at -9.00 21.75 69.00, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

@@ -1,0 +1,23 @@
+# Aim sway (PlayerShooting.SwayYaw/SwayPitch/AimForward, Weapons AimSwayDegrees, GameSettings AimSway*). Aimed in, the
+# reticle drifts in a slow figure-of-eight: wide while he walks, settling to a held breath about half a second after he
+# stops. Shots and the crosshair both go where it points; hip fire has none (the spread covers that).
+level test_level.json
+at -90 0.05 10
+face 1 0
+camera 0
+waituntil player.State == Grounded 2
+press weapon2
+wait 0.4
+expect game.shooting.SwayDegrees == 0      # not aiming: no sway
+hold aim
+wait 1.2
+expect game.shooting.SwayDegrees < 0.1     # standing still: settled (0.45 x 0.15)
+expect game.shooting.SwayDegrees > 0.03    # but never quite rigid
+hold forward
+wait 1
+expect game.shooting.SwayDegrees > 0.2     # walking aimed: the reticle wanders
+shot walking_sway
+release forward
+wait 0.8
+expect game.shooting.SwayDegrees < 0.12    # stopped: it settles again
+release all

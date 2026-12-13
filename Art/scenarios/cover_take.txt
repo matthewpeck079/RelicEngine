@@ -42,13 +42,13 @@ stop
 release all
 shot at_the_end
 
-# Pop out to aim: the cover framing gives way to the aim view (FOV 50), still planted behind the crate.
+# Pop out to aim: the cover framing gives way to the rifle's aim view (FOV 40: it aims tighter than the pistol), still planted behind the crate.
 press weapon2
 hold aim
 wait 0.6
 expect player.CoverAim == True
 expect camera.coverNow < 0.1
-expect camera.Camera.FovY ~ 50 1
+expect camera.Camera.FovY ~ 40 1
 expect player.Position.X ~ -71.15 0.02
 shot popped_out
 release all

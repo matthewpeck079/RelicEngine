@@ -1,0 +1,47 @@
+Scenario encounter.txt
+
+    31    0.517s  line 4   level encounter.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 7   wait 3                             player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 8   PASS game.TestEnemiesDormant == 2  player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 9   PASS game.TestEnemiesAlert == 0    player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 10  PASS game.TestEnemiesWindingUp == 0 player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 11  PASS player.Health == 100          player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 12  PASS event.woke == 0               player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 13  shot waiting                       player at 0.00 0.00 0.00, Grounded
+   231    3.850s  line 15  at 0 0.05 6                        player at 0.00 0.05 6.00, Airborne
+   232    3.867s  line 16  wait 0.2                           player at 0.00 0.05 6.00, Airborne
+   244    4.067s  line 17  PASS game.TestEnemiesDormant == 0  player at 0.00 0.00 6.00, Grounded
+   244    4.067s  line 18  PASS event.woke == 2               player at 0.00 0.00 6.00, Grounded
+   244    4.067s  line 19  PASS game.TestEnemiesAlert == 2    player at 0.00 0.00 6.00, Grounded
+   244    4.067s  line 20  PASS event.encounter_clear == 0    player at 0.00 0.00 6.00, Grounded
+   244    4.067s  line 21  shot woke                          player at 0.00 0.00 6.00, Grounded
+   244    4.067s  line 23  camera free                        player at 0.00 0.00 6.00, Grounded
+   244    4.067s  line 24  hold aim                           player at 0.00 0.00 6.00, Grounded
+   245    4.083s  line 25  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   281    4.683s  line 26  look at -2 1.2 14: 6 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   281    4.683s  line 27  press fire                         player at 0.00 0.00 6.00, Grounded
+   282    4.700s  line 28  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   303    5.050s  line 29  press fire                         player at 0.00 0.00 6.00, Grounded
+   304    5.067s  line 30  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   325    5.417s  line 31  press fire                         player at 0.00 0.00 6.00, Grounded
+   326    5.433s  line 32  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   357    5.950s  line 33  look at 2 1.2 14: 10 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   357    5.950s  line 34  wait 0.2                           player at 0.00 0.00 6.00, Grounded
+   369    6.150s  line 35  press fire                         player at 0.00 0.00 6.00, Grounded
+   370    6.167s  line 36  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   391    6.517s  line 37  press fire                         player at 0.00 0.00 6.00, Grounded
+   392    6.533s  line 38  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   413    6.883s  line 39  press fire                         player at 0.00 0.00 6.00, Grounded
+   414    6.900s  line 40  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   435    7.250s  line 41  release all                        player at 0.00 0.00 6.00, Grounded
+   435    7.250s  line 42  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   465    7.750s  line 43  PASS event.killed == 2             player at 0.00 0.00 6.00, Grounded
+   465    7.750s  line 44  PASS event.encounter_clear == 1    player at 0.00 0.00 6.00, Grounded
+   465    7.750s  line 45  PASS game.TestEnemiesAlert == 0    player at 0.00 0.00 6.00, Grounded
+   465    7.750s  line 46  shot cleared                       player at 0.00 0.00 6.00, Grounded
+   465    7.750s  line 47  events encounter_events: 32 (6 fired, 4 state, 4 hurt, 3 log, 2 woke, 2 alertness, 2 alerted, 2 ragdoll, 2 killed, 1 triggered, 1 bark, 1 aim, 1 encounter_clear, 1 flag) player at 0.00 0.00 6.00, Grounded
+
+Expectations: 13 passed, 0 failed.
+Done.

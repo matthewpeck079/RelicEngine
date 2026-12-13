@@ -29,7 +29,7 @@ Scenario climb_clips.txt
    293    4.883s  line 34  release all                        player at 3.64 0.82 0.65, Hanging
    293    4.883s  line 35  wait 0.3                           player at 3.64 0.82 0.65, Hanging
    311    5.183s  line 36  stop shimmy_behind                 player at 3.66 0.82 0.65, Hanging
-       strip shimmy_behind.png: 9 rows x 8, worst one-frame flash -0.1
+       strip shimmy_behind.png: 9 rows x 8, worst one-frame flash -0.0
    311    5.183s  line 37  camera 0 0.1 1.4                   player at 3.66 0.82 0.65, Hanging
    331    5.517s  line 38  record shimmy_left_hands every 2: cropped round the player (433x541 px) player at 3.66 0.82 0.65, Hanging
    331    5.517s  line 39  hold left                          player at 3.66 0.82 0.65, Hanging
@@ -55,7 +55,7 @@ Scenario climb_clips.txt
    586    9.767s  line 61  release all                        player at 3.00 3.00 -0.46, Grounded
    586    9.767s  line 62  wait 0.5                           player at 3.00 3.00 -0.46, Grounded
    616   10.267s  line 63  stop pullup_side, pullup           player at 3.00 3.00 -0.46, Grounded
-       strip pullup_side.png: 6 rows x 8, worst one-frame flash -0.9
+       strip pullup_side.png: 6 rows x 8, worst one-frame flash -0.7
        trace pullup.csv: 95 frames. ClimbingUp 1.07s -> Grounded 0.52s
        peak 1.25 m above the start, airborne 0.00s, moved 1.11 m across, top speed 0.15 m/s, ended +1.25 m up
    616   10.267s  line 64  PASS player.Position.Y ~ 3.0       player at 3.00 3.00 -0.46, Grounded
@@ -126,12 +126,12 @@ Scenario climb_clips.txt
   1532   25.533s  line 131 get player.full.handSlideMax = 1.9291 player at 36.00 2.17 9.02, OnPole
   1532   25.533s  line 132 get player.full.handSlideUpAvg = 0.0517 player at 36.00 2.17 9.02, OnPole
   1532   25.533s  line 133 stop ladder_side                   player at 36.00 2.17 9.02, OnPole
-       strip ladder_side.png: 6 rows x 8, worst one-frame flash -0.6
+       strip ladder_side.png: 6 rows x 8, worst one-frame flash -0.5
   1532   25.533s  line 134 camera 60 0.1 0.9 hands            player at 36.00 2.17 9.02, OnPole
   1552   25.867s  line 135 record ladder_close every 2 full: whole frames player at 36.00 2.44 9.02, OnPole
   1552   25.867s  line 136 wait 1                             player at 36.00 2.44 9.02, OnPole
   1612   26.867s  line 137 stop ladder_close                  player at 36.00 3.21 9.02, OnPole
-       strip ladder_close.png: 8 rows x 4, worst one-frame flash -1.8
+       strip ladder_close.png: 8 rows x 4, worst one-frame flash -1.6
   1612   26.867s  line 138 camera 0                           player at 36.00 3.21 9.02, OnPole
   1700   28.333s  line 139 PASS waituntil player.State == Grounded: 68 frames player at 36.00 5.00 7.80, Grounded
   1700   28.333s  line 140 release all                        player at 36.00 5.00 7.80, Grounded
@@ -144,18 +144,18 @@ Scenario climb_clips.txt
   1753   29.217s  line 149 hold forward run                   player at -13.00 3.00 -96.00, Grounded
   1795   29.917s  line 150 PASS waituntil player.Position.Z < -99.4: 41 frames player at -13.00 3.00 -99.41, Grounded
   1795   29.917s  line 151 press jump                         player at -13.00 3.00 -99.41, Grounded
-  1812   30.200s  line 152 waitfor Swinging: 16 frames        player at -13.00 4.22 -102.48, Swinging
-  1812   30.200s  line 153 release all                        player at -13.00 4.22 -102.48, Swinging
-  1812   30.200s  line 154 PASS player.State == Swinging      player at -13.00 4.22 -102.48, Swinging
-  1812   30.200s  line 155 camera 90 0.1 5                    player at -13.00 4.22 -102.48, Swinging
-  1832   30.533s  line 156 record rope_side every 2: cropped round the player (235x294 px) player at -13.00 4.89 -106.14, Swinging
-  1832   30.533s  line 157 hold forward                       player at -13.00 4.89 -106.14, Swinging
-  1833   30.550s  line 158 wait 3                             player at -13.00 4.97 -106.27, Swinging
-  2013   33.550s  line 159 PASS player.ClimbClip == rope_swing player at -13.00 6.64 -99.22, Swinging
-  2013   33.550s  line 160 release all                        player at -13.00 6.64 -99.22, Swinging
-  2013   33.550s  line 161 wait 1                             player at -13.00 6.64 -99.22, Swinging
-  2073   34.550s  line 162 stop rope_side                     player at -13.00 6.73 -107.83, Swinging
-       strip rope_side.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -1.5
+  1812   30.200s  line 152 waitfor Swinging: 16 frames        player at -13.00 4.20 -102.59, Swinging
+  1812   30.200s  line 153 release all                        player at -13.00 4.20 -102.59, Swinging
+  1812   30.200s  line 154 PASS player.State == Swinging      player at -13.00 4.20 -102.59, Swinging
+  1812   30.200s  line 155 camera 90 0.1 5                    player at -13.00 4.20 -102.59, Swinging
+  1832   30.533s  line 156 record rope_side every 2: cropped round the player (235x294 px) player at -13.00 4.97 -106.26, Swinging
+  1832   30.533s  line 157 hold forward                       player at -13.00 4.97 -106.26, Swinging
+  1833   30.550s  line 158 wait 3                             player at -13.00 5.06 -106.39, Swinging
+  2013   33.550s  line 159 PASS player.ClimbClip == rope_swing player at -13.00 6.58 -99.26, Swinging
+  2013   33.550s  line 160 release all                        player at -13.00 6.58 -99.26, Swinging
+  2013   33.550s  line 161 wait 1                             player at -13.00 6.58 -99.26, Swinging
+  2073   34.550s  line 162 stop rope_side                     player at -13.00 6.78 -107.85, Swinging
+       strip rope_side.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -2.9
   2073   34.550s  line 166 at 81.5 0.05 22                    player at 81.50 0.05 22.00, Airborne
   2074   34.567s  line 167 face 0 1                           player at 81.50 0.05 22.00, Airborne
   2074   34.567s  line 168 camera 90 0.1 5                    player at 81.50 0.05 22.00, Airborne
@@ -185,7 +185,7 @@ Scenario climb_clips.txt
   2341   39.017s  line 191 release all                        player at 81.50 1.50 28.46, Grounded
   2341   39.017s  line 192 wait 0.4                           player at 81.50 1.50 28.46, Grounded
   2365   39.417s  line 193 stop clamber_stand_side            player at 81.50 1.50 28.46, Grounded
-       strip clamber_stand_side.png: 6 rows x 8, worst one-frame flash -2.3
+       strip clamber_stand_side.png: 6 rows x 8, worst one-frame flash -2.2
 
 Expectations: 31 passed, 0 failed.
 Done.

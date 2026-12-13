@@ -1,0 +1,47 @@
+# The platformer jump: holding jump goes the full height, letting go early is a short hop (JumpCutGravity), and the
+# way down is quick (FallGravityMultiplier).
+level test_level.json
+at -25 0.05 20
+face 1 0
+camera 0
+waituntil player.State == Grounded 2
+
+# Held: the full jump.
+trace held
+record held every 3
+hold jump
+press jump
+waituntil player.Velocity.Y < 0 1
+get player.Position.Y
+expect player.Position.Y > 1.0
+waituntil player.State == Grounded 2
+stop
+release all
+wait 0.5
+
+# Tapped (down for 3 frames): a short hop.
+trace tap
+record tap every 3
+hold jump
+press jump
+wait 0.03
+release all
+waituntil player.Velocity.Y < 0 1
+get player.Position.Y
+expect player.Position.Y < 0.75
+waituntil player.State == Grounded 2
+stop
+wait 0.5
+
+# A running jump still carries about as far as it did.
+at -25 0.05 20
+face 1 0
+camera 0
+hold forward run
+wait 1
+hold jump
+press jump
+waitfor airborne 1
+waituntil player.State == Grounded 2
+get player.LastJumpDistance
+release all

@@ -1,0 +1,70 @@
+launcher
+# New game (the launcher's first button): the opening cutscene (Content/story.json Pro_Intro). Shot 1: Rook asleep on the
+# flat's sofa ("hero": "Pro_Couch", "pose": "sleep": breathing, eyes shut), a slow close push-in out of black. Shot 2: the crash,
+# something hits the building: the bang, a shake, the flash, the lights flicker, plaster and dust down round him (the
+# level's event WakeCrash), and it throws him off the sofa onto the floor (Pro_CouchFloor). Shot 3: on the floor, dazed,
+# "Ugh... what the hell was that?"; shot 4: he gets up (lie_to_idle as made), "Something hit the building." Play starts on his
+# feet by the sofa. His room isn't wrecked by it: the RPG next door does that, the second shot (north_flat_rocket.txt).
+# Walking across his living room and out to the hall, nothing else goes off.
+wait 1.2
+press confirm
+waituntil scene.type == GameScene 3
+expect game.LevelFile == prologue.json
+wait 0.4
+expect game.TestStory.Cutscene == Pro_Intro
+expect game.TestStory.Shot == 1
+expect game.TestStory.Pose == sleep
+wait 2.2
+shot crash_1_asleep
+wait 2.0
+shot crash_1b_breathing_out
+expect game.TestStory.Shot == 1
+expect game.TestStory.Booms == 0
+waituntil game.TestStory.Shot == 2 4
+expect game.TestStory.Booms == 0
+waituntil game.TestStory.Booms == 1 1
+expect game.TestCrumbling.WakeCrash == crash
+wait 0.12
+shot crash_2_impact
+waituntil game.TestStory.Thrown == True 1
+wait 0.3
+shot crash_3_thrown
+waituntil game.TestStory.Shot == 3 2
+wait 1.2
+shot crash_4_on_floor
+waituntil game.TestStory.Shot == 4 3
+wait 1.6
+shot crash_5_getting_up
+waituntil game.TestStory.Cutscene == none 6
+expect game.TestStory.Booms == 1
+expect game.TestStory.Pose == none
+expect game.TestCrumbling.FlatBoom == none
+expect game.TestCrumbling.FlatDamage == 0
+wait 1.0
+shot crash_6_up
+expect player.Position.Z < 64.2
+expect player.Position.Y < 21.9
+# round the armchair and across the room to the hall by the front door: the controls are his, nothing else goes off
+face -1 0
+camera 0
+hold forward
+waituntil player.Position.X < -11.75 4
+release all
+face 0 1
+camera 0
+hold forward
+waituntil player.Position.Z > 68.3 5
+release all
+face -1 0
+camera 0
+hold forward
+waituntil player.Position.X < -15.5 5
+release all
+wait 1.0
+shot at_the_front_door
+expect game.TestStory.Booms == 1
+expect game.TestCrumbling.FlatBoom == none
+expect game.TestCrumbling.FlatDamage == 0
+expect game.TestCrumbling.Knock == none
+expect player.IsDead == false
+events intro_couch

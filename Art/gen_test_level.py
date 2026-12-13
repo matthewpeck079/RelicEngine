@@ -94,7 +94,7 @@ for i, g in enumerate((1, 2, 3, 4, 5, 6, 7, 8)):
 for i, h in enumerate((0.5, 0.75, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0)):
     x0 = 50 + i * 6
     box(x0, x0 + 3, 0, h, 28, 31, STONE, f"wall-{h}")
-    zone(x0, x0 + 3, 31, 34, f"Wall {h} m. Run into it up to 0.9 m to climb onto it; press jump at it up to 1.57 m.", f"wall-{h}-say")
+    zone(x0, x0 + 3, 31, 34, f"Wall {h} m. Press jump at it to vault or climb onto it, up to 1.57 m.", f"wall-{h}-say")
 
 # Climbable walls: what a jump can grab.
 for i, h in enumerate((1.5, 2.0, 2.5, 2.75, 3.0, 3.25, 3.5, 4.0)):

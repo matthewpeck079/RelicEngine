@@ -1,0 +1,29 @@
+# Per-weapon aim view (WeaponDefinition.AimFovScale / AimDistanceScale / AimLookScale, applied in GameScene): the rifle
+# aims tighter, closer and slower than the pistol, which keeps the global AimFov 50 / AimCameraDistance 2 / look 0.55.
+level test_level.json
+at -108 0.05 -8
+face -1 0
+camera 0
+waituntil player.State == Grounded 2
+press weapon1
+wait 0.6
+hold aim
+wait 0.6
+expect camera.AimFov ~ 50 0.01
+expect camera.AimDistance ~ 2 0.01
+expect camera.Camera.FovY ~ 50 1                 # aimed in all the way
+shot pistol_aim
+release aim
+press weapon2
+wait 0.6
+hold aim
+wait 0.6
+expect camera.AimFov ~ 40 0.01                   # 0.8 of 50
+expect camera.AimDistance ~ 1.9 0.01             # 0.95 of 2
+expect camera.Camera.FovY ~ 40 1
+expect camera.LookGain ~ 0.0011 0.00001          # 0.0025 * 0.55 * 0.8
+shot rifle_aim
+release aim
+wait 0.6
+expect camera.Camera.FovY > 55                   # back out to the walking view
+release all

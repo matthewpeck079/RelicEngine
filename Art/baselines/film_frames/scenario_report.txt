@@ -1,0 +1,26 @@
+Scenario film_frames.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at 30 0.05 30                      player at 30.00 0.05 30.00, Airborne
+    32    0.533s  line 7   face -1 0                          player at 30.00 0.05 30.00, Airborne
+    32    0.533s  line 8   camera 90 0.1 4                    player at 30.00 0.05 30.00, Airborne
+    52    0.867s  line 9   record side every 3 frames: cropped round the player (287x359 px), each saved full size in side/ player at 30.00 0.00 30.00, Grounded
+    52    0.867s  line 10  hold right                         player at 30.00 0.00 30.00, Grounded
+    53    0.883s  line 11  wait 0.5                           player at 30.00 0.00 30.00, Grounded
+    83    1.383s  line 12  release all                        player at 28.03 0.00 30.00, Grounded
+    83    1.383s  line 13  stop side                          player at 28.03 0.00 30.00, Grounded
+       strip side.png: 2 rows x 8, worst one-frame flash -1.5; 10 full-size frames in side/ (every 3)
+    83    1.383s  line 14  PASS strip.Frames ~ 10             player at 28.03 0.00 30.00, Grounded
+    83    1.383s  line 16  at 30 0.05 30                      player at 30.00 0.05 30.00, Airborne
+    84    1.400s  line 17  face -1 0                          player at 30.00 0.05 30.00, Airborne
+    84    1.400s  line 18  camera 0 0.15 4                    player at 30.00 0.05 30.00, Airborne
+   104    1.733s  line 19  record behind every 3 frames: cropped round the player (276x345 px), each saved full size in behind/ player at 30.00 0.00 30.00, Grounded
+   104    1.733s  line 20  hold forward                       player at 30.00 0.00 30.00, Grounded
+   105    1.750s  line 21  wait 0.5                           player at 30.00 0.00 30.00, Grounded
+   135    2.250s  line 22  release all                        player at 28.03 0.00 30.00, Grounded
+   135    2.250s  line 23  stop behind                        player at 28.03 0.00 30.00, Grounded
+       strip behind.png: 2 rows x 8, worst one-frame flash -1.4; 10 full-size frames in behind/ (every 3)
+   135    2.250s  line 24  PASS strip.Frames ~ 10             player at 28.03 0.00 30.00, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

@@ -1,0 +1,93 @@
+# The north flat's rocket (Game/Crumbling.Events.cs RunNorthFlatRocket; Art/build_city.py north_collapse): step into
+# its living room from the hall and a rocket comes in through its window, flies past him (a near miss, under 2 m)
+# into the party wall: one blast, which blows the front out round the balcony door; the floor goes, and the two storeys'
+# floors under it, and you fall three storeys into the first storey's flat (floor y 9.15). He stops dead as it fires,
+# at the indoor walk about a metre inside the hole's edge (build_city.py moved its zone in from the rim, where a walk
+# left him standing on it); the rim mustn't catch him.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+expect game.TestCrumbling.NorthRocket == none
+record fall every 2 full frames
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+expect player.Position.Y ~ 21.75 0.05
+wait 0.25
+shot rocket
+wait 1.75
+shot rocket_past_him
+waituntil game.TestCrumbling.NorthRocket == blast 3
+expect game.TestCrumbling.RocketMiss < 2
+expect game.TestCrumbling.RocketMiss > 0.6
+expect event.rocket_impact == 1
+wait 0.05
+shot blast
+wait 0.5
+shot falling
+waituntil player.Position.Y < 10 4
+wait 0.6
+shot landed
+stop
+expect player.State == Grounded
+expect player.IsDead == false
+expect player.Position.Y ~ 9.15 0.15
+expect player.Position.X > -19.5
+expect player.Position.X < -6.8
+expect player.Position.Z > 72.06
+waituntil game.TestCrumbling.NorthRocket == settled 6
+camera 0 0.9 4
+wait 0.4
+shot looking_up
+# Upstairs: the front wall blown out round the balcony door, scorched, the ceiling down, the room wrecked, and the
+# party wall where it struck blown through into Rook's flat.
+at -9.35 21.77 73.0
+face 1 0.3
+camera 0
+wait 0.6
+shot blast_hole
+face 1 -0.6
+camera 0
+wait 0.4
+shot blast_room
+# where it struck: the party wall blown through into Rook's flat
+at -11.35 21.77 73.6
+face -1 -0.5
+camera 0
+wait 0.4
+shot party_wall_hit
+expect player.IsDead == false
+# The flat he fell into: the one upstairs again, furnished the same (sofas, TV, dining table, kitchen, bedroom);
+# the blast knocked through to the stairwell's first-storey landing.
+at -11.35 9.17 78.0
+face 0 1
+camera 0
+wait 0.6
+shot room_below
+at -8.35 9.17 74.0
+face -1 0
+camera 0
+wait 0.6
+shot flat_below_kitchen
+at -18.6 9.17 73.2
+face -1 0
+camera 0
+wait 0.3
+shot breach
+hold forward
+waituntil player.Position.X < -19.8 3
+release all
+wait 0.3
+expect player.Position.X < -19.7                # on the landing (or the first step up)
+expect player.Position.Y ~ 9.3 0.35
+events rocket
+# the same shot wrecks Rook's flat next door too (WreckRooksFlat): one rocket, one impact, no second boom
+expect event.rocket_impact == 1
+expect game.TestCrumbling.FlatBoom == done
+expect game.TestCrumbling.FlatDamage > 200
+expect event.boom == 0

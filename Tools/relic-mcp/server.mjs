@@ -127,7 +127,7 @@ async function callTool(name, args) {
   const content = [{ type: "text", text: trim(text) }];
   const n = Math.min(6, Math.max(0, Number(args?.attach ?? t.attachDefault ?? 0) || 0));   // a tool can attach its pictures by default
   for (const p of images.slice(0, n)) {
-    try { content.push({ type: "image", mimeType: "image/png", data: fs.readFileSync(p).toString("base64") }); }
+    try { content.push({ type: "image", mimeType: p.endsWith(".gif") ? "image/gif" : "image/png", data: fs.readFileSync(p).toString("base64") }); }
     catch (e) { content[0].text += `\n(couldn't attach ${p}: ${e.message})`; }
   }
   return { content, isError: !!r.isError };

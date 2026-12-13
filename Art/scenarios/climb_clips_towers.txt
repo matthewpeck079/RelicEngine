@@ -1,62 +1,6 @@
-# The climbing mocap on the Prologue's towers (Game/PlayerClimbBody.cs): the broken stones up the beginning tower's
-# east pier (ledge_hang on each, wall_climb hand over hand between them, 1.1 m apart), from behind, side-on and the hands close up; the
-# service ladder (ladder_climb) side-on; the Hollow ruin's first column from behind, onto its floor (the pull-up).
+# The climbing mocap on the Prologue's ruins (Game/PlayerClimbBody.cs): the Hollow ruin's first column from behind,
+# onto its floor (the pull-up). (The beginning tower's pier stones and service ladder went with that tower.)
 level prologue.json
-
-# 1. The pier stones from the balcony (27.2 m): the catch, then holding up into the wall, stone to stone.
-at 8.6 27.2 -1.44
-face -1 0
-camera 0
-wait 0.3
-hold forward
-press jump
-waitfor hanging 2
-release all
-waituntil player.ClimbClip == ledge_hang 3
-wait 0.2
-expect player.ClimbClip == ledge_hang
-camera 0 0.1 1.5
-shot pier_hands
-camera 0
-record pier_behind every 2
-hold forward
-waituntil player.Position.Y > 30.4 8
-waituntil player.State == Hanging 2
-release all
-wait 0.3
-stop
-expect player.ClimbClip == ledge_hang
-get player.HangStandOff
-expect player.HangStandOff ~ 0.14 0.02        # a stone right under: the thighs kept off it (hands 14 cm out from the edge)
-camera 90 0.15 5
-shot pier_side_hang
-camera 0
-hold forward
-wait 0.2
-camera 90 0.15 5
-record pier_side every 2
-waituntil player.Position.Y > 31.5 4
-waituntil player.State == Hanging 2
-release all
-wait 0.3
-stop
-camera 0 0.1 1.5
-shot pier_hands_high
-
-# 2. The service ladder in the shaft, side-on.
-at 8.64 4.56 -3.4
-face 0 -1
-camera 0
-wait 0.3
-hold forward
-waitfor onpole 2
-wait 3
-camera 70 0.05 3
-record ladder_shaft every 2
-wait 2
-stop
-release all
-expect player.ClimbClip == ladder_climb
 
 # 3. The Hollow ruin's first column, from behind, to the pull-up onto its floor.
 at -25.5 0.3 23.1

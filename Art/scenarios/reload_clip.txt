@@ -1,0 +1,45 @@
+# The reload seen on the body (Game/FullBody.cs Draw reload:, Art/build_roblox_body.py "pistol_reload"): pressing R
+# with the pistol plays Quaternius' Pistol_Reload mocap as an upper-body layer over the legs, timed to the reload, the
+# CZ staying in the right fist. It wins over the aiming stance; cutting the reload (Fire with rounds left) drops it
+# back to the stance (a 0.15 s cross-fade). The rifle has no reload mocap: it keeps its stance.
+level gun_pickup.json
+camera 0
+waituntil player.State == Grounded 2
+press fire
+wait 0.3
+press fire
+wait 0.3
+release all
+wait 0.5
+# 1. Not aiming: the gun comes out for the reload, the clip plays.
+press reload
+wait 0.6
+expect game.shooting.IsReloading == true
+expect player.GunOut == true
+expect player.full.layer == pistol_reload
+shot mid_reload
+camera 60 0.1 1.6
+wait 0.05
+shot mid_reload_hands
+wait 0.35
+shot late_reload_hands
+camera 0
+waituntil event.reloaded == 1 3
+wait 0.3
+expect player.full.layer != pistol_reload
+# 2. Aiming: the reload still shows, over the stance.
+press fire
+wait 0.3
+hold aim
+wait 0.4
+expect player.full.layer == pistol_aim
+press reload
+wait 0.4
+expect player.full.layer == pistol_reload
+shot aimed_reload
+# 3. Fire with rounds left cuts it: back to the aiming stance.
+press fire
+wait 0.05
+expect event.reloadcut == 1
+expect player.full.layer == pistol_aim
+release all

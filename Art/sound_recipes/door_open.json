@@ -1,0 +1,99 @@
+{
+  "length": 0.9,
+  "seed": 3,
+  "variants": 2,
+  "vary": {
+    "pitch": 1.5
+  },
+  "layers": [
+    {
+      "osc": "noise",
+      "start": 0,
+      "length": 0.04,
+      "amp": 0.5,
+      "env": {
+        "a": 0.001,
+        "d": 0.03,
+        "s": 0,
+        "r": 0.01
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 3200,
+        "q": 3
+      }
+    },
+    {
+      "osc": "saw",
+      "start": 0.05,
+      "length": 0.8,
+      "freq": [
+        [
+          0,
+          210
+        ],
+        [
+          0.4,
+          260
+        ],
+        [
+          0.8,
+          190
+        ]
+      ],
+      "amp": 0.22,
+      "env": {
+        "a": 0.08,
+        "d": 0.2,
+        "s": 0.6,
+        "r": 0.3
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 900,
+        "q": 4
+      },
+      "tremolo": {
+        "rate": 38,
+        "depth": 0.7
+      }
+    },
+    {
+      "osc": "brown",
+      "start": 0.05,
+      "length": 0.8,
+      "amp": 0.15,
+      "env": {
+        "a": 0.1,
+        "d": 0.3,
+        "s": 0.4,
+        "r": 0.3
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": 500
+      }
+    }
+  ],
+  "fx": [
+    {
+      "type": "highpass",
+      "freq": 50
+    },
+    {
+      "type": "reverb",
+      "size": 0.25,
+      "damp": 0.6,
+      "mix": 0.15
+    },
+    {
+      "type": "normalize",
+      "peak": 0.8
+    },
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.1
+    }
+  ]
+}

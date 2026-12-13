@@ -1,0 +1,28 @@
+# Auto-switch (PlayerShooting.Update): out of every rifle round, pressing Fire clicks dry ("dryfire") and falls back
+# to the pistol ("autoswitch"), Uncharted-style, instead of leaving the player hunting for the key. With every gun dry
+# it only clicks. A magazine that's empty with spare rounds still reloads instead.
+level test_level.json
+at 0 0.05 -30
+face 0 -1
+camera 0
+waituntil player.State == Grounded 2
+press weapon2
+wait 0.4
+expect game.shooting.CurrentWeapon.Name == Rifle
+camera free
+hold aim
+wait 0.3
+hold fire
+waituntil game.shooting.Reserve == 0 30
+waituntil game.shooting.Magazine == 0 6
+release all
+wait 0.3
+expect event.autoswitch == 0                         # emptying it by holding Fire never switched on its own
+expect game.shooting.CurrentWeapon.Name == Rifle
+press fire
+wait 0.4
+expect event.dryfire == 1
+expect sound.dryfire == 1                           # it still clicks...
+expect event.autoswitch == 1
+expect game.shooting.CurrentWeapon.Name == Pistol
+expect game.shooting.Magazine == 17                  # the switch press didn't fire the pistol

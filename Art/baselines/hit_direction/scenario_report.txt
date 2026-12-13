@@ -1,0 +1,28 @@
+Scenario hit_direction.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -71 0.05 0                      player at -71.00 0.05 0.00, Airborne
+    32    0.533s  line 7   face 1 0                           player at -71.00 0.05 0.00, Airborne
+    32    0.533s  line 8   camera 0 0.3 5                     player at -71.00 0.05 0.00, Airborne
+    52    0.867s  line 9   PASS waituntil player.State == Grounded: 0 frames player at -71.00 0.00 0.00, Grounded
+    52    0.867s  line 10  PASS game.hitDirTimer == 0         player at -71.00 0.00 0.00, Grounded
+   234    3.900s  line 11  PASS waituntil player.Health < 100: 182 frames player at -71.00 0.00 0.00, Grounded
+   234    3.900s  line 12  wait 0.05                          player at -71.00 0.00 0.00, Grounded
+   237    3.950s  line 13  PASS game.hitDirTimer > 0          player at -71.00 0.00 0.00, Grounded
+   237    3.950s  line 14  get game.hitDirDegrees = 104.0363  player at -71.00 0.00 0.00, Grounded
+   237    3.950s  line 15  PASS game.hitDirDegrees > 60       player at -71.00 0.00 0.00, Grounded
+   237    3.950s  line 16  PASS game.hitDirDegrees < 120      player at -71.00 0.00 0.00, Grounded
+   237    3.950s  line 17  wait 0.1                           player at -71.00 0.00 0.00, Grounded
+   243    4.050s  line 18  shot from_behind                   player at -71.00 0.00 0.00, Grounded
+   243    4.050s  line 20  face 0 -1                          player at -71.00 0.00 0.00, Grounded
+   243    4.050s  line 21  camera 0 0.3 5                     player at -71.00 0.00 0.00, Grounded
+   263    4.383s  line 22  wait 0.05                          player at -71.00 0.00 0.00, Grounded
+   266    4.433s  line 23  get game.hitDirDegrees = 165.9637  player at -71.00 0.00 0.00, Grounded
+   385    6.417s  line 24  PASS waituntil game.hitDirTimer > 1: 119 frames player at -71.00 0.00 0.00, Grounded
+   385    6.417s  line 25  get game.hitDirDegrees = 180       player at -71.00 0.00 0.00, Grounded
+   385    6.417s  line 26  PASS game.hitDirDegrees > 150      player at -71.00 0.00 0.00, Grounded
+   385    6.417s  line 27  PASS game.hitDirDegrees < 210      player at -71.00 0.00 0.00, Grounded
+   385    6.417s  line 28  shot from_the_left                 player at -71.00 0.00 0.00, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

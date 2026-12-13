@@ -71,7 +71,9 @@ public sealed partial class Player : Entity
     public void TakeDamage(float amount)
     {
         if (IsDead || amount <= 0f) return;
-        Health = MathF.Max(0f, Health - amount);
+        // In cover nothing hurts him (aiming over it too); a kill zone's or the debug menu's sure death (1e6) still does.
+        if (InCover && amount < 1e6f) { EventLog.Add(Name, "covered", FormattableString.Invariant($"{amount:0.#} damage stopped by cover")); return; }
+        Health =MathF.Max(0f, Health - amount);
         EventLog.Add(Name, IsDead ? "died" : "hurt", FormattableString.Invariant($"{amount:0.#} damage, health {Health:0}"));
         timeSinceDamage = 0f;
         DamageFlash = GameSettings.DamageFlashTime;
@@ -86,6 +88,96 @@ public sealed partial class Player : Entity
 
     /// <summary>Respawn when the feet drop below this (the kill plane, or just under the water).</summary>
     public float KillHeight = GameSettings.KillPlaneY;
+
+    // ---------- A fall too far (StoryTriggers: a kill zone with when "falling"). Not fall damage: the zone marks the
+    // fall, and he dies the moment he hits the ground, his body a limp ragdoll, the blood slowly spreading under him.
+    /// <summary>Where his body goes as a ragdoll (GameScene sets it; null: he dies in the old canned fall).</summary>
+    public PhysicsProps? Physics;
+    /// <summary>Marked by a fall kill zone: the next ground he touches kills him.</summary>
+    public bool Doomed { get; private set; }
+    /// <summary>The way he went over (the death camera ends up out that way, looking back down at him).</summary>
+    public float FallYaw { get; private set; }
+    /// <summary>His body as physics, after a fall to death.</summary>
+    public Ragdoll? Body { get; private set; }
+    /// <summary>Seconds since the fall killed him.</summary>
+    public float DeadFor { get; private set; }
+    /// <summary>Where the blood pools (on the ground under his chest), once it starts.</summary>
+    public Vector3? BloodAt { get; private set; }
+    /// <summary>A fall to death lingers on the body before the usual fade and restart (GameScene).</summary>
+    public float DeathLinger => fellToDeath ? GameSettings.FallDeathLinger : 0f;
+    bool fellToDeath;
+    float deathGroundY;
+
+    /// <summary>How far below his feet the ground is (up to 60 m).</summary>
+    public float DropBelow()
+        => world.Raycast(Position + new Vector3(0f, 0.05f, 0f), -Vector3.UnitY, 60f, out float d, out _, static c => c.Solid) ? d - 0.05f : 60f;
+
+    public void Doom()
+    {
+        if (IsDead || Doomed) return;
+        Doomed = true;
+        FallYaw = new Vector2(Velocity.X, Velocity.Z).LengthSquared() > 0.25f ? MathF.Atan2(Velocity.X, Velocity.Z) : facingYaw;
+        EventLog.Add(Name, "falling to death", FormattableString.Invariant($"from {Position.Y:0.0} m"));
+    }
+
+    /// <summary>The ground, at `impact` (m/s): dead at once, no hurt sound, no red; one thud and the body goes limp.</summary>
+    void DieOfFall(Vector3 impact)
+    {
+        var sim = new CharacterRig(H);   // the body's pose from the simulation, never from drawing (replays stay exact)
+        sim.Animate(BodyInput(Position), 1f / 60f);
+        Doomed = false;
+        fellToDeath = true;
+        Health = 0f;
+        deathGroundY = Position.Y;
+        EventLog.Add(Name, "fell to death", FormattableString.Invariant($"{-impact.Y:0} m/s at {Position.X:0.0} {Position.Y:0.0} {Position.Z:0.0}"));
+        Juice.HitStop(GameSettings.FallDeathHitStop);
+        Juice.Shake(GameSettings.FallDeathShake);
+        if (Physics == null || !GameSettings.Ragdolls) return;
+        Vector3 v = new(impact.X, -MathF.Min(-impact.Y, GameSettings.FallDeathImpact), impact.Z);
+        Body = Physics.AddRagdoll(sim.Pose, sim.Scale, v);
+        Vector3 way = new Vector3(impact.X, 0f, impact.Z).LengthSquared() > 0.25f ? Vector3.Normalize(impact with { Y = 0f }) : Facing;
+        Body.Hit(Body[Ragdoll.Part.Torso].Position, way * GameSettings.FallDeathTopple);
+    }
+
+    /// <summary>Dead after a fall: the feet stay with the body (the camera looks at him), and the blood starts.</summary>
+    void FollowBody(float dt)
+    {
+        DeadFor += dt;
+        Velocity = Vector3.Zero;
+        Vector3 c = Body!.Center;
+        Position = new Vector3(c.X, deathGroundY, c.Z);
+        if (BloodAt == null && DeadFor >= GameSettings.BloodDelay)
+        {
+            Vector3 chest = Vector3.Lerp(c, Body[Ragdoll.Part.Head].Position, 0.55f);
+            float y = world.Raycast(chest + new Vector3(0f, 0.6f, 0f), -Vector3.UnitY, 3f, out float d, out _, static k => k.Solid && k.Owner == null)
+                ? chest.Y + 0.6f - d : deathGroundY;
+            BloodAt = new Vector3(chest.X, y, chest.Z);
+            EventLog.Add(Name, "bleeding", FormattableString.Invariant($"at {chest.X:0.0} {y:0.0} {chest.Z:0.0}"));
+        }
+    }
+
+    // The pool: overlapping blobs that each spread at their own pace, so its edge is never a circle.
+    static readonly (float Angle, float Out, float Size, float Pace)[] BloodBlobs =
+    {
+        (0f, 0f, 0.62f, 1f), (0.4f, 0.42f, 0.5f, 1.3f), (1.9f, 0.38f, 0.46f, 0.85f), (2.9f, 0.5f, 0.4f, 1.6f),
+        (4.1f, 0.35f, 0.52f, 1.1f), (5.2f, 0.47f, 0.36f, 1.9f), (3.5f, 0.7f, 0.22f, 2.6f),
+    };
+
+    void DrawBlood()
+    {
+        if (BloodAt is not Vector3 at) return;
+        float t = DeadFor - GameSettings.BloodDelay;
+        var color = new Color((byte)118, (byte)6, (byte)10, (byte)245);   // wet red: darker read as part of the asphalt
+        for (int i = 0; i < BloodBlobs.Length; i++)
+        {
+            var (a, o, size, pace) = BloodBlobs[i];
+            float grow = 1f - MathF.Exp(-t / (GameSettings.BloodGrowTime * pace));
+            float r = GameSettings.BloodRadius * size * grow;
+            if (r < 0.01f) continue;
+            Vector3 p = at + new Vector3(MathF.Cos(a), 0f, MathF.Sin(a)) * (GameSettings.BloodRadius * o * grow);
+            DrawCylinder(p + new Vector3(0f, 0.012f + i * 0.0004f, 0f), r, r, 0.004f, 28, color);
+        }
+    }
 
     float facingYaw;
     Vector2 moveInput;
@@ -102,10 +194,15 @@ public sealed partial class Player : Entity
     bool runHeld;
     bool skidding;   // a pivot skid, once started, runs down to a stop (it used to hand over to steering midway and arc round)
     bool jumpRequested;
+    bool jumpHeld;
+    bool jumpWasHeld;   // the button was seen down since the last press (a scripted or bot press never is: full jump)
     bool dropRequested;
     float jumpBufferTimer;
     float coyoteTimer;
     float regrabCooldown;
+
+    /// <summary>No catching a ledge, pipe or rope for this long (a scripted fall: the floor going under you).</summary>
+    public void NoGrab(float seconds) => regrabCooldown = MathF.Max(regrabCooldown, seconds);
 
     Vector3 ledgeNormal;
     float climbTimer;
@@ -229,6 +326,9 @@ public sealed partial class Player : Entity
             : Input.Vector(GameActions.MoveLeft, GameActions.MoveRight, GameActions.MoveBack, GameActions.MoveForward);
         runHeld = Input.IsDown(GameActions.Run);
 
+        jumpHeld = Input.IsDown(GameActions.Jump);
+        if (Input.IsPressed(GameActions.Jump)) jumpWasHeld = false;
+        jumpWasHeld |= jumpHeld;
         if (Input.IsPressed(GameActions.Jump))
         {
             jumpRequested = true;
@@ -239,10 +339,13 @@ public sealed partial class Player : Entity
         bool onGround = State == PlayerState.Grounded;
         if (Input.IsPressed(GameActions.Cover) && onGround) coverRequested = true;
         if (Input.IsPressed(GameActions.WalkToggle) && onGround) walkToggled = !walkToggled;
+        if (Input.IsPressed(GameActions.Crouch) && onGround && !InCover) Crouched = !Crouched;
         CoverAvailable = onGround && !InCover && FindCover(CoverHeading(), out _, out _) != null;
     }
 
-    bool walkToggled;           // Ctrl: a careful walk (SlowWalkSpeed) until pressed again
+    bool walkToggled;           // Caps Lock: a careful walk (SlowWalkSpeed) until pressed again
+    /// <summary>Ctrl: crouched (CrouchSpeed, the crouch mocap, lower to a guard's aim) until pressed again, or he runs, jumps or takes cover.</summary>
+    public bool Crouched { get; private set; }
     Vector3? tapFrom;           // where the current push of the move keys started (a tap carries TapDistance from here)
     Vector3 tapWish;
     float tapIdle;
@@ -253,6 +356,7 @@ public sealed partial class Player : Entity
     public override void FixedUpdate(float dt)
     {
         PreviousPosition = Position;
+        if (Body != null) { FollowBody(dt); return; }
         snapTimer = MathF.Max(0f, snapTimer - dt);
         landingTimer = MathF.Max(0f, landingTimer - dt);
         landSquash = MathF.Max(0f, landSquash - dt * 4f);
@@ -264,6 +368,7 @@ public sealed partial class Player : Entity
         blockTimer -= dt;
         if (State is not (PlayerState.Grounded or PlayerState.Airborne)) takeoff = null;   // grabbed or climbing: no longer in a jump
         if (InCover && (State != PlayerState.Grounded || IsDead)) LeaveCover(IsDead ? "died" : "left the ground");
+        if (Crouched && (State != PlayerState.Grounded || IsDead || InCover || runHeld && moveInput != Vector2.Zero)) Crouched = false;
 
         switch (State)
         {
@@ -356,24 +461,15 @@ public sealed partial class Player : Entity
         StoryLog.Add("Fell off: back on safe ground");
     }
 
-    // The input's frame is the view's yaw less the soft follow's pan since these keys were pressed (camera.AutoTurned).
-    // Holding a side key, the soft follow panned the view in behind him and "right" turned with it, so he ran a 5.5 m
-    // circle for as long as it was held; now he runs straight the way pressed and the view comes round behind him. The
-    // mouse, a script, a bot and the wall turn (which steers him along a wall he backs into) still steer at once.
-    // Pressing, letting go or changing a key (a stick turned past about 15 degrees) reads the view afresh; so does aiming.
-    float autoAtPress;
-    Vector2 inputFor;   // the keys the frame was taken for (zero: none held)
+    // Input is by the view, always: holding a side key while the soft follow pans, he curves round with it (Uncharted's
+    // circle). A latch that kept a held key's way made circling go straight whenever the pan kicked in (the user,
+    // 2026-12-05: "sometimes when going in circles you go straight"), so it was taken out again.
+    /// <summary>Seconds since a wall last stopped him (GameScene: the soft follow doesn't pan while he's pushing along one).</summary>
+    public float SinceWall { get; private set; } = 99f;
+
     Vector3 WishDirection()
     {
-        if (moveInput.LengthSquared() < 0.01f || inputFor.LengthSquared() < 0.01f || IsAiming
-            || Vector2.Dot(Vector2.Normalize(moveInput), Vector2.Normalize(inputFor)) < 0.966f)
-        {
-            autoAtPress = camera.AutoTurned;
-            inputFor = moveInput;
-        }
-        float yaw = camera.Yaw - (camera.AutoTurned - autoAtPress);
-        var forward = new Vector3(-MathF.Sin(yaw), 0f, -MathF.Cos(yaw));
-        var right = Vector3.Cross(forward, Vector3.UnitY);
+        var (forward, right) = camera.FlatBasis();
         Vector3 wish = right * moveInput.X + forward * moveInput.Y;
         return wish.LengthSquared() > 1f ? Vector3.Normalize(wish) : wish;
     }
@@ -445,6 +541,55 @@ public sealed partial class Player : Entity
     (string Clip, float T, float W)[]? AimStep => IsAiming && State == PlayerState.Grounded && aimStepW > 0f && ClipBody is FullBody body
         ? aimSteps.Where(s => s.W > 0f).Select(s => (s.Clip, body.StepTime(s.Clip, aimPhase), s.W * aimStepW)).ToArray() : null;
 
+    /// <summary>0 outdoors .. 1 indoors (a ceiling over him and round him), eased at the boundary: the pace follows it.</summary>
+    public float Indoors { get; private set; }
+
+    static readonly Vector3[] IndoorRing = { Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ };
+
+    /// <summary>Roofed over his head and over at least 3 of 4 points round him (a balcony or an arch's edge isn't
+    /// indoors; a window beside him doesn't make the room outdoors). World rays only: play never reads the camera.</summary>
+    void UpdateIndoors(float dt)
+    {
+        float up = GameSettings.IndoorCeiling - H * 0.5f;
+        Vector3 c = Center;
+        bool Roof(Vector3 o) => world.Raycast(o, Vector3.UnitY, up, out _, out _, static k => k.Solid);
+        int round = 0;
+        if (Roof(c))
+            foreach (var d in IndoorRing)
+                if (world.Raycast(c, d, GameSettings.IndoorProbe, out _, out _, static k => k.Solid) || Roof(c + d * GameSettings.IndoorProbe))
+                    round++;   // a wall right there (inside it), or roofed there too
+        Indoors = MathUtil.Lerp(Indoors, round >= 3 ? 1f : 0f, MathUtil.Damp(GameSettings.IndoorEase, dt));
+    }
+
+    /// <summary>The wish with the part into any wall he's touching taken out (so he slides along it at the pace the stick
+    /// points along it), or, caught on a corner by no more than CornerNudge with room past it, turned to step round it.
+    /// Walls are what's above StepHeight: a low step is still walked into, and walked up.</summary>
+    Vector3 SlideAlongWalls(Vector3 wish)
+    {
+        float lift = GameSettings.StepHeight + 0.02f;
+        Vector3 feet = Position + new Vector3(0f, lift, 0f);
+        float h = H - lift;
+        foreach (var d in IndoorRing)
+        {
+            float into = Vector3.Dot(wish, d);
+            if (into <= 0.01f || world.IsBoxFree(feet + d * 0.03f, R, h)) continue;
+            Vector3 side = new(d.Z, 0f, -d.X);
+            float lean = Vector3.Dot(wish, side);
+            float best = 0f;
+            for (float k = 0.05f; k <= GameSettings.CornerNudge + 0.001f && best == 0f; k += 0.05f)
+                for (int i = 0; i < 2; i++)
+                {
+                    float s = (i == 0) == (lean >= 0f) ? 1f : -1f;   // the side he already leans to first
+                    Vector3 off = feet + side * (s * k);
+                    if (world.IsBoxFree(off, R, h) && world.IsBoxFree(off + d * 0.1f, R, h)
+                        && world.Raycast(off + d * 0.1f, -Vector3.UnitY, lift + 0.5f, out _, out _, static c => c.Solid)) { best = s; break; }   // (never round it over a drop)
+                }
+            wish -= d * into;
+            if (best != 0f && MathF.Abs(lean) < into) wish += side * (best * into);   // round the corner, at the same pace
+        }
+        return wish;
+    }
+
     void UpdateMovement(float dt)
     {
         bool grounded = State == PlayerState.Grounded;
@@ -465,13 +610,25 @@ public sealed partial class Player : Entity
         float wishAmount = MathF.Min(1f, wish.Length());
         Vector3 wishDir = wishAmount > 0.01f ? wish / wish.Length() : Vector3.Zero;
         Wish = wishDir * wishAmount;
+        // Where the feet go: the wish slid along walls he's pressed against (or round a corner he's caught on). Facing,
+        // vaults and grabs still read the wish itself (into a low wall is how a vault starts).
+        Vector3 moveDir = wishDir;
+        float moveAmount = wishAmount;
+        if (grounded && GameSettings.WallSlide && wishAmount > 0.01f)
+        {
+            Vector3 slid = SlideAlongWalls(wishDir);
+            float along = slid.Length();
+            moveAmount = wishAmount * along;
+            moveDir = along > 0.05f ? slid / along : Vector3.Zero;
+        }
 
-        float topSpeed = IsAiming ? AimStepPace(wishDir, wishAmount, grounded, dt)
-                       : runHeld ? GameSettings.RunSpeed
+        UpdateIndoors(dt);
+        float topSpeed = Crouched ? GameSettings.CrouchSpeed : IsAiming ? AimStepPace(wishDir, wishAmount, grounded, dt)
+                       : runHeld ? MathUtil.Lerp(GameSettings.RunSpeed, GameSettings.IndoorRunSpeed, Indoors)
                        : walkToggled ? GameSettings.SlowWalkSpeed
-                       : GameSettings.WalkSpeed;
+                       : MathUtil.Lerp(GameSettings.WalkSpeed, GameSettings.IndoorWalkSpeed, Indoors);
         if (landingTimer > 0f) topSpeed *= GameSettings.LandingSpeedFactor;
-        float targetSpeed = topSpeed * wishAmount;
+        float targetSpeed = topSpeed * moveAmount;
 
         var planar = new Vector3(Velocity.X, 0f, Velocity.Z);
         float speed = planar.Length();
@@ -481,7 +638,7 @@ public sealed partial class Player : Entity
         {
             // Momentum, like a real body: the speed builds from a strong first push that tapers into the jog, and runs
             // down over steps when you let go (longer from faster); the way you're going is a separate thing (below).
-            if (wishAmount <= 0.01f)
+            if (moveAmount <= 0.01f)
             {
                 // Never coasts over a drop (keys let go; holding a direction over an edge still runs off it).
                 float rate = speed > 0.05f ? CoastBrake(planar / speed, speed, GameSettings.GroundDeceleration, dt) : GameSettings.GroundDeceleration;
@@ -490,12 +647,13 @@ public sealed partial class Player : Entity
             else
             {
                 // (Setting off, the way he faces: he goes along it as it comes round, never sideways or backward to it.)
-                Vector3 dir = speed > 0.3f ? planar / speed : IsAiming ? wishDir : new Vector3(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
-                float angle = MathF.Acos(Math.Clamp(Vector3.Dot(dir, wishDir), -1f, 1f)) * 180f / MathF.PI;
-                if (angle > GameSettings.PivotAngle && speed > 0.3f && (skidding || speed > GameSettings.WalkSpeed * 0.6f))
+                Vector3 dir = speed > 0.3f ? planar / speed : IsAiming ? moveDir : new Vector3(MathF.Sin(facingYaw), 0f, MathF.Cos(facingYaw));
+                float angle = MathF.Acos(Math.Clamp(Vector3.Dot(dir, moveDir), -1f, 1f)) * 180f / MathF.PI;
+                if (angle > GameSettings.PivotAngle && speed > MathF.Max(0.3f, GameSettings.PivotExitSpeed) && (skidding || speed > GameSettings.WalkSpeed * 0.6f))
                 {
-                    // Reversing (or a hard turn) at speed: brake along the old way, plant, then push off the new way from
-                    // a standstill (it used to flip round in 0.22 s).
+                    // Reversing at speed: brake along the old way, then swing round the new way once down to PivotExitSpeed
+                    // and push on from there (it used to flip round in 0.22 s; then it braked to a standstill first, and a
+                    // quick mouse sweep while running stopped him dead: the user, "he stops too much").
                     pivoting = true;
                     speed = MathF.Max(0f, speed - CoastBrake(dir, speed, GameSettings.PivotDeceleration, dt) * dt);   // (never over an edge)
                     planar = dir * speed;
@@ -504,15 +662,15 @@ public sealed partial class Player : Entity
                 {
                     // Steering: aiming, it goes the way the clips step (AimStepPace; the body faces the crosshair);
                     // facing where you run, it swings round, no faster than a body turns (in arcs at a run).
-                    if (IsAiming) dir = aimStepDir ?? wishDir;
+                    if (IsAiming) dir = aimStepDir ?? moveDir;
                     else
                     {
                         float turnRate = MathF.Min(MathUtil.Lerp(GameSettings.TurnSpeedSlow, GameSettings.TurnSpeedFast,
                                                    Math.Clamp(speed / GameSettings.RunSpeed, 0f, 1f)), GameSettings.TurnRate) * MathF.PI / 180f;
-                        dir = RotateTowards(dir, wishDir, turnRate * dt);
+                        dir = RotateTowards(dir, moveDir, turnRate * dt);
                         // From a near-stand the push-off waits on the turn: turning on the spot to go back, it pushes off
                         // as he comes round past side-on (it set off backward while the body snapped round).
-                        if (speed < GameSettings.WalkSpeed * 0.6f) targetSpeed *= MathF.Max(0f, Vector3.Dot(dir, wishDir));
+                        if (speed < GameSettings.WalkSpeed * 0.6f) targetSpeed *= MathF.Max(0f, Vector3.Dot(dir, moveDir));
                     }
                     float rate = targetSpeed > speed
                         ? MathF.Max(GameSettings.GroundAcceleration - GameSettings.AccelerationFalloff * speed, 2f)
@@ -551,7 +709,8 @@ public sealed partial class Player : Entity
         {
             // (Braking out of a reversal faces the way it's still going: turned to the stick, it stepped forward while
             // sliding backward. It turns once it's down to a walk.)
-            Vector3 look = planar.LengthSquared() < 0.25f ? wishDir : Vector3.Normalize(planar);
+            // (Standing, he turns the way his feet will go: along a wall he's pressed to, not into it, or he never set off.)
+            Vector3 look = planar.LengthSquared() >= 0.25f ? Vector3.Normalize(planar) : moveAmount > 0.01f ? moveDir : wishDir;
             if (look.LengthSquared() > 0.001f)
             {
                 // Eased in, but no faster than a person turns (TurnRate: a half turn in about 0.26 s; eased alone, a
@@ -562,10 +721,11 @@ public sealed partial class Player : Entity
             }
         }
 
+        if (grounded && dropRequested && !IsAiming && TryLowerToHang(wishDir)) return;   // over the edge into a hang
         if (TryVault(wishDir, wishAmount, dt)) return;   // a low wall ahead: over it or onto it (PlayerVault.cs)
 
-        // Jump (with coyote time and jump buffering for forgiving controls). Same height as always,
-        // so every ledge that was reachable still is.
+        // Jump (with coyote time and jump buffering for forgiving controls). Held, the full height, so every ledge
+        // that was reachable still is; let go early, a short hop (JumpCutGravity).
         if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f) && landingTimer <= 0f)
         {
             Velocity.Y = GameSettings.JumpVelocity;
@@ -583,9 +743,10 @@ public sealed partial class Player : Entity
         // A jump from the ground falls under its own, stronger gravity (snappy); leaps, hops and plain falls keep Gravity.
         float baseGravity = takeoff != null && !grounded ? GameSettings.JumpGravity : GameSettings.Gravity;
         float gravity = baseGravity * (Velocity.Y < 0f && !grounded ? GameSettings.FallGravityMultiplier : 1f);
+        if (takeoff != null && !grounded && Velocity.Y > 0f && jumpWasHeld && !jumpHeld) gravity = baseGravity * GameSettings.JumpCutGravity;
         // Hang time at the top of a jump (Uncharted's long, floaty leaps), and a pull toward a ledge in reach.
         if (!grounded && MathF.Abs(Velocity.Y) < GameSettings.ApexBand) gravity = baseGravity * GameSettings.ApexFloat;
-        if (!grounded && !IsDead && leapTimer <= 0f && Velocity.Y < GameSettings.LedgeGrabMaxUpwardSpeed + 3f) LedgeAssist(dt);
+        if (!grounded && !IsDead && !Doomed && leapTimer <= 0f && Velocity.Y < GameSettings.LedgeGrabMaxUpwardSpeed + 3f) LedgeAssist(dt);
         Velocity.Y = MathF.Max(Velocity.Y + gravity * dt, GameSettings.MaxFallSpeed);
         float fallSpeed = -Velocity.Y;
 
@@ -602,13 +763,17 @@ public sealed partial class Player : Entity
         if (carrying && (hit.HitX || hit.HitZ)) tapFrom = null;   // a tap never carries you into a wall
         if (hit.HitX) Velocity.X = 0f;
         if (hit.HitZ) Velocity.Z = 0f;
+        SinceWall = hit.HitX || hit.HitZ ? 0f : SinceWall + dt;
         if (hit.HitCeiling && Velocity.Y > 0f) Velocity.Y = 0f;
 
+        if (hit.Grounded && Doomed) { DieOfFall(Velocity with { Y = -fallSpeed }); return; }   // the fall was too far
         if (hit.Grounded)
         {
             float landSpeed = new Vector2(Velocity.X, Velocity.Z).Length();
             // A jump falls under the stronger JumpGravity, so it lands faster from the same height: judge it as the same drop.
             if (takeoff != null) fallSpeed *= MathF.Sqrt(GameSettings.Gravity / GameSettings.JumpGravity);
+            // (The landing speeds were set at a 1.35 fall multiplier: judge by the drop, however hard it falls.)
+            fallSpeed *= MathF.Sqrt(1.35f / GameSettings.FallGravityMultiplier);
             if (State == PlayerState.Airborne && takeoff is Vector3 t0)
             {
                 LastJumpDistance = new Vector2(Position.X - t0.X, Position.Z - t0.Z).Length();
@@ -652,10 +817,10 @@ public sealed partial class Player : Entity
             && regrabCooldown <= 0f
             && Velocity.Y < GameSettings.LedgeGrabMaxUpwardSpeed)
         {
-            if (!IsDead) TryGrabLedge();
+            if (!IsDead && !Doomed) TryGrabLedge();   // doomed: no saving grab on the way down
         }
         // Pipes, ladders, bars and ropes: grabbed in the air; pipes and ladders also by walking into them.
-        if (!IsDead && Features.Count > 0)
+        if (!IsDead && !Doomed && Features.Count > 0)
         {
             if (State == PlayerState.Airborne && regrabCooldown <= 0f) TryGrabFeature(fromGround: false);
             else if (State == PlayerState.Grounded && moveInput.Y > 0.5f) TryGrabFeature(fromGround: true);
@@ -664,8 +829,9 @@ public sealed partial class Player : Entity
 
     Vector3? takeoff;
 
-    /// <summary>Mid-jump from the ground: the height jumped from (the camera holds it); null otherwise.</summary>
-    public float? JumpTakeoffY => takeoff?.Y;
+    /// <summary>Mid-jump from the ground, or vaulting over something (not clambering up onto it): the height left from
+    /// (the camera holds it); null otherwise. (Over the balcony rail the view rose 0.8 m with him, behind the door's lintel.)</summary>
+    public float? JumpTakeoffY => takeoff?.Y ?? (State == PlayerState.Vaulting && !VaultWasClamber ? vaultStart.Y : null);
 
     /// <summary>How far (flat) the last jump from the ground carried, takeoff to landing.</summary>
     public float LastJumpDistance { get; private set; }
@@ -759,6 +925,44 @@ public sealed partial class Player : Entity
         // A top too low to hang from (the feet would be in the floor under it): straight on up, the pull-up from where
         // it has as far left to rise (no room up there: no catch).
         if (lowCatch > 0.15f && !TryStartClimbUp(fromLow: true)) { blockedLedge = Ledge; blockTimer = GameSettings.SameLedgeBlock; LetGo(Vector3.Zero, GameSettings.LedgeRegrabCooldown); }
+    }
+
+    /// <summary>Drop pressed standing on a climbable top, the feet within LowerToHangReach of its edge and facing (or
+    /// pushing) over it: turn round and lower into a hang from that edge, the pull-up played backward. Every wall
+    /// climbed up can be climbed back down (at a top there was only jumping or walking off).</summary>
+    bool TryLowerToHang(Vector3 wishDir)
+    {
+        Vector3 way = wishDir.LengthSquared() > 0.01f ? wishDir : Facing;
+        foreach (var c in world.Colliders)
+        {
+            if (!c.Climbable || c.Fallen || Blocked(c)) continue;
+            Aabb b = c.Bounds;
+            if (MathF.Abs(b.Max.Y - Position.Y) > 0.1f
+                || Position.X < b.Min.X || Position.X > b.Max.X || Position.Z < b.Min.Z || Position.Z > b.Max.Z) continue;
+            foreach (Vector3 n in (ReadOnlySpan<Vector3>)[Vector3.UnitX, -Vector3.UnitX, Vector3.UnitZ, -Vector3.UnitZ])
+            {
+                float edge = n.X > 0f ? b.Max.X - Position.X : n.X < 0f ? Position.X - b.Min.X : n.Z > 0f ? b.Max.Z - Position.Z : Position.Z - b.Min.Z;
+                if (edge > GameSettings.LowerToHangReach || Vector3.Dot(way, n) < 0.5f) continue;
+                // A real drop past the edge (not the top carrying on, or a floor just under it).
+                Vector3 past = Position + n * (edge + 0.15f) + new Vector3(0f, 0.3f, 0f);
+                if (world.Raycast(past, -Vector3.UnitY, 1.3f, out _, out _, static k => k.Solid)) continue;
+                Vector3 hang = HangPosition(c, n, Position);
+                if (!world.IsBoxFree(hang, R, H)) continue;
+
+                Ledge = c;
+                ledgeNormal = n;
+                climbStart = hang;
+                climbEnd = Position;
+                facingYaw = MathF.Atan2(-n.X, -n.Z);   // back to the drop, facing the wall he'll hang on
+                Velocity = Vector3.Zero;
+                tapFrom = null;
+                BeginClimbUp(GameSettings.ClimbUpClipStart);
+                climbDown = true;
+                EventLog.Add(Name, "lower", FormattableString.Invariant($"to hang from {c.Tag ?? "ledge"} at {hang.X:0.00} {hang.Y:0.00} {hang.Z:0.00}"));
+                return true;
+            }
+        }
+        return false;
     }
 
     float lowCatch;   // FindLedge's pick hangs this far up off the floor under it (LowCatch; a few cm: just hangs, toes down)
@@ -908,19 +1112,33 @@ public sealed partial class Player : Entity
         return true;
     }
 
+    /// <summary>How far through the pull-up (0 hanging .. 1 standing on top); lowering into a hang runs it backward.</summary>
+    float ClimbPhase => climbDown ? 1f - Math.Clamp(climbTimer / climbDuration, 0f, 1f) : Math.Clamp(climbTimer / climbDuration, 0f, 1f);
+    bool climbDown;   // this ClimbingUp is the pull-up played backward: from a stand on the top down into the hang
+
     void UpdateClimbUp(float dt)
     {
         climbTimer += dt;
         float t = Math.Clamp(climbTimer / climbDuration, 0f, 1f);
 
         // Pull up first, then step forward onto the ledge: as the clip's hips go (no body drawn: a code curve).
-        var (up, forward) = ClimbUpProgress(t);
+        var (up, forward) = ClimbUpProgress(ClimbPhase);
 
         Position = new Vector3(
             MathUtil.Lerp(climbStart.X, climbEnd.X, forward),
             MathUtil.Lerp(climbStart.Y, climbEnd.Y, up),
             MathUtil.Lerp(climbStart.Z, climbEnd.Z, forward));
 
+        if (t >= 1f && climbDown)
+        {
+            climbDown = false;
+            Position = climbStart;
+            Velocity = Vector3.Zero;
+            shimmyVelocity = 0f;
+            climbHold = -999f;   // the stick that walked him over the edge must be let go before it climbs (back up)
+            State = PlayerState.Hanging;
+            return;
+        }
         if (t >= 1f)
         {
             Position = climbEnd;
@@ -933,6 +1151,39 @@ public sealed partial class Player : Entity
 
     // ---------------------------------------------------------------- drawing
 
+    /// <summary>A cutscene's pose (Story.cs, a shot's "pose"): drawn instead of the body's own clip; play is untouched.
+    /// T: seconds into the clip; Roll: degrees turned round his length (thrown off the sofa).</summary>
+    public (string Clip, Vector3 At, float Yaw, float T, float Roll, bool Loop)? CutscenePose { get; set; }
+
+    /// <summary>A scripted move (Interactables' carry): this clip at time T (looped or not), its root on Feet facing Yaw,
+    /// drawn instead of play's own body. Play still runs; whoever sets it holds the controls (Input.Blocked).</summary>
+    public (string Clip, float T, bool Loop, Vector3 Feet, float Yaw)? ScriptedClip { get; set; }
+    /// <summary>Between his hands as last drawn (the full body), null when it didn't draw him.</summary>
+    public Vector3? HandsMid => full?.HandsMid;
+    /// <summary>A clip of the full body: its length (0 if missing) and its hips at t (in the clip's own frame, root at 0).</summary>
+    public float ClipLength(string clip) => ClipBody?.ClipLength(clip) ?? 0f;
+    public Vector3 ClipHips(string clip, float t) => ClipBody?.Has(clip) == true ? ClipBody.HipsAt(clip, t) : Vector3.Zero;
+
+    /// <summary>In the air: seconds until the feet touch down, flying on as he is (2 at most). Drawing only: the body
+    /// reaches for the ground in time (FullBody.Draw).</summary>
+    float AirLeft()
+    {
+        const float step = 1f / 30f;
+        Vector3 p = Position, v = Velocity;
+        float g = takeoff != null ? GameSettings.JumpGravity : GameSettings.Gravity;
+        for (float t = 0f; t < 2f; t += step)
+        {
+            float vy = MathF.Max(v.Y + g * (v.Y < 0f ? GameSettings.FallGravityMultiplier : 1f) * step, GameSettings.MaxFallSpeed);
+            float down = -(v.Y + vy) * 0.5f * step;
+            v.Y = vy;
+            p += new Vector3(v.X * step, 0f, v.Z * step);
+            if (down > 0f && world.Raycast(p + new Vector3(0f, 0.05f, 0f), -Vector3.UnitY, down + 0.05f, out float hit, out _, static c => c.Solid))
+                return t + step * Math.Clamp((hit - 0.05f) / down, 0f, 1f);
+            p.Y -= down;
+        }
+        return 2f;
+    }
+
     public override void Draw3D(float alpha)
     {
         Vector3 feet = RenderPosition(alpha);
@@ -940,7 +1191,8 @@ public sealed partial class Player : Entity
         // Blob shadow straight down, in the air only (it makes jumps easier to judge; on the ground the real shadow
         // is enough and a hard disk looked dated). Soft-edged rings, fading as the drop gets longer.
         Vector3 center = feet + new Vector3(0f, H * 0.5f, 0f);
-        if (State is PlayerState.Airborne or PlayerState.Vaulting && world.Raycast(center, -Vector3.UnitY, 60f, out float groundDist, out _, static c => c.Solid))
+        DrawBlood();
+        if (Body == null && State is PlayerState.Airborne or PlayerState.Vaulting && world.Raycast(center, -Vector3.UnitY, 60f, out float groundDist, out _, static c => c.Solid))
         {
             Vector3 shadowPos = new(center.X, center.Y - groundDist + 0.01f, center.Z);
             float fade = Math.Clamp(1f - (groundDist - H * 0.5f) / 14f, 0.25f, 1f);
@@ -955,19 +1207,43 @@ public sealed partial class Player : Entity
         float animDt = Clock.Frame != animFrame ? Clock.Delta * Juice.TimeScale : 0f;
         animFrame = Clock.Frame;
         rig.Animate(BodyInput(feet), animDt);
+        if (Body != null) rig.SetPose(Body.Pose(alpha));   // fallen to death: exactly where the ragdoll's parts are
         bool rifle = GunLength > 0.45f;
         full = ClipBody;
         heldGun = null; GunUp = null;
         if (animDt > 0f) ClimbClip = "";
-        if (full != null && !IsDead && State is PlayerState.Grounded or PlayerState.Airborne)
+        if (full != null && !IsDead && CutscenePose is { } cp && full.Has(cp.Clip))
         {
+            // a cutscene's pose (lying on the sofa): the clip at cp.T, its first frame's hips over cp.At, its ground there
+            var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, cp.Yaw);
+            Vector3 h = full.HipsAt(cp.Clip, 0f);
+            Vector3 root = cp.At - Vector3.Transform(new Vector3(h.X, 0f, h.Z), turn);
+            bool rolled = MathF.Abs(cp.Roll) > 0.01f;
+            if (rolled)
+            {   // turned round his length (his facing), about his hips
+                Vector3 pivot = cp.At + new Vector3(0f, 0.15f, 0f), axis = Vector3.Transform(Vector3.UnitZ, turn);
+                Rlgl.PushMatrix();
+                Rlgl.Translatef(pivot.X, pivot.Y, pivot.Z);
+                Rlgl.Rotatef(cp.Roll, axis.X, axis.Y, axis.Z);
+                Rlgl.Translatef(-pivot.X, -pivot.Y, -pivot.Z);
+            }
+            full.EyesShut = cp.Clip == "sleep";   // (no lids: FullBody.ShutEyes)
+            full.DrawAt(root, cp.Yaw, cp.Clip, cp.T, cp.Loop, animDt, Color.White, GameSettings.CharacterRim);
+            full.EyesShut = false;
+            if (rolled) Rlgl.PopMatrix();
+        }
+        else if (full != null && !IsDead && ScriptedClip is { } sc && full.Has(sc.Clip))
+            full.DrawAt(sc.Feet, sc.Yaw, sc.Clip, sc.T, sc.Loop, animDt, Color.White, GameSettings.CharacterRim);
+        else if (full != null && !IsDead && (State is PlayerState.Grounded or PlayerState.Airborne || VaultRunningUp))
+        {   // (a vault's run-up runs on the ground clips, into the hop's mocap)
             Vector3 aim = Vector3.Normalize(AimDir);
             // A leap between holds: drawn as near the wall as the hangs at both ends are (no lurch out and back in).
             if (leapHold is Hold lh && leapTotal > 0f)
                 feet -= Vector3.Lerp(ledgeNormal, lh.N, MathUtil.SmoothStep(leapT / leapTotal)) * HangInset(full);
-            full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded, animDt,
-                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, steps: CoverSideStep ?? AimStep,
-                      upper: Leaping ? "ledge_hang" : null);   // a leap between holds: the arms stay up for the next hold
+            full.Draw(feet, facingYaw, Velocity, State == PlayerState.Grounded || VaultRunningUp, animDt,
+                      GunOut ? aim : null, rifle ? "rifle_aim" : "pistol_aim", GunCycle, steps: CoverSideStep ?? (Crouched ? null : AimStep), crouched: Crouched,
+                      upper: Leaping ? "ledge_hang" : null,   // a leap between holds: the arms stay up for the next hold
+                      reload: ReloadShare, airLeft: State == PlayerState.Airborne ? AirLeft() : 0f);
             if (GunOut) { heldGun = full.HeldGun; GunUp = full.HeldUp; }   // in his hands where the grip fit holds it
         }
         else if (full != null && !IsDead && DrawClimb(full, feet, animDt)) { }   // hanging, the pull-up, ladders, pipes: the climbing mocap
@@ -984,6 +1260,7 @@ public sealed partial class Player : Entity
     public string BodyModel = "explorer_full";
     string fullBodyOf = "explorer_full";
     FullBody? fullBody, full;   // the full-skeleton body; full: when it drew the player this frame (GameSettings.FullSkeleton)
+    internal FullBody? DrawnBody => full;
 
     /// <summary>The full-skeleton body's clips, for play code as well as drawing: the climb-up, wall climbs, ladders, the
     /// clamber, cover steps and aim steps all move as their clips do. Loaded here, never only by drawing: with drawing off
@@ -1001,6 +1278,7 @@ public sealed partial class Player : Entity
 
     /// <summary>Set by PlayerShooting: the gun is out, and how long it is (pistol short, rifle long).</summary>
     public bool GunOut;
+    public float ReloadShare = -1f;   // how far through a reload (0..1), -1 when not reloading (PlayerShooting sets it)
     public float GunLength = 0.3f;
 
     /// <summary>What the body should do this frame. The rig works out the pose from this.</summary>
@@ -1044,7 +1322,7 @@ public sealed partial class Player : Entity
             c.WallNormal = ledgeNormal;
             c.OnLip = Ledge?.LedgeNormal != Vector3.Zero;
             c.Shimmy = shimmyVelocity;
-            c.ClimbT = Math.Clamp(climbTimer / climbDuration, 0f, 1f);
+            c.ClimbT = ClimbPhase;
             c.ClimbEnd = climbEnd;
         }
 

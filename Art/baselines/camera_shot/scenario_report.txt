@@ -1,0 +1,36 @@
+Scenario camera_shot.txt
+
+    31    0.517s  line 4   level camera_zone.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   at -12 0 -6                        player at -12.00 0.00 -6.00, Airborne
+    32    0.533s  line 6   face 0 1                           player at -12.00 0.00 -6.00, Grounded
+    32    0.533s  line 7   camera 0                           player at -12.00 0.00 -6.00, Grounded
+    52    0.867s  line 8   camera free                        player at -12.00 0.00 -6.00, Grounded
+    52    0.867s  line 9   wait 0.5                           player at -12.00 0.00 -6.00, Grounded
+    82    1.367s  line 10  PASS event.camera_shot == 0        player at -12.00 0.00 -6.00, Grounded
+    82    1.367s  line 11  record reveal every 6: cropped round the player (345x431 px) player at -12.00 0.00 -6.00, Grounded
+    82    1.367s  line 12  hold forward                       player at -12.00 0.00 -6.00, Grounded
+   135    2.250s  line 13  PASS waituntil event.camera_shot == 1: 52 frames player at -12.00 0.00 -1.81, Grounded
+   135    2.250s  line 14  PASS camera.ShotLeft > 1           player at -12.00 0.00 -1.81, Grounded
+   135    2.250s  line 15  wait 0.6                           player at -12.00 0.00 -1.81, Grounded
+   171    2.850s  line 16  PASS player.State == Grounded      player at -9.25 0.00 0.17, Grounded
+   171    2.850s  line 17  get player.Position = (-9.255 0.001 0.173) player at -9.25 0.00 0.17, Grounded
+   171    2.850s  line 18  PASS player.Position.Z > -1        player at -9.25 0.00 0.17, Grounded
+   171    2.850s  line 19  release all                        player at -9.25 0.00 0.17, Grounded
+   171    2.850s  line 20  wait 0.8                           player at -9.25 0.00 0.17, Grounded
+   219    3.650s  line 21  stop reveal                        player at -7.93 0.00 0.39, Grounded
+       strip reveal.png: 3 rows x 8, worst one-frame flash -1.0
+   219    3.650s  line 22  shot facing_post                   player at -7.93 0.00 0.39, Grounded
+   219    3.650s  line 23  wait 0.3                           player at -7.93 0.00 0.39, Grounded
+   237    3.950s  line 24  get camera.Yaw = -1.5001           player at -7.93 0.00 0.39, Grounded
+   237    3.950s  line 25  PASS camera.Yaw > -1.9             player at -7.93 0.00 0.39, Grounded
+   237    3.950s  line 26  PASS camera.Yaw < -1.2             player at -7.93 0.00 0.39, Grounded
+   237    3.950s  line 27  PASS camera.ShotLeft == 0          player at -7.93 0.00 0.39, Grounded
+   237    3.950s  line 29  at -12 0 -6                        player at -12.00 0.00 -6.00, Airborne
+   238    3.967s  line 30  wait 0.3                           player at -12.00 0.00 -6.00, Grounded
+   256    4.267s  line 31  hold forward                       player at -12.00 0.00 -6.00, Grounded
+   257    4.283s  line 32  wait 1.5                           player at -12.00 0.00 -6.00, Grounded
+   347    5.783s  line 33  release all                        player at -3.98 0.00 -6.57, Grounded
+   347    5.783s  line 34  PASS event.camera_shot == 1        player at -3.98 0.00 -6.57, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

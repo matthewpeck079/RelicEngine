@@ -1,0 +1,39 @@
+Scenario options_menu.txt
+
+    31    0.517s  line 4   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   PASS settings.MouseSensitivity < 0.0026 player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 7   press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    62    1.033s  line 8   PASS game.Paused == true           player at 0.00 0.00 0.00, Grounded
+    62    1.033s  line 9   press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    63    1.050s  line 10  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    64    1.067s  line 11  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    65    1.083s  line 12  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    66    1.100s  line 13  PASS game.showOptions == true      player at 0.00 0.00 0.00, Grounded
+    66    1.100s  line 14  shot options_page                  player at 0.00 0.00 0.00, Grounded
+    66    1.100s  line 16  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    67    1.117s  line 17  PASS settings.MouseSensitivity > 0.0026 player at 0.00 0.00 0.00, Grounded
+    67    1.117s  line 19  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    68    1.133s  line 20  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    69    1.150s  line 21  press MoveLeft                     player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 22  press MoveLeft                     player at 0.00 0.00 0.00, Grounded
+    71    1.183s  line 23  PASS settings.CameraFov == 55      player at 0.00 0.00 0.00, Grounded
+    71    1.183s  line 25  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    72    1.200s  line 26  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 27  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    74    1.233s  line 28  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    75    1.250s  line 29  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    76    1.267s  line 30  PASS settings.Subtitles == false   player at 0.00 0.00 0.00, Grounded
+    76    1.267s  line 31  shot options_changed               player at 0.00 0.00 0.00, Grounded
+    76    1.267s  line 33  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    77    1.283s  line 34  PASS game.showOptions == false     player at 0.00 0.00 0.00, Grounded
+    77    1.283s  line 35  PASS game.Paused == true           player at 0.00 0.00 0.00, Grounded
+    77    1.283s  line 36  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    78    1.300s  line 37  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+    90    1.500s  line 38  PASS game.Paused == false          player at 0.00 0.00 0.00, Grounded
+    90    1.500s  line 39  PASS settings.MouseSensitivity > 0.0026 player at 0.00 0.00 0.00, Grounded
+    90    1.500s  line 40  PASS camera.MouseSensitivity > 0.0026 player at 0.00 0.00 0.00, Grounded
+    90    1.500s  line 41  PASS settings.Subtitles == false   player at 0.00 0.00 0.00, Grounded
+
+Expectations: 12 passed, 0 failed.
+Done.

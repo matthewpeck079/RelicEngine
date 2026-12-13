@@ -10,8 +10,10 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 
-if (-not $NoBuild) {
-    dotnet build RelicEngine.csproj -nologo -v q | Select-String " error |Build succeeded" | Select-Object -First 5
+# The game is built into bin\Scenarios (like Art\scenarios.ps1), so a running game or the live window never blocks it.
+$exe = Join-Path (Get-Location) "bin\Scenarios\RelicEngine.exe"
+if (-not $NoBuild -or -not (Test-Path $exe)) {
+    dotnet build RelicEngine.csproj -nologo -v q "-p:OutDir=$(Split-Path $exe)\" | Select-String " error |Build succeeded" | Select-Object -First 5
     if ($LASTEXITCODE -ne 0) { throw "build failed" }
 }
 
@@ -20,7 +22,7 @@ foreach ($level in Get-ChildItem Content\Levels\*.json | Where-Object { $_.Name 
     foreach ($seed in 1..$Seeds) {
         $out = "Art\shots\$(if ($FlowBot) { 'flowbot' } else { 'fuzz' })_$($level.BaseName)_$seed"
         $extra = @(); if ($FlowBot) { $extra += "--flowbot" }
-        dotnet run --project RelicEngine.csproj --no-build -- --fuzz $level.Name --seed $seed --seconds $Seconds --out $out @extra 2>&1 | Out-Null
+        & $exe --fuzz $level.Name --seed $seed --seconds $Seconds --out $out @extra 2>&1 | Out-Null
         $code = $LASTEXITCODE
         $result = (Get-Content "$out\fuzz_report.txt" -ErrorAction SilentlyContinue | Select-Object -Index 2)
         if ($code -eq 0) {

@@ -1,0 +1,73 @@
+# Comfort rows at the end of the Options page (Game/Prefs.cs): Screen shake, Damage flash, Under-fire darkening,
+# Vignette, Film grain. Set from the menu (Up from the first row wraps to the last), each clamps at 0, and with
+# Screen shake at 0 a shot adds no shake (Juice.Shake returns before counting); back at 1 it does.
+level test_level.json
+at -108 0.05 -8
+face -1 0                                  # away from the guards: nothing gets hit
+camera 0
+waituntil player.State == Grounded 2
+press weapon1
+wait 0.3
+press ReleaseMouse
+press MoveBack
+press MoveBack
+press MoveBack
+press Confirm
+expect game.showOptions == true
+# up from row 0 wraps to the last row: film grain, down to 0 and one more (clamps)
+press MoveForward
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+expect settings.FilmGrain == 0
+# vignette: two steps down
+press MoveForward
+press MoveLeft
+press MoveLeft
+expect settings.VignetteStrength ~ 0.2 0.001        # (0.3 by default since the user found 0.85 a black circle)
+# under-fire darkening: past 0, clamps
+press MoveForward
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+expect settings.SuppressVignette == 0
+# damage flash: one step down
+press MoveForward
+press MoveLeft
+expect settings.HurtFlash ~ 0.75 0.001
+# screen shake: four steps to 0, a fifth clamps
+press MoveForward
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+press MoveLeft
+expect settings.ScreenShake == 0
+shot options_comfort
+press ReleaseMouse
+press ReleaseMouse
+wait 0.2
+expect game.Paused == false
+# shake off: a shot adds none
+expect juice.Shakes == 0
+press fire
+wait 0.05
+expect event.fired == 1
+expect juice.Shakes == 0
+# back on: the next shot shakes
+set ScreenShake 1
+wait 0.4
+press fire
+wait 0.05
+expect event.fired == 2
+expect juice.Shakes == 1
+release all

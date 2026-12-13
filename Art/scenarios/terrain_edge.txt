@@ -1,0 +1,34 @@
+# No standing on air where the dunes drop to the street's pad (east of the tower, x -3.6 z 77.8): the pad eased into the
+# dunes over 1 m, under one terrain column (1.44 m), so a dune column 2.8 m high stood right beside the street, and its
+# whole box topped at that height stood 1.4 m over the drawn slope. Now the street's and the block's pads ease over 5 m
+# (Art/port_prologue_edits.py), and steep columns round the pads collide as 3 x 3 boxes following the drawn slope
+# (Art/port_roblox_level.py terrain()).
+level prologue.json
+wait 1
+# the street's end, where the box was 3.71 m: the drawn ground is the street's now
+at -3.6 6 76.5
+waitfor grounded 3
+get player.Position
+expect player.Position.Y < 1.5
+face 0 -1
+camera 60 0.4 7
+wait 0.6
+shot street_end
+# where the dune column stood: the dune eases down to the street instead
+at -3.6 6 77.76
+waitfor grounded 3
+get player.Position
+expect player.Position.Y < 1.7
+shot old_spot
+# further up the eased dune, then walk down onto the street: no ledge of air
+at -3.6 8 81.5
+waitfor grounded 3
+get player.Position
+face 0 -1
+camera 0 0.3 4
+hold forward
+wait 1.6
+release all
+waitfor grounded 2
+expect player.Position.Y < 1.3
+shot walked_down

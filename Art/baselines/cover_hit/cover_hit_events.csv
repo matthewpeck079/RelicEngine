@@ -1,0 +1,7 @@
+frame,time,source,kind,detail
+31,0.517,Player#2,state,"Grounded -> Airborne at -70.50 0.05 -8.30"
+35,0.583,Player#2,state,"Airborne -> Grounded at -70.50 0.00 -8.30"
+65,1.083,Player#2,cover,"in at -71.15 -8.30"
+196,3.267,Enemy#17,suppress,"pinning you in cover"
+197,3.283,Enemy#17,shot,"suppressing"
+197,3.283,Enemy#17,cover_hit,"suppressing"

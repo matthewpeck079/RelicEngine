@@ -1,0 +1,36 @@
+# The north flat behind the shut door across the corridor from yours (Art/build_city.py big_flat): the start flat
+# mirrored across the party wall. Open its door, walk in through its hall to the edge of its living room, look round.
+# (Stepping on into the living room sets off the rocket: north_flat_rocket.txt. Nothing here touches its zone.)
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+expect use.PromptKey == open_the_door
+shot door_shut
+press interact
+wait 0.8
+expect use.SwungDoors == 1
+shot door_open
+hold forward
+waituntil player.Position.X > -14.6 3
+release all
+wait 0.3
+expect player.Position.X > -14.8               # through the doorway and its hall (he slides ~1.2 m after letting go)
+expect player.Position.X < -12.4               # short of the rocket's zone (x -12.15)
+expect player.Position.Z > 72.1
+expect player.Position.Z < 81.6
+expect game.TestCrumbling.NorthRocket == none
+shot walked_in
+# Its living room, as you stand in yours: facing its balcony, then round to its sofas and TV.
+at -9.75 21.77 78.0
+face 1 -0.4
+camera 0
+wait 0.6
+shot living_balcony
+face -0.3 1
+camera 0
+wait 0.6
+shot living_sofas
+expect game.TestCrumbling.NorthRocket == none

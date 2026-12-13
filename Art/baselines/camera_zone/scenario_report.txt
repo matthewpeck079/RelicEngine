@@ -1,0 +1,43 @@
+Scenario camera_zone.txt
+
+    31    0.517s  line 4   level camera_zone.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 1                             player at 0.00 0.00 0.00, Grounded
+    91    1.517s  line 6   PASS player.State == Grounded      player at 0.00 0.00 0.00, Grounded
+    91    1.517s  line 7   PASS camera.ZoneBlend < 0.01       player at 0.00 0.00 0.00, Grounded
+    91    1.517s  line 8   PASS camera.CurrentDistance > 3    player at 0.00 0.00 0.00, Grounded
+    91    1.517s  line 9   face 0 1                           player at 0.00 0.00 0.00, Grounded
+    91    1.517s  line 10  camera 0                           player at 0.00 0.00 0.00, Grounded
+   111    1.850s  line 11  camera free                        player at 0.00 0.00 0.00, Grounded
+   111    1.850s  line 12  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+   141    2.350s  line 13  record walk_in every 6: cropped round the player (345x431 px) player at 0.00 0.00 0.00, Grounded
+   141    2.350s  line 14  hold forward                       player at 0.00 0.00 0.00, Grounded
+   262    4.367s  line 15  PASS waituntil player.Position.Z > 11: 120 frames player at -0.00 0.00 11.07, Grounded
+   262    4.367s  line 16  release all                        player at -0.00 0.00 11.07, Grounded
+   262    4.367s  line 17  wait 1.5                           player at -0.00 0.00 11.07, Grounded
+   352    5.867s  line 18  stop walk_in                       player at -0.00 0.00 12.41, Grounded
+       strip walk_in.png: 5 rows x 8, worst one-frame flash -0.1
+   352    5.867s  line 19  shot tight                         player at -0.00 0.00 12.41, Grounded
+   352    5.867s  line 20  PASS camera.ZoneBlend > 0.9        player at -0.00 0.00 12.41, Grounded
+   352    5.867s  line 21  PASS camera.CurrentDistance < 2.5  player at -0.00 0.00 12.41, Grounded
+   352    5.867s  line 22  PASS camera.ZoneHeight < 0         player at -0.00 0.00 12.41, Grounded
+   352    5.867s  line 24  face 0 -1                          player at -0.00 0.00 12.41, Grounded
+   352    5.867s  line 25  camera 0                           player at -0.00 0.00 12.41, Grounded
+   372    6.200s  line 26  camera free                        player at -0.00 0.00 12.41, Grounded
+   372    6.200s  line 27  wait 0.3                           player at -0.00 0.00 12.41, Grounded
+   390    6.500s  line 28  hold forward                       player at -0.00 0.00 12.41, Grounded
+   485    8.083s  line 29  PASS waituntil player.Position.Z < 4: 94 frames player at -0.00 0.00 3.97, Grounded
+   485    8.083s  line 30  release all                        player at -0.00 0.00 3.97, Grounded
+   485    8.083s  line 31  wait 2                             player at -0.00 0.00 3.97, Grounded
+   605   10.083s  line 32  PASS camera.ZoneBlend < 0.1        player at -0.00 0.00 2.63, Grounded
+   605   10.083s  line 33  PASS camera.CurrentDistance > 3    player at -0.00 0.00 2.63, Grounded
+   605   10.083s  line 35  at 0 0 -12                         player at 0.00 0.00 -12.00, Airborne
+   606   10.100s  line 36  face 0 1                           player at 0.00 0.00 -12.00, Grounded
+   606   10.100s  line 37  camera 0                           player at 0.00 0.00 -12.00, Grounded
+   626   10.433s  line 38  camera free                        player at 0.00 0.00 -12.00, Grounded
+   626   10.433s  line 39  wait 1                             player at 0.00 0.00 -12.00, Grounded
+   686   11.433s  line 40  shot wide                          player at 0.00 0.00 -12.00, Grounded
+   686   11.433s  line 41  PASS camera.ZoneBlend > 0.9        player at 0.00 0.00 -12.00, Grounded
+   686   11.433s  line 42  PASS camera.CurrentDistance > 4.5  player at 0.00 0.00 -12.00, Grounded
+
+Expectations: 12 passed, 0 failed.
+Done.

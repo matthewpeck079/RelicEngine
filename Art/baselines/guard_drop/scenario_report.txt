@@ -1,0 +1,37 @@
+Scenario guard_drop.txt
+
+    31    0.517s  line 3   level guard_drop.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 5   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   press weapon1                      player at 0.00 0.00 0.00, Grounded
+    52    0.867s  line 7   wait 0.3                           player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 8   PASS count.AmmoPickup == 0         player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 9   PASS game.shooting.Reserve == 64   player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 11  at 0 0.05 6                        player at 0.00 0.05 6.00, Airborne
+    71    1.183s  line 12  wait 0.2                           player at 0.00 0.05 6.00, Airborne
+    83    1.383s  line 13  camera free                        player at 0.00 0.00 6.00, Grounded
+    83    1.383s  line 14  hold aim                           player at 0.00 0.00 6.00, Grounded
+    84    1.400s  line 15  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   123    2.050s  line 16  look at 0 1.2 14: 9 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   123    2.050s  line 17  press fire                         player at 0.00 0.00 6.00, Grounded
+   124    2.067s  line 18  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   145    2.417s  line 19  press fire                         player at 0.00 0.00 6.00, Grounded
+   146    2.433s  line 20  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   167    2.783s  line 21  press fire                         player at 0.00 0.00 6.00, Grounded
+   168    2.800s  line 22  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   189    3.150s  line 23  release all                        player at 0.00 0.00 6.00, Grounded
+   189    3.150s  line 24  wait 0.3                           player at 0.00 0.00 6.00, Grounded
+   207    3.450s  line 25  PASS event.killed == 1             player at 0.00 0.00 6.00, Grounded
+   207    3.450s  line 26  PASS event.dropped == 1            player at 0.00 0.00 6.00, Grounded
+   207    3.450s  line 27  PASS count.AmmoPickup == 1         player at 0.00 0.00 6.00, Grounded
+   207    3.450s  line 28  shot dropped                       player at 0.00 0.00 6.00, Grounded
+   207    3.450s  line 30  camera 0                           player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 31  hold forward                       player at 0.00 0.00 6.00, Grounded
+   319    5.317s  line 32  PASS waituntil count.AmmoPickup == 0: 91 frames player at 0.72 0.00 14.11, Grounded
+   319    5.317s  line 33  release all                        player at 0.72 0.00 14.11, Grounded
+   319    5.317s  line 34  wait 0.3                           player at 0.72 0.00 14.11, Grounded
+   337    5.617s  line 35  PASS game.shooting.Reserve == 80   player at 0.82 0.00 15.30, Grounded
+   337    5.617s  line 36  PASS sound.ammo == 1               player at 0.82 0.00 15.30, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

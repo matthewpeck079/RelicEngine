@@ -1,0 +1,36 @@
+launcher
+# The post-processing look (Game/PostProcess.cs) on four views: the intro close-up (a cutscene: depth of field on him),
+# the flat, the street (bright sun) and the RPG blast in the next-door flat. Background runs keep the old look unless
+# PostInTests is set, so this one opts in.
+set PostInTests true
+wait 1.2
+press confirm
+waituntil scene.type == GameScene 3
+expect game.TestStory.Cutscene == Pro_Intro
+wait 4.4
+shot intro_close
+waituntil game.TestStory.Cutscene == none 12
+wait 1.5
+at -9.75 21.77 67.6
+face 0 -1
+camera 0 0.15 3
+wait 1.5
+shot flat
+at 14 2 86
+face -1 -0.75
+waitfor grounded 5
+camera 0 -0.2 5
+wait 1.5
+shot street
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == blast 3
+wait 0.05
+shot rpg_blast

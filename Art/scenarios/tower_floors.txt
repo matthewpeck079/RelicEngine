@@ -1,0 +1,68 @@
+# The start block's storeys 2 and 3 (build_city.py tower_floors): off the stairs onto each corridor, along it, and
+# into storey 2's open south flat; storey 0's landing. Walks every way in, with pictures.
+level prologue.json
+wait 1
+# storey 3: the landing, through the doorway, along the corridor both ways
+at -20.15 17.6 72.0
+face 1 0
+waitfor grounded 2
+camera free
+walkto -18.46 70.95 4
+expect walk.Reached == true
+expect player.Position.Y ~ 17.55 0.1
+camera 0 0.15 3
+face 0 -1
+wait 0.5
+shot s3_corridor_south
+face 0 1
+camera 0 0.15 3
+wait 0.5
+shot s3_corridor_north
+camera free
+walkto -18.46 78.0 6
+expect walk.Reached == true
+walkto -18.46 65.0 8
+expect walk.Reached == true
+# storey 2: the corridor, in through the south flat's open door, round its room and into the back room
+at -20.15 13.4 72.0
+face 1 0
+waitfor grounded 2
+camera free
+walkto -18.46 70.95 4
+expect walk.Reached == true
+camera 0 0.15 3
+face 0 -1
+wait 0.5
+shot s2_corridor
+camera free
+walkto -18.46 68.4 4
+walkto -16.6 68.4 4
+walkto -14.0 68.4 4
+expect walk.Reached == true
+expect player.Position.Y ~ 13.35 0.1
+walkto -11.0 67.0 5
+expect walk.Reached == true
+camera 0 0.2 3.5
+face 1 0
+wait 0.5
+shot s2_flat_room
+face -1 -0.3
+camera 0 0.2 3.5
+wait 0.5
+shot s2_flat_kitchen
+camera free
+walkto -12.5 64.9 5
+walkto -14.85 64.9 4
+expect walk.Reached == true
+camera 0 0.25 2.5
+face 0 -1
+wait 0.5
+shot s2_back_room
+# storey 0's landing, its shut door
+at -20.15 5.0 72.0
+face 1 0
+waitfor grounded 2
+camera 0 0.2 2.5
+wait 0.5
+shot s0_landing
+expect player.IsDead == false

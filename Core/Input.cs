@@ -89,6 +89,11 @@ public static class Input
 
     public static void BindMouse(string action, params MouseButton[] buttons) => mouseBindings[action] = buttons;
 
+    /// <summary>The first key bound to an action, as a prompt shows it ("E", "CAPS LOCK"); "?" when unbound.</summary>
+    public static string KeyName(string action) => bindings.TryGetValue(action, out var keys) && keys.Length > 0
+        ? keys[0] switch { KeyboardKey.LeftControl => "CTRL", KeyboardKey.CapsLock => "CAPS LOCK", KeyboardKey.Tab => "TAB", var k => k.ToString().ToUpperInvariant() }
+        : "?";
+
     /// <summary>Actions this says are blocked read as not held and not pressed (a cutscene has the controls).</summary>
     public static Predicate<string>? Blocked;
 

@@ -1,0 +1,55 @@
+# Indoors he walks (Player.UpdateIndoors, IndoorWalkSpeed / IndoorRunSpeed): in Rook's flat the normal pace is a walk
+# and Shift a light jog, no sprint (the user: "rook isnt so fast for the flat"); out in the street the jog and the
+# sprint as before. Measured mid-room, feet checked for skating (the clips' pace matches).
+level prologue.json
+wait 1
+# The flat: from the kitchen end of the living room toward the bedroom door.
+at -12.5 21.77 70.8
+face 0 -1
+camera 0
+wait 0.5
+expect player.Indoors > 0.95
+trace flat_walk
+record flat_walk every 3
+hold forward
+wait 1.4
+get player.Velocity.hlength
+expect player.Velocity.hlength ~ 2.3 0.1
+get player.full.toeSlideRecent
+expect player.full.toeSlideRecent < 0.15            # the walk clip at its own pace (0.05 m/s)
+release all
+wait 0.6
+stop
+at -12.5 21.77 70.8
+face 0 -1
+camera 0
+wait 0.5
+hold forward run
+wait 1.0
+get player.Velocity.hlength
+expect player.Velocity.hlength ~ 4.0 0.2
+expect player.Sprinting == False
+get player.full.toeSlideRecent
+expect player.full.toeSlideRecent < 0.3             # (0.23; the outdoor jog's is 0.29)
+release all
+wait 0.6
+# Out in the street: the jog and the sprint.
+at 4.6 0.95 45.5
+face 0 -1
+camera 0
+waitfor grounded 3
+wait 1.5
+expect player.Indoors < 0.05
+hold forward
+wait 1.5
+get player.Velocity.hlength
+expect player.Velocity.hlength ~ 6.07 0.15
+get player.full.toeSlideRecent
+hold forward run
+wait 1.5
+get player.Velocity.hlength
+expect player.Velocity.hlength ~ 7.8 0.15
+expect player.Sprinting == True
+get player.full.toeSlideRecent
+release all
+wait 0.5

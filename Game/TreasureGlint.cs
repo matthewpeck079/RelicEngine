@@ -105,6 +105,6 @@ public sealed class TreasureGlint : Entity
     {
         if (!playerInRange) return;
 
-        Hud.DrawPrompt("Press E to pick up");
+        Hud.DrawPrompt($"Press {Input.KeyName(GameActions.Interact)} to pick up");
     }
 }

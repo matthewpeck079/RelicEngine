@@ -81,6 +81,8 @@ await call("model_list", {}, has("explorer.glb"));
 await call("model_inspect", { model: "explorer" }, has("skin [0]", "triangles"));
 await call("anim_rig", {}, has("CharacterMotion", "RigBone", "BoneNames"));
 await call("probe_names", {}, has("player.State"));
+const filmSelf = spawnSync(process.execPath, [path.join(here, "film.test.mjs")], { encoding: "utf8" });   // the film tool's PNG reader and GIF writer
+console.log(filmSelf.status === 0 ? (passed++, "PASS  film.test.mjs (PNG in, GIF out)") : (failed++, "FAIL  film.test.mjs\n" + filmSelf.stdout + filmSelf.stderr));
 
 // ---- level_edit on a throwaway copy
 const tmpLevel = path.join(root, "Content/Levels/mcp_selftest.json");
@@ -238,6 +240,12 @@ if (!quick) {
   await call("scenario", { script: "x", save_as: "mcp_selftest" }, has("overwrite"), { expectError: true });
   await call("scenario", { name: "mcp_selftest" }, has("Same as the baseline"));
   for (const p of ["Art/scenarios/mcp_selftest.txt", "Art/baselines/mcp_selftest", "Art/shots/mcp_selftest", "Art/shots/mcp_inline"]) fs.rmSync(path.join(root, p), { recursive: true, force: true });
+  // film: a column per "record <take> ... frames" line in one GIF; background runs are replays, so filming again gives the same bytes
+  const gif = path.join(root, "Art/shots/film_frames/film.gif");
+  await call("film", { name: "film_frames" }, (t) => (/film\.gif: \d+x\d+, 10 frames at 0\.05 s/.test(t) && t.includes("columns: side (10), behind (10)") && fs.readFileSync(gif).subarray(0, 6).toString() === "GIF89a") || "no 10-frame GIF with side and behind columns");
+  const filmed = fs.readFileSync(gif);
+  await call("film", { name: "film_frames" }, () => Buffer.compare(filmed, fs.readFileSync(gif)) === 0 || "filming again gave different bytes");
+  await call("film", { script: "level test_level.json\nat spawn\nrecord plain every 3\nwait 0.1\nstop\n" }, has("nothing to film"), { expectError: true });
   await call("bot", { level: "test_level", seconds: 5 }, has("exit 0"));
   await call("unit_tests", {}, has("Passed!"));
   // the game may be changing while this runs (its look, its camera), so "same" and "CHANGED" are both fine: it has to run and say which
@@ -294,6 +302,8 @@ if (!quick) {
   await call("sound_synth", { name: "mcp_selftest_chime", recipe }, has("mcp_selftest_chime_0.wav", "mcp_selftest_chime_1.wav", "peak -1.9 dB"));
   await call("sound_synth", { name: "mcp_selftest_bad", recipe: { layers: [{ osc: "kazoo" }] } }, has("unknown osc"), { expectError: true });
   await call("sound_analyze", { file: "Art/shots/sound_lab/mcp_selftest_chime_0.wav" }, has("brightness", "0.3s"));
+  // loudness meter (BS.1770): a full-scale 997 Hz sine is -3.0 LUFS, true peak 0 dBTP
+  await call("sound_synth", { name: "mcp_selftest_997", recipe: { length: 3, layers: [{ osc: "sine", freq: 997, amp: 1 }] } }, has("loudness -3 LUFS"));
   // the lab resamples (sound_install always writes 44.1 kHz): a 48 kHz tone keeps its length and level
   await call("sound_synth", { name: "mcp_selftest_48k", recipe: { rate: 48000, length: 0.5, layers: [{ osc: "sine", freq: 1000, env: { a: 0.01, d: 0.01, s: 1, r: 0.01 } }], fx: [{ type: "normalize", peak: 0.5 }] } }, has("48000 Hz"));
   require_spawn(path.join(root, "Tools/SoundLab/bin/Debug/net8.0/SoundLab.exe"),

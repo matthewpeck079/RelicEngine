@@ -1,11 +1,11 @@
 Scenario climb_clips_towers.txt
 
-    31    0.517s  line 3   level prologue.json (already open) player at -8.75 19.35 68.40, Grounded
+    31    0.517s  line 3   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
     31    0.517s  line 6   at -25.5 0.3 23.1                  player at -25.50 0.30 23.10, Airborne
     32    0.533s  line 7   face 0 1                           player at -25.50 0.30 23.10, Airborne
     32    0.533s  line 8   camera 0 0.25                      player at -25.50 0.30 23.10, Airborne
     52    0.867s  line 9   wait 0.5                           player at -25.50 0.22 23.13, Grounded
-    82    1.367s  line 10  record hollow_behind every 8: cropped round the player (303x379 px) player at -25.50 0.22 23.13, Grounded
+    82    1.367s  line 10  record hollow_behind every 8: cropped round the player (303x378 px) player at -25.50 0.22 23.13, Grounded
     82    1.367s  line 11  hold forward                       player at -25.50 0.22 23.13, Grounded
     83    1.383s  line 12  press jump                         player at -25.50 0.22 23.14, Grounded
     95    1.583s  line 13  waitfor Hanging: 11 frames         player at -25.50 1.14 23.87, Hanging
@@ -16,7 +16,7 @@ Scenario climb_clips_towers.txt
    549    9.150s  line 18  release all                        player at -25.50 7.80 24.68, Grounded
    549    9.150s  line 19  wait 0.3                           player at -25.50 7.80 24.68, Grounded
    567    9.450s  line 20  stop hollow_behind                 player at -25.50 7.80 24.68, Grounded
-       strip hollow_behind.png: 8 rows x 8, worst one-frame flash -1.3
+       strip hollow_behind.png: 8 rows x 8, worst one-frame flash 0.4
    567    9.450s  line 21  PASS player.Position.Y ~ 7.8       player at -25.50 7.80 24.68, Grounded
 
 Expectations: 5 passed, 0 failed.

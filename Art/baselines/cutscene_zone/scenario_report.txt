@@ -1,0 +1,26 @@
+Scenario cutscene_zone.txt
+
+    31    0.517s  line 3   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 5   PASS game.TestStory.Cutscene == none player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   at -6 0.05 -5                      player at -6.00 0.05 -5.00, Airborne
+    62    1.033s  line 7   wait 0.3                           player at -6.00 0.05 -5.00, Airborne
+    80    1.333s  line 8   PASS game.TestStory.Cutscene == Pro_Station player at -6.00 0.00 -5.00, Grounded
+    80    1.333s  line 9   wait 1.5                           player at -6.00 0.00 -5.00, Grounded
+   170    2.833s  line 10  shot station_vista                 player at -6.00 0.00 -5.00, Grounded
+   170    2.833s  line 11  PASS hud.Subtitle.Length > 0       player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 12  PASS waituntil game.TestStory.Cutscene == none: 282 frames player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 13  PASS player.Position.X ~ -6        player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 15  face 1 0                           player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 16  camera 0                           player at -6.00 0.00 -5.00, Grounded
+   472    7.867s  line 17  hold forward                       player at -6.00 0.00 -5.00, Grounded
+   473    7.883s  line 18  wait 1                             player at -6.00 0.00 -5.00, Grounded
+   533    8.883s  line 19  release all                        player at -1.00 0.00 -5.00, Grounded
+   533    8.883s  line 20  PASS player.Position.X > -4.5      player at -1.00 0.00 -5.00, Grounded
+   533    8.883s  line 22  at -6 0.05 -5                      player at -6.00 0.05 -5.00, Airborne
+   534    8.900s  line 23  wait 0.5                           player at -6.00 0.05 -5.00, Airborne
+   564    9.400s  line 24  PASS game.TestStory.Cutscene == none player at -6.00 0.00 -5.00, Grounded
+   564    9.400s  line 25  events cutscene_zone: 12 (4 state, 3 log, 2 line, 1 triggered, 1 cutscene, 1 cutscene ended) player at -6.00 0.00 -5.00, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

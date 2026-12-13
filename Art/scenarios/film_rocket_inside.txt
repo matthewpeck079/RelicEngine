@@ -1,0 +1,16 @@
+# Film take (mcp film): the north flat's rocket from inside, through the fall.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+record inside every 3 full frames
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil player.Position.Y < 10 8
+wait 1.2
+stop

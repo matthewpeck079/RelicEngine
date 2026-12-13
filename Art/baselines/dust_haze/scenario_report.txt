@@ -1,0 +1,77 @@
+Scenario dust_haze.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   PASS game.TestCrumbling.DustHaze == 0 player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 9   at 16 2 100                        player at 16.00 2.00 100.00, Airborne
+   112    1.867s  line 10  waitfor Grounded: 20 frames        player at 16.00 0.22 100.00, Grounded
+   112    1.867s  line 11  face -0.73 -0.68                   player at 16.00 0.22 100.00, Grounded
+   112    1.867s  line 12  camera 0 0.1 5                     player at 16.00 0.22 100.00, Grounded
+   132    2.200s  line 13  wait 0.6                           player at 16.00 0.22 100.00, Grounded
+   168    2.800s  line 14  shot before_street                 player at 16.00 0.22 100.00, Grounded
+   168    2.800s  line 15  at -9.75 9.2 78                    player at -9.75 9.20 78.00, Airborne
+   169    2.817s  line 16  face 0 1                           player at -9.75 9.20 78.00, Airborne
+   169    2.817s  line 17  camera 0 0.05 2.5                  player at -9.75 9.20 78.00, Airborne
+   189    3.150s  line 18  wait 0.6                           player at -9.75 9.15 78.00, Grounded
+   225    3.750s  line 19  shot before_inside                 player at -9.75 9.15 78.00, Grounded
+   225    3.750s  line 21  at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+   226    3.767s  line 22  face 1 0                           player at -17.95 21.77 75.60, Airborne
+   226    3.767s  line 23  camera 0 0.105 3.21                player at -17.95 21.77 75.60, Airborne
+   246    4.100s  line 24  camera free                        player at -17.95 21.75 75.60, Grounded
+   246    4.100s  line 25  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   276    4.600s  line 26  press interact                     player at -17.95 21.75 75.60, Grounded
+   277    4.617s  line 27  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   325    5.417s  line 28  hold forward                       player at -17.95 21.75 75.60, Grounded
+   637   10.617s  line 29  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   637   10.617s  line 30  release all                        player at -11.39 21.75 75.60, Grounded
+   725   12.083s  line 31  PASS waituntil game.TestCrumbling.NorthRocket == blast: 88 frames player at -11.39 21.75 75.60, Grounded
+   725   12.083s  line 32  PASS game.TestCrumbling.DustHaze < 0.2 player at -11.39 21.75 75.60, Grounded
+  1011   16.850s  line 33  PASS waituntil game.TestCrumbling.NorthRocket == settled: 286 frames player at -11.39 9.15 75.60, Grounded
+  1128   18.800s  line 34  PASS waituntil game.TestCrumbling.Knock == none: 117 frames player at -11.77 9.15 75.69, Airborne
+  1128   18.800s  line 35  wait 30                            player at -11.77 9.15 75.69, Airborne
+  2928   48.800s  line 37  PASS game.TestCrumbling.DustHaze == 1 player at -11.77 9.15 75.69, Grounded
+  2928   48.800s  line 38  at 16 2 100                        player at 16.00 2.00 100.00, Airborne
+  2949   49.150s  line 39  waitfor Grounded: 20 frames        player at 16.00 0.22 100.00, Grounded
+  2949   49.150s  line 40  face -0.73 -0.68                   player at 16.00 0.22 100.00, Grounded
+  2949   49.150s  line 41  camera 0 0.1 5                     player at 16.00 0.22 100.00, Grounded
+  2969   49.483s  line 42  wait 0.6                           player at 16.00 0.22 100.00, Grounded
+  3005   50.083s  line 43  set DustHaze 1 -> 0                player at 16.00 0.22 100.00, Grounded
+  3005   50.083s  line 44  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+  3008   50.133s  line 45  shot after_street_off              player at 16.00 0.22 100.00, Grounded
+  3008   50.133s  line 46  set DustHaze 0 -> 1                player at 16.00 0.22 100.00, Grounded
+  3008   50.133s  line 47  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+  3011   50.183s  line 48  shot after_street                  player at 16.00 0.22 100.00, Grounded
+  3011   50.183s  line 49  wait 3                             player at 16.00 0.22 100.00, Grounded
+  3191   53.183s  line 50  shot after_street_later            player at 16.00 0.22 100.00, Grounded
+  3191   53.183s  line 52  at 4 2 66                          player at 4.00 2.00 66.00, Airborne
+  3206   53.433s  line 53  waitfor Grounded: 14 frames        player at 4.00 1.08 66.00, Grounded
+  3206   53.433s  line 54  face -0.6 0.8                      player at 4.00 1.08 66.00, Grounded
+  3206   53.433s  line 55  camera 0 -0.75 6                   player at 4.00 1.08 66.00, Grounded
+  3226   53.767s  line 56  wait 0.6                           player at 4.00 1.08 66.00, Grounded
+  3262   54.367s  line 57  set DustHaze 1 -> 0                player at 4.00 1.08 66.00, Grounded
+  3262   54.367s  line 58  wait 0.05                          player at 4.00 1.08 66.00, Grounded
+  3265   54.417s  line 59  shot after_close_off               player at 4.00 1.08 66.00, Grounded
+  3265   54.417s  line 60  set DustHaze 0 -> 1                player at 4.00 1.08 66.00, Grounded
+  3265   54.417s  line 61  wait 0.05                          player at 4.00 1.08 66.00, Grounded
+  3268   54.467s  line 62  shot after_close                   player at 4.00 1.08 66.00, Grounded
+  3268   54.467s  line 63  at -9.75 9.2 78                    player at -9.75 9.20 78.00, Airborne
+  3269   54.483s  line 64  face 0 1                           player at -9.75 9.20 78.00, Airborne
+  3269   54.483s  line 65  camera 0 0.05 2.5                  player at -9.75 9.20 78.00, Airborne
+  3289   54.817s  line 66  wait 0.6                           player at -9.75 9.15 78.00, Grounded
+  3325   55.417s  line 67  set DustHaze 1 -> 0                player at -9.75 9.15 78.00, Grounded
+  3325   55.417s  line 68  wait 0.05                          player at -9.75 9.15 78.00, Grounded
+  3328   55.467s  line 69  shot after_inside_off              player at -9.75 9.15 78.00, Grounded
+  3328   55.467s  line 70  set DustHaze 0 -> 1                player at -9.75 9.15 78.00, Grounded
+  3328   55.467s  line 71  wait 0.05                          player at -9.75 9.15 78.00, Grounded
+  3331   55.517s  line 72  shot after_inside                  player at -9.75 9.15 78.00, Grounded
+  3331   55.517s  line 74  debug Debug: Die (test the death screen) player at -9.75 9.15 78.00, Grounded
+  3331   55.517s  line 75  PASS waituntil player.IsDead == true: 0 frames player at -9.75 9.15 78.00, Grounded
+  3331   55.517s  line 76  wait 4                             player at -9.75 9.15 78.00, Grounded
+  3571   59.517s  line 77  press confirm                      player at -9.75 21.75 68.80, Grounded
+  3572   59.533s  line 78  PASS waituntil player.IsDead == false: 0 frames player at -9.75 21.75 68.80, Grounded
+  3572   59.533s  line 79  wait 1.5                           player at -9.75 21.75 68.80, Grounded
+  3662   61.033s  line 80  PASS game.TestCrumbling.DustHaze == 1 player at -9.75 21.75 68.80, Grounded
+
+Expectations: 10 passed, 0 failed.
+Done.

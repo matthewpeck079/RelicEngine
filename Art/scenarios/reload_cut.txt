@@ -1,0 +1,40 @@
+# Bailing out of a reload (PlayerShooting.Update, CutReload): sprinting, climbing or vaulting (leaving the ground's
+# stances), or pressing Fire with rounds still in the magazine cuts the reload ("reloadcut"), Uncharted-style, so the
+# player never stands helpless while a guard closes in. The Fire press shoots the same frame. Nothing is taken from
+# the reserve by a cut reload.
+level gun_pickup.json
+camera 0
+waituntil player.State == Grounded 2
+press fire
+wait 0.3
+press fire
+wait 0.3
+expect game.shooting.Magazine == 15
+# 1. Sprinting cuts it.
+press reload
+wait 0.3
+expect game.shooting.IsReloading == true
+hold run
+hold forward
+wait 0.8
+expect game.shooting.IsReloading == false
+expect event.reloadcut == 1
+expect game.shooting.Magazine == 15
+expect game.shooting.Reserve == 64
+release all
+wait 1.5
+# 2. Fire with rounds left cuts it and shoots at once.
+press reload
+wait 0.3
+expect game.shooting.IsReloading == true
+press fire
+wait 0.05
+expect game.shooting.IsReloading == false
+expect event.reloadcut == 2
+expect event.fired == 3
+expect game.shooting.Magazine == 14
+# 3. Left alone, a reload still finishes.
+press reload
+waituntil event.reloaded == 1 3
+expect game.shooting.Magazine == 17
+expect event.reloadcut == 2

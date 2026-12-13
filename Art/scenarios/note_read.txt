@@ -1,0 +1,35 @@
+# A found note (level thing "note", Game/Interactables.cs + Hud.DrawNote): pressing E at it opens a page to read over
+# the frozen game; E, Enter or Esc puts it down (Esc doesn't open the pause menu then). It can be read again.
+# The note is on the start flat's coffee table, by the tea glasses (Art/build_city.py FLAT_NOTE).
+level prologue.json
+wait 1
+at -9.45 21.77 66.2
+face 0 -1
+camera 0
+wait 0.5
+expect use.PromptKey == read_the_note
+shot note_on_table
+press interact
+wait 0.3
+expect hud.NoteOpen == true
+expect event.read >= 1
+shot note_open
+# The game holds still while it's open: walking (away from the table, nothing in the way) does nothing.
+hold back
+wait 0.5
+release all
+expect player.Position.Z < 66.25
+expect hud.NoteOpen == true
+press interact
+wait 0.3
+expect hud.NoteOpen == false
+expect game.Paused == false
+# Again, and Esc puts it down without pausing.
+press interact
+wait 0.3
+expect hud.NoteOpen == true
+press releasemouse
+wait 0.3
+expect hud.NoteOpen == false
+expect game.Paused == false
+expect use.Uses == 2

@@ -1,0 +1,50 @@
+# Time to kill (EnemyTypes.Mercenary 95 health, Weapons.Pistol 26 / 55 head): a Mercenary takes four pistol rounds
+# to the body or two to the head, so every hit reads (story shooter, not a sponge; the playtest found six too many).
+# A Mercenary target dummy is spawned from the F3 Debug tab and shot with the pistol.
+level test_level.json
+at 0 0.05 8
+face 0 1
+camera 0 0.15 5
+waituntil player.State == Grounded 2
+debug Debug: Target dummy in front of me
+wait 0.2
+expect count.Enemy == 4                              # the range's three guards and the dummy
+camera free
+hold aim
+wait 0.5
+look at 0 1.1 12
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.hurt == 3
+expect event.killed == 0                             # three body rounds: still up
+press fire
+wait 0.5
+release all
+expect event.killed == 1                             # the fourth drops him
+# Two to the head.
+debug Debug: Remove the target dummies
+wait 0.2
+camera 0 0.15 5
+wait 0.8
+debug Debug: Target dummy in front of me
+wait 0.2
+expect count.Enemy == 4
+camera free
+hold aim
+wait 0.5
+look at 0.74 1.68 11.93          # where the second dummy stands
+press fire
+wait 0.35
+expect event.killed == 1                             # one headshot: still up
+wait 2.5                                             # the headshot knocked him down: let him get up
+look at 0.8 1.68 13.5
+wait 0.2
+press fire
+wait 0.5
+release all
+expect event.killed == 2                             # the second drops him
+shot after_heads

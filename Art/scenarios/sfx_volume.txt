@@ -1,0 +1,27 @@
+# The Options page's Sound effects row (GameSettings.SfxVolume, Game/Prefs.cs): it scales every sound effect and the
+# street bed, not the score. A shot at full plays at its own volume; at 0 it plays silent, yet is still heard by
+# the game (sound.shot counts, the music still ducks), so nothing that listens for sounds changes.
+level test_level.json
+set MusicDuckRelease 1
+at -36 0.05 70
+face 0 1
+camera 0 0.25 4
+waituntil player.State == Grounded 2
+wait 1.5
+hold aim
+wait 0.4
+press fire
+wait 0.1
+expect sound.shot >= 1
+expect game.audio.LastVolume > 0.3
+release all
+wait 1.5
+set SfxVolume 0
+hold aim
+wait 0.4
+press fire
+wait 0.1
+expect sound.shot >= 2
+expect game.audio.LastVolume == 0
+expect game.audio.Duck > 0.6                   # still ducks the score under the (silent) shot
+release all

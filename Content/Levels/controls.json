@@ -1,0 +1,19 @@
+// Relic Engine level file: the controls, for Art/scenarios/controls.txt.
+// Two 3 m walls (too tall to be cover on their own): the left one is flagged "cover", the right one isn't. A guard
+// off to the east has a clear shot at you behind the flagged wall, so only being in cover keeps you from harm.
+{
+  "name": "Controls",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "guardPerception": false,
+  "boxes": [
+    {"position": [0, -0.5, 5], "size": [60, 1, 40], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [0, 1.5, 3.2], "size": [3, 3, 0.4], "color": "#8A8378", "tag": "cover-wall", "cover": true},
+    {"position": [-8, 1.5, 3.2], "size": [3, 3, 0.4], "color": "#7A7A7A", "tag": "plain-wall"}
+  ],
+  "guards": [
+    {"position": [14, 0, 2.2], "type": "Mercenary"}
+  ]
+}

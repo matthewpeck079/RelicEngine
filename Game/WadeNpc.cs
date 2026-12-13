@@ -116,4 +116,11 @@ public sealed class WadeNpc : Entity
         body.DrawClip(Vector3.Lerp(prevFeet, feet, alpha), yaw, null, FullBody.PlayerGait, speed, animDt, Color.White, GameSettings.CharacterRim);
         animDt = 0f;
     }
+
+    /// <summary>The near shadow map: the same pose, time not moved on.</summary>
+    public void DrawShadow(float alpha)
+    {
+        if (body == null) return;
+        body.DrawClip(Vector3.Lerp(prevFeet, feet, alpha), yaw, null, FullBody.PlayerGait, speed, 0f, Color.White, GameSettings.CharacterRim);
+    }
 }

@@ -17,7 +17,13 @@ public sealed record WeaponDefinition(
     float HeadDamage = 0f,     // a hit in the top of an enemy's box; 0 = same as Damage
     float ReloadEmptyTime = 0f,   // from empty (the slide / bolt has to be released too); 0 = ReloadTime
     float RecoilSideDegrees = 0f, // random sideways camera kick per shot, up to this
-    GunFx? Fx = null);         // its flash, smoke, tracer and brass (ShotEffects); null = the pistol's
+    GunFx? Fx = null,          // its flash, smoke, tracer and brass (ShotEffects); null = the pistol's
+    int MaxReserve = 0,        // the most spare rounds it can carry (ammo pickups stop here); 0 = no cap
+    float ShakePerShot = 0f,   // screen-shake trauma each shot adds (Juice.Shake; 0.1 a nudge), less while aiming
+    float AimFovScale = 1f,        // its aim view, as shares of the global AimFov / AimCameraDistance / AimLookSensitivity:
+    float AimDistanceScale = 1f,   // under 1 a tighter, slower aim (the rifle), so every gun doesn't aim the same
+    float AimLookScale = 1f,
+    float AimSwayDegrees = 0f);    // aimed in, the reticle drifts about this far while moving (settles standing still); 0 = rigid
 
 /// <summary>
 /// The weapon table. Add a gun by adding an entry here and to Loadout.
@@ -43,7 +49,10 @@ public static class Weapons
         HeadDamage: 55f,
         ReloadEmptyTime: 1.75f,
         RecoilSideDegrees: 0.14f,
-        Fx: GunFx.Pistol);
+        Fx: GunFx.Pistol,
+        MaxReserve: 96,
+        ShakePerShot: 0.07f,
+        AimSwayDegrees: 0.35f);
 
     public static readonly WeaponDefinition Rifle = new(
         Name: "Rifle",             // the AK-47
@@ -61,7 +70,13 @@ public static class Weapons
         HeadDamage: 70f,
         ReloadEmptyTime: 2.55f,
         RecoilSideDegrees: 0.14f * 0.9f / 0.6f,
-        Fx: GunFx.Rifle);
+        Fx: GunFx.Rifle,
+        MaxReserve: 180,
+        ShakePerShot: 0.05f,    // smaller per round: ten a second add up
+        AimFovScale: 0.8f,          // 40 degrees to the pistol's 50: a tighter look down the longer gun
+        AimDistanceScale: 0.95f,   // (with the tighter FOV he already fills more of the frame)
+        AimLookScale: 0.8f,
+        AimSwayDegrees: 0.45f);   // the heavier gun wanders a touch more
 
     /// <summary>What the player starts with, in slot order (1, 2, ...).</summary>
     public static readonly IReadOnlyList<WeaponDefinition> Loadout = new[] { Pistol, Rifle };

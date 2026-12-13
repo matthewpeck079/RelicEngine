@@ -1,42 +1,16 @@
-# The Prologue's converted models up close (Art/port_roblox_level.py): windows (see-through glass and shards), the
-# yard fence's diamond-plate mesh, wall stains and bullet pocks, the mural, the wrecked cars, the pole line, the rock
-# props (Art/build_port_rocks.py), and a look round each floor on the climb route. Compare with Art/shots/plan_prologue*.png.
+# The Prologue's converted models up close (Art/port_roblox_level.py): the yard fence's diamond-plate mesh, the
+# wrecked cars, the pole line and the rock props (Art/build_port_rocks.py). The city that replaced the old tower has its
+# own scenarios (prologue_apartment, prologue_street, prologue_stairs). Compare with Art/shots/plan_prologue*.png.
 level prologue.json
 at spawn
 wait 0.5
 expect player.State == Grounded
-# Ground-floor windows on the tower's south face, from the yard.
-at 2.88 0.95 -8.5
-face 0 1
-camera 0 0.12 3.2
-wait 0.2
-shot window_south
-# The top floor's west windows from inside: a pane and the broken shards (the ones you bump into).
-at -5.2 27.3 -1.8
-face -1 -0.2
-camera 0 0.1 2.4
-wait 0.2
-shot window_top_west
-# The yard fence: diamond-plate mesh panels between posts.
-at 8.64 0.95 11
-face 0 1
+# The yard fence: diamond-plate mesh panels between posts (its east side).
+at 14.5 0.95 2
+face 1 0
 camera 0 0.15 4
 wait 0.2
 shot fence
-# Bullet pocks and stains on the south wall, second floor up.
-at -3 0.95 -9.5
-face 0 1
-camera free
-look 0 -25
-wait 0.5
-shot wall_pocks
-# The mural on the climbing wall (sun, rays, peaks, bands).
-at 8.64 0.95 -13
-face 0 1
-camera free
-look 0 -25
-wait 0.5
-shot mural
 # The burnt-out cars (the flow bot pushed against the near one) and the pole line running south.
 at 10.8 0.95 -25.5
 face 0 -1
@@ -66,24 +40,8 @@ expect player.State == Grounded
 camera 60 0.25 5
 wait 0.2
 shot boulder_standing
-at -1 1.2 19.5
+at 84 1.2 -20.5
 face 0 1
 camera 0 0.3 3.5
 wait 0.2
 shot rock_cluster
-# Each floor on the climb route: the annex roof, the 2nd-floor balcony, the 6th-floor balcony and the room behind it.
-at 10.1 4.6 -1.8
-face 0 -1
-camera 150 0.3 5
-wait 0.2
-shot floor_annex
-at 8.6 14.3 -5.9
-face 0 1
-camera 200 0.25 4
-wait 0.2
-shot floor_balcony2
-at 6.5 27.3 -2.9
-face -1 0
-camera 0 0.2 3.5
-wait 0.2
-shot floor_top

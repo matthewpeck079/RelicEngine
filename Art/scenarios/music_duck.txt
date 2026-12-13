@@ -1,0 +1,20 @@
+# The score and the ambience bed dip under gunfire, hits and spoken lines (Game/GameAudio.cs Duck,
+# MusicDuckDepth, MusicDuckRelease): a shot pushes Duck to 1, it falls back to 0 over the release.
+# Worked out headless, so test_level needs no music files.
+level test_level.json
+set MusicDuckRelease 1
+at -36 0.05 70
+face 0 1
+camera 0 0.25 4
+waituntil player.State == Grounded 2
+wait 1.5
+expect game.audio.Duck == 0
+hold aim
+wait 0.4
+press fire
+wait 0.2
+expect sound.shot >= 1
+expect game.audio.Duck > 0.6                   # ducked under the shot, coming back up
+release all
+wait 1.5
+expect game.audio.Duck == 0                    # back to full after the release

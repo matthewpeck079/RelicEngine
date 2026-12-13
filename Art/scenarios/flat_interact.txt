@@ -1,0 +1,67 @@
+# Pressing E at things in the start flat (Game/Interactables.cs; the flat's things come from Art/build_city.py's
+# big_flat): the lights' switch, the TV, the bedroom door swinging open to walk through, the front door swung shut
+# (it stops you), a line from looking at the photo.
+level prologue.json
+wait 1
+# The switch by the kitchen: the chandelier over the sofas comes on.
+at -11.45 21.77 71.35
+face 0 1
+camera 0
+wait 0.5
+expect use.PromptKey == turn_on_the_lights
+press interact
+wait 0.3
+expect use.GroupsOn == 1
+expect use.PromptKey == turn_off_the_lights
+# The TV: its screen lights up.
+at -12.0 21.77 63.6
+face -1 0
+camera 0
+wait 0.5
+press interact
+wait 0.5
+expect use.GroupsOn == 2
+at -10.6 21.77 63.6
+face -1 0.3
+camera 0
+wait 0.6
+shot tv_and_lights
+# The photo on the TV cabinet says its line.
+at -12.0 21.77 64.9
+face -1 0
+wait 0.3
+expect use.PromptKey == look_at_the_photo
+press interact
+wait 0.3
+expect use.Uses == 3
+# The bedroom door: open it, walk through.
+at -13.65 21.77 66.3
+face 0 -1
+camera 0
+wait 0.5
+expect use.PromptKey == open_the_door
+press interact
+wait 0.8
+expect use.SwungDoors == 1
+shot bedroom_door_open
+hold forward
+wait 1.5
+release all
+expect player.Position.Z < 65.0                # in the bedroom
+# The front door: swing it shut, then it stops you.
+at -16.6 21.77 68.4
+face 0 -1
+camera 0
+wait 0.5
+expect use.PromptKey == close_the_door
+press interact
+wait 0.8
+expect use.SwungDoors == 2                     # the bedroom's and this one
+face -1 0
+camera 0
+wait 0.3
+shot front_door_shut
+hold forward
+wait 1.2
+release all
+expect player.Position.X > -17.1               # stopped at the shut door

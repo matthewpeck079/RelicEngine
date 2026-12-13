@@ -1,8 +1,8 @@
-# The Prologue's towers from four sides and up close (Art/port_prologue_edits.py): war damage that cuts the walls, the
-# broken stones, the holds' look. Each shot waits 4 s after the jump there: the picture's after-effects build up over
+# The Prologue's towers from four sides (Art/port_prologue_edits.py): the Persian building and the three ruins with
+# their broken stones and the holds' look. Each shot waits 4 s after the jump there: the picture's after-effects build up over
 # frames, and a shot 1 s after a teleport shows the last place as a ghost.
 level prologue.json
-# The beginning tower from about 50 m (the whole outline): south (the yard side), east (the climb), north, west.
+# The Persian building (Art/build_tower.py) from about 50 m (the whole outline): south (the yard side), east, north, west.
 at 0 3 -50
 face 0 1
 camera 0 -0.2 5
@@ -84,26 +84,3 @@ face 1 0
 camera 0 -0.2 5
 wait 4
 shot split_west
-# Up close, floating in front of the walls (no gravity while filming).
-set Gravity 0
-set JumpGravity 0
-at -5.5 4.8 -9
-face 0 1
-camera 0 0.05 3
-wait 4
-shot tower1_hole_low
-at 3 13.6 -9
-face 0 1
-camera 0 0.05 3
-wait 4
-shot tower1_hole_mid
-at -5 32 -11
-face 0 1
-camera 0 0.05 4
-wait 4
-shot tower1_blast
-at 11 28 -1.44
-face -1 0
-camera 0 0.05 5
-wait 4
-shot tower1_stones

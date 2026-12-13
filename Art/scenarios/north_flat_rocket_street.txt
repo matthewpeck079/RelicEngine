@@ -1,0 +1,54 @@
+# The north flat's rocket seen from outside (Game/Crumbling.Events.cs RunNorthFlatRocket; Art/build_city.py north_blast):
+# set it off as in north_flat_rocket.txt, then watch from your own balcony next door (the blast's balcony is the next
+# one along) and from the street past the block's north end (z > 77: clear of the balcony's fall zone): the balconies
+# and the front wall blow out, debris rains into the street, and the hole smokes and smoulders.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+at -6.1 21.77 70.4
+face 0.35 1
+camera 0 -0.15 3
+wait 0.1
+shot balcony_rocket
+face 0.8 0.6
+camera 0 -0.05 3
+wait 0.75
+shot rocket_in_flight
+waituntil game.TestCrumbling.NorthRocket == blast 3
+wait 0.1
+shot balcony_blast
+wait 0.6
+shot balcony_debris
+expect player.IsDead == false
+at 0 3 80
+face -1 -0.3
+waitfor grounded 3
+camera 0 -0.8 4
+waituntil game.TestCrumbling.NorthRocket == settled 6
+wait 1
+shot street_after
+wait 8
+shot street_smoulder
+at -6.1 21.77 70.4
+face 0.35 1
+camera 0 -0.15 3
+wait 0.5
+shot balcony_after
+expect player.IsDead == false
+# the front from up the street: the one hole the RPG blew (round the north flat's balcony door), the front round it
+# scorched, pocked and cracked; Rook's window next to it whole
+at 14 2 86
+face -1 -0.75
+waitfor grounded 5
+camera 0 -0.45 7
+wait 0.6
+shot front_defaced
+expect game.TestCrumbling.FlatDamage > 200

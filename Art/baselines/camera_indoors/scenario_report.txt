@@ -1,64 +1,65 @@
 Scenario camera_indoors.txt
 
-    31    0.517s  line 6   level prologue.json (already open) player at -8.75 19.35 68.40, Grounded
-    31    0.517s  line 7   wait 1                             player at -8.75 19.35 68.40, Grounded
-    91    1.517s  line 8   PASS player.State == Grounded      player at -8.75 19.35 68.40, Grounded
-    91    1.517s  line 9   get camera.indoorNow = 1           player at -8.75 19.35 68.40, Grounded
-    91    1.517s  line 10  PASS camera.indoorNow > 0.95       player at -8.75 19.35 68.40, Grounded
-    91    1.517s  line 13  at -8.75 19.37 68.0                player at -8.75 19.37 68.00, Airborne
-    92    1.533s  line 14  wait 0.5                           player at -8.75 19.37 68.00, Airborne
-   122    2.033s  line 15  face -1 0                          player at -8.75 19.35 68.00, Grounded
-   122    2.033s  line 16  camera 0                           player at -8.75 19.35 68.00, Grounded
-   142    2.367s  line 17  camera free                        player at -8.75 19.35 68.00, Grounded
-   142    2.367s  line 18  wait 0.5                           player at -8.75 19.35 68.00, Grounded
-   172    2.867s  line 19  record to_the_door every 4: cropped round the player (576x720 px) player at -8.75 19.35 68.00, Grounded
-   172    2.867s  line 20  hold forward                       player at -8.75 19.35 68.00, Grounded
-   220    3.667s  line 21  PASS waituntil player.Position.X < -12.4: 47 frames player at -12.44 19.35 68.00, Grounded
-   220    3.667s  line 22  release all                        player at -12.44 19.35 68.00, Grounded
-   220    3.667s  line 23  wait 0.5                           player at -12.44 19.35 68.00, Grounded
-   250    4.167s  line 24  stop to_the_door                   player at -12.56 19.35 68.00, Grounded
-       strip to_the_door.png: 3 rows x 8, worst one-frame flash -1.5
-   250    4.167s  line 25  face 0 -1                          player at -12.56 19.35 68.00, Grounded
-   250    4.167s  line 26  camera 0                           player at -12.56 19.35 68.00, Grounded
-   270    4.500s  line 27  camera free                        player at -12.56 19.35 68.00, Grounded
-   270    4.500s  line 28  wait 0.5                           player at -12.56 19.35 68.00, Grounded
-   300    5.000s  line 29  hold forward                       player at -12.56 19.35 68.00, Grounded
-   319    5.317s  line 30  PASS waituntil player.Position.Z < 67.2: 18 frames player at -12.56 19.35 67.18, Grounded
-   319    5.317s  line 31  release all                        player at -12.56 19.35 67.18, Grounded
-   319    5.317s  line 32  wait 0.3                           player at -12.56 19.35 67.18, Grounded
-   337    5.617s  line 33  at -12.5 19.37 67.1                player at -12.50 19.37 67.10, Airborne
-   338    5.633s  line 34  face -1 0                          player at -12.50 19.37 67.10, Airborne
-   338    5.633s  line 35  camera 0                           player at -12.50 19.37 67.10, Airborne
-   358    5.967s  line 36  camera free                        player at -12.50 19.35 67.10, Grounded
-   358    5.967s  line 37  wait 0.5                           player at -12.50 19.35 67.10, Grounded
-   388    6.467s  line 38  record stairs every 4: cropped round the player (576x720 px) player at -12.50 19.35 67.10, Grounded
-   388    6.467s  line 39  hold forward                       player at -12.50 19.35 67.10, Grounded
-   470    7.833s  line 40  PASS waituntil player.Position.X < -15.9: 81 frames player at -15.90 17.59 66.55, Airborne
-   470    7.833s  line 41  release all                        player at -15.90 17.59 66.55, Airborne
-   470    7.833s  line 42  wait 1                             player at -15.90 17.59 66.55, Airborne
-   530    8.833s  line 43  stop stairs                        player at -16.16 17.55 66.55, Grounded
-       strip stairs.png: 5 rows x 8, worst one-frame flash -0.8
-   530    8.833s  line 44  PASS player.Position.Y ~ 17.55     player at -16.16 17.55 66.55, Grounded
-   530    8.833s  line 45  PASS game.viewBlockedFrames == 0   player at -16.16 17.55 66.55, Grounded
-   530    8.833s  line 46  PASS camera.distanceStepMax < 0.26 player at -16.16 17.55 66.55, Grounded
-   530    8.833s  line 47  PASS camera.positionStepMax < 0.26 player at -16.16 17.55 66.55, Grounded
-   530    8.833s  line 49  at -10.95 19.37 68.4               player at -10.95 19.37 68.40, Airborne
-   531    8.850s  line 50  face 1 0                           player at -10.95 19.37 68.40, Airborne
-   531    8.850s  line 51  camera 0                           player at -10.95 19.37 68.40, Airborne
-   551    9.183s  line 52  camera free                        player at -10.95 19.35 68.40, Grounded
-   551    9.183s  line 53  wait 1                             player at -10.95 19.35 68.40, Grounded
-   611   10.183s  line 54  record idle_doorway every 6: cropped round the player (576x720 px) player at -10.95 19.35 68.40, Grounded
-   611   10.183s  line 55  wait 3                             player at -10.95 19.35 68.40, Grounded
-   791   13.183s  line 56  stop idle_doorway                  player at -10.95 19.35 68.40, Grounded
-       strip idle_doorway.png: 4 rows x 8, worst one-frame flash -0.5
-   791   13.183s  line 57  get camera.sinceCloser = 4.3       player at -10.95 19.35 68.40, Grounded
-   791   13.183s  line 58  PASS camera.sinceCloser > 2.5      player at -10.95 19.35 68.40, Grounded
-   791   13.183s  line 60  at 1.5 0.95 40                     player at 1.50 0.95 40.00, Airborne
-   792   13.200s  line 61  camera 0                           player at 1.50 0.95 40.00, Airborne
-   812   13.533s  line 62  camera free                        player at 1.50 0.90 40.00, Grounded
-   812   13.533s  line 63  wait 2                             player at 1.50 0.90 40.00, Grounded
-   932   15.533s  line 64  get camera.indoorNow = 0           player at 1.50 0.90 40.00, Grounded
-   932   15.533s  line 65  PASS camera.indoorNow < 0.05       player at 1.50 0.90 40.00, Grounded
+    31    0.517s  line 6   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   PASS player.State == Grounded      player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 9   get camera.indoorNow = 1           player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 10  PASS camera.indoorNow > 0.95       player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 14  at -9.75 21.77 68.45               player at -9.75 21.77 68.45, Airborne
+    92    1.533s  line 15  wait 0.5                           player at -9.75 21.77 68.45, Airborne
+   122    2.033s  line 16  face -1 0                          player at -9.75 21.75 68.45, Grounded
+   122    2.033s  line 17  camera 0                           player at -9.75 21.75 68.45, Grounded
+   142    2.367s  line 18  camera free                        player at -9.75 21.75 68.45, Grounded
+   142    2.367s  line 19  wait 0.5                           player at -9.75 21.75 68.45, Grounded
+   172    2.867s  line 20  record to_the_door every 4: cropped round the player (426x532 px) player at -9.75 21.75 68.45, Grounded
+   172    2.867s  line 21  hold forward                       player at -9.75 21.75 68.45, Grounded
+   405    6.750s  line 22  PASS waituntil player.Position.X < -18.5: 232 frames player at -18.54 21.75 68.45, Grounded
+   405    6.750s  line 23  release all                        player at -18.54 21.75 68.45, Grounded
+   405    6.750s  line 24  wait 0.5                           player at -18.54 21.75 68.45, Grounded
+   435    7.250s  line 25  stop to_the_door                   player at -18.72 21.75 68.45, Grounded
+       strip to_the_door.png: 9 rows x 8, worst one-frame flash -0.3
+   435    7.250s  line 26  at -18.46 21.77 68.45              player at -18.46 21.77 68.45, Airborne
+   436    7.267s  line 27  face 0 1                           player at -18.46 21.77 68.45, Airborne
+   436    7.267s  line 28  camera 0                           player at -18.46 21.77 68.45, Airborne
+   456    7.600s  line 29  camera free                        player at -18.46 21.75 68.45, Grounded
+   456    7.600s  line 30  wait 0.5                           player at -18.46 21.75 68.45, Grounded
+   486    8.100s  line 31  hold forward                       player at -18.46 21.75 68.45, Grounded
+   552    9.200s  line 32  PASS waituntil player.Position.Z > 70.8: 65 frames player at -18.46 21.75 70.83, Grounded
+   552    9.200s  line 33  release all                        player at -18.46 21.75 70.83, Grounded
+   552    9.200s  line 34  wait 0.3                           player at -18.46 21.75 70.83, Grounded
+   570    9.500s  line 35  at -20.15 21.77 70.95              player at -20.15 21.77 70.95, Airborne
+   571    9.517s  line 36  face -1 0                          player at -20.15 21.77 70.95, Airborne
+   571    9.517s  line 37  camera 0                           player at -20.15 21.77 70.95, Airborne
+   591    9.850s  line 38  camera free                        player at -20.15 21.75 70.95, Grounded
+   591    9.850s  line 39  wait 0.5                           player at -20.15 21.75 70.95, Grounded
+   621   10.350s  line 40  record stairs every 4: cropped round the player (444x555 px) player at -20.15 21.75 70.95, Grounded
+   621   10.350s  line 41  hold forward                       player at -20.15 21.75 70.95, Grounded
+   697   11.617s  line 42  PASS waituntil player.Position.X < -23.9: 75 frames player at -23.90 19.65 70.95, Grounded
+   697   11.617s  line 43  release all                        player at -23.90 19.65 70.95, Grounded
+   697   11.617s  line 44  wait 1                             player at -23.90 19.65 70.95, Grounded
+   757   12.617s  line 45  stop stairs                        player at -24.55 19.65 70.95, Grounded
+       strip stairs.png: 5 rows x 8, worst one-frame flash -0.2
+   757   12.617s  line 46  PASS player.Position.Y ~ 19.65     player at -24.55 19.65 70.95, Grounded
+   757   12.617s  line 47  PASS game.viewBlockedFrames == 0   player at -24.55 19.65 70.95, Grounded
+   757   12.617s  line 48  PASS camera.distanceStepMax < 0.26 player at -24.55 19.65 70.95, Grounded
+   757   12.617s  line 49  PASS camera.positionStepMax < 0.26 player at -24.55 19.65 70.95, Grounded
+   757   12.617s  line 51  at -18.63 21.77 70.95              player at -18.63 21.77 70.95, Airborne
+   758   12.633s  line 52  face 1 0                           player at -18.63 21.77 70.95, Airborne
+   758   12.633s  line 53  camera 0                           player at -18.63 21.77 70.95, Airborne
+   778   12.967s  line 54  camera free                        player at -18.63 21.75 70.95, Grounded
+   778   12.967s  line 55  wait 1                             player at -18.63 21.75 70.95, Grounded
+   838   13.967s  line 56  record idle_doorway every 6: cropped round the player (562x702 px) player at -18.63 21.75 70.95, Grounded
+   838   13.967s  line 57  wait 3                             player at -18.63 21.75 70.95, Grounded
+  1018   16.967s  line 58  stop idle_doorway                  player at -18.63 21.75 70.95, Grounded
+       strip idle_doorway.png: 4 rows x 8, worst one-frame flash 0.5
+  1018   16.967s  line 59  get camera.sinceCloser = 103.3176  player at -18.63 21.75 70.95, Grounded
+  1018   16.967s  line 60  PASS camera.sinceCloser > 2.5      player at -18.63 21.75 70.95, Grounded
+  1018   16.967s  line 62  at 1.5 0.95 40                     player at 1.50 0.95 40.00, Airborne
+  1019   16.983s  line 63  camera 0                           player at 1.50 0.95 40.00, Airborne
+  1039   17.317s  line 64  camera free                        player at 1.50 0.90 40.00, Grounded
+  1039   17.317s  line 65  wait 2                             player at 1.50 0.90 40.00, Grounded
+  1159   19.317s  line 66  get camera.indoorNow = 0           player at 1.50 0.90 40.00, Grounded
+  1159   19.317s  line 67  PASS camera.indoorNow < 0.05       player at 1.50 0.90 40.00, Grounded
 
 Expectations: 11 passed, 0 failed.
 Done.

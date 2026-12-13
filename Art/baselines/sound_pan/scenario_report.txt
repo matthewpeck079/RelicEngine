@@ -1,0 +1,19 @@
+Scenario sound_pan.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -108 0.05 -8                    player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 7   face 0 1                           player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 8   camera 0                           player at -108.00 0.05 -8.00, Airborne
+    52    0.867s  line 9   PASS waituntil player.State == Grounded: 0 frames player at -108.00 0.00 -8.00, Grounded
+   223    3.717s  line 10  PASS waituntil sound.enemyshot >= 1: 171 frames player at -108.00 0.00 -8.00, Grounded
+   223    3.717s  line 11  wait 0.2                           player at -108.00 0.00 -8.00, Grounded
+   235    3.917s  line 12  PASS sound.pan.shot_ak < -0.5      player at -108.00 0.00 -8.00, Grounded
+   235    3.917s  line 13  shot left                          player at -108.00 0.00 -8.00, Grounded
+   235    3.917s  line 15  face 0 -1                          player at -108.00 0.00 -8.00, Grounded
+   235    3.917s  line 16  camera 0                           player at -108.00 0.00 -8.00, Grounded
+   386    6.433s  line 17  PASS waituntil sound.pan.shot_ak > 0.5: 131 frames player at -108.00 0.00 -8.00, Grounded
+   386    6.433s  line 18  shot right                         player at -108.00 0.00 -8.00, Grounded
+   386    6.433s  line 19  PASS sound.pan.shot == 0           player at -108.00 0.00 -8.00, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

@@ -1,0 +1,58 @@
+# Posters and graffiti (Game/Posters.cs; decor "poster" and "graffiti", placed by Art/port_prologue_edits.py MARKS;
+# shown with the decals, F3 "Decals: soot, chips, cracks", GameSettings.DecalLook): old flyers pasted on the shop
+# fronts down the street, faded sprayed tags, and a poster in Rook's flat. Each view twice: DecalLook 0 (none), then 1.
+set PostInTests true
+level prologue.json
+wait 1
+# Rook's flat: a gig poster on the wall by the balcony
+at -10.3 21.77 70.4
+face 0 1
+camera 25 0.1 2.0
+wait 1
+set DecalLook 0
+wait 0.1
+shot flat_old
+set DecalLook 1
+wait 0.1
+shot flat_new
+# the street: two flyers and a tag on a west shop front, flyers on the east side, then two tags down the east side
+at -4.6 1.15 21.2
+face -1 0
+camera 30 0.1 2.6
+wait 1
+set DecalLook 0
+wait 0.1
+shot west_posters_old
+set DecalLook 1
+wait 0.1
+shot west_posters_new
+at 7.2 1.15 59.6
+face 1 0
+camera -20 0.1 2.6
+wait 1
+set DecalLook 0
+wait 0.1
+shot tag_57_old
+set DecalLook 1
+wait 0.1
+shot tag_57_new
+at 7.6 1.15 44.4
+face 1 0
+camera 30 0.1 2.6
+wait 1
+set DecalLook 0
+wait 0.1
+shot east_posters_old
+set DecalLook 1
+wait 0.1
+shot east_posters_new
+at 7.2 1.15 72.4
+face 1 0
+camera -20 0.1 2.6
+wait 1
+set DecalLook 0
+wait 0.1
+shot tag_70_old
+set DecalLook 1
+wait 0.1
+shot tag_70_new

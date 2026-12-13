@@ -1,0 +1,42 @@
+Scenario enemy_fair_fire.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   set EnemyMaxShooters 2 -> 1        player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   at -64 0.05 0                      player at -64.00 0.05 0.00, Airborne
+    32    0.533s  line 8   face -1 0                          player at -64.00 0.05 0.00, Airborne
+    32    0.533s  line 9   camera 0 0.3 5                     player at -64.00 0.05 0.00, Airborne
+    52    0.867s  line 10  PASS waituntil player.State == Grounded: 0 frames player at -64.00 0.00 0.00, Grounded
+    52    0.867s  line 11  wait 3                             player at -64.00 0.00 0.00, Grounded
+   232    3.867s  line 12  PASS game.TestEnemiesWindingUp == 0 player at -64.00 0.00 0.00, Grounded
+   232    3.867s  line 13  wait 3                             player at -64.00 0.00 0.00, Grounded
+   412    6.867s  line 14  PASS game.TestEnemiesWindingUp == 0 player at -64.00 0.00 0.00, Grounded
+   412    6.867s  line 15  PASS player.Health == 100          player at -64.00 0.00 0.00, Grounded
+   412    6.867s  line 17  at -80 0.05 0                      player at -80.00 0.05 0.00, Airborne
+   423    7.050s  line 18  PASS waituntil game.TestEnemiesWindingUp >= 1: 10 frames player at -80.00 0.00 0.00, Grounded
+   423    7.050s  line 19  PASS game.TestEnemiesWindingUp <= 1 player at -80.00 0.00 0.00, Grounded
+   423    7.050s  line 21  at -80 0.05 2                      player at -80.00 0.05 2.00, Airborne
+   424    7.067s  line 22  wait 0.5                           player at -80.00 0.05 2.00, Airborne
+   454    7.567s  line 23  PASS player.Health == 100          player at -80.00 0.00 2.00, Grounded
+   454    7.567s  line 24  shot dodged                        player at -80.00 0.00 2.00, Grounded
+   454    7.567s  line 26  wait 0.7                           player at -80.00 0.00 2.00, Grounded
+   496    8.267s  line 27  PASS game.TestEnemiesWindingUp <= 1 player at -80.00 0.00 2.00, Grounded
+   496    8.267s  line 28  wait 0.7                           player at -80.00 0.00 2.00, Grounded
+   538    8.967s  line 29  PASS game.TestEnemiesWindingUp <= 1 player at -80.00 0.00 2.00, Grounded
+   538    8.967s  line 30  wait 0.7                           player at -80.00 0.00 2.00, Grounded
+   580    9.667s  line 31  PASS game.TestEnemiesWindingUp <= 1 player at -80.00 0.00 2.00, Grounded
+   580    9.667s  line 32  wait 0.7                           player at -80.00 0.00 2.00, Grounded
+   622   10.367s  line 33  PASS game.TestEnemiesWindingUp <= 1 player at -80.00 0.00 2.00, Grounded
+   622   10.367s  line 34  events fair_fire_events: 20 (8 aim, 6 state, 4 shot, 2 hurt) player at -80.00 0.00 2.00, Grounded
+   622   10.367s  line 36  set EnemyMaxShooters 1 -> 2        player at -80.00 0.00 2.00, Grounded
+   622   10.367s  line 37  at -64 0.05 0                      player at -64.00 0.05 0.00, Airborne
+   623   10.383s  line 38  wait 6                             player at -64.00 0.05 0.00, Airborne
+   983   16.383s  line 39  PASS player.Health == 100          player at -64.00 0.00 0.00, Grounded
+   983   16.383s  line 40  face -1 0                          player at -64.00 0.00 0.00, Grounded
+   983   16.383s  line 41  camera 0 0.3 5                     player at -64.00 0.00 0.00, Grounded
+  1003   16.717s  line 42  at -82 0.05 0                      player at -82.00 0.05 0.00, Airborne
+  1004   16.733s  line 43  hold right                         player at -82.00 0.05 0.00, Airborne
+  1240   20.667s  line 44  PASS waituntil player.Health < 100: 235 frames player at -82.00 0.00 -22.91, Grounded
+  1240   20.667s  line 45  release all                        player at -82.00 0.00 -22.91, Grounded
+
+Expectations: 13 passed, 0 failed.
+Done.

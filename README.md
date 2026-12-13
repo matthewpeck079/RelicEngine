@@ -27,22 +27,26 @@ doesn't need .NET installed to play. Keep the `Content` folder next to it, becau
 
 | Key | Action |
 |---|---|
-| WASD / arrows | Move (relative to the camera): a jog, like Uncharted |
+| WASD / arrows | Move (relative to the camera): a jog outdoors, a walk indoors (in the flat, under a roof), like Uncharted |
 | Mouse | Look around · wheel to zoom (leave the mouse still for a moment and the camera pans gently with you as you run) |
-| Shift | Sprint |
-| Space | Jump · while hanging: climb up, or hop to the ledge above |
+| Shift | Sprint (indoors: a light jog) |
+| Space | Jump · running at a low wall: vault over it, or up onto it if it's deep (only when you press it: running into one just stops you) · while hanging: climb up, or hop to the ledge above |
 | A / D while hanging | Shimmy along the ledge |
 | Space + A / D while hanging | Leap sideways to the next ledge or handhold |
 | Space + S while hanging | Leap back off the wall (to a pipe, ledge or bar behind you) |
 | W / S on a pipe or ladder | Climb up / slide down (Space + a direction jumps off; Space alone hops up a pipe) |
 | W / S on a swing bar or rope | Build up the swing · Space lets go and flies |
 | C / Ctrl | Let go (of a ledge, pipe, ladder, bar or rope) |
+| C | Take or leave cover: anything waist- to head-high, or anything flagged `cover` in the level; nothing hurts you in cover |
+| Ctrl | Crouch, on and off (Shift, a jump or cover stands you up) |
+| Caps Lock | Careful walk, on and off |
 | Right mouse (hold) | Aim over the shoulder |
 | Left mouse | Shoot (hold for the rifle) |
 | R | Reload |
-| 1 / 2 / Q | Pistol / Rifle / next weapon |
-| E | Pick up a hidden collectible (when the prompt shows) |
-| F (hold) | Look at what's worth seeing (when "Hold F to look" shows): a level thing's `lookAt` point, or a story beat's (the RPG gunner) |
+| 1 / 2 / Tab | Pistol / Rifle / next weapon |
+| Q / E | Camera over the left / right shoulder |
+| F | Use things: pick up, open, read (when the prompt shows) |
+| V (hold) | Look at what's worth seeing (when "Hold V to look" shows): a level thing's `lookAt` point, or a story beat's (the RPG gunner) |
 | Backspace | Respawn |
 | F1 / F2 | Debug info / show colliders |
 | F3 | Dev menu: story testing, teleports, debugging (see below) |
@@ -162,7 +166,12 @@ Art/
 - **Enemy boats:** an ocean level's `enemyWaves` sets when the first boat comes, the time between boats,
   how long a crew has before they swim over to board, crew size, enemy type, and the `lanes` boats travel
   (from far out at sea to a stop near your boat). Enemy stats (health, damage, accuracy, speed) are in
-  `EnemyTypes.cs`. Their shots can be blocked by cover. You have no health bar: the screen edges go red as you
+  `EnemyTypes.cs`. Their shots can be blocked by cover. They never glint at you while you're hidden (they hold
+  aim and fire soon after you show), only `EnemyMaxShooters` glint at once, and a shot goes where you were when its
+  glint began, so a sidestep dodges it. With `GuardPerception` on, guards start unaware and must see you (sight
+  cone, amber light filling, red when alerted) or hear a shot, blast or death nearby (a level can set
+  `"guardPerception": true/false` for itself). Encounters: guards with `"group": "x"` stand idle until a zone with
+  `"encounter": "x"` fires, and the last one down logs `encounter_clear` (`Content/Levels/encounter.json`). You have no health bar: the screen edges go red as you
   get hurt, and health comes back if you stay out of fire for a few seconds.
 - **The story levels** (the salvage boat, the jungle, the temple) were removed on 2026-11-30; they're in git at
   commit efc9c9b if they're ever wanted back. Every system they used (enemy boat waves, the RPG ambush and sinking,
@@ -265,7 +274,9 @@ Art/
   Counts and timings are in `GameSettings` (Ambience section); the F3 menu can turn it off.
 - **Looks (per-area lighting):** `"look": "Desert"` (or `Place`) puts a named look over a level's sky, sun, fog, grade and
   water at load (Game/LightingLooks.cs, with how each Roblox number was converted). `GameScene.SetLook` swaps one
-  mid-level; in a scenario, `lighting Desert`. `ambience jungle` (or `sea`, `none`) in a scenario switches the ambience.
+  mid-level; in a scenario, `lighting Desert`. `ambience jungle` (or `sea`, `none`) in a scenario switches the ambience. `shaders reload` rebuilds the
+  shaders made once per run, as the live window does after a code update (`shaders reload typo` breaks each one, to
+  prove a GLSL mistake fails the run: Game/ShaderCheck.cs).
 - **Wind:** grass, ferns and bushes sway (rooted at the ground, gusting), leaves on every tree and plant quiver, and
   vines (`liana`) swing gently, with leaves along them and strands hanging off. Strengths are in `GameSettings` (Wind).
 - **Ground patches:** a flat `cylinder` with `"outline": false` (paths, wet patches, foam) is drawn with a soft, uneven
@@ -280,6 +291,18 @@ Art/
   It shows as a tiny golden glow with glowing rays. Walk up to it and press E to pick it up.
 - **Place targets:** add `{ "position": [x, y, z], "health": 100 }` to a level's `targets` list.
 - **Make something shootable:** implement `IDamageable` and set `Owner = this` on its collider (see `ShootingTarget`).
+
+## The live window (RelicLive.exe)
+
+`build-exe.bat` also makes `build\RelicLive.exe`: play the game while Claude works on it, and watch each change land.
+It starts the game from the project under `dotnet watch` (a second window shows the build log), so:
+
+- **Code edits** hot-reload into the running game; an edit .NET can't patch in restarts it by itself.
+- **Levels, models and assets** written to `Content/` (a rebaked level, a rebuilt model, something placed) are copied
+  in and the level reloads round you: you stay where you stand.
+- A note in the top right corner says what changed and when.
+
+From the project folder, `dotnet watch run -- --live` does the same (Game/LiveReload.cs).
 
 ## The level editor (RelicEditor.exe)
 
@@ -419,7 +442,8 @@ only to test something:
   script, headless), `anim_rig` (the procedural rig: motions, bones, posing code), `anim_poses`, `anim_watch` (a move such as a run or a running jump, played by the game and filmed from the side as a motion strip with a state timeline; GameSettings numbers can be changed for the run to compare).
 - **Claude plays the game:** `play_start`, `play_turn`, `play_end`: a live session of a level, a turn at a time (the game waits between turns). Each turn returns the player's state, what happened, a picture and what's around (ledges with their heights, story zones, treasure, enemies, each with its distance and direction from the camera). Every session is recorded and replays exactly (`dotnet run -- --replay <file> --show` to watch it). Play mode allows only what a player can do; test mode also allows teleports and settings. To shoot: `hold aim`, then `look at x y z` puts the crosshair on a point (each enemy in the list gives its own), then `press fire`; the player line shows the gun and its ammo. See `Editor/PlaySession.cs`.
 - **The game, for testing:** `check`, `unit_tests`, `scenario` (inline or saved, with baselines), `scenarios_all`,
-  `bot`, `profile`, `replay`, `shots`, `sounds_dump`, `wiring`, `probe_names`.
+  `bot`, `profile`, `replay`, `shots`, `sounds_dump`, `wiring`, `probe_names`, `film` (a scenario's
+  `record <take> every N frames` takes side by side in one labelled GIF, plus optional source columns).
 - **Sound lab:** `sound_game` (every game sound and where it's played), `sound_synth` (a sound from nothing: oscillators,
   noise, FM, plucks, samples, sweeps, envelopes, filters, effects; seeded), `sound_vsts`, `sound_vst_params`,
   `sound_render` (through your own VST3 plugins), `sound_analyze` (numbers + waveform/spectrogram picture),

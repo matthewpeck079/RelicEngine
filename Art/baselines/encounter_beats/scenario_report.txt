@@ -1,0 +1,58 @@
+Scenario encounter_beats.txt
+
+    31    0.517s  line 4   level encounter_wave.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   set GuardPerception False -> True  player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 6   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 7   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 8   wait 1                             player at 0.00 0.00 0.00, Grounded
+   111    1.850s  line 9   at 0 0.05 6                        player at 0.00 0.05 6.00, Airborne
+   112    1.867s  line 10  wait 0.2                           player at 0.00 0.05 6.00, Airborne
+   124    2.067s  line 11  PASS event.woke == 2               player at 0.00 0.00 6.00, Grounded
+   124    2.067s  line 12  PASS sound.encounter_wave == 0     player at 0.00 0.00 6.00, Grounded
+   124    2.067s  line 13  PASS sound.bark_wave == 0          player at 0.00 0.00 6.00, Grounded
+   124    2.067s  line 15  camera free                        player at 0.00 0.00 6.00, Grounded
+   124    2.067s  line 16  hold aim                           player at 0.00 0.00 6.00, Grounded
+   125    2.083s  line 17  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   161    2.683s  line 18  look at -2 1.2 14: 6 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   161    2.683s  line 19  press fire                         player at 0.00 0.00 6.00, Grounded
+   162    2.700s  line 20  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   183    3.050s  line 21  press fire                         player at 0.00 0.00 6.00, Grounded
+   184    3.067s  line 22  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   205    3.417s  line 23  press fire                         player at 0.00 0.00 6.00, Grounded
+   206    3.433s  line 24  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 25  PASS event.encounter_wave == 1     player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 26  PASS sound.encounter_wave == 1     player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 27  PASS sound.bark_wave == 1          player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 28  shot wave_shout                    player at 0.00 0.00 6.00, Grounded
+   238    3.967s  line 29  look at 2 1.2 14: 11 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   238    3.967s  line 30  wait 0.2                           player at 0.00 0.00 6.00, Grounded
+   250    4.167s  line 31  press fire                         player at 0.00 0.00 6.00, Grounded
+   251    4.183s  line 32  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   272    4.533s  line 33  press fire                         player at 0.00 0.00 6.00, Grounded
+   273    4.550s  line 34  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   294    4.900s  line 35  press fire                         player at 0.00 0.00 6.00, Grounded
+   295    4.917s  line 36  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   316    5.267s  line 37  PASS sound.music_clear == 0        player at 0.00 0.00 6.00, Grounded
+   322    5.367s  line 38  look at 0 1.2 24: 6 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   322    5.367s  line 39  wait 0.2                           player at 0.00 0.00 6.00, Grounded
+   334    5.567s  line 40  press fire                         player at 0.00 0.00 6.00, Grounded
+   335    5.583s  line 41  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   356    5.933s  line 42  press fire                         player at 0.00 0.00 6.00, Grounded
+   357    5.950s  line 43  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   378    6.300s  line 44  press fire                         player at 0.00 0.00 6.00, Grounded
+   379    6.317s  line 45  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   400    6.667s  line 46  press fire                         player at 0.00 0.00 6.00, Grounded
+   401    6.683s  line 47  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   422    7.033s  line 48  press fire                         player at 0.00 0.00 6.00, Grounded
+   423    7.050s  line 49  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   444    7.400s  line 50  press fire                         player at 0.00 0.00 6.00, Grounded
+   445    7.417s  line 51  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   466    7.767s  line 52  PASS event.encounter_clear == 1    player at 0.00 0.00 6.00, Grounded
+   466    7.767s  line 53  PASS sound.music_clear == 1        player at 0.00 0.00 6.00, Grounded
+   466    7.767s  line 54  release all                        player at 0.00 0.00 6.00, Grounded
+   466    7.767s  line 56  wait 12                            player at 0.00 0.00 6.00, Grounded
+  1186   19.767s  line 57  PASS sound.music_clear == 1        player at 0.00 0.00 6.00, Grounded
+  1186   19.767s  line 58  events encounter_beats_events: 52 (11 fired, 7 hurt, 5 state, 4 log, 3 woke, 3 alertness, 3 alerted, 3 ragdoll, 3 killed, 3 removed, 2 bark, 1 triggered, 1 encounter_wave, 1 aim, 1 encounter_clear, 1 flag) player at 0.00 0.00 6.00, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

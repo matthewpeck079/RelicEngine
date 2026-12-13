@@ -1,0 +1,28 @@
+# Where the shot came from (GameScene.Polish.cs DrawHitDirection): a red arc round the screen's centre points at
+# the guard who just hit you, turning with the camera, fading over HitDirectionTime. Uncharted's flank warning:
+# the edges reddening evenly can't tell you a guard is behind the camera. Here he stands in the open on the test
+# level's range with his back to the three guards (camera behind him), so the arc points down (90 = behind).
+level test_level.json
+at -71 0.05 0
+face 1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+expect game.hitDirTimer == 0
+waituntil player.Health < 100 12
+wait 0.05                                      # the HUD reads the hit after the frame's play
+expect game.hitDirTimer > 0
+get game.hitDirDegrees
+expect game.hitDirDegrees > 60
+expect game.hitDirDegrees < 120
+wait 0.1
+shot from_behind
+# Turn to face -z (the guards now on the left): the arc follows round to the left (180).
+face 0 -1
+camera 0 0.3 5
+wait 0.05
+get game.hitDirDegrees
+waituntil game.hitDirTimer > 1 5
+get game.hitDirDegrees
+expect game.hitDirDegrees > 150
+expect game.hitDirDegrees < 210
+shot from_the_left

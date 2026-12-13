@@ -1,0 +1,25 @@
+# A zone can start a cutscene in the middle of a chapter ("cutscene": "<id>", Content/story.json): the controls go,
+# the camera cuts to the shot, its lines play, then he's back where he stood with the controls. Once a session.
+level story_test.json
+wait 0.5
+expect game.TestStory.Cutscene == none
+at -6 0.05 -5
+wait 0.3
+expect game.TestStory.Cutscene == Pro_Station
+wait 1.5
+shot station_vista
+expect hud.Subtitle.Length > 0
+waituntil game.TestStory.Cutscene == none 8
+expect player.Position.X ~ -6 0.3
+# the player has control again
+face 1 0
+camera 0
+hold forward
+wait 1
+release all
+expect player.Position.X > -4.5
+# walking back in doesn't play it again
+at -6 0.05 -5
+wait 0.5
+expect game.TestStory.Cutscene == none
+events cutscene_zone

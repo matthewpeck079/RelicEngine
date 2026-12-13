@@ -1,0 +1,32 @@
+Scenario aim_per_weapon.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   at -108 0.05 -8                    player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 5   face -1 0                          player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 6   camera 0                           player at -108.00 0.05 -8.00, Airborne
+    52    0.867s  line 7   PASS waituntil player.State == Grounded: 0 frames player at -108.00 0.00 -8.00, Grounded
+    52    0.867s  line 8   press weapon1                      player at -108.00 0.00 -8.00, Grounded
+    53    0.883s  line 9   wait 0.6                           player at -108.00 0.00 -8.00, Grounded
+    89    1.483s  line 10  hold aim                           player at -108.00 0.00 -8.00, Grounded
+    90    1.500s  line 11  wait 0.6                           player at -108.00 0.00 -8.00, Grounded
+   126    2.100s  line 12  PASS camera.AimFov ~ 50            player at -108.00 0.00 -8.00, Grounded
+   126    2.100s  line 13  PASS camera.AimDistance ~ 2        player at -108.00 0.00 -8.00, Grounded
+   126    2.100s  line 14  PASS camera.Camera.FovY ~ 50       player at -108.00 0.00 -8.00, Grounded
+   126    2.100s  line 15  shot pistol_aim                    player at -108.00 0.00 -8.00, Grounded
+   126    2.100s  line 16  release aim                        player at -108.00 0.00 -8.00, Grounded
+   126    2.100s  line 17  press weapon2                      player at -108.00 0.00 -8.00, Grounded
+   127    2.117s  line 18  wait 0.6                           player at -108.00 0.00 -8.00, Grounded
+   163    2.717s  line 19  hold aim                           player at -108.00 0.00 -8.00, Grounded
+   164    2.733s  line 20  wait 0.6                           player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 21  PASS camera.AimFov ~ 40            player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 22  PASS camera.AimDistance ~ 1.9      player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 23  PASS camera.Camera.FovY ~ 40       player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 24  PASS camera.LookGain ~ 0.0011      player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 25  shot rifle_aim                     player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 26  release aim                        player at -108.00 0.00 -8.00, Grounded
+   200    3.333s  line 27  wait 0.6                           player at -108.00 0.00 -8.00, Grounded
+   236    3.933s  line 28  PASS camera.Camera.FovY > 55       player at -108.00 0.00 -8.00, Grounded
+   236    3.933s  line 29  release all                        player at -108.00 0.00 -8.00, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

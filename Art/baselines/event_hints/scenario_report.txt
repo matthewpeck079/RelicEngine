@@ -1,0 +1,42 @@
+Scenario event_hints.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -36 0.05 70                     player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 6   face 0 1                           player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 7   camera 0 0.25 4                    player at -36.00 0.05 70.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 70.00, Grounded
+    52    0.867s  line 9   PASS game.TestStory.HintId.Length == 0 player at -36.00 0.00 70.00, Grounded
+    52    0.867s  line 10  press weapon2                      player at -36.00 0.00 70.00, Grounded
+    53    0.883s  line 11  hold aim                           player at -36.00 0.00 70.00, Grounded
+    54    0.900s  line 12  hold fire                          player at -36.00 0.00 70.00, Grounded
+   276    4.600s  line 13  PASS waituntil game.shooting.Magazine == 0: 221 frames player at -36.00 0.00 70.00, Grounded
+   276    4.600s  line 14  release fire                       player at -36.00 0.00 70.00, Grounded
+   276    4.600s  line 15  wait 0.2                           player at -36.00 0.00 70.00, Grounded
+   288    4.800s  line 16  PASS game.shooting.Reserve > 0     player at -36.00 0.00 70.00, Grounded
+   288    4.800s  line 17  PASS game.TestStory.HintId == Reload player at -36.00 0.00 70.00, Grounded
+   288    4.800s  line 18  PASS game.TestStory.HintDone == false player at -36.00 0.00 70.00, Grounded
+   288    4.800s  line 19  shot reload_hint                   player at -36.00 0.00 70.00, Grounded
+   288    4.800s  line 20  wait 1.2                           player at -36.00 0.00 70.00, Grounded
+   360    6.000s  line 21  press reload                       player at -36.00 0.00 70.00, Grounded
+   361    6.017s  line 22  wait 0.2                           player at -36.00 0.00 70.00, Grounded
+   373    6.217s  line 23  release all                        player at -36.00 0.00 70.00, Grounded
+   373    6.217s  line 24  PASS game.TestStory.HintDone == true player at -36.00 0.00 70.00, Grounded
+   515    8.583s  line 25  PASS waituntil game.shooting.Magazine > 0: 142 frames player at -36.00 0.00 70.00, Grounded
+   515    8.583s  line 27  at -71 0.05 -5.4                   player at -71.00 0.05 -5.40, Airborne
+   516    8.600s  line 28  face 0 -1                          player at -71.00 0.05 -5.40, Airborne
+   516    8.600s  line 29  camera 0 0.1 4                     player at -71.00 0.05 -5.40, Airborne
+   536    8.933s  line 30  PASS waituntil player.State == Grounded: 0 frames player at -71.00 0.00 -5.40, Grounded
+   536    8.933s  line 31  PASS player.CoverAvailable == True player at -71.00 0.00 -5.40, Grounded
+   599    9.983s  line 32  PASS waituntil player.Health < 100: 63 frames player at -71.00 0.00 -5.40, Grounded
+   599    9.983s  line 33  wait 0.1                           player at -71.00 0.00 -5.40, Grounded
+   605   10.083s  line 34  PASS game.TestStory.HintId == Cover player at -71.00 0.00 -5.40, Grounded
+   605   10.083s  line 35  PASS game.TestStory.HintDone == false player at -71.00 0.00 -5.40, Grounded
+   605   10.083s  line 36  shot cover_hint                    player at -71.00 0.00 -5.40, Grounded
+   605   10.083s  line 37  wait 1.1                           player at -71.00 0.00 -5.40, Grounded
+   671   11.183s  line 38  press cover                        player at -71.00 0.00 -5.40, Grounded
+   672   11.200s  line 39  PASS waituntil player.InCover == True: 0 frames player at -71.15 0.00 -6.21, Grounded
+   672   11.200s  line 40  PASS waituntil game.TestStory.HintDone == true: 0 frames player at -71.15 0.00 -6.21, Grounded
+   672   11.200s  line 41  events event_hints: 51 (31 fired, 4 state, 3 aim, 3 shot, 2 hint, 2 hint done, 2 hurt, 1 switched, 1 reload, 1 reloaded, 1 cover) player at -71.15 0.00 -6.21, Grounded
+
+Expectations: 15 passed, 0 failed.
+Done.

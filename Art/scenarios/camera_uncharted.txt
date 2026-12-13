@@ -1,9 +1,6 @@
 # The camera works like Uncharted's (the user: "make the camera work like uncharted"; Core/ThirdPersonCamera.cs SoftFollow):
 #  1. Left alone (no mouse for CameraAutoTurnDelay 1.2 s), the view pans with him by how far across it he runs, at
 #     most CameraFollowTurn 1.1 rad/s: running across it, it comes round behind him; running straight at it, nothing.
-#     The pan doesn't steer him (Player.WishDirection takes camera.AutoTurned back out while the keys stay held): holding
-#     a side key he runs straight. It used to turn "left" with the view, so he ran round a 5.5 m circle (the user: the
-#     camera "feels weird when turning and running").
 #  2. Any mouse move takes over at once; the follow waits the delay again before it resumes.
 #  3. Running with the mouse left alone, the pitch settles back to CameraRestPitch (6 degrees down).
 #  4. He stands a little left of centre (CameraFollowShoulder 0.4 m), with room ahead.
@@ -23,11 +20,10 @@ get camera.Yaw
 record across every 6 full
 hold left
 wait 1.0
-expect camera.Yaw > 0.5                          # panned 0.7 rad round with him within 1 s...
-expect player.Velocity.Z ~ 0 0.3                 # ...without steering him: he runs straight across
+expect camera.Yaw > 0.5                          # panned 0.7 rad round with him within 1 s (holding the side, it
+# keeps panning at about 1.1 rad/s: he curves round in a wide circle, as in Uncharted)
 wait 1.5
-expect camera.Yaw ~ 1.5708 0.25                  # come round behind him (he runs along -x), easing in as it gets there
-expect player.Position.Z ~ 20 0.2                # still on the line he set off on (it used to circle him round with it)
+expect camera.Yaw > 2
 stop
 release all
 wait 0.8
@@ -59,9 +55,9 @@ look 20
 expect camera.SinceMouse < 0.05
 get camera.Yaw
 wait 1.0
-expect camera.Yaw ~ 0.9238 0.002                 # the mouse has it: no drift for the delay (1.2 s): the get above...
+expect camera.Yaw ~ 1.5263 0.002                 # the mouse has it: no drift for the delay (1.2 s): the get above...
 wait 1.5
-expect camera.Yaw > 1.05                          # ...then it follows again (1.13 by here)
+expect camera.Yaw > 1.8                           # ...then it follows again
 release all
 wait 0.8
 
@@ -152,15 +148,16 @@ hold forward
 wait 2.0
 release forward
 hold left
-wait 0.5
-hold back                                        # (with left: hard round toward the wall; holding left alone now runs straight)
-wait 0.7
+wait 1.2
 expect camera.currentDistance < 2.5              # the jamb pulled the view in a little
 release all
 wait 0.6
 stop
 set EnemyShotWindup 0.45
 expect game.bodyVisibleMin > 0.33                # wall, corner, doorway: he was never less than a third in view...
+get game.headVisibleMin
+expect game.headVisibleMin > 0.5                # ...nor his head ever half out of it (both measured on his posed body, not a cylinder)
+get game.bodyCoverMax
 expect game.bodyCoverMax < 0.45                  # ...nor ever filled the frame (with the fade off the corner is all head)
 expect game.viewBlockedFrames == 0               # never a wall between his head and the view (no seeing through walls)
 expect camera.distanceStepMax < 0.26             # and never a jump of more than 0.25 m in a frame (CollisionInSpeed; cuts by

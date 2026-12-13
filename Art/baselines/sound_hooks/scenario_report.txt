@@ -96,22 +96,25 @@ Scenario sound_hooks.txt
   3447   57.450s  line 106 camera 0 0.3 6                     player at 4.00 0.05 0.50, Airborne
   3467   57.783s  line 107 PASS waituntil player.State == Grounded: 0 frames player at 4.00 0.00 0.50, Grounded
   3467   57.783s  line 108 hold forward run                   player at 4.00 0.00 0.50, Grounded
-  3492   58.200s  line 109 PASS waituntil player.State == Vaulting: 24 frames player at 4.00 0.02 1.81, Vaulting
-  3492   58.200s  line 110 wait 0.05                          player at 4.00 0.02 1.81, Vaulting
-  3495   58.250s  line 111 PASS sound.vault == 1              player at 4.00 0.12 2.08, Vaulting
-  3531   58.850s  line 112 PASS waituntil player.State == Grounded: 36 frames player at 4.00 0.80 3.46, Grounded
-  3531   58.850s  line 113 wait 0.6                           player at 4.00 0.80 3.46, Grounded
-  3567   59.450s  line 114 release all                        player at 4.00 0.00 6.82, Grounded
-  3567   59.450s  line 115 wait 1.2                           player at 4.00 0.00 6.82, Grounded
-  3639   60.650s  line 116 PASS sound.scuff >= 1              player at 4.00 0.00 8.80, Grounded
-  3639   60.650s  line 118 at -70.5 0.05 -8.3                 player at -70.50 0.05 -8.30, Airborne
-  3640   60.667s  line 119 face -1 0                          player at -70.50 0.05 -8.30, Airborne
-  3640   60.667s  line 120 camera 0 0.1 4                     player at -70.50 0.05 -8.30, Airborne
-  3660   61.000s  line 121 PASS waituntil player.State == Grounded: 0 frames player at -70.50 0.00 -8.30, Grounded
-  3660   61.000s  line 122 press cover                        player at -70.50 0.00 -8.30, Grounded
-  3661   61.017s  line 123 wait 0.6                           player at -71.15 0.00 -8.30, Grounded
-  3697   61.617s  line 124 PASS player.InCover == True        player at -71.15 0.00 -8.30, Grounded
-  3697   61.617s  line 125 PASS sound.cover == 1              player at -71.15 0.00 -8.30, Grounded
+  3490   58.167s  line 109 PASS waituntil player.Position.Z > 1.6: 22 frames player at 4.00 0.00 1.67, Grounded
+  3490   58.167s  line 110 press jump                         player at 4.00 0.00 1.67, Grounded
+  3491   58.183s  line 111 PASS waituntil player.State == Vaulting: 0 frames player at 4.00 0.00 1.72, Vaulting
+  3497   58.283s  line 112 PASS waituntil player.VaultRunningUp == False: 6 frames player at 4.00 0.01 2.23, Vaulting
+  3497   58.283s  line 113 wait 0.05                          player at 4.00 0.01 2.23, Vaulting
+  3500   58.333s  line 114 PASS sound.vault == 1              player at 4.00 0.10 2.43, Vaulting
+  3531   58.850s  line 115 PASS waituntil player.State == Grounded: 31 frames player at 4.00 0.80 3.46, Grounded
+  3531   58.850s  line 116 wait 0.6                           player at 4.00 0.80 3.46, Grounded
+  3567   59.450s  line 117 release all                        player at 4.00 0.00 6.82, Grounded
+  3567   59.450s  line 118 wait 1.2                           player at 4.00 0.00 6.82, Grounded
+  3639   60.650s  line 119 PASS sound.scuff >= 1              player at 4.00 0.00 8.85, Grounded
+  3639   60.650s  line 121 at -70.5 0.05 -8.3                 player at -70.50 0.05 -8.30, Airborne
+  3640   60.667s  line 122 face -1 0                          player at -70.50 0.05 -8.30, Airborne
+  3640   60.667s  line 123 camera 0 0.1 4                     player at -70.50 0.05 -8.30, Airborne
+  3660   61.000s  line 124 PASS waituntil player.State == Grounded: 0 frames player at -70.50 0.00 -8.30, Grounded
+  3660   61.000s  line 125 press cover                        player at -70.50 0.00 -8.30, Grounded
+  3661   61.017s  line 126 wait 0.6                           player at -71.15 0.00 -8.30, Grounded
+  3697   61.617s  line 127 PASS player.InCover == True        player at -71.15 0.00 -8.30, Grounded
+  3697   61.617s  line 128 PASS sound.cover == 1              player at -71.15 0.00 -8.30, Grounded
 
-Expectations: 36 passed, 0 failed.
+Expectations: 38 passed, 0 failed.
 Done.

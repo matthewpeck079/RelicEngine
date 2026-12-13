@@ -1,0 +1,36 @@
+# A won fight moves the restart point (Story.cs CheckEncounters -> checkpointAfterFight; tip "Checkpoints, restarts
+# and runbacks"): the Prologue's street fight is won down the street, past its checkpoint arch; a death after it
+# restarts where the fight ended, not back at the arch, and the street stays empty.
+level prologue.json
+wait 1
+at 1.5 0.95 72
+face 0 -1
+camera 0
+wait 0.5
+expect event.checkpoint == 1
+hold forward
+waituntil event.woke == 3 4
+release all
+# down the street, on open ground
+at 4.6 0.95 45.5
+wait 0.5
+debug Debug: Defeat every enemy
+wait 1
+expect event.encounter_clear == 1
+expect flag.street_clear == true
+expect event.checkpoint == 2
+expect game.TestStory.SaveLabel == CHECKPOINT
+shot fight_won
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 1.2
+press confirm
+waituntil player.IsDead == false 4
+wait 0.5
+expect player.Position.Z ~ 45.5 1
+expect player.Position.X ~ 4.6 1
+expect player.Health == 100
+expect count.Enemy == 0
+expect flag.street_clear == true
+expect game.TestStory.ObjectiveStep == 2                # (the fight's step: after the north flat's and the ambush's)
+shot restart_after_fight

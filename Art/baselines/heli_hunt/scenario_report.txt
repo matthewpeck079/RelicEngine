@@ -1,0 +1,48 @@
+Scenario heli_hunt.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 8   face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 9   camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 10  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 11  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 12  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 13  hold forward                       player at -17.95 21.75 75.60, Grounded
+   503    8.383s  line 14  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 15  release all                        player at -11.39 21.75 75.60, Grounded
+   696   11.600s  line 16  PASS waituntil player.Position.Y < 10: 193 frames player at -11.39 9.96 75.60, Airborne
+   698   11.633s  line 17  waitfor Grounded: 2 frames         player at -11.39 9.15 75.60, Grounded
+   698   11.633s  line 18  PASS game.TestCrumbling.Heli == leaving player at -11.39 9.15 75.60, Grounded
+  1113   18.550s  line 19  PASS waituntil game.TestCrumbling.Heli == hunting: 415 frames player at -11.78 9.15 75.69, Grounded
+  1113   18.550s  line 20  PASS sound.heli_rotor == 1         player at -11.78 9.15 75.69, Grounded
+  1113   18.550s  line 22  at -3.0 1.05 74.0                  player at -3.00 1.05 74.00, Airborne
+  1114   18.567s  line 23  camera 180 0.35 6                  player at -3.00 3.25 74.00, Grounded
+  1134   18.900s  line 24  wait 4                             player at -3.00 3.25 74.00, Grounded
+  1374   22.900s  line 25  PASS game.TestCrumbling.HeliSeesHim == true player at -3.00 3.25 74.00, Grounded
+  1374   22.900s  line 26  PASS game.TestCrumbling.HeliLoudness > 0.5 player at -3.00 3.25 74.00, Grounded
+  1374   22.900s  line 27  shot heli_beam_on_him              player at -3.00 3.25 74.00, Grounded
+  1374   22.900s  line 29  at 0 1.05 24                       player at 0.00 1.05 24.00, Airborne
+  1375   22.917s  line 30  face 0 1                           player at 0.00 1.05 24.00, Airborne
+  1375   22.917s  line 31  camera 0 -0.35 4                   player at 0.00 1.05 24.00, Airborne
+  1395   23.250s  line 32  wait 3                             player at 0.00 0.97 24.00, Grounded
+  1575   26.250s  line 33  PASS game.TestCrumbling.HeliSeesHim == true player at 0.00 0.97 24.00, Grounded
+  1575   26.250s  line 34  shot heli_over_street              player at 0.00 0.97 24.00, Grounded
+  1575   26.250s  line 36  at -16.5 1.0 83.7                  player at -16.50 1.00 83.70, Airborne
+  1576   26.267s  line 37  face 1 0                           player at -16.50 1.00 83.70, Grounded
+  1576   26.267s  line 38  camera 0 0.05 3                    player at -16.50 1.00 83.70, Grounded
+  1596   26.600s  line 39  wait 0.2                           player at -16.50 1.00 83.70, Grounded
+  1608   26.800s  line 40  PASS game.TestCrumbling.Heli == lost player at -16.50 1.00 83.70, Grounded
+  1608   26.800s  line 41  PASS game.TestCrumbling.HeliSeesHim == false player at -16.50 1.00 83.70, Grounded
+  1608   26.800s  line 42  wait 1.5                           player at -16.50 1.00 83.70, Grounded
+  1698   28.300s  line 43  shot heli_lost_roof                player at -16.50 1.00 83.70, Grounded
+  1786   29.767s  line 44  PASS waituntil game.TestCrumbling.Heli == leaving: 88 frames player at -16.50 1.00 83.70, Grounded
+  2206   36.767s  line 45  PASS waituntil game.TestCrumbling.Heli == gone: 420 frames player at -16.50 1.00 83.70, Grounded
+  2206   36.767s  line 46  PASS game.TestCrumbling.HeliLoudness == 0 player at -16.50 1.00 83.70, Grounded
+  2206   36.767s  line 47  wait 3                             player at -16.50 1.00 83.70, Grounded
+  2386   39.767s  line 48  PASS game.TestCrumbling.Heli == gone player at -16.50 1.00 83.70, Grounded
+  2386   39.767s  line 49  PASS player.IsDead == false        player at -16.50 1.00 83.70, Grounded
+  2386   39.767s  line 50  events heli_hunt: 562 (513 log, 12 state, 5 beat, 4 triggered, 3 objective, 3 bark, 2 flag, 2 leaving, 2 gone, 1 door opened, 1 hint done, 1 started, 1 arriving, 1 aiming, 1 fired, 1 rocket_impact, 1 collapse, 1 knocked down, 1 thrown, 1 gets up, 1 up, 1 hunting, 1 spotted, 1 checkpoint, 1 lost) player at -16.50 1.00 83.70, Grounded
+
+Expectations: 15 passed, 0 failed.
+Done.

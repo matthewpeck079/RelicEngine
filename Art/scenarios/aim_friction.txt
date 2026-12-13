@@ -1,0 +1,30 @@
+# Aim friction (ThirdPersonCamera.AimOnTarget / AimFriction; GameSettings.AimFriction). Aimed in with the crosshair on a
+# living guard (the same test that turns it red), the look slows to 0.6 of the aimed speed, so the crosshair lingers on
+# a target it passes over. Off the guard, or not aimed in, the speed is the usual one.
+# Aimed speed (the rifle): MouseSensitivity 0.0025 * AimLookSensitivity 0.55 * the rifle's AimLookScale 0.8
+# = 0.0011 rad/px; on a guard * 0.6 = 0.00066.
+level test_level.json
+at -71 0.05 -4
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon2
+expect camera.LookGain ~ 0.0025 0.00001     # not aimed: the plain speed
+hold aim
+wait 0.4
+look at -90 0 10
+wait 0.2
+expect game.shooting.TargetUnderCrosshair == False
+expect camera.LookGain ~ 0.0011 0.00001   # aimed, off any guard
+look at -103 1.3 -8
+wait 0.2
+expect game.shooting.TargetUnderCrosshair == True
+expect camera.LookGain ~ 0.00066 0.00001   # aimed, on the guard: slowed
+shot on_target
+look at -90 0 10
+wait 0.2
+expect camera.LookGain ~ 0.0011 0.00001   # off again: full speed
+release aim
+wait 0.4
+expect camera.LookGain ~ 0.0025 0.00005     # not aimed again (the aim blend all but out)
+release all

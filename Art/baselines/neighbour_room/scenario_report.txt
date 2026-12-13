@@ -1,0 +1,37 @@
+Scenario neighbour_room.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 7   face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 8   camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 9   wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 10  PASS use.PromptKey == open_the_door player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 11  shot door_shut                     player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 12  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 13  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 14  PASS use.SwungDoors == 1           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 15  shot door_open                     player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 16  hold forward                       player at -17.95 21.75 75.60, Grounded
+   283    4.717s  line 17  PASS waituntil player.Position.X > -14.6: 91 frames player at -14.57 21.75 75.60, Grounded
+   283    4.717s  line 18  release all                        player at -14.57 21.75 75.60, Grounded
+   283    4.717s  line 19  wait 0.3                           player at -14.57 21.75 75.60, Grounded
+   301    5.017s  line 20  PASS player.Position.X > -14.8     player at -14.38 21.75 75.60, Grounded
+   301    5.017s  line 21  PASS player.Position.X < -12.4     player at -14.38 21.75 75.60, Grounded
+   301    5.017s  line 22  PASS player.Position.Z > 72.1      player at -14.38 21.75 75.60, Grounded
+   301    5.017s  line 23  PASS player.Position.Z < 81.6      player at -14.38 21.75 75.60, Grounded
+   301    5.017s  line 24  PASS game.TestCrumbling.NorthRocket == none player at -14.38 21.75 75.60, Grounded
+   301    5.017s  line 25  shot walked_in                     player at -14.38 21.75 75.60, Grounded
+   301    5.017s  line 27  at -9.75 21.77 78.0                player at -9.75 21.77 78.00, Airborne
+   302    5.033s  line 28  face 1 -0.4                        player at -9.75 21.77 78.00, Airborne
+   302    5.033s  line 29  camera 0                           player at -9.75 21.77 78.00, Airborne
+   322    5.367s  line 30  wait 0.6                           player at -9.75 21.75 78.00, Grounded
+   358    5.967s  line 31  shot living_balcony                player at -9.75 21.75 78.00, Grounded
+   358    5.967s  line 32  face -0.3 1                        player at -9.75 21.75 78.00, Grounded
+   358    5.967s  line 33  camera 0                           player at -9.75 21.75 78.00, Grounded
+   378    6.300s  line 34  wait 0.6                           player at -9.75 21.75 78.00, Grounded
+   414    6.900s  line 35  shot living_sofas                  player at -9.75 21.75 78.00, Grounded
+   414    6.900s  line 36  PASS game.TestCrumbling.NorthRocket == none player at -9.75 21.75 78.00, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

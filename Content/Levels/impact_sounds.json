@@ -1,0 +1,15 @@
+// Relic Engine level file: three walls of different stuff (ShotEffects.MaterialOf reads the tag), for
+// Art/scenarios/impact_sounds.txt: a round into each sounds like what it hit.
+{
+  "name": "Impact Sounds",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "boxes": [
+    {"position": [0, -0.5, 0], "size": [40, 1, 40], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [-6, 2, 6], "size": [4, 4, 1], "color": "#8A5A32", "tag": "crate"},
+    {"position": [0, 2, 6], "size": [4, 4, 1], "color": "#9A948A", "tag": "wall"},
+    {"position": [6, 2, 6], "size": [4, 4, 1], "color": "#5A6068", "tag": "steel"}
+  ]
+}

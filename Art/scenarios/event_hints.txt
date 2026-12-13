@@ -1,0 +1,41 @@
+# Hints taught by what happens, not by a zone (Game/Story.cs CheckEventHints, Content/story.json): the Reload hint
+# comes up the moment the magazine runs dry with spare rounds and goes once he reloads; the Cover hint comes up the
+# first time a guard hits him with cover beside him and goes once he's in cover. Test level's range and crate.
+level test_level.json
+at -36 0.05 70
+face 0 1
+camera 0 0.25 4
+waituntil player.State == Grounded 2
+expect game.TestStory.HintId.Length == 0
+press weapon2
+hold aim
+hold fire
+waituntil game.shooting.Magazine == 0 6
+release fire
+wait 0.2
+expect game.shooting.Reserve > 0
+expect game.TestStory.HintId == Reload
+expect game.TestStory.HintDone == false
+shot reload_hint
+wait 1.2
+press reload
+wait 0.2
+release all
+expect game.TestStory.HintDone == true
+waituntil game.shooting.Magazine > 0 3
+# At the crate with the guards beyond it: the first hit brings the Cover hint, taking cover clears it.
+at -71 0.05 -5.4
+face 0 -1
+camera 0 0.1 4
+waituntil player.State == Grounded 2
+expect player.CoverAvailable == True
+waituntil player.Health < 100 15
+wait 0.1
+expect game.TestStory.HintId == Cover
+expect game.TestStory.HintDone == false
+shot cover_hint
+wait 1.1
+press cover
+waituntil player.InCover == True 1
+waituntil game.TestStory.HintDone == true 1
+events event_hints

@@ -1,0 +1,55 @@
+Scenario encounter_gate.txt
+
+    31    0.517s  line 3   level encounter.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   at 0 0.05 -5.1                     player at 0.00 0.05 -5.10, Airborne
+    32    0.533s  line 5   face 0 -1                          player at 0.00 0.05 -5.10, Airborne
+    32    0.533s  line 6   camera 0                           player at 0.00 0.05 -5.10, Airborne
+    52    0.867s  line 7   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -5.10, Grounded
+    52    0.867s  line 8   wait 0.3                           player at 0.00 0.00 -5.10, Grounded
+    70    1.167s  line 9   PASS use.PromptKey == open_the_gate player at 0.00 0.00 -5.10, Grounded
+    70    1.167s  line 10  press interact                     player at 0.00 0.00 -5.10, Grounded
+    71    1.183s  line 11  wait 0.8                           player at 0.00 0.00 -5.10, Grounded
+   119    1.983s  line 12  PASS use.SwungDoors == 0           player at 0.00 0.00 -5.10, Grounded
+   119    1.983s  line 13  PASS sound.rattle == 1             player at 0.00 0.00 -5.10, Grounded
+   119    1.983s  line 14  PASS flag.yard_clear == false      player at 0.00 0.00 -5.10, Grounded
+   119    1.983s  line 15  shot locked                        player at 0.00 0.00 -5.10, Grounded
+   119    1.983s  line 17  at 0 0.05 6                        player at 0.00 0.05 6.00, Airborne
+   120    2.000s  line 18  face 0 1                           player at 0.00 0.05 6.00, Airborne
+   120    2.000s  line 19  camera 0                           player at 0.00 0.05 6.00, Airborne
+   140    2.333s  line 20  wait 0.2                           player at 0.00 0.00 6.00, Grounded
+   152    2.533s  line 21  PASS event.woke == 2               player at 0.00 0.00 6.00, Grounded
+   152    2.533s  line 22  camera free                        player at 0.00 0.00 6.00, Grounded
+   152    2.533s  line 23  hold aim                           player at 0.00 0.00 6.00, Grounded
+   153    2.550s  line 24  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   189    3.150s  line 25  look at -2 1.2 14: 6 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   189    3.150s  line 26  press fire                         player at 0.00 0.00 6.00, Grounded
+   190    3.167s  line 27  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   211    3.517s  line 28  press fire                         player at 0.00 0.00 6.00, Grounded
+   212    3.533s  line 29  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   233    3.883s  line 30  press fire                         player at 0.00 0.00 6.00, Grounded
+   234    3.900s  line 31  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   265    4.417s  line 32  look at 2 1.2 14: 10 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   265    4.417s  line 33  wait 0.2                           player at 0.00 0.00 6.00, Grounded
+   277    4.617s  line 34  press fire                         player at 0.00 0.00 6.00, Grounded
+   278    4.633s  line 35  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   299    4.983s  line 36  press fire                         player at 0.00 0.00 6.00, Grounded
+   300    5.000s  line 37  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   321    5.350s  line 38  press fire                         player at 0.00 0.00 6.00, Grounded
+   322    5.367s  line 39  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   343    5.717s  line 40  release all                        player at 0.00 0.00 6.00, Grounded
+   343    5.717s  line 41  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   373    6.217s  line 42  PASS event.encounter_clear == 1    player at 0.00 0.00 6.00, Grounded
+   373    6.217s  line 43  PASS flag.yard_clear == true       player at 0.00 0.00 6.00, Grounded
+   373    6.217s  line 44  PASS event.flag == 1               player at 0.00 0.00 6.00, Grounded
+   373    6.217s  line 46  at 0 0.05 -5.1                     player at 0.00 0.05 -5.10, Airborne
+   374    6.233s  line 47  face 0 -1                          player at 0.00 0.05 -5.10, Airborne
+   374    6.233s  line 48  camera 0                           player at 0.00 0.05 -5.10, Airborne
+   394    6.567s  line 49  wait 0.4                           player at 0.00 0.00 -5.10, Grounded
+   418    6.967s  line 50  press interact                     player at 0.00 0.00 -5.10, Grounded
+   419    6.983s  line 51  wait 0.8                           player at 0.00 0.00 -5.10, Grounded
+   467    7.783s  line 52  PASS use.SwungDoors == 1           player at 0.00 0.00 -5.10, Grounded
+   467    7.783s  line 53  PASS sound.rattle == 1             player at 0.00 0.00 -5.10, Grounded
+   467    7.783s  line 54  shot open                          player at 0.00 0.00 -5.10, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

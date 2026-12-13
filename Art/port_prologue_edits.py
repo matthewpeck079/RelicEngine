@@ -2,16 +2,16 @@
 
     edit(parts, origin) -> parts      (the dump's parts, changed, plus authored ones in the same form)
 
-- War damage made real: the dump's "holes" were dark backing blocks and chunks stuck on an intact wall. Each hole now
-  cuts the wall, window and stains it sits on, keeping the pale broken chunks and rebar round its edge.
+- The dump's box-built tower (Prologue/Tower/*, its climb route and crates too) is gone. In its place stands a
+  war-damaged Tehran apartment block from our city kit (Art/build_city.py), and north of it a 60 m street of tall
+  blocks (city() below): real-shaped models, their collision from the kit, the dunes under the street levelled.
 - The fence's diamond-plate "Mesh" (a 55% see-through sheet) becomes welded wire, so it reads as a fence.
 - Near-black parts (tyres, chassis) are lifted a little: Relic's shade is darker than Roblox's ambient.
-- One look for "grab this" on every hold (HOLD_*): a pale chipped stone lip with a worn yellow edge. The tower's
-  ledges get it; holds are authored as `hold(...)` (body, pale cap named "rock" = climbable, yellow edge, broken bits).
-- The climb from the 27.2 m balcony to the roof: broken stones up the east pier, through a broken gap in the cornice.
+- One look for "grab this" on every hold (HOLD_*): a pale chipped stone lip with a worn yellow edge; holds are
+  authored as `hold(...)` (body, pale cap named "rock" = climbable, yellow edge, broken bits), used by the ruins.
 Everything is in metres and turned into dump-style parts (studs), so the converter bakes it and makes its collision.
 """
-import math, random
+import json, math, os, random
 
 S = 0.36
 HOLD_STONE = 'a89a80'       # the stone body of a hold
@@ -65,8 +65,13 @@ def lum(hexc):
 PAD = dict(x0=-19.0, x1=19.0, z0=-19.0, z1=13.0, top=0.9, ease=3.0)
 
 
-def raise_pad(meta, rows, origin, pad=PAD):
-    """Lift terrain columns (in place) under the station's pad to pad['top'] metres, eased out over pad['ease'] m."""
+def raise_pad(meta, rows, origin):
+    """Lift terrain columns (in place) under the station's pad to pad['top'] metres, eased out over pad['ease'] m;
+    the street's pad also brings the dunes down to it."""
+    return sum(_pad(meta, rows, origin, pad) for pad in (PAD, STREET_PAD, BLOCK_PAD))
+
+
+def _pad(meta, rows, origin, pad):
     n = 0
     for j, row in enumerate(rows):
         z = (meta['z0'] + 4 * j - origin[2]) * S
@@ -78,7 +83,7 @@ def raise_pad(meta, rows, origin, pad=PAD):
             f = cell.split(',')
             h = (float(f[0]) - origin[1]) * S
             want = pad['top'] - (pad['top'] - h) * (out / pad['ease']) ** 2 if out > 0 else pad['top']
-            if want > h + 0.005:
+            if want > h + 0.005 or (pad.get('flatten') and want < h - 0.005):
                 f[0] = '%.3f' % (want / S + origin[1]); row[i] = ','.join(f); n += 1
     return n
 
@@ -122,35 +127,6 @@ def hold(origin, name, normal, face, along, top, width=0.62, seed=0):
 
 
 # ---------------------------------------------------------------- the edits
-def cut_holes(parts, origin):
-    """Each War/Holes cluster (chunks + rebar round a blast) cuts the wall it sits on; its dark backing goes."""
-    tower = 'Prologue/Tower/'
-    holes = [p for p in parts if p['path'].startswith(tower + 'War/Holes/') and p['name'] in ('Chunk', 'Rebar')]
-    clusters = {}
-    for p in holes:
-        lo, hi = m_box(p, origin)
-        c = [(lo[i] + hi[i]) / 2 for i in range(3)]
-        k = (round(c[0] / 3), round(c[1] / 3))
-        clusters.setdefault(k, []).append(c)
-    regions = []
-    for cs in clusters.values():
-        xs = [c[0] for c in cs]; ys = [c[1] for c in cs]; zs = [c[2] for c in cs]
-        regions.append((min(xs) + 0.15, max(xs) - 0.15, min(ys) + 0.1, max(ys) - 0.1, sum(zs) / len(zs)))
-    cut_groups = ('Shell/', 'Windows/', 'War/Pocks/', 'War/Stains/', 'Weathering/')
-
-    def in_hole(p):
-        if not p['path'].startswith(tower): return False
-        rel = p['path'][len(tower):]
-        if not rel.startswith(cut_groups) or '_Pier' in p['name'] or 'Jamb' in p['name']: return False
-        lo, hi = m_box(p, origin)
-        c = [(lo[i] + hi[i]) / 2 for i in range(3)]
-        return any(x0 <= c[0] <= x1 and y0 <= c[1] <= y1 and abs(c[2] - z) < 0.8 for x0, x1, y0, y1, z in regions)
-
-    dark = lambda p: p['path'].startswith((tower + 'War/Holes/', tower + 'War/Blast/')) and p['name'] in ('Chunk', 'Debris') and lum(p['color']) < 70
-    kept = [p for p in parts if not in_hole(p) and not dark(p)]
-    return kept, len(parts) - len(kept), len(regions)
-
-
 def wire_fences(parts, origin):
     """Fence 'Mesh' sheets -> welded wire: vertical and horizontal wires 15 cm apart in the sheet's own plane."""
     out = []
@@ -178,19 +154,6 @@ def wire_fences(parts, origin):
     return out, n
 
 
-def mount_dishes(parts, origin):
-    """The satellite dishes hung in the air off the tower's faces: each gets an arm back to its wall."""
-    extra = []
-    for p in parts:
-        if not p['path'].startswith('Prologue/Tower/Weathering/Dish'): continue
-        lo, hi = m_box(p, origin)
-        c = [(lo[i] + hi[i]) / 2 for i in range(3)]
-        if abs(c[0]) > 7.3:
-            face = math.copysign(7.6, c[0]); a = [(face + c[0]) / 2, c[1], c[2]]; s = [abs(c[0] - face) + 0.05, 0.05, 0.05]
-        else:
-            face = math.copysign(4.72, c[2]); a = [c[0], c[1], (face + c[2]) / 2]; s = [0.05, 0.05, abs(c[2] - face) + 0.05]
-        extra.append(part(origin, 'Prologue/Holds/DishArm', a, s, '6e6a62', collide=False))
-    return parts + extra
 
 
 def lift_darks(parts):
@@ -204,290 +167,345 @@ def lift_darks(parts):
             p['color'] = '%02x%02x%02x' % tuple(int(36 + v * 0.7) for v in (r, g, b))   # tyre 1e1e1e -> 393939
 
 
-# The tower's own grab edges (its "shiny ledges", lifted to the top they lie against): the way they face, the face's
-# x or z, the span along it, and the top. Measured from the dump (Tower/ClimbRoute).
-LEDGES = [
-    ('annex roof edge', '+x', 12.44, (-4.43, 1.55), 4.54),
-    ('annex south corner', '-z', -4.58, (11.6, 12.44), 4.54),     # the band wrapped round to the yard's side (a real lip)
-    ('shaft top (ladder)', '+z', -4.21, (7.09, 10.19), 14.26),
-    ('balcony (pipe top)', '-z', -4.69, (7.20, 9.36), 27.19),
+# ---------------------------------------------------------------- the city
+# Our city kit (Art/build_city.py -> Content/Models/city_*.glb and city_kit.json): an 8-storey Tehran apartment block
+# where the dump's tower stood, and north of it a street of tall blocks, both sides, running away from the yard.
+KIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Content', 'Models', 'city_kit.json')
+FURNITURE = os.path.join(os.path.dirname(KIT), 'furniture.json')
+STREET_X = 1.5                   # the street's middle line (it runs along z)
+STREET_Z0, STREET_SEG = 14.0, 30.0
+STREET_SEGS = 2                  # 60 m of street: z 14 to 74
+BUILDING_LINE = 8.0              # the blocks' fronts stand this far either side of the middle line
+GROUND_Y = 0.85                  # the street's base: road surface at 0.9, sidewalks at 1.1
+BLOCK_Y = 1.05                   # the blocks' base: their ground floors level with the sidewalk
+WEST_ROW = ['city_block_shops', 'city_block_tower', 'city_block_shops_b', 'city_block_ruin', 'city_block_flat']
+EAST_ROW = ['city_block_shops_b', 'city_block_shops', 'city_block_ruin', 'city_block_tower', 'city_block_shops']
+# The street's ground: the dunes under it levelled to the station's pad height (kept clear of the ruins' footings).
+STREET_PAD = dict(x0=-19.0, x1=22.5, z0=12.0, z1=76.0, top=0.9, ease=5.0, flatten=True)   # (ease 1 m, under the columns' 1.44 m, left a 2.8 m cliff of dune at the street's end: stood on as air)
+# ...and under the big corner block at the street's far end (city_block_flat: x -25.4 to -6.5, z 62 to 82).
+BLOCK_PAD = dict(x0=-28.0, x1=-5.0, z0=60.0, z1=86.0, top=0.9, ease=5.0, flatten=True)   # (to z 86: the alley along its north end)
+PLACED = []                      # decor for every kit model placed: port_roblox_level.py draws them
+START = {}                       # where the player starts: in the flat on the street's far-end block
+BOXES = []                       # level boxes as they are (the flat's doors, switch, TV: Interactables.cs)
+# The intro's first shot (Content/story.json Pro_Intro): Rook asleep on the flat's sofa (furn_sofa at -9.75, 21.75,
+# 62.83, 2.45 m long along x). Pro_Couch is the seat under his hips, its look the clip's facing (lie_to_idle: toward
+# his feet, so his head rests on the +X arm and his heels reach the other); the camera pushes in from the room.
+def _toward(a, b): d = [b[i] - a[i] for i in range(3)]; n = math.sqrt(sum(v * v for v in d)); return [round(v / n, 4) for v in d]
+_COUCH_LOOK = [-9.75, 22.35, 62.95]
+MARKERS = [dict(name='Pro_Couch', position=[-9.55, 22.17, 62.95], look=[-1.0, 0.0, 0.0]),
+           dict(name='Cam_ProCouch', position=[-8.2, 23.45, 66.9], look=_toward([-8.2, 23.45, 66.9], _COUCH_LOOK)),
+           dict(name='Cam_ProCouchb', position=[-8.9, 23.0, 65.2], look=_toward([-8.9, 23.0, 65.2], _COUCH_LOOK)),
+           # asleep, close and soft: a slow push-in on his face and chest from the sofa's foot end (Pro_Intro's first shot)
+           dict(name='Cam_ProSleep', position=[-9.75, 23.15, 65.0], look=_toward([-9.75, 23.15, 65.0], [-9.0, 22.4, 62.95])),
+           dict(name='Cam_ProSleepb', position=[-9.55, 23.05, 64.75], look=_toward([-9.55, 23.05, 64.75], [-9.05, 22.4, 62.95])),
+           # Awake, the chapter starts him on his feet between the sofa and the coffee table (story.json "start"), facing the
+           # pillows on the floor; the way out (the hall, the front door at x -16.6) is behind him.
+           dict(name='Pro_Wake', position=[-9.6, 22.65, 63.55], look=[-0.958, 0.0, -0.287]),
+           # The intro's crash throws him off the sofa's front onto the floor (Pro_CouchFloor: his hips on the floor there),
+           # where he lies dazed and gets up, in the gap between the sofa and the coffee table. The armchairs stand either
+           # side of it, so both cameras look down over the coffee table: Cam_ProCrash wider (the sofa and the floor in
+           # front of it), Cam_ProFloor closer down on him.
+           dict(name='Pro_CouchFloor', position=[-9.55, 21.77, 63.6], look=[-1.0, 0.0, 0.0]),
+           dict(name='Cam_ProCrash', position=[-9.2, 24.4, 65.7], look=_toward([-9.2, 24.4, 65.7], [-9.75, 21.9, 63.3])),
+           dict(name='Cam_ProFloor', position=[-9.3, 23.55, 65.1], look=_toward([-9.3, 23.55, 65.1], [-9.8, 21.95, 63.6]))]
+# The sofa's pillows start on the floor by its foot end (he slept without them): hold E there and he picks them up and
+# puts them back where the decor has them, 1:1 (Interactables "carry"). The decor (tag Pillows) stays at that place on
+# the sofa; the thing says where they lie (centre x, floor y, centre z, yaw, tilt in degrees) and where he stands to
+# pick them up and to put them down (x, z each). Once only: "sets" a flag a reload keeps.
+PILLOW_SEAT = 0.42                      # the decor's height over the floor (build_city.py's sofa set)
+def pillows_on_floor(x, floor, z):
+    """The use thing for the pillows whose decor stands at (x, floor + PILLOW_SEAT, z) on the sofa (its front: +z)."""
+    lx, lz = x - 1.6, z + 0.85         # off the sofa's foot end, clear of the side table, the armchair and the tea glasses
+    return dict(position=[round(lx, 3), round(floor + 0.3, 3), round(lz, 3)], size=[0.7, 0.6, 1.1], solid=False, hidden=True,
+                tag='PillowsFloor', use='put the pillows back', hold=True, sets='pillows_back', carry='Pillows',
+                carryFrom=[round(lx, 3), round(floor, 3), round(lz, 3), 90.0, 78.0],
+                carryStands=[round(lx + 0.45, 3), round(lz, 3), round(x, 3), round(z + 0.83, 3)])
+# The air in front of the start flat's balcony, out over the street: falling through it kills (StoryTriggers "when":
+# "falling" fires only while airborne and dropping fast, so the street below never trips it).
+BALCONY_FALL = dict(position=[1.3, 9.75, 68], size=[13.2, 15.5, 16], solid=False, hidden=True, tag='BalconyFall',
+                    kill=True, when='falling')
+
+
+# The street fight (Content/story.json: bark "pro_ambush", the objective with "encounter": "street"): quiet down the
+# street's far end, then three men halfway along it, a fight, and the calm after it. A checkpoint where the street
+# begins, so a death never sends you back up the block; then a strip across the street wakes the group (guards stand
+# idle till then; guardPerception: they must see or hear you once awake). Every guard of the level is in the group, so
+# none of them acts before the strip (perception is the whole level's). Guards stand off the road's middle line.
+STREET_GUARDS = [dict(position=[-4.6, 1.1, 37.0], type='Mercenary', group='street'),
+                 dict(position=[7.6, 1.1, 33.5], type='Mercenary', group='street'),
+                 dict(position=[4.6, 0.9, 41.0], type='Rusher', group='street')]
+STREET_ZONES = [
+    dict(position=[1.5, 2.4, 71.5], size=[15.0, 3.0, 9.0], solid=False, hidden=True, tag='Pro_CPStreet',
+         checkpoint=True, order=702, turn=2),
+    # (north of z 64: prologue_street.txt's walk up the road from the yard stops short of it)
+    dict(position=[1.5, 2.4, 65.5], size=[16.0, 3.0, 2.0], solid=False, hidden=True, tag='Pro_Ambush',
+         encounter='street', bark='pro_ambush', hint='Aim'),
+    # the first control hint, where you start in the flat (Pro_Flat); story.json chains Fire after Aim
+    dict(position=[-9.75, 22.9, 68.8], size=[3.0, 2.5, 3.0], solid=False, hidden=True, tag='Hint_ProMove', hint='Move'),
+    # ...and where he wakes (Pro_Wake: the chapter's start); the hint shows once, whichever he's in first
+    dict(position=[-9.6, 22.9, 63.55], size=[2.0, 2.5, 1.0], solid=False, hidden=True, tag='Hint_ProWake', hint='Move'),
 ]
+# Crates staggered down the road between the strip and the guards, so the fight has cover (C) to move through;
+# the middle lane (x 0.3..2.8) stays open for prologue_street.txt's walk up the road. Art/scenarios/street_cover.txt.
+STREET_COVER = [dict(position=p, size=s, color='#8E6A44', tag='StreetCover', model='crate') for p, s in [
+    ([4.1, 1.6, 60.0], [2.6, 1.4, 1.2]), ([-1.05, 1.4, 54.5], [2.7, 1.0, 1.2]),
+    ([-4.6, 1.82, 50.5], [2.0, 1.4, 1.2]), ([-1.05, 1.6, 43.5], [2.7, 1.4, 1.2])]]   # (the east lane: the Rusher's run)
+CHECKPOINT_ORDERS = {'Pro_CP1': 703, 'Pro_CP2': 704}   # the street (702) comes first now; 701 stays the chapter's start (the flat)
 
 
-def mark_crates(parts, origin):
-    """The crates you clamber up first get the same look: a pale chipped lid and worn yellow along its edges, turned
-    with each crate, so the eye goes crate, annex edge, ladder from the yard."""
-    extra = []
-    for p in parts:
-        if not (p['path'].startswith('Prologue/Tower/ClimbRoute/') and p['name'] in ('ClimbCrate', 'SpareCrate', 'StepCrate')): continue
-        R = p['rot']
-        c = [(p['pos'][i] - origin[i]) * S for i in range(3)]
-        hx, hy, hz = (s * 0.5 * S for s in p['size'])
-
-        def at(lx, ly, lz):
-            return [c[i] + R[3 * i] * lx + R[3 * i + 1] * ly + R[3 * i + 2] * lz for i in range(3)]
-        path = 'Prologue/Holds/Crate ' + p['name']
-        extra.append(part(origin, path + '/Lid', at(0, hy + 0.006, 0), [2 * hx - 0.06, 0.012, 2 * hz - 0.06], HOLD_CAP, rot=R, collide=False))
-        for lx, lz, along in ((0, hz + 0.007, 'x'), (0, -hz - 0.007, 'x'), (hx + 0.007, 0, 'z'), (-hx - 0.007, 0, 'z')):
-            size = [2 * hx + 0.03, 0.07, 0.012] if along == 'x' else [0.012, 0.07, 2 * hz + 0.03]
-            extra.append(part(origin, path + '/Edge', at(lx, hy - 0.03, lz), size, MARK, rot=R, collide=False))
-    return parts + extra
+def street_fight(level, boxes):
+    """The street fight into the level: its guards, perception on, its zones; the dump's later checkpoints renumbered."""
+    level['guardPerception'] = True
+    level['guards'] = [dict(g) for g in STREET_GUARDS]
+    for b in boxes:
+        if b.get('tag') in CHECKPOINT_ORDERS: b['order'] = CHECKPOINT_ORDERS[b['tag']]
+    boxes += [dict(z) for z in STREET_ZONES] + [dict(c) for c in STREET_COVER] + [dict(ALLEY_ZONE)]
 
 
-def mark_ledges(parts, origin):
-    """The tower's own climbable ledges take the hold look: a pale chipped band on top, a worn yellow front edge."""
-    extra = []
-    for name, normal, face, (a, b), top in LEDGES:
-        ax = normal[1]; sgn = 1 if normal[0] == '+' else -1
-        mid, span = (a + b) / 2, b - a
-
-        def at(n, y):
-            return [face + sgn * n, y, mid] if ax == 'x' else [mid, y, face + sgn * n]
-
-        def sz(h, d):
-            return [d, h, span] if ax == 'x' else [span, h, d]
-
-        path = 'Prologue/Holds/Ledge ' + name
-        extra.append(part(origin, path + '/Cap', at(-0.13, top + 0.004), sz(0.012, 0.28), HOLD_CAP, collide=False))
-        extra.append(part(origin, path + '/Edge', at(0.006, top - 0.03), sz(0.07, 0.012), MARK, collide=False))
-    return parts + extra
+def turned(x, z, turn):
+    """A point in a kit model's Relic frame (x, z), turned `turn` quarter turns the way the engine turns models."""
+    c, s_ = [(1, 0), (0, 1), (-1, 0), (0, -1)][turn % 4]
+    return x * c + z * s_, -x * s_ + z * c
 
 
-def gap_crown(parts, origin, z0, z1):
-    """A broken gap in the east cornice and parapet between z0 and z1 (where the stones reach the roof)."""
+def place_kit(origin, kit, name, cx, base, cz, turn, path):
+    """Stand kit model `name` with its footprint's middle at (cx, cz), its base at `base`, turned `turn` quarter turns
+    (0: its front faces -z, 1: -x, 3: +x). Its decor goes in PLACED; returns its collision as hidden parts."""
+    k = kit[name]
+    sx, sy, sz = k['size']
+    PLACED.append(dict(shape='model', model=name, position=[round(cx, 3), round(base, 3), round(cz, 3)],
+                       size=[sz, sy, sx] if turn % 2 else [sx, sy, sz], turn=turn % 4, tag=name))
     out = []
-    for p in parts:
-        if not (p['path'].startswith('Prologue/Tower/Facade/East/Crown') or p['path'] == 'Prologue/Tower/Roof/Parapet'):
-            out.append(p); continue
-        lo, hi = m_box(p, origin)
-        if not (lo[2] < z0 and hi[2] > z1 and lo[0] > 6.5):
-            out.append(p); continue
-        R = p['rot']
-        j = max(range(3), key=lambda k: abs(R[6 + k]))   # the part's own axis that lies along world z (they're quarter-turned)
-        if p['path'].endswith('/Crown'):
-            # Broken ends: chunks of the cornice still hanging on at both sides of the gap.
-            rng = random.Random(7)
-            for zc in (z0, z1):
-                for k in range(3):
-                    s = rng.uniform(0.18, 0.34)
-                    c = [rng.uniform(lo[0] + 0.1, hi[0] - 0.1), rng.uniform(lo[1] + 0.2, hi[1] - 0.15), zc + rng.uniform(-0.12, 0.12)]
-                    rot = mul(rot_axis('x', rng.uniform(-35, 35)), rot_axis('y', rng.uniform(-30, 30)))
-                    out.append(part(origin, 'Prologue/Holds/CrownBreak', c, [s, s * 0.8, s * 0.9], p['color'], rot=rot, collide=False))
-        for a, b in ((lo[2], z0), (z1, hi[2])):
-            q = dict(p); q['pos'] = list(p['pos']); q['size'] = list(p['size'])
-            q['pos'][2] = origin[2] + (a + b) / 2 / S
-            q['size'][j] = (b - a) / S
-            out.append(q)
+    for bx0, bx1, by0, by1, bz0, bz1 in k['boxes']:
+        corners = [turned(x, -y, turn) for x in (bx0, bx1) for y in (by0, by1)]   # Blender (x, y) -> Relic (x, -y)
+        xs = [q[0] for q in corners]; zs = [q[1] for q in corners]
+        q = part(origin, path, [cx + (min(xs) + max(xs)) / 2, base + (bz0 + bz1) / 2, cz + (min(zs) + max(zs)) / 2],
+                 [max(xs) - min(xs), bz1 - bz0, max(zs) - min(zs)], 'c4a882')
+        q['transparency'] = 1.0       # collision only: the model is what's drawn
+        out.append(q)
     return out
 
 
-# ---------------------------------------------------------------- the tower's own collapse
-def is_quarter_turned(R):
-    return all(abs(v) < 1e-3 or abs(abs(v) - 1) < 1e-3 for v in R)
+TREE_SIZE = (6.58, 7.5, 5.07)    # street_tree.glb's size (x, up, z): Art/build_street_nature.py's printout
 
 
-def carve(parts, origin, region, keep=('Prologue/Tower/Blockers/', 'Prologue/Tower/ClimbRoute/')):
-    """Take a box (lo, hi in metres) out of the tower: blocks inside go, blocks across its edge are cut back to what's
-    outside it (up to 6 pieces, same colour), turned parts whose middle is inside go. Returns (parts, how many changed)."""
-    lo, hi = region
-    out, n = [], 0
-    for p in parts:
-        if not p['path'].startswith('Prologue/Tower/') or p['path'].startswith(keep):
-            out.append(p); continue
-        a, b = m_box(p, origin)
-        if not all(a[i] < hi[i] and b[i] > lo[i] for i in range(3)):
-            out.append(p); continue
-        n += 1
-        if not (p['shape'] == 'Block' and p['cls'] == 'Part' and is_quarter_turned(p['rot'])):
-            c = [(a[i] + b[i]) / 2 for i in range(3)]
-            if not all(lo[i] <= c[i] <= hi[i] for i in range(3)): out.append(p)
-            continue
-        R = p['rot']
-        axis = [max(range(3), key=lambda j: abs(R[3 * i + j])) for i in range(3)]   # world axis i is the part's own axis[i]
-        pieces, box = [], (list(a), list(b))
-        for i in range(3):          # peel off what's below / above the region on each axis in turn
-            if box[0][i] < lo[i]:
-                q = (list(box[0]), list(box[1])); q[1][i] = lo[i]; pieces.append(q); box[0][i] = lo[i]
-            if box[1][i] > hi[i]:
-                q = (list(box[0]), list(box[1])); q[0][i] = hi[i]; pieces.append(q); box[1][i] = hi[i]
-        for qa, qb in pieces:
-            if min(qb[i] - qa[i] for i in range(3)) < 0.02: continue
-            q = dict(p); q['pos'] = [origin[i] + (qa[i] + qb[i]) / 2 / S for i in range(3)]
-            q['size'] = list(p['size'])
-            for i in range(3): q['size'][axis[i]] = (qb[i] - qa[i]) / S
+def city(origin):
+    """The block by the yard, the street segments and the two rows of blocks along them: their collision parts."""
+    kit = json.load(open(KIT))
+    PLACED.clear(); BOXES.clear()
+    out = place_kit(origin, kit, 'city_block_parking', 1.5, GROUND_Y, -1.0, 0, 'Prologue/City/Block')
+    for i in range(STREET_SEGS):
+        cz = STREET_Z0 + STREET_SEG * (i + 0.5)
+        out += place_kit(origin, kit, 'city_street', STREET_X, GROUND_Y, cz, 0, 'Prologue/City/Street')
+        # A scanned tree in each of the street's pits (build_city.py street(): x +-5.7, y +-3.75/11.25; its trunk's
+        # collision is the street's), turned a different way each so the row doesn't repeat.
+        for j, (s, y) in enumerate((s, y) for s in (-1, 1) for y in (-11.25, -3.75, 3.75, 11.25)):
+            t = (i * 8 + j * 3) % 4
+            PLACED.append(dict(shape='model', model='street_tree', position=[round(STREET_X + s * 5.7, 3), round(GROUND_Y + 0.08, 3), round(cz - y, 3)],
+                               size=[TREE_SIZE[2], TREE_SIZE[1], TREE_SIZE[0]] if t % 2 else list(TREE_SIZE), turn=t, tag='street_tree'))
+    for row, side in ((WEST_ROW, -1), (EAST_ROW, 1)):
+        z = STREET_Z0
+        for name in row:
+            k = kit[name]
+            width, front = k['size'][0], k['front']
+            # West blocks face +x (turn 3), east ones -x (turn 1); their front face on the building line.
+            cx = STREET_X + side * (BUILDING_LINE + front)
+            out += place_kit(origin, kit, name, cx, BLOCK_Y, z + width / 2, 3 if side < 0 else 1, 'Prologue/City/Block')
+            z += width
+    # You start in the flat halfway up the west row's last block, at the street's far end, facing out to its balcony.
+    name, turn = WEST_ROW[-1], 3
+    k = kit[name]
+    cx = STREET_X - (BUILDING_LINE + k['front'])
+    cz = STREET_Z0 + sum(kit[n]['size'][0] for n in WEST_ROW) - k['size'][0] / 2
+    ix, iz = turned(k['inside'][0], -k['inside'][1], turn)
+    lx, lz = turned(k['look'][0], -k['look'][1], turn)
+    START.update(pos=[round(cx + ix, 3), round(BLOCK_Y + k['inside'][2] + 0.02, 3), round(cz + iz, 3)],
+                 yaw=round(math.degrees(math.atan2(lx, lz)), 1))
+    # Its real furniture (Art/build_furniture.py's models; build_city.py records where each piece stands). The models'
+    # fronts face +z in their own frame; a piece's facing is in the kit's Blender frame (x, y), so Relic (x, -y).
+    sizes = json.load(open(FURNITURE))
+    FURN_INSET = 0.04
+    for model, x, y, z, fx, fy, solid in k.get('furniture', []):
+        px, pz = turned(x, -y, turn)
+        want = turned(fx, -fy, turn)
+        t = next(t for t in range(4) if all(abs(a - b) < 1e-6 for a, b in zip(turned(0, 1, t), want)))
+        w, h, d = sizes[model]
+        pillows = model == 'furn_pillows' and x < 0 and z > 15   # the start flat's (not the mirrored north flats')
+        PLACED.append(dict(shape='model', model=model, position=[round(cx + px, 3), round(BLOCK_Y + z, 3), round(cz + pz, 3)],
+                           size=[d, h, w] if t % 2 else [w, h, d], turn=t, tag='Pillows' if pillows else 'furniture'))
+        if pillows: BOXES.append(pillows_on_floor(cx + px, BLOCK_Y + z - PILLOW_SEAT, cz + pz))
+        if solid:   # its collision: a box of its own, so walking into a sofa or a table doesn't vault it (PlayerVault.cs)
+            cw, cd = w - 2 * FURN_INSET, d - 2 * FURN_INSET   # a little inside the model's bounds: its legs and arms flare out
+            q = part(origin, 'Prologue/City/Furniture', [cx + px, BLOCK_Y + z + h / 2, cz + pz], [cd, h, cw] if t % 2 else [cw, h, cd], 'c4a882')
+            q['transparency'] = 1.0   # collision only: the model is what's drawn
             out.append(q)
-    return out, n
+    # Things you press E at in it (build_city.py's big_flat 'things'): boxes go into the level as they are, lights as decor.
+    for th in k.get('things', []):
+        th = dict(th)
+        if 'light' in th:
+            x, y, z = th.pop('light')
+            PLACED.append(dict(shape='light', position=[round(cx + y, 3), round(BLOCK_Y + z, 3), round(cz + x, 3)], **th))
+            continue
+        x0, x1, y0, y1, z0, z1 = th.pop('box')
+        BOXES.append(dict(position=[round(cx + (y0 + y1) / 2, 3), round(BLOCK_Y + (z0 + z1) / 2, 3), round(cz + (x0 + x1) / 2, 3)],
+                          size=[round(y1 - y0, 3), round(z1 - z0, 3), round(x1 - x0, 3)], **th))
+    wall_marks(origin, out, START['pos'])
+    return out
 
 
-# The north-east top of the tower has come down, in steps, and the north wall is gone from three floors below it: the
-# outline changes from every side. Away from the story's way up (east pier, balcony, south rooms) and the archive (west).
-COLLAPSE = [
-    ((-0.5, 31.14, 0.3), (8.6, 40.0, 5.4)),      # the top floor and roof's north-east half (the tanks went with it);
-                                                 # the stones' landing (the east pier's top, z < -0.95) and the roof
-                                                 # south of it stay, and so does the archive's ceiling (x < -0.5)
-    ((2.0, 26.82, 2.0), (8.6, 31.2, 5.4)),       # the 6th floor's corner
-    ((4.0, 18.6, 3.0), (8.6, 27.0, 5.4)),        # a notch further down the corner (to just over the 4th floor)
-    ((-0.5, 14.0, 4.15), (6.6, 31.2, 5.4)),      # the north wall of floors 3-6: open to the air, rooms showing
-    ((-7.7, 9.5, -5.8), (-1.0, 26.8, -4.0)),     # the south wall of floors 2-5 (and its fins and shelves), west half:
-                                                 # seen from the spawn path
-    ((-7.7, 31.5, -4.9), (-3.5, 40.0, -0.5)),    # the blasted south-west top corner, down to the top floor's slab
-]
-FANS = [((6.0, 4.9), (0.1, 1.5)), ((-5.2, -5.4), (-2.6, -0.6))]   # rubble on the ground: where, and the arc it spreads over
+# Old posters and sprayed tags (decor "poster" / "graffiti", Game/Posters.cs): on the shop fronts down the street, and
+# in the start flat. Each is laid flat on the first wall a ray meets from where it's aimed: (kind, from, direction,
+# width, height, seed, paint). The street's rays start over the road, at the height the mark's middle is; the zs keep\n# on shutters and piers, not over the shops' open fronts (their collision is shut, their models open); clear of the street trees (x +-5.7 off the middle, z 3.75 and 11.25 either side of each segment's middle).
+MARKS = [('poster', (-3.0, 1.95, 19.5), 'w', 0.6, 0.8, 1, None), ('poster', (-3.0, 1.85, 20.3), 'w', 0.6, 0.8, 2, None),
+         ('graffiti', (-3.0, 1.75, 21.9), 'w', 1.4, 0.65, 0, '#2C2C30'), ('poster', (-3.0, 2.0, 42.6), 'w', 0.6, 0.8, 0, None),
+         ('poster', (-3.0, 1.9, 59.6), 'w', 0.6, 0.8, 3, None),
+         ('poster', (-3.0, 1.95, 60.35), 'w', 0.6, 0.8, 2, None),
+         ('poster', (6.0, 1.9, 24.0), 'e', 0.6, 0.8, 3, None),
+         ('poster', (6.0, 2.0, 45.5), 'e', 0.6, 0.8, 1, None), ('poster', (6.0, 1.9, 46.25), 'e', 0.6, 0.8, 0, None),
+         ('graffiti', (6.0, 1.6, 57.0), 'e', 1.8, 0.75, 0, '#2C2C30'), ('graffiti', (6.0, 1.5, 70.0), 'e', 1.5, 0.65, 2, '#7A2A24')]
+FLAT_MARKS = [('poster', (0.0, 1.55, 0.0), 'n', 0.5, 0.68, 1, None)]   # from the start: Rook's own, a gig he went to
+DIRS = dict(w=(-1, 0, 0), e=(1, 0, 0), n=(0, 0, 1), s=(0, 0, -1))
 
 
-def collapse(parts, origin):
-    rng = random.Random(41)
-    n = 0
-    for region in COLLAPSE:
-        parts, k = carve(parts, origin, region); n += k
+def wall_marks(origin, parts, start):
+    boxes = [m_box(p, origin) for p in parts if p['path'] == 'Prologue/City/Block']
 
-    def near_break(p):   # a dish (and its arm) on wall that's gone went with it
-        a, b = m_box(p, origin)
-        c = [(a[i] + b[i]) / 2 for i in range(3)]
-        return any(all(lo[i] - 1.0 <= c[i] <= hi[i] + 1.0 for i in range(3)) for lo, hi in COLLAPSE)
-    parts = [p for p in parts if not ((p['path'].startswith('Prologue/Tower/Weathering/Dish') or p['path'] == 'Prologue/Holds/DishArm')
-                                      and near_break(p))]
-    # Broken ends: chunks and rebar along the cut floors, and a fan of what fell, on the ground under the break.
-    for (lo, hi) in COLLAPSE[:3] + COLLAPSE[4:]:
+    def hit(o, d):
+        best = None
+        for lo, hi in boxes:
+            if all(lo[i] <= o[i] <= hi[i] for i in range(3)): continue
+            t0, t1, axis = -1e9, 1e9, -1
+            for i in range(3):
+                if d[i] == 0:
+                    if not lo[i] <= o[i] <= hi[i]: break
+                    continue
+                a, b = (lo[i] - o[i]) / d[i], (hi[i] - o[i]) / d[i]
+                if a > b: a, b = b, a
+                if a > t0: t0, axis = a, i
+                t1 = min(t1, b)
+            else:
+                if t0 <= t1 and t0 > 0 and (best is None or t0 < best[0]): best = (t0, axis)
+        return best
+
+    marks = [(k, o, dn, w, h, s, c) for k, o, dn, w, h, s, c in MARKS]
+    marks += [(k, (start[0] + o[0], start[1] + o[1], start[2] + o[2]), dn, w, h, s, c) for k, o, dn, w, h, s, c in FLAT_MARKS]
+    for kind, o, dn, w, h, seed, paint in marks:
+        d = DIRS[dn]
+        got = hit(o, d)
+        if not got or got[0] > 12: print('[marks] no wall for', kind, o, dn); continue
+        t, axis = got
+        thick = 0.01
+        gap = 0.1 if kind == 'graffiti' else 0.004   # (the fronts' render stands up to ~8 cm proud of their collision: the paint,
+        # multiplied into what's behind it, can stand off that far unseen)
+        c = [o[i] + d[i] * (t - thick / 2 - gap) for i in range(3)]
+        size = [w, h, thick] if axis == 2 else [thick, h, w]
+        m = dict(shape=kind, position=[round(v, 3) for v in c], size=size, seed=seed, tag='wall_' + kind)
+        if paint: m['color'] = paint
+        PLACED.append(m)
+
+
+# ---------------------------------------------------------------- the alley
+# After the rocket you fall into the first storey's north flat; the way out is down the stairs, through the corner shop
+# on the start block's ground floor and its stock room (build_city.py store()), and out of its back door into this
+# alley along the block's north end, roofed over with sheets of corrugated iron: out of the helicopter's sight
+# (matthew: "the alley is to hide from the helicopter"). Shut at its west end; it comes out on the street's far end.
+ALLEY_Z0, ALLEY_Z1 = 81.9, 85.5          # the start block's north wall; the back of the building across it
+ALLEY_X0, ALLEY_X1 = -27.6, -5.3         # its shut west end; the street
+ALLEY_DOOR_X = -23.05                    # the shop's back door (build_city.py store(): bdoor)
+ALLEY_ZONE = dict(position=[-16.5, 2.2, 83.7], size=[6.0, 2.6, 3.4], solid=False, hidden=True, tag='Pro_Alley',
+                  bark='pro_alley')   # under the iron: out of sight (story.json moves the objective on)
+
+
+def alley(origin):
+    """The alley's parts: its ground, the building across it, the iron roof over it and what's left lying in it."""
+    path = 'Prologue/City/Alley'
+    out = []
+    zc, zw = (ALLEY_Z0 + ALLEY_Z1) / 2, ALLEY_Z1 - ALLEY_Z0
+    xc, xw = (ALLEY_X0 + ALLEY_X1) / 2, ALLEY_X1 - ALLEY_X0
+    def add(centre, size, color, rot=None, collide=True):
+        out.append(part(origin, path, centre, size, color, rot=rot, collide=collide))
+    def lo(x0, x1, y0, y1, z0, z1, color, collide=True):   # a box from its bounds (x, y up, z)
+        add([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [x1 - x0, y1 - y0, z1 - z0], color, collide=collide)
+    lo(ALLEY_X0, ALLEY_X1, 0.86, 0.92, ALLEY_Z0, ALLEY_Z1, '7f786a')                        # packed dirt and old concrete
+    for x0, x1, z0, z1 in ((-22.0, -19.5, 82.6, 83.9), (-14.0, -11.8, 83.0, 84.6), (-9.5, -7.6, 82.2, 83.2)):
+        lo(x0, x1, 0.92, 0.925, z0, z1, '6c6658', collide=False)                             # darker patches (oil, damp)
+    lo(ALLEY_DOOR_X - 0.8, ALLEY_DOOR_X + 0.8, 0.92, 1.02, ALLEY_Z0, ALLEY_Z0 + 0.65, '9d978c')   # the back door's step
+    # The building across it: two storeys of brick backing onto the alley, barred windows, a shut steel door, an air
+    # cooler on a bracket, a drainpipe, a plastic water tank.
+    lo(ALLEY_X0, ALLEY_X1, 0.9, 8.4, ALLEY_Z1, ALLEY_Z1 + 9.0, '9a6a54')
+    lo(ALLEY_X0, ALLEY_X1, 8.4, 8.9, ALLEY_Z1 - 0.15, ALLEY_Z1 + 9.0, 'b8ad98')
+    for x in (-25.0, -19.0, -15.6, -10.0, -7.0):
+        for y in (2.2, 5.4):
+            if (x, y) == (-15.6, 2.2): continue
+            lo(x - 0.5, x + 0.5, y, y + 1.0, ALLEY_Z1 - 0.02, ALLEY_Z1, '2a2826', collide=False)
+            for k in range(5):
+                bx = x - 0.4 + k * 0.2
+                lo(bx - 0.015, bx + 0.015, y, y + 1.0, ALLEY_Z1 - 0.07, ALLEY_Z1 - 0.02, '3b3936', collide=False)
+            lo(x - 0.6, x + 0.6, y - 0.08, y, ALLEY_Z1 - 0.12, ALLEY_Z1, 'c8c0ae', collide=False)
+    lo(-16.2, -15.0, 0.92, 3.1, ALLEY_Z1 - 0.04, ALLEY_Z1, '4a5a52', collide=False)          # its back door, shut
+    lo(-16.35, -14.85, 3.1, 3.2, ALLEY_Z1 - 0.2, ALLEY_Z1, '8e8c86', collide=False)
+    lo(-19.4, -18.6, 3.0, 3.6, ALLEY_Z1 - 0.65, ALLEY_Z1, 'c9c6bc')                           # an air cooler
+    lo(-19.3, -18.7, 3.35, 3.55, ALLEY_Z1 - 0.67, ALLEY_Z1 - 0.65, '5e5c58', collide=False)
+    lo(-12.6, -12.48, 0.92, 8.4, ALLEY_Z1 - 0.12, ALLEY_Z1, '5a5c5e', collide=False)         # a drainpipe
+    lo(-9.8, -8.8, 0.92, 2.1, ALLEY_Z1 - 1.0, ALLEY_Z1, '3a6ea8')                             # a water tank
+    lo(-9.7, -8.9, 2.1, 2.2, ALLEY_Z1 - 0.9, ALLEY_Z1 - 0.1, '2e5a8c')
+    lo(ALLEY_X0, ALLEY_X1, 2.75, 2.85, ALLEY_Z0, ALLEY_Z0 + 0.1, '5a5c5e', collide=False)   # a water main along the block
+    # The west end shut by a wall, rubble at its foot.
+    lo(ALLEY_X0 - 0.4, ALLEY_X0, 0.9, 4.2, ALLEY_Z0, ALLEY_Z1, 'b98a68')
+    # What's lying about: a skip, gas bottles, crates, sacks of rubbish, a pallet against the wall.
+    lo(-21.2, -19.4, 0.92, 2.05, ALLEY_Z1 - 1.15, ALLEY_Z1 - 0.05, '4a6a52')
+    lo(-21.3, -19.3, 2.05, 2.12, ALLEY_Z1 - 1.2, ALLEY_Z1, '3e5a46', collide=False)
+    for i, x in enumerate((-24.9, -24.55)):
+        lo(x - 0.15, x + 0.15, 0.92, 2.0, ALLEY_Z1 - 0.4, ALLEY_Z1 - 0.1, 'a8452f' if i == 0 else '6f8597')
+    for x, y, z in ((-13.2, 0.92, 84.7), (-12.6, 0.92, 84.7), (-12.9, 1.42, 84.7)):
+        lo(x - 0.28, x + 0.28, y, y + 0.48, z - 0.3, z + 0.3, '8e6a44')
+    for x, z, t in ((-17.4, 85.0, 20), (-17.0, 84.7, -35), (-6.9, 84.9, 60)):
+        add([x, 1.12, z], [0.7, 0.4, 0.55], '2e3a2e', rot=rot_axis('y', t))
+    add([-11.0, 1.6, ALLEY_Z0 + 0.22], [1.2, 1.4, 0.12], '8a6a4a', rot=rot_axis('x', -12))
+    # The iron roof: corrugated sheets laid on poles across from the block's wall to the building's (one missing: a
+    # shaft of daylight), each sloping down to the north; the east end under a tarp and lines of washing.
+    for i, x in enumerate((-26.4, -24.4, -22.4, -20.4, -18.4, -16.4, -12.4, -10.4)):
+        lo(x - 1.05, x - 0.95, 3.08, 3.2, ALLEY_Z0, ALLEY_Z1, '6a5a44', collide=False)       # a pole
+        rot = rot_axis('x', 6)
+        col = ('8a6a52', '7e7c76', 'a08a6a')[i % 3]
+        add([x, 3.35, zc], [2.04, 0.03, zw + 0.3], col, rot=rot, collide=False)
         for k in range(7):
-            c = [rng.uniform(lo[0], min(hi[0], 7.2)), lo[1] + rng.uniform(-0.1, 0.3), rng.uniform(lo[2], min(hi[2], 4.4))]
-            if rng.random() < 0.5: c[0] = lo[0] + rng.uniform(-0.15, 0.15)
-            else: c[2] = lo[2] + rng.uniform(-0.15, 0.15)
-            s = rng.uniform(0.25, 0.55)
-            parts.append(part(origin, 'Prologue/Tower/Collapse/Edge', c, [s, s * 0.6, s * 0.8], rng.choice(['a59a86', '9c9080', 'b0a48e']),
-                              rot=mul(rot_axis('y', rng.uniform(0, 90)), rot_axis('x', rng.uniform(-35, 35))), collide=False))
-        for k in range(5):
-            c = [rng.uniform(lo[0], min(hi[0], 7.0)), lo[1] - 0.15, lo[2] + rng.uniform(-0.05, 0.05)]
-            parts.append(part(origin, 'Prologue/Tower/Collapse/Rebar', c, [0.5, 0.025, 0.025], '6a3c24',
-                              rot=mul(rot_axis('y', 90 + rng.uniform(-30, 30)), rot_axis('z', rng.uniform(-25, 10))), shape='Cylinder', collide=False))
-    for k in range(34 * len(FANS)):    # fans of what fell, on the ground under the breaks
-        (fx, fz), (a0, a1) = FANS[k % len(FANS)]
-        ang = rng.uniform(a0, a1); r = rng.uniform(0.3, 6.5) ** 0.9
-        c = [fx + math.cos(ang) * r * 1.2, 0.9, fz + math.sin(ang) * r]
-        big = k < 6 * len(FANS)
-        s = rng.uniform(1.0, 2.2) if big else rng.uniform(0.25, 0.7)
-        size = [s, 0.25 if big else s * 0.6, s * (0.7 if big else 0.8)]
-        rot = mul(rot_axis('y', rng.uniform(0, 180)), rot_axis('x', rng.uniform(-18, 18) if big else rng.uniform(-40, 40)))
-        c[1] += size[1] * 0.3
-        parts.append(part(origin, 'Prologue/Tower/Collapse/Fallen', c, size, rng.choice(['a59a86', '9c9080', 'b0a48e', '8f8370']),
-                          rot=rot, collide=big))
-    return parts, n
+            add([x - 0.9 + k * 0.3, 3.38, zc], [0.06, 0.04, zw + 0.3], col, rot=rot, collide=False)
+    lo(-8.0, -7.92, 2.95, 2.97, ALLEY_Z0, ALLEY_Z1, 'd8d4c8', collide=False)                 # washing lines
+    lo(-6.5, -6.42, 2.95, 2.97, ALLEY_Z0, ALLEY_Z1, 'd8d4c8', collide=False)
+    for x, z0, w, col in ((-7.96, 82.4, 0.7, 'c8b8a0'), (-7.96, 83.4, 0.5, '8a2a2a'), (-7.96, 84.3, 0.6, '3a5a7a'),
+                          (-6.46, 82.6, 0.9, 'e8e2d0'), (-6.46, 83.9, 0.55, '6a7a4a')):
+        lo(x - 0.01, x + 0.01, 2.95 - w, 2.95, z0, z0 + 0.5, col, collide=False)
+    add([-8.8, 3.25, zc], [1.8, 0.03, zw + 0.4], '3a5a7a', rot=rot_axis('x', -4), collide=False)   # a tarp
+    return out
 
 
-def weather(parts, origin):
-    """Long stains and cracks down the piers (the outermost faces), and missing or hanging window frames."""
-    rng = random.Random(53)
-    extra, out = [], []
-    for p in parts:
-        if p['path'].startswith('Prologue/Tower/Rooms/'):
-            # Inside, out of the sun for decades and smoke-stained: darker than the facade, so a break in the wall
-            # reads as a hole into the building, not as more wall.
-            r, g, b = (int(p['color'][i:i + 2], 16) for i in (0, 2, 4))
-            p['color'] = '%02x%02x%02x' % (int(r * 0.55), int(g * 0.52), int(b * 0.5))
-        if p['path'].startswith('Prologue/Tower/Windows/') and p['name'] in ('Frame', 'Slat') and rng.random() < 0.22:
-            continue                                     # gone
-        if p['path'].startswith('Prologue/Tower/Windows/') and p['name'] == 'Board' and rng.random() < 0.5:
-            p['rot'] = mul(rot_axis('x' if '/South/' in p['path'] or '/North/' in p['path'] else 'z', rng.uniform(-28, 28)), p['rot'])
-        out.append(p)
-        if not (p['path'].startswith('Prologue/Tower/Shell/') and p['name'].endswith('_Pier')): continue
-        lo, hi = m_box(p, origin)
-        if hi[1] - lo[1] < 10: continue
-        face = p['name'].split('_')[0]
-        if face == 'East' and lo[2] < -1.44 < hi[2]: continue   # the stones' pier: their broken render is there
-        ax, sgn = {'South': ('z', -1), 'North': ('z', 1), 'East': ('x', 1), 'West': ('x', -1)}[face]
-        coord = (hi if sgn > 0 else lo)[2 if ax == 'z' else 0] + sgn * 0.004
-        u0, u1 = (lo[0], hi[0]) if ax == 'z' else (lo[2], hi[2])
-        if u1 - u0 < 0.4: continue
-
-        def at(u, y): return [u, y, coord] if ax == 'z' else [coord, y, u]
-
-        def sz(w, h): return [w, h, 0.006] if ax == 'z' else [0.006, h, w]
-        top = hi[1] - rng.uniform(0.3, 2.0)
-        # A stain running down from under the top: darker, narrowing, fading out.
-        length = rng.uniform(3.0, 9.0); w = rng.uniform(0.18, min(0.4, u1 - u0 - 0.1)); u = rng.uniform(u0 + w / 2, u1 - w / 2)
-        for k in range(4):
-            seg = length / 4
-            extra.append(part(origin, 'Prologue/Tower/Weathering/Runoff', at(u, top - seg * (k + 0.5)), sz(w * (1 - 0.18 * k), seg),
-                              ['6f6452', '7a6e5c', '82766a', '8a7f70'][k], collide=False))
-        if rng.random() < 0.45:   # a long crack
-            u = rng.uniform(u0 + 0.1, u1 - 0.1); y = rng.uniform(lo[1] + 2, hi[1] - 4)
-            for k in range(rng.randint(5, 11)):
-                du = rng.uniform(-0.12, 0.12); dy = rng.uniform(0.4, 0.8)
-                if not (u0 + 0.05 < u + du < u1 - 0.05): du = -du
-                extra.append(part(origin, 'Prologue/Tower/Weathering/Crack', at(u + du / 2, y - dy / 2), sz(abs(du) + 0.03, dy), '4e463a', collide=False))
-                u += du; y -= dy
-    return out + extra
+def in_street(p, origin):
+    """A part standing where the street and its blocks now are (rock props, the yard fence across the street's end)."""
+    x, z = (p['pos'][0] - origin[0]) * S, (p['pos'][2] - origin[2]) * S
+    if 'PropSpot' in p['tags'].split(','):
+        return any(pad['x0'] - 2 < x < pad['x1'] + 2 and pad['z0'] - 2 < z < pad['z1'] + 2 for pad in (STREET_PAD, BLOCK_PAD))
+    return '/Yard/Fence/' in p['path'] and STREET_X - 8.2 < x < STREET_X + 8.2 and 11.0 < z < 15.5
 
 
-def blast_rebuilt(parts, origin):
-    """The roof's blasted south-west corner: the old pile of chunks becomes slabs and beams you can read."""
-    parts = [p for p in parts if not p['path'].startswith('Prologue/Tower/War/Blast/')]
-    slabs = [   # centre, size (x, thickness, z), turned (axis, degrees)...
-        ([-5.9, 32.25, -2.7], [2.6, 0.3, 2.0], [('z', 24)]),                  # fallen off its wall, leaning on the floor
-        ([-7.95, 33.0, -1.2], [2.4, 0.3, 1.7], [('z', 72)]),                  # hanging over the west edge
-        ([-4.9, 31.75, -0.4], [1.8, 0.28, 1.5], [('x', 9), ('y', 20)]),       # broken in two on the top floor
-        ([-5.6, 31.9, -4.6], [2.2, 0.3, 1.0], [('x', -38)]),                  # tipping out over the south edge
-    ]
-    beams = [([-6.2, 32.6, -3.4], 3.4, [('y', 25), ('x', 32)]), ([-4.6, 32.1, -1.9], 3.0, [('y', 80), ('z', 14)]),
-             ([-7.1, 33.4, -0.2], 2.6, [('x', 55)])]
-    for c, s, turns in slabs:
-        R = IDENT
-        for ax, d in turns: R = mul(rot_axis(ax, d), R)
-        parts.append(part(origin, 'Prologue/Tower/Collapse/Slab', c, s, 'a59a86', rot=R))
-    for c, length, turns in beams:
-        R = IDENT
-        for ax, d in turns: R = mul(rot_axis(ax, d), R)
-        parts.append(part(origin, 'Prologue/Tower/Collapse/Beam', c, [0.28, 0.32, length], 'b2a690', rot=R, collide=False))
-    rng = random.Random(61)
-    for k in range(8):
-        c = [rng.uniform(-7.4, -4.2), 31.6, rng.uniform(-4.4, 0.3)]
-        s = rng.uniform(0.25, 0.5)
-        parts.append(part(origin, 'Prologue/Tower/Collapse/Chunk', c, [s, s * 0.6, s * 0.8], 'a49480',
-                          rot=mul(rot_axis('y', rng.uniform(0, 90)), rot_axis('x', rng.uniform(-30, 30))), collide=False))
-    return parts
-
-
-# The stones from the balcony (27.18 m) up the east pier (x 7.60, z -1.93..-0.95) to its top at 36.0 m, through a
-# gap broken in the cornice. The first is 2.2 m over the balcony floor (a standing jump's grab); then 0.7 of the
-# measured reach at most (leap up 1.86 m -> 1.3 m): these are 1.10 m apart.
-BALCONY_TO_ROOF = [29.38, 30.48, 31.59, 32.69, 33.79, 34.90, 36.0]
+# The dump's zones for climbing its old tower (barks about the ladder, the pipe, the view; climb hints; checkpoints up
+# its floors): nothing to climb now, so they go. The yard, the door, the two ground checkpoints and Pro_End stay.
+OLD_TOWER_ZONES = {'Prologue/Zones/' + n for n in ('Bark_ProClimb', 'Bark_ProLadder', 'Bark_ProPipe', 'Bark_ProView',
+                                                   'Bark_ProInside', 'Hint_ProClimb', 'Hint_ProClamber',
+                                                   'Pro_CP3', 'Pro_CP4', 'Pro_CP5')}
 
 
 def edit(parts, origin, ground):
     """ground(x, z): the terrain's height (metres) there, after raise_pad: what the ruins are built on."""
     import port_prologue_ruins
+    parts = [p for p in parts if not p['path'].startswith('Prologue/Tower/') and p['path'] not in OLD_TOWER_ZONES
+             and not in_street(p, origin)]
     ruins, info = port_prologue_ruins.build(origin, ground)
-    parts = parts + ruins
-    parts, cut, nholes = cut_holes(parts, origin)
+    parts = parts + ruins + city(origin) + alley(origin)
     parts, fences = wire_fences(parts, origin)
+    parts = [p for p in parts if not in_street(p, origin)]     # the fence's wires too, once they're made
     lift_darks(parts)
-    parts = mount_dishes(parts, origin)
-    parts = mark_ledges(parts, origin)
-    parts = mark_crates(parts, origin)
-    # The wrapped band is a real hold: a lip round the annex's south-east corner, flush with its roof.
-    parts.append(part(origin, 'Prologue/Holds/AnnexCorner/rock', [12.02, 4.45, -4.505], [0.84, 0.18, 0.15], HOLD_CAP))
-    parts, ncut = collapse(parts, origin)
-    parts = weather(parts, origin)
-    parts = blast_rebuilt(parts, origin)
-    for p in parts:   # the service ladder and the drainpipe: worn yellow, like every hold's edge
-        if p['path'].startswith('Prologue/Tower/ClimbRoute/') and p['name'] in ('Ladder', 'Rail', 'Rung', 'Drainpipe'):
-            p['color'] = MARK
-        # The balcony's little brackets: climbing the pipe from its east side (the way you come off the ladder) the
-        # head met one at 24.8 m and the climb stopped there for good. They're decoration: walk-through.
-        if p['path'] == 'Prologue/Tower/ClimbRoute/Bracket':
-            p['collide'] = False
-    # The drainpipe can only be climbed to its top from its south side: from the east (where the ladder lets you off)
-    # the balcony's slab is right over your head at 25 m and the climb stops there. A broken pillar stub on the shaft
-    # top closes the east side (2 m: too tall to clamber onto), so you walk round and take the pipe from the south.
-    parts.append(part(origin, 'Prologue/Holds/PipeStub', [7.94, 15.26, -4.88], [0.48, 2.0, 0.28], 'a49478'))
-    for k, (y, tilt) in enumerate(((16.32, 14), (16.18, -9))):
-        parts.append(part(origin, 'Prologue/Holds/PipeStubBreak', [7.94 + (k - 0.5) * 0.18, y, -4.88], [0.22, 0.16, 0.26], 'a49478',
-                          rot=rot_axis('z', tilt), collide=False))
-    parts = gap_crown(parts, origin, -2.15, -0.75)
-    for i, top in enumerate(BALCONY_TO_ROOF):
-        parts += hold(origin, f'EastPier{i + 1}', '+x', 7.60, -1.44, top, seed=100 + i)
-    print(f'  edits: {nholes} holes cut ({cut} parts out), {fences} fence sheets wired, {len(BALCONY_TO_ROOF)} stones balcony -> roof, '
-          f'collapse carved {ncut} parts')
+    print(f'  edits: old tower removed, {len(PLACED)} city models placed, {fences} fence sheets wired')
     for name, r in info.items():
         print(f'  ruin {name}: stones up the {r["face"]} face from {r["foot"][1]:.2f} to the floor at {r["floor"]:.2f}, '
               f'then to the roof at {r["top"]:.2f}; foot at {r["foot"][0]:.2f} {r["foot"][2]:.2f}, lip at {r["lip"][0]:.2f} {r["lip"][2]:.2f}')

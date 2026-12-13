@@ -1,0 +1,44 @@
+Scenario rpg_helicopter.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 8   face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 9   camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 10  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 11  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 12  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 13  PASS game.TestCrumbling.Heli == none player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 14  hold forward                       player at -17.95 21.75 75.60, Grounded
+   361    6.017s  line 15  PASS waituntil game.TestCrumbling.NorthRocket == helicopter: 169 frames player at -11.58 21.75 75.60, Grounded
+   361    6.017s  line 16  release all                        player at -11.58 21.75 75.60, Grounded
+   361    6.017s  line 17  camera free                        player at -11.58 21.75 75.60, Grounded
+   361    6.017s  line 18  PASS game.TestCrumbling.Heli == arriving player at -11.58 21.75 75.60, Grounded
+   361    6.017s  line 19  wait 1.2                           player at -11.58 21.75 75.60, Grounded
+   433    7.217s  line 21  PASS sound.heli_rotor == 1         player at -11.39 21.75 75.60, Grounded
+   433    7.217s  line 22  shot heli_rising                   player at -11.39 21.75 75.60, Grounded
+   475    7.917s  line 23  PASS waituntil game.TestCrumbling.Heli == aiming: 42 frames player at -11.39 21.75 75.60, Grounded
+   475    7.917s  line 24  wait 0.3                           player at -11.39 21.75 75.60, Grounded
+   493    8.217s  line 25  shot heli_aiming                   player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 26  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 10 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 27  PASS game.TestCrumbling.Heli == fired player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 28  PASS game.TestCrumbling.RocketFromMuzzle < 0.01 player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 29  PASS event.rocket_impact == 0      player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 30  wait 0.1                           player at -11.39 21.75 75.60, Grounded
+   509    8.483s  line 31  PASS sound.rpg_launch == 1         player at -11.39 21.75 75.60, Grounded
+   509    8.483s  line 32  shot heli_fired                    player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 33  PASS waituntil game.TestCrumbling.NorthRocket == blast: 82 frames player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 34  PASS event.rocket_impact == 1      player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 35  PASS game.TestCrumbling.RocketMiss < 2 player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 36  PASS game.TestCrumbling.RocketMiss > 0.6 player at -11.39 21.75 75.60, Grounded
+   647   10.783s  line 37  PASS waituntil game.TestCrumbling.Heli == leaving: 56 frames player at -11.39 20.89 75.60, Airborne
+   647   10.783s  line 38  wait 0.6                           player at -11.39 20.89 75.60, Airborne
+   683   11.383s  line 39  shot heli_leaving                  player at -11.39 15.35 75.60, Airborne
+  1082   18.033s  line 40  PASS waituntil game.TestCrumbling.Heli == gone: 399 frames player at -11.78 9.15 75.69, Grounded
+  1082   18.033s  line 41  PASS game.TestCrumbling.HeliLoudness == 0 player at -11.78 9.15 75.69, Grounded
+  1082   18.033s  line 42  PASS event.rocket_impact == 1      player at -11.78 9.15 75.69, Grounded
+  1082   18.033s  line 43  PASS player.IsDead == false        player at -11.78 9.15 75.69, Grounded
+  1082   18.033s  line 44  events rpg_helicopter: 542 (509 log, 6 state, 5 beat, 2 triggered, 2 objective, 2 bark, 2 flag, 1 door opened, 1 hint done, 1 started, 1 arriving, 1 aiming, 1 fired, 1 rocket_impact, 1 leaving, 1 collapse, 1 knocked down, 1 thrown, 1 gets up, 1 up, 1 gone) player at -11.78 9.15 75.69, Grounded
+
+Expectations: 19 passed, 0 failed.
+Done.

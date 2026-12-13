@@ -47,8 +47,89 @@ static class Analyze
             ["starts_at_s"] = Math.Round(Math.Max(0, onset) * win / (double)a.Rate, 3),
             ["audible_until_s"] = Math.Round((end + 1) * win / (double)a.Rate, 3),
             ["brightness_hz"] = Math.Round(centroid), ["energy_low_mid_high"] = $"{low:0}% / {mid:0}% / {high:0}% (<250 Hz / 250-4k / >4k)",
+            ["lufs"] = Lufs(a) is double l ? Math.Round(l, 1) : "-inf", ["true_peak_dbtp"] = Db(TruePeak(a)),
             ["warnings"] = warn,
         };
+    }
+
+    /// <summary>Integrated loudness (ITU-R BS.1770-4): K-weighted, 400 ms blocks overlapping 75%, gated at -70 LUFS
+    /// and then 10 LU under the ungated level. Null: nothing above the gate. A full-scale 997 Hz sine is -3.01.</summary>
+    public static double? Lufs(Audio a)
+    {
+        // K-weighting for any rate: the head's high shelf, then the RLB high-pass (libebur128's design: at 48 kHz it is
+        // exactly the standard's coefficients; the RBJ cookbook shelf with the same numbers reads 0.25 dB low).
+        static (double b0, double b1, double b2, double a1, double a2) Shelf(double fs)
+        {
+            double K = Math.Tan(Math.PI * 1681.974450955533 / fs), Q = 0.7071752369554196;
+            double Vh = Math.Pow(10, 3.999843853973347 / 20), Vb = Math.Pow(Vh, 0.4996667741545416), a0 = 1 + K / Q + K * K;
+            return ((Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0);
+        }
+        static (double b0, double b1, double b2, double a1, double a2) HighPass(double fs)
+        {
+            double K = Math.Tan(Math.PI * 38.13547087602444 / fs), Q = 0.5003270373238773, a0 = 1 + K / Q + K * K;
+            return (1, -2, 1, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0);
+        }
+        static double[] Filter(double[] x, (double b0, double b1, double b2, double a1, double a2) f)
+        {
+            var y = new double[x.Length];
+            double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                double v = f.b0 * x[i] + f.b1 * x1 + f.b2 * x2 - f.a1 * y1 - f.a2 * y2;
+                x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+            }
+            return y;
+        }
+        int block = (int)(0.4 * a.Rate), hop = block / 4;
+        if (a.Length < block) return null;
+        var power = new double[(a.Length - block) / hop + 1];
+        foreach (var c in a.Ch)   // mono and stereo: every channel weighs 1
+        {
+            var k = Filter(Filter(c.Select(s => (double)s).ToArray(), Shelf(a.Rate)), HighPass(a.Rate));
+            for (int j = 0; j < power.Length; j++)
+            {
+                double m = 0;
+                for (int i = j * hop; i < j * hop + block; i++) m += k[i] * k[i];
+                power[j] += m / block;
+            }
+        }
+        static double L(double z) => -0.691 + 10 * Math.Log10(z);
+        var loud = power.Where(z => z > 0 && L(z) > -70).ToList();
+        if (loud.Count == 0) return null;
+        double gate = L(loud.Average()) - 10;
+        var kept = loud.Where(z => L(z) > gate).ToList();
+        return L(kept.Average());
+    }
+
+    /// <summary>True peak: the highest the wave goes between samples too, found 4x oversampled (windowed sinc).</summary>
+    public static double TruePeak(Audio a)
+    {
+        const int Over = 4, Half = 16;
+        var taps = new double[Over, 2 * Half];
+        for (int p = 0; p < Over; p++)
+            for (int k = 0; k < 2 * Half; k++)
+            {
+                double t = k - Half + 1 - p / (double)Over;   // distance from the point between samples to tap k
+                double sinc = Math.Abs(t) < 1e-9 ? 1 : Math.Sin(Math.PI * t) / (Math.PI * t);
+                taps[p, k] = sinc * (0.5 + 0.5 * Math.Cos(Math.PI * t / Half));
+            }
+        double peak = 0;
+        foreach (var c in a.Ch)
+            for (int i = 0; i < c.Length; i++)
+            {
+                peak = Math.Max(peak, Math.Abs(c[i]));
+                for (int p = 1; p < Over; p++)
+                {
+                    double v = 0;
+                    for (int k = 0; k < 2 * Half; k++)
+                    {
+                        int j = i + k - Half + 1;
+                        if (j >= 0 && j < c.Length) v += c[j] * taps[p, k];
+                    }
+                    peak = Math.Max(peak, Math.Abs(v));
+                }
+            }
+        return peak;
     }
 
     static (double Centroid, double Low, double Mid, double High) Spectrum(Audio a)

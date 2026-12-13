@@ -26,6 +26,26 @@ public static class DevTools
     public static bool Bloom = true;
     public static bool SunShafts = true;
     public static bool ToneMapping = true;
+    public static bool Sky = true;          // the fuller sky: sun disc, lit clouds, dust haze (Sky.cs)
+    public static bool LeafLight = true;    // light through and round tree leaves (ModelShading)
+    public static bool RoomShade = true;    // wide ambient occlusion: room corners and under furniture darken (PostProcess)
+    public static bool Ground = true;       // sand by slope and ripples, sand on the street, grime at walls' feet (ModelShading)
+    public static bool People = true;      // soft skin, cloth weave and sheen, backlit rim on characters (ModelShading)
+    public static bool Reflections = true;     // glass, tile and metal reflect the last frame's picture (PostProcess + ModelShading)
+    public static bool ShadowCascade = true;    // the sharp near shadow map round the player, over the wide one (LightEngine)
+    public static bool LightShafts = true;     // sunlight in the dusty air, beams through openings and blast dust (PostProcess)
+    public static bool DustHaze = true;        // the rocket's dust hanging over the level for good after it (PostProcess.Haze)
+    public static bool WindowRooms = true;     // fake rooms behind windows (ModelShading interiorRoom)
+    public static bool Glints = true;          // glass glinting in the street (ModelShading)
+    public static bool Puddles = true;         // wet patches on the asphalt (ModelShading puddleAt)
+    public static bool StreetDust = true;      // sand clouds drifting along the street (PostProcess streetDustOver)
+    public static bool Skyline = true;         // the far city's silhouettes on the horizon (Sky addSkyline)
+    public static bool LensDirt = true;        // dirt on the lens, lit by the glow (PostProcess dirtMask)
+    public static bool HeatShimmer = true;     // far ground swimming in the heat (PostProcess shimmerUv)
+    public static bool FloorGrime = true;      // the tower's floors as a poor block's: cracked cheap tile, stained concrete, worn lino (ModelShading.applyFloor)
+    public static bool Face = true;            // eyelids: blinking, shut asleep (FullBody + ModelShading)
+    public static bool Smoke = true;           // soft smoke and dust puffs, the haze they leave, motes in the air indoors (Haze.cs)
+    public static bool Decals = true;          // soot, chips and cracks as decals, not boxes (Decals.cs)
 
     /// <summary>Game speed choices (time scale). Paused + "Step one frame" for frame-by-frame testing.</summary>
     public static readonly (string Name, float Scale)[] Speeds =

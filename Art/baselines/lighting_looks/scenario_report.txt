@@ -13,7 +13,7 @@ Scenario lighting_looks.txt
     54    0.900s  line 14  shot place                         player at -36.00 0.00 70.00, Grounded
     54    0.900s  line 15  lighting Desert                    player at -36.00 0.00 70.00, Grounded
     56    0.933s  line 16  PASS level.Lighting.Contrast ~ 1.22 player at -36.00 0.00 70.00, Grounded
-    56    0.933s  line 17  PASS level.Lighting.SunStrength ~ 0.89 player at -36.00 0.00 70.00, Grounded
+    56    0.933s  line 17  PASS level.Lighting.SunStrength ~ 0.95 player at -36.00 0.00 70.00, Grounded
     56    0.933s  line 18  shot desert                        player at -36.00 0.00 70.00, Grounded
 
 Expectations: 6 passed, 0 failed.

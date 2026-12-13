@@ -1,0 +1,53 @@
+# Reload, weapon switch and dry fire each write an EventLog entry (PlayerShooting.StartReload / FinishReload /
+# SwitchTo / the empty trigger), so scenarios, replay checks and the story tools can prove they happened.
+# Every shot also adds a little screen shake (WeaponDefinition.ShakePerShot -> Juice.Shake), less while aiming.
+level test_level.json
+at -108 0.05 -8
+face -1 0                                  # away from the guards: nothing gets hit
+camera 0
+waituntil player.State == Grounded 2
+# 1. One pistol shot shakes the screen.
+press weapon1
+wait 0.3
+expect juice.Shakes == 0
+press fire
+wait 0.05
+expect event.fired == 1
+expect juice.Shakes == 1
+# 2. A manual reload: started, then finished.
+press reload
+wait 0.05
+expect event.reload == 1
+expect game.shooting.IsReloading == true
+waituntil event.reloaded == 1 3
+expect game.shooting.Magazine == 17                # 16 + the one still chambered
+# 3. Switching mid-reload cuts it and says so.
+press weapon2
+wait 0.6
+expect event.switched == 1
+press reload                                       # the rifle is full: no reload starts
+wait 0.05
+expect event.reload == 1
+hold fire
+wait 0.3
+release fire
+press reload
+wait 0.1
+press weapon1
+wait 0.1
+expect event.reloadcut == 1
+expect event.switched == 2
+# 4. Empty the rifle completely: it reloads itself on empty, then clicks.
+press weapon2
+wait 0.6
+hold fire
+waituntil game.shooting.Reserve == 0 30
+waituntil game.shooting.Magazine == 0 5
+release fire
+wait 0.2
+expect event.dryfire == 0
+press fire
+wait 0.1
+expect event.dryfire == 1
+expect sound.dryfire == 1
+release all

@@ -1,0 +1,49 @@
+Scenario story_flags.txt
+
+    31    0.517s  line 4   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   PASS flag.met_wade == false        player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 8   at 4 0.05 -20                      player at 4.00 0.05 -20.00, Airborne
+    62    1.033s  line 9   wait 0.4                           player at 4.00 0.05 -20.00, Airborne
+    86    1.433s  line 10  PASS event.flag == 0               player at 4.00 0.00 -20.00, Grounded
+    86    1.433s  line 11  PASS hud.Subtitle.Length == 0      player at 4.00 0.00 -20.00, Grounded
+    86    1.433s  line 13  at 7.3 0.05 -20                    player at 7.30 0.05 -20.00, Airborne
+    87    1.450s  line 14  face 1 0                           player at 7.30 0.05 -20.00, Airborne
+    87    1.450s  line 15  camera 0                           player at 7.30 0.05 -20.00, Airborne
+   107    1.783s  line 16  wait 0.4                           player at 7.30 0.00 -20.00, Grounded
+   131    2.183s  line 17  PASS use.PromptKey == open_the_door player at 7.30 0.00 -20.00, Grounded
+   131    2.183s  line 18  press interact                     player at 7.30 0.00 -20.00, Grounded
+   132    2.200s  line 19  wait 0.3                           player at 7.30 0.00 -20.00, Grounded
+   150    2.500s  line 20  PASS event.locked == 1             player at 7.30 0.00 -20.00, Grounded
+   150    2.500s  line 21  PASS use.SwungDoors == 0           player at 7.30 0.00 -20.00, Grounded
+   150    2.500s  line 22  shot door_locked                   player at 7.30 0.00 -20.00, Grounded
+   150    2.500s  line 24  at -2 0.05 -20                     player at -2.00 0.05 -20.00, Airborne
+   151    2.517s  line 25  wait 0.4                           player at -2.00 0.05 -20.00, Airborne
+   175    2.917s  line 26  PASS flag.met_wade == true         player at -2.00 0.00 -20.00, Grounded
+   175    2.917s  line 27  PASS event.flag == 1               player at -2.00 0.00 -20.00, Grounded
+   175    2.917s  line 29  at 4 0.05 -20                      player at 4.00 0.05 -20.00, Airborne
+   524    8.733s  line 30  PASS waituntil hud.Subtitle.Length == 16: 348 frames player at 4.00 0.00 -20.00, Grounded
+   524    8.733s  line 31  at 7.3 0.05 -20                    player at 7.30 0.05 -20.00, Airborne
+   525    8.750s  line 32  face 1 0                           player at 7.30 0.05 -20.00, Airborne
+   525    8.750s  line 33  wait 0.4                           player at 7.30 0.05 -20.00, Airborne
+   549    9.150s  line 34  press interact                     player at 7.30 0.00 -20.00, Grounded
+   550    9.167s  line 35  wait 0.8                           player at 7.30 0.00 -20.00, Grounded
+   598    9.967s  line 36  PASS use.SwungDoors == 1           player at 7.30 0.00 -20.00, Grounded
+   598    9.967s  line 37  PASS event.locked == 1             player at 7.30 0.00 -20.00, Grounded
+   598    9.967s  line 38  shot door_open                     player at 7.30 0.00 -20.00, Grounded
+   598    9.967s  line 40  at -11 0.05 0                      player at -11.00 0.05 0.00, Airborne
+   599    9.983s  line 41  PASS waituntil player.IsDead == true: 0 frames player at -11.00 0.05 0.00, Airborne
+   751   12.517s  line 42  PASS waituntil player.IsDead == false: 152 frames player at 0.00 0.00 0.00, Grounded
+   751   12.517s  line 43  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+   781   13.017s  line 44  PASS flag.met_wade == true         player at 0.00 0.00 0.00, Grounded
+   781   13.017s  line 45  at 7.3 0.05 -20                    player at 7.30 0.05 -20.00, Airborne
+   782   13.033s  line 46  face 1 0                           player at 7.30 0.05 -20.00, Airborne
+   782   13.033s  line 47  wait 0.4                           player at 7.30 0.05 -20.00, Airborne
+   806   13.433s  line 48  press interact                     player at 7.30 0.00 -20.00, Grounded
+   807   13.450s  line 49  wait 0.8                           player at 7.30 0.00 -20.00, Grounded
+   855   14.250s  line 50  PASS use.SwungDoors == 1           player at 7.30 0.00 -20.00, Grounded
+   855   14.250s  line 51  PASS event.locked == 1             player at 7.30 0.00 -20.00, Grounded
+   855   14.250s  line 52  events story_flags: 47 (15 state, 14 added, 7 log, 4 triggered, 2 door opened, 1 locked, 1 flag, 1 died, 1 respawned, 1 kit restored) player at 7.30 0.00 -20.00, Grounded
+
+Expectations: 16 passed, 0 failed.
+Done.

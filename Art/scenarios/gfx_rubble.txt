@@ -1,0 +1,43 @@
+# The rubble (Art/build_rubble.py, drawn by Game/Crumbling.cs): jagged concrete and plaster chunks, bricks, splinters,
+# bent rebar and dust heaps instead of boxes, with every look on (PostInTests). The RPG fires (the north flat's rocket)
+# while he stands in his own flat looking at the party wall: the wall blowing in across the room, then the wreck it
+# leaves, the heaps in the flat three storeys down, and the stone blown out of the front lying in the street.
+level prologue.json
+set PostInTests true
+wait 1
+at -10.4 21.77 69.4
+face -0.6 0.8
+camera 0 0.1 2.5
+wait 0.6
+debug Crumbling and collapses: The RPG helicopter fires now (the north flat's rocket)
+waituntil game.TestCrumbling.NorthRocket == blast 8
+wait 0.3
+shot blast_debris
+waituntil game.TestCrumbling.NorthRocket == settled 12
+wait 1
+at -10.4 21.77 69.4
+face -0.6 0.8
+camera 0 0.1 2.5
+wait 0.6
+shot wreck
+at -11.6 21.77 70.6
+face 0 1
+camera 0 0.45 1.8
+wait 0.6
+shot wreck_close
+profile on
+wait 2
+profile off rubble_profile
+at -10 9.17 73.5
+face 0 1
+camera 0 0.3 2.5
+wait 0.6
+shot heaps_below
+at -2.5 1.2 70
+face -1 0.4
+waitfor grounded 5
+camera 0 0.35 4
+wait 0.6
+shot street
+expect game.TestCrumbling.FlatDamage > 200
+expect game.TestCrumbling.GritCount > 100            # grit round every heap (Crumbling.Rubble.cs)

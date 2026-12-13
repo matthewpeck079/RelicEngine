@@ -1,0 +1,47 @@
+# Encounters (level guard "group" + zone "encounter", Game/StoryTriggers.cs, Enemy.Wake): an encounter's guards stand
+# idle until you step into its zone, then join the fight; the last one down logs "encounter_clear".
+# The level sets "guardPerception": true with no `set` line: its far sentry starts unaware (the per-level override).
+level encounter.json
+camera 0
+waituntil player.State == Grounded 2
+wait 3
+expect game.TestEnemiesDormant == 2
+expect game.TestEnemiesAlert == 0                    # the two waiting Rushers and the unaware sentry
+expect game.TestEnemiesWindingUp == 0
+expect player.Health == 100
+expect event.woke == 0
+shot waiting
+# Into the zone: both wake, alert (perception on), and the fight starts.
+at 0 0.05 6
+wait 0.2
+expect game.TestEnemiesDormant == 0
+expect event.woke == 2
+expect game.TestEnemiesAlert == 2                    # the sentry, 45 m behind, never heard a thing
+expect event.encounter_clear == 0
+shot woke
+# Drop both (three pistol rounds a Rusher).
+camera free
+hold aim
+wait 0.5
+look at -2 1.2 14
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+look at 2 1.2 14
+wait 0.2
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+release all
+wait 0.5
+expect event.killed == 2
+expect event.encounter_clear == 1
+expect game.TestEnemiesAlert == 0
+shot cleared
+events encounter_events

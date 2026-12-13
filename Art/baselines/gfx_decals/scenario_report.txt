@@ -1,0 +1,67 @@
+Scenario gfx_decals.txt
+
+    31    0.517s  line 4   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 8   face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 9   camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 10  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 11  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 12  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 13  hold forward                       player at -17.95 21.75 75.60, Grounded
+   503    8.383s  line 14  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 15  release all                        player at -11.39 21.75 75.60, Grounded
+   877   14.617s  line 16  PASS waituntil game.TestCrumbling.NorthRocket == settled: 374 frames player at -11.39 9.15 75.60, Grounded
+   877   14.617s  line 17  at -9.35 21.77 73.0                player at -9.35 21.77 73.00, Airborne
+   878   14.633s  line 18  camera 0                           player at -11.39 9.15 75.60, Grounded
+   898   14.967s  line 19  wait 1                             player at -11.39 9.15 75.60, Grounded
+   958   15.967s  line 20  set DecalLook 1 -> 0               player at -11.39 9.15 75.60, Grounded
+   958   15.967s  line 21  wait 0.1                           player at -11.39 9.15 75.60, Grounded
+   964   16.067s  line 22  shot hole_old                      player at -11.39 9.15 75.60, Grounded
+   964   16.067s  line 23  set DecalLook 0 -> 1               player at -11.39 9.15 75.60, Grounded
+   964   16.067s  line 24  wait 0.1                           player at -11.39 9.15 75.60, Grounded
+   970   16.167s  line 25  shot hole_new                      player at -11.39 9.15 75.60, Grounded
+   970   16.167s  line 26  camera 0 0.6 3                     player at -11.39 9.15 75.60, Grounded
+   990   16.500s  line 27  wait 0.5                           player at -11.39 9.15 75.60, Grounded
+  1020   17.000s  line 28  set DecalLook 1 -> 0               player at -11.78 9.15 75.69, Grounded
+  1020   17.000s  line 29  wait 0.1                           player at -11.78 9.15 75.69, Grounded
+  1026   17.100s  line 30  shot hole_down_old                 player at -11.78 9.15 75.69, Grounded
+  1026   17.100s  line 31  set DecalLook 0 -> 1               player at -11.78 9.15 75.69, Grounded
+  1026   17.100s  line 32  wait 0.1                           player at -11.78 9.15 75.69, Grounded
+  1032   17.200s  line 33  shot hole_down_new                 player at -11.78 9.15 75.69, Grounded
+  1032   17.200s  line 34  at -11.35 21.77 73.6               player at -11.35 21.77 73.60, Airborne
+  1033   17.217s  line 35  camera 0                           player at -11.35 21.77 73.60, Airborne
+  1053   17.550s  line 36  wait 1                             player at -11.35 21.75 73.60, Grounded
+  1113   18.550s  line 37  set DecalLook 1 -> 0               player at -11.35 21.75 73.60, Grounded
+  1113   18.550s  line 38  wait 0.1                           player at -11.35 21.75 73.60, Grounded
+  1119   18.650s  line 39  shot party_wall_old                player at -11.35 21.75 73.60, Grounded
+  1119   18.650s  line 40  set DecalLook 0 -> 1               player at -11.35 21.75 73.60, Grounded
+  1119   18.650s  line 41  wait 0.1                           player at -11.35 21.75 73.60, Grounded
+  1125   18.750s  line 42  shot party_wall_new                player at -11.35 21.75 73.60, Grounded
+  1125   18.750s  line 43  at -18.6 9.17 73.2                 player at -18.60 9.17 73.20, Airborne
+  1126   18.767s  line 44  camera 0                           player at -18.60 9.17 73.20, Airborne
+  1146   19.100s  line 45  wait 1                             player at -18.60 9.15 73.20, Grounded
+  1206   20.100s  line 46  set DecalLook 1 -> 0               player at -18.60 9.15 73.20, Grounded
+  1206   20.100s  line 47  wait 0.1                           player at -18.60 9.15 73.20, Grounded
+  1212   20.200s  line 48  shot breach_old                    player at -18.60 9.15 73.20, Grounded
+  1212   20.200s  line 49  set DecalLook 0 -> 1               player at -18.60 9.15 73.20, Grounded
+  1212   20.200s  line 50  wait 0.1                           player at -18.60 9.15 73.20, Grounded
+  1218   20.300s  line 51  shot breach_new                    player at -18.60 9.15 73.20, Grounded
+  1218   20.300s  line 53  at 3 3 75                          player at 3.00 3.00 75.00, Airborne
+  1219   20.317s  line 54  face 1 0                           player at 3.00 3.00 75.00, Airborne
+  1219   20.317s  line 55  wait 2                             player at 3.00 3.00 75.00, Airborne
+  1339   22.317s  line 56  camera 180 -0.3 7                  player at 3.00 1.08 75.00, Grounded
+  1359   22.650s  line 57  wait 1                             player at 3.00 1.08 75.00, Grounded
+  1419   23.650s  line 58  set DecalLook 1 -> 0               player at 3.00 1.08 75.00, Grounded
+  1419   23.650s  line 59  wait 0.1                           player at 3.00 1.08 75.00, Grounded
+  1425   23.750s  line 60  shot front_old                     player at 3.00 1.08 75.00, Grounded
+  1425   23.750s  line 61  set DecalLook 0 -> 1               player at 3.00 1.08 75.00, Grounded
+  1425   23.750s  line 62  wait 0.1                           player at 3.00 1.08 75.00, Grounded
+  1431   23.850s  line 63  shot front_new                     player at 3.00 1.08 75.00, Grounded
+  1431   23.850s  line 64  profile on                         player at 3.00 1.08 75.00, Grounded
+  1431   23.850s  line 65  wait 1                             player at 3.00 1.08 75.00, Grounded
+  1491   24.850s  line 66  profile off decals_profile         player at 3.00 1.08 75.00, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

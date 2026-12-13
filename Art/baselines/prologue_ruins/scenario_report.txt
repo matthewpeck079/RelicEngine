@@ -1,6 +1,6 @@
 Scenario prologue_ruins.txt
 
-    31    0.517s  line 6   level prologue.json (already open) player at -8.75 19.35 68.40, Grounded
+    31    0.517s  line 6   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
     31    0.517s  line 9   at -25.5 0.3 23.1                  player at -25.50 0.30 23.10, Airborne
     32    0.533s  line 10  face 0 1                           player at -25.50 0.30 23.10, Airborne
     32    0.533s  line 11  camera 0 0.3                       player at -25.50 0.30 23.10, Airborne
@@ -65,7 +65,7 @@ Scenario prologue_ruins.txt
   1564   26.067s  line 77  release all                        player at -19.87 7.82 25.20, Hanging
   1564   26.067s  line 78  wait 0.3                           player at -19.87 7.82 25.20, Hanging
   1582   26.367s  line 79  stop hollow_corner_leap            player at -19.87 7.82 25.20, Hanging
-       strip hollow_corner_leap.png: 3 rows x 8, worst one-frame flash 4.6
+       strip hollow_corner_leap.png: 3 rows x 8, worst one-frame flash 4.5
   1582   26.367s  line 80  PASS player.Facing.X ~ -1          player at -19.87 7.82 25.20, Hanging
   1582   26.367s  line 81  PASS player.Position.X ~ -19.87    player at -19.87 7.82 25.20, Hanging
   1582   26.367s  line 82  PASS player.Position.Y ~ 7.82      player at -19.87 7.82 25.20, Hanging

@@ -1,0 +1,24 @@
+# Muzzle flash light (ShotEffects.AddFlash -> LightEngine.AddFlash; GunFx LightIntensity/LightRange, GameSettings
+# MuzzleLight, MuzzleLightTime). A shot briefly lights the room round the muzzle (walls, guards, his face), then fades
+# within a few frames. Fired under the prologue apartment block, where the parking floor is dim.
+level prologue.json
+at -4 0.95 3.0
+face 1 0
+camera 0
+wait 0.5
+expect player.State == Grounded
+expect game.effects.MuzzleLights == 0
+hold aim
+wait 0.5
+press fire
+expect game.effects.MuzzleLights > 0       # the shot's light is up
+shot flash
+wait 0.3
+expect game.effects.MuzzleLights == 0      # and gone again
+shot after
+set MuzzleLight 0
+wait 0.5
+press fire
+expect game.shooting.Magazine == 15        # it did fire...
+expect game.effects.MuzzleLights == 0      # ...but off in the settings: no light
+release all

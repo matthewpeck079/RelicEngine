@@ -1,0 +1,39 @@
+Scenario prologue_hints.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   PASS game.TestStory.HintId == Move player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   PASS game.TestStory.HintDone == false player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   shot move_hint                     player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 10  at 1.5 0.95 72                     player at 1.50 0.95 72.00, Airborne
+    92    1.533s  line 11  face 0 -1                          player at 1.50 0.95 72.00, Airborne
+    92    1.533s  line 12  camera 0                           player at 1.50 0.95 72.00, Airborne
+   112    1.867s  line 13  wait 0.5                           player at 1.50 0.90 72.00, Grounded
+   142    2.367s  line 14  at 1.5 0.95 65.5                   player at 1.50 0.95 65.50, Airborne
+   143    2.383s  line 15  wait 0.3                           player at 1.50 0.95 65.50, Airborne
+   161    2.683s  line 16  PASS event.woke == 3               player at 1.50 0.90 65.50, Grounded
+   161    2.683s  line 17  PASS game.TestStory.HintId == Move player at 1.50 0.90 65.50, Grounded
+   161    2.683s  line 18  PASS event.hint == 1               player at 1.50 0.90 65.50, Grounded
+   161    2.683s  line 20  hold forward                       player at 1.50 0.90 65.50, Grounded
+   162    2.700s  line 21  wait 0.3                           player at 1.50 0.90 65.50, Grounded
+   180    3.000s  line 22  release all                        player at 1.50 0.90 64.68, Grounded
+   180    3.000s  line 23  PASS waituntil game.TestStory.HintId == Aim: 0 frames player at 1.50 0.90 64.68, Grounded
+   180    3.000s  line 24  PASS event.hint == 2               player at 1.50 0.90 64.68, Grounded
+   180    3.000s  line 25  PASS game.TestStory.HintDone == false player at 1.50 0.90 64.68, Grounded
+   180    3.000s  line 26  shot aim_hint                      player at 1.50 0.90 64.68, Grounded
+   180    3.000s  line 28  wait 1.2                           player at 1.50 0.90 64.68, Grounded
+   252    4.200s  line 29  hold aim                           player at 1.50 0.90 63.86, Grounded
+   253    4.217s  line 30  PASS waituntil game.TestStory.HintId == Fire: 0 frames player at 1.50 0.90 63.86, Grounded
+   253    4.217s  line 31  PASS event.hint == 3               player at 1.50 0.90 63.86, Grounded
+   253    4.217s  line 32  wait 0.5                           player at 1.50 0.90 63.86, Grounded
+   283    4.717s  line 33  shot fire_hint                     player at 1.50 0.90 63.86, Grounded
+   283    4.717s  line 34  wait 0.7                           player at 1.50 0.90 63.86, Grounded
+   325    5.417s  line 35  press fire                         player at 1.50 0.90 63.86, Grounded
+   326    5.433s  line 36  wait 0.2                           player at 1.50 0.90 63.86, Grounded
+   338    5.633s  line 37  release all                        player at 1.50 0.90 63.86, Grounded
+   338    5.633s  line 38  PASS game.TestStory.HintDone == true player at 1.50 0.90 63.86, Grounded
+   338    5.633s  line 39  wait 1                             player at 1.50 0.90 63.86, Grounded
+   398    6.633s  line 40  PASS game.TestStory.Hint.Length == 0 player at 1.50 0.90 63.86, Grounded
+
+Expectations: 12 passed, 0 failed.
+Done.

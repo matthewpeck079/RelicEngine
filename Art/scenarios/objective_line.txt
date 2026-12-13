@@ -1,0 +1,56 @@
+launcher
+# The objective line (Content/story.json chapter "objective" + "objectives", Game/Story.cs): top left, the chapter's
+# opening "what now" line; a zone with a listed tag moves it on, never back; it's in the save (Continue) and kept
+# through a death. Background runs save to memory, never to the save file.
+wait 1.2
+press confirm
+waituntil scene.type == GameScene 3
+wait 0.4
+expect game.TestStory.Cutscene == Pro_Intro
+# skip the intro (press twice): no objective during a cutscene, then the chapter card, then the line
+press confirm
+wait 0.2
+press confirm
+wait 0.2
+expect game.TestStory.Cutscene == none
+expect game.TestStory.ObjectiveStep == -1
+expect game.TestStory.ObjectiveText.Length > 10
+wait 8
+shot opening_objective
+# the yard moves it on (Bark_ProYard)
+at 0 1.0 -15.84
+wait 0.3
+expect game.TestStory.ObjectiveStep == 3
+expect game.TestStory.ObjectiveText == Find_a_way_into_the_station.
+wait 1
+shot yard_objective
+# the east side's checkpoint (Pro_CP2) moves it to the last step and the autosave keeps it
+at 15.12 1.0 -1.26
+wait 0.3
+expect game.TestStory.ObjectiveStep == 5
+expect game.TestStory.SaveObjective == 5
+# walking back past the chained door's zone (step 3) never moves it back
+at 0 1.0 -6.12
+wait 0.3
+expect game.TestStory.ObjectiveStep == 5
+# quit and Continue: the save brings it back
+debug Story: Quit and Continue
+waituntil scene.type == GameScene 3
+wait 0.5
+expect game.TestStory.ObjectiveStep == 5
+wait 6
+shot continued_objective
+# a death keeps it too (off the start flat's balcony, like fall_balcony_death)
+at -6.0 21.8 69.54
+face 1 0
+camera 0
+wait 0.5
+hold forward
+press jump
+waituntil player.IsDead == true 6
+release all
+waituntil player.IsDead == false 8
+wait 0.5
+expect game.TestStory.ObjectiveStep == 5
+expect game.TestStory.ObjectiveText.Length > 10
+events objective_events

@@ -145,7 +145,8 @@ public static class SelfTest
         int reserve = gun.Reserve;
         p.TeleportTo(t.Ammo + new Vector3(0, 0.05f, 0));
         yield return 15;
-        Check("Ammo pickup gives ammo", gun.Reserve == reserve + GameSettings.AmmoPickupAmount, $"{reserve} -> {gun.Reserve}");
+        int expected = Math.Min(reserve + GameSettings.AmmoPickupAmount * gun.CurrentWeapon.MagazineSize, gun.CurrentWeapon.MaxReserve > 0 ? gun.CurrentWeapon.MaxReserve : int.MaxValue);
+        Check("Ammo pickup gives ammo", gun.Reserve == expected, $"{reserve} -> {gun.Reserve}, expected {expected}");
 
         // Event zone with a subtitle
         p.TeleportTo(t.Zone + new Vector3(0, 0.05f, 0));

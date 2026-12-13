@@ -1,0 +1,48 @@
+# Gait pace follows the planted foot (GameSettings.GaitPaceByFoot): foot slide at a steady jog and sprint, and after a sprint reversal, on the flat test ground (feel_measure: get lines).
+level test_level.json
+at -25 0.05 20
+face 1 0
+camera 90 0.1 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1.6
+get player.full.toeSlideRecent
+wait 0.4
+get player.full.toeSlideRecent
+release all
+wait 1
+at -25 0.05 20
+face 1 0
+camera 90 0.1 6
+waituntil player.State == Grounded 2
+hold forward run
+wait 1.8
+get player.full.toeSlideRecent
+wait 0.4
+get player.full.toeSlideRecent
+expect player.full.toeSlideRecent < 0.7
+release forward
+hold back run
+wait 1.6
+get player.full.toeSlideRecent
+expect player.full.toeSlideRecent < 0.7
+release all
+wait 1.2
+get player.full.toeSlideAvg
+
+# the prologue's street: a sprint down it (where matthew plays), then a jog
+level prologue.json
+wait 1
+at 1.5 1.0 20
+face 0 1
+camera 0 0.2 5
+waituntil player.State == Grounded 2
+hold forward run
+wait 2.0
+get player.full.toeSlideRecent
+wait 0.6
+get player.full.toeSlideRecent
+expect player.full.toeSlideRecent < 0.5
+release all
+wait 1
+get player.full.toeSlideAvg

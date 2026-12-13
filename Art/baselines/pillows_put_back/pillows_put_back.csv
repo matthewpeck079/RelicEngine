@@ -1,0 +1,13 @@
+frame,time,source,kind,detail
+91,1.517,Player#1,state,"Grounded -> Airborne at -10.30 21.77 63.55"
+92,1.533,zone,triggered,"Hint_ProWake, hint Move"
+94,1.567,Player#1,state,"Airborne -> Grounded at -10.30 21.75 63.55"
+215,3.583,story,log,"Flag: pillows_back"
+215,3.583,Story,flag,"pillows_back"
+215,3.583,Use,set,"pillows_back"
+215,3.583,Use,carry started,"PillowsFloor"
+385,6.417,Use,picked up,"PillowsFloor"
+572,9.533,Use,put down,"PillowsFloor"
+644,10.733,Use,put back,"PillowsFloor"
+674,11.233,Player#1,state,"Grounded -> Airborne at -9.75 21.77 63.65"
+677,11.283,Player#1,state,"Airborne -> Grounded at -9.75 21.75 63.65"

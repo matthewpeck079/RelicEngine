@@ -1,0 +1,25 @@
+# A guard (or Wade) standing between the view and the player dissolves where he blocks him (GameScene.LensFade.cs,
+# the shader's near-view dither, GameSettings.CameraBodyFadeMost); the view itself never moves for a body.
+level test_level.json
+set PlayerRegenDelay 0
+# The range guard at -103 0 8 stands 2 m in front of the view, between it and him (his back to the view).
+at -105 0.05 8
+face -1 0
+camera 1.5708 0.0 6
+camera free
+wait 0.3
+expect game.LensBlockers == 1
+expect camera.Distance ~ 6 0.01                  # not pulled in for a body
+shot guard_dissolved
+# Looking from the side, nobody is in the way: everyone whole.
+camera 0 0.25 5
+camera free
+wait 0.2
+expect game.LensBlockers == 0
+shot side_whole
+set CameraBodyFadeMost 0                         # 0 = off, as for his own body
+camera 1.5708 0.0 6
+camera free
+wait 0.2
+expect game.LensBlockers == 0
+expect game.LensBlockersMax == 1

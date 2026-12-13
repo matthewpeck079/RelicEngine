@@ -1,0 +1,85 @@
+# The RPG's wreck, heavy (Art/build_city.py north_blast/flat_blast, "NorthFlatRocket.After"/"FlatBoom.After"; the user:
+# "I want the building to look unrecognizable and unrecoverable"): set the rocket off as in north_flat_rocket.txt, then
+# look at what it leaves from inside both flats, from below the hole and from the street; then die and come back:
+# the wreck (the front's hole included) is still there.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == settled 8
+waituntil game.TestCrumbling.Knock == none 6
+expect player.IsDead == false
+expect player.Position.Y ~ 9.15 0.15
+wait 1
+camera 0 0.9 4
+wait 0.4
+shot below_looking_up
+# upstairs, the north flat: the hole, the room, the party wall into Rook's flat
+at -9.35 21.77 73.0
+face 1 0.3
+camera 0
+wait 0.6
+shot north_hole
+face 1 -0.6
+camera 0
+wait 0.4
+shot north_room
+at -11.35 21.77 73.6
+face -1 -0.5
+camera 0
+wait 0.4
+shot north_party_wall
+# Rook's flat
+at -10.4 21.77 69.4
+face -0.6 0.8
+camera 0 0.1 2.5
+wait 0.6
+shot rooks_flat
+# the street
+at 0 3 80
+face -1 -0.3
+waitfor grounded 3
+camera 0 -0.8 4
+wait 0.6
+shot street_below
+at 14 2 86
+face -1 -0.75
+waitfor grounded 5
+camera 0 -0.45 7
+wait 0.6
+shot street_front
+at 6 2 62
+face -1 0.6
+waitfor grounded 5
+camera 0 -0.5 6
+wait 0.6
+shot street_south
+# die and come back
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect game.TestCrumbling.NorthRocket == settled
+expect game.TestCrumbling.FlatBoom == done
+at 14 2 86
+face -1 -0.75
+waitfor grounded 5
+camera 0 -0.45 7
+wait 0.6
+shot restart_street_front
+at -9.35 21.77 73.0
+face 1 0.3
+camera 0
+wait 0.6
+shot restart_north_hole
+expect player.Position.Y ~ 21.75 0.1
+expect game.TestCrumbling.SmoulderPuffs > 20

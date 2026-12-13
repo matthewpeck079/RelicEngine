@@ -1,0 +1,33 @@
+Scenario gfx_people.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+    92    1.533s  line 8   face 1 0                           player at 14.00 2.00 86.00, Airborne
+   113    1.883s  line 9   waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+   113    1.883s  line 10  camera 180 0.05 1.6                player at 14.00 0.00 86.00, Grounded
+   133    2.217s  line 11  wait 1                             player at 14.00 0.00 86.00, Grounded
+   193    3.217s  line 12  shot backlit_face                  player at 14.00 0.00 86.00, Grounded
+   193    3.217s  line 13  camera 180 0.1 3                   player at 14.00 0.00 86.00, Grounded
+   213    3.550s  line 14  wait 0.5                           player at 14.00 0.00 86.00, Grounded
+   243    4.050s  line 15  shot backlit                       player at 14.00 0.00 86.00, Grounded
+   243    4.050s  line 16  face -1 0                          player at 14.00 0.00 86.00, Grounded
+   243    4.050s  line 17  camera 180 0.05 1.6                player at 14.00 0.00 86.00, Grounded
+   263    4.383s  line 18  wait 1                             player at 14.00 0.00 86.00, Grounded
+   323    5.383s  line 19  shot sunlit_face                   player at 14.00 0.00 86.00, Grounded
+   323    5.383s  line 20  camera 90 0.1 2.5                  player at 14.00 0.00 86.00, Grounded
+   343    5.717s  line 21  wait 0.5                           player at 14.00 0.00 86.00, Grounded
+   373    6.217s  line 22  profile on                         player at 14.00 0.00 86.00, Grounded
+   373    6.217s  line 23  wait 1                             player at 14.00 0.00 86.00, Grounded
+   433    7.217s  line 24  profile off people_profile         player at 14.00 0.00 86.00, Grounded
+   433    7.217s  line 25  shot side                          player at 14.00 0.00 86.00, Grounded
+   433    7.217s  line 26  at -9.75 21.77 67.6                player at -9.75 21.77 67.60, Airborne
+   434    7.233s  line 27  face 0 1                           player at -9.75 21.77 67.60, Airborne
+   434    7.233s  line 28  camera 180 0.1 1.8                 player at -9.75 21.77 67.60, Airborne
+   454    7.567s  line 29  wait 0.6                           player at -9.75 21.75 67.60, Grounded
+   490    8.167s  line 30  shot room_face                     player at -9.75 21.75 67.60, Grounded
+   490    8.167s  line 31  PASS settings.PersonLook ~ 1       player at -9.75 21.75 67.60, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

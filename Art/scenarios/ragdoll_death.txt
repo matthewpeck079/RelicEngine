@@ -25,7 +25,7 @@ camera 0 0.35 3.5
 shot falling
 wait 0.25
 shot falling_2
-wait 2.2                                   # (the AK's 34 damage kills in 5 shots: the corpse goes at 5.75 s)
+wait 1.6                                   # (the AK's 34 damage kills a 95-health guard in 3 shots: the corpse goes at about 5.5 s)
 get game.props.RagdollHeight
 expect game.props.RagdollHeight < 1.2      # down: on the ground or draped over the 1 m rock
 expect game.props.RagdollHeight > 0.02     # and not sunk through anything

@@ -1,0 +1,33 @@
+launcher
+# Eyelids (Game/FullBody.cs Blink and DrawParts, ModelShading's eyeLid; F3 "Eyelids", GameSettings.FaceLook): his eyes
+# blink every few seconds and, asleep in the intro, the lids come down over them (a thin curve of lashes left), where
+# before the eye pieces were only recoloured skin. Each view twice: FaceLook 0 (the old way) then 1.
+set PostInTests true
+wait 1.2
+press confirm
+waituntil scene.type == GameScene 3
+expect game.TestStory.Pose == sleep
+wait 2.2
+set FaceLook 0
+shot asleep_old
+set FaceLook 1
+wait 0.05
+shot asleep_lids
+expect player.full.lidNow == 1
+waituntil game.TestStory.Cutscene == none 12
+wait 1.0
+# awake in the flat, close on his face from the front
+at -9.75 21.77 67.6
+face 0 1
+camera 180 0.05 0.85 head
+wait 0.3
+set FaceLook 0
+shot awake_old
+set FaceLook 1
+waituntil player.full.lidNow < 0.05 3
+shot awake_open
+waituntil player.full.lidNow > 0.4 8
+shot blink_half
+waituntil player.full.lidNow > 0.9 1
+shot blink_shut
+waituntil player.full.lidNow < 0.05 1

@@ -1,0 +1,56 @@
+# Checkpoints in the prologue (Game/StoryTriggers.cs, Art/port_prologue_edits.py): the intro's hero marker stands in the
+# yard checkpoint, but zones don't fire during a cutscene, so dying in the flat restarts you in the flat. The street
+# (702) comes before the yard (703) and CP2 (704), so each one moves the save forward.
+launcher
+wait 1.2
+press confirm
+waituntil scene.type == GameScene 3
+wait 0.5
+press confirm
+wait 0.2
+press confirm
+wait 3
+expect game.TestStory.SaveLabel == none
+# die in the flat, before any checkpoint: back in the flat, not the yard
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect player.Position.Y ~ 21.75 0.5
+expect player.Position.Z ~ 68.8 1.5
+# off the balcony: he falls through the street's checkpoint, but only standing in one counts, so back in the flat
+at -6.0 21.8 69.54
+face 1 0
+camera 0
+wait 0.5
+hold forward
+press jump
+waituntil player.IsDead == true 5
+release all
+expect game.TestStory.SaveCheckpoint < 702
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect player.Position.Y ~ 21.75 0.5
+# the street, then the yard: each one saves
+at 1.5 0.95 72
+face 0 -1
+wait 1
+expect game.TestStory.SaveCheckpoint == 702
+at 1.44 0.95 -22.32
+wait 1
+expect game.TestStory.SaveCheckpoint == 703
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect player.Position.X ~ 1.44 1.0
+expect player.Position.Z ~ -22.32 1.5
+at 15.12 0.95 -1.26
+wait 1
+expect game.TestStory.SaveCheckpoint == 704

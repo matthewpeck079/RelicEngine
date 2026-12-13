@@ -1,0 +1,64 @@
+# The Prologue's street (Art/build_city.py's kit, laid out by city() in Art/port_prologue_edits.py): 60 m of Tehran
+# street running north from the yard, tall blocks wall to wall either side, their fronts on the building line facing
+# the street; plane trees, lamps and the jub along the sidewalks. Walk up the middle of the road from the yard's end
+# to its far end; the blocks and the sidewalk kerbs are solid.
+level prologue.json
+# You start in the flat on the fifth storey of the west row's far-end block (city_block_flat's open floor), facing
+# its balcony; walking straight out, the balcony's railing stops you over the street.
+wait 0.5
+expect player.State == Grounded
+expect player.Position.Y ~ 21.77 0.1
+camera 0 0.2 3
+wait 0.4
+shot start_in_flat
+face 1 0
+camera 0
+hold forward
+wait 5
+release all
+wait 0.3
+expect player.State == Grounded
+expect player.Position.X ~ -5.9 0.15
+shot balcony
+# From the yard: the street's mouth past the block's back.
+at 1.5 0.95 9
+face 0 1
+camera 0 0.2 5
+wait 0.4
+expect player.State == Grounded
+shot mouth
+# Up the road to the far end.
+camera 0
+hold forward
+wait 9
+release all
+wait 0.3
+expect player.State == Grounded
+expect player.Position.Y ~ 0.9 0.1
+expect player.Position.Z > 50
+shot up_the_road
+# Looking back down it, and each row from across the road.
+face 0 -1
+camera 0 0.25 6
+wait 0.4
+shot looking_back
+at 7 1.15 30
+face -1 0
+camera 0 0.3 4
+wait 0.4
+shot west_row
+at -4 1.15 45
+face 1 0
+camera 0 0.3 4
+wait 0.4
+shot east_row
+# Into a block's front from the sidewalk: its wall stops you on the building line.
+at -4 1.15 20
+face -1 0
+camera 0
+hold forward
+wait 3
+release all
+wait 0.3
+expect player.Position.X ~ -6.15 0.15
+shot at_the_shops

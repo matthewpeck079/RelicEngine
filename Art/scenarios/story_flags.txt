@@ -1,0 +1,52 @@
+# Story flags and gates (level things' "sets"/"needs", StoryState.Flags): a zone with "needs" waits until the flag is
+# set (walking in before does nothing), a "use" door with "needs" stays locked; a zone with "sets" sets it. The flag
+# lasts through a death (and a chapter run saves it). The zones are in story_test.json south of the start.
+level story_test.json
+wait 0.5
+expect flag.met_wade == false
+# the line by the door waits for the talk: nothing fires
+at 4 0.05 -20
+wait 0.4
+expect event.flag == 0
+expect hud.Subtitle.Length == 0
+# the door is locked
+at 7.3 0.05 -20
+face 1 0
+camera 0
+wait 0.4
+expect use.PromptKey == open_the_door
+press interact
+wait 0.3
+expect event.locked == 1
+expect use.SwungDoors == 0
+shot door_locked
+# the talk sets the flag
+at -2 0.05 -20
+wait 0.4
+expect flag.met_wade == true
+expect event.flag == 1
+# now the gated line fires (after the talk's line) and the door opens
+at 4 0.05 -20
+waituntil hud.Subtitle.Length == 16 8
+at 7.3 0.05 -20
+face 1 0
+wait 0.4
+press interact
+wait 0.8
+expect use.SwungDoors == 1
+expect event.locked == 1
+shot door_open
+# a death keeps it: the restart still has the flag and the door isn't locked
+at -11 0.05 0
+waituntil player.IsDead == true 3
+waituntil player.IsDead == false 5
+wait 0.5
+expect flag.met_wade == true
+at 7.3 0.05 -20
+face 1 0
+wait 0.4
+press interact
+wait 0.8
+expect use.SwungDoors == 1
+expect event.locked == 1
+events story_flags

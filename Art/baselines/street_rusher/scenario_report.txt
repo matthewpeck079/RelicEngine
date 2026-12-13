@@ -1,0 +1,24 @@
+Scenario street_rusher.txt
+
+    31    0.517s  line 6   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   at 1.5 0.95 72                     player at 1.50 0.95 72.00, Airborne
+    92    1.533s  line 9   face 0 -1                          player at 1.50 0.95 72.00, Airborne
+    92    1.533s  line 10  camera 0                           player at 1.50 0.95 72.00, Airborne
+   112    1.867s  line 11  wait 0.5                           player at 1.50 0.90 72.00, Grounded
+   142    2.367s  line 12  hold forward                       player at 1.50 0.90 72.00, Grounded
+   205    3.417s  line 13  PASS waituntil event.woke == 3: 62 frames player at 1.50 0.90 66.84, Grounded
+   205    3.417s  line 14  release all                        player at 1.50 0.90 66.84, Grounded
+   205    3.417s  line 15  wait 0.3                           player at 1.50 0.90 66.84, Grounded
+   223    3.717s  line 16  PASS event.reposition == 0         player at 1.50 0.90 65.66, Grounded
+   223    3.717s  line 17  shot ambush                        player at 1.50 0.90 65.66, Grounded
+   302    5.033s  line 19  PASS waituntil event.reposition >= 1: 79 frames player at 1.50 0.90 65.52, Grounded
+   302    5.033s  line 20  shot rusher_coming                 player at 1.50 0.90 65.52, Grounded
+   302    5.033s  line 21  wait 6                             player at 1.50 0.90 65.52, Grounded
+   662   11.033s  line 22  PASS game.TestGuardFromHome > 8    player at 1.50 0.90 65.52, Grounded
+   662   11.033s  line 23  PASS game.TestGuardFromHome < 30   player at 1.50 0.90 65.52, Grounded
+   662   11.033s  line 24  shot rusher_close                  player at 1.50 0.90 65.52, Grounded
+   662   11.033s  line 25  events rusher_events: 36 (6 log, 5 aim, 3 bark, 3 woke, 3 alertness, 3 alerted, 3 reposition, 2 state, 2 triggered, 2 shot, 1 checkpoint, 1 hint done, 1 objective, 1 hint) player at 1.50 0.90 65.52, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

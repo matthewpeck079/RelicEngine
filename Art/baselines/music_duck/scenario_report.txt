@@ -1,0 +1,22 @@
+Scenario music_duck.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   set MusicDuckRelease 1.2 -> 1      player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -36 0.05 70                     player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 7   face 0 1                           player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 8   camera 0 0.25 4                    player at -36.00 0.05 70.00, Airborne
+    52    0.867s  line 9   PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 70.00, Grounded
+    52    0.867s  line 10  wait 1.5                           player at -36.00 0.00 70.00, Grounded
+   142    2.367s  line 11  PASS game.audio.Duck == 0          player at -36.00 0.00 70.00, Grounded
+   142    2.367s  line 12  hold aim                           player at -36.00 0.00 70.00, Grounded
+   143    2.383s  line 13  wait 0.4                           player at -36.00 0.00 70.00, Grounded
+   167    2.783s  line 14  press fire                         player at -36.00 0.00 70.00, Grounded
+   168    2.800s  line 15  wait 0.2                           player at -36.00 0.00 70.00, Grounded
+   180    3.000s  line 16  PASS sound.shot >= 1               player at -36.00 0.00 70.00, Grounded
+   180    3.000s  line 17  PASS game.audio.Duck > 0.6         player at -36.00 0.00 70.00, Grounded
+   180    3.000s  line 18  release all                        player at -36.00 0.00 70.00, Grounded
+   180    3.000s  line 19  wait 1.5                           player at -36.00 0.00 70.00, Grounded
+   270    4.500s  line 20  PASS game.audio.Duck == 0          player at -36.00 0.00 70.00, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

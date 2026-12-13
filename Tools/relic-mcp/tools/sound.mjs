@@ -56,7 +56,7 @@ const recipesDir = (ctx) => path.join(ctx.root, "Art", "sound_recipes");
 const soundsDir = (ctx) => path.join(ctx.root, "Content", "Sounds");
 
 function stats(s) {
-  return `${s.seconds}s ${s.rate} Hz ${s.channels}ch, peak ${s.peak_db} dB, rms ${s.rms_db} dB, crest ${s.crest_db} dB, starts ${s.starts_at_s}s, audible until ${s.audible_until_s}s, brightness ${s.brightness_hz} Hz, energy ${s.energy_low_mid_high}${s.warnings?.length ? "\n  WARN " + s.warnings.join("; ") : ""}`;
+  return `${s.seconds}s ${s.rate} Hz ${s.channels}ch, peak ${s.peak_db} dB, rms ${s.rms_db} dB, crest ${s.crest_db} dB, starts ${s.starts_at_s}s, audible until ${s.audible_until_s}s, brightness ${s.brightness_hz} Hz, energy ${s.energy_low_mid_high}${s.lufs !== undefined ? `, loudness ${s.lufs} LUFS, true peak ${s.true_peak_dbtp} dBTP` : ""}${s.warnings?.length ? "\n  WARN " + s.warnings.join("; ") : ""}`;
 }
 
 /** The game's sounds: GameAudio's Table (name, variants, how it's made) and where each is played. */

@@ -1,0 +1,37 @@
+# Blood on a shot person (ShotEffects.Blood, GameSettings.BloodSpray). A round into a guard throws a few small dark-red
+# droplets out of the hit, falling and gone in a blink; a headshot throws more. Off, only the dark puff is left.
+level test_level.json
+set StaggerFallSpeed 99                    # no knockdown: he stays where the aim is
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon1
+hold aim
+wait 0.5
+look at -103 1.2 -8
+wait 0.2
+# 1. Off (a gentler story): the hit lands, nothing red is thrown.
+set BloodSpray false
+press fire
+wait 0.05
+expect game.shooting.LastHit == Body
+expect game.effects.BloodDrops == 0
+set BloodSpray true
+wait 0.5
+# 2. On: a body hit throws 5-7 droplets.
+press fire
+wait 0.05
+expect game.shooting.LastHit == Body
+expect game.effects.BloodDrops >= 5
+expect game.effects.BloodDrops <= 7
+shot body_hit
+wait 0.5
+# 3. A headshot throws 6 more on top.
+look at -103 1.7 -8
+wait 0.2
+press fire
+wait 0.05
+expect game.shooting.LastHit == Kill          # two body rounds and a headshot drop a 95-health guard (the head's blood still)
+expect game.effects.BloodDrops >= 16
+release all

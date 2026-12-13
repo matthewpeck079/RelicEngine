@@ -1,0 +1,38 @@
+Scenario cover_shoulder.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   at -70.5 0.05 -7.7                 player at -70.50 0.05 -7.70, Airborne
+    32    0.533s  line 8   face -1 0                          player at -70.50 0.05 -7.70, Airborne
+    32    0.533s  line 9   camera 0 0.1 4                     player at -70.50 0.05 -7.70, Airborne
+    52    0.867s  line 10  PASS waituntil player.State == Grounded: 0 frames player at -70.50 0.00 -7.70, Grounded
+    52    0.867s  line 11  camera free                        player at -70.50 0.00 -7.70, Grounded
+    52    0.867s  line 12  wait 0.2                           player at -70.50 0.00 -7.70, Grounded
+    64    1.067s  line 13  press cover                        player at -70.50 0.00 -7.70, Grounded
+    65    1.083s  line 14  wait 0.6                           player at -71.15 0.00 -7.70, Grounded
+   101    1.683s  line 15  PASS player.InCover == True        player at -71.15 0.00 -7.70, Grounded
+   101    1.683s  line 16  PASS camera.ShoulderSide == -1     player at -71.15 0.00 -7.70, Grounded
+   101    1.683s  line 17  shot left_end                      player at -71.15 0.00 -7.70, Grounded
+   101    1.683s  line 20  hold right                         player at -71.15 0.00 -7.70, Grounded
+   102    1.700s  line 21  wait 1.5                           player at -71.15 0.00 -7.70, Grounded
+   192    3.200s  line 22  release all                        player at -71.15 0.00 -8.72, Grounded
+   192    3.200s  line 23  PASS player.Position.Z < -8.2      player at -71.15 0.00 -8.72, Grounded
+   192    3.200s  line 24  PASS camera.ShoulderSide == 1      player at -71.15 0.00 -8.72, Grounded
+   192    3.200s  line 25  wait 0.5                           player at -71.15 0.00 -8.72, Grounded
+   222    3.700s  line 26  shot right_end                     player at -71.15 0.00 -8.72, Grounded
+   222    3.700s  line 29  press swapshoulder                 player at -71.15 0.00 -8.72, Grounded
+   223    3.717s  line 30  wait 0.2                           player at -71.15 0.00 -8.72, Grounded
+   235    3.917s  line 31  PASS camera.ShoulderSide == -1     player at -71.15 0.00 -8.72, Grounded
+   235    3.917s  line 32  hold right                         player at -71.15 0.00 -8.72, Grounded
+   236    3.933s  line 33  wait 0.5                           player at -71.15 0.00 -8.72, Grounded
+   266    4.433s  line 34  release all                        player at -71.15 0.00 -9.04, Grounded
+   266    4.433s  line 35  PASS camera.ShoulderSide == -1     player at -71.15 0.00 -9.04, Grounded
+   266    4.433s  line 38  press cover                        player at -71.15 0.00 -9.04, Grounded
+   267    4.450s  line 39  wait 0.4                           player at -71.15 0.00 -9.04, Grounded
+   291    4.850s  line 40  PASS player.InCover == False       player at -71.15 0.00 -9.04, Grounded
+   291    4.850s  line 41  press cover                        player at -71.15 0.00 -9.04, Grounded
+   292    4.867s  line 42  wait 0.6                           player at -71.15 0.00 -9.04, Grounded
+   328    5.467s  line 43  PASS player.InCover == True        player at -71.15 0.00 -9.04, Grounded
+   328    5.467s  line 44  PASS camera.ShoulderSide == 1      player at -71.15 0.00 -9.04, Grounded
+
+Expectations: 10 passed, 0 failed.
+Done.

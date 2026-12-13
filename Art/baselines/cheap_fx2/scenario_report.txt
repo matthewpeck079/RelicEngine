@@ -1,0 +1,64 @@
+Scenario cheap_fx2.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+    92    1.533s  line 9   face -1 -0.75                      player at 14.00 2.00 86.00, Airborne
+   112    1.867s  line 10  waitfor Grounded: 20 frames        player at 14.00 0.22 86.00, Grounded
+   112    1.867s  line 11  PASS player.State == Grounded      player at 14.00 0.22 86.00, Grounded
+   112    1.867s  line 12  camera 0 -0.2 5                    player at 14.00 0.22 86.00, Grounded
+   132    2.200s  line 13  wait 1.5                           player at 14.00 0.22 86.00, Grounded
+   222    3.700s  line 14  set WindowRooms 1 -> 0             player at 14.00 0.22 86.00, Grounded
+   222    3.700s  line 15  set Glints 1 -> 0                  player at 14.00 0.22 86.00, Grounded
+   222    3.700s  line 16  set Puddles 1 -> 0                 player at 14.00 0.22 86.00, Grounded
+   222    3.700s  line 17  set StreetDust 1 -> 0              player at 14.00 0.22 86.00, Grounded
+   222    3.700s  line 18  wait 0.05                          player at 14.00 0.22 86.00, Grounded
+   225    3.750s  line 19  shot street_off                    player at 14.00 0.22 86.00, Grounded
+   225    3.750s  line 20  set WindowRooms 0 -> 1             player at 14.00 0.22 86.00, Grounded
+   225    3.750s  line 21  set Glints 0 -> 1                  player at 14.00 0.22 86.00, Grounded
+   225    3.750s  line 22  set Puddles 0 -> 1                 player at 14.00 0.22 86.00, Grounded
+   225    3.750s  line 23  set StreetDust 0 -> 1              player at 14.00 0.22 86.00, Grounded
+   225    3.750s  line 24  wait 2                             player at 14.00 0.22 86.00, Grounded
+   345    5.750s  line 25  shot street_on                     player at 14.00 0.22 86.00, Grounded
+   345    5.750s  line 26  at 3 1.2 30                        player at 3.00 1.20 30.00, Airborne
+   346    5.767s  line 27  face 0 1                           player at 3.00 1.20 30.00, Airborne
+   351    5.850s  line 28  waitfor Grounded: 5 frames         player at 3.00 1.08 30.00, Grounded
+   351    5.850s  line 29  camera 0 0.1 4                     player at 3.00 1.08 30.00, Grounded
+   371    6.183s  line 30  wait 1                             player at 3.00 1.08 30.00, Grounded
+   431    7.183s  line 31  set WindowRooms 1 -> 0             player at 3.00 1.08 30.00, Grounded
+   431    7.183s  line 32  set Glints 1 -> 0                  player at 3.00 1.08 30.00, Grounded
+   431    7.183s  line 33  set Puddles 1 -> 0                 player at 3.00 1.08 30.00, Grounded
+   431    7.183s  line 34  set StreetDust 1 -> 0              player at 3.00 1.08 30.00, Grounded
+   431    7.183s  line 35  wait 0.05                          player at 3.00 1.08 30.00, Grounded
+   434    7.233s  line 36  shot trees_off                     player at 3.00 1.08 30.00, Grounded
+   434    7.233s  line 37  set WindowRooms 0 -> 1             player at 3.00 1.08 30.00, Grounded
+   434    7.233s  line 38  set Glints 0 -> 1                  player at 3.00 1.08 30.00, Grounded
+   434    7.233s  line 39  set Puddles 0 -> 1                 player at 3.00 1.08 30.00, Grounded
+   434    7.233s  line 40  set StreetDust 0 -> 1              player at 3.00 1.08 30.00, Grounded
+   434    7.233s  line 41  wait 1                             player at 3.00 1.08 30.00, Grounded
+   494    8.233s  line 42  shot trees_on                      player at 3.00 1.08 30.00, Grounded
+   494    8.233s  line 43  camera 180 0.45 3                  player at 3.00 1.08 30.00, Grounded
+   514    8.567s  line 44  wait 0.5                           player at 3.00 1.08 30.00, Grounded
+   544    9.067s  line 45  set Glints 1 -> 0                  player at 3.00 1.08 30.00, Grounded
+   544    9.067s  line 46  set Puddles 1 -> 0                 player at 3.00 1.08 30.00, Grounded
+   544    9.067s  line 47  wait 0.05                          player at 3.00 1.08 30.00, Grounded
+   547    9.117s  line 48  shot ground_off                    player at 3.00 1.08 30.00, Grounded
+   547    9.117s  line 49  set Glints 0 -> 1                  player at 3.00 1.08 30.00, Grounded
+   547    9.117s  line 50  set Puddles 0 -> 1                 player at 3.00 1.08 30.00, Grounded
+   547    9.117s  line 51  wait 0.05                          player at 3.00 1.08 30.00, Grounded
+   550    9.167s  line 52  shot ground_on                     player at 3.00 1.08 30.00, Grounded
+   550    9.167s  line 53  at 2 1.2 26                        player at 2.00 1.20 26.00, Airborne
+   551    9.183s  line 54  face -1 0                          player at 2.00 1.20 26.00, Airborne
+   559    9.317s  line 55  waitfor Grounded: 8 frames         player at 2.00 0.90 26.00, Grounded
+   559    9.317s  line 56  camera 0 -0.35 4                   player at 2.00 0.90 26.00, Grounded
+   579    9.650s  line 57  wait 1                             player at 2.00 0.90 26.00, Grounded
+   639   10.650s  line 58  set WindowRooms 1 -> 0             player at 2.00 0.90 26.00, Grounded
+   639   10.650s  line 59  wait 0.05                          player at 2.00 0.90 26.00, Grounded
+   642   10.700s  line 60  shot windows_off                   player at 2.00 0.90 26.00, Grounded
+   642   10.700s  line 61  set WindowRooms 0 -> 1             player at 2.00 0.90 26.00, Grounded
+   642   10.700s  line 62  wait 0.05                          player at 2.00 0.90 26.00, Grounded
+   645   10.750s  line 63  shot windows_on                    player at 2.00 0.90 26.00, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

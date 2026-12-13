@@ -1,0 +1,34 @@
+Scenario guard_heard_investigates.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set GuardPerception False -> True  player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   at -117 0.05 -24                   player at -117.00 0.05 -24.00, Airborne
+    32    0.533s  line 8   face 0 1                           player at -117.00 0.05 -24.00, Airborne
+    32    0.533s  line 9   camera 0 0.3 5                     player at -117.00 0.05 -24.00, Airborne
+    52    0.867s  line 10  PASS waituntil player.State == Grounded: 0 frames player at -117.00 0.00 -24.00, Grounded
+    52    0.867s  line 11  wait 1                             player at -117.00 0.00 -24.00, Grounded
+   112    1.867s  line 12  PASS game.TestEnemiesAlert == 0    player at -117.00 0.00 -24.00, Grounded
+   112    1.867s  line 13  camera free                        player at -117.00 0.00 -24.00, Grounded
+   112    1.867s  line 14  press weapon2                      player at -117.00 0.00 -24.00, Grounded
+   113    1.883s  line 15  hold aim                           player at -117.00 0.00 -24.00, Grounded
+   114    1.900s  line 16  wait 0.4                           player at -117.00 0.00 -24.00, Grounded
+   168    2.800s  line 17  look at -117 25 -45: 30 frames, crosshair 0.2° off player at -117.00 0.00 -24.00, Grounded
+   168    2.800s  line 18  hold fire                          player at -117.00 0.00 -24.00, Grounded
+   169    2.817s  line 19  wait 0.2                           player at -117.00 0.00 -24.00, Grounded
+   181    3.017s  line 20  release all                        player at -117.00 0.00 -24.00, Grounded
+   181    3.017s  line 21  wait 0.3                           player at -117.00 0.00 -24.00, Grounded
+   199    3.317s  line 22  PASS game.TestEnemiesSearching >= 1 player at -117.00 0.00 -24.00, Grounded
+   199    3.317s  line 23  PASS game.TestEnemiesAlert == 0    player at -117.00 0.00 -24.00, Grounded
+   199    3.317s  line 24  PASS game.TestEnemiesWindingUp == 0 player at -117.00 0.00 -24.00, Grounded
+   199    3.317s  line 25  shot investigating                 player at -117.00 0.00 -24.00, Grounded
+   199    3.317s  line 27  set GuardSightRange 40 -> 6        player at -117.00 0.00 -24.00, Grounded
+   311    5.183s  line 28  PASS waituntil game.TestGuardFromHome > 3: 112 frames player at -117.00 0.00 -24.00, Grounded
+   311    5.183s  line 29  PASS game.TestEnemiesAlert == 0    player at -117.00 0.00 -24.00, Grounded
+   311    5.183s  line 30  shot walking_over                  player at -117.00 0.00 -24.00, Grounded
+   311    5.183s  line 32  set GuardSightRange 6 -> 40        player at -117.00 0.00 -24.00, Grounded
+   345    5.750s  line 33  PASS waituntil game.TestEnemiesAlert >= 1: 34 frames player at -117.00 0.00 -24.00, Grounded
+   345    5.750s  line 34  shot found_you                     player at -117.00 0.00 -24.00, Grounded
+   345    5.750s  line 35  events heard_events: 22 (8 alertness, 4 investigating, 3 alerted, 2 state, 2 fired, 1 switched, 1 log, 1 bark) player at -117.00 0.00 -24.00, Grounded
+
+Expectations: 8 passed, 0 failed.
+Done.

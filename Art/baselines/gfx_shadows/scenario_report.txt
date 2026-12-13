@@ -1,0 +1,45 @@
+Scenario gfx_shadows.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+    92    1.533s  line 8   face 1 0                           player at 14.00 2.00 86.00, Airborne
+   113    1.883s  line 9   waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+   113    1.883s  line 10  camera 90 0.35 3                   player at 14.00 0.00 86.00, Grounded
+   133    2.217s  line 11  set ShadowCascade 1 -> 0           player at 14.00 0.00 86.00, Grounded
+   133    2.217s  line 12  wait 1                             player at 14.00 0.00 86.00, Grounded
+   193    3.217s  line 13  shot street_wide_only              player at 14.00 0.00 86.00, Grounded
+   193    3.217s  line 14  set ShadowCascade 0 -> 1           player at 14.00 0.00 86.00, Grounded
+   193    3.217s  line 15  wait 1                             player at 14.00 0.00 86.00, Grounded
+   253    4.217s  line 16  shot street_cascade                player at 14.00 0.00 86.00, Grounded
+   253    4.217s  line 17  camera 200 0.5 5                   player at 14.00 0.00 86.00, Grounded
+   273    4.550s  line 18  wait 1                             player at 14.00 0.00 86.00, Grounded
+   333    5.550s  line 19  profile on                         player at 14.00 0.00 86.00, Grounded
+   333    5.550s  line 20  wait 1                             player at 14.00 0.00 86.00, Grounded
+   393    6.550s  line 21  profile off shadow_profile         player at 14.00 0.00 86.00, Grounded
+   393    6.550s  line 22  shot street_far_cascade            player at 14.00 0.00 86.00, Grounded
+   393    6.550s  line 23  at -9.75 21.77 67.6                player at -9.75 21.77 67.60, Airborne
+   394    6.567s  line 24  face 0 1                           player at -9.75 21.77 67.60, Airborne
+   396    6.600s  line 25  waitfor Grounded: 2 frames         player at -9.75 21.75 67.60, Grounded
+   396    6.600s  line 26  camera 150 0.35 3                  player at -9.75 21.75 67.60, Grounded
+   416    6.933s  line 27  set ShadowCascade 1 -> 0           player at -9.75 21.75 67.60, Grounded
+   416    6.933s  line 28  wait 1                             player at -9.75 21.75 67.60, Grounded
+   476    7.933s  line 29  shot room_wide_only                player at -9.75 21.75 67.60, Grounded
+   476    7.933s  line 30  set ShadowCascade 0 -> 1           player at -9.75 21.75 67.60, Grounded
+   476    7.933s  line 31  wait 1                             player at -9.75 21.75 67.60, Grounded
+   536    8.933s  line 32  shot room_cascade                  player at -9.75 21.75 67.60, Grounded
+   536    8.933s  line 33  at 1.5 0.9 -19.5                   player at 1.50 0.90 -19.50, Airborne
+   537    8.950s  line 34  face -1 0                          player at 1.50 0.90 -19.50, Grounded
+   537    8.950s  line 35  waitfor Grounded: 0 frames         player at 1.50 0.90 -19.50, Grounded
+   537    8.950s  line 36  camera 120 0.3 4                   player at 1.50 0.90 -19.50, Grounded
+   557    9.283s  line 37  set ShadowCascade 1 -> 0           player at 1.50 0.90 -19.50, Grounded
+   557    9.283s  line 38  wait 1                             player at 1.50 0.90 -19.50, Grounded
+   617   10.283s  line 39  shot wade_wide_only                player at 1.50 0.90 -19.50, Grounded
+   617   10.283s  line 40  set ShadowCascade 0 -> 1           player at 1.50 0.90 -19.50, Grounded
+   617   10.283s  line 41  wait 1                             player at 1.50 0.90 -19.50, Grounded
+   677   11.283s  line 42  shot wade_cascade                  player at 1.50 0.90 -19.50, Grounded
+   677   11.283s  line 43  PASS settings.ShadowCascade ~ 1    player at 1.50 0.90 -19.50, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

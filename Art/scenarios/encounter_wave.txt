@@ -1,0 +1,64 @@
+# Reinforcement wave (level guard "wakeWhen": "<group>:<n>", Enemy.Die): the zone wakes the yard's two Rushers but
+# leaves its third guard idle; once only one Rusher stands, the third joins ("more are coming", event encounter_wave).
+# It shares the group, so "encounter_clear" waits until it's down too.
+level encounter_wave.json
+camera 0
+waituntil player.State == Grounded 2
+wait 1
+expect game.TestEnemiesDormant == 3
+# Into the zone: the two Rushers wake, the reinforcement stays put.
+at 0 0.05 6
+wait 0.2
+expect event.woke == 2
+expect game.TestEnemiesDormant == 1
+expect event.encounter_wave == 0
+# Drop the first Rusher (three pistol rounds): the wave comes in.
+camera free
+hold aim
+wait 0.5
+look at -2 1.2 14
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.killed == 1
+expect event.encounter_wave == 1
+expect game.TestEnemiesDormant == 0
+expect event.woke == 3
+shot wave
+# The second Rusher down: the fight isn't over while the reinforcement stands.
+look at 2 1.2 14
+wait 0.2
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.killed == 2
+expect event.encounter_clear == 0
+expect flag.yard_clear == false
+expect game.TestEnemiesAlert == 1
+# The reinforcement down: now the fight is won.
+look at 0 1.2 24
+wait 0.2
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.killed == 3
+expect event.encounter_clear == 1
+expect flag.yard_clear == true
+shot cleared
+release all
+events encounter_wave_events

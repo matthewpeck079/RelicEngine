@@ -1,0 +1,57 @@
+Scenario enemy_cover.txt
+
+    31    0.517s  line 4   level enemy_cover.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 7   PASS event.cover == 0              player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 8   camera free                        player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 9   hold aim                           player at 0.00 0.00 0.00, Grounded
+    52    0.867s  line 10  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    87    1.450s  line 11  look at 0 1.2 14: 5 frames, crosshair 0.2° off player at 0.00 0.00 0.00, Grounded
+    87    1.450s  line 12  press fire                         player at 0.00 0.00 0.00, Grounded
+    88    1.467s  line 13  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+   106    1.767s  line 14  release all                        player at 0.00 0.00 0.00, Grounded
+   106    1.767s  line 15  PASS event.hurt == 1               player at 0.00 0.00 0.00, Grounded
+   106    1.767s  line 16  PASS waituntil event.cover >= 1: 0 frames player at 0.00 0.00 0.00, Grounded
+   182    3.033s  line 17  PASS waituntil event.cover >= 2: 76 frames player at 0.00 0.00 0.00, Grounded
+   182    3.033s  line 18  PASS event.cover == 2              player at 0.00 0.00 0.00, Grounded
+   182    3.033s  line 19  PASS game.TestEnemyHealthMax > 60  player at 0.00 0.00 0.00, Grounded
+   182    3.033s  line 21  hold aim                           player at 0.00 0.00 0.00, Grounded
+   183    3.050s  line 22  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+   205    3.417s  line 23  look at 1.4 1.2 15.8: 4 frames, crosshair 0.2° off player at 0.00 0.00 0.00, Grounded
+   205    3.417s  line 24  press fire                         player at 0.00 0.00 0.00, Grounded
+   206    3.433s  line 25  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+   218    3.633s  line 26  release all                        player at 0.00 0.00 0.00, Grounded
+   218    3.633s  line 27  PASS game.TestEnemyHealthMax > 60  player at 0.00 0.00 0.00, Grounded
+   218    3.633s  line 28  PASS event.peek == 0               player at 0.00 0.00 0.00, Grounded
+   218    3.633s  line 29  camera 0                           player at 0.00 0.00 0.00, Grounded
+   238    3.967s  line 30  shot hidden                        player at 0.00 0.00 0.00, Grounded
+   238    3.967s  line 31  PASS game.TestEnemiesWindingUp == 0 player at 0.00 0.00 0.00, Grounded
+   345    5.750s  line 32  PASS waituntil event.peek >= 1: 107 frames player at 0.00 0.00 0.00, Grounded
+   380    6.333s  line 33  PASS waituntil game.TestEnemiesWindingUp >= 1: 35 frames player at 0.00 0.00 0.00, Grounded
+   380    6.333s  line 34  shot peeking                       player at 0.00 0.00 0.00, Grounded
+   380    6.333s  line 36  camera free                        player at 0.00 0.00 0.00, Grounded
+   380    6.333s  line 37  hold aim                           player at 0.00 0.00 0.00, Grounded
+   381    6.350s  line 38  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+   404    6.733s  line 39  look at 0 1.2 14: 5 frames, crosshair 0.2° off player at 0.00 0.00 0.00, Grounded
+   404    6.733s  line 40  press fire                         player at 0.00 0.00 0.00, Grounded
+   405    6.750s  line 41  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+   417    6.950s  line 42  release all                        player at 0.00 0.00 0.00, Grounded
+   417    6.950s  line 43  PASS game.TestEnemyHealthMax < 60  player at 0.00 0.00 0.00, Grounded
+   498    8.300s  line 44  PASS waituntil event.cover >= 4: 81 frames player at 0.00 0.00 0.00, Grounded
+   498    8.300s  line 45  PASS event.cover == 4              player at 0.00 0.00 0.00, Grounded
+   498    8.300s  line 46  PASS game.TestEnemiesWindingUp == 0 player at 0.00 0.00 0.00, Grounded
+   498    8.300s  line 47  PASS game.TestEnemiesAlert == 1    player at 0.00 0.00 0.00, Grounded
+   655   10.917s  line 48  PASS waituntil event.peek >= 2: 157 frames player at 0.00 0.00 0.00, Grounded
+   793   13.217s  line 49  PASS waituntil event.cover >= 6: 138 frames player at 0.00 0.00 0.00, Grounded
+   793   13.217s  line 51  at 6 0.05 18                       player at 6.00 0.05 18.00, Airborne
+   794   13.233s  line 52  face -1 -0.6                       player at 6.00 0.05 18.00, Airborne
+   794   13.233s  line 53  camera 0                           player at 6.00 0.05 18.00, Airborne
+   814   13.567s  line 54  wait 0.2                           player at 6.00 0.00 18.00, Grounded
+   826   13.767s  line 55  PASS event.cover >= 7              player at 6.00 0.00 18.00, Grounded
+   826   13.767s  line 56  shot flushed                       player at 6.00 0.00 18.00, Grounded
+   826   13.767s  line 57  PASS event.killed == 0             player at 6.00 0.00 18.00, Grounded
+   826   13.767s  line 58  events cover_events: 28 (7 cover, 3 fired, 3 aim, 2 ragdoll, 2 hurt, 2 log, 2 bark, 2 peek, 2 state, 1 alertness, 1 alerted, 1 shot) player at 6.00 0.00 18.00, Grounded
+
+Expectations: 21 passed, 0 failed.
+Done.

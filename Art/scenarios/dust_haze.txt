@@ -1,0 +1,80 @@
+# After the north rocket, its dust hangs over the level for good (the user: "Keep a permanent dust haze over the level
+# post explosion... Use gamedev illusion because constantly spawning fog particles will lag"): a height fog worked out
+# in the picture (PostProcess.dustHaze) with drifting billows, lumps in the sun's beams, the fixed pool of specks
+# outdoors too, a dustier grade. Nothing spawned. Before, the same spots after it with it off, and with it on.
+level prologue.json
+set PostInTests true
+wait 1
+expect game.TestCrumbling.DustHaze == 0
+at 16 2 100
+waitfor grounded 5
+face -0.73 -0.68
+camera 0 0.1 5
+wait 0.6
+shot before_street
+at -9.75 9.2 78
+face 0 1
+camera 0 0.05 2.5
+wait 0.6
+shot before_inside
+# set it off from the flat, as tower_collapse.txt
+at -17.95 21.77 75.6
+face 1 0
+camera 0 0.105 3.21
+camera free
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == blast 4
+expect game.TestCrumbling.DustHaze < 0.2
+waituntil game.TestCrumbling.NorthRocket == settled 10
+waituntil game.TestCrumbling.Knock == none 6
+wait 30
+# it has spread and stays
+expect game.TestCrumbling.DustHaze == 1
+at 16 2 100
+waitfor grounded 5
+face -0.73 -0.68
+camera 0 0.1 5
+wait 0.6
+set DustHaze 0
+wait 0.05
+shot after_street_off
+set DustHaze 1
+wait 0.05
+shot after_street
+wait 3
+shot after_street_later
+# under the tower, the collapse picture's spot (tower_collapse.txt after_close): the haze as thick as the collapse dust
+at 4 2 66
+waitfor grounded 5
+face -0.6 0.8
+camera 0 -0.75 6
+wait 0.6
+set DustHaze 0
+wait 0.05
+shot after_close_off
+set DustHaze 1
+wait 0.05
+shot after_close
+at -9.75 9.2 78
+face 0 1
+camera 0 0.05 2.5
+wait 0.6
+set DustHaze 0
+wait 0.05
+shot after_inside_off
+set DustHaze 1
+wait 0.05
+shot after_inside
+# still there after dying and coming back
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect game.TestCrumbling.DustHaze == 1

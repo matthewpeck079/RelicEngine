@@ -1,0 +1,46 @@
+Scenario guard_search.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   set GuardPerception False -> True  player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set GuardForgetTime 8 -> 1         player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set EnemySearchTime 6 -> 1.5       player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   at -95 0.05 18                     player at -95.00 0.05 18.00, Airborne
+    32    0.533s  line 9   face -1 0                          player at -95.00 0.05 18.00, Airborne
+    32    0.533s  line 10  camera 0 0.3 5                     player at -95.00 0.05 18.00, Airborne
+    52    0.867s  line 11  PASS waituntil player.State == Grounded: 0 frames player at -95.00 0.00 18.00, Grounded
+    62    1.033s  line 12  PASS waituntil game.TestEnemiesAlert >= 1: 10 frames player at -95.00 0.00 18.00, Grounded
+    62    1.033s  line 13  PASS game.TestBarks >= 1           player at -95.00 0.00 18.00, Grounded
+    62    1.033s  line 14  PASS game.TestBarks <= 1           player at -95.00 0.00 18.00, Grounded
+    62    1.033s  line 15  shot spotted                       player at -95.00 0.00 18.00, Grounded
+    62    1.033s  line 17  set GuardSightRange 40 -> 6        player at -95.00 0.00 18.00, Grounded
+    62    1.033s  line 18  at -90 0.05 2                      player at -90.00 0.05 2.00, Airborne
+    63    1.050s  line 19  face -0.75 0.66                    player at -90.00 0.05 2.00, Airborne
+    63    1.050s  line 20  camera 0 0.12 3                    player at -90.00 0.05 2.00, Airborne
+   123    2.050s  line 21  PASS waituntil game.TestEnemiesSearching >= 1: 40 frames player at -90.00 0.00 2.00, Grounded
+   123    2.050s  line 22  PASS game.TestEnemiesAlert == 0    player at -90.00 0.00 2.00, Grounded
+   236    3.933s  line 23  PASS waituntil game.TestGuardFromHome > 3: 113 frames player at -90.00 0.00 2.00, Grounded
+   236    3.933s  line 24  shot walking                       player at -90.00 0.00 2.00, Grounded
+   498    8.300s  line 25  PASS waituntil game.TestGuardFromHome > 10: 262 frames player at -90.00 0.00 2.00, Grounded
+   498    8.300s  line 26  PASS game.TestEnemiesSearching >= 1 player at -90.00 0.00 2.00, Grounded
+   981   16.350s  line 28  PASS waituntil game.TestEnemiesSearching == 0: 483 frames player at -90.00 0.00 2.00, Grounded
+   981   16.350s  line 29  shot walking_home                  player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 30  PASS waituntil game.TestGuardFromHome < 0.6: 705 frames player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 31  shot back_at_post                  player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 32  PASS game.TestEnemiesAlert == 0    player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 33  PASS player.Health == 100          player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 34  PASS game.TestBarks >= 2           player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 35  events search_events: 26 (13 alertness, 4 state, 3 alerted, 3 log, 3 bark) player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 37  camera free                        player at -90.00 0.00 2.00, Grounded
+  1686   28.100s  line 38  press weapon2                      player at -90.00 0.00 2.00, Grounded
+  1687   28.117s  line 39  hold aim                           player at -90.00 0.00 2.00, Grounded
+  1688   28.133s  line 40  wait 0.4                           player at -90.00 0.00 2.00, Grounded
+  1722   28.700s  line 41  look at -103 1.5 8: 10 frames, crosshair 0.2° off player at -90.00 0.00 2.00, Grounded
+  1722   28.700s  line 42  hold fire                          player at -90.00 0.00 2.00, Grounded
+  1723   28.717s  line 43  wait 0.15                          player at -90.00 0.00 2.00, Grounded
+  1732   28.867s  line 44  release all                        player at -90.00 0.00 2.00, Grounded
+  1732   28.867s  line 45  wait 0.3                           player at -90.00 0.00 2.00, Grounded
+  1750   29.167s  line 46  PASS game.TestBarks >= 3           player at -90.00 0.00 2.00, Grounded
+  1750   29.167s  line 47  events shot_events: 15 (3 alertness, 3 alerted, 2 fired, 2 hurt, 1 switched, 1 ragdoll, 1 log, 1 bark, 1 knocked down) player at -90.00 0.00 2.00, Grounded
+
+Expectations: 15 passed, 0 failed.
+Done.

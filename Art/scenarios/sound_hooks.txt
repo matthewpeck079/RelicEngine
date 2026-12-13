@@ -106,7 +106,10 @@ face 0 1
 camera 0 0.3 6
 waituntil player.State == Grounded 2
 hold forward run
-waituntil player.State == Vaulting 2
+waituntil player.Position.Z > 1.6 2      # (Space: vaulting is only on purpose)
+press jump
+waituntil player.State == Vaulting 0.3
+waituntil player.VaultRunningUp == False 0.5   # (its sound is the hop's, after the run-up's last stride)
 wait 0.05
 expect sound.vault == 1
 waituntil player.State == Grounded 1

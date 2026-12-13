@@ -77,9 +77,9 @@ public sealed unsafe class SkinnedBody
     /// photo-textured body sparkles at a distance). Shared with FullBody.</summary>
     internal static void PrepareMaterials(Model model)
     {
+        ModelShading.Use(model);
         for (int i = 0; i < model.MaterialCount; i++)
         {
-            model.Materials[i].Shader = ModelShading.Shader;
             Texture2D tex = model.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Texture;
             if (tex.Id > 1 && tex.Mipmaps <= 1)
             {

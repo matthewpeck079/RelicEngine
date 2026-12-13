@@ -5,7 +5,8 @@ using static Raylib_cs.Raylib;
 
 namespace RelicEngine.Game;
 
-/// <summary>A small ammo box lying around. Walk over it to pick it up (all weapons get ammo).</summary>
+/// <summary>A small ammo box lying around. Walk over it to pick it up: every gun gets a magazine of its own, up to
+/// what it can carry. With every gun full it stays where it is.</summary>
 public sealed class AmmoPickup : Entity
 {
     static readonly Color Box = new((byte)74, (byte)82, (byte)52, (byte)255);
@@ -16,6 +17,7 @@ public sealed class AmmoPickup : Entity
     readonly Player player;
     readonly PlayerShooting shooting;
     float time;
+    bool saidFull;   // "Ammo full" once per visit, not every frame
 
     public AmmoPickup(Vector3 position, Player player, PlayerShooting shooting)
     {
@@ -28,12 +30,19 @@ public sealed class AmmoPickup : Entity
     {
         time += dt;
         if (player.IsDead) return;
-        if (Vector3.Distance(player.Position, position) < GameSettings.AmmoPickupRadius)
+        bool near = Vector3.Distance(player.Position, position) < GameSettings.AmmoPickupRadius;
+        if (near && shooting.AddAmmo(GameSettings.AmmoPickupAmount))
         {
-            shooting.AddAmmo(GameSettings.AmmoPickupAmount);
+            EventLog.Add("Ammo", "picked up", $"{shooting.CurrentWeapon.Name} {shooting.Magazine}/{shooting.Reserve}");
             Hud.Say("Picked up ammo", 1.5f);
             Destroy();
         }
+        else if (near && !saidFull)
+        {
+            Hud.Say("Ammo full", 1.5f);   // every gun is full: the box stays for later
+            saidFull = true;
+        }
+        else if (!near) saidFull = false;
     }
 
     public override void Draw3D(float alpha)

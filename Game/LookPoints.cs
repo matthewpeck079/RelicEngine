@@ -52,6 +52,6 @@ public sealed class LookPoints : Entity
 
     public override void DrawUi()
     {
-        if (Current != null && !Looking) Hud.DrawPrompt("Hold F to look");
+        if (Current != null && !Looking) Hud.DrawPrompt($"Hold {Input.KeyName(GameActions.Look)} to look");
     }
 }

@@ -1,0 +1,24 @@
+# A walk filmed side-on and from behind with "record ... frames": every tile is also saved full size
+# (Art\shots\film_frames\side\f0000.png...), which the MCP's film tool lays side by side in one GIF.
+# Run: dotnet run -- --scenario Art\scenarios\film_frames.txt
+level test_level.json
+
+at 30 0.05 30            # open ground south-east of the Test Ruins, walking west
+face -1 0
+camera 90 0.1 4          # from the side: "right" walks the way they face
+record side every 3 frames
+hold right
+wait 0.5
+release all
+stop
+expect strip.Frames ~ 10 1
+
+at 30 0.05 30
+face -1 0
+camera 0 0.15 4          # from behind
+record behind every 3 frames
+hold forward
+wait 0.5
+release all
+stop
+expect strip.Frames ~ 10 1

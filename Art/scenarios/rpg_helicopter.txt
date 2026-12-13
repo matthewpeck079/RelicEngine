@@ -1,0 +1,44 @@
+# The RPG helicopter (Game/Crumbling.Helicopter.cs, in RunNorthFlatRocket): stepping into the north flat's living room, a
+# helicopter rises into the window over the street and the view turns to it; a gunman in its open door shoulders an RPG
+# and fires. The rocket starts at his launcher's muzzle, passes Rook's head and strikes the party wall: one blast. The
+# helicopter banks away and is gone. Its rotor fades in as it comes.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+expect game.TestCrumbling.Heli == none
+hold forward
+waituntil game.TestCrumbling.NorthRocket == helicopter 4
+release all
+camera free
+expect game.TestCrumbling.Heli == arriving
+wait 1.2
+# GameAudio hears the event on the frame after it (its Update runs after the tick that logged it)
+expect sound.heli_rotor == 1
+shot heli_rising
+waituntil game.TestCrumbling.Heli == aiming 3
+wait 0.3
+shot heli_aiming
+waituntil game.TestCrumbling.NorthRocket == rocket 2
+expect game.TestCrumbling.Heli == fired
+expect game.TestCrumbling.RocketFromMuzzle < 0.01
+expect event.rocket_impact == 0
+wait 0.1
+expect sound.rpg_launch == 1
+shot heli_fired
+waituntil game.TestCrumbling.NorthRocket == blast 3
+expect event.rocket_impact == 1
+expect game.TestCrumbling.RocketMiss < 2
+expect game.TestCrumbling.RocketMiss > 0.6
+waituntil game.TestCrumbling.Heli == leaving 3
+wait 0.6
+shot heli_leaving
+waituntil game.TestCrumbling.Heli == gone 10
+expect game.TestCrumbling.HeliLoudness == 0
+expect event.rocket_impact == 1
+expect player.IsDead == false
+events rpg_helicopter

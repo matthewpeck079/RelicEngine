@@ -1,0 +1,22 @@
+Scenario cutscene_entry.txt
+
+    31    0.517s  line 3   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 5   at -6 0.05 -5                      player at -6.00 0.05 -5.00, Airborne
+    62    1.033s  line 6   PASS waituntil game.TestStory.Cutscene == Pro_Station: 0 frames player at -6.00 0.05 -5.00, Airborne
+    62    1.033s  line 7   wait 0.05                          player at -6.00 0.05 -5.00, Airborne
+    65    1.083s  line 8   get game.EntryGap = 8.0615         player at -6.00 0.00 -5.00, Grounded
+    65    1.083s  line 9   PASS game.EntryGap > 0.3           player at -6.00 0.00 -5.00, Grounded
+    65    1.083s  line 10  shot entry_start                   player at -6.00 0.00 -5.00, Grounded
+    65    1.083s  line 11  wait 0.15                          player at -6.00 0.00 -5.00, Grounded
+    74    1.233s  line 12  get game.EntryGap = 3.8051         player at -6.00 0.00 -5.00, Grounded
+    74    1.233s  line 13  PASS game.EntryGap > 0.02          player at -6.00 0.00 -5.00, Grounded
+    74    1.233s  line 14  shot entry_mid                     player at -6.00 0.00 -5.00, Grounded
+    74    1.233s  line 15  wait 0.3                           player at -6.00 0.00 -5.00, Grounded
+    92    1.533s  line 16  PASS game.EntryGap < 0.01          player at -6.00 0.00 -5.00, Grounded
+    92    1.533s  line 17  shot entry_done                    player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 18  PASS waituntil game.TestStory.Cutscene == none: 360 frames player at -6.00 0.00 -5.00, Grounded
+   452    7.533s  line 19  PASS game.EntryGap < 0.01          player at -6.00 0.00 -5.00, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

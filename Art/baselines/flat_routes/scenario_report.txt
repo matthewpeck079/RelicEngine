@@ -1,0 +1,99 @@
+Scenario flat_routes.txt
+
+    31    0.517s  line 6   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   at -9.6 21.77 63.55                player at -9.60 21.77 63.55, Airborne
+    92    1.533s  line 9   face -1 0                          player at -9.60 21.77 63.55, Airborne
+    92    1.533s  line 10  camera 0                           player at -9.60 21.77 63.55, Airborne
+   112    1.867s  line 11  wait 0.5                           player at -9.60 21.75 63.55, Grounded
+   142    2.367s  line 12  shot route_west                    player at -9.60 21.75 63.55, Grounded
+   142    2.367s  line 14  hold forward                       player at -9.60 21.75 63.55, Grounded
+   202    3.367s  line 15  PASS waituntil player.Position.X < -11.75: 59 frames player at -11.76 21.75 63.55, Grounded
+   202    3.367s  line 16  release all                        player at -11.76 21.75 63.55, Grounded
+   202    3.367s  line 17  face 0 1                           player at -11.76 21.75 63.55, Grounded
+   202    3.367s  line 18  camera 0                           player at -11.76 21.75 63.55, Grounded
+   222    3.700s  line 19  hold forward                       player at -11.94 21.75 63.55, Grounded
+   291    4.850s  line 20  PASS waituntil player.Position.Z > 66.0: 68 frames player at -12.00 21.75 66.03, Grounded
+   291    4.850s  line 21  release all                        player at -12.00 21.75 66.03, Grounded
+   291    4.850s  line 22  PASS player.Position.X < -11.4     player at -12.00 21.75 66.03, Grounded
+   291    4.850s  line 24  hold forward                       player at -12.00 21.75 66.03, Grounded
+   351    5.850s  line 25  PASS waituntil player.Position.Z > 68.3: 59 frames player at -12.00 21.75 68.33, Grounded
+   351    5.850s  line 26  release all                        player at -12.00 21.75 68.33, Grounded
+   351    5.850s  line 27  face -1 0                          player at -12.00 21.75 68.33, Grounded
+   351    5.850s  line 28  camera 0                           player at -12.00 21.75 68.33, Grounded
+   371    6.183s  line 29  hold forward                       player at -12.00 21.75 68.52, Grounded
+   467    7.783s  line 30  PASS waituntil player.Position.X < -15.5: 95 frames player at -15.51 21.75 68.57, Grounded
+   467    7.783s  line 31  release all                        player at -15.51 21.75 68.57, Grounded
+   467    7.783s  line 33  at -7.35 21.77 63.7                player at -7.35 21.77 63.70, Airborne
+   468    7.800s  line 34  face 0 1                           player at -7.35 21.77 63.70, Airborne
+   468    7.800s  line 35  camera 0                           player at -7.35 21.77 63.70, Airborne
+   488    8.133s  line 36  wait 0.4                           player at -7.35 21.75 63.70, Grounded
+   512    8.533s  line 37  shot route_east                    player at -7.35 21.75 63.70, Grounded
+   512    8.533s  line 38  hold forward                       player at -7.35 21.75 63.70, Grounded
+   565    9.417s  line 39  PASS waituntil player.Position.Z > 65.55: 52 frames player at -7.35 21.75 65.59, Grounded
+   565    9.417s  line 40  release all                        player at -7.35 21.75 65.59, Grounded
+   565    9.417s  line 41  PASS player.Position.X > -7.6      player at -7.35 21.75 65.59, Grounded
+   565    9.417s  line 42  face -1 1                          player at -7.35 21.75 65.59, Grounded
+   565    9.417s  line 43  camera 0                           player at -7.35 21.75 65.59, Grounded
+   585    9.750s  line 44  hold forward                       player at -7.35 21.75 65.77, Grounded
+   614   10.233s  line 45  PASS waituntil player.Position.X < -8.0: 28 frames player at -8.03 21.75 66.46, Grounded
+   614   10.233s  line 46  release all                        player at -8.03 21.75 66.46, Grounded
+   614   10.233s  line 47  face 0 1                           player at -8.03 21.75 66.46, Grounded
+   614   10.233s  line 48  camera 0                           player at -8.03 21.75 66.46, Grounded
+   634   10.567s  line 49  hold forward                       player at -8.16 21.75 66.59, Grounded
+   691   11.517s  line 50  PASS waituntil player.Position.Z > 68.6: 56 frames player at -8.17 21.75 68.63, Grounded
+   691   11.517s  line 51  release all                        player at -8.17 21.75 68.63, Grounded
+   691   11.517s  line 52  face 1 0                           player at -8.17 21.75 68.63, Grounded
+   691   11.517s  line 53  camera 0                           player at -8.17 21.75 68.63, Grounded
+   711   11.850s  line 54  hold forward                       player at -8.17 21.75 68.82, Grounded
+   762   12.700s  line 55  PASS waituntil player.Position.X > -6.4: 50 frames player at -6.38 21.75 68.87, Grounded
+   762   12.700s  line 56  release all                        player at -6.38 21.75 68.87, Grounded
+   762   12.700s  line 57  PASS game.TestCrumbling.FlatBoom == none player at -6.38 21.75 68.87, Grounded
+   762   12.700s  line 59  debug Crumbling and collapses: Wreck the flat (as after the boom) player at -6.38 21.75 68.87, Grounded
+   762   12.700s  line 60  wait 0.3                           player at -6.38 21.75 68.87, Grounded
+   780   13.000s  line 61  PASS game.TestCrumbling.FlatDamage > 200 player at -6.19 21.75 68.87, Grounded
+   780   13.000s  line 62  at -9.6 21.77 63.55                player at -9.60 21.77 63.55, Airborne
+   781   13.017s  line 63  face -1 0                          player at -9.60 21.77 63.55, Airborne
+   781   13.017s  line 64  camera 0                           player at -9.60 21.77 63.55, Airborne
+   801   13.350s  line 65  hold forward                       player at -9.60 21.75 63.55, Grounded
+   861   14.350s  line 66  PASS waituntil player.Position.X < -11.75: 59 frames player at -11.76 21.75 63.55, Grounded
+   861   14.350s  line 67  release all                        player at -11.76 21.75 63.55, Grounded
+   861   14.350s  line 68  face 0 1                           player at -11.76 21.75 63.55, Grounded
+   861   14.350s  line 69  camera 0                           player at -11.76 21.75 63.55, Grounded
+   881   14.683s  line 70  hold forward                       player at -11.94 21.75 63.55, Grounded
+  1010   16.833s  line 71  PASS waituntil player.Position.Z > 68.3: 128 frames player at -12.00 21.75 68.33, Grounded
+  1010   16.833s  line 72  release all                        player at -12.00 21.75 68.33, Grounded
+  1010   16.833s  line 73  face -1 0                          player at -12.00 21.75 68.33, Grounded
+  1010   16.833s  line 74  camera 0                           player at -12.00 21.75 68.33, Grounded
+  1030   17.167s  line 75  hold forward                       player at -12.00 21.75 68.52, Grounded
+  1126   18.767s  line 76  PASS waituntil player.Position.X < -15.5: 95 frames player at -15.51 21.75 68.57, Grounded
+  1126   18.767s  line 77  release all                        player at -15.51 21.75 68.57, Grounded
+  1126   18.767s  line 78  at -7.35 21.77 63.7                player at -7.35 21.77 63.70, Airborne
+  1127   18.783s  line 79  face 0 1                           player at -7.35 21.77 63.70, Airborne
+  1127   18.783s  line 80  camera 0                           player at -7.35 21.77 63.70, Airborne
+  1147   19.117s  line 81  hold forward                       player at -7.35 21.75 63.70, Grounded
+  1200   20.000s  line 82  PASS waituntil player.Position.Z > 65.55: 52 frames player at -7.35 21.75 65.59, Grounded
+  1200   20.000s  line 83  release all                        player at -7.35 21.75 65.59, Grounded
+  1200   20.000s  line 84  face -1 1                          player at -7.35 21.75 65.59, Grounded
+  1200   20.000s  line 85  camera 0                           player at -7.35 21.75 65.59, Grounded
+  1220   20.333s  line 86  hold forward                       player at -7.35 21.75 65.77, Grounded
+  1249   20.817s  line 87  PASS waituntil player.Position.X < -8.0: 28 frames player at -8.03 21.75 66.46, Grounded
+  1249   20.817s  line 88  release all                        player at -8.03 21.75 66.46, Grounded
+  1249   20.817s  line 89  face 0 1                           player at -8.03 21.75 66.46, Grounded
+  1249   20.817s  line 90  camera 0                           player at -8.03 21.75 66.46, Grounded
+  1269   21.150s  line 91  hold forward                       player at -8.16 21.75 66.59, Grounded
+  1326   22.100s  line 92  PASS waituntil player.Position.Z > 68.6: 56 frames player at -8.17 21.75 68.63, Grounded
+  1326   22.100s  line 93  release all                        player at -8.17 21.75 68.63, Grounded
+  1326   22.100s  line 94  face 1 0                           player at -8.17 21.75 68.63, Grounded
+  1326   22.100s  line 95  camera 0                           player at -8.17 21.75 68.63, Grounded
+  1346   22.433s  line 96  hold forward                       player at -8.17 21.75 68.82, Grounded
+  1397   23.283s  line 97  PASS waituntil player.Position.X > -6.4: 50 frames player at -6.38 21.75 68.87, Grounded
+  1397   23.283s  line 98  release all                        player at -6.38 21.75 68.87, Grounded
+  1397   23.283s  line 99  at -9.6 21.77 66.3                 player at -9.60 21.77 66.30, Airborne
+  1398   23.300s  line 100 face 0 -1                          player at -9.60 21.77 66.30, Airborne
+  1398   23.300s  line 101 camera 0                           player at -9.60 21.77 66.30, Airborne
+  1418   23.633s  line 102 wait 0.4                           player at -9.60 21.75 66.30, Grounded
+  1442   24.033s  line 103 shot route_after                   player at -9.60 21.75 66.30, Grounded
+
+Expectations: 19 passed, 0 failed.
+Done.

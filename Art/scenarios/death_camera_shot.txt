@@ -1,0 +1,22 @@
+# Shot dead (not a fall): the view pushes slowly in and tips down onto him (GameScene, GameSettings.DeathCameraRate /
+# DeathCameraPitch / DeathCameraDistance). A fall to death keeps its own camera (fall_balcony_death).
+level test_level.json
+set PlayerRegenDelay 999                   # no healing between hits: the range guards finish him
+# His back to the three guards on the range (as in fov_kick / hit_direction).
+at -71 0.05 0
+face 1 0
+camera 0 0.3 5
+camera free
+wait 0.1
+expect camera.Distance ~ 5 0.01
+waituntil player.IsDead == true 60
+expect player.DeathLinger == 0
+shot shot_dead
+wait 0.4
+expect camera.Distance < 4.4               # moving in at once (Damp 1.0: ~1/3 of the way in 0.4 s)
+wait 1.2
+expect camera.Distance < 3.2               # most of the way to 2.6 before the 2.5 s restart
+expect camera.Distance > 2.6
+expect camera.Pitch > 0.6
+shot pushed_in
+events death_camera_shot

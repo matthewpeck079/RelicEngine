@@ -18,8 +18,7 @@ SRC = glob.glob(os.path.join(ART, "mocap", "quaternius", "**", "AnimationLibrary
 CLIPS = {   # game name: Quaternius action
     # walk: the upright one (Walk_Loop is a hunched, head-down, bent-knee shuffle on the mannequin itself).
     "idle": "Idle_Loop", "walk": "Walk_Formal_Loop", "jog": "Jog_Fwd_Loop", "sprint": "Sprint_Loop",
-    "jump_start": "Jump_Start", "jump": "Jump_Loop", "land": "Jump_Land",
-    "pistol_aim": "Pistol_Aim_Neutral",   # the upper body's two-handed pistol stance, laid over the legs' clip
+    "jump_start": "Jump_Start", "jump": "Jump_Loop", "land": "Jump_Land",    "pistol_aim": "Pistol_Aim_Neutral",   # the upper body's two-handed pistol stance, laid over the legs' clip
     "rifle_aim": "rifle_hold",            # the AK's: Mesh2Motion's rifle-idle, copied onto the Quaternius skeleton first
     "gun_walk": "rifle_walk_src",         # the legs with a gun out: a crouched, rolling gun walk and run (the plain walk
     "gun_run": "rifle_run_src",           # played 2.3 times too fast under a still gun looked goofy)

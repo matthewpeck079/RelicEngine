@@ -1,0 +1,49 @@
+# The tower's floors are a poor desert block's (matthew: "Why are the floors marble if this is a desert apartment in
+# the slums"): cheap cracked ceramic with dirty grout in the living room and hall, worn peeling lino in the kitchen,
+# bare stained concrete in the bedroom, the corridor and the stairs; sand and grit along the walls; matte, no mirror.
+level prologue.json
+set PostInTests true
+wait 1
+at -9.0 21.8 69.0
+face 0 -1
+camera 0 0.42 2.6
+wait 0.6
+expect player.State == Grounded
+shot living
+face 1 0
+camera 0 0.42 2.6
+wait 0.6
+expect player.State == Grounded
+shot living_window
+at -15.3 21.8 69.6
+face 0 1
+camera 0 0.5 2.2
+wait 0.6
+expect player.State == Grounded
+shot kitchen
+at -13.75 21.8 64.9
+face -1 0
+camera 0 0.6 1.6
+wait 0.6
+expect player.State == Grounded
+shot bedroom
+at -18.2 21.8 67.0
+face 0 1
+camera 0 0.35 3
+wait 0.6
+expect player.State == Grounded
+shot corridor
+at -19.3 21.8 71.0
+face -1 0
+camera 0 0.5 2.4
+wait 0.6
+expect player.State == Grounded
+shot stairs
+# the same floor with it off (F3 Lighting: Worn floors indoors): clean tile, and its old mirror back to 0.06
+at -9.0 21.8 69.0
+face 0 -1
+camera 0 0.42 2.6
+wait 0.6
+set FloorGrime 0
+wait 0.05
+shot living_off

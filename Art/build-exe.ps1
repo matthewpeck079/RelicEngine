@@ -62,15 +62,17 @@ function Read-Log {
 function Finish([int]$code) {
     if ($code -eq 0) {
         # The editor is the same program: named RelicEditor.exe it opens as the level editor.
-        try { Copy-Item (Join-Path $build "RelicEngine.exe") (Join-Path $build "RelicEditor.exe") -Force -ErrorAction Stop }
-        catch { $code = 1; Add-Log "`nCouldn't make RelicEditor.exe (is the editor open?): $($_.Exception.Message)`n" }
+        try { Copy-Item (Join-Path $build "RelicEngine.exe") (Join-Path $build "RelicEditor.exe") -Force -ErrorAction Stop
+              # ...and named RelicLive.exe it opens the live window (Game/LiveReload.cs).
+              Copy-Item (Join-Path $build "RelicEngine.exe") (Join-Path $build "RelicLive.exe") -Force -ErrorAction Stop }
+        catch { $code = 1; Add-Log "`nCouldn't make RelicEditor.exe / RelicLive.exe (is one open?): $($_.Exception.Message)`n" }
     }
     $bar.Style = "Blocks"; $bar.Value = 100
     $secs = [int]$clock.Elapsed.TotalSeconds
     if ($code -eq 0) {
-        $status.Text = "Done in $secs s:  build\RelicEngine.exe (game)  and  build\RelicEditor.exe (level editor)"
+        $status.Text = "Done in $secs s:  build\RelicEngine.exe (game),  build\RelicEditor.exe (level editor),  build\RelicLive.exe (live window)"
         $status.ForeColor = [Drawing.Color]::DarkGreen
-        Add-Log "`nDone!`n  Game:         $build\RelicEngine.exe`n  Level editor: $build\RelicEditor.exe`nKeep the `"Content`" folder next to them - it holds the levels, models and textures.`n"
+        Add-Log "`nDone!`n  Game:         $build\RelicEngine.exe`n  Level editor: $build\RelicEditor.exe`n  Live window:  $build\RelicLive.exe`nKeep the `"Content`" folder next to them - it holds the levels, models and textures.`n"
         $open.Enabled = $true
         $form.AcceptButton = $open
     } else {

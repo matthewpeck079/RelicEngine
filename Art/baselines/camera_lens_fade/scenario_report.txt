@@ -1,0 +1,26 @@
+Scenario camera_lens_fade.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   set PlayerRegenDelay 4 -> 0        player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -105 0.05 8                     player at -105.00 0.05 8.00, Airborne
+    32    0.533s  line 7   face -1 0                          player at -105.00 0.05 8.00, Airborne
+    32    0.533s  line 8   camera 1.5708 0.0 6                player at -105.00 0.05 8.00, Airborne
+    52    0.867s  line 9   camera free                        player at -105.00 0.00 8.00, Grounded
+    52    0.867s  line 10  wait 0.3                           player at -105.00 0.00 8.00, Grounded
+    70    1.167s  line 11  PASS game.LensBlockers == 1        player at -105.00 0.00 8.00, Grounded
+    70    1.167s  line 12  PASS camera.Distance ~ 6           player at -105.00 0.00 8.00, Grounded
+    70    1.167s  line 13  shot guard_dissolved               player at -105.00 0.00 8.00, Grounded
+    70    1.167s  line 15  camera 0 0.25 5                    player at -105.00 0.00 8.00, Grounded
+    90    1.500s  line 16  camera free                        player at -105.00 0.00 8.00, Grounded
+    90    1.500s  line 17  wait 0.2                           player at -105.00 0.00 8.00, Grounded
+   102    1.700s  line 18  PASS game.LensBlockers == 0        player at -105.00 0.00 8.00, Grounded
+   102    1.700s  line 19  shot side_whole                    player at -105.00 0.00 8.00, Grounded
+   102    1.700s  line 20  set CameraBodyFadeMost 0.7 -> 0    player at -105.00 0.00 8.00, Grounded
+   102    1.700s  line 21  camera 1.5708 0.0 6                player at -105.00 0.00 8.00, Grounded
+   122    2.033s  line 22  camera free                        player at -105.00 0.00 8.00, Grounded
+   122    2.033s  line 23  wait 0.2                           player at -105.00 0.00 8.00, Grounded
+   134    2.233s  line 24  PASS game.LensBlockers == 0        player at -105.00 0.00 8.00, Grounded
+   134    2.233s  line 25  PASS game.LensBlockersMax == 1     player at -105.00 0.00 8.00, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

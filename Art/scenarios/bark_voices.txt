@@ -1,0 +1,20 @@
+# Guard barks have voice slots (Game/GameAudio.cs): each Enemy.Bark kind plays bark_<kind> from where the guard
+# stands, panned and quieter with distance. With no recording in Content/Sounds it stays subtitle-only (counted here).
+level test_level.json
+set GuardPerception true
+at -95 0.05 18
+face -1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+waituntil game.TestEnemiesAlert >= 1 4
+wait 0.1
+expect game.TestBarks == 1
+expect sound.bark_spot == 1
+expect sound.pan.bark_spot ~ 0 1
+# the fight goes on: a guard flanks, then (sight cut) loses you; each shout is voiced once, as it's said
+set GuardSightRange 6
+waituntil game.TestBarks >= 3 12
+expect sound.bark_flank == 1
+expect sound.bark_lost == 1
+expect sound.bark_hit == 0
+events bark_events

@@ -1,0 +1,58 @@
+Scenario cheap_fx.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at 16 2 100                        player at 16.00 2.00 100.00, Airborne
+   112    1.867s  line 8   waitfor Grounded: 20 frames        player at 16.00 0.22 100.00, Grounded
+   112    1.867s  line 9   PASS player.State == Grounded      player at 16.00 0.22 100.00, Grounded
+   112    1.867s  line 10  face -0.73 -0.68                   player at 16.00 0.22 100.00, Grounded
+   112    1.867s  line 11  camera 0 0.02 4                    player at 16.00 0.22 100.00, Grounded
+   132    2.200s  line 12  wait 0.6                           player at 16.00 0.22 100.00, Grounded
+   168    2.800s  line 13  set HeatShimmer 0.25 -> 0          player at 16.00 0.22 100.00, Grounded
+   168    2.800s  line 14  set LensDirt 0.6 -> 0              player at 16.00 0.22 100.00, Grounded
+   168    2.800s  line 15  set Skyline 1 -> 0                 player at 16.00 0.22 100.00, Grounded
+   168    2.800s  line 16  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   171    2.850s  line 17  shot street_off                    player at 16.00 0.22 100.00, Grounded
+   171    2.850s  line 18  set HeatShimmer 0 -> 0.25          player at 16.00 0.22 100.00, Grounded
+   171    2.850s  line 19  set LensDirt 0 -> 0.6              player at 16.00 0.22 100.00, Grounded
+   171    2.850s  line 20  set Skyline 0 -> 1                 player at 16.00 0.22 100.00, Grounded
+   171    2.850s  line 21  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   174    2.900s  line 22  shot street_on                     player at 16.00 0.22 100.00, Grounded
+   174    2.900s  line 23  wait 0.5                           player at 16.00 0.22 100.00, Grounded
+   204    3.400s  line 24  shot street_on_later               player at 16.00 0.22 100.00, Grounded
+   204    3.400s  line 25  camera 90 -0.3 4                   player at 16.00 0.22 100.00, Grounded
+   224    3.733s  line 26  wait 0.4                           player at 16.00 0.22 100.00, Grounded
+   248    4.133s  line 27  set HeatShimmer 0.25 -> 0          player at 16.00 0.22 100.00, Grounded
+   248    4.133s  line 28  set LensDirt 0.6 -> 0              player at 16.00 0.22 100.00, Grounded
+   248    4.133s  line 29  set Skyline 1 -> 0                 player at 16.00 0.22 100.00, Grounded
+   248    4.133s  line 30  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   251    4.183s  line 31  shot side_a_off                    player at 16.00 0.22 100.00, Grounded
+   251    4.183s  line 32  set HeatShimmer 0 -> 0.25          player at 16.00 0.22 100.00, Grounded
+   251    4.183s  line 33  set LensDirt 0 -> 0.6              player at 16.00 0.22 100.00, Grounded
+   251    4.183s  line 34  set Skyline 0 -> 1                 player at 16.00 0.22 100.00, Grounded
+   251    4.183s  line 35  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   254    4.233s  line 36  shot side_a_on                     player at 16.00 0.22 100.00, Grounded
+   254    4.233s  line 37  camera 180 -0.3 4                  player at 16.00 0.22 100.00, Grounded
+   274    4.567s  line 38  wait 0.4                           player at 16.00 0.22 100.00, Grounded
+   298    4.967s  line 39  set LensDirt 0.6 -> 0              player at 16.00 0.22 100.00, Grounded
+   298    4.967s  line 40  set Skyline 1 -> 0                 player at 16.00 0.22 100.00, Grounded
+   298    4.967s  line 41  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   301    5.017s  line 42  shot side_b_off                    player at 16.00 0.22 100.00, Grounded
+   301    5.017s  line 43  set LensDirt 0 -> 0.6              player at 16.00 0.22 100.00, Grounded
+   301    5.017s  line 44  set Skyline 0 -> 1                 player at 16.00 0.22 100.00, Grounded
+   301    5.017s  line 45  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   304    5.067s  line 46  shot side_b_on                     player at 16.00 0.22 100.00, Grounded
+   304    5.067s  line 47  camera 270 -0.3 4                  player at 16.00 0.22 100.00, Grounded
+   324    5.400s  line 48  wait 0.4                           player at 16.00 0.22 100.00, Grounded
+   348    5.800s  line 49  set LensDirt 0.6 -> 0              player at 16.00 0.22 100.00, Grounded
+   348    5.800s  line 50  set Skyline 1 -> 0                 player at 16.00 0.22 100.00, Grounded
+   348    5.800s  line 51  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   351    5.850s  line 52  shot side_c_off                    player at 16.00 0.22 100.00, Grounded
+   351    5.850s  line 53  set LensDirt 0 -> 0.6              player at 16.00 0.22 100.00, Grounded
+   351    5.850s  line 54  set Skyline 0 -> 1                 player at 16.00 0.22 100.00, Grounded
+   351    5.850s  line 55  wait 0.05                          player at 16.00 0.22 100.00, Grounded
+   354    5.900s  line 56  shot side_c_on                     player at 16.00 0.22 100.00, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

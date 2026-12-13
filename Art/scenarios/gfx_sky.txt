@@ -1,0 +1,38 @@
+# The sky and the light with every look on (PostInTests): looking up the street through the trees' crowns, up at the
+# flats past them, out over the yard into the low sun (its disc) and away from it (the lit clouds), and the living room
+# both ways (room shade in its corners). F3 Debug: "Full sky", "Light through leaves", "Room shade" switch each off.
+level prologue.json
+set PostInTests true
+wait 1
+at 3 1.2 30
+face 0 1
+waitfor Grounded 2
+camera 0 -0.6 4
+wait 1
+shot up_street
+face -1 0.3
+camera 0 -0.7 4
+wait 1
+shot up_west
+at 14 2 86
+face -1 0
+camera 0 -0.4 4
+wait 1
+profile on
+wait 1
+profile off sky_profile
+shot yard_west
+face 1 0
+camera 0 -0.2 4
+wait 1
+shot yard_east
+at -9.75 21.77 67.6
+face -1 0
+camera 0 0.1 3
+wait 0.6
+shot room_west
+face 1 0
+camera 0 0.1 3
+wait 0.6
+shot room_east
+expect settings.SkyDetail ~ 1 0.001

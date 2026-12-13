@@ -1,0 +1,64 @@
+Scenario gfx_smoke.txt
+
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   set SmokeLook 1 -> 0               player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 8   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 9   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 10  face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 11  camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 12  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 13  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 14  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 15  hold forward                       player at -17.95 21.75 75.60, Grounded
+   503    8.383s  line 16  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 17  release all                        player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 18  PASS waituntil game.TestCrumbling.NorthRocket == blast: 88 frames player at -11.39 21.75 75.60, Grounded
+   591    9.850s  line 19  wait 0.6                           player at -11.39 21.75 75.60, Grounded
+   627   10.450s  line 20  shot old_blast                     player at -11.39 21.49 75.60, Airborne
+   696   11.600s  line 21  PASS waituntil player.Position.Y < 10: 69 frames player at -11.39 9.96 75.60, Airborne
+   696   11.600s  line 22  wait 0.6                           player at -11.39 9.96 75.60, Airborne
+   732   12.200s  line 23  camera 0 0.9 4                     player at -11.39 9.15 75.60, Grounded
+   752   12.533s  line 24  wait 2                             player at -11.39 9.15 75.60, Grounded
+   872   14.533s  line 25  shot old_smoke_3s                  player at -11.39 9.15 75.60, Grounded
+   872   14.533s  line 26  wait 6                             player at -11.39 9.15 75.60, Grounded
+  1232   20.533s  line 27  shot old_smoke_9s                  player at -11.78 9.15 75.69, Grounded
+  1232   20.533s  line 28  set SmokeLook 0 -> 1               player at -11.78 9.15 75.69, Grounded
+  1264   21.067s  line 29  level prologue.json                player at -9.75 21.75 68.80, Grounded
+  1264   21.067s  line 30  wait 1                             player at -9.75 21.75 68.80, Grounded
+  1324   22.067s  line 31  at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+  1325   22.083s  line 32  face 1 0                           player at -17.95 21.77 75.60, Airborne
+  1325   22.083s  line 33  camera 0                           player at -17.95 21.77 75.60, Airborne
+  1345   22.417s  line 34  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+  1375   22.917s  line 35  press interact                     player at -17.95 21.75 75.60, Grounded
+  1376   22.933s  line 36  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+  1424   23.733s  line 37  hold forward                       player at -17.95 21.75 75.60, Grounded
+  1736   28.933s  line 38  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+  1736   28.933s  line 39  release all                        player at -11.39 21.75 75.60, Grounded
+  1824   30.400s  line 40  PASS waituntil game.TestCrumbling.NorthRocket == blast: 88 frames player at -11.39 21.75 75.60, Grounded
+  1824   30.400s  line 41  wait 0.6                           player at -11.39 21.75 75.60, Grounded
+  1860   31.000s  line 42  shot new_blast                     player at -11.39 21.49 75.60, Airborne
+  1929   32.150s  line 43  PASS waituntil player.Position.Y < 10: 69 frames player at -11.39 9.96 75.60, Airborne
+  1929   32.150s  line 44  wait 0.6                           player at -11.39 9.96 75.60, Airborne
+  1965   32.750s  line 45  camera 0 0.9 4                     player at -11.39 9.15 75.60, Grounded
+  1985   33.083s  line 46  wait 2                             player at -11.39 9.15 75.60, Grounded
+  2105   35.083s  line 47  shot new_smoke_3s                  player at -11.39 9.15 75.60, Grounded
+  2105   35.083s  line 48  wait 6                             player at -11.39 9.15 75.60, Grounded
+  2465   41.083s  line 49  shot new_smoke_9s                  player at -11.78 9.15 75.69, Grounded
+  2497   41.617s  line 51  level prologue.json                player at -9.75 21.75 68.80, Grounded
+  2497   41.617s  line 52  wait 1                             player at -9.75 21.75 68.80, Grounded
+  2557   42.617s  line 53  at -9.75 21.77 67.6                player at -9.75 21.77 67.60, Airborne
+  2558   42.633s  line 54  face 0 -1                          player at -9.75 21.77 67.60, Airborne
+  2558   42.633s  line 55  camera 0 0.15 3                    player at -9.75 21.77 67.60, Airborne
+  2578   42.967s  line 56  wait 2                             player at -9.75 21.75 67.60, Grounded
+  2698   44.967s  line 57  shot flat_motes                    player at -9.75 21.75 67.60, Grounded
+  2698   44.967s  line 58  set SmokeLook 1 -> 0               player at -9.75 21.75 67.60, Grounded
+  2698   44.967s  line 59  wait 0.1                           player at -9.75 21.75 67.60, Grounded
+  2704   45.067s  line 60  shot flat_no_motes                 player at -9.75 21.75 67.60, Grounded
+  2704   45.067s  line 61  set SmokeLook 0 -> 1               player at -9.75 21.75 67.60, Grounded
+  2704   45.067s  line 62  profile on                         player at -9.75 21.75 67.60, Grounded
+  2704   45.067s  line 63  wait 1                             player at -9.75 21.75 67.60, Grounded
+  2764   46.067s  line 64  profile off smoke_profile          player at -9.75 21.75 67.60, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

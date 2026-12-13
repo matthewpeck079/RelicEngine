@@ -1,0 +1,30 @@
+Scenario low_health.txt
+
+    31    0.517s  line 4   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   PASS game.lowHealth == 0           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 7   PASS game.audio.Heartbeat == false player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 8   debug Debug: Take 25 damage        player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 9   debug Debug: Take 25 damage        player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 10  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 11  PASS player.Health == 50           player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 12  PASS game.audio.Heartbeat == false player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 13  PASS game.lowHealth == 0           player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 14  shot hurt_half                     player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 15  debug Debug: Take 25 damage        player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 16  wait 0.6                           player at 0.00 0.00 0.00, Grounded
+   109    1.817s  line 17  PASS player.Health == 25           player at 0.00 0.00 0.00, Grounded
+   109    1.817s  line 18  PASS game.audio.Heartbeat == true  player at 0.00 0.00 0.00, Grounded
+   109    1.817s  line 19  PASS game.lowHealth > 0.6          player at 0.00 0.00 0.00, Grounded
+   109    1.817s  line 20  PASS sound.heartbeat >= 1          player at 0.00 0.00 0.00, Grounded
+   109    1.817s  line 21  shot about_to_die                  player at 0.00 0.00 0.00, Grounded
+   109    1.817s  line 22  wait 2                             player at 0.00 0.00 0.00, Grounded
+   229    3.817s  line 23  PASS sound.heartbeat >= 3          player at 0.00 0.00 0.00, Grounded
+   343    5.717s  line 24  PASS waituntil game.audio.Heartbeat == false: 114 frames player at 0.00 0.00 0.00, Grounded
+   343    5.717s  line 25  wait 0.6                           player at 0.00 0.00 0.00, Grounded
+   379    6.317s  line 26  PASS game.lowHealth == 0           player at 0.00 0.00 0.00, Grounded
+   379    6.317s  line 27  PASS player.Health > 35            player at 0.00 0.00 0.00, Grounded
+   379    6.317s  line 28  shot recovered                     player at 0.00 0.00 0.00, Grounded
+
+Expectations: 13 passed, 0 failed.
+Done.

@@ -18,7 +18,8 @@ public sealed class LauncherScene : Scene
 {
     public enum Item { Continue, Play, Editor, Quit }
     // Continue (the story's save: Content/story.json's chapter and checkpoint) only when there's a save to go on from
-    readonly (Item Item, string Label)[] Items = StoryState.Save.HasSave && Story.Data.Chapters.Count > 0
+    // (not after the last chapter's "TO BE CONTINUED": StorySave.Finished)
+    readonly (Item Item, string Label)[] Items = StoryState.Save.HasSave && !StoryState.Save.Finished && Story.Data.Chapters.Count > 0
         ? new[] { (Item.Continue, "CONTINUE"), (Item.Play, "NEW GAME"), (Item.Editor, "LEVEL EDITOR"), (Item.Quit, "QUIT") }
         : new[] { (Item.Play, Story.Data.Chapters.Count > 0 ? "NEW GAME" : "PLAY"), (Item.Editor, "LEVEL EDITOR"), (Item.Quit, "QUIT") };
 
@@ -30,6 +31,8 @@ public sealed class LauncherScene : Scene
 
     /// <summary>The focused item (scenarios: scene.Focus).</summary>
     public int Focus { get; private set; }
+    /// <summary>Scenarios: scene.CanContinue (the menu offers Continue).</summary>
+    public bool CanContinue => Items[0].Item == Item.Continue;
     /// <summary>What was picked: the screen fades out, then it happens (scenarios: scene.Chosen).</summary>
     public Item? Chosen { get; private set; }
 

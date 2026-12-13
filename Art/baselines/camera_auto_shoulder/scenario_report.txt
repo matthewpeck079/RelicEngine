@@ -1,0 +1,33 @@
+Scenario camera_auto_shoulder.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   set EnemyShotWindup 0.45 -> 1000   player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   at -1.5 0.05 -69.55                player at -1.50 0.05 -69.55, Airborne
+    32    0.533s  line 8   face -1 0                          player at -1.50 0.05 -69.55, Airborne
+    32    0.533s  line 9   camera free                        player at -1.50 0.05 -69.55, Airborne
+    35    0.583s  line 10  PASS waituntil player.State == Grounded: 3 frames player at -1.51 0.00 -69.55, Grounded
+    35    0.583s  line 11  PASS camera.ShoulderSide == 1      player at -1.51 0.00 -69.55, Grounded
+    35    0.583s  line 12  press weapon2                      player at -1.51 0.00 -69.55, Grounded
+    36    0.600s  line 13  hold aim                           player at -1.52 0.00 -69.55, Grounded
+    37    0.617s  line 14  wait 0.6                           player at -1.52 0.00 -69.55, Grounded
+    91    1.517s  line 15  look at -40 1.5 -69.55: 18 frames, crosshair 0.1° off player at -1.52 0.00 -69.55, Grounded
+    91    1.517s  line 16  wait 0.6                           player at -1.52 0.00 -69.55, Grounded
+   127    2.117s  line 17  PASS camera.ShoulderSide == -1     player at -1.52 0.00 -69.55, Grounded
+   127    2.117s  line 18  PASS camera.AutoSwaps == 1         player at -1.52 0.00 -69.55, Grounded
+   127    2.117s  line 19  shot left_shoulder                 player at -1.52 0.00 -69.55, Grounded
+   127    2.117s  line 21  press swapshoulder                 player at -1.52 0.00 -69.55, Grounded
+   128    2.133s  line 22  wait 1.5                           player at -1.52 0.00 -69.55, Grounded
+   218    3.633s  line 23  PASS camera.ShoulderSide == 1      player at -1.52 0.00 -69.55, Grounded
+   218    3.633s  line 24  PASS camera.AutoSwaps == 1         player at -1.52 0.00 -69.55, Grounded
+   218    3.633s  line 25  release aim                        player at -1.52 0.00 -69.55, Grounded
+   218    3.633s  line 26  wait 0.5                           player at -1.52 0.00 -69.55, Grounded
+   248    4.133s  line 28  at -1.5 0.05 -50                   player at -1.50 0.05 -50.00, Airborne
+   249    4.150s  line 29  face -1 0                          player at -1.50 0.05 -50.00, Airborne
+   249    4.150s  line 30  wait 4                             player at -1.50 0.05 -50.00, Airborne
+   489    8.150s  line 31  hold aim                           player at -1.50 0.00 -50.00, Grounded
+   490    8.167s  line 32  wait 1.5                           player at -1.50 0.00 -50.00, Grounded
+   580    9.667s  line 33  PASS camera.AutoSwaps == 1         player at -1.50 0.00 -50.00, Grounded
+   580    9.667s  line 34  release all                        player at -1.50 0.00 -50.00, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

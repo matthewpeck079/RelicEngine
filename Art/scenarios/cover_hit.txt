@@ -1,0 +1,23 @@
+# Hits on your cover feel like hits (Enemy.SuppressRound): a suppressing round that lands on the crate you're behind
+# chips it (ShotEffects impact + impact_<material> sound) and gives a small knock through it (Juice shake, event
+# cover_hit). The test level's chest-high crate, three guards 30 m off to the west (as enemy_suppress.txt).
+level test_level.json
+at -70.5 0.05 -8.3
+face -1 0
+camera 0 0.1 4
+waituntil player.State == Grounded 2
+camera free
+wait 0.2
+press cover
+wait 0.6
+expect player.InCover == True
+expect event.cover_hit == 0
+waituntil event.suppress >= 1 8
+waituntil event.cover_hit >= 1 8               # a round lands on his crate...
+expect sound.impact_wood >= 1                  # ...and the wooden crate is heard taking it (its own material)
+expect sound.impact_stone == 0
+expect juice.SuppressLeft > 0
+shot cover_takes_it
+expect player.Health == 100                    # never through it
+expect player.InCover == True
+events cover_hit_events

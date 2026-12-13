@@ -1,0 +1,41 @@
+# Last-kill slow-mo (Juice.TimeScale, GameSettings SlowMoTime/SlowMoScale): the last guard of an encounter going down
+# ("encounter_clear") runs the world slow for a beat after the kill's freeze, then eases back to full speed.
+level encounter.json
+camera 0
+waituntil player.State == Grounded 2
+wait 1
+expect juice.SlowMoLeft == 0
+expect juice.TimeScale == 1
+at 0 0.05 6
+wait 0.2
+camera free
+hold aim
+wait 0.5
+# The first Rusher down is not the last: no slow-mo yet.
+look at -2 1.2 14
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.killed == 1
+expect juice.SlowMos == 0
+look at 2 1.2 14
+wait 0.2
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+waituntil event.encounter_clear == 1 1
+wait 0.15
+expect juice.SlowMos == 1
+expect juice.SlowMoLeft > 0
+expect juice.TimeScale < 0.5
+shot slowmo
+wait 1
+release all
+expect juice.SlowMoLeft == 0
+expect juice.TimeScale == 1
+expect event.killed == 2

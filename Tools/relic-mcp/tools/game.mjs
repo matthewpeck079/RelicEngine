@@ -7,9 +7,10 @@ import { levelPath } from "../lib.mjs";
 const SCENARIO_LANG = `Script language (one command a line, # comment; seconds and meters):
   level test_level.json | at x y z | at spawn | at tag hull | face x z | camera <deg round player: 0 behind, 180 front> <pitch> <dist> | camera free
   hold forward back left right run jump drop aim fire reload interact (or any GameActions name) | release <action|all> | press jump
-  wait 0.5 | waitfor grounded 3 (state, max seconds) | shot name | record name every 3 [full] | trace name | stop | events name
+  wait 0.5 | waitfor grounded 3 (state, max seconds) | shot name | record name every 3 [full] [frames] (frames: also each one full size in name/f0000.png...; the film tool makes a GIF) | trace name | stop | events name
   get player.Position | expect player.State == Hanging | expect player.Position.Y ~ 2.3 0.1 | expect count.Enemy == 0 | waituntil player.State == Grounded 3
   debugdraw on|off | set JumpVelocity 8.2 | lighting Desert (a look from Game/LightingLooks.cs, swapped in mid-level) | ambience jungle|sea|none
+  shaders reload [typo] (rebuild the once-per-run shaders, as the live window does after a code update; typo: each gets a GLSL typo, so the run fails)
 Values (probe_names lists them): player.State/Position/Velocity.hlength/Health, game.LevelFile, camera.Yaw, level.Name, settings.X, clock.Now, count.<Type>.
 Movement is camera-relative: use "camera 0" so forward = the way the player faces.`;
 
@@ -17,7 +18,7 @@ const files = (dir, re) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) 
 const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "");
 const lastLines = (s, n) => s.split(/\r?\n/).filter((l) => l.trim()).slice(-n).join("\n");
 
-async function inFolder(ctx, out, args, { timeoutSec = 600, env } = {}) {
+export async function inFolder(ctx, out, args, { timeoutSec = 600, env } = {}) {
   ctx.progress?.(0, 2, "building the game");
   await ctx.buildGame();
   fs.rmSync(out, { recursive: true, force: true });

@@ -289,7 +289,7 @@ public sealed partial class EditorScene
             if (size.X <= 0.01f || size.Y <= 0.01f || size.Z <= 0.01f) list.Add(($"{LevelItems.Name(L, s)} has no size.", s, true));
             if (!string.IsNullOrEmpty(b.Model) && !models.Contains(b.Model)) list.Add(($"{LevelItems.Name(L, s)} uses a model that isn't there ({b.Model}).", s, true));
             if (!string.IsNullOrWhiteSpace(b.GoToLevel) && !levelFiles.Contains(b.GoToLevel)) list.Add(($"{LevelItems.Name(L, s)} goes to a level that doesn't exist ({b.GoToLevel}).", s, true));
-            if (b.Hidden && !b.Solid && !b.HasBehavior) list.Add(($"{LevelItems.Name(L, s)} is invisible, not solid and does nothing.", s, false));
+            if (b.Hidden && !b.Solid && !b.HasBehavior && b.Camera == null && string.IsNullOrWhiteSpace(b.CameraShot) && b.LookAt == null) list.Add(($"{LevelItems.Name(L, s)} is invisible, not solid and does nothing.", s, false));
             if (b.Climbable && !b.Solid) list.Add(($"{LevelItems.Name(L, s)} is climbable but not solid, so it can't be grabbed.", s, false));
             if (LevelLoader.ToVector3(b.Position).Y < -80f) list.Add(($"{LevelItems.Name(L, s)} is far below the world.", s, false));
             if (!string.IsNullOrWhiteSpace(b.Collapse) && !L.Boxes.Any(o => o.Group == b.Collapse))

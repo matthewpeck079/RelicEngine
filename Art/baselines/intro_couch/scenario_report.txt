@@ -1,0 +1,67 @@
+Scenario intro_couch.txt
+
+    31    0.517s  line 1   launcher                           no player
+    31    0.517s  line 9   wait 1.2                           no player
+   103    1.717s  line 10  press confirm                      no player
+   126    2.100s  line 11  PASS waituntil scene.type == GameScene: 22 frames player at -9.60 21.75 63.55, Grounded
+   126    2.100s  line 12  PASS game.LevelFile == prologue.json player at -9.60 21.75 63.55, Grounded
+   126    2.100s  line 13  wait 0.4                           player at -9.60 21.75 63.55, Grounded
+   150    2.500s  line 14  PASS game.TestStory.Cutscene == Pro_Intro player at -9.60 21.75 63.55, Grounded
+   150    2.500s  line 15  PASS game.TestStory.Shot == 1      player at -9.60 21.75 63.55, Grounded
+   150    2.500s  line 16  PASS game.TestStory.Pose == sleep  player at -9.60 21.75 63.55, Grounded
+   150    2.500s  line 17  wait 2.2                           player at -9.60 21.75 63.55, Grounded
+   282    4.700s  line 18  shot crash_1_asleep                player at -9.60 21.75 63.55, Grounded
+   282    4.700s  line 19  wait 2.0                           player at -9.60 21.75 63.55, Grounded
+   402    6.700s  line 20  shot crash_1b_breathing_out        player at -9.60 21.75 63.55, Grounded
+   402    6.700s  line 21  PASS game.TestStory.Shot == 1      player at -9.60 21.75 63.55, Grounded
+   402    6.700s  line 22  PASS game.TestStory.Booms == 0     player at -9.60 21.75 63.55, Grounded
+   425    7.083s  line 23  PASS waituntil game.TestStory.Shot == 2: 23 frames player at -9.60 21.75 63.55, Grounded
+   425    7.083s  line 24  PASS game.TestStory.Booms == 0     player at -9.60 21.75 63.55, Grounded
+   456    7.600s  line 25  PASS waituntil game.TestStory.Booms == 1: 31 frames player at -9.60 21.75 63.55, Grounded
+   456    7.600s  line 26  PASS game.TestCrumbling.WakeCrash == crash player at -9.60 21.75 63.55, Grounded
+   456    7.600s  line 27  wait 0.12                          player at -9.60 21.75 63.55, Grounded
+   463    7.717s  line 28  shot crash_2_impact                player at -9.60 21.75 63.55, Grounded
+   483    8.050s  line 29  PASS waituntil game.TestStory.Thrown == True: 20 frames player at -9.60 21.75 63.55, Grounded
+   483    8.050s  line 30  wait 0.3                           player at -9.60 21.75 63.55, Grounded
+   501    8.350s  line 31  shot crash_3_thrown                player at -9.60 21.75 63.55, Grounded
+   522    8.700s  line 32  PASS waituntil game.TestStory.Shot == 3: 21 frames player at -9.60 21.75 63.55, Grounded
+   522    8.700s  line 33  wait 1.2                           player at -9.60 21.75 63.55, Grounded
+   594    9.900s  line 34  shot crash_4_on_floor              player at -9.60 21.75 63.55, Grounded
+   678   11.300s  line 35  PASS waituntil game.TestStory.Shot == 4: 84 frames player at -9.60 21.75 63.55, Grounded
+   678   11.300s  line 36  wait 1.6                           player at -9.60 21.75 63.55, Grounded
+   774   12.900s  line 37  shot crash_5_getting_up            player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 38  PASS waituntil game.TestStory.Cutscene == none: 180 frames player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 39  PASS game.TestStory.Booms == 1     player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 40  PASS game.TestStory.Pose == none   player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 41  PASS game.TestCrumbling.FlatBoom == none player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 42  PASS game.TestCrumbling.FlatDamage == 0 player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 43  wait 1.0                           player at -9.60 21.75 63.55, Grounded
+  1014   16.900s  line 44  shot crash_6_up                    player at -9.60 21.75 63.55, Grounded
+  1014   16.900s  line 45  PASS player.Position.Z < 64.2      player at -9.60 21.75 63.55, Grounded
+  1014   16.900s  line 46  PASS player.Position.Y < 21.9      player at -9.60 21.75 63.55, Grounded
+  1014   16.900s  line 48  face -1 0                          player at -9.60 21.75 63.55, Grounded
+  1014   16.900s  line 49  camera 0                           player at -9.60 21.75 63.55, Grounded
+  1034   17.233s  line 50  hold forward                       player at -9.60 21.75 63.55, Grounded
+  1094   18.233s  line 51  PASS waituntil player.Position.X < -11.75: 59 frames player at -11.76 21.75 63.55, Grounded
+  1094   18.233s  line 52  release all                        player at -11.76 21.75 63.55, Grounded
+  1094   18.233s  line 53  face 0 1                           player at -11.76 21.75 63.55, Grounded
+  1094   18.233s  line 54  camera 0                           player at -11.76 21.75 63.55, Grounded
+  1114   18.567s  line 55  hold forward                       player at -11.94 21.75 63.55, Grounded
+  1243   20.717s  line 56  PASS waituntil player.Position.Z > 68.3: 128 frames player at -12.00 21.75 68.33, Grounded
+  1243   20.717s  line 57  release all                        player at -12.00 21.75 68.33, Grounded
+  1243   20.717s  line 58  face -1 0                          player at -12.00 21.75 68.33, Grounded
+  1243   20.717s  line 59  camera 0                           player at -12.00 21.75 68.33, Grounded
+  1263   21.050s  line 60  hold forward                       player at -12.00 21.75 68.52, Grounded
+  1359   22.650s  line 61  PASS waituntil player.Position.X < -15.5: 95 frames player at -15.51 21.75 68.57, Grounded
+  1359   22.650s  line 62  release all                        player at -15.51 21.75 68.57, Grounded
+  1359   22.650s  line 63  wait 1.0                           player at -15.51 21.75 68.57, Grounded
+  1419   23.650s  line 64  shot at_the_front_door             player at -15.70 21.75 68.57, Grounded
+  1419   23.650s  line 65  PASS game.TestStory.Booms == 1     player at -15.70 21.75 68.57, Grounded
+  1419   23.650s  line 66  PASS game.TestCrumbling.FlatBoom == none player at -15.70 21.75 68.57, Grounded
+  1419   23.650s  line 67  PASS game.TestCrumbling.FlatDamage == 0 player at -15.70 21.75 68.57, Grounded
+  1419   23.650s  line 68  PASS game.TestCrumbling.Knock == none player at -15.70 21.75 68.57, Grounded
+  1419   23.650s  line 69  PASS player.IsDead == false        player at -15.70 21.75 68.57, Grounded
+  1419   23.650s  line 70  events intro_couch: 46 (17 added, 7 log, 3 state, 2 triggered, 2 beat, 2 line, 1 chose, 1 respawned, 1 objective, 1 chapter begins, 1 cutscene, 1 started, 1 flag, 1 boom, 1 thrown, 1 finished, 1 gets up, 1 cutscene ended, 1 hint) player at -15.70 21.75 68.57, Grounded
+
+Expectations: 29 passed, 0 failed.
+Done.

@@ -1,0 +1,44 @@
+# The F3 menu's tools ported from the Roblox game's dev panel (F2 there): refill ammo and grenades and target dummies
+# that never fire back (Debug tab), checkpoint teleports (Teleport tab), and chapter select: start any chapter at its
+# opening cutscene (Story tab). Each button is pressed the way the menu does ("debug <tab>: <button>").
+level prologue.json
+wait 1
+expect player.State == Grounded
+# Shots fired, then a refill: the magazine is full again.
+get game.TestShooting.Magazine
+hold aim
+wait 0.5
+press fire
+wait 0.3
+press fire
+wait 0.3
+release all
+wait 0.3
+get game.TestShooting.Magazine
+expect game.TestShooting.Magazine < 17
+debug Debug: Refill ammo
+wait 0.1
+expect game.TestShooting.Magazine == 17
+# A target dummy 4 m ahead: it stands there for 8 s and never shoots.
+get count.Enemy
+debug Debug: Target dummy
+wait 0.2
+expect count.Enemy == 4                           # the street's three guards (idle till their zone) and the dummy
+camera 0 0.15 5
+wait 0.3
+shot dummy
+camera free
+wait 8
+expect player.Health == 100
+debug Debug: Remove the target dummies
+wait 0.1
+expect count.Enemy == 3
+# Checkpoint teleports: the first checkpoint, in the yard.
+debug Teleport: Pro CP1
+wait 0.5
+expect player.Position.X ~ 1.44 0.3
+expect player.Position.Z ~ -22.32 0.3
+# Chapter select: chapter 1 from its opening cutscene.
+debug Story: Start chapter 1
+wait 1.5
+expect game.TestStory.Cutscene == Pro_Intro

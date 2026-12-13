@@ -1,0 +1,43 @@
+# The near shadow cascade (PostInTests): a sharp 24 m shadow map round the player over the wide 80 m one, so feet,
+# chairs and Wade touch their shadows. Each view twice: ShadowCascade 0 (the wide map alone, as before) then 1.
+# F3 Debug "Sharp near shadows (second cascade)" switches it off.
+level prologue.json
+set PostInTests true
+wait 1
+at 14 2 86
+face 1 0
+waitfor Grounded 2
+camera 90 0.35 3
+set ShadowCascade 0
+wait 1
+shot street_wide_only
+set ShadowCascade 1
+wait 1
+shot street_cascade
+camera 200 0.5 5
+wait 1
+profile on
+wait 1
+profile off shadow_profile
+shot street_far_cascade
+at -9.75 21.77 67.6
+face 0 1
+waitfor Grounded 2
+camera 150 0.35 3
+set ShadowCascade 0
+wait 1
+shot room_wide_only
+set ShadowCascade 1
+wait 1
+shot room_cascade
+at 1.5 0.9 -19.5
+face -1 0
+waitfor Grounded 2
+camera 120 0.3 4
+set ShadowCascade 0
+wait 1
+shot wade_wide_only
+set ShadowCascade 1
+wait 1
+shot wade_cascade
+expect settings.ShadowCascade ~ 1 0.001

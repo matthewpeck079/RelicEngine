@@ -1,0 +1,43 @@
+Scenario fall_balcony_death.txt
+
+    31    0.517s  line 3   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   at -1 1.2 69.5                     player at -1.00 1.20 69.50, Airborne
+    32    0.533s  line 6   wait 0.5                           player at -1.00 1.20 69.50, Airborne
+    62    1.033s  line 7   press jump                         player at -1.00 0.94 69.50, Grounded
+    63    1.050s  line 8   wait 1.5                           player at -1.00 1.07 69.50, Airborne
+   153    2.550s  line 9   PASS player.Doomed == false        player at -1.00 0.94 69.50, Grounded
+   153    2.550s  line 10  PASS player.IsDead == false        player at -1.00 0.94 69.50, Grounded
+   153    2.550s  line 12  at -6.0 21.8 69.54                 player at -6.00 21.80 69.54, Airborne
+   154    2.567s  line 13  face 1 0                           player at -6.00 21.80 69.54, Airborne
+   154    2.567s  line 14  camera 0 0.25 4.5                  player at -6.00 21.80 69.54, Airborne
+   174    2.900s  line 15  camera free                        player at -6.00 21.75 69.54, Grounded
+   174    2.900s  line 16  wait 0.5                           player at -6.00 21.75 69.54, Grounded
+   204    3.400s  line 17  PASS player.State == Grounded      player at -6.00 21.75 69.54, Grounded
+   204    3.400s  line 18  PASS sound.land == 4               player at -6.00 21.75 69.54, Grounded
+   204    3.400s  line 19  hold forward                       player at -6.00 21.75 69.54, Grounded
+   205    3.417s  line 20  press jump                         player at -6.00 21.75 69.54, Grounded
+   266    4.433s  line 21  PASS waituntil player.Doomed == true: 60 frames player at -4.01 17.27 69.52, Airborne
+   266    4.433s  line 22  PASS player.IsDead == false        player at -4.01 17.27 69.52, Airborne
+   266    4.433s  line 23  PASS player.Position.Y > 2         player at -4.01 17.27 69.52, Airborne
+   266    4.433s  line 24  release all                        player at -4.01 17.27 69.52, Airborne
+   298    4.967s  line 25  PASS waituntil player.IsDead == true: 32 frames player at -2.85 1.12 69.28, Airborne
+   298    4.967s  line 26  PASS player.Position.Y < 2         player at -2.85 1.12 69.28, Airborne
+   298    4.967s  line 27  PASS player.Body != null           player at -2.85 1.12 69.28, Airborne
+   298    4.967s  line 28  wait 0.1                           player at -2.85 1.12 69.28, Airborne
+   304    5.067s  line 29  PASS sound.fallthud == 1           player at -2.86 1.12 69.31, Airborne
+   304    5.067s  line 30  PASS sound.land == 4               player at -2.86 1.12 69.31, Airborne
+   304    5.067s  line 31  PASS sound.death == 0              player at -2.86 1.12 69.31, Airborne
+   304    5.067s  line 32  PASS sound.hurt == 0               player at -2.86 1.12 69.31, Airborne
+   304    5.067s  line 33  shot impact                        player at -2.86 1.12 69.31, Airborne
+   304    5.067s  line 34  wait 1.4                           player at -2.86 1.12 69.31, Airborne
+   388    6.467s  line 35  shot limp                          player at -2.48 1.12 69.57, Airborne
+   388    6.467s  line 36  PASS waituntil player.BloodAt != null: 0 frames player at -2.48 1.12 69.57, Airborne
+   388    6.467s  line 37  wait 4                             player at -2.48 1.12 69.57, Airborne
+   628   10.467s  line 38  shot blood                         player at -2.14 1.12 69.98, Airborne
+   628   10.467s  line 39  PASS player.Body.Center.Y < 1.5    player at -2.14 1.12 69.98, Airborne
+   628   10.467s  line 40  PASS player.DeathLinger == 5       player at -2.14 1.12 69.98, Airborne
+   628   10.467s  line 41  PASS player.IsDead == true         player at -2.14 1.12 69.98, Airborne
+   628   10.467s  line 42  events fall: 17 (8 state, 2 triggered, 2 log, 1 hint done, 1 falling to death, 1 fell to death, 1 ragdoll, 1 bleeding) player at -2.14 1.12 69.98, Airborne
+
+Expectations: 18 passed, 0 failed.
+Done.

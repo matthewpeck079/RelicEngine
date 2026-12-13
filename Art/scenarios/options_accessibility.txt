@@ -1,0 +1,52 @@
+# Accessibility rows on the Options page (Game/Prefs.cs): Subtitle size, Subtitle backing and Invert look Y.
+# (Scenario/bot "look" commands don't account for invert: this one uses raw "mouse" moves.)
+# Set from the menu itself (Esc, down to Options, down past the first seven rows), then seen in play:
+# the subtitle draws bigger on a darker band, and mouse down looks up instead of down.
+level story_test.json
+wait 0.5
+press ReleaseMouse
+press MoveBack
+press MoveBack
+press MoveBack
+press Confirm
+expect game.showOptions == true
+# row 7, subtitle size: two steps up
+press MoveBack
+press MoveBack
+press MoveBack
+press MoveBack
+press MoveBack
+press MoveBack
+press MoveBack
+press MoveRight
+press MoveRight
+expect settings.SubtitleScale ~ 1.4 0.01
+# row 8, subtitle backing: three steps up to full
+press MoveBack
+press MoveRight
+press MoveRight
+press MoveRight
+expect settings.SubtitleBackdrop ~ 1 0.01
+# row 9, invert look Y: Enter flips it
+press MoveBack
+press Confirm
+expect settings.InvertLookY == true
+shot options_accessibility
+press ReleaseMouse
+press ReleaseMouse
+wait 0.2
+expect game.Paused == false
+expect camera.InvertY == true
+# inverted: the mouse moving down tilts the view up (pitch goes down)
+mouse 0 8 12
+expect camera.Pitch < -0.1
+# back to normal: the same move tilts it down
+set InvertLookY false
+wait 0.1
+mouse 0 8 24
+expect camera.Pitch > 0.2
+# a line in the bigger subtitles (the cutscene zone's lines)
+at -6 0.05 -5
+wait 1.8
+expect hud.Subtitle.Length > 0
+shot big_subtitle

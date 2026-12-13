@@ -1,0 +1,20 @@
+// Relic Engine level file: two camera zones on open ground (Game/CameraZones.cs), for Art/scenarios/camera_zone.txt.
+// "reveal" (x -12, z 0) swings the view to the "guard_post" marker once, for Art/scenarios/camera_shot.txt.
+// "tight" (z 8..16) frames the view close and low, as in a corridor; "wide" (z -16..-8) pushes it back, as in a fight room.
+{
+  "name": "Camera Zone",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "boxes": [
+    {"position": [0, -0.5, 0], "size": [40, 1, 60], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [0, 1.5, 12], "size": [6, 3, 8], "color": "#4080D0", "tag": "tight", "solid": false, "hidden": true, "camera": [2, -0.25, 12]},
+    {"position": [0, 1.5, -12], "size": [6, 3, 8], "color": "#D08040", "tag": "wide", "solid": false, "hidden": true, "camera": [5, 0.3]},
+    {"position": [-12, 1.5, 0], "size": [4, 3, 3], "color": "#40D080", "tag": "reveal", "solid": false, "hidden": true, "cameraShot": "guard_post"},
+    {"position": [-3, 1, 0], "size": [0.6, 2, 0.6], "color": "#C03030", "tag": "guard-post"}
+  ],
+  "markers": [
+    {"name": "guard_post", "position": [-3, 1.5, 0]}
+  ]
+}

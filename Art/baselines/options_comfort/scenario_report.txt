@@ -1,0 +1,68 @@
+Scenario options_comfort.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -108 0.05 -8                    player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 6   face -1 0                          player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 7   camera 0                           player at -108.00 0.05 -8.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -108.00 0.00 -8.00, Grounded
+    52    0.867s  line 9   press weapon1                      player at -108.00 0.00 -8.00, Grounded
+    53    0.883s  line 10  wait 0.3                           player at -108.00 0.00 -8.00, Grounded
+    71    1.183s  line 11  press ReleaseMouse                 player at -108.00 0.00 -8.00, Grounded
+    72    1.200s  line 12  press MoveBack                     player at -108.00 0.00 -8.00, Grounded
+    73    1.217s  line 13  press MoveBack                     player at -108.00 0.00 -8.00, Grounded
+    74    1.233s  line 14  press MoveBack                     player at -108.00 0.00 -8.00, Grounded
+    75    1.250s  line 15  press Confirm                      player at -108.00 0.00 -8.00, Grounded
+    76    1.267s  line 16  PASS game.showOptions == true      player at -108.00 0.00 -8.00, Grounded
+    76    1.267s  line 18  press MoveForward                  player at -108.00 0.00 -8.00, Grounded
+    77    1.283s  line 19  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    78    1.300s  line 20  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    79    1.317s  line 21  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    80    1.333s  line 22  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    81    1.350s  line 23  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    82    1.367s  line 24  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    83    1.383s  line 25  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    84    1.400s  line 26  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    85    1.417s  line 27  PASS settings.FilmGrain == 0       player at -108.00 0.00 -8.00, Grounded
+    85    1.417s  line 29  press MoveForward                  player at -108.00 0.00 -8.00, Grounded
+    86    1.433s  line 30  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    87    1.450s  line 31  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    88    1.467s  line 32  PASS settings.VignetteStrength ~ 0.2 player at -108.00 0.00 -8.00, Grounded
+    88    1.467s  line 34  press MoveForward                  player at -108.00 0.00 -8.00, Grounded
+    89    1.483s  line 35  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    90    1.500s  line 36  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    91    1.517s  line 37  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    92    1.533s  line 38  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    93    1.550s  line 39  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    94    1.567s  line 40  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    95    1.583s  line 41  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    96    1.600s  line 42  PASS settings.SuppressVignette == 0 player at -108.00 0.00 -8.00, Grounded
+    96    1.600s  line 44  press MoveForward                  player at -108.00 0.00 -8.00, Grounded
+    97    1.617s  line 45  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+    98    1.633s  line 46  PASS settings.HurtFlash ~ 0.75     player at -108.00 0.00 -8.00, Grounded
+    98    1.633s  line 48  press MoveForward                  player at -108.00 0.00 -8.00, Grounded
+    99    1.650s  line 49  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+   100    1.667s  line 50  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+   101    1.683s  line 51  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+   102    1.700s  line 52  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+   103    1.717s  line 53  press MoveLeft                     player at -108.00 0.00 -8.00, Grounded
+   104    1.733s  line 54  PASS settings.ScreenShake == 0     player at -108.00 0.00 -8.00, Grounded
+   104    1.733s  line 55  shot options_comfort               player at -108.00 0.00 -8.00, Grounded
+   104    1.733s  line 56  press ReleaseMouse                 player at -108.00 0.00 -8.00, Grounded
+   105    1.750s  line 57  press ReleaseMouse                 player at -108.00 0.00 -8.00, Grounded
+   106    1.767s  line 58  wait 0.2                           player at -108.00 0.00 -8.00, Grounded
+   118    1.967s  line 59  PASS game.Paused == false          player at -108.00 0.00 -8.00, Grounded
+   118    1.967s  line 61  PASS juice.Shakes == 0             player at -108.00 0.00 -8.00, Grounded
+   118    1.967s  line 62  press fire                         player at -108.00 0.00 -8.00, Grounded
+   119    1.983s  line 63  wait 0.05                          player at -108.00 0.00 -8.00, Grounded
+   122    2.033s  line 64  PASS event.fired == 1              player at -108.00 0.00 -8.00, Grounded
+   122    2.033s  line 65  PASS juice.Shakes == 0             player at -108.00 0.00 -8.00, Grounded
+   122    2.033s  line 67  set ScreenShake 0 -> 1             player at -108.00 0.00 -8.00, Grounded
+   122    2.033s  line 68  wait 0.4                           player at -108.00 0.00 -8.00, Grounded
+   146    2.433s  line 69  press fire                         player at -108.00 0.00 -8.00, Grounded
+   147    2.450s  line 70  wait 0.05                          player at -108.00 0.00 -8.00, Grounded
+   150    2.500s  line 71  PASS event.fired == 2              player at -108.00 0.00 -8.00, Grounded
+   150    2.500s  line 72  PASS juice.Shakes == 1             player at -108.00 0.00 -8.00, Grounded
+   150    2.500s  line 73  release all                        player at -108.00 0.00 -8.00, Grounded
+
+Expectations: 13 passed, 0 failed.
+Done.

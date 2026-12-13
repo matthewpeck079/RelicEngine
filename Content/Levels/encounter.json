@@ -1,0 +1,22 @@
+// Relic Engine level file: a yard with an encounter, for Art/scenarios/encounter.txt.
+// Two Rushers (group "yard") stand idle until the player walks into the zone with "encounter": "yard"; the last one
+// down logs "encounter_clear" and sets the flag "yard_clear", which unlocks the Exit gate behind the spawn
+// (Art/scenarios/encounter_gate.txt). guardPerception is on for this level only: the far sentry starts unaware.
+{
+  "name": "Encounter",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "guardPerception": true,
+  "boxes": [
+    {"position": [0, -0.5, -15], "size": [40, 1, 90], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [0, 1, 6], "size": [20, 2, 1], "color": "#D04040", "tag": "yard-gate", "solid": false, "hidden": true, "encounter": "yard"},
+    {"position": [0, 1.2, -6], "size": [1.2, 2.4, 0.1], "color": "#5A4232", "tag": "Exit", "use": "open the gate", "swing": 90, "hinge": "min", "needs": "yard_clear", "lockedSay": "Not with them still out there."}
+  ],
+  "guards": [
+    {"position": [-2, 0, 14], "type": "Rusher", "group": "yard"},
+    {"position": [2, 0, 14], "type": "Rusher", "group": "yard"},
+    {"position": [0, 0, -45], "type": "Mercenary"}
+  ]
+}

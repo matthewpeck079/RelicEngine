@@ -1,0 +1,63 @@
+# Cheap faked effects, second batch (matthew's "anything else that can be faked cheaply"): fake rooms behind the windows
+# of buildings you can't enter (ModelShading interiorRoom: the city kit's id 10 window cards), sun glinting off broken
+# glass in the street and a few wet patches on the asphalt (ModelShading glints, puddleAt), and soft dust clouds
+# drifting low along the street (Haze.cs StreetDust). Each spot off, then on.
+level prologue.json
+set PostInTests true
+wait 1
+at 14 2 86
+face -1 -0.75
+waitfor Grounded 2
+expect player.State == Grounded
+camera 0 -0.2 5
+wait 1.5
+set WindowRooms 0
+set Glints 0
+set Puddles 0
+set StreetDust 0
+wait 0.05
+shot street_off
+set WindowRooms 1
+set Glints 1
+set Puddles 1
+set StreetDust 1
+wait 2
+shot street_on
+at 3 1.2 30
+face 0 1
+waitfor Grounded 2
+camera 0 0.1 4
+wait 1
+set WindowRooms 0
+set Glints 0
+set Puddles 0
+set StreetDust 0
+wait 0.05
+shot trees_off
+set WindowRooms 1
+set Glints 1
+set Puddles 1
+set StreetDust 1
+wait 1
+shot trees_on
+camera 180 0.45 3
+wait 0.5
+set Glints 0
+set Puddles 0
+wait 0.05
+shot ground_off
+set Glints 1
+set Puddles 1
+wait 0.05
+shot ground_on
+at 2 1.2 26
+face -1 0
+waitfor Grounded 2
+camera 0 -0.35 4
+wait 1
+set WindowRooms 0
+wait 0.05
+shot windows_off
+set WindowRooms 1
+wait 0.05
+shot windows_on

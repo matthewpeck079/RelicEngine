@@ -1,0 +1,20 @@
+// Relic Engine level file: a yard fight with a reinforcement wave, for Art/scenarios/encounter_wave.txt.
+// Two Rushers (group "yard") wake when the player walks into the zone; a third yard guard has "wakeWhen": "yard:1",
+// so the zone leaves it idle and it joins once only one of the first two is still standing ("more are coming").
+// It shares the group, so "encounter_clear" waits for it too.
+{
+  "name": "Encounter wave",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "boxes": [
+    {"position": [0, -0.5, -15], "size": [40, 1, 90], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [0, 1, 6], "size": [20, 2, 1], "color": "#D04040", "tag": "yard-gate", "solid": false, "hidden": true, "encounter": "yard"}
+  ],
+  "guards": [
+    {"position": [-2, 0, 14], "type": "Rusher", "group": "yard"},
+    {"position": [2, 0, 14], "type": "Rusher", "group": "yard"},
+    {"position": [0, 0, 24], "type": "Mercenary", "group": "yard", "wakeWhen": "yard:1"}
+  ]
+}

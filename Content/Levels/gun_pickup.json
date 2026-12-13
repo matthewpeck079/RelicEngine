@@ -1,0 +1,16 @@
+// Relic Engine level file: a flat yard with one gun to find (Game/GunPickup.cs), for Art/scenarios/gun_pickup.txt.
+// The gun pickup holds back the rifle: the level starts with the pistol only.
+{
+  "name": "Gun Pickup",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "boxes": [
+    {"position": [0, -0.5, 0], "size": [40, 1, 40], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [6, 1.5, 5], "size": [2, 3, 2], "color": "#E0C040", "tag": "CP_Yard", "hidden": true, "solid": false, "checkpoint": true},
+    {"position": [0, 1.5, -10], "size": [2, 3, 2], "color": "#E0C040", "tag": "Pit", "hidden": true, "solid": false, "kill": true}
+  ],
+  "ammoPickups": [[-6, 0, 0]],
+  "gunPickups": [[6, 0, 0]]
+}

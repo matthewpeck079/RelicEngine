@@ -22,6 +22,8 @@ namespace RelicEngine.Game;
 ///   groundcover radius = patch size, count = number of fallen leaves
 ///   pebbles   radius = patch size, count = number of stones
 ///   glyphs    size (thinnest axis = the wall it's on), seed; a carved relief panel; "color" = stone
+///   poster    size (thinnest axis = the wall it's on), seed picks the design; an old poster pasted up (Posters.cs)
+///   graffiti  size likewise, seed picks the tag, "color" = the paint; a faded sprayed tag (Posters.cs)
 ///   flow      size = the stream surface area (it flows toward +x); moving streaks on the water
 ///   model     model = a Blender model name, size = the box it fills, position = base center;
 ///             optional "surface" (rock, stone, bark...) for a photo texture;
@@ -157,6 +159,7 @@ public sealed class DecorRenderer
         => d.Shape.Equals("lightshaft", StringComparison.OrdinalIgnoreCase)
            || d.Shape.Equals("waterfall", StringComparison.OrdinalIgnoreCase)
            || d.Shape.Equals("flow", StringComparison.OrdinalIgnoreCase)
+           || Posters.IsGraffiti(d)
            || IsGlassModel(d);
 
     /// <summary>A model with a see-through colour (#RRGGBBAA): its parts are glass, stains... (their own vertex alpha).</summary>
@@ -165,6 +168,10 @@ public sealed class DecorRenderer
 
     WorldLighting? lighting;
 
+    /// <summary>Scenery something else draws for now (Interactables: pillows being carried); left out here and of the
+    /// cached shadows (GameScene's staticVersion counts it).</summary>
+    public static readonly HashSet<DecorData> Hidden = new();
+
     /// <summary>Solid scenery. Call before entities draw (with the level's lighting, so ground patches get the ground texture).</summary>
     /// slice/slices: draw only every slices-th item starting at slice (a cached shadow map is rebuilt over several frames).
     public void Draw(Camera3D camera, float maxDistance = float.MaxValue, WorldLighting? lighting = null, int slice = 0, int slices = 1)
@@ -172,7 +179,7 @@ public sealed class DecorRenderer
         this.lighting = lighting;
         int i = 0;
         foreach (var d in items)
-            if (i++ % slices == slice && !IsTransparent(d) && InView(d, camera, maxDistance)) DrawItem(d, camera);
+            if (i++ % slices == slice && !IsTransparent(d) && !Hidden.Contains(d) && InView(d, camera, maxDistance)) DrawItem(d, camera);
         lighting?.SetSurface(Surface.None);
         this.lighting = null;
     }
@@ -295,6 +302,14 @@ public sealed class DecorRenderer
 
             case "glyphs":
                 NatureRenderer.DrawGlyphs(pos, LevelLoader.ToVector3(d.Size), color, d.Seed ?? NatureRenderer.SeedFrom(pos));
+                break;
+
+            case "poster":
+                if (lighting != null) Posters.DrawPoster(d);   // (not in the shadow pass: paper on a wall casts none)
+                break;
+
+            case "graffiti":
+                Posters.DrawGraffiti(d);
                 break;
 
             case "flow":

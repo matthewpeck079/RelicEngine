@@ -1,0 +1,24 @@
+Scenario death_camera_shot.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   set PlayerRegenDelay 4 -> 999      player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -71 0.05 0                      player at -71.00 0.05 0.00, Airborne
+    32    0.533s  line 7   face 1 0                           player at -71.00 0.05 0.00, Airborne
+    32    0.533s  line 8   camera 0 0.3 5                     player at -71.00 0.05 0.00, Airborne
+    52    0.867s  line 9   camera free                        player at -71.00 0.00 0.00, Grounded
+    52    0.867s  line 10  wait 0.1                           player at -71.00 0.00 0.00, Grounded
+    58    0.967s  line 11  PASS camera.Distance ~ 5           player at -71.00 0.00 0.00, Grounded
+  2029   33.817s  line 12  PASS waituntil player.IsDead == true: 1971 frames player at -71.00 0.00 0.00, Grounded
+  2029   33.817s  line 13  PASS player.DeathLinger == 0       player at -71.00 0.00 0.00, Grounded
+  2029   33.817s  line 14  shot shot_dead                     player at -71.00 0.00 0.00, Grounded
+  2029   33.817s  line 15  wait 0.4                           player at -71.00 0.00 0.00, Grounded
+  2053   34.217s  line 16  PASS camera.Distance < 4.4         player at -71.00 0.00 0.00, Grounded
+  2053   34.217s  line 17  wait 1.2                           player at -71.00 0.00 0.00, Grounded
+  2125   35.417s  line 18  PASS camera.Distance < 3.2         player at -71.00 0.00 0.00, Grounded
+  2125   35.417s  line 19  PASS camera.Distance > 2.6         player at -71.00 0.00 0.00, Grounded
+  2125   35.417s  line 20  PASS camera.Pitch > 0.6            player at -71.00 0.00 0.00, Grounded
+  2125   35.417s  line 21  shot pushed_in                     player at -71.00 0.00 0.00, Grounded
+  2125   35.417s  line 22  events death_camera_shot: 101 (41 aim, 40 shot, 16 hurt, 2 state, 1 died, 1 log) player at -71.00 0.00 0.00, Grounded
+
+Expectations: 7 passed, 0 failed.
+Done.

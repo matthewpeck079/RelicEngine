@@ -1,0 +1,20 @@
+# Film take (mcp film): the north flat's rocket from the balcony next door.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+at -6.1 21.77 70.4
+face 0.35 1
+camera 0 -0.15 3
+wait 0.05
+record balcony every 3 full frames
+waituntil game.TestCrumbling.NorthRocket == blast 4
+wait 4.5
+stop

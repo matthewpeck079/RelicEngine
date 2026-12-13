@@ -32,6 +32,7 @@ a failed `expect`/`waituntil` is logged as `FAIL` and the script carries on, but
 | `look at x z` | turn toward a point | |
 | `look at x y z` | put the crosshair on a point | `hold aim` first. Logs how far off it ended. |
 | `mouse dx dy frames` | raw mouse delta every frame for that many frames | Mouse acceleration applies. |
+| `walkto x z [seconds]` | walk to a point as a player would: the view kept on it with the mouse, forward held (default 8 s) | Use after `camera free`. Read `walk.Reached`, `walk.Time`, `walk.StuckFrames` (under 0.5 m/s after setting off), `walk.WallFrames`, `walk.Slowest`, `walk.Mean` (example: `tight_spaces.txt`). |
 
 Movement is camera-relative. After `camera 0`, `forward` is the way the player faces; after `camera 90`,
 `forward` is toward the camera's look direction, i.e. the player's right.

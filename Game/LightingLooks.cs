@@ -29,8 +29,10 @@ public static class LightingLooks
         // The place at load (_scene.txt): ClockTime 16.6, Brightness 2.6, Atmosphere 0.34 blue-grey haze, no bloom or rays.
         ["Place"] = new("#C4D0E0", "#9AA5B7", "#FFF2D8", 0.8f, "#84868E", new[] { -0.93f, 0.36f, 0.25f },
                         26f, 176f, 1.1f, 1f, 1f, 0f, 0f, "#0C545C", "#2E8A8E"),
-        // The Prologue: low gold sun through smoke and dust, colour drained a little (ClockTime 17.3, tint 255/222/184).
-        ["Desert"] = new("#CC9661", "#B17647", "#FFA958", 0.89f, "#A0734B", new[] { -0.98f, 0.18f, 0.25f },
+        // The Prologue: morning, the sun low in the east (about 27 degrees up) through dust, so it falls in through Rook's
+        // balcony and windows as he wakes and lights the street; warm, colour drained a little. (Was the Roblox game's
+        // evening, ClockTime 17.3: sun (-0.98, 0.18, 0.25) in the west, behind the flats, so no sun ever reached them.)
+        ["Desert"] = new("#D2A57A", "#8FA2B8", "#FFC27E", 0.95f, "#9C8065", new[] { 0.8f, 0.45f, 0.3f },
                          21f, 143f, 1.1f, 0.92f, 1.22f, 0.32f, 0.32f, "#0C545C", "#2E8A8E"),
     };
 

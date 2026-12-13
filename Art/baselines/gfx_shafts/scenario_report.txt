@@ -1,0 +1,34 @@
+Scenario gfx_shafts.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+    92    1.533s  line 8   face 1 0                           player at 14.00 2.00 86.00, Airborne
+   113    1.883s  line 9   waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+   113    1.883s  line 10  camera 0 0.0 5                     player at 14.00 0.00 86.00, Grounded
+   133    2.217s  line 11  wait 2                             player at 14.00 0.00 86.00, Grounded
+   253    4.217s  line 12  set LightShafts 1 -> 0             player at 14.00 0.00 86.00, Grounded
+   253    4.217s  line 13  wait 0.1                           player at 14.00 0.00 86.00, Grounded
+   259    4.317s  line 14  shot desert_off                    player at 14.00 0.00 86.00, Grounded
+   259    4.317s  line 15  set LightShafts 0 -> 1             player at 14.00 0.00 86.00, Grounded
+   259    4.317s  line 16  wait 0.1                           player at 14.00 0.00 86.00, Grounded
+   265    4.417s  line 17  profile on                         player at 14.00 0.00 86.00, Grounded
+   265    4.417s  line 18  wait 1                             player at 14.00 0.00 86.00, Grounded
+   325    5.417s  line 19  profile off shafts_profile         player at 14.00 0.00 86.00, Grounded
+   325    5.417s  line 20  shot desert_on                     player at 14.00 0.00 86.00, Grounded
+   325    5.417s  line 21  at 6 1 30                          player at 6.00 1.00 30.00, Airborne
+   326    5.433s  line 22  face -1 0.3                        player at 6.00 1.12 30.00, Grounded
+   326    5.433s  line 23  waitfor Grounded: 0 frames         player at 6.00 1.12 30.00, Grounded
+   326    5.433s  line 24  camera 0 -0.35 4                   player at 6.00 1.12 30.00, Grounded
+   346    5.767s  line 25  wait 2                             player at 6.00 1.12 30.00, Grounded
+   466    7.767s  line 26  set LightShafts 1 -> 0             player at 6.00 1.12 30.00, Grounded
+   466    7.767s  line 27  wait 0.1                           player at 6.00 1.12 30.00, Grounded
+   472    7.867s  line 28  shot street_off                    player at 6.00 1.12 30.00, Grounded
+   472    7.867s  line 29  set LightShafts 0 -> 1             player at 6.00 1.12 30.00, Grounded
+   472    7.867s  line 30  wait 0.1                           player at 6.00 1.12 30.00, Grounded
+   478    7.967s  line 31  shot street_on                     player at 6.00 1.12 30.00, Grounded
+   478    7.967s  line 32  PASS settings.LightShafts ~ 1      player at 6.00 1.12 30.00, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

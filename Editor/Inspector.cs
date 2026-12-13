@@ -141,7 +141,7 @@ public sealed class Inspector
     static readonly string[] Shapes =
     {
         "box", "cylinder", "cone", "model", "bush", "fern", "grass", "groundcover", "pebbles", "rope", "liana",
-        "glyphs", "coffin", "waterfall", "flow", "lightshaft", "torch", "lantern", "light",
+        "glyphs", "poster", "graffiti", "coffin", "waterfall", "flow", "lightshaft", "torch", "lantern", "light",
     };
     static readonly string[] SurfaceChoices = { "(auto)", "none", "ground", "rock", "stone", "bark" };
     static readonly string[] AmbienceChoices = { "(none)", "jungle", "sea" };
@@ -162,6 +162,8 @@ public sealed class Inspector
         ["liana"] = new[] { "Points", "Radius", "Color" },
         ["lightshaft"] = new[] { "Points", "Radius", "Color" },
         ["glyphs"] = new[] { "Position", "Size", "Color", "Seed" },
+        ["poster"] = new[] { "Position", "Size", "Seed" },
+        ["graffiti"] = new[] { "Position", "Size", "Color", "Seed" },
         ["coffin"] = new[] { "Position", "Size", "Color", "Seed", "Barnacles" },
         ["waterfall"] = new[] { "Position", "Size" },
         ["flow"] = new[] { "Position", "Size" },

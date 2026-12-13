@@ -1,0 +1,68 @@
+# The controls (Game/GameActions.cs): Q / E put the camera on the left / right shoulder, Ctrl crouches (the crouch
+# mocap, CrouchSpeed, a lower target), C takes cover behind anything flagged "cover" whatever its height, and nothing
+# hurts him in cover. Level: two 3 m walls, the left one flagged; a guard to the east with a clear shot (controls.json).
+level controls.json
+camera 0
+waituntil player.State == Grounded 2
+
+# The unflagged 3 m wall is too tall to be cover...
+at -8 0.05 2.2
+face 0 1
+camera 0
+wait 0.3
+press cover
+wait 0.6
+expect player.InCover == False
+
+# ...the flagged one is cover, and the guard's rounds don't hurt him there.
+at 0 0.05 2.2
+face 0 1
+camera 0
+wait 0.3
+press cover
+wait 0.6
+expect player.InCover == True
+shot flagged_cover
+waituntil event.covered >= 1 12
+expect player.Health == 100
+expect event.hurt == 0
+events controls_events
+press cover
+wait 0.4
+expect player.InCover == False
+
+# Q / E: the shoulder
+press shoulderleft
+wait 0.3
+expect camera.ShoulderSide == -1
+shot shoulder_left
+press shoulderright
+wait 0.3
+expect camera.ShoulderSide == 1
+shot shoulder_right
+
+# Ctrl: crouch, walk crouched, and Shift stands him up
+at -4 0.05 -4
+face 0 1
+camera 0
+wait 0.3
+press crouch
+wait 0.6
+expect player.Crouched == True
+shot crouch_idle
+hold forward
+wait 1.2
+expect player.Crouched == True
+expect player.Velocity.Z < 1.4
+shot crouch_walk
+hold run
+wait 0.3
+release all
+expect player.Crouched == False
+press crouch
+wait 0.2
+expect player.Crouched == True
+press crouch
+wait 0.2
+expect player.Crouched == False
+

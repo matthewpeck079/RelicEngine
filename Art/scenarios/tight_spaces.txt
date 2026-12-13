@@ -1,0 +1,99 @@
+# Walking through tight spaces in Rook's flat (prologue.json): the bedroom door at an angle, into the bedroom past the
+# nightstand, back out, down the hall and out the front door, along the corridor, then across the living room between the
+# sofa and the coffee table, round the dining table and out onto the narrow balcony. Each leg is a walkto (the view kept
+# on the point, forward held, as a player does): walk.StuckFrames counts frames he was held under 0.5 m/s.
+# The fix: GameSettings.WallSlide and CornerNudge (Player.SlideAlongWalls); with WallSlide false 11 of these 16 walks never arrive.
+level prologue.json
+wait 1
+at -9.75 21.77 68.8
+face -1 0
+camera 0 0.25 3
+camera free
+waituntil player.State == Grounded 2
+record tight every 12
+# the bedroom door (1.1 m) from the middle of the room, coming at it at an angle
+walkto -13.65 66.3
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+press interact
+wait 1.2
+walkto -13.65 64.3
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -14.1 64.0
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+# back out and down the hall to the front door (1.3 m), then the corridor
+walkto -13.65 66.2
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -13.75 68.3
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -16.2 68.35
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -18.45 68.4
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -18.45 70.6
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+# back in, round to the sofa side of the living room, between the sofa and the coffee table (0.9 m), past an armchair
+walkto -16.2 68.4
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -12.1 66.3
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -11.9 63.6
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -8.2 63.65
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+# round the dining table to the balcony door, onto the narrow balcony (0.9 m) and along it
+walkto -7.6 66.0
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -7.4 69.5
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -6.0 69.0
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+walkto -6.0 70.8
+expect walk.Reached == true
+expect walk.StuckFrames < 12
+# head-on into the party wall: he stops and stands (no walking on the spot), facing it
+walkto -7.6 68.8
+walkto -13.5 68.8
+expect walk.Reached == true
+walkto -13.5 70.0
+expect walk.Reached == true
+walkto -13.5 73.0 1.5
+expect player.Velocity.hlength < 0.05
+expect player.Position.Z ~ 71.59 0.03
+release all
+stop
+expect game.viewBlockedFrames == 0               # the view never went through a wall on the way round the flat...
+expect camera.distanceStepMax < 0.26             # ...and never jumped
+# The mouse left alone (what you see playing with the keys): into the bedroom by its door and back out.
+at -13.4 21.77 67.0
+face 0 -1
+camera 0 0.105 3.21
+camera free
+waituntil player.State == Grounded 2
+record bedroom_idle every 6 full
+hold forward
+wait 2.2
+release forward
+wait 0.6
+hold back
+wait 2.2
+release all
+wait 0.8
+stop
+expect player.Position.Z > 65.9                  # back out of the bedroom
+expect game.viewBlockedFrames == 0
+expect camera.distanceStepMax < 0.26

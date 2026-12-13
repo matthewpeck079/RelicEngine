@@ -1,0 +1,25 @@
+# The death screen can be skipped once the death has read (GameSettings.DeathSkipAfter 0.8 s): Enter or fire
+# restarts at once. Before that a press does nothing, and left alone it restarts after DeathRestartTime (2.5 s).
+level story_test.json
+wait 0.5
+# too soon: the press is ignored
+at -11 0.05 0
+waituntil player.IsDead == true 2
+wait 0.3
+press confirm
+wait 0.2
+expect player.IsDead == true
+# past the gate: one press and he's back
+wait 0.8
+shot retry_prompt
+press confirm
+wait 0.2
+expect player.IsDead == false
+# left alone it still restarts, sooner than it used to (4 s)
+at -11 0.05 0
+waituntil player.IsDead == true 2
+wait 2.0
+expect player.IsDead == true
+wait 0.8
+expect player.IsDead == false
+events death_skip

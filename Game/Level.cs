@@ -34,10 +34,13 @@ public sealed class LevelData
     public string? StartSubtitle { get; set; }               // a line of subtitle shown when the level starts
     public string? StartSubtitleId { get; set; }             // its stable id in lines.csv (voice script, translation): MCP lines_export
     public List<GuardData> Guards { get; set; } = new();     // enemies placed in the level: they stand their ground and shoot
+    public bool? GuardPerception { get; set; }               // guards start unaware and must see or hear you (empty = GameSettings.GuardPerception)
     public TileMapData? TileMap { get; set; }                // ground, hills, walls and holes drawn with the editor's Draw tool
     public List<float[]> AmmoPickups { get; set; } = new();  // ammo lying around: walk over it to pick it up
+    public List<float[]> GunPickups { get; set; } = new();   // guns to find: each holds back the last loadout gun until walked over
     public string? Ambience { get; set; }                    // living background: "jungle" (falling leaves, butterflies, birds, mist), "sea" (gulls); null = none
     public List<float[]> AmbienceOff { get; set; } = new();  // boxes [x0, y0, z0, x1, y1, z1] where it all stops: indoors, under the hill
+    public string? Music { get; set; }                       // the score: Content/Sounds/music_<music>_calm.wav and _combat.wav, crossfaded by how heated the fight is (GameAudio)
     public string? Look { get; set; }                        // a lighting preset (LightingLooks: "Jungle", "Desert", "OceanNight", "Place") over sky, lighting and water
     // Painted foliage (the editor's Foliage tool): per kind (FoliageTypes), a list of plants [x, y, z, size, yaw]
     public Dictionary<string, List<float[]>>? Foliage { get; set; }
@@ -63,11 +66,31 @@ public abstract class ThingData
     public bool Climbable { get; set; }                // (solid things) the player can grab its top edge and climb up
     public bool BlocksCamera { get; set; } = true;     // (solid things) the camera moves in front of it instead of through it
     public int? Turn { get; set; }                     // quarter turns (0-3) for models, rocks and trees; null = random
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Cover { get; set; }                    // (solid things) the player can take cover behind it, whatever its height (Game/PlayerCover.cs)
 
     // When the player touches it (or walks into it, for things that aren't solid):
     public string? Say { get; set; }                   // show this subtitle
     public float[]? LookAt { get; set; }               // a point worth seeing from in here: "Hold F to look" swings the camera to it
+    public float[]? Camera { get; set; }               // (zones) frame the view on purpose while he's in here: [distance m (CameraDistance is 3.2), focus height m (+ up / - down), resting pitch degrees] (Game/CameraZones.cs)
+    public string? CameraShot { get; set; }            // (zones) walking in the first time swings the view to this marker for CameraShotTime (a guard spotted, a door opening); he keeps control
     public string? SayId { get; set; }                 // its stable id in lines.csv (voice script, translation): MCP lines_export
+    // Pressed E at it (Game/Interactables.cs): near it and facing it, "Press E to <use>" comes up.
+    public string? Use { get; set; }                   // the prompt's words: "open the door", "look at the photo"
+    public string? UseSay { get; set; }                // pressing it shows this subtitle
+    public string? UseSayId { get; set; }              // its stable id in lines.csv
+    public string? Note { get; set; }                  // pressing it opens this page to read (a letter, a diary; \n starts a paragraph), the game frozen until closed
+    public float? Swing { get; set; }                  // (boxes) a door: pressing swings it open this many degrees about +y, and shut again; every box with its tag swings with it
+    public string? Hinge { get; set; }                 // (doors) "min" or "max": the end of its long side it turns on
+    public string? Toggles { get; set; }               // pressing switches this group on and off: boxes and lights with that toggledBy
+    public string? ToggledBy { get; set; }             // (boxes, lights) only shown / lit while this group is on (off at the start)
+    public string? Needs { get; set; }                 // pressing does nothing but say it's locked (and rattle) until a press somewhere has set this story flag
+    public string? Sets { get; set; }                  // pressing sets this story flag (a key picked up, a fuse box switched on)
+    public string? LockedSay { get; set; }             // what a locked press says (else "It's locked.")
+    public bool Hold { get; set; }                     // "Hold E to <use>": E held for Interactables.HoldTime, not pressed
+    public string? Carry { get; set; }                 // he picks up the decor with this tag and puts it back where the level has it (once; give it "sets")
+    public float[]? CarryFrom { get; set; }            // (carry) where it lies to begin with: centre x, floor y, centre z, yaw, tilt (degrees)
+    public float[]? CarryStands { get; set; }          // (carry) where he stands to pick it up and to put it down: x, z, x, z
     public bool Checkpoint { get; set; }               // dying restarts here
     public string? GoToLevel { get; set; }             // go to this level...
     public string? CutsceneText { get; set; }          // ...through a cutscene screen with this text (empty = straight there)
@@ -77,10 +100,14 @@ public abstract class ThingData
     public int? Order { get; set; }                    // (checkpoints) its number in the chapter: the save keeps the furthest one (Content/story.json)
     public string? Bark { get; set; }                  // play these lines from Content/story.json's barks (once), while you keep playing
     public string? Hint { get; set; }                  // show this control hint from Content/story.json's hints (once)
+    public string? Cutscene { get; set; }              // play this cutscene from Content/story.json mid-chapter (once a session)
     public bool EndChapter { get; set; }               // the chapter is finished: save, closing cutscene, next chapter
     public bool Kill { get; set; }                     // falling in here kills (a chasm, the sea): back to the last checkpoint
     public string? Event { get; set; }                 // start this scripted event (Crumbling.Events: "TempleRockfall"...)
-    public string? When { get; set; }                  // (events) only while "hanging" from a ledge or "standing" on the ground
+    public string? Encounter { get; set; }             // wake the guards with this group (they wait till then); the last one down logs "encounter_clear"
+    public string? When { get; set; }                  // (events) only while "hanging" from a ledge or "standing" on the ground;
+                                                       // (kill) "falling": marks a fall too far, and he dies when he hits the ground
+                                                       // (zones) "needs" waits until that story flag is set, "sets" sets one when it fires (StoryState.Flags, saved)
 
     // Crumbling (scripted climbing moments, Uncharted-style):
     public string? Crumble { get; set; }               // "after": falls just after the player leaves it (jumps off, climbs past)
@@ -91,7 +118,8 @@ public abstract class ThingData
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasBehavior => !string.IsNullOrWhiteSpace(Say) || Checkpoint || !string.IsNullOrWhiteSpace(GoToLevel)
                                || !string.IsNullOrWhiteSpace(Collapse) || !string.IsNullOrWhiteSpace(Bark) || !string.IsNullOrWhiteSpace(Hint)
-                               || EndChapter || Kill || !string.IsNullOrWhiteSpace(Event);
+                               || !string.IsNullOrWhiteSpace(Cutscene) || EndChapter || Kill || !string.IsNullOrWhiteSpace(Event) || !string.IsNullOrWhiteSpace(Encounter)
+                               || (!string.IsNullOrWhiteSpace(Sets) && string.IsNullOrEmpty(Use));   // a "use" thing sets it when pressed, not touched
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Crumbles => Crumble is "after" or "hold" || !string.IsNullOrWhiteSpace(Group);
@@ -227,6 +255,9 @@ public sealed class GuardData
 {
     public float[] Position { get; set; } = new float[3];
     public string Type { get; set; } = "Mercenary";
+    public string? Group { get; set; }   // an encounter group: it stands idle until a zone with "encounter": this group fires
+    public string? WakeWhen { get; set; }   // "<group>:<n>": a reinforcement, idle until that group has n or fewer standing
+    public string? Drops { get; set; }      // "ammo": leaves an ammo box (the Ammo point kind) where it falls; default nothing
 }
 
 /// <summary>
@@ -263,7 +294,7 @@ public sealed class DecorData : ThingData
     public string? Surface { get; set; }                       // "model" shape: photo texture, like boxes (default none)
     public bool? Flip { get; set; }                            // old files: turned 180° (Turn replaces this)
 
-    public static bool UsesSize(string shape) => shape is "box" or "coffin" or "glyphs" or "flow" or "waterfall" or "model";
+    public static bool UsesSize(string shape) => shape is "box" or "coffin" or "glyphs" or "poster" or "graffiti" or "flow" or "waterfall" or "model";
     public static bool UsesPoints(string shape) => shape is "rope" or "liana" or "lightshaft";
     public static bool UsesRadius(string shape) => shape is "cylinder" or "cone" or "bush" or "fern" or "grass" or "groundcover" or "pebbles"
                                                    or "torch" or "lantern" or "light";
@@ -418,7 +449,7 @@ public sealed class BoxData : ThingData
     public float[] Size { get; set; } = new float[] { 1f, 1f, 1f };
     public string Color { get; set; } = "#888888";
     public bool Hidden { get; set; }        // invisible (solid + hidden = invisible wall; neither = an event zone)
-    public string Style { get; set; } = "box"; // how it's drawn: "box", "rock" (mossy boulder), "tree" (trunk + canopy) or "ruin" (old stonework)
+    public string Style { get; set; } = "box"; // how it's drawn: "box", "rock" (mossy boulder), "tree" (trunk + canopy), "ruin" (old stonework) or "wall" (plain, shaded by the light alone)
     public string? Model { get; set; }      // a Blender model (Content/Models/<name>.glb) stretched to fill the box, e.g. "pillar"
     public string? Surface { get; set; }    // photo texture: "ground", "rock", "stone", "bark" or "none" (default comes from the style)
     public bool? Flip { get; set; }         // old files: model turned 180° (Turn replaces this)
@@ -426,6 +457,7 @@ public sealed class BoxData : ThingData
     public bool Dynamic { get; set; }       // a real physics object (Core/RigidBodies.cs): falls, tumbles, stacks, gets pushed and knocked
     public float? Mass { get; set; }        // kg, for a dynamic box (default: from its size: GameSettings.PropDensity)
     public string? PhysicsShape { get; set; } // a dynamic box's collision shape: "box" (default) or "sphere" (rolls: boulders, drums on their side)
+    public float[]? Tilt { get; set; }      // what an event leaves (Crumbling "X.After"): drawn turned round its middle, degrees about x, y, z (a hanging slab); never solid
 
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsDynamic => Dynamic;

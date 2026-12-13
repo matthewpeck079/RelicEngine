@@ -1,0 +1,17 @@
+// Relic Engine level file: a yard with a locked gate and its key (Game/Interactables.cs "needs"/"sets"),
+// for Art/scenarios/locked_door.txt.
+{
+  "name": "Locked Door",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "boxes": [
+    {"position": [0, -0.5, 0], "size": [40, 1, 40], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [-5.6, 1.5, 5], "size": [10, 3, 0.2], "color": "#9A8F80", "tag": "wall_left"},
+    {"position": [5.6, 1.5, 5], "size": [10, 3, 0.2], "color": "#9A8F80", "tag": "wall_right"},
+    {"position": [0, 1.2, 5], "size": [1.2, 2.4, 0.1], "color": "#5A4232", "tag": "Gate", "use": "open the gate", "swing": 90, "hinge": "min", "needs": "gate_key", "lockedSay": "Locked. There'll be a key somewhere."},
+    {"position": [3, 0.5, 2], "size": [0.6, 1, 0.6], "color": "#7A6A55", "tag": "crate"},
+    {"position": [3, 1.05, 2], "size": [0.12, 0.04, 0.06], "color": "#D8B048", "solid": false, "tag": "GateKey", "use": "pick up the key", "sets": "gate_key", "useSay": "The gate key."}
+  ]
+}

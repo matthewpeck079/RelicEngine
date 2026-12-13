@@ -1,0 +1,40 @@
+# The Prologue teaches its controls in place (Content/story.json hints, Game/Story.cs): Move where you start in the
+# flat (zone Hint_ProMove), Aim at the street strip, and Fire chained after Aim ("then"), once Aim is done. A hint
+# that comes while another is still up waits its turn instead of replacing it.
+level prologue.json
+wait 1
+expect game.TestStory.HintId == Move
+expect game.TestStory.HintDone == false
+shot move_hint
+# Out on the street with Move still untaught: the strip's Aim hint waits behind it.
+at 1.5 0.95 72
+face 0 -1
+camera 0
+wait 0.5
+at 1.5 0.95 65.5
+wait 0.3
+expect event.woke == 3
+expect game.TestStory.HintId == Move
+expect event.hint == 1
+# Moving teaches Move; Aim follows as it fades.
+hold forward
+wait 0.3
+release all
+waituntil game.TestStory.HintId == Aim 2
+expect event.hint == 2
+expect game.TestStory.HintDone == false
+shot aim_hint
+# Aim: done; Fire comes next.
+wait 1.2
+hold aim
+waituntil game.TestStory.HintId == Fire 2
+expect event.hint == 3
+wait 0.5
+shot fire_hint
+wait 0.7
+press fire
+wait 0.2
+release all
+expect game.TestStory.HintDone == true
+wait 1
+expect game.TestStory.Hint.Length == 0

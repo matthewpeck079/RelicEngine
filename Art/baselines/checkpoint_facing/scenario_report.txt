@@ -1,0 +1,20 @@
+Scenario checkpoint_facing.txt
+
+    31    0.517s  line 4   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   face 0 -1                          player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 7   at 5.5 0.05 13.5                   player at 5.50 0.05 13.50, Airborne
+    62    1.033s  line 8   wait 0.3                           player at 5.50 0.05 13.50, Airborne
+    80    1.333s  line 9   PASS player.Facing.Z ~ -1          player at 5.50 0.00 13.50, Grounded
+    80    1.333s  line 10  face 1 0                           player at 5.50 0.00 13.50, Grounded
+    80    1.333s  line 11  at -11 0.05 0                      player at -11.00 0.05 0.00, Airborne
+    81    1.350s  line 12  PASS waituntil player.IsDead == true: 0 frames player at -11.00 0.05 0.00, Airborne
+   233    3.883s  line 13  PASS waituntil player.IsDead == false: 152 frames player at 5.50 0.00 13.50, Grounded
+   233    3.883s  line 14  wait 0.1                           player at 5.50 0.00 13.50, Grounded
+   239    3.983s  line 15  PASS player.Position.Z ~ 13.5      player at 5.50 0.00 13.50, Grounded
+   239    3.983s  line 16  PASS player.Facing.Z ~ -1          player at 5.50 0.00 13.50, Grounded
+   239    3.983s  line 17  PASS camera.Yaw ~ 0                player at 5.50 0.00 13.50, Grounded
+   239    3.983s  line 18  shot restarted_facing_on           player at 5.50 0.00 13.50, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

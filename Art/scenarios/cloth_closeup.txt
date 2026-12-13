@@ -1,0 +1,32 @@
+# Rook's shirt and jeans as cloth up close (Art/build_roblox_body.py cloth_details; ModelShading applyCloth): the
+# shirt's collar, placket and buttons, sleeve and bottom hems, cotton weave; the jeans' waistband, belt loops, fly,
+# pockets, stitching, hems stacked over the boots, denim twill and faded knees. Front, side, back and walking.
+level test_level.json
+set PostInTests true
+at -20 0.05 8
+face -1 0
+waituntil player.State == Grounded 2
+wait 0.5
+expect player.full.clip == idle
+camera 180 0.05 1.5
+shot front
+camera 180 0.05 0.9
+shot chest
+camera 180 0.1 1.3 hands
+shot jeans_front
+camera 90 0 1.5
+shot side
+camera 0 0.05 1.5
+shot back
+camera 0 0.1 1.3 hands
+shot jeans_back
+camera 320 0.35 1.5 hands
+shot hems
+camera free
+camera 90 0 2.2
+record walk every 6
+hold forward
+wait 1.2
+release all
+stop
+expect player.Position.Z > 12

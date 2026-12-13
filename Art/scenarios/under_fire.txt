@@ -1,0 +1,20 @@
+# Under fire: an enemy round that misses but passes close darkens the screen's edges and flinches the view
+# (Juice.NearMiss), so being shot at reads even when nothing hits. It fades over SuppressTime.
+level test_level.json
+set EnemyMaxShooters 1
+at -64 0.05 0
+face -1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+wait 2
+expect juice.SuppressLeft == 0
+expect juice.NearMisses == 0
+# Stand in the open: guards fire, and the misses whiz past close.
+at -80 0.05 0
+waituntil juice.NearMisses >= 1 15
+expect juice.SuppressLeft > 0
+shot near_miss
+# Back behind the baffle: no more shots, and the edge fades away.
+at -64 0.05 0
+wait 1.5
+expect juice.SuppressLeft == 0

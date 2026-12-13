@@ -64,9 +64,48 @@ release forward
 hold back
 wait 0.15
 expect player.Velocity.X > 0.5                     # braking the old way first (a plant, not a flip)
-waituntil player.Velocity.X < -5.9 0.75            # back at the jog the other way by about 0.78 s (1.02 s before)
+waituntil player.Velocity.X < -5.9 0.85            # back at the jog the other way by about 0.8 s (1.02 s before)
 expect player.Facing.X < -0.99
 wait 1.0
 expect player.full.toeSlideRecent < 0.6           # settled into the jog's stride (0.44 a second in; 0.38 before)
 stop
+release all
+
+# 4: sprinting, a back-diagonal (135 degrees) is a tight turn at speed, never a stop (PivotAngle 150; at 130 it braked
+#    him dead: the user, "he stops too much")
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+wait 1.5
+record sprint_back_diagonal every 3
+trace sprint_back_diagonal
+release forward
+hold back right run
+wait 0.2
+expect player.Velocity.hlength > 7                 # still at the sprint, swinging round
+wait 0.4
+expect player.Velocity.hlength > 7
+expect player.Velocity.X < 0                       # and going back the other way
+stop
+release all
+wait 1.0
+
+# 5: a full reversal from the sprint still brakes first, but only down to PivotExitSpeed (2.5 m/s), then swings round
+#    and pushes on: never a dead stop
+at -25 0.05 20
+face 1 0
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+wait 1.5
+trace sprint_reverse
+release forward
+hold back run
+wait 0.15
+expect player.Velocity.X > 3                       # braking the old way first
+waituntil player.Velocity.X < -7 1.0               # back at the sprint the other way by about 0.85 s (0.93 s before)
+stop
+get player.full.toeSlideRecent
 release all

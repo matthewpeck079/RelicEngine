@@ -32,9 +32,15 @@ public static class GameActions
     public const string Look = "Look";
     public const string Confirm = "Confirm";   // menus (the launcher): pick the focused item
     public const string Cover = "Cover";               // on the ground (C also drops from a hang)
-    public const string WalkToggle = "WalkToggle";     // on the ground (Ctrl also drops from a hang)
-    public const string SwapShoulder = "SwapShoulder";
+    public const string WalkToggle = "WalkToggle";     // a careful walk, on and off
+    public const string Crouch = "Crouch";             // on the ground (Ctrl also drops from a hang)
+    public const string SwapShoulder = "SwapShoulder"; // scenarios: flips the camera's shoulder
+    public const string ShoulderLeft = "ShoulderLeft";
+    public const string ShoulderRight = "ShoulderRight";
 
+    // The layout: W A S D move, Shift run, Space jump, mouse aim / fire, R reload, 1 2 / Tab weapons, G grenade,
+    // Q / E camera shoulder, F use, V look, C cover (and let go of a ledge), Ctrl crouch, Caps Lock walk.
+    // Prompts take their key from here (Input.KeyName), so rebinding one changes what the HUD says too.
     public static void RegisterDefaultBindings()
     {
         Input.Bind(MoveForward, KeyboardKey.W, KeyboardKey.Up);
@@ -50,7 +56,7 @@ public static class GameActions
         Input.Bind(Reload, KeyboardKey.R);
         Input.Bind(Weapon1, KeyboardKey.One);
         Input.Bind(Weapon2, KeyboardKey.Two);
-        Input.Bind(NextWeapon, KeyboardKey.Q);
+        Input.Bind(NextWeapon, KeyboardKey.Tab);   // (the mouse wheel zooms the camera)
         Input.Bind(Grenade, KeyboardKey.G);   // (the Roblox game also had L1; Input has no gamepad yet)
         Input.Bind(ReleaseMouse, KeyboardKey.Escape);
         Input.Bind(ToggleDebug, KeyboardKey.F1);
@@ -59,11 +65,14 @@ public static class GameActions
         Input.Bind(ReloadLevel, KeyboardKey.F5);
         Input.Bind(NextLevel, KeyboardKey.F6);
         Input.Bind(BackToEditor, KeyboardKey.F4);
-        Input.Bind(Interact, KeyboardKey.E);
-        Input.Bind(Look, KeyboardKey.F);
+        Input.Bind(Interact, KeyboardKey.F);
+        Input.Bind(Look, KeyboardKey.V);
         Input.Bind(Confirm, KeyboardKey.Enter, KeyboardKey.KpEnter, KeyboardKey.Space);
         Input.Bind(Cover, KeyboardKey.C);
-        Input.Bind(WalkToggle, KeyboardKey.LeftControl);
-        Input.Bind(SwapShoulder, KeyboardKey.X);
+        Input.Bind(Crouch, KeyboardKey.LeftControl);
+        Input.Bind(WalkToggle, KeyboardKey.CapsLock);
+        Input.Bind(SwapShoulder);
+        Input.Bind(ShoulderLeft, KeyboardKey.Q);
+        Input.Bind(ShoulderRight, KeyboardKey.E);
     }
 }

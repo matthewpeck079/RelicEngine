@@ -1,0 +1,58 @@
+Scenario floors_compare.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -8.0 21.77 80.6                 player at -8.00 21.77 80.60, Airborne
+    92    1.533s  line 8   face 0 -1                          player at -8.00 21.77 80.60, Airborne
+    92    1.533s  line 9   camera 0 0.12 3.5                  player at -8.00 21.77 80.60, Airborne
+   112    1.867s  line 10  wait 0.4                           player at -8.00 21.75 80.60, Grounded
+   136    2.267s  line 11  shot top_1_living                  player at -8.00 21.75 80.60, Grounded
+   136    2.267s  line 12  at -14.3 21.77 74.2                player at -14.30 21.77 74.20, Airborne
+   137    2.283s  line 13  face 1 0.6                         player at -14.30 21.77 74.20, Airborne
+   137    2.283s  line 14  camera 0 0.12 3.5                  player at -14.30 21.77 74.20, Airborne
+   157    2.617s  line 15  wait 0.4                           player at -14.30 21.75 74.20, Grounded
+   181    3.017s  line 16  shot top_2_hall                    player at -14.30 21.75 74.20, Grounded
+   181    3.017s  line 17  at -15.6 21.77 79.4                player at -15.60 21.77 79.40, Airborne
+   182    3.033s  line 18  face 0 1                           player at -15.60 23.44 79.40, Grounded
+   182    3.033s  line 19  camera 0 0.12 3                    player at -15.60 23.44 79.40, Grounded
+   202    3.367s  line 20  wait 0.4                           player at -15.60 23.44 79.40, Grounded
+   226    3.767s  line 21  shot top_3_bedroom                 player at -15.60 23.44 79.40, Grounded
+   226    3.767s  line 22  at -18.4 21.77 64.2                player at -18.40 21.77 64.20, Airborne
+   227    3.783s  line 23  face 0 1                           player at -18.40 21.77 64.20, Airborne
+   227    3.783s  line 24  camera 0 0.12 3                    player at -18.40 21.77 64.20, Airborne
+   247    4.117s  line 25  wait 0.4                           player at -18.40 21.75 64.20, Grounded
+   271    4.517s  line 26  shot top_4_corridor                player at -18.40 21.75 64.20, Grounded
+   271    4.517s  line 27  at -9.6 21.77 66.0                 player at -9.60 21.77 66.00, Airborne
+   272    4.533s  line 28  face 0 -1                          player at -9.60 21.77 66.00, Airborne
+   272    4.533s  line 29  camera 0 0.12 3.5                  player at -9.60 21.77 66.00, Airborne
+   292    4.867s  line 30  wait 0.4                           player at -9.60 21.75 66.00, Grounded
+   316    5.267s  line 31  shot top_5_rooks_flat              player at -9.60 21.75 66.00, Grounded
+   316    5.267s  line 32  PASS game.TestCrumbling.NorthRocket == none player at -9.60 21.75 66.00, Grounded
+   316    5.267s  line 33  at -8.0 9.17 80.6                  player at -8.00 9.17 80.60, Airborne
+   317    5.283s  line 34  face 0 -1                          player at -8.00 9.17 80.60, Airborne
+   317    5.283s  line 35  camera 0 0.12 3.5                  player at -8.00 9.17 80.60, Airborne
+   337    5.617s  line 36  wait 0.4                           player at -8.00 9.15 80.60, Grounded
+   361    6.017s  line 37  shot bottom_1_living               player at -8.00 9.15 80.60, Grounded
+   361    6.017s  line 38  at -14.3 9.17 74.2                 player at -14.30 9.17 74.20, Airborne
+   362    6.033s  line 39  face 1 0.6                         player at -14.30 9.17 74.20, Airborne
+   362    6.033s  line 40  camera 0 0.12 3.5                  player at -14.30 9.17 74.20, Airborne
+   382    6.367s  line 41  wait 0.4                           player at -14.30 9.15 74.20, Grounded
+   406    6.767s  line 42  shot bottom_2_hall                 player at -14.30 9.15 74.20, Grounded
+   406    6.767s  line 43  at -15.6 9.17 79.4                 player at -15.60 9.17 79.40, Airborne
+   407    6.783s  line 44  face 0 1                           player at -15.60 10.84 79.40, Grounded
+   407    6.783s  line 45  camera 0 0.12 3                    player at -15.60 10.84 79.40, Grounded
+   427    7.117s  line 46  wait 0.4                           player at -15.60 10.84 79.40, Grounded
+   451    7.517s  line 47  shot bottom_3_bedroom              player at -15.60 10.84 79.40, Grounded
+   451    7.517s  line 48  at -18.4 9.17 64.2                 player at -18.40 9.17 64.20, Airborne
+   452    7.533s  line 49  face 0 1                           player at -18.40 9.17 64.20, Airborne
+   452    7.533s  line 50  camera 0 0.12 3                    player at -18.40 9.17 64.20, Airborne
+   472    7.867s  line 51  wait 0.4                           player at -18.40 9.15 64.20, Grounded
+   496    8.267s  line 52  shot bottom_4_corridor             player at -18.40 9.15 64.20, Grounded
+   496    8.267s  line 53  at -9.6 9.17 66.0                  player at -9.60 9.17 66.00, Airborne
+   497    8.283s  line 54  face 0 -1                          player at -9.60 9.17 66.00, Airborne
+   497    8.283s  line 55  camera 0 0.12 3.5                  player at -9.60 9.17 66.00, Airborne
+   517    8.617s  line 56  wait 0.4                           player at -9.60 9.15 66.00, Grounded
+   541    9.017s  line 57  shot bottom_5_rooks_flat           player at -9.60 9.15 66.00, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

@@ -53,9 +53,13 @@ public static class PointKinds
             new Vector3(-0.3f, -0.15f, -0.3f), new Vector3(0.3f, 0.45f, 0.3f), IsTreasure: true,
             (p, s) => new TreasureGlint(p, s.Player, s.OnTreasure)),
         new("Ammo", "Ammo", "ammo", nameof(LevelData.AmmoPickups), "Walk over it to pick up ammo",
-            () => $"Walking over it gives every weapon {GameSettings.AmmoPickupAmount} rounds.", 0x9AAF5C, 0f,
+            () => $"Walking over it gives every weapon {GameSettings.AmmoPickupAmount} magazine(s), up to what it can carry; with every gun full it stays.", 0x9AAF5C, 0f,
             new Vector3(-0.3f, 0f, -0.2f), new Vector3(0.3f, 0.35f, 0.2f), IsTreasure: false,
             (p, s) => new AmmoPickup(p, s.Player, s.Shooting!)),
+        new("Gun", "Gun", "gun", nameof(LevelData.GunPickups), "A gun to find; the level starts without it",
+            () => "The level starts without the last gun of the loadout (the rifle); walking over this gives it, with its ammo, in hand. The pistol is always carried.", 0x6E7C8C, 0f,
+            new Vector3(-0.5f, 0f, -0.15f), new Vector3(0.6f, 0.2f, 0.15f), IsTreasure: false,
+            (p, s) => new GunPickup(p, s.Player, s.Shooting!)),
     };
 
     public static PointKind? Find(string id) => All.FirstOrDefault(k => k.Id == id);

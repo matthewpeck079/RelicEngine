@@ -1,0 +1,36 @@
+Frames: 60. Average frame 5.14 ms (194 fps), worst 5.68 ms. Budget: 16.7 ms for 60 fps, 33.3 for 30.
+Garbage collector: allocates 58.4 KB a frame on average (worst 64 KB); stopped the game 0.0 ms in all (worst frame 0.0 ms); collections gen0 0, gen1 0, gen2 0.
+
+part (ms a frame, CPU)                     average     worst   share
+frame: draw                                  5.031      5.57     98%
+draw: before the world (shadow map...)       1.820      2.10     35%
+shadow: near cascade                         0.966      1.16     19%
+shadow: player                               0.821      0.84     16%
+draw: Enemy                                  0.691      0.71     13%
+shadow: near extras                          0.435      0.46      8%
+draw: WadeNpc                                0.432      0.44      8%
+draw: Player                                 0.416      0.49      8%
+draw: decor (trees, plants, props)           0.303      0.38      6%
+draw: level boxes and models                 0.296      0.49      6%
+frame: update                                0.041      0.13      1%
+frame: present (waits for the GPU)           0.036      0.04      1%
+frame: physics steps                         0.035      0.05      1%
+draw: after the world (post-process...)      0.026      0.03      1%
+draw: Interactables                          0.025      0.03      0%
+draw: see-through things                     0.023      0.03      0%
+physics: Crumbling                           0.014      0.02      0%
+update: Enemy                                0.014      0.02      0%
+draw: ShotEffects                            0.012      0.01      0%
+physics: Player                              0.010      0.01      0%
+update: Player                               0.007      0.01      0%
+physics: StoryDirector                       0.005      0.01      0%
+
+Worst frames (frame, ms, what took longest in it, and the GC's pause in it):
+     390    5.68 ms   draw: before the world (shadow map...) 1.9
+     378    5.54 ms   draw: before the world (shadow map...) 1.8
+     360    5.37 ms   draw: before the world (shadow map...) 2.0
+     374    5.36 ms   draw: before the world (shadow map...) 2.0
+     375    5.35 ms   draw: before the world (shadow map...) 1.8
+     370    5.34 ms   draw: before the world (shadow map...) 2.1
+     384    5.31 ms   draw: before the world (shadow map...) 1.8
+     366    5.28 ms   draw: before the world (shadow map...) 1.9

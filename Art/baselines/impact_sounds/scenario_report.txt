@@ -1,0 +1,35 @@
+Scenario impact_sounds.txt
+
+    31    0.517s  line 4   level impact_sounds.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 7   hold aim                           player at 0.00 0.00 0.00, Grounded
+    52    0.867s  line 9   at -6 0.05 0                       player at -6.00 0.05 0.00, Airborne
+    53    0.883s  line 10  face 0 1                           player at -6.00 0.05 0.00, Airborne
+    53    0.883s  line 11  camera 0                           player at -6.00 0.05 0.00, Airborne
+    73    1.217s  line 12  wait 0.5                           player at -6.00 0.00 0.00, Grounded
+   103    1.717s  line 13  press fire                         player at -6.00 0.00 0.00, Grounded
+   104    1.733s  line 14  wait 0.3                           player at -6.00 0.00 0.00, Grounded
+   122    2.033s  line 15  PASS sound.impact_wood == 1        player at -6.00 0.00 0.00, Grounded
+   122    2.033s  line 16  PASS sound.impact_stone == 0       player at -6.00 0.00 0.00, Grounded
+   122    2.033s  line 18  at 0 0.05 0                        player at 0.00 0.05 0.00, Airborne
+   123    2.050s  line 19  face 0 1                           player at 0.00 0.05 0.00, Airborne
+   123    2.050s  line 20  camera 0                           player at 0.00 0.05 0.00, Airborne
+   143    2.383s  line 21  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+   173    2.883s  line 22  press fire                         player at 0.00 0.00 0.00, Grounded
+   174    2.900s  line 23  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+   192    3.200s  line 24  PASS sound.impact_stone == 1       player at 0.00 0.00 0.00, Grounded
+   192    3.200s  line 25  shot stone_hit                     player at 0.00 0.00 0.00, Grounded
+   192    3.200s  line 27  at 6 0.05 0                        player at 6.00 0.05 0.00, Airborne
+   193    3.217s  line 28  face 0 1                           player at 6.00 0.05 0.00, Airborne
+   193    3.217s  line 29  camera 0                           player at 6.00 0.05 0.00, Airborne
+   213    3.550s  line 30  wait 0.5                           player at 6.00 0.00 0.00, Grounded
+   243    4.050s  line 31  press fire                         player at 6.00 0.00 0.00, Grounded
+   244    4.067s  line 32  wait 0.3                           player at 6.00 0.00 0.00, Grounded
+   262    4.367s  line 33  PASS sound.impact_metal == 1       player at 6.00 0.00 0.00, Grounded
+   262    4.367s  line 34  PASS sound.impact_wood == 1        player at 6.00 0.00 0.00, Grounded
+   262    4.367s  line 35  release aim                        player at 6.00 0.00 0.00, Grounded
+   262    4.367s  line 36  events impact_sounds: 9 (6 state, 3 fired) player at 6.00 0.00 0.00, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

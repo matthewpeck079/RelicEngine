@@ -1,0 +1,33 @@
+# The crosshair tells the truth (PlayerShooting.Trace, GameScene.Polish DrawCrosshair; Inbound Shovel "Show the player
+# what happened": don't mislead). Behind the chest-high crate the camera sees over it to the guards, but the barrel is
+# below its top: the ticks dim and a small X sits on the crate where the shot would really stop. Stepped out, aimed at
+# a guard, the crosshair goes red (a shot now lands on a living enemy); aimed at empty ground it's white again.
+level test_level.json
+at -71 0.05 -8
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon2
+hold aim
+wait 0.4
+look at -103 1.3 -8
+wait 0.2
+expect game.shooting.AimBlocked == True
+expect game.shooting.TargetUnderCrosshair == False
+shot blocked                               # dimmed ticks, an X on the crate's top edge
+# Step out past the crate: the guard is in the clear.
+at -71 0.05 -4
+wait 0.3
+look at -103 1.3 -8
+wait 0.2
+expect game.shooting.AimBlocked == False
+expect game.shooting.TargetUnderCrosshair == True
+shot on_target                             # red ticks, a touch tighter
+look at -90 0 10
+wait 0.2
+expect game.shooting.TargetUnderCrosshair == False
+expect game.shooting.AimBlocked == False
+release aim
+wait 0.4
+expect game.shooting.AimBlocked == False   # only while aiming
+release all

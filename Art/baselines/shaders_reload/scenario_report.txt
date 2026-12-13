@@ -1,0 +1,13 @@
+Scenario shaders_reload.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   camera 0 0.25 5                    player at 0.00 0.00 8.00, Grounded
+    51    0.850s  line 7   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 8.00, Grounded
+    51    0.850s  line 8   wait 0.3                           player at 0.00 0.00 8.00, Grounded
+    69    1.150s  line 9   shot before                        player at 0.00 0.00 8.00, Grounded
+    69    1.150s  line 10  shaders reload                     player at 0.00 0.00 8.00, Grounded
+    70    1.167s  line 11  wait 0.3                           player at 0.00 0.00 8.00, Grounded
+    88    1.467s  line 12  shot after                         player at 0.00 0.00 8.00, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

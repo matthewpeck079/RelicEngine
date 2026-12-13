@@ -1,0 +1,18 @@
+# Holding a diagonal into the start flat's walls (GameScene: the soft follow doesn't pan while he's pushing along a
+# wall, Player.SinceWall). Input is by the view, so the view panning after him as he slid along the console turned
+# forward+right into the balcony door's jamb, and he ground along it at 1.3 m/s. Now he slides on round it.
+level prologue.json
+wait 1
+at -9.0 21.77 66.0
+face 1 0
+camera 0
+camera free
+wait 0.5
+record slide every 4
+hold forward right
+wait 2.6                                       # (at the indoor walk: 1.3 s at the old jog)
+expect player.Position.X > -6.4                # out along the jamb to the balcony (it was at -6.75, crawling)wait 1
+release all
+wait 0.3
+stop
+expect player.State == Grounded

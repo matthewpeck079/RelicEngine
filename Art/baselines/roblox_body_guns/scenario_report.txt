@@ -90,23 +90,23 @@ Scenario roblox_body_guns.txt
    582    9.700s  line 101 look 0 -35: 6 frames, camera heading 60° player at 0.00 0.00 8.00, Grounded
    582    9.700s  line 102 press weapon2                      player at 0.00 0.00 8.00, Grounded
    583    9.717s  line 103 wait 0.5                           player at 0.00 0.00 8.00, Grounded
-   619   10.317s  line 104 look 0 -35: 6 frames, camera heading 60° player at 0.00 0.00 8.00, Grounded
-   619   10.317s  line 105 wait 0.5                           player at 0.00 0.00 8.00, Grounded
-   649   10.817s  line 106 PASS player.full.gripErr < 0.01    player at 0.00 0.00 8.00, Grounded
-   649   10.817s  line 107 PASS player.full.gripTurn < 2      player at 0.00 0.00 8.00, Grounded
-   649   10.817s  line 108 get player.full.reachShortL = 0    player at 0.00 0.00 8.00, Grounded
-   649   10.817s  line 109 PASS player.full.reachShortL < 0.01 player at 0.00 0.00 8.00, Grounded
-   649   10.817s  line 110 shot rifle_aim_up                  player at 0.00 0.00 8.00, Grounded
-   659   10.983s  line 111 look 0 70: 10 frames, camera heading 60° player at 0.00 0.00 8.00, Grounded
-   659   10.983s  line 112 wait 0.5                           player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 113 PASS player.full.gripErr < 0.01    player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 114 PASS player.full.gripTurn < 2      player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 115 get player.full.reachShortL = 0    player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 116 PASS player.full.reachShortL < 0.01 player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 117 shot rifle_aim_down                player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 118 release all                        player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 119 get player.full.maxOver = 20.9381  player at 0.00 0.00 8.00, Grounded
-   689   11.483s  line 120 PASS player.full.maxOver < 25      player at 0.00 0.00 8.00, Grounded
+   621   10.350s  line 104 look 0 -35: 8 frames, camera heading 60° player at 0.00 0.00 8.00, Grounded
+   621   10.350s  line 105 wait 0.5                           player at 0.00 0.00 8.00, Grounded
+   651   10.850s  line 106 PASS player.full.gripErr < 0.01    player at 0.00 0.00 8.00, Grounded
+   651   10.850s  line 107 PASS player.full.gripTurn < 2      player at 0.00 0.00 8.00, Grounded
+   651   10.850s  line 108 get player.full.reachShortL = 0    player at 0.00 0.00 8.00, Grounded
+   651   10.850s  line 109 PASS player.full.reachShortL < 0.01 player at 0.00 0.00 8.00, Grounded
+   651   10.850s  line 110 shot rifle_aim_up                  player at 0.00 0.00 8.00, Grounded
+   664   11.067s  line 111 look 0 70: 13 frames, camera heading 60° player at 0.00 0.00 8.00, Grounded
+   664   11.067s  line 112 wait 0.5                           player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 113 PASS player.full.gripErr < 0.01    player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 114 PASS player.full.gripTurn < 2      player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 115 get player.full.reachShortL = 0    player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 116 PASS player.full.reachShortL < 0.01 player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 117 shot rifle_aim_down                player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 118 release all                        player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 119 get player.full.maxOver = 20.9381  player at 0.00 0.00 8.00, Grounded
+   694   11.567s  line 120 PASS player.full.maxOver < 25      player at 0.00 0.00 8.00, Grounded
 
 Expectations: 19 passed, 0 failed.
 Done.

@@ -1,0 +1,44 @@
+# In cover the view sits over the shoulder on the open side (the cover's nearer end), so the crate never fills the
+# screen; X swaps it and the swap holds until he leaves. Test level's chest-high crate: east face x -71.6, z -10..-6
+# (centre -8); looking over it (-x) the view's right is -z.
+level test_level.json
+
+# Entering left of centre (z -7.7, nearer the -6 end, his left): the view goes over the left shoulder.
+at -70.5 0.05 -7.7
+face -1 0
+camera 0 0.1 4
+waituntil player.State == Grounded 2
+camera free
+wait 0.2
+press cover
+wait 0.6
+expect player.InCover == True
+expect camera.ShoulderSide == -1
+shot left_end
+
+# Sliding right past the middle: the nearer end is now his right, and the view follows it there.
+hold right
+wait 1.5
+release all
+expect player.Position.Z < -8.2
+expect camera.ShoulderSide == 1
+wait 0.5
+shot right_end
+
+# X swaps it, and sliding no longer moves it back.
+press swapshoulder
+wait 0.2
+expect camera.ShoulderSide == -1
+hold right
+wait 0.5
+release all
+expect camera.ShoulderSide == -1
+
+# Leaving and coming back in: cover picks the side again.
+press cover
+wait 0.4
+expect player.InCover == False
+press cover
+wait 0.6
+expect player.InCover == True
+expect camera.ShoulderSide == 1

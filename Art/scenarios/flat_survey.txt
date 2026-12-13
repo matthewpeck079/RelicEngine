@@ -1,0 +1,85 @@
+# Every room of Rook's flat (Art/build_city.py big_flat, his flat x < 0) and the same rooms in the copy on the first
+# storey below: pictures only (flat_*: top_<room> / low_<room>), for checking how finished each room looks.
+level prologue.json
+wait 1
+at -9.75 21.77 67.6
+face 0 -1
+camera 0 0.15 3
+wait 0.4
+shot top_living_sofa
+at -10.2 21.77 66.6
+face 0 1
+camera 0 0.15 3
+wait 0.4
+shot top_living_dining
+at -8.1 21.77 67.9
+face -1 -0.45
+camera 0 0.15 3
+wait 0.4
+shot top_living_tv
+at -11.6 21.77 66.8
+face 1 0.1
+camera 0 0.15 3
+wait 0.4
+shot top_living_balcony
+at -9.75 21.77 67
+face 0 -1
+camera 0 -0.35 2.5
+wait 0.4
+shot top_living_ceiling
+at -13.4 21.77 69.4
+face -1 0.6
+camera 0 0.2 2.6
+wait 0.4
+shot top_kitchen
+at -12.8 21.77 68.3
+face -1 0
+camera 0 0.12 2.6
+wait 0.4
+shot top_hall
+at -15.3 21.77 65.1
+face -0.3 -1
+camera 0 0.25 1.8
+wait 0.4
+shot top_bedroom
+expect game.TestCrumbling.FlatBoom == none
+at -9.75 9.17 67.6
+face 0 -1
+camera 0 0.15 3
+wait 0.4
+shot low_living_sofa
+at -10.2 9.17 66.6
+face 0 1
+camera 0 0.15 3
+wait 0.4
+shot low_living_dining
+at -8.1 9.17 67.9
+face -1 -0.45
+camera 0 0.15 3
+wait 0.4
+shot low_living_tv
+at -11.6 9.17 66.8
+face 1 0.1
+camera 0 0.15 3
+wait 0.4
+shot low_living_balcony
+at -9.75 9.17 67
+face 0 -1
+camera 0 -0.35 2.5
+wait 0.4
+shot low_living_ceiling
+at -13.4 9.17 69.4
+face -1 0.6
+camera 0 0.2 2.6
+wait 0.4
+shot low_kitchen
+at -12.8 9.17 68.3
+face -1 0
+camera 0 0.12 2.6
+wait 0.4
+shot low_hall
+at -15.3 9.17 65.1
+face -0.3 -1
+camera 0 0.25 1.8
+wait 0.4
+shot low_bedroom

@@ -1,0 +1,43 @@
+Scenario last_kill_slowmo.txt
+
+    31    0.517s  line 3   level encounter.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 5   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   wait 1                             player at 0.00 0.00 0.00, Grounded
+   111    1.850s  line 7   PASS juice.SlowMoLeft == 0         player at 0.00 0.00 0.00, Grounded
+   111    1.850s  line 8   PASS juice.TimeScale == 1          player at 0.00 0.00 0.00, Grounded
+   111    1.850s  line 9   at 0 0.05 6                        player at 0.00 0.05 6.00, Airborne
+   112    1.867s  line 10  wait 0.2                           player at 0.00 0.05 6.00, Airborne
+   124    2.067s  line 11  camera free                        player at 0.00 0.00 6.00, Grounded
+   124    2.067s  line 12  hold aim                           player at 0.00 0.00 6.00, Grounded
+   125    2.083s  line 13  wait 0.5                           player at 0.00 0.00 6.00, Grounded
+   161    2.683s  line 15  look at -2 1.2 14: 6 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   161    2.683s  line 16  press fire                         player at 0.00 0.00 6.00, Grounded
+   162    2.700s  line 17  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   183    3.050s  line 18  press fire                         player at 0.00 0.00 6.00, Grounded
+   184    3.067s  line 19  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   205    3.417s  line 20  press fire                         player at 0.00 0.00 6.00, Grounded
+   206    3.433s  line 21  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 22  PASS event.killed == 1             player at 0.00 0.00 6.00, Grounded
+   227    3.783s  line 23  PASS juice.SlowMos == 0            player at 0.00 0.00 6.00, Grounded
+   237    3.950s  line 24  look at 2 1.2 14: 10 frames, crosshair 0.2° off player at 0.00 0.00 6.00, Grounded
+   237    3.950s  line 25  wait 0.2                           player at 0.00 0.00 6.00, Grounded
+   249    4.150s  line 26  press fire                         player at 0.00 0.00 6.00, Grounded
+   250    4.167s  line 27  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   271    4.517s  line 28  press fire                         player at 0.00 0.00 6.00, Grounded
+   272    4.533s  line 29  wait 0.35                          player at 0.00 0.00 6.00, Grounded
+   293    4.883s  line 30  press fire                         player at 0.00 0.00 6.00, Grounded
+   294    4.900s  line 31  PASS waituntil event.encounter_clear == 1: 0 frames player at 0.00 0.00 6.00, Grounded
+   294    4.900s  line 32  wait 0.15                          player at 0.00 0.00 6.00, Grounded
+   303    5.050s  line 33  PASS juice.SlowMos == 1            player at 0.00 0.00 6.00, Grounded
+   303    5.050s  line 34  PASS juice.SlowMoLeft > 0          player at 0.00 0.00 6.00, Grounded
+   303    5.050s  line 35  PASS juice.TimeScale < 0.5         player at 0.00 0.00 6.00, Grounded
+   303    5.050s  line 36  shot slowmo                        player at 0.00 0.00 6.00, Grounded
+   303    5.050s  line 37  wait 1                             player at 0.00 0.00 6.00, Grounded
+   363    6.050s  line 38  release all                        player at 0.00 0.00 6.00, Grounded
+   363    6.050s  line 39  PASS juice.SlowMoLeft == 0         player at 0.00 0.00 6.00, Grounded
+   363    6.050s  line 40  PASS juice.TimeScale == 1          player at 0.00 0.00 6.00, Grounded
+   363    6.050s  line 41  PASS event.killed == 2             player at 0.00 0.00 6.00, Grounded
+
+Expectations: 12 passed, 0 failed.
+Done.

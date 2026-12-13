@@ -36,6 +36,9 @@ Run from the project folder. `dotnet run -- <flags>` runs the game's own tools (
 - **Sound lab plugins:** only plugins listed in `Tools/SoundLab/licensed.txt` are ever opened. Never add a name to
   that file unless the user says they own a licence for it.
 
+- **The live window** (`build\RelicLive.exe`, or `dotnet watch run -- --live`; Game/LiveReload.cs): the user plays
+  while you work. Code edits hot-reload into their running game; anything written to `Content/` (a rebaked level,
+  a rebuilt model, a placed asset) reloads the level round them. Nothing extra to do: just make the change.
 - **Check before saying anything is done:** `pwsh Art\check.ps1 -Fast` after every edit (build + unit tests),
   `pwsh Art\check.ps1` before calling a feature done, `pwsh Art\check.ps1 -Full` before a commit (also the self-test
   and the real exes in `build\`). Exit code 1 = something failed; fix it, don't explain it away.

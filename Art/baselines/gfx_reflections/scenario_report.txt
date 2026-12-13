@@ -1,0 +1,29 @@
+Scenario gfx_reflections.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -9.75 21.77 67.6                player at -9.75 21.77 67.60, Airborne
+    92    1.533s  line 8   face 0 1                           player at -9.75 21.77 67.60, Airborne
+    94    1.567s  line 9   waitfor Grounded: 2 frames         player at -9.75 21.75 67.60, Grounded
+    94    1.567s  line 10  camera 150 0.35 3                  player at -9.75 21.75 67.60, Grounded
+   114    1.900s  line 11  set Reflections 1 -> 0             player at -9.75 21.75 67.60, Grounded
+   114    1.900s  line 12  wait 0.5                           player at -9.75 21.75 67.60, Grounded
+   144    2.400s  line 13  shot room_off                      player at -9.75 21.75 67.60, Grounded
+   144    2.400s  line 14  set Reflections 0 -> 1             player at -9.75 21.75 67.60, Grounded
+   144    2.400s  line 15  wait 0.5                           player at -9.75 21.75 67.60, Grounded
+   174    2.900s  line 16  shot room_on                       player at -9.75 21.75 67.60, Grounded
+   174    2.900s  line 17  camera 20 0.15 3                   player at -9.75 21.75 67.60, Grounded
+   194    3.233s  line 18  set Reflections 1 -> 0             player at -9.75 21.75 67.60, Grounded
+   194    3.233s  line 19  wait 0.5                           player at -9.75 21.75 67.60, Grounded
+   224    3.733s  line 20  shot dining_off                    player at -9.75 21.75 67.60, Grounded
+   224    3.733s  line 21  set Reflections 0 -> 1             player at -9.75 21.75 67.60, Grounded
+   224    3.733s  line 22  wait 0.5                           player at -9.75 21.75 67.60, Grounded
+   254    4.233s  line 23  profile on                         player at -9.75 21.75 67.60, Grounded
+   254    4.233s  line 24  wait 1                             player at -9.75 21.75 67.60, Grounded
+   314    5.233s  line 25  profile off reflect_profile        player at -9.75 21.75 67.60, Grounded
+   314    5.233s  line 26  shot dining_on                     player at -9.75 21.75 67.60, Grounded
+   314    5.233s  line 27  PASS settings.Reflections ~ 1      player at -9.75 21.75 67.60, Grounded
+
+Expectations: 1 passed, 0 failed.
+Done.

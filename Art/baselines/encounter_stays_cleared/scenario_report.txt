@@ -1,0 +1,39 @@
+Scenario encounter_stays_cleared.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   PASS count.Enemy == 3              player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at 1.5 0.95 72                     player at 1.50 0.95 72.00, Airborne
+    92    1.533s  line 8   face 0 -1                          player at 1.50 0.95 72.00, Airborne
+    92    1.533s  line 9   camera 0                           player at 1.50 0.95 72.00, Airborne
+   112    1.867s  line 10  wait 0.5                           player at 1.50 0.90 72.00, Grounded
+   142    2.367s  line 11  PASS event.checkpoint == 1         player at 1.50 0.90 72.00, Grounded
+   142    2.367s  line 12  hold forward                       player at 1.50 0.90 72.00, Grounded
+   205    3.417s  line 13  PASS waituntil event.woke == 3: 62 frames player at 1.50 0.90 66.84, Grounded
+   205    3.417s  line 14  release all                        player at 1.50 0.90 66.84, Grounded
+   205    3.417s  line 15  wait 0.3                           player at 1.50 0.90 66.84, Grounded
+   223    3.717s  line 16  debug Debug: Defeat every enemy    player at 1.50 0.90 65.66, Grounded
+   223    3.717s  line 17  wait 1                             player at 1.50 0.90 65.66, Grounded
+   283    4.717s  line 18  PASS event.encounter_clear == 1    player at 1.50 0.90 65.52, Grounded
+   283    4.717s  line 19  PASS flag.street_clear == true     player at 1.50 0.90 65.52, Grounded
+   283    4.717s  line 20  PASS game.TestStory.ObjectiveStep == 2 player at 1.50 0.90 65.52, Grounded
+   283    4.717s  line 22  debug Debug: Die (test the death screen) player at 1.50 0.90 65.52, Grounded
+   283    4.717s  line 23  PASS waituntil player.IsDead == true: 0 frames player at 1.50 0.90 65.52, Grounded
+   283    4.717s  line 24  wait 1.2                           player at 1.50 0.90 65.52, Grounded
+   355    5.917s  line 25  press confirm                      player at 1.50 0.90 65.52, Grounded
+   357    5.950s  line 26  PASS waituntil player.IsDead == false: 1 frames player at 1.50 0.90 65.64, Grounded
+   357    5.950s  line 27  wait 0.5                           player at 1.50 0.90 65.64, Grounded
+   387    6.450s  line 28  PASS player.Position.Z ~ 65.6      player at 1.50 0.90 65.64, Grounded
+   387    6.450s  line 29  PASS count.Enemy == 0              player at 1.50 0.90 65.64, Grounded
+   387    6.450s  line 30  PASS flag.street_clear == true     player at 1.50 0.90 65.64, Grounded
+   387    6.450s  line 31  PASS game.TestStory.ObjectiveStep == 2 player at 1.50 0.90 65.64, Grounded
+   387    6.450s  line 33  camera 0                           player at 1.50 0.90 65.64, Grounded
+   407    6.783s  line 34  hold forward                       player at 1.50 0.90 65.64, Grounded
+   408    6.800s  line 35  wait 2                             player at 1.50 0.90 65.64, Grounded
+   528    8.800s  line 36  release all                        player at 1.50 0.90 54.57, Grounded
+   528    8.800s  line 37  PASS event.woke == 3               player at 1.50 0.90 54.57, Grounded
+   528    8.800s  line 38  PASS event.encounter_clear == 1    player at 1.50 0.90 54.57, Grounded
+   528    8.800s  line 39  shot empty_street                  player at 1.50 0.90 54.57, Grounded
+
+Expectations: 14 passed, 0 failed.
+Done.

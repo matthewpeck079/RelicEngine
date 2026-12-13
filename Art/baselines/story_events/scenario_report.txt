@@ -61,7 +61,7 @@ Scenario story_events.txt
   1648   27.467s  line 73  at 67.5 2.8 -4                     player at 67.50 2.80 -4.00, Airborne
   1649   27.483s  line 74  face 1 0                           player at 67.50 2.80 -4.00, Airborne
   1649   27.483s  line 75  camera 0                           player at 67.50 2.80 -4.00, Airborne
-  1669   27.817s  line 76  wait 1.2                           player at 67.50 2.26 -4.00, Airborne
+  1669   27.817s  line 76  wait 1.2                           player at 67.50 2.21 -4.00, Airborne
   1741   29.017s  line 77  PASS player.Position.Y < 1.5       player at 67.50 0.60 -4.00, Grounded
   1741   29.017s  line 78  camera 270 0.2 8                   player at 67.50 0.60 -4.00, Grounded
   1761   29.350s  line 79  shot slab_gone                     player at 67.50 0.60 -4.00, Grounded

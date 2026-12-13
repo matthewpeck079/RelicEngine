@@ -1,0 +1,42 @@
+# Camera zones (Game/CameraZones.cs, ThirdPersonCamera.Zone*): a level box with "camera": [distance, height, pitch]
+# frames the view on purpose while he's in it, eased in on entering and out on leaving. Level: Content/Levels/camera_zone.json
+# ("tight" ahead: 2 m, lower, 12 degrees down; "wide" behind: 5 m). Open ground, so no wall pulls the view in.
+level camera_zone.json
+wait 1
+expect player.State == Grounded
+expect camera.ZoneBlend < 0.01
+expect camera.CurrentDistance > 3                # the normal follow distance (CameraDistance 3.2 m)
+face 0 1
+camera 0
+camera free
+wait 0.5
+record walk_in every 6
+hold forward
+waituntil player.Position.Z > 11 5
+release all
+wait 1.5
+stop
+shot tight
+expect camera.ZoneBlend > 0.9                    # eased in
+expect camera.CurrentDistance < 2.5              # close, as in a corridor
+expect camera.ZoneHeight < 0
+# Walk back out: it eases back to the normal distance.
+face 0 -1
+camera 0
+camera free
+wait 0.3
+hold forward
+waituntil player.Position.Z < 4 5
+release all
+wait 2
+expect camera.ZoneBlend < 0.1
+expect camera.CurrentDistance > 3
+# The wide zone pushes the view further back than normal.
+at 0 0 -12
+face 0 1
+camera 0
+camera free
+wait 1
+shot wide
+expect camera.ZoneBlend > 0.9
+expect camera.CurrentDistance > 4.5

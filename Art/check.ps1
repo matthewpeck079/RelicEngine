@@ -10,6 +10,10 @@ $ErrorActionPreference = "Continue"
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $results = New-Object System.Collections.Generic.List[object]
+# Built into its own folder (bin\Scenarios, shared with Art\scenarios.ps1 and Art\fuzz.ps1), so a running game or the
+# live window (RelicLive.exe holds bin\Debug) never blocks a check; the tools run that exe directly.
+$bin = Join-Path $root "bin\Scenarios"
+$exe = Join-Path $bin "RelicEngine.exe"
 $scratch = Join-Path ([IO.Path]::GetTempPath()) "relic_check"
 New-Item -ItemType Directory -Force $scratch | Out-Null
 
@@ -24,17 +28,17 @@ function Step([string]$name, [scriptblock]$body) {
 }
 
 $built = Step "build" {
-    $out = dotnet build RelicEngine.csproj -nologo -v q 2>&1
+    $out = dotnet build RelicEngine.csproj -nologo -v q "-p:OutDir=$bin\" 2>&1
     $out | Select-String " error " | Select-Object -First 3 | ForEach-Object { ($_ -replace '\[C:.*$', '').Trim() }
 }
 if (-not $built) { exit 1 }
 
 Step "code map (CODEMAP.md)" {
-    dotnet run --project RelicEngine.csproj --no-build -- --codemap 2>&1 | Select-Object -Last 1
+    & $exe --codemap 2>&1 | Select-Object -Last 1
 } | Out-Null
 
 Step "unit tests" {
-    $out = dotnet test Tests -nologo 2>&1
+    $out = dotnet test Tests -nologo "-p:OutDir=$(Join-Path $root 'bin\Tests')\" 2>&1
     $sum = $out | Select-String "Passed!|Failed!" | Select-Object -First 1
     $fails = $out | Select-String "^\s+Failed | error CS" | ForEach-Object { ($_.Line -replace '\[C:.*$', '').Trim() } | Select-Object -First 5
     @("$sum".Trim()) + $fails
@@ -44,6 +48,18 @@ if (-not $Fast) {
     Step "scenarios vs baselines" {
         $out = pwsh -NoProfile -File Art\scenarios.ps1 -NoBuild 2>&1
         $out | Where-Object { $_ -match "CHANGED|FAILED|no baseline" } | ForEach-Object { "$_".Trim() } | Select-Object -First 5
+    } | Out-Null
+    # A GLSL typo must fail a background run (Game/ShaderCheck.cs), not quietly draw with raylib's plain shader.
+    # Not in Art\scenarios: it's meant to fail. Art\scenarios\shaders_reload.txt is the same reload, passing.
+    Step "a broken shader fails the run" {
+        Set-Content "$scratch\shader_typo.txt" "level test_level.json`nshaders reload typo`nwait 0.2"
+        # (Piped: PowerShell only waits for a window exe whose output goes down a pipe.)
+        $out = & $exe --scenario "$scratch\shader_typo.txt" --out "$scratch\shader_typo" 2>&1 | ForEach-Object { "$_" }
+        $code = $LASTEXITCODE
+        $line = $out | Select-String "shader ModelShading didn't build" | Select-Object -First 1
+        $global:LASTEXITCODE = [int]($code -ne 1 -or -not $line)
+        $t = $(if ($line -and $code -eq 1) { "$line" -replace "^ERROR: ", "" } else { "exit $code (want 1), shader error printed: $([bool]$line)" })
+        $t.Substring(0, [Math]::Min(90, $t.Length))
     } | Out-Null
     Step "fuzz every level (20 s each)" {
         $out = pwsh -NoProfile -File Art\fuzz.ps1 -NoBuild -Seeds 1 -Seconds 20 2>&1
@@ -56,7 +72,7 @@ if (-not $Fast) {
     Step "map check every level" {
         $bad = @()
         foreach ($l in Get-ChildItem Content\Levels\*.json) {
-            dotnet run --project RelicEngine.csproj --no-build -- --map $l.Name --out "$scratch\map_$($l.BaseName)" 2>&1 | Out-Null
+            & $exe --map $l.Name --out "$scratch\map_$($l.BaseName)" 2>&1 | Out-Null
             if ($LASTEXITCODE -ne 0) { $bad += "$($l.Name): map failed" ; continue }
             $bad += Get-Content "$scratch\map_$($l.BaseName)\map_report.txt" | Select-String -CaseSensitive "  PROBLEM  |^REACH:|NO   exit|NO   checkpoint" | ForEach-Object { "$($l.Name): $($_.Line.Trim())" }
         }
@@ -67,7 +83,7 @@ if (-not $Fast) {
 
 if ($Full) {
     Step "self-test" {
-        dotnet run --project RelicEngine.csproj --no-build -- --selftest "$scratch\selftest" 2>&1 | Out-Null
+        & $exe --selftest "$scratch\selftest" 2>&1 | Out-Null
         $r = Get-Content "$scratch\selftest\selftest_report.txt"
         $sum = ($r | Select-String "passed, \d+ failed").Line
         $global:LASTEXITCODE = $(if ($sum -match ", 0 failed") { 0 } else { 1 })
@@ -75,7 +91,7 @@ if ($Full) {
     } | Out-Null
     Step "release exes (build-exe)" {
         $out = dotnet publish RelicEngine.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build -nologo -v q 2>&1
-        if ($LASTEXITCODE -eq 0) { Copy-Item build\RelicEngine.exe build\RelicEditor.exe -Force }
+        if ($LASTEXITCODE -eq 0) { Copy-Item build\RelicEngine.exe build\RelicEditor.exe -Force; Copy-Item build\RelicEngine.exe build\RelicLive.exe -Force }
         $out | Select-String " error " | Select-Object -First 3 | ForEach-Object { "$_".Trim() }
     } | Out-Null
     Step "every level plays in the exe" {

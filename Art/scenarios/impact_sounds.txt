@@ -1,0 +1,36 @@
+# A round sounds like what it hit (ShotEffects.Impact -> OnSound "impact_<material>" -> GameAudio): wood thocks,
+# stone chips, metal pings, the ground thuds. Files in Content/Sounds (stone, wood, soft made in the sound lab,
+# recipes in Art/sound_recipes; metal from OpenGameArt). One aimed shot into each wall.
+level impact_sounds.json
+camera 0
+waituntil player.State == Grounded 2
+hold aim
+# wood: the crate
+at -6 0.05 0
+face 0 1
+camera 0
+wait 0.5
+press fire
+wait 0.3
+expect sound.impact_wood == 1
+expect sound.impact_stone == 0
+# stone: a plain wall
+at 0 0.05 0
+face 0 1
+camera 0
+wait 0.5
+press fire
+wait 0.3
+expect sound.impact_stone == 1
+shot stone_hit
+# metal: the steel sheet
+at 6 0.05 0
+face 0 1
+camera 0
+wait 0.5
+press fire
+wait 0.3
+expect sound.impact_metal == 1
+expect sound.impact_wood == 1
+release aim
+events impact_sounds

@@ -1,0 +1,57 @@
+Scenario gfx_posters.txt
+
+    31    0.517s  line 4   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   at -10.3 21.77 70.4                player at -10.30 21.77 70.40, Airborne
+    92    1.533s  line 9   face 0 1                           player at -10.30 22.82 70.40, Grounded
+    92    1.533s  line 10  camera 25 0.1 2.0                  player at -10.30 22.82 70.40, Grounded
+   112    1.867s  line 11  wait 1                             player at -10.30 22.82 70.40, Grounded
+   172    2.867s  line 12  set DecalLook 1 -> 0               player at -10.30 22.82 70.40, Grounded
+   172    2.867s  line 13  wait 0.1                           player at -10.30 22.82 70.40, Grounded
+   178    2.967s  line 14  shot flat_old                      player at -10.30 22.82 70.40, Grounded
+   178    2.967s  line 15  set DecalLook 0 -> 1               player at -10.30 22.82 70.40, Grounded
+   178    2.967s  line 16  wait 0.1                           player at -10.30 22.82 70.40, Grounded
+   184    3.067s  line 17  shot flat_new                      player at -10.30 22.82 70.40, Grounded
+   184    3.067s  line 19  at -4.6 1.15 21.2                  player at -4.60 1.15 21.20, Airborne
+   185    3.083s  line 20  face -1 0                          player at -4.60 1.15 21.20, Airborne
+   185    3.083s  line 21  camera 30 0.1 2.6                  player at -4.60 1.15 21.20, Airborne
+   205    3.417s  line 22  wait 1                             player at -4.60 1.12 21.20, Grounded
+   265    4.417s  line 23  set DecalLook 1 -> 0               player at -4.60 1.12 21.20, Grounded
+   265    4.417s  line 24  wait 0.1                           player at -4.60 1.12 21.20, Grounded
+   271    4.517s  line 25  shot west_posters_old              player at -4.60 1.12 21.20, Grounded
+   271    4.517s  line 26  set DecalLook 0 -> 1               player at -4.60 1.12 21.20, Grounded
+   271    4.517s  line 27  wait 0.1                           player at -4.60 1.12 21.20, Grounded
+   277    4.617s  line 28  shot west_posters_new              player at -4.60 1.12 21.20, Grounded
+   277    4.617s  line 29  at 7.2 1.15 59.6                   player at 7.20 1.15 59.60, Airborne
+   278    4.633s  line 30  face 1 0                           player at 7.20 1.15 59.60, Airborne
+   278    4.633s  line 31  camera -20 0.1 2.6                 player at 7.20 1.15 59.60, Airborne
+   298    4.967s  line 32  wait 1                             player at 7.20 1.12 59.60, Grounded
+   358    5.967s  line 33  set DecalLook 1 -> 0               player at 7.20 1.12 59.60, Grounded
+   358    5.967s  line 34  wait 0.1                           player at 7.20 1.12 59.60, Grounded
+   364    6.067s  line 35  shot tag_57_old                    player at 7.20 1.12 59.60, Grounded
+   364    6.067s  line 36  set DecalLook 0 -> 1               player at 7.20 1.12 59.60, Grounded
+   364    6.067s  line 37  wait 0.1                           player at 7.20 1.12 59.60, Grounded
+   370    6.167s  line 38  shot tag_57_new                    player at 7.20 1.12 59.60, Grounded
+   370    6.167s  line 39  at 7.6 1.15 44.4                   player at 7.60 1.15 44.40, Airborne
+   371    6.183s  line 40  face 1 0                           player at 7.60 1.15 44.40, Airborne
+   371    6.183s  line 41  camera 30 0.1 2.6                  player at 7.60 1.15 44.40, Airborne
+   391    6.517s  line 42  wait 1                             player at 7.60 1.12 44.40, Grounded
+   451    7.517s  line 43  set DecalLook 1 -> 0               player at 7.60 1.12 44.40, Grounded
+   451    7.517s  line 44  wait 0.1                           player at 7.60 1.12 44.40, Grounded
+   457    7.617s  line 45  shot east_posters_old              player at 7.60 1.12 44.40, Grounded
+   457    7.617s  line 46  set DecalLook 0 -> 1               player at 7.60 1.12 44.40, Grounded
+   457    7.617s  line 47  wait 0.1                           player at 7.60 1.12 44.40, Grounded
+   463    7.717s  line 48  shot east_posters_new              player at 7.60 1.12 44.40, Grounded
+   463    7.717s  line 49  at 7.2 1.15 72.4                   player at 7.20 1.15 72.40, Airborne
+   464    7.733s  line 50  face 1 0                           player at 7.20 1.15 72.40, Airborne
+   464    7.733s  line 51  camera -20 0.1 2.6                 player at 7.20 1.15 72.40, Airborne
+   484    8.067s  line 52  wait 1                             player at 7.20 1.12 72.40, Grounded
+   544    9.067s  line 53  set DecalLook 1 -> 0               player at 7.20 1.12 72.40, Grounded
+   544    9.067s  line 54  wait 0.1                           player at 7.20 1.12 72.40, Grounded
+   550    9.167s  line 55  shot tag_70_old                    player at 7.20 1.12 72.40, Grounded
+   550    9.167s  line 56  set DecalLook 0 -> 1               player at 7.20 1.12 72.40, Grounded
+   550    9.167s  line 57  wait 0.1                           player at 7.20 1.12 72.40, Grounded
+   556    9.267s  line 58  shot tag_70_new                    player at 7.20 1.12 72.40, Grounded
+
+Done.

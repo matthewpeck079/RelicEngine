@@ -1,0 +1,61 @@
+# Climbing back down (Player.TryLowerToHang): standing on a climbable top near its edge, Drop (C / Ctrl) turns him
+# round and lowers him into a hang off that edge, the pull-up (ledge_climb_up) played backward. Up again climbs out.
+# The test level's 3.0 m climb wall (cap x 74-77, z 44-47, top 3.0).
+level test_level.json
+
+# 1. Stood 0.4 m from the east edge, facing it, keys let go: drop.
+at 76.6 3.05 45.5
+face 1 0
+camera 90 0.1 6           # from the side
+waituntil player.State == Grounded 2
+wait 0.3
+record lower every 3
+press drop
+expect player.State == ClimbingUp
+expect player.Facing.X ~ -1 0.05          # back to the drop, facing the wall
+wait 0.6
+expect player.ClimbClip == ledge_climb_up
+shot lowering
+waituntil player.State == Hanging 3
+stop
+expect player.Position.Y ~ 0.82 0.05      # hands on the 3.0 m top (HangHandHeight 2.18)
+expect player.Position.X > 77.2           # off the wall's east face
+expect player.ClimbClip == ledge_hang
+shot hanging
+# Up climbs back out onto the top.
+camera 0                  # behind him: forward is up the wall
+hold forward
+waituntil player.State == Grounded 4
+release all
+wait 0.3
+expect player.Position.Y ~ 3.0 0.1
+expect player.Position.X < 77
+
+# 2. Walking at the edge and pressing drop: the stick that walked him there doesn't climb him straight back up;
+# it must be let go first.
+at 76.6 3.05 45.5
+face 1 0
+camera 0
+waituntil player.State == Grounded 2
+wait 0.3
+hold forward
+press drop
+waituntil player.State == Hanging 3
+wait 0.8
+expect player.State == Hanging            # still held: no climb
+release all
+wait 0.1
+hold forward
+waituntil player.State == Grounded 4
+release all
+expect player.Position.Y ~ 3.0 0.1
+
+# 3. Nothing to hang from: drop in the middle of the top does nothing.
+at 75.5 3.05 45.5
+face 1 0
+waituntil player.State == Grounded 2
+wait 0.3
+press drop
+wait 0.3
+expect player.State == Grounded
+events lower_events

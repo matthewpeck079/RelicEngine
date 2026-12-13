@@ -266,55 +266,9 @@ public sealed class RigidWorld
         j.B.Joined.Remove(j.A);
     }
 
-    // ---------------------------------------------------------------- the static level, in a grid
-    const float Cell = 4f;
-    readonly Dictionary<(int, int), List<int>> grid = new();
-    readonly List<Collider> statics = new();
-    int gridVersion = -1;
-    int[] stamp = Array.Empty<int>();
-    int stampNow;
-
-    void RebuildGrid()
-    {
-        grid.Clear(); statics.Clear();
-        foreach (var c in world.Colliders)
-        {
-            // Level geometry only: things with an owner (enemies, boats, bodies' own proxies) move every frame.
-            if (!c.Solid || c.Owner != null) continue;
-            int i = statics.Count;
-            statics.Add(c);
-            var (x0, z0) = CellOf(c.Bounds.Min); var (x1, z1) = CellOf(c.Bounds.Max);
-            for (int x = x0; x <= x1; x++)
-                for (int z = z0; z <= z1; z++)
-                {
-                    if (!grid.TryGetValue((x, z), out var l)) grid[(x, z)] = l = new List<int>();
-                    l.Add(i);
-                }
-        }
-        stamp = new int[statics.Count];
-        stampNow = 0;
-        gridVersion = world.Version;
-        foreach (var b in Bodies) b.Wake();   // what held them up may be gone (a ledge crumbled)
-    }
-
-    static (int, int) CellOf(Vector3 p) => ((int)MathF.Floor(p.X / Cell), (int)MathF.Floor(p.Z / Cell));
-
-    readonly List<int> found = new();
-    /// <summary>The static boxes that may touch this box, in the level's order (so results never depend on the grid).</summary>
-    List<int> StaticsNear(Aabb box)
-    {
-        found.Clear();
-        stampNow++;
-        var (x0, z0) = CellOf(box.Min); var (x1, z1) = CellOf(box.Max);
-        for (int x = x0; x <= x1; x++)
-            for (int z = z0; z <= z1; z++)
-                if (grid.TryGetValue((x, z), out var l))
-                    foreach (int i in l)
-                        if (stamp[i] != stampNow) { stamp[i] = stampNow; if (statics[i].Bounds.Intersects(box)) found.Add(i); }
-        found.Sort();
-        return found;
-    }
-
+    // ---------------------------------------------------------------- the static level (PhysicsWorld's own grid)
+    int worldVersion = -1;
+    readonly List<Collider> found = new();
     // ---------------------------------------------------------------- contacts
     struct Contact
     {
@@ -455,7 +409,11 @@ public sealed class RigidWorld
     /// <summary>Advance every awake body by dt (a fixed step), in Substeps pieces.</summary>
     public void Step(float dt)
     {
-        if (gridVersion != world.Version) RebuildGrid();
+        if (worldVersion != world.Version)
+        {
+            worldVersion = world.Version;
+            foreach (var b in Bodies) b.Wake();   // what held them up may be gone (a ledge crumbled)
+        }
         if (Bodies.Count == 0) return;
         float h = dt / Substeps;
         for (int s = 0; s < Substeps; s++) Substep(h);
@@ -483,7 +441,8 @@ public sealed class RigidWorld
             if (a.Asleep || a.Fixed) continue;
             Aabb box = a.Bounds;
             Aabb reach = new(box.Min - new Vector3(0.05f), box.Max + new Vector3(0.05f));
-            foreach (int k in StaticsNear(reach)) Collide(a, statics[k].Bounds, dt, Vector3.Zero);
+            world.LevelTouching(reach, found);
+            foreach (var s in found) Collide(a, s.Bounds, dt, Vector3.Zero);
             if (!a.IgnoreObstacles)
                 foreach (var (ob, ov) in Obstacles)
                     if (ob.Intersects(reach))

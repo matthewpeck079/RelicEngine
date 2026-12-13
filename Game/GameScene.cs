@@ -17,6 +17,7 @@ public sealed partial class GameScene : Scene
     GameAudio? audio;
     Sky? sky;
     Ambience? ambience;
+    AirMotes? motes;
     FoliageRenderer? foliage;
     PostProcess? post;
 
@@ -134,7 +135,12 @@ public sealed partial class GameScene : Scene
         return new GameScene(s.GetValueOrDefault("level", GameConfig.Current.StartLevel), level, spawn, back);
     }
 
-    public override Camera3D Camera => story?.CutsceneCamera ?? camera.Camera;
+    public override Camera3D Camera => (story?.CutsceneCamera != null ? entryCamera : null) ?? story?.CutsceneCamera ?? handoffCamera ?? camera.Camera;
+    // A cutscene's end glides from its last frame into the game's view (CutsceneBlendTime) instead of cutting back;
+    // its start glides the other way, from the game's view into the first shot (CutsceneEntryTime).
+    Camera3D? lastCutscene, handoffCamera, entryFrom, entryCamera;
+    float handoffT, entryT;
+    bool inCutscene;
     public override bool CoverWhileLoading => true;   // black while the next level loads, then the level fades in (DrawLevelFade)
     StoryDirector? story;
     internal StoryDirector? TestStory => story;
@@ -165,6 +171,7 @@ public sealed partial class GameScene : Scene
         DecorRenderer.ShowHelpers = false;
         post = new PostProcess();           // AO, bloom, sun shafts, tone mapping (levels with lighting)
         ambience = Ambience.For(level, world, horizon);
+        motes = new AirMotes(world);
         foliage = level.Foliage != null ? new FoliageRenderer(level) : null;
 
         if (level.WaterLevel is float waterLevel)
@@ -180,11 +187,13 @@ public sealed partial class GameScene : Scene
             camera.MinHeight = waterLevel + 0.4f;
         }
 
-        float spawnYaw = level.PlayerSpawnYawDegrees * MathF.PI / 180f;
+        // a restart at a checkpoint faces the checkpoint's way (StoryTriggers), not the level's spawn way
+        float spawnYaw = (spawnOverride == null ? StoryState.CheckpointYawFor(levelFile) : null) ?? level.PlayerSpawnYawDegrees * MathF.PI / 180f;
         Vector3 start = spawnOverride ?? StoryState.CheckpointFor(levelFile) ?? LevelLoader.ToVector3(level.PlayerSpawn);
         player = Add(new Player(world, camera, start, spawnYaw));
         if (water != null) player.KillHeight = water.Level - GameSettings.OverboardDepth;
         props = Add(new PhysicsProps(world, dynamicBoxes, player));   // after the player: it pushes them. Always made: ragdolls live in it too
+        player.Physics = props;   // a fall to death leaves his body here as a ragdoll
         camera.Yaw = spawnYaw + MathF.PI; // start behind the player
 
         // Treasure spawns before the sparks and the gun, so a pickup's sparks start moving the frame it's picked up.
@@ -200,19 +209,24 @@ public sealed partial class GameScene : Scene
         shooting = Add(new PlayerShooting(player, camera, world, effects));
 
         // Placed enemies, pickups (PointKinds), and things that happen when the player touches something.
-        foreach (var g in level.Guards)
-            Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true, physics: props));
+        foreach (var g in level.Guards.Where(g => !StoryState.Cleared(g.Group)))   // a fight already won (Enemy.Die set <group>_clear) stays won through a restart or Continue
+            Add(new Enemy(EnemyTypes.Find(g.Type), world, player, water, effects, default, LevelLoader.ToVector3(g.Position), guard: true, physics: props,
+                          levelPerception: level.GuardPerception, group: g.Group, wakeWhen: g.WakeWhen) { DropsAmmo = g.Drops == "ammo" });
         foreach (var kind in PointKinds.All.Where(k => !k.IsTreasure))
             foreach (var a in kind.List(level))
                 Add(kind.Spawn(LevelLoader.ToVector3(a), new PointSpawn(player, shooting, OnTreasureCollected)));
-        crumbling = Add(new Crumbling(level, world, drawOnly, player, () => lighting));
+        if (fromRestart && StoryState.KitFor(levelFile) is { } kit) shooting.Restore(kit);   // after the GunPickups: one whose gun is back goes
+        crumbling =Add(new Crumbling(level, world, drawOnly, player, () => lighting));
         dust = Add(new Dust(player, world));
         audio = Add(new GameAudio(player, world, level, shooting, effects));
         // Pipes, ladders, swing bars and ropes the player can climb or swing on.
         foreach (var c in world.Colliders.Concat(drawOnly))
             if (ClimbFeature.From(c) is { } feature) player.Features.Add(feature);
         var triggers = Add(new StoryTriggers(level, levelFile, player, backToEditor));
+        triggers.Fired += t => { if (t.Checkpoint) StoryState.SetKit(levelFile, shooting.Snapshot()); };   // a restart there keeps the guns
         var lookPoints = looks = Add(new LookPoints(level, player, camera));
+        Add(new CameraZones(level, player, camera));
+        use = Add(new Interactables(level, world, drawOnly, player, lookPoints, () => lighting));
         if (!string.IsNullOrWhiteSpace(level.StartSubtitle)) Hud.SayLines(level.StartSubtitle);
 
         // Enemy boats (ocean levels only): they need water to sail on and a hull to board.
@@ -267,15 +281,19 @@ public sealed partial class GameScene : Scene
             if (i < 0) places.Add((c.Tag, new List<Collider> { c }));
             else places[i].Colliders.Add(c);
         }
-        debugMenu = Add(new DebugMenu(new List<DebugMenu.Tab>
+        debugTabs = new List<DebugMenu.Tab>
         {
             new("Story", StoryTab),
             new("Teleport", TeleportTab),
             new("Debug", DebugTab),
             new("Level", LevelTab),
             new("Log", LogTab),
-        }, () => levelFile));
+        };
+        debugMenu = Add(new DebugMenu(debugTabs, () => levelFile));
         story = Add(new StoryDirector(level, levelFile, player, world));   // chapters, cutscenes, barks, hints, the save (Content/story.json)
+        story.Effects = effects;   // a cutscene's boom shakes dust down
+        story.StartEvent = n => crumbling?.StartEvent(n, default);   // ... and can set off the level's damage ("event")
+        foreach (var ev in Crumbling.EventNames.Where(StoryState.Flags.Contains)) crumbling?.Already(ev);   // past it already (a restart, Continue): the damage stays
         triggers.Fired += story.OnZone;
 
         Input.LockCursor(true);
@@ -297,20 +315,34 @@ public sealed partial class GameScene : Scene
         foreach (string character in ModelLibrary.CharacterModels) SkinnedBody.Get(character);   // skinned: their own loader
         if (level.Foliage is { Count: > 0 }) _ = FoliageShading.Shader;
         Surfaces.Preload();
+        if (level.Boxes.Any(b => b.Crumbles)) { _ = RubblePool.Shader; Decals.Preload(); _ = Haze.Puff; }   // (a blast's first frame made these)
     }
 
     // Self-test access (RelicEditor.exe --selftest).
     internal Player? TestPlayer => player;
     internal PlayerShooting? TestShooting => shooting;
+    List<DebugMenu.Tab> debugTabs = new();
+    /// <summary>Scenarios ("debug Debug: Refill ammo"): the F3 menu's tabs, to press their buttons.</summary>
+    internal IReadOnlyList<DebugMenu.Tab> TestMenuTabs => debugTabs;
     internal string LevelFile => levelFile;
     internal int TestEnemies => Entities.OfType<Enemy>().Count();
     internal PhysicsProps? TestProps => props;
     internal int TestKills => director?.Kills ?? 0;
     internal RpgAmbush? TestRpg => rpg;
     internal LookPoints? TestLooks => looks;
+    internal Interactables? TestUse => use;
+    Interactables? use;
     LookPoints? looks;
     RpgAmbush? rpg;
     internal int TestEnemiesWindingUp => Entities.OfType<Enemy>().Count(e => e.WindingUp);
+    internal int TestEnemiesAlert => Entities.OfType<Enemy>().Count(e => e.IsAlert && !e.IsDefeated);
+    internal int TestEnemiesDormant => Entities.OfType<Enemy>().Count(e => e.Dormant && !e.IsDefeated);
+    internal int TestEnemiesSearching => Entities.OfType<Enemy>().Count(e => e.Alertness == GuardAlert.Searching && !e.IsDefeated);
+    internal float TestGuardFromHome => Entities.OfType<Enemy>().Where(e => !e.IsDefeated).Select(e => e.FromHome).DefaultIfEmpty(0f).Max();
+    internal int TestBarks => EventLog.Last(5000).Count(e => e.Kind == "bark");
+    internal int TestEnemiesRepositioning => Entities.OfType<Enemy>().Count(e => e.Repositioning && !e.IsDefeated);
+    internal float TestEnemyHealthMax => Entities.OfType<Enemy>().Where(e => !e.IsDefeated).Select(e => e.HealthLeft).DefaultIfEmpty(0f).Max();
+    internal float TestEnemyHealthMin => Entities.OfType<Enemy>().Where(e => !e.IsDefeated).Select(e => e.HealthLeft).DefaultIfEmpty(0f).Min();
     internal int TestEnemiesDown => Entities.OfType<Enemy>().Count(e => e.IsDown);
     internal int TestEnemiesBusy => Entities.OfType<Enemy>().Count(e => e.Busy);
     /// <summary>Scenarios: how many enemies the full skeleton drew last frame, and how many of them followed physics.</summary>
@@ -406,9 +438,18 @@ public sealed partial class GameScene : Scene
 
     public override void Update(float dt)
     {
+        if (LiveReload.Poll(out var changedModels))
+        {
+            // The live window: something changed on disk (or in the code). Reload the level round the player.
+            var (file, at, back) = (levelFile, player?.Position ?? spawnOverride, backToEditor);
+            EngineApp.Instance?.ChangeScene(() => { ModelLibrary.Forget(changedModels); return new GameScene(file, null, at, back, fromRestart: true); });
+            return;
+        }
         treasureFoundTimer -= dt;
         Hud.Update(dt);
         ambience?.Update(paused ? 0f : dt, Camera.Position);
+        AirMotes.Outdoors = DevTools.DustHaze ? Math.Clamp((crumbling?.DustHaze ?? 0f) * GameSettings.DustHaze, 0f, 1f) : 0f;
+        motes?.Update(paused ? 0f : dt, Camera.Position);
         SimulateFoliage(paused ? 0f : dt);
 
         if (player != null && player.IsDead)
@@ -416,7 +457,11 @@ public sealed partial class GameScene : Scene
             if (!deathLogged) StoryLog.Add("Player died (restarting the level)");
             deathLogged = true;
             deathTimer += dt;
-            if (deathTimer > GameSettings.DeathRestartTime)
+            // a press skips the wait (the fall's linger too) once the death has read: retrying a hard fight stays quick
+            bool skip = deathTimer > GameSettings.DeathSkipAfter && !paused
+                        && (Input.IsPressed(GameActions.Confirm) || Input.IsPressed(GameActions.Fire));
+            if (skip) EventLog.Add("Player", "death skipped", deathTimer.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+            if (skip || deathTimer > GameSettings.DeathRestartTime + player.DeathLinger)
                 Restart();
         }
 
@@ -429,6 +474,12 @@ public sealed partial class GameScene : Scene
             Console.WriteLine("Replay saved: " + saved);
         }
         UpdatePolish(RelicEngine.Core.Clock.Delta);
+        if (Hud.NoteOpen)
+        {   // reading a found note (Interactables): the game holds still until it's put down (Esc closes it, not the pause menu)
+            if (Input.IsPressed(GameActions.Interact) || Input.IsPressed(GameActions.Confirm) || Input.IsPressed(GameActions.ReleaseMouse)) Hud.CloseNote();
+            if (EngineApp.Instance is { } na) na.TimeScale = 0f;
+            return;
+        }
         bool clicked = Input.MouseButtonPressed(MouseButton.Left);
         bool clickToLock = !Input.CursorLocked && clicked && !(debugMenu?.IsOpen ?? false) && !paused;
         // Esc: the pause menu (or back out of it). Losing the window pauses too.
@@ -458,8 +509,12 @@ public sealed partial class GameScene : Scene
             EngineApp.Instance?.ChangeScene(() => new GameScene(next, backToEditor: backToEditor));
         }
 
+        camera.AimOnTarget = shooting?.TargetUnderCrosshair == true; camera.AimFriction = GameSettings.AimFriction;   // (last frame's crosshair)
+        camera.RecoilReturnDelay = GameSettings.RecoilReturnDelay; camera.RecoilReturnShare = GameSettings.RecoilReturnShare; camera.RecoilReturnRate = GameSettings.RecoilReturnRate;
         camera.HandleInput();
         if (Input.IsPressed(GameActions.SwapShoulder)) camera.ShoulderSide = -camera.ShoulderSide;
+        if (Input.IsPressed(GameActions.ShoulderLeft)) camera.ShoulderSide = -1f;
+        if (Input.IsPressed(GameActions.ShoulderRight)) camera.ShoulderSide = 1f;
         base.Update(dt);
 
         if (clickToLock) Input.LockCursor(true);
@@ -480,12 +535,22 @@ public sealed partial class GameScene : Scene
             camera.FollowSharpness = GameSettings.CameraFollowSharpness;
             camera.FollowSharpnessUp = GameSettings.CameraFollowSharpnessUp;
             camera.ExtraDistance = player.Sprinting ? GameSettings.CameraSprintPullBack : 0f;
+            bool indoorsStill = player.Indoors > 0.5f && player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting;
             if (ScriptCamera is var (holdYaw, holdPitch, holdDistance))
             {
                 camera.ScriptMoved |= holdYaw != camera.Yaw || holdPitch != camera.Pitch || holdDistance != camera.Distance;
                 camera.Yaw = holdYaw; camera.Pitch = holdPitch; camera.Distance = holdDistance;
             }
-            else if (player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen)
+            // (Not while pushing along a wall: input is by the view, so the view panning after a slide along a wall turned a
+            // held diagonal into the next wall, and he ground along it at a crawl.)
+            // Indoors (the flat, stairwells: Player.Indoors) the view never moves on its own, only with the mouse: the soft
+            // follow, the wall turn and the lead all steered it round the tight rooms and the user had to fight it back.
+            // Walls there only pull it in (distance), never turn it.
+            // The RPG helicopter rising into the window (Crumbling.Helicopter.cs): the view turns to it while it comes and fires
+            // (his controls are off for that; the camera's yaw is play, so it's the same every run).
+            else if (crumbling?.HeliLook is Vector3 heliAt) camera.SteerToward(focus, heliAt, RelicEngine.Core.Clock.Delta, 3f);
+            else if (indoorsStill) { }
+            else if (player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen && player.SinceWall > 0.4f)
                 camera.SoftFollow(player.Velocity, GameSettings.CameraFollowTurn, GameSettings.CameraAutoTurnDelay,
                                   GameSettings.CameraRestPitch, GameSettings.CameraPitchSettle, RelicEngine.Core.Clock.Delta);
             else if (player.State == PlayerState.Hanging && !DevTools.MenuOpen)
@@ -495,34 +560,107 @@ public sealed partial class GameScene : Scene
             bool climbing = ScriptFocus == null && (player.State is PlayerState.Hanging or PlayerState.ClimbingUp or PlayerState.OnPole || player.Leaping);   // (a scenario's close-up: no climbing lift)
             camera.ClimbLift(climbing ? GameSettings.CameraClimbLift : 0f, GameSettings.CameraClimbLiftSharpness, RelicEngine.Core.Clock.Delta);
             // Lead the view the way you're running (not while hanging or climbing: there the wall is the subject).
-            Vector3 leadVel = player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting && !player.Leaping ? player.Velocity : Vector3.Zero;
+            Vector3 leadVel = player.State is PlayerState.Grounded or PlayerState.Airborne or PlayerState.Vaulting && !player.Leaping && !indoorsStill ? player.Velocity : Vector3.Zero;
             camera.LookAhead(leadVel, GameSettings.CameraLookAhead, GameSettings.CameraLookAheadMax, GameSettings.CameraLookAheadSharpness, RelicEngine.Core.Clock.Delta);
             // The aim view's numbers follow the settings live (a scenario's or sweep's "set" took no effect before).
-            camera.AimDistance = GameSettings.AimCameraDistance; camera.ShoulderOffset = GameSettings.AimShoulderOffset; camera.AimFov = GameSettings.AimFov;
-            camera.AimSensitivity = GameSettings.AimLookSensitivity; camera.FollowShoulder = GameSettings.CameraFollowShoulder; camera.ShoulderSwapFrequency = GameSettings.ShoulderSwapFrequency;
+            // (Scaled by the held gun's own aim view: the rifle aims tighter and slower than the pistol; Weapons.cs.)
+            var aimGun = shooting?.CurrentWeapon;
+            camera.AimDistance = GameSettings.AimCameraDistance * (aimGun?.AimDistanceScale ?? 1f); camera.ShoulderOffset = GameSettings.AimShoulderOffset; camera.AimFov = GameSettings.AimFov * (aimGun?.AimFovScale ?? 1f);
+            camera.AimSensitivity = GameSettings.AimLookSensitivity * (aimGun?.AimLookScale ?? 1f); camera.MouseSensitivity = GameSettings.MouseSensitivity; camera.InvertY = GameSettings.InvertLookY; camera.FollowShoulder = GameSettings.CameraFollowShoulder; camera.ShoulderSwapFrequency = GameSettings.ShoulderSwapFrequency;
             camera.CoverDistance = GameSettings.CoverCameraDistance; camera.CoverHeight = GameSettings.CoverCameraHeight; camera.CoverPitch = GameSettings.CoverCameraPitch;
             camera.CoverShoulder = GameSettings.CoverCameraShoulder; camera.CoverFov = GameSettings.CoverFov;
             camera.ClimbFov = GameSettings.ClimbFov; camera.ClimbExtraDistance = GameSettings.ClimbCameraExtraDistance;
             camera.CoverTarget = player.InCover && !player.IsAiming ? 1f : 0f;
             camera.ClimbTarget = climbing && !player.IsAiming ? 1f : 0f;
-            camera.WallTurn = ScriptCamera == null && player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen;
+            camera.WallTurn = ScriptCamera == null && player.State is PlayerState.Grounded or PlayerState.Airborne && !DevTools.MenuOpen && !indoorsStill;
             camera.PlayerVelocity = player.Velocity; camera.LeanMost = GameSettings.CameraCloseLean; camera.RiseMost = GameSettings.CameraCloseRise;
-            camera.WallTurnDelay = GameSettings.CameraWallTurnDelay; camera.WallTurnRate = GameSettings.CameraWallTurnRate; camera.WallTurnAhead = GameSettings.CameraWallTurnAhead;
+            camera.WallTurnDelay = GameSettings.CameraWallTurnDelay; camera.WallTurnRate = GameSettings.CameraWallTurnRate; camera.WallTurnAhead = GameSettings.CameraWallTurnAhead; camera.DoorAhead = GameSettings.CameraDoorAhead; camera.LeanMoving = GameSettings.CameraLeanMoving;
+            if (ScriptCamera == null && (player.Doomed || player.DeathLinger > 0f))
+            {
+                // A fall to death: the view drifts slowly out ahead of him and tilts down onto him, and stays (no input steers it).
+                float k = MathUtil.Damp(GameSettings.FallDeathCameraRate, RelicEngine.Core.Clock.Delta);
+                camera.Yaw = MathUtil.LerpAngle(camera.Yaw, player.FallYaw, k);
+                camera.Pitch = MathUtil.Lerp(camera.Pitch, GameSettings.FallDeathCameraPitch, k);
+                camera.Distance = MathUtil.Lerp(camera.Distance, GameSettings.FallDeathCameraDistance, k);
+                camera.WallTurn = false;
+            }
+            else if (ScriptCamera == null && player.IsDead)
+            {
+                // Any other death (shot down): a slow push-in, tipping down onto him. Yaw stays the mouse's on purpose.
+                float k = MathUtil.Damp(GameSettings.DeathCameraRate, RelicEngine.Core.Clock.Delta);
+                camera.Pitch = MathUtil.Lerp(camera.Pitch, GameSettings.DeathCameraPitch, k);
+                camera.Distance = MathUtil.Lerp(camera.Distance, GameSettings.DeathCameraDistance, k);
+                camera.ZoneTarget = 0f;   // (inside a camera zone its distance would win over the push-in)
+                camera.WallTurn = false;
+            }
+            camera.HeadAt = player.DrawnBody?.HeadTop;   // (as last drawn: a frame behind, as near as the view can know it)
             camera.Follow(focus, world, RelicEngine.Core.Clock.Delta);
             MeasureCloseView(player.RenderPosition(alpha));
+            MeasureLensBlockers(player.RenderPosition(alpha));
             Vector3 f = camera.Forward;
             Vector3 right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY));
             camera.Offset(Juice.ShakeOffset(right, Vector3.Cross(right, f)));
         }
+        HandoffFromCutscene();
         if (DrawWorld) base.Draw(alpha);
     }
+
+    /// <summary>After a cutscene, the view eases from its last frame to the game's (position, look and FOV) over
+    /// CutsceneBlendTime. Only the picture blends: camera.Camera, which play and the close-view checks read, stays true.
+    /// A last frame far away or behind a wall still cuts (a straight glide would fly through the level).</summary>
+    void HandoffFromCutscene()
+    {
+        if (story?.CutsceneCamera is Camera3D cut)
+        {
+            if (!inCutscene)
+            {
+                // the first shot's frame: glide in from what was on screen (the game's view, or a handoff still under way)
+                inCutscene = true; entryT = 0f;
+                entryFrom = GlideClear(handoffCamera ?? camera.Camera, cut) ? handoffCamera ?? camera.Camera : null;
+            }
+            lastCutscene = cut; handoffT = 0f; handoffCamera = null;
+            entryCamera = null;
+            if (entryFrom is not Camera3D a) return;
+            entryT += RelicEngine.Core.Clock.Delta;
+            float e = GameSettings.CutsceneEntryTime > 0f ? Math.Clamp(entryT / GameSettings.CutsceneEntryTime, 0f, 1f) : 1f;
+            if (e >= 1f) { entryFrom = null; return; }
+            float k = e * e * (3f - 2f * e);
+            entryCamera = new Camera3D(Vector3.Lerp(a.Position, cut.Position, k), Vector3.Lerp(a.Target, cut.Target, k),
+                                       Vector3.UnitY, MathUtil.Lerp(a.FovY, cut.FovY, k), CameraProjection.Perspective);
+            return;
+        }
+        inCutscene = false; entryFrom = null; entryCamera = null;
+        if (lastCutscene is not Camera3D from) return;
+        Camera3D to = camera.Camera;
+        if (handoffT == 0f && !GlideClear(from, to)) { lastCutscene = null; return; }
+        handoffT += RelicEngine.Core.Clock.Delta;
+        float t = GameSettings.CutsceneBlendTime > 0f ? Math.Clamp(handoffT / GameSettings.CutsceneBlendTime, 0f, 1f) : 1f;
+        if (t >= 1f) { lastCutscene = null; handoffCamera = null; return; }
+        float u = t * t * (3f - 2f * t);
+        handoffCamera = new Camera3D(Vector3.Lerp(from.Position, to.Position, u), Vector3.Lerp(from.Target, to.Target, u),
+                                     Vector3.UnitY, MathUtil.Lerp(from.FovY, to.FovY, u), CameraProjection.Perspective);
+    }
+    /// <summary>A glide between these two views stays in the level: not too far, no wall between (else it cuts).</summary>
+    bool GlideClear(Camera3D from, Camera3D to)
+    {
+        Vector3 gap = to.Position - from.Position;
+        float len = gap.Length();
+        return len <= GameSettings.CutsceneBlendMaxDistance
+            && !(len > 0.05f && world.Raycast(from.Position, gap / len, len, out _, out _, c => c.BlocksCamera));
+    }
+    /// <summary>Scenarios: how far the picture's eye is from the game's own view (0 once a cutscene's handoff is done).</summary>
+    internal float HandoffGap => Vector3.Distance(Camera.Position, camera.Camera.Position);
+    /// <summary>Scenarios: how far the picture's eye is from the cutscene's own shot (0 once its glide in is done, or none plays).</summary>
+    internal float EntryGap => story?.CutsceneCamera is Camera3D c ? Vector3.Distance(Camera.Position, c.Position) : 0f;
 
     // The view forced in close (a wall holding it in): how much the parts of him nearest it dissolve, and the checks the
     // scenarios read.
     float bodyFade;                  // the most any part of him dissolves now (ModelShading.SetBodyFade; 0 = not at all)
     float bodyCover, bodyCoverMax;   // scenarios: the share of the frame his (undissolved) body covers now, and the most it ever has
     float bodyVisible, bodyVisibleMin = 1f;   // scenarios: the share of him in the frame and seen (in sight, not dissolved), and the least it ever was
+    float headVisible = 1f, headVisibleMin = 1f;   // scenarios: the same for his head alone (recognisable: a back with no head isn't him)
     int viewBlockedFrames;           // scenarios: frames a wall stood between his head and the view (should stay 0)
+    Vector3? measuredFeet;           // where he was when last measured
 
     /// <summary>How much the part of him at this point dissolves (the shader's own sum: near the view, and in its middle).</summary>
     float FadeAt(Vector3 point)
@@ -541,15 +679,30 @@ public sealed partial class GameScene : Scene
         bodyFade = ScriptCamera == null && GameSettings.CameraBodyFadeWhole > GameSettings.CameraBodyFadeGone
             ? GameSettings.CameraBodyFadeMost * Math.Clamp(camera.PulledIn / 0.5f, 0f, 1f) : 0f;
 
-        bodyCover = FrameCovered(camera.Camera, feet, GameSettings.PlayerRadius, GameSettings.PlayerHeight, FadeAt);
-        bodyVisible = BodySeen(camera.Camera, feet);
-        if (camera.SinceCut > 0.3f && ScriptCamera == null)   // (a script's held shot, or the moment after a cut, isn't the game's camera)
+        // His real pose as last drawn (limb capsules) where there is one: an upright cylinder missed him tumbling out of view.
+        int limbs = player.DrawnBody?.Limbs(limbBuf) ?? 0;
+        if (limbs > 0)
+        {
+            bodyCover = LimbsCovered(camera.Camera, limbBuf.AsSpan(0, limbs), FadeAt);
+            bodyVisible = LimbsSeen(camera.Camera, limbBuf.AsSpan(0, limbs));
+            headVisible = LimbsSeen(camera.Camera, limbBuf.AsSpan(limbs - 1, 1));   // (Limbs puts the head last)
+        }
+        else
+        {
+            bodyCover = FrameCovered(camera.Camera, feet, GameSettings.PlayerRadius, GameSettings.PlayerHeight, FadeAt);
+            bodyVisible = BodySeen(camera.Camera, feet);
+        }
+        // (a teleport, a scenario's "at": the view is still where he was; real moves never go 1 m in a frame)
+        bool jumped = measuredFeet is Vector3 was && Vector3.DistanceSquared(was, feet) > 1f;
+        measuredFeet = feet;
+        if (camera.SinceCut > 0.3f && ScriptCamera == null && !jumped)   // (a script's held shot, or the moment after a cut, isn't the game's camera)
         {
             Vector3 head = feet + new Vector3(0f, 1.5f, 0f), toEye = eye - head;
             float len = toEye.Length();
             if (len > 0.05f && world.Raycast(head, toEye / len, len, out _, out _, c => c.BlocksCamera)) viewBlockedFrames++;
             bodyCoverMax = MathF.Max(bodyCoverMax, bodyCover);
             bodyVisibleMin = MathF.Min(bodyVisibleMin, bodyVisible);
+            headVisibleMin = MathF.Min(headVisibleMin, headVisible);
         }
     }
 
@@ -577,6 +730,68 @@ public sealed partial class GameScene : Scene
         return seen / 35f;
     }
 
+    readonly (Vector3 A, Vector3 B, float R)[] limbBuf = new (Vector3, Vector3, float)[64];
+
+    /// <summary>BodySeen on his posed limbs: three points along each, weighted by its length, each counted if it's in
+    /// the picture and no wall hides it, less however much it's dissolved.</summary>
+    float LimbsSeen(Camera3D view, ReadOnlySpan<(Vector3 A, Vector3 B, float R)> limbs)
+    {
+        Vector3 f = Vector3.Normalize(view.Target - view.Position);
+        Vector3 r = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY)), u = Vector3.Cross(r, f);
+        float tanY = MathF.Tan(view.FovY * MathF.PI / 360f);
+        float tanX = tanY * (GetRenderHeight() > 0 ? (float)GetRenderWidth() / GetRenderHeight() : 16f / 9f);
+        float seen = 0f, all = 0f;
+        foreach (var l in limbs)
+        {
+            float w = Vector3.Distance(l.A, l.B) + l.R;   // (its length, and a little for its thickness)
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 p = Vector3.Lerp(l.A, l.B, (k + 0.5f) / 3f);
+                all += w;
+                Vector3 to = p - view.Position;
+                float depth = Vector3.Dot(to, f);
+                if (depth < 0.05f || MathF.Abs(Vector3.Dot(to, r)) > depth * tanX || MathF.Abs(Vector3.Dot(to, u)) > depth * tanY) continue;
+                float len = to.Length();
+                if (world.Raycast(view.Position, to / len, MathF.Max(len - 0.05f, 0f), out _, out _, c => c.BlocksCamera)) continue;
+                seen += w * (1f - FadeAt(p));
+            }
+        }
+        return all > 0f ? seen / all : 0f;
+    }
+
+    /// <summary>FrameCovered on his posed limbs: the share of a 64 x 36 grid of view rays passing within a limb's radius of
+    /// it, each less however much `fade` dissolves him there.</summary>
+    internal static float LimbsCovered(Camera3D view, ReadOnlySpan<(Vector3 A, Vector3 B, float R)> limbs, Func<Vector3, float>? fade = null)
+    {
+        Vector3 f = Vector3.Normalize(view.Target - view.Position);
+        Vector3 r = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitY)), u = Vector3.Cross(r, f);
+        float tanY = MathF.Tan(view.FovY * MathF.PI / 360f);
+        float aspect = GetRenderHeight() > 0 ? (float)GetRenderWidth() / GetRenderHeight() : 16f / 9f;
+        const int W = 64, H = 36;
+        float hits = 0f;
+        Vector3 o = view.Position;
+        for (int j = 0; j < H; j++)
+            for (int i = 0; i < W; i++)
+            {
+                Vector3 d = Vector3.Normalize(f + r * (((i + 0.5f) / W * 2f - 1f) * tanY * aspect) + u * ((1f - (j + 0.5f) / H * 2f) * tanY));
+                float best = float.MaxValue; Vector3 at = default;
+                foreach (var l in limbs)
+                {
+                    // closest approach between the ray (o + d t, t >= 0) and the limb (A + e s, 0..1)
+                    Vector3 e = l.B - l.A, w0 = o - l.A;
+                    float b = Vector3.Dot(d, e), c = Vector3.Dot(e, e), dd = Vector3.Dot(d, w0), ee = Vector3.Dot(e, w0);
+                    float den = c - b * b;
+                    float s = den > 1e-8f ? Math.Clamp((ee - b * dd) / den, 0f, 1f) : 0f;
+                    float t = MathF.Max(Vector3.Dot(d, l.A + e * s - o), 0f);
+                    if (c > 1e-8f) s = Math.Clamp(Vector3.Dot(o + d * t - l.A, e) / c, 0f, 1f);
+                    Vector3 q = l.A + e * s, p = o + d * t;
+                    float gap = Vector3.Distance(p, q) - l.R;
+                    if (gap < 0f && t > 0.01f && t < best) { best = t; at = p; }
+                }
+                if (best < float.MaxValue) hits += 1f - (fade?.Invoke(at) ?? 0f);
+            }
+        return hits / (W * H);
+    }
     /// <summary>The share of the picture an upright cylinder (his body: feet, radius, height) covers, by a 64 x 36 grid of
     /// view rays, each less however much `fade` dissolves him at that distance. (A cylinder is a little fatter than the
     /// body, so this is an upper bound; walls in front aren't counted.)</summary>
@@ -674,6 +889,7 @@ public sealed partial class GameScene : Scene
         if (lighting != null) LightEngine.BeginFrame(Camera.Position);
         lighting?.Begin(Camera);
         ModelShading.SetCamera(Camera.Position);   // models and foliage: camera, wind clock
+        RubblePool.View = Camera;                  // (its pieces are culled to the view)
         // Leaves right at the camera, or between it and the player, dissolve, so you never lose sight of yourself.
         ModelShading.SetViewFades(player != null ? player.RenderPosition(alpha) + new Vector3(0f, 0.9f, 0f) : null);
 
@@ -729,11 +945,15 @@ public sealed partial class GameScene : Scene
             Vector3 focus = player != null ? player.RenderPosition(alpha) : Camera.Target;
             // Static casters are cached and only redrawn when the player has moved on or the level changed
             // (a slab falling changes the counts); only what moves is drawn every frame.
-            int staticVersion = world.Colliders.Count * 7919 + drawOnly.Count;
+            // Only the boxes drawn count: a blast's pieces are hidden as it hits, then leave the world one by one for seconds.
+            int staticVersion = DecorRenderer.Hidden.Count * 104729;
+            foreach (var c in world.Colliders) if (c.Visible && c.Owner == null) staticVersion = unchecked(staticVersion + c.Seq * 31 + 7919);
+            foreach (var c in drawOnly) if (c.Visible) staticVersion++;
             if (GameSettings.ShadowCache)
                 LightEngine.RenderShadowsCached(focus, SunDirection, staticVersion,
                     (sun, slice, slices) => DrawStaticShadowCasters(sun, slice, slices),
-                    sun => DrawDynamicShadowCasters(sun, alpha));
+                    sun => DrawDynamicShadowCasters(sun, alpha),
+                    sun => { DrawDynamicShadowCasters(sun, alpha); DrawNearShadowCasters(alpha); });
             else
                 LightEngine.RenderShadows(focus, SunDirection, sun => { DrawStaticShadowCasters(sun, 0, 1); DrawDynamicShadowCasters(sun, alpha); });
         }
@@ -743,11 +963,22 @@ public sealed partial class GameScene : Scene
     // A level with no lighting keeps its own colours: nothing added, nothing graded.
     static readonly LightingData PlainLook = new() { Exposure = 1f, Bloom = 0f, SunShafts = 0f, AmbientOcclusion = 0f, Saturation = 1f, Contrast = 1f };
 
+    float hazeShown;   // scenarios: the rocket's dust haze in the last picture (PostProcess.Haze)
+
     protected override void EndWorldPass(float alpha)
     {
         if (post == null || PostProcess.Capturing != post) return;
+        PostProcess.Drain = lowHealth;   // low health: the colour drains (GameScene.Polish)
+        PostProcess.Dust = crumbling?.DustInAir ?? 0f;
+        PostProcess.Haze = hazeShown = DevTools.DustHaze && (!Input.Headless || GameSettings.PostInTests) ? (crumbling?.DustHaze ?? 0f) * Math.Clamp(GameSettings.DustHaze, 0f, 2f) : 0f;
+        bool cine = GameSettings.CinematicPost && (!Input.Headless || GameSettings.PostInTests);
+        PostProcess.Cinematic = cine;
+        PostProcess.Focus = cine ? (story?.Bars ?? 0f) : 0f;   // depth of field only in cutscenes, easing with the bars
         post.End(Camera, SunDirection, SunColorRgb, level.Lighting ?? PlainLook, toneMap: level.Lighting != null);
-        if (GameSettings.FilmLook) HudStyle.FilmLook(GameSettings.VignetteStrength, GameSettings.ColorWarmth, Input.Headless ? 0f : GameSettings.FilmGrain);
+        PostProcess.Drain = 0f; PostProcess.Cinematic = false; PostProcess.Focus = 0f; PostProcess.Dust = 0f; PostProcess.Haze = 0f;
+        if (GameSettings.FilmLook) HudStyle.FilmLook(cine ? MathF.Min(GameSettings.CinematicVignette, GameSettings.VignetteStrength) : GameSettings.VignetteStrength,   // (the Options slider reaches it too)
+                                                     cine ? GameSettings.CinematicWarmth : GameSettings.ColorWarmth,
+                                                     Input.Headless ? 0f : GameSettings.FilmGrain);
     }
 
     readonly List<FoliageRenderer.Pusher> foliagePushers = new();
@@ -808,17 +1039,26 @@ public sealed partial class GameScene : Scene
         using (Profiler.Measure("shadow: physics props")) props?.Draw(alpha, null, sun, 1000f);
     }
 
+    /// <summary>Only in the near cascade (the wide map stays as it was): Wade, and the pieces and helicopter of an event as they move.</summary>
+    void DrawNearShadowCasters(float alpha)
+    {
+        using var _ = Profiler.Measure("shadow: near extras");
+        crumbling?.DrawShadow();
+        foreach (var e in Entities) if (e is WadeNpc w) w.DrawShadow(alpha);
+    }
+
     // The view forced in close: the parts of him (and his gun) nearest it dissolve, in his own draws only; Wade, guards
     // and props right beside him, and his shadow (drawn in the shadow pass, not here), stay whole.
     protected override void BeforeEntityDraw(Entity e)
     {
         if (bodyFade > 0f && (e == player || e == shooting))
             ModelShading.SetBodyFade(GameSettings.CameraBodyFadeGone, GameSettings.CameraBodyFadeWhole, bodyFade, camera.ViewForward);
+        else LensFadeBefore(e);   // a guard or Wade between the view and him (GameScene.LensFade.cs)
     }
 
     protected override void AfterEntityDraw(Entity e)
     {
-        if (bodyFade > 0f && (e == player || e == shooting)) ModelShading.SetBodyFade(0f, 0f, 0f);
+        if (bodyFade > 0f && (e == player || e == shooting) || lensBlockers.Contains(e)) ModelShading.SetBodyFade(0f, 0f, 0f);
     }
 
     protected override void DrawTransparent3D(float alpha)
@@ -826,6 +1066,7 @@ public sealed partial class GameScene : Scene
         lighting?.End();
         decor?.DrawTransparent(Camera, DrawDistance);
         ambience?.DrawTransparent(Camera);
+        motes?.Draw(Camera);
         DrawFilmLook();
     }
 
@@ -843,6 +1084,7 @@ public sealed partial class GameScene : Scene
         }
         if (paused) DrawPauseMenu(sw, sh);
         DrawSpeedBadge();
+        LiveReload.DrawNote(sw);
         if (DevTools.ShowInfo) DrawDebugInfo();
         debugMenu?.DrawPanel(); // last, so it's on top of everything
     }
@@ -858,7 +1100,8 @@ public sealed partial class GameScene : Scene
 
         float hurt = 1f - player.Health / GameSettings.PlayerMaxHealth;
         float flash = player.DamageFlash / GameSettings.DamageFlashTime;
-        float edge = Math.Clamp(hurt * 1.1f + flash * 0.4f, 0f, 1f);
+        float edge = Math.Clamp(hurt * 1.1f + flash * 0.4f, 0f, 1f) * GameSettings.HurtFlash;
+        if (player.IsDead) hurt = edge = 0f;   // dead: no red, just him lying there (the user's ask)
         if (edge > 0.01f)
         {
             var red = new Color((byte)140, (byte)10, (byte)6, (byte)(190 * edge));
@@ -870,16 +1113,21 @@ public sealed partial class GameScene : Scene
             DrawRectangleGradientV(0, h - bh, w, bh, clear, red);
         }
         if (hurt > 0.5f)
-            DrawRectangle(0, 0, w, h, new Color((byte)120, (byte)0, (byte)0, (byte)(90 * (hurt - 0.5f) * 2f)));
+            DrawRectangle(0, 0, w, h, new Color((byte)120, (byte)0, (byte)0, (byte)(90 * (hurt - 0.5f) * 2f * (1f - 0.6f * lowHealth) * GameSettings.HurtFlash)));   // the drain takes over from the red
+        if (lowHealth > 0.01f)   // with the drained colour (PostProcess.Drain): the picture dims, so "about to die" reads apart from "hurt"
+            DrawRectangle(0, 0, w, h, new Color((byte)10, (byte)10, (byte)12, (byte)(70 * lowHealth)));
 
         if (player.IsDead)
         {
             // Darkens to near black, then a quiet line; the level restarts from the checkpoint.
-            float d = Math.Clamp(deathTimer / (GameSettings.DeathRestartTime * 0.8f), 0f, 1f);
-            DrawRectangle(0, 0, w, h, new Color((byte)20, (byte)4, (byte)2, (byte)(235 * d)));
-            float ta = Math.Clamp((deathTimer - 0.8f) / 0.8f, 0f, 1f);
+            float shown = deathTimer - player.DeathLinger;   // a fall to death lingers on the body before the fade
+            float d = Math.Clamp(shown / (GameSettings.DeathRestartTime * 0.8f), 0f, 1f);
+            DrawRectangle(0, 0, w, h, new Color((byte)0, (byte)0, (byte)0, (byte)(235 * d)));
+            float ta = Math.Clamp((shown - 0.8f) / 0.8f, 0f, 1f);
             HudStyle.Centered("You died", h / 2f - HudStyle.Px(40), 48, HudStyle.Fade(HudStyle.Ink, ta), serif: true, italic: true);
             HudStyle.Centered("BACK TO THE LAST CHECKPOINT", h / 2f + HudStyle.Px(24), 14, HudStyle.Fade(HudStyle.Dim, ta * 0.8f), bold: true, tracking: 4f);
+            float ra = Math.Clamp((deathTimer - GameSettings.DeathSkipAfter) / 0.5f, 0f, 1f);   // the skip works from here (Update)
+            HudStyle.Centered("Press Enter to retry", h / 2f + HudStyle.Px(60), 18, HudStyle.Fade(HudStyle.Dim, ra * 0.8f));
         }
     }
 
@@ -914,6 +1162,19 @@ public sealed partial class GameScene : Scene
         }
         if (!any) yield return new DebugMenu.Info("This level has no story events yet.");
 
+        // The Roblox dev panel's chapter jumps: start any chapter at its opening cutscene.
+        if (Story.Data.Chapters.Count > 0)
+        {
+            yield return new DebugMenu.Header("Chapters");
+            foreach (var ch in Story.Data.Chapters)
+                yield return new DebugMenu.Button($"Start chapter {ch.Number}: {ch.Title}", () =>
+                {
+                    StoryLog.Add($"[test] Start chapter {ch.Number}");
+                    int n = ch.Number;
+                    EngineApp.Instance?.ChangeScene(() => StoryDirector.StartChapter(n, intro: true));
+                }, ch.Level);
+        }
+
         yield return new DebugMenu.Header("Subtitles");
         yield return new DebugMenu.Info(Hud.SubtitleShowing ? "A subtitle is showing." : "No subtitle showing.");
         yield return new DebugMenu.Button("Show a test subtitle", () => Hud.Say("This is a test subtitle, to check how lines look on screen."));
@@ -938,6 +1199,19 @@ public sealed partial class GameScene : Scene
         if (DevTools.SavedSpots.TryGetValue(levelFile, out Vector3 saved))
             yield return new DebugMenu.Button("Go to the saved spot", () => Teleport(saved, "saved spot"), Fmt(saved));
 
+        // The Roblox dev panel's checkpoint teleports: every checkpoint zone in this level, in the chapter's order.
+        var checkpoints = level.Boxes.Where(b => b.Checkpoint).OrderBy(b => b.Order ?? int.MaxValue).ToList();
+        if (checkpoints.Count > 0)
+        {
+            yield return new DebugMenu.Header("Checkpoints");
+            foreach (var b in checkpoints)
+            {
+                Vector3 c = LevelLoader.ToVector3(b.Position), s = LevelLoader.ToVector3(b.Size);
+                Vector3 feet = new(c.X, c.Y - s.Y / 2f + 0.05f, c.Z);
+                string name = b.Tag.Length > 0 ? PrettyTag(b.Tag) : "Checkpoint";
+                yield return new DebugMenu.Button(b.Order is int o ? $"{name} ({o})" : name, () => Teleport(feet, name), Fmt(feet));
+            }
+        }
         yield return new DebugMenu.Header("Places in this level");
         if (places.Count == 0) yield return new DebugMenu.Info("No tagged boxes in this level (give boxes a \"tag\" to list them here).");
         foreach (var (tag, colliders) in places)
@@ -973,6 +1247,7 @@ public sealed partial class GameScene : Scene
         yield return new DebugMenu.Toggle("Ambience (leaves, birds, mist)", DevTools.Ambience, v => DevTools.Ambience = v);
         yield return new DebugMenu.Toggle("Foliage", DevTools.Foliage, v => DevTools.Foliage = v);
         yield return new DebugMenu.Toggle("Sun shadows", DevTools.Shadows, v => DevTools.Shadows = v);
+        yield return new DebugMenu.Toggle("  Sharp near shadows (second cascade)", DevTools.ShadowCascade, v => DevTools.ShadowCascade = v);
         yield return new DebugMenu.Toggle("Torches and lamps (point lights)", DevTools.PointLights, v => DevTools.PointLights = v);
         yield return new DebugMenu.Toggle("Sun highlights", DevTools.Specular, v => DevTools.Specular = v);
         yield return new DebugMenu.Toggle("Post-processing", GameSettings.PostProcessing, v => GameSettings.PostProcessing = v);
@@ -980,7 +1255,27 @@ public sealed partial class GameScene : Scene
         yield return new DebugMenu.Toggle("  Ambient occlusion", DevTools.AmbientOcclusion, v => DevTools.AmbientOcclusion = v);
         yield return new DebugMenu.Toggle("  Bloom", DevTools.Bloom, v => DevTools.Bloom = v);
         yield return new DebugMenu.Toggle("  Sun shafts", DevTools.SunShafts, v => DevTools.SunShafts = v);
+        yield return new DebugMenu.Toggle("  Light through dust (beams)", DevTools.LightShafts, v => DevTools.LightShafts = v);
+        yield return new DebugMenu.Toggle("  Dust haze after the rocket", DevTools.DustHaze, v => DevTools.DustHaze = v);
+        yield return new DebugMenu.Toggle("  Worn floors indoors", DevTools.FloorGrime, v => DevTools.FloorGrime = v);
+        yield return new DebugMenu.Toggle("  Far city on the horizon", DevTools.Skyline, v => DevTools.Skyline = v);
+        yield return new DebugMenu.Toggle("  Fake rooms behind windows", DevTools.WindowRooms, v => DevTools.WindowRooms = v);
+        yield return new DebugMenu.Toggle("  Glass glints in the street", DevTools.Glints, v => DevTools.Glints = v);
+        yield return new DebugMenu.Toggle("  Puddles", DevTools.Puddles, v => DevTools.Puddles = v);
+        yield return new DebugMenu.Toggle("  Street dust clouds", DevTools.StreetDust, v => DevTools.StreetDust = v);
+        yield return new DebugMenu.Toggle("  Lens dirt", DevTools.LensDirt, v => DevTools.LensDirt = v);
+        yield return new DebugMenu.Toggle("  Heat shimmer", DevTools.HeatShimmer, v => DevTools.HeatShimmer = v);
+        yield return new DebugMenu.Toggle("  Eyelids (blinking, shut asleep)", DevTools.Face, v => DevTools.Face = v);
+        yield return new DebugMenu.Toggle("  Hanging smoke and dust (soft puffs, motes)", DevTools.Smoke, v => DevTools.Smoke = v);
+        yield return new DebugMenu.Toggle("  Decals: soot, chips, cracks", DevTools.Decals, v => DevTools.Decals = v);
         yield return new DebugMenu.Toggle("  Filmic tone mapping", DevTools.ToneMapping, v => DevTools.ToneMapping = v);
+        yield return new DebugMenu.Toggle("  Full sky (sun disc, lit clouds)", DevTools.Sky, v => DevTools.Sky = v);
+        yield return new DebugMenu.Toggle("  Light through leaves", DevTools.LeafLight, v => DevTools.LeafLight = v);
+        yield return new DebugMenu.Toggle("  Room shade (corners, under things)", DevTools.RoomShade, v => DevTools.RoomShade = v);
+        yield return new DebugMenu.Toggle("  People: soft skin, cloth, rim light", DevTools.People, v => DevTools.People = v);
+        yield return new DebugMenu.Toggle("  Ground: sand, drifts, grime", DevTools.Ground, v => DevTools.Ground = v);
+        yield return new DebugMenu.Toggle("  Reflections (glass, tile, metal)", DevTools.Reflections, v => DevTools.Reflections = v);
+        yield return new DebugMenu.Toggle("  Cinematic grade, sharpen, cutscene focus", GameSettings.CinematicPost, v => GameSettings.CinematicPost = v);
 
         yield return new DebugMenu.Header("Copy for level files");
         if (player != null)
@@ -1002,6 +1297,39 @@ public sealed partial class GameScene : Scene
             yield return new DebugMenu.Button("Die (test the death screen)", () => p.TakeDamage(1e6f));
             yield return new DebugMenu.Button("Respawn at the start", p.Respawn, "Backspace");
         }
+        // The Roblox dev panel's weapons tests: refill, and target dummies that never fire back.
+        yield return new DebugMenu.Header("Weapons");
+        if (shooting is { } sh)
+        {
+            yield return new DebugMenu.Info($"{sh.CurrentWeapon.Name}: {sh.Magazine} + {sh.Reserve}, {sh.GrenadesLeft} grenades", InfoBright);
+            yield return new DebugMenu.Button("Refill ammo and grenades", () => { sh.Refill(); StoryLog.Add("[test] Refilled ammo and grenades"); });
+        }
+        yield return new DebugMenu.Button("Target dummy in front of me", () => SpawnDummy());
+        foreach (var def in EnemyTypes.All.Skip(1)) yield return new DebugMenu.Button($"{def.Name} dummy in front of me", () => SpawnDummy(def));
+        int dummies = Entities.OfType<Enemy>().Count(e => e.Dummy && e.IsAlive);
+        if (dummies > 0)
+            yield return new DebugMenu.Button($"Remove the target dummies ({dummies})", () =>
+            {
+                foreach (var e in Entities.OfType<Enemy>().Where(e => e.Dummy).ToList()) e.Remove();
+            });
+        if (Entities.OfType<Enemy>().Any(e => !e.IsDefeated))   // past a fight to what comes after it (story beats)
+            yield return new DebugMenu.Button("Defeat every enemy", () =>
+            {
+                foreach (var e in Entities.OfType<Enemy>().Where(e => !e.IsDefeated).ToList()) e.TakeDamage(1e6f, e.Position);
+            });
+    }
+
+    /// <summary>A target dummy 4 m ahead of where the camera looks, on whatever is there (a guard that never fires).</summary>
+    void SpawnDummy(EnemyDefinition? def = null)
+    {
+        if (player == null || effects == null) return;
+        Vector3 ahead = Camera.Target - Camera.Position;
+        ahead = new Vector3(ahead.X, 0f, ahead.Z);
+        ahead = ahead.LengthSquared() > 1e-6f ? Vector3.Normalize(ahead) : Vector3.UnitZ;
+        Vector3 feet = player.Position + ahead * 4f;
+        if (world.Raycast(feet + new Vector3(0f, 2f, 0f), -Vector3.UnitY, 6f, out float d, out _, c => c.Solid)) feet.Y += 2f - d;
+        Add(new Enemy(def ?? EnemyTypes.Mercenary, world, player, water, effects, default, feet, guard: true, physics: props) { Dummy = true });
+        StoryLog.Add($"[test] Target dummy at {Fmt(feet)}");
     }
 
     IEnumerable<DebugMenu.Item> LevelTab()

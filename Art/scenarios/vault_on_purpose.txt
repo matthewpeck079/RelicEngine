@@ -1,0 +1,92 @@
+# Vaulting only on purpose (Game/PlayerVault.cs TryVault): running into a low wall without Space stops you at it (it
+# used to vault on its own); Space pressed while running at it vaults it. The vault plays real mocap: the run-up on
+# the ground clips, then clamber_up's hop (hands on the top, knees tucked over, landing mid-stride) along the path
+# (PlayerClimbBody.cs DrawClimb; it used to be the code pose, legs hanging through the wall). Filmed side-on and from
+# behind for Art/shots/for_matthew.
+level test_level.json
+debugdraw off
+
+# 1. Sprint straight into the thin wall (0.7 m high, 0.3 m deep, x 30-34 at z 120) without Space: he stops at it.
+at 32 0.05 113
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward run
+wait 1.6
+expect player.Vaults == 0
+expect player.State == Grounded
+expect player.Position.Z < 120
+expect player.Position.Z > 119.4              # stopped against its face
+release all
+wait 0.3
+
+# 2. Walk into the 0.6 m wall (1 m deep, x 14-18 at z 120) and keep pushing: no clamber.
+at 16 0.05 119.645
+face 0 1
+camera 0 0.3 6
+waituntil player.State == Grounded 2
+hold forward
+wait 1.0
+expect player.Vaults == 0
+expect player.State == Grounded
+expect player.Position.Y ~ 0 0.06
+release all
+wait 0.3
+
+# 3. Space while running at the thin wall: over it, landing past it still running. Side-on first.
+at 32 0.05 113
+face 0 1
+camera 90 0.05 4
+waituntil player.State == Grounded 2
+record vault_side every 2 full frames
+trace vault_side
+hold right run
+waituntil player.Position.Z > 117.8 2
+press jump
+waituntil player.State == Vaulting 0.2
+expect player.Vaults == 1
+expect player.VaultWasClamber == False
+expect player.VaultRunningUp == True        # the run-up first, feet on the ground
+expect player.Position.Y ~ 0 0.03
+waituntil player.VaultRunningUp == False 0.5
+waituntil player.State == Grounded 1
+expect player.Position.Z > 120.6
+expect player.Position.Y ~ 0 0.06
+expect player.Velocity.hlength > 7
+wait 0.5
+release all
+wait 0.3
+stop
+
+# ...and from behind
+at 32 0.05 113
+face 0 1
+camera 0 0.25 5
+waituntil player.State == Grounded 2
+record vault_behind every 2 full frames
+hold forward run
+waituntil player.Position.Z > 117.8 2
+press jump
+waituntil player.State == Vaulting 0.2
+waituntil player.State == Grounded 1
+expect player.Vaults == 2
+wait 0.5
+release all
+stop
+
+# 4. Space at the jog (no Shift): the same vault, slower.
+at 32 0.05 114
+face 0 1
+camera 90 0.05 4
+waituntil player.State == Grounded 2
+record vault_jog_side every 2 full
+hold right
+waituntil player.Position.Z > 118.0 2
+press jump
+waituntil player.State == Vaulting 0.2
+waituntil player.State == Grounded 1
+expect player.Vaults == 3
+expect player.Position.Z > 120.6
+wait 0.5
+release all
+stop

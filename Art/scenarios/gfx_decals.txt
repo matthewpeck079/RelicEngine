@@ -1,0 +1,66 @@
+# Decals (Game/Decals.cs; F3 "Decals: soot, chips, cracks", GameSettings.DecalLook): the soot, pockmarks and cracks
+# the RPG leaves round the north flat's hole, drawn as soft stains multiplied into the wall instead of flat coloured
+# boxes. One blast, then each view twice: DecalLook 0 (the boxes), then 1.
+set PostInTests true
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == settled 12
+at -9.35 21.77 73.0
+camera 0
+wait 1
+set DecalLook 0
+wait 0.1
+shot hole_old
+set DecalLook 1
+wait 0.1
+shot hole_new
+camera 0 0.6 3
+wait 0.5
+set DecalLook 0
+wait 0.1
+shot hole_down_old
+set DecalLook 1
+wait 0.1
+shot hole_down_new
+at -11.35 21.77 73.6
+camera 0
+wait 1
+set DecalLook 0
+wait 0.1
+shot party_wall_old
+set DecalLook 1
+wait 0.1
+shot party_wall_new
+at -18.6 9.17 73.2
+camera 0
+wait 1
+set DecalLook 0
+wait 0.1
+shot breach_old
+set DecalLook 1
+wait 0.1
+shot breach_new
+# the front outside, from the street: the plume of soot up from the hole, the pockmarks and cracks round it
+at 3 3 75
+face 1 0
+wait 2
+camera 180 -0.3 7
+wait 1
+set DecalLook 0
+wait 0.1
+shot front_old
+set DecalLook 1
+wait 0.1
+shot front_new
+profile on
+wait 1
+profile off decals_profile

@@ -1,0 +1,84 @@
+# Half the tower comes down after the RPG (Art/build_city.py north_blast TOWER_CORNER, Game/Crumbling.Events.cs Collapse;
+# the user: "i want half the building to collapse"): the tower from the street before, the rocket set off from the flat,
+# the corner over the flat tipping out and falling, and the same spots after; then die and come back: it's still gone.
+level prologue.json
+wait 1
+# Nothing hangs in the air near the wreck, before or after (Crumbling.Floating.cs: every picture, mark, rebar, heap and
+# piece of furniture has a wall, floor, ceiling or what it stands on there; the user: "Fix the floating stuff that's
+# supposed to be on walls"). Before: the tower's end walls were missing, its flats open to the air.
+expect game.TestCrumbling.FloatingThings == 0
+at 16 2 100
+waitfor grounded 5
+face -0.73 -0.68
+camera 0 -0.5 9
+wait 0.6
+shot before_street
+at 4 2 66
+waitfor grounded 5
+face -0.6 0.8
+camera 0 -0.75 6
+wait 0.6
+shot before_close
+# set it off from the flat, as north_flat_rocket.txt
+at -17.95 21.77 75.6
+face 1 0
+camera 0 0.105 3.21
+# the fall filmed through the player's own camera: a pinned script camera keeps its distance and never dissolves him,
+# so it ended inside his head (a black frame at 3.8 s) and then his shoulder; play's camera turns and fades instead.
+# (At play's own distance and rest pitch: the street shots above leave it pinned 6 m out, looking up.)
+camera free
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.Collapsing == true 8
+record falling every 6
+waituntil game.TestCrumbling.Collapsing == false 6
+stop
+expect game.TestCrumbling.CollapseGone == true
+waituntil game.TestCrumbling.NorthRocket == settled 8
+waituntil game.TestCrumbling.Knock == none 6
+expect player.IsDead == false
+wait 12
+get game.TestCrumbling.FloatingList
+expect game.TestCrumbling.FloatingThings == 0
+at 16 2 100
+waitfor grounded 5
+face -0.73 -0.68
+camera 0 -0.5 9
+wait 0.6
+shot after_street
+at 4 2 66
+waitfor grounded 5
+face -0.6 0.8
+camera 0 -0.75 6
+wait 0.6
+shot after_close
+# and from inside: the north flat's living room under the hole, and its end wall
+at -10.5 21.8 78.5
+face 0.3 1
+camera 0 0.1 3
+wait 0.6
+shot after_inside
+at -9.75 9.2 78
+face 0 1
+camera 0 0.05 2.5
+wait 0.6
+shot after_inside_low
+# die and come back
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect game.TestCrumbling.CollapseGone == true
+expect game.TestCrumbling.FloatingThings == 0
+at 16 2 100
+waitfor grounded 5
+face -0.73 -0.68
+camera 0 -0.5 9
+wait 0.6
+shot restart_street

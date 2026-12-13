@@ -1,0 +1,18 @@
+# A restart after a death faces the checkpoint's way, not the level's spawn way (StoryState.CheckpointYawFor,
+# GameScene.Load). Pro_CP2 has no turn, so it keeps the way he was going when he touched it (-Z here; the level
+# spawns facing +Z), and the camera starts behind him. Facing somewhere else when he dies changes nothing.
+level story_test.json
+wait 0.5
+face 0 -1
+at 5.5 0.05 13.5
+wait 0.3
+expect player.Facing.Z ~ -1 0.05
+face 1 0
+at -11 0.05 0
+waituntil player.IsDead == true 2
+waituntil player.IsDead == false 6
+wait 0.1
+expect player.Position.Z ~ 13.5 0.3
+expect player.Facing.Z ~ -1 0.05
+expect camera.Yaw ~ 0 0.35
+shot restarted_facing_on

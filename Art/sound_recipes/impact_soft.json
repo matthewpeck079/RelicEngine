@@ -1,0 +1,91 @@
+{
+  "length": 0.3,
+  "channels": 1,
+  "seed": 31,
+  "variants": 4,
+  "vary": {
+    "pitch": 2,
+    "length": 0.1
+  },
+  "layers": [
+    {
+      "osc": "brown",
+      "length": 0.2,
+      "amp": 0.9,
+      "env": {
+        "a": 0.001,
+        "d": 0.15,
+        "s": 0,
+        "r": 0.03
+      },
+      "filter": {
+        "type": "lowpass",
+        "freq": [
+          [
+            0,
+            900
+          ],
+          [
+            0.2,
+            300
+          ]
+        ],
+        "q": 0.7
+      }
+    },
+    {
+      "osc": "sine",
+      "length": 0.09,
+      "freq": [
+        [
+          0,
+          120
+        ],
+        [
+          0.09,
+          60
+        ]
+      ],
+      "amp": 0.6,
+      "env": {
+        "a": 0.001,
+        "d": 0.08,
+        "s": 0,
+        "r": 0.01
+      }
+    },
+    {
+      "osc": "pink",
+      "start": 0.01,
+      "length": 0.25,
+      "amp": 0.2,
+      "env": {
+        "a": 0.005,
+        "d": 0.2,
+        "s": 0,
+        "r": 0.04
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 1800,
+        "q": 0.6
+      }
+    }
+  ],
+  "fx": [
+    {
+      "type": "highpass",
+      "freq": 45,
+      "q": 0.7
+    },
+    {
+      "type": "normalize",
+      "peak": 0.8
+    },
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.03
+    }
+  ]
+}

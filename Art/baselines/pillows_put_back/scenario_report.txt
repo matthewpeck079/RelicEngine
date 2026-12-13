@@ -1,0 +1,46 @@
+Scenario pillows_put_back.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -10.3 21.77 63.55               player at -10.30 21.77 63.55, Airborne
+    92    1.533s  line 8   face -1 0                          player at -10.30 21.77 63.55, Airborne
+    92    1.533s  line 9   camera 0                           player at -10.30 21.77 63.55, Airborne
+   112    1.867s  line 10  wait 0.6                           player at -10.30 21.75 63.55, Grounded
+   148    2.467s  line 11  shot pillows_on_floor              player at -10.30 21.75 63.55, Grounded
+   148    2.467s  line 12  PASS use.PromptKey == put_the_pillows_back player at -10.30 21.75 63.55, Grounded
+   148    2.467s  line 13  PASS use.CarryError > 0.5          player at -10.30 21.75 63.55, Grounded
+   148    2.467s  line 14  press interact                     player at -10.30 21.75 63.55, Grounded
+   149    2.483s  line 15  wait 0.5                           player at -10.30 21.75 63.55, Grounded
+   179    2.983s  line 16  PASS use.CarryBeat == none         player at -10.30 21.75 63.55, Grounded
+   179    2.983s  line 17  hold interact                      player at -10.30 21.75 63.55, Grounded
+   180    3.000s  line 18  wait 0.8                           player at -10.30 21.75 63.55, Grounded
+   228    3.800s  line 19  release all                        player at -10.53 21.75 63.58, Grounded
+   228    3.800s  line 20  PASS use.CarryBeat != none         player at -10.53 21.75 63.58, Grounded
+   228    3.800s  line 21  PASS flag.pillows_back == true     player at -10.53 21.75 63.58, Grounded
+   228    3.800s  line 22  record carry every 3 frames: cropped round the player (460x575 px), each saved full size in carry/ player at -10.53 21.75 63.58, Grounded
+   277    4.617s  line 23  PASS waituntil use.CarryBeat == pick: 49 frames player at -10.90 21.75 63.62, Grounded
+   277    4.617s  line 24  wait 0.95                          player at -10.90 21.75 63.62, Grounded
+   334    5.567s  line 25  shot picked_up                     player at -10.90 21.75 63.62, Grounded
+   385    6.417s  line 26  PASS waituntil use.CarryBeat == carry: 51 frames player at -10.90 21.75 63.62, Grounded
+   385    6.417s  line 27  wait 0.9                           player at -10.90 21.75 63.62, Grounded
+   439    7.317s  line 28  shot carrying                      player at -10.59 21.75 63.61, Grounded
+   542    9.033s  line 29  PASS waituntil use.CarryBeat == put: 103 frames player at -9.75 21.75 63.60, Grounded
+   542    9.033s  line 30  wait 0.3                           player at -9.75 21.75 63.60, Grounded
+   560    9.333s  line 31  shot putting_down                  player at -9.75 21.75 63.60, Grounded
+   644   10.733s  line 32  PASS waituntil use.CarryBeat == none: 84 frames player at -9.75 21.75 63.60, Grounded
+   644   10.733s  line 33  stop carry                         player at -9.75 21.75 63.60, Grounded
+       strip carry.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -0.1; 138 full-size frames in carry/ (every 3)
+   644   10.733s  line 34  PASS use.CarryError == 0           player at -9.75 21.75 63.60, Grounded
+   644   10.733s  line 35  PASS use.CarriesDone == 1          player at -9.75 21.75 63.60, Grounded
+   644   10.733s  line 36  wait 0.5                           player at -9.75 21.75 63.60, Grounded
+   674   11.233s  line 37  PASS player.State == Grounded      player at -9.75 21.75 63.60, Grounded
+   674   11.233s  line 38  shot pillows_back                  player at -9.75 21.75 63.60, Grounded
+   674   11.233s  line 40  at -9.75 21.77 63.65               player at -9.75 21.77 63.65, Airborne
+   675   11.250s  line 41  face 0 -1                          player at -9.75 21.77 63.65, Airborne
+   675   11.250s  line 42  camera 0                           player at -9.75 21.77 63.65, Airborne
+   695   11.583s  line 43  wait 0.4                           player at -9.75 21.75 63.65, Grounded
+   719   11.983s  line 44  PASS use.Prompt == null            player at -9.75 21.75 63.65, Grounded
+   719   11.983s  line 45  events pillows_put_back: 12 (4 state, 1 triggered, 1 log, 1 flag, 1 set, 1 carry started, 1 picked up, 1 put down, 1 put back) player at -9.75 21.75 63.65, Grounded
+
+Expectations: 13 passed, 0 failed.
+Done.

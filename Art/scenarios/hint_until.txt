@@ -1,0 +1,36 @@
+# A control hint teaches in context (Content/story.json "until" / "stuckAfter", Game/Story.cs UpdateHint):
+# it stays up until you do the thing (not a fixed 6.8 s), shows once more if you stand in its zone without doing it,
+# and goes as soon as you do it.
+level story_test.json
+wait 0.5
+expect game.TestStory.HintId.Length == 0
+# into the Clamber zone, beside the annex
+at 4.75 0.05 13.5
+face -1 0
+camera 0
+wait 0.3
+expect game.TestStory.HintId == Clamber
+shot clamber_hint
+# a timed hint would be gone by now: this one waits for the climb
+wait 8
+expect game.TestStory.HintId == Clamber
+expect game.TestStory.HintStuck == False
+# still standing here after 10 s: the second, plainer hint
+wait 2.5
+expect game.TestStory.HintStuck == True
+expect game.TestStory.HintId == Clamber
+shot stuck_hint
+# doing it: walk at the block and jump; the hint goes (the jump reaches the Climb zone above, whose hint takes over:
+# grabbing the edge does that one too)
+face 1 0
+camera 0
+hold forward
+wait 0.2
+press jump
+waituntil game.TestStory.HintId == Climb 2
+waituntil game.TestStory.HintDone == True 3
+release all
+wait 0.8
+# the Climb hint took over from Clamber; grabbing the edge did it, and it fades
+expect game.TestStory.HintId != Clamber
+events hint_until

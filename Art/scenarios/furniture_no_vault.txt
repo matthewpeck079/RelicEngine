@@ -1,0 +1,28 @@
+# Walking into furniture in the start flat (Art/port_prologue_edits.py gives each solid piece a box tagged Furniture):
+# he stops at it, he doesn't vault or clamber it by himself (PlayerVault.cs: only a jump pressed at it does). Before,
+# jogging into the coffee table vaulted him onto it and over it into the sofa.
+level prologue.json
+wait 1
+# Jog at the coffee table (in the middle of the sitting area, toward -z).
+at -9.75 21.77 68.5
+face 0 -1
+camera 0
+camera free
+wait 0.5
+record bump every 4
+hold forward
+wait 2
+release all
+wait 0.3
+stop
+expect player.Vaults == 0
+expect player.State == Grounded
+expect player.Position.Y ~ 21.75 0.05          # still on the floor, not on the table
+expect player.Position.Z > 65.5                # stopped in front of it
+# A jump pressed at it still goes onto or over it.
+hold forward
+press jump
+wait 1.5
+release all
+wait 0.5
+expect player.Vaults == 1

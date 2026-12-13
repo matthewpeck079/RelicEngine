@@ -49,6 +49,28 @@ public static class GameSettings
     public static bool ShadowCache = true;             // cache the static shadow casters (off: everything every frame, as the editor does)
     public static float ShadowRefreshDistance = 6f;    // the cached static shadows are redrawn once you're this far (m) from their centre...
     public static int ShadowRefreshFrames = 4;         // ...spread over this many frames (no spike)
+    public static float ShadowCascade = 1f;            // the sharp near shadow map's share over the wide one (0 = wide map only; F3 Lighting)
+    public static float NearShadowRange = 24f;         // meters across the near shadow map, round the player (1.2 cm texels at 2048)
+    public static int NearShadowSize = 2048;           // near shadow map texels square; read once, when it's first made
+    public static float LightShafts = 1f;            // sunlight seen in the dusty air, with beams where walls cut it off (0 = off; F3 Lighting)
+    public static float ShaftDust = 0.01f;           // the air's own dust, per meter: a glow toward the sun, cut by what shades the air (0.02 washed the sun out; 0.15 whites the view)
+    public static float ShaftBlastDust = 0.12f;      // more per meter while the blast's dust hangs (PostProcess.Dust 1)
+    public static float ShaftReach = 45f;            // meters of air marched at most
+    public static float DustHaze = 1f;               // after the north rocket, the dust it kicked up hangs over the level for good: a fog in the picture with drifting billows, no particles (0 = off; F3 Lighting)
+    public static float WindowRooms = 1f;            // fake rooms behind the windows of buildings you can't enter: each window's card is a ray into a box room (interior mapping: walls, floor, ceiling, back wall, some curtains), no geometry (0 = off; F3 Lighting)
+    public static float Glints = 1f;                 // sun flashing off broken-glass shards in the street, within 16 m (0 = off)
+    public static float Puddles = 1f;                // a few wet patches on the asphalt, darker and mirroring the sky (0 = off)
+    public static float StreetDust = 1f;             // soft sand clouds drifting low along the street before the rocket (noise along each pixel's view line in the composite, so nothing clips through walls: soft cards did; 0 = off)
+    public static float Skyline = 1f;                // the far city on the horizon as two rows of flat block silhouettes in the sky shader (an impostor: no geometry, nothing past the fog to draw; 0 = off; F3 Lighting)
+    public static float LensDirt = 0.6f;            // smudges and specks on the lens that light up only where bright light blooms across them (the sun, a blast, a muzzle flash): a screen-space mask, no texture (0 = off; F3 Lighting)
+    public static float HeatShimmer = 0.25f;         // the far, low part of the picture swims in the heat, from 45 m out, slowly (one extra read in the composite; 0 = off; F3 Lighting). 1 from 18 m was too easy to see (matthew)
+    public static float FloorGrime = 1f;             // floors indoors as a poor desert block's: cheap 30 cm tile with black grout, cracked and chipped; patched, stained concrete; lino scuffed through and peeling; old stains and sand tracked in. Also takes the tile's mirror from 0.06 to 0.02 (0 = off; F3 Lighting)
+    public static float HazeDensity = 0.05f;         // ...per meter at street height (0.025 was thin; matthew wants it as thick as the collapse shot: 0.05, ~14 m to half hidden, now in dark rubble brown so it reads heavy, not milky)
+    public static float HazeHeight = 30f;            // ...meters up it halves (22 left the towers too clear for the thick collapse look matthew wants; 30: the upper floors fade into it)
+    public static float HazeRise = 8f;               // ...seconds after the blast for the cloud to spread to all of it
+    public static float HazeShaftDust = 0.05f;       // ...and the dust per meter the sun's beams show through, for good (ShaftBlastDust is the blast's own, while it hangs)
+    public static float Reflections = 1f;             // glass, polished tile and metal mirror what is round them (0 = off; F3 Lighting)
+    public static float NearShadowSoft = 2.5f;         // near shadow edge softness, in its own texels (~3 cm: contact-sharp, not hard)
     public static float AoRadius = 0.9f;               // ambient occlusion reach (meters)
     public static float BloomMix = 0.035f;             // the mip-chain bloom mixed in (times the level's Bloom): no threshold, everything glows a little, bright things most
     public static float ToneMapper = 1f;               // 1 = AgX (Blender's curve: highlights go to white, not neon), 0 = the old ACES fit
@@ -56,7 +78,34 @@ public static class GameSettings
     public static float AgxPower = 1.25f;              // AgX look: contrast punch (1 = the flat base curve)
     public static float AgxSaturation = 1.05f;         // AgX look: colour back after the base curve's desaturation
     public static bool PostProcessing = true;         // AO, bloom, sun shafts, tone mapping, FXAA (F3 menu)
+    // The cinematic look on top (PostProcess.cs; each 0 = off). Background runs (scenarios, shots, profile) keep the old
+    // look unless PostInTests is set, so every baseline picture stays put; post_look.txt opts in.
+    public static bool CinematicPost = true;           // the grade, sharpening, cutscene depth of field and the softer film look below (F3 menu)
+    public static bool PostInTests = false;            // background runs use the cinematic look too
+    public static float GradeStrength = 1f;            // filmic grade: white balance, vibrance, S-curve
+    public static float GradeTemperature = -0.8f;      // -1 cooler .. 1 warmer (-0.5 still amber, -1 went grey-green): takes back the amber the sun, fog and split tone stack up
+    public static float GradeVibrance = 0.15f;         // (0.3 pushed the amber up again) lifts dull colours more than strong ones (skin doesn't go orange)
+    public static float GradeCurve = 0.3f;             // S-curve: deeper shadows, brighter lights, the haze lifted off
+    public static float Sharpen = 0.3f;                // contrast-adaptive sharpening after FXAA (FXAA softens textures)
+    public static float DofStrength = 1f;              // cutscenes only: what's off the focus distance blurs
+    public static float CinematicWarmth = 0.15f;       // the film look's warm tint under the cinematic look (instead of ColorWarmth)
+    public static float CinematicVignette = 0.3f;      // its vignette (instead of VignetteStrength: 0.85 blacked the corners; 0.5 with the old ring read as a black circle)
+    public static float BumpStrength = 1f;             // depth of the materials' normal maps on the city kit (Bumps.cs: brick, plaster, wood...); 0 = flat
+    public static float ModelBumpStrength = 1f;        // depth of a model's own normal map (scans, furniture), while BumpStrength is on
+    public static float SurfaceWear = 1f;             // age on plain painted surfaces (ModelShading.applyWear): mottling, streaks, dust, a fine grain; 0 = the old flat colours
     public static float CharacterRim = 0.12f;          // soft edge light on people so they read against the scenery (0.35 washed the figure out to a pale ghost)
+    public static float SkyDetail = 1f;                // the fuller sky (Sky.cs: sun disc with a darker rim, clouds lit from the sun's side, dust haze); 0 = the plain sky
+    public static float LeafLight = 1f;                // sky and sun light scattered through tree leaves, so shaded crowns stay green (0 = leaves lit like card)
+    public static float RoomShade = 0.6f;              // wide ambient occlusion: corners of rooms and the floor under furniture darken (0 = off)
+    public static float RoomShadeRadius = 2.4f;        // ...how far it reaches (m)
+    public static float GroundLook = 1f;               // the ground: sand darker where steep, wind ripples, sand blown onto the street from its edges, grime at walls' feet (0 = off)
+    public static float PersonLook = 1f;              // characters: soft skin (light wraps round, redder), cloth weave and sheen, a rim that's brightest backlit (0 = off)
+    public static float FaceLook = 1f;                // characters' eyes get lids: they blink, and shut asleep (0 = off: the old recolour; F3 Lighting)
+    public static float BlinkGap = 4f;                // seconds between blinks, on average (a blink lasts 0.15 s)
+    public static float SmokeLook = 1f;               // smoke and dust drawn as soft billowy puffs that leave a haze hanging, and dust specks in the air indoors (0 = off: the old spheres; F3 Lighting)
+    public static float SmokeLinger = 0.25f;          // the share of puffs that leave a faint cloud hanging for 10-20 s
+    public static int AirMotes = 70;                  // dust specks in the air round the camera indoors
+    public static float DecalLook = 1f;               // a blast's soot, chipped stone and cracks drawn as soft decals multiplied into the wall, not flat boxes (0 = off: the boxes; F3 Lighting)
 
     // ---------- Foliage (painted bushes, ferns, grass: see Foliage.cs) ----------
     public static float FoliageCellSize = 16f;         // plants are grouped in squares this big to skip the ones out of view
@@ -101,10 +150,12 @@ public static class GameSettings
     // ---------- Movement ----------
     // Roblox port: 1 stud = 1/2.8 m (the Roblox avatar is 5 studs = 1.8 m).
     public static float WalkSpeed = 6.07f;           // the normal pace: a jog, 17 studs/s in the Roblox game
-    public static float SlowWalkSpeed = 1.79f;       // Ctrl toggles a careful walk (the Roblox walk, 5 studs/s)
+    public static float SlowWalkSpeed = 1.79f;       // Caps Lock toggles a careful walk (the Roblox walk, 5 studs/s)
+    public static float CrouchSpeed = 1.3f;          // Ctrl's crouch: crouch_walk (made at 0.73 m/s) played faster to match, by FullBody's gait
     public static float TapDistance = 0f;            // off. Above 0, a tap of a move key carries you at least this far, never over an edge (the Roblox game: 3.57 m; here a 0.1 s tap then ran 3.9 m: no small steps)...
     public static float TapTime = 1.5f;              // ...given up after this long (something in the way)
     public static float RunSpeed = 7.8f;             // Shift: sprint
+    public static bool GaitPaceByFoot = true;        // the stride clips' cycle follows each frame's planted-toe speed, not its average (FullBody.PaceOf): the planted foot stays put through the whole contact (false: the old even pace)
     // Real momentum (the user: "you take longer to slow down... you start at a slight step and start jogging"; 60 and 60
     // snapped to the jog in 0.08 s and stopped in 0.12 s): a strong first push that tapers, 0.43 s to the jog, 0.61 s to the sprint
     // (14.2 took 0.62 s / 0.9 s and read as wading next to a third-person shooter; 22 got there in 0.34 s but the feet
@@ -116,27 +167,39 @@ public static class GameSettings
     public static float AirAcceleration = 30f;         // steering in the air (m/s²), apart from the ground's push (so jumps aren't locked in)
     public static float TurnSpeedSlow = 900f;          // degrees/s the run direction can swing when moving slowly...
     public static float TurnSpeedFast = 380f;          // ...and at full run speed, so fast turns become arcs
-    public static float TurnRate = 680f;               // degrees/s the body turns at most, on the spot or running (a half turn in about 0.26 s)
-    public static float PivotAngle = 130f;            // reversing more sharply than this at speed brakes to a stop first...
+    public static float TurnRate = 680f;               // degrees/s the body turns at most, on the spot or running (a half turn in about 0.26 s; 1000 put him at the bottom edge of the view backing into a wall with the mouse moving, and turned no better than TurnSharpness 32 alone)
+    public static float PivotAngle = 150f;            // reversing more sharply than this at speed brakes first (130 caught a back-diagonal, 135: sprinting, it braked him dead; the user, "he stops too much")...
+    public static float PivotExitSpeed = 2.5f;         // ...down to this (m/s), then swings round the new way and pushes on from there (0.3: a standstill first)
     public static float PivotDeceleration = 22f;       // ...this hard (0.28 s to shed the jog), then pushes off the other way: back at the jog in 0.78 s (17.3: 1.02 s)
     public static float AirControl = 0.5f;             // a standing jump drifts up to this fraction of the ground pace: you can steer, never jump further
     public static float AirDrag = 0.3f;                // m/s² of horizontal speed lost in the air with no input (keep the momentum)
     public static float RunJumpBoost = 1.25f;          // running jumps launch forward this much faster (keeps the 6.3 m running jump now there's no apex hang)
-    public static float FallGravityMultiplier = 1.35f; // heavier on the way down: snappier arcs, same jump height
+    public static float FallGravityMultiplier = 1.7f;  // heavier on the way down: snappier arcs, same jump height (1.35 felt less like a platformer)
+    public static float JumpCutGravity = 4f;           // rising with jump let go, gravity this much stronger: a tap is a short hop, held is the full jump (1: no short hop)
     public static float StepHeight = 0.4f;             // low steps are walked up without jumping
+    // Tight spaces (the user: "walking [through] tight spaces"): pressed against a wall he slides along it at the pace
+    // the stick points along it (off, each step turned him back into the wall and it ate his speed: at 45 degrees he
+    // crept along at 0.3 m/s; head-on he walked on the spot); caught on a door jamb or a table corner by this little,
+    // he steps round it. Low steps don't count as walls (they're walked up).
+    public static bool WallSlide = true;
+    public static float CornerNudge = 0.45f;           // m of overlap with a corner he steps round instead of stopping on (the body is 0.7 m wide; 0.35 left him stuck on the flat's armchair and the hall plant)
+    // Indoors (a ceiling over him and round him: the flat, a stairwell, a hall), a calm pace: the jog and the sprint
+    // were far too fast for a flat (the user: "rook isnt so fast for the flat"). Eased in and out at the doorway.
+    public static float IndoorWalkSpeed = 2.3f;        // the normal pace indoors: a walk (the walk clip's own pace, no skating)
+    public static float IndoorRunSpeed = 4.0f;         // Shift indoors: a light jog, no sprint
+    public static float IndoorCeiling = 4.2f;          // a roof this high over his feet or lower counts as indoors...
+    public static float IndoorProbe = 1.1f;            // ...over him and at least 3 of the 4 points this far round him
+    public static float IndoorEase = 2.5f;             // how fast the pace changes at the boundary (Damp sharpness, 1/s)
     // ---------- Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter) ----------
-    public static float AutoClamberHeight = 0.91f;     // walking / running into something up to this high (above a step) goes over or onto it...
-    public static float ClamberHeight = 1.57f;         // ...and jump pressed at it, up to this (chest high)
+    // Only on purpose: Space pressed while moving at it (running into one used to vault on its own; the user: "make
+    // vaulting an intentional thing, instead of randomly vaulting when running into stuff"). Without Space you stop at it.
+    public static float ClamberHeight = 1.57f;         // jump pressed at something up to this high (chest high) goes over or onto it
     public static float VaultMaxDepth = 0.86f;         // no deeper than this: over it; deeper: clamber up onto it
     public static float ClamberMinDepth = 0.39f;       // narrower than this there's nowhere to stand on it
     public static float VaultFaceDot = 0.6f;           // only fairly head-on (about 53 degrees or less off straight at it)
     public static float VaultReach = 0.86f;            // jump pressed: it's looked for this far ahead of the body's middle...
-    public static float VaultReachPerSpeed = 0.07f;    // ...plus this much per m/s you're moving
-    public static float AutoReachWalk = 0.57f; // walking / running into one starts this far from its face
-    public static float AutoReachRun = 1.04f;        // ...and this far at a run
-    public static float AutoRunSpeed = 3.2f;           // "running": faster than this (m/s)
-    public static float AutoPushTime = 0.12f;          // at a walk you push into it this long first (brushing past a low wall doesn't climb it)
-    public static float AutoMinPush = 0.35f;           // how far the stick has to be pushed toward it
+    public static float VaultReachPerSpeed = 0.2f;     // ...plus this much per m/s you're moving (0.07 gave a 0.13 s window at a sprint, too tight now Space is the only way: a press a stride early jumped instead; 0.2 is about 0.25 s)
+    public static float ClamberRunSpeed = 3.2f;        // slower than this (m/s), a clamber is the stand's pull-up, not the run-up's hop
     public static float VaultMinSpeed = 2.5f;  // m/s across: you keep the speed you came in with, within these
     public static float VaultMaxSpeed = 8.6f;        // ...at most this
     public static float VaultClear = 0.64f;            // the body's middle goes this far over the top on the way over
@@ -152,11 +215,11 @@ public static class GameSettings
     public static float LandingMinTime = 0.12f;
     public static float LandingMaxTime = 0.25f;        // (0.45 and a crawl at 0.35 speed made every big drop feel heavy)
     public static float LandingSpeedFactor = 0.7f;     // move speed while staggering
-    public static float TurnSharpness = 22f;           // how quickly the body turns to face where it's going (16 lagged behind the view)
+    public static float TurnSharpness = 32f;           // how quickly the body turns to face where it's going (16 lagged behind the view; 22 let his facing trail his travel 20-28 degrees in a turn, so he moved half sideways and read as sliding: the user, "turning feels wrong"; 32: 13-19)
     public static float LeanAmount = 0.16f;            // how far the body tips into speeding up / slowing down (meters at the head)
     public static float JumpVelocity = 8.3f;      // about a 1.0 m hop off flat ground with JumpGravity (9.0 gave 1.17 m: "too high")
     public static float JumpGravity = -30f;       // gravity during a jump from the ground: snappier (0.54 s in the air, was 0.64 at -22); leaps, hops and falls keep Gravity
-    public static float JumpCarry = 1.27f;        // jumps from the ground launch forward this much faster, so the lower, quicker arc still carries as far as before (jog ~3.7 m, sprint ~6.4 m)
+    public static float JumpCarry = 1.31f;        // jumps from the ground launch forward this much faster, so the lower, quicker arc still carries as far as before (1.27 before the faster fall) (jog ~3.7 m, sprint ~6.4 m)
     public static float Gravity = -22f;
     public static float MaxFallSpeed = -40f;
     public static float GroundStickVelocity = -2f;
@@ -189,6 +252,7 @@ public static class GameSettings
     public static float ClimbUpClipEnd = 2.65f;         // ...to here (standing; its last 0.8 s is stillness), 1.8x as made
     public static float ClimbHoldTime = 0.18f;          // hanging, holding up this long climbs (on top, or to a hold above)
     public static float ClimbUpInset = 0.11f;           // how far onto the ledge you end up
+    public static float LowerToHangReach = 0.6f;        // standing on a climbable top, Drop lowers you into a hang off an edge this near the feet
     public static float LedgeRegrabCooldown = 0.2f;     // after a drop
     public static float RegrabDelay = 0.3f;             // after a kick-off
     public static float LedgeDropPush = 0.71f;          // a drop lets go out from the wall at this speed (m/s)
@@ -272,6 +336,7 @@ public static class GameSettings
     public static float CrumbleGravity = -22f;
     public static float CrumbleShake = 0.06f;           // how far a shaking piece jitters (meters)
     public static int MaxDebris = 260;                  // rubble pieces lying around at most
+    public static float RubbleSink = 0.25f;             // a blast's heaps drawn this share of their height down into the floor (Crumbling.Sunk): sat on it they read as pasted on
 
     // ---------- Ledge lips (the stone edge sticking out of a climbable wall that you hang from) ----------
     public static float LipDepth = 0.3f;        // how far a lip sticks out of its wall
@@ -305,12 +370,16 @@ public static class GameSettings
     public static float ClimbCameraExtraDistance = 0.71f;
     public static float CameraFollowSharpness = 20f;    // how tightly the view follows sideways (lower = more lag; 12 felt floaty)
     public static float CameraFollowSharpnessUp = 9f;   // ...and up and down (4.5 left the view drifting after every step and jump)
+    public static float CutsceneBlendTime = 0.8f;        // s the view glides from a cutscene's last frame into play (0 = cut back)
+    public static float CutsceneEntryTime = 0.4f;        // s the view glides from play into a cutscene's first shot (0 = cut in; far or behind a wall still cuts)
+    public static float CutsceneBlendMaxDistance = 20f;  // m: a last frame further than this from the game's view (or behind a wall) still cuts
     // (Not aiming, you turn and run where you press, like GTA; the body locked with its back to the camera, strafing at
     // 5.2 and backing up at 4.3 on the forward jog, went at the user's choice. The camera works like Uncharted's:)
     public static float CameraFollowTurn = 1.1f;        // rad/s at most the view pans with you while the mouse is left alone, by how far across it you run (none running straight at it)
     public static float CameraAutoTurnDelay = 1.2f;     // seconds after you last moved the mouse before the view follows on its own (running, or squaring up while hanging)
     public static float CameraRestPitch = 0.105f;       // the slightly-down angle (6 degrees) the view settles back to while you run with the mouse left alone...
     public static float CameraPitchSettle = 1.2f;       // ...this quickly
+    public static float CameraShotTime = 1.5f;          // a zone's "cameraShot": seconds the view swings to its marker (he keeps control; the mouse takes it back)
     public static float CameraCollisionEaseOut = 2.5f;  // how quickly the view eases back out once a wall behind it is gone...
     public static float CameraCollisionInSpeed = 15f;   // ...and how fast (m/s) it pulls in at most when one comes behind it (a snap read as a cut)
     // A wall squeezing the view: with the mouse left alone it first turns round him toward the side with room, keeping its
@@ -319,7 +388,9 @@ public static class GameSettings
     public static float CameraWallTurnDelay = 0.4f;     // seconds after the mouse last moved before it turns on its own (the soft follow's 1.2 felt late here)
     public static float CameraWallTurnRate = 2.5f;      // rad/s at most (eased; 0.1 m a frame at the usual distance)
     public static float CameraWallTurnAhead = 0.5f;     // s of his speed toward the view it looks further back for a wall, so the turn starts before the pull-in
+    public static float CameraDoorAhead = 0.5f;        // s ahead of him it also looks for a wall coming between him and the view, easing in early (0: through the flat's bedroom door the view jumped 1.8 m in a frame)
     public static float CameraCloseLean = 0.8f;        // rad at most the view leans down toward him when a wall holds it right in (0.7 and flatter left him off screen)...
+    public static float CameraLeanMoving = 0.15f;      // ...plus up to this much more (rad) with him moving 2 m/s across the view, the mouse in use: sliding along the cliff he slipped to 0.27 of himself in view; 0.08-0.3 all hold 0.40, 0.3 with the mouse idle too pushed the cover to 0.50
     public static float CameraCloseRise = 0.5f;        // ...and m at most it rises over his head
     public static float CameraBodyFadeWhole = 0.9f;     // parts of him (and his gun) nearer the view than this (m) start dissolving...
     public static float CameraBodyFadeGone = 0.35f;     // ...to the most at this near and nearer...
@@ -335,11 +406,21 @@ public static class GameSettings
 
     // ---------- Presentation (the film look and the HUD) ----------
     public static readonly bool FilmLook = true;       // vignette, warm grade and grain over the picture
-    public static float VignetteStrength = 0.85f;       // 0 = none
+    public static float VignetteStrength = 0.3f;        // 0 = none (0.85 read as a black circle round the screen)
+    public static float VignetteStart = 0.95f;          // where its darkening starts (0 the middle, 1.36 the corners); 0.55 made a dark ring round the whole picture: the user's "black circle"
+    public static float VignetteWidth = 0.45f;          // how far past that it takes to reach its full darkness (was 0.75)
     public static float ColorWarmth = 0.6f;             // 0 = neutral, 1 = quite warm
     public static float FilmGrain = 0.35f;              // 0 = none
+    public static float HurtFlash = 1f;                 // the red at the screen's edges when hurt (Options "Damage flash"; 0 = none)
     public static float TitleCardTime = 4.5f;           // the chapter title when a level starts (seconds)
     public static float AmmoHudLinger = 3f;             // ammo stays on screen this long after the gun was last used
+    public static float HitDirectionTime = 1.2f;        // a red arc round the screen's centre points at whoever just shot you, this long
+    public static float AmmoGainTime = 1.6f;           // "+30" beside the reserve (and the grenades) after a pickup, this long
+    public static float MusicCalmAfter = 8f;            // the combat music gives way to calm this long after anyone last fired or aimed
+    public static float MusicFade = 1.5f;               // seconds to crossfade between the calm and combat music
+    public static float MusicFightRange = 60f;          // a gun fired with a living enemy this close starts the combat music (m)
+    public static float MusicDuckDepth = 0.55f;         // gunfire, hits and spoken lines dip the music and the ambience bed by this much (0..1)
+    public static float MusicDuckRelease = 1.2f;        // seconds for the music to come back up after the last shot or hit
     public static float ControlsHintTime = 9f;          // the key hints the first time you play
     public static float CameraMinPitch = -0.91f;        // look up to 52 degrees (the camera drops in low)...
     public static float CameraMaxPitch = 1.19f;         // ...and down to 68
@@ -357,20 +438,35 @@ public static class GameSettings
     public static float AimShoulderOffset = 0.75f;      // ...2.1 studs over the shoulder
     public static float AimFov = 50f;
     public static float AimLookSensitivity = 0.55f;     // look speed while aimed in, as a share of the normal
+    public static float AimFriction = 0.6f;            // aimed in with the crosshair on an enemy, the look slows to this share (1 = off)
     public static float AimRecoilMultiplier = 0.6f;    // aiming in steadies the recoil
+    public static float RecoilReturnDelay = 0.3f;      // s after the last shot before the view eases back down...
+    public static float RecoilReturnShare = 0.6f;      // ...this share of the burst's kick (0 = off; pulling down yourself counts)...
+    public static float RecoilReturnRate = 0.4f;       // ...at this many rad/s
     public static float MuzzleHeight = 1.35f;          // above the feet
     public static float MuzzleForward = 0.55f;
     public static float MuzzleRight = 0.22f;
     public static float WeaponSwitchDelay = 0.2f;
     public static float GunVisibleAfterShot = 0.6f;    // seconds the gun stays out after hip-firing
     public static float HitMarkerTime = 0.15f;
+    public static float KillMarkerTime = 0.35f;        // a takedown's hit marker stays this long (bigger, so it reads apart from a hit)
+    public static float AimBlockedMargin = 0.5f;       // the crosshair shows a blocked X when the barrel stops this far short of the aim point
+    public static float AimSwayStill = 0.15f;          // standing still, the gun's AimSwayDegrees shrinks to this share (a held breath)...
+    public static float AimSwaySettleTime = 0.5f;      // ...over about this many seconds; moving brings it back as fast
+    public static float AimSwayFullSpeed = 1.5f;       // m/s (about an aimed walk) at which the sway is the gun's whole AimSwayDegrees
+    public static float MoveSpreadDegrees = 2f;        // extra spread at a jog (WalkSpeed), less when slower: run-and-gun is loose, stopping to aim pays
+    public static float MuzzleLight = 1f;              // how bright a shot lights the walls and faces round the muzzle (0 = off)
+    public static float MuzzleLightTime = 0.06f;       // s the muzzle light takes to fade out
+    public static bool BloodSpray = true;              // red droplets off a shot person (off: only the dark puff, for a gentler story)
 
     // ---------- Player health ----------
     public static float PlayerMaxHealth = 100f;
     public static float PlayerRegenDelay = 4f;         // seconds out of fire before health refills
     public static float PlayerRegenRate = 20f;         // health per second while refilling
     public static float DamageFlashTime = 0.3f;
-    public static float DeathRestartTime = 4f;         // seconds on the "you died" screen before the level restarts
+    public static float LowHealthBelow = 0.35f;        // health fraction under which the colour drains and a heartbeat plays ("one more hit")
+    public static float DeathRestartTime = 2.5f;       // seconds on the "you died" screen before the level restarts
+    public static float DeathSkipAfter = 0.8f;         // seconds after dying before Enter / fire restarts at once (the death reads first)
 
     // ---------- Enemy boats (per-level timings live in the level file's "enemyWaves") ----------
     public static float FirstEnemyBoatDelay = 10f;
@@ -397,6 +493,24 @@ public static class GameSettings
     public static float RagdollFlinchBlend = 0.25f;     // ...then blends back into the animation over this long
     public static float RagdollDeathTone = 0.9f;        // a dying body's muscle tone at the moment of death (0 = limp at once)...
     public static float RagdollDeathFade = 1.4f;        // ...fading to limp over this long, arms braced to break the fall
+
+    // ---------- A fall too far (a kill zone with when: "falling", the flat's balcony): he dies hitting the ground ----------
+    public static float FallDeathSpeed = -9f;           // m/s: the zone only marks a fall dropping faster than this...
+    public static float FallDeathHeight = 6f;           // ...with more than this still below him (a hop in the street under the balcony never)
+    public static float FallDeathImpact = 11f;          // m/s down the body hits with as a ragdoll (more and the joints fly apart)
+    public static float FallDeathTopple = 30f;          // kg·m/s at the chest, the way he was going: he folds over instead of standing on his legs
+    public static float FallDeathHitStop = 0.09f;       // the frozen beat at impact
+    public static float FallDeathShake = 0.45f;         // ...and the camera's jolt
+    public static float FallDeathCameraRate = 0.9f;     // how fast the view drifts round to look down on him (slow: it settles over seconds)
+    public static float FallDeathCameraPitch = 1.2f;    // radians down: nearly overhead, him and the blood on the street (0.95 framed him behind the street trees)
+    public static float FallDeathCameraDistance = 4.5f;
+    public static float FallDeathLinger = 5f;           // seconds on the body and the blood before the usual fade and restart
+    public static float DeathCameraRate = 1.0f;         // any other death (shot, blown up): the view pushes slowly in on him, settling over ~2.5 s...
+    public static float DeathCameraPitch = 0.7f;        // ...tipping down this far (radians) to look onto the body...
+    public static float DeathCameraDistance = 2.6f;     // ...from this close (the mouse still turns it round him)
+    public static float BloodDelay = 0.8f;              // seconds after impact the blood starts to show...
+    public static float BloodGrowTime = 4.5f;           // ...spreading slowly (time to about two thirds of its size)...
+    public static float BloodRadius = 1.15f;            // ...to about this far round him
     // Staggering: a hit shoves the character (m/s); its legs step to catch it while the powered body sways. Shoves add up.
     public static float StaggerPerHit = 1.1f;           // m/s of shove from a 20-damage hit (scaled by damage)
     public static float StaggerRecovery = 3.5f;         // how fast the shove dies away (1/s): the steps catch it
@@ -431,6 +545,14 @@ public static class GameSettings
     public static float PlaneWaterSnapHeight = 0.6f;   // path points lower than this ride the waves
     public static float PropellerSpeed = 45f;          // radians per second
     public static float SubtitleTime = 5f;             // how long Hud.Say lines stay up
+    // ---------- Player options (the pause menu's Options page; saved in Saves/prefs.json by Game/Prefs.cs) ----------
+    public static float MasterVolume = 0.8f;           // all sound, 0..1
+    public static float MusicVolume = 1f;              // the score under the rest, 0..1
+    public static float SfxVolume = 1f;                // every sound effect and the ambience bed (not the score), 0..1
+    public static bool Subtitles = true;               // draw Hud.Say lines (they still run, so story timing is unchanged)
+    public static float SubtitleScale = 1f;            // subtitle text size, 0.8..1.6 of the 30 px base (low-vision players)
+    public static float SubtitleBackdrop = 0.85f;      // the dark band behind subtitles, 0.5..1 opacity
+    public static bool InvertLookY = false;            // mouse up looks down
     public static float RocketSpeed = 30f;
     public static float LoadingScreenTime = 4f;        // the stand-in cutscene before the next level
 
@@ -445,7 +567,7 @@ public static class GameSettings
     public static float GlintSpinSpeed = 0.5f;      // radians per second
     public static float GlintInteractRadius = 1.2f; // how close (from the feet) to get the "Press E" prompt
     public static float AmmoPickupRadius = 1.0f;     // walk this close to an ammo box to pick it up
-    public static int AmmoPickupAmount = 30;         // rounds added to every weapon
+    public static int AmmoPickupAmount = 1;          // magazines each gun gets from an ammo box (of its own size, up to its MaxReserve)
     public static float TriggerPadding = 0.15f;      // touching a thing (not just overlapping it) sets off what it does
     public static float TreasureFoundMessageTime = 3f;
 
@@ -455,6 +577,19 @@ public static class GameSettings
     public static float ShakeRecovery = 1.6f;           // how fast the shake dies down (trauma per second)
     public static float HitStopHit = 2f / 60f;          // the game freezes this long when your shot lands...
     public static float HitStopKill = 5f / 60f;         // ...and this long when it takes an enemy down
+    public static float SlowMoTime = 0.6f;              // the last guard of a fight down: the world runs slow this long (real seconds, after the kill's freeze; 0 = off)...
+    public static float SlowMoScale = 0.35f;            // ...at this speed for the first half, easing back to full speed over the second
+    public static float RocketSlowMoTime = 2.6f;        // the north flat's rocket: the world runs slow this long (real seconds) from just before it hits...
+    public static float RocketSlowMoScale = 0.25f;      // ...at this speed...
+    public static float RocketSlowMoEase = 1.2f;        // ...easing back to full speed over its last this-many seconds (0 time = off)
+    public static float HitStopGap = 0.2f;              // a hit this soon after the last hit-stop doesn't freeze again (full auto stays smooth); kills always do
+    public static float FovKickKill = -3f;              // degrees the view punches in when your shot takes an enemy down (Juice.FovKick)...
+    public static float FovKickHurt = 2.5f;             // ...and jolts out when you're hit (at 25 damage; scaled by the hit, scaled by ScreenShake)
+    public static float FovKickRecovery = 9f;           // how fast a kick eases back (per second, exponential)
+    public static float SuppressRadius = 2f;            // an enemy round passing this close to your head is a near miss (Juice.NearMiss)...
+    public static float SuppressVignette = 0.6f;        // ...darkening the screen's edges this much at its closest (0 = off)...
+    public static float SuppressShake = 0.12f;          // ...with this much trauma (a flinch, scaled by closeness)...
+    public static float SuppressTime = 0.7f;            // ...fading over this many seconds
     public static float KnockbackSpeed = 3.5f;          // a hit pushes an enemy on deck back this fast
     public static int KillBurstSparks = 22;             // sparks when an enemy goes down
     public static int PickupSparks = 28;                // gold sparks when you pick up treasure...
@@ -476,6 +611,26 @@ public static class GameSettings
     public static float FallBackFreeze = 0.35f;         // ...and you're put back on the last safe ground, frozen this long
     public static float SafeGroundTime = 0.25f;         // stand this long on solid, flat ground for it to count as safe
     public static float EnemyShotWindup = 0.45f;        // an enemy's muzzle glints this long before every shot, so you can duck
+    public static int EnemyMaxShooters = 2;             // at most this many enemies glint at once (the rest wait their turn)
+    public static float EnemyPeekReaction = 0.6f;       // a hidden player: the enemy holds aim and starts its wind-up this soon after he shows
+    public static int EnemySuppressBurst = 4;           // you're pinned in cover: a guard lays this many wide, harmless rounds over it (0: they only wait)
+    public static float EnemyDodgeDistance = 0.7f;      // the shot goes where you were when the glint started: moved this far, it misses
+    public static bool GuardPerception = false;         // guards start unaware and must see or hear you (off: they always know, as before)
+    public static float GuardSightRange = 40f;          // how far an unaware guard sees...
+    public static float GuardSightAngle = 60f;          // ...within this many degrees either side of where it faces
+    public static float GuardSpotTime = 1.2f;           // seconds in plain view at the edge of its sight to be spotted (closer: quicker)
+    public static float GuardHearRange = 30f;           // a shot, explosion or death this close alerts an unaware guard
+    public static float EnemyAlertShareRadius = 15f;    // a guard that spots you alerts the guards this close to it
+    public static float EnemyRepositionTime = 4f;       // alert with no shot at you this long, a guard walks round you (flanks)...
+    public static float EnemyRepositionStep = 4f;       // ...this many metres at a time
+    public static float GuardForgetTime = 8f;           // out of sight this long, an alert guard goes searching...
+    public static float EnemySearchTime = 6f;           // ...walks to where it saw you, looks round for this long, then walks back to its post
+    public static float GuardMoveSpeed = 1.6f;          // a searching (or returning) guard's walk, m/s
+    public static float GuardBarkCooldown = 4f;         // the same kind of guard shout ("There he is!") at most this often, across all guards
+    public static float EnemyCoverSearch = 5f;          // a guard that's shot looks this far for a spot you can't see (tall cover) to duck behind...
+    public static float EnemyCoverHideMin = 1.5f;       // ...hides there between this...
+    public static float EnemyCoverHideMax = 3f;         // ...and this many seconds (keep under GuardForgetTime)...
+    public static float EnemyCoverPeekTime = 1.6f;      // ...then steps back out to where it was and fights this long (your window), and ducks again
 
     // ---------- Debug ----------
     public static bool ShowDebugOnStart = false;

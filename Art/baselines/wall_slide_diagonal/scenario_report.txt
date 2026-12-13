@@ -1,0 +1,21 @@
+Scenario wall_slide_diagonal.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   at -9.0 21.77 66.0                 player at -9.00 21.77 66.00, Airborne
+    92    1.533s  line 7   face 1 0                           player at -9.00 21.77 66.00, Airborne
+    92    1.533s  line 8   camera 0                           player at -9.00 21.77 66.00, Airborne
+   112    1.867s  line 9   camera free                        player at -9.00 21.75 66.00, Grounded
+   112    1.867s  line 10  wait 0.5                           player at -9.00 21.75 66.00, Grounded
+   142    2.367s  line 11  record slide every 4: cropped round the player (426x532 px) player at -9.00 21.75 66.00, Grounded
+   142    2.367s  line 12  hold forward right                 player at -9.00 21.75 66.00, Grounded
+   143    2.383s  line 13  wait 2.6                           player at -9.00 21.75 66.00, Grounded
+   299    4.983s  line 14  PASS player.Position.X > -6.4      player at -5.90 21.75 70.40, Grounded
+   299    4.983s  line 15  release all                        player at -5.90 21.75 70.40, Grounded
+   299    4.983s  line 16  wait 0.3                           player at -5.90 21.75 70.40, Grounded
+   317    5.283s  line 17  stop slide                         player at -5.90 21.75 70.49, Grounded
+       strip slide.png: 6 rows x 8, worst one-frame flash 1.5
+   317    5.283s  line 18  PASS player.State == Grounded      player at -5.90 21.75 70.49, Grounded
+
+Expectations: 2 passed, 0 failed.
+Done.

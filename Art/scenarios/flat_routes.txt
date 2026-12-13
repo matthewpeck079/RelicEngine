@@ -1,0 +1,103 @@
+# The ways through the start flat's living room (Art/build_city.py big_flat furniture; its collision boxes are the
+# models' bounds 4 cm in, Art/port_prologue_edits.py FURN_INSET; the armchairs stand 12 cm further in off the walls):
+# from where he wakes, west between the armchair and the TV cabinet, and east between the other armchair and the
+# window wall, both out to the hall; then on to the front door and the balcony. The same again with the flat wrecked
+# as the RPG next door leaves it: the thrown furniture and rubble leave the ways out open.
+level prologue.json
+wait 1
+at -9.6 21.77 63.55
+face -1 0
+camera 0
+wait 0.5
+shot route_west
+# west: through the gap by the TV cabinet, to the hall
+hold forward
+waituntil player.Position.X < -11.75 3
+release all
+face 0 1
+camera 0
+hold forward
+waituntil player.Position.Z > 66.0 3
+release all
+expect player.Position.X < -11.4
+# on to the front door
+hold forward
+waituntil player.Position.Z > 68.3 3
+release all
+face -1 0
+camera 0
+hold forward
+waituntil player.Position.X < -15.5 4
+release all
+# east: between the armchair and the window wall, past the console, to the balcony door
+at -7.35 21.77 63.7
+face 0 1
+camera 0
+wait 0.4
+shot route_east
+hold forward
+waituntil player.Position.Z > 65.55 3
+release all
+expect player.Position.X > -7.6
+face -1 1
+camera 0
+hold forward
+waituntil player.Position.X < -8.0 2
+release all
+face 0 1
+camera 0
+hold forward
+waituntil player.Position.Z > 68.6 3
+release all
+face 1 0
+camera 0
+hold forward
+waituntil player.Position.X > -6.4 3
+release all
+expect game.TestCrumbling.FlatBoom == none
+# wrecked (as after the RPG): the same ways
+debug Crumbling and collapses: Wreck the flat (as after the boom)
+wait 0.3
+expect game.TestCrumbling.FlatDamage > 200
+at -9.6 21.77 63.55
+face -1 0
+camera 0
+hold forward
+waituntil player.Position.X < -11.75 3
+release all
+face 0 1
+camera 0
+hold forward
+waituntil player.Position.Z > 68.3 4
+release all
+face -1 0
+camera 0
+hold forward
+waituntil player.Position.X < -15.5 4
+release all
+at -7.35 21.77 63.7
+face 0 1
+camera 0
+hold forward
+waituntil player.Position.Z > 65.55 3
+release all
+face -1 1
+camera 0
+hold forward
+waituntil player.Position.X < -8.0 2
+release all
+face 0 1
+camera 0
+hold forward
+waituntil player.Position.Z > 68.6 4
+release all
+face 1 0
+camera 0
+hold forward
+waituntil player.Position.X > -6.4 3
+release all
+at -9.6 21.77 66.3
+face 0 -1
+camera 0
+wait 0.4
+shot route_after

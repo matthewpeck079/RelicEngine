@@ -1,0 +1,159 @@
+{
+  "length": 1.8,
+  "channels": 1,
+  "seed": 11,
+  "layers": [
+    {
+      "start": 0,
+      "length": 0.6,
+      "freq": [
+        [
+          0,
+          120
+        ],
+        [
+          0.035,
+          80
+        ],
+        [
+          0.5,
+          57.6
+        ]
+      ],
+      "amp": 1.0,
+      "osc": "sine",
+      "env": {
+        "s": 0.7,
+        "d": 0.07,
+        "r": 0.33,
+        "curve": 2,
+        "a": 0.0008
+      }
+    },
+    {
+      "start": 0,
+      "length": 0.48,
+      "freq": [
+        [
+          0,
+          190
+        ],
+        [
+          0.05,
+          140
+        ],
+        [
+          0.4,
+          110
+        ]
+      ],
+      "amp": 0.9,
+      "osc": "sine",
+      "env": {
+        "s": 0.45,
+        "d": 0.05,
+        "r": 0.24,
+        "curve": 2,
+        "a": 0.0008
+      }
+    },
+    {
+      "start": 0,
+      "length": 0.42,
+      "env": {
+        "s": 0.3,
+        "d": 0.12,
+        "r": 0.21,
+        "curve": 3,
+        "a": 0.0005
+      },
+      "amp": 0.9,
+      "osc": "brown",
+      "filter": {
+        "q": 0.7,
+        "freq": [
+          [
+            0,
+            1400
+          ],
+          [
+            0.1,
+            320
+          ]
+        ],
+        "type": "lowpass"
+      }
+    },
+    {
+      "start": 0,
+      "length": 0.14,
+      "env": {
+        "s": 0,
+        "d": 0.06,
+        "r": 0.03,
+        "curve": 4,
+        "a": 0.0005
+      },
+      "amp": 0.5,
+      "osc": "pink",
+      "filter": {
+        "q": 0.8,
+        "freq": 480,
+        "type": "bandpass"
+      }
+    },
+    {
+      "start": 0.003,
+      "length": 0.06,
+      "env": {
+        "s": 0,
+        "d": 0.025,
+        "r": 0.015,
+        "curve": 5,
+        "a": 0.0005
+      },
+      "amp": 0.1,
+      "osc": "noise",
+      "filter": {
+        "q": 1.2,
+        "freq": 2300,
+        "type": "bandpass"
+      }
+    }
+  ],
+  "fx": [
+    {
+      "q": 0.7,
+      "freq": 32,
+      "type": "highpass"
+    },
+    {
+      "size": 0.7,
+      "damp": 0.8,
+      "mix": 0.05,
+      "type": "reverb"
+    },
+    {
+      "db": 0.0,
+      "type": "gain"
+    },
+    {
+      "amount": 1.95,
+      "mix": 1,
+      "type": "drive"
+    },
+    {
+      "db": -50,
+      "type": "trim"
+    },
+    {
+      "in": 0,
+      "out": 0.3,
+      "type": "fade"
+    },
+    {
+      "peak": 0.56,
+      "type": "normalize"
+    }
+  ]
+}

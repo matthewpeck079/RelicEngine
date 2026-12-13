@@ -23,14 +23,20 @@ public static class LightEngine
 {
     public const int MaxLights = 16;
     const int ShadowUnit = 9;   // texture unit of the shadow map (Surfaces uses 1-8)
+    const int NearUnit = 12;    // the near cascade (10 and 11 are the bump maps)
 
     /// <summary>GLSL for every lit shader: paste after the shader's sunDir/sunColor/ambientColor/cameraPos uniforms.</summary>
-    public const string Glsl = @"
+    public static string Glsl => @"
 uniform sampler2DShadow shadowMap;   // hardware PCF: each lookup is a filtered 2x2 compare (smooth edges for free)
 uniform mat4 lightVP;
 uniform float shadowOn;       // 0: no shadows (off, or while the shadow map itself is being drawn)
 uniform float shadowTexel;    // 1 / shadow map size
 uniform float shadowSoft;     // filter radius, in shadow map texels
+uniform sampler2DShadow nearMap;     // the near cascade: a small, sharp map round the player
+uniform mat4 nearVP;
+uniform float nearOn;         // 0: the wide map alone (exactly the old shadows); up to 1: the near map's share
+uniform float nearTexel;
+uniform float nearSoft;
 uniform vec3 bounceColor;     // ambient light bounced up off the ground (lights surfaces facing down)
 uniform float specular;       // sun highlight strength (0 = everything matte)
 uniform int lightCount;
@@ -59,7 +65,19 @@ float sunShadow(vec3 p, vec3 n, float ndl)
     }
     lit /= 12.0;
     float edge = max(abs(c.x - 0.5), abs(c.y - 0.5)) * 2.0;            // fade out at the edge of the map
-    return mix(lit, 1.0, smoothstep(0.82, 1.0, edge));
+    float wide = mix(lit, 1.0, smoothstep(0.82, 1.0, edge));
+    if (nearOn <= 0.0) return wide;
+    // The near cascade: texels ~7x smaller, so a smaller normal offset and bias (feet and props touch their shadows).
+    vec3 qn = p + n * (0.012 + 0.03 * (1.0 - clamp(ndl, 0.0, 1.0)));
+    vec4 ln = nearVP * vec4(qn, 1.0);
+    vec3 cn = ln.xyz / ln.w * 0.5 + 0.5;
+    float en = max(abs(cn.x - 0.5), abs(cn.y - 0.5)) * 2.0;
+    if (en >= 1.0 || cn.z >= 1.0) return wide;
+    float near = 0.0;
+    for (int i = 0; i < 12; i++)
+        near += texture(nearMap, vec3(cn.xy + rot * poisson[i] * nearTexel * nearSoft, cn.z - 0.00004));
+    near /= 12.0;
+    return mix(wide, near, nearOn * (1.0 - smoothstep(0.7, 0.95, en)));   // blended across a band, no seam
 }
 
 // The color of a surface with albedo `albedo` at p, facing n, under all the light there is.
@@ -99,14 +117,19 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
     sealed class Locs
     {
         public int ShadowMap, LightVP, ShadowOn, ShadowTexel, ShadowSoft, Bounce, Specular, LightCount, LightPos, LightCol;
+        public int NearMap, NearVP, NearOn, NearTexel, NearSoft;
     }
 
-    readonly record struct Source(Vector3 Position, Vector3 Color, float Intensity, float Range, float Flicker, int Seed);
+    readonly record struct Source(Vector3 Position, Vector3 Color, float Intensity, float Range, float Flicker, int Seed, string? Group);
+
+    // Lights with a toggledBy group are lit only while it's on (Interactables: a lamp's switch, the TV).
+    static readonly HashSet<string> groupsOn = new();
+    public static void SetGroupOn(string group, bool on) { if (on) groupsOn.Add(group); else groupsOn.Remove(group); }
 
     static readonly Dictionary<uint, (Shader Shader, Locs Locs)> shaders = new();
     static readonly List<Source> sources = new();
     static readonly Vector4[] posBuf = new Vector4[MaxLights], colBuf = new Vector4[MaxLights];
-    static ShadowMap? shadow;
+    static ShadowMap? shadow, near;
     static Vector3 bounce = new(0.3f, 0.32f, 0.25f);
     static float specularStrength = 0.6f;
     static bool levelShadows = true;
@@ -115,8 +138,29 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
 
     /// <summary>Shadows are being drawn this frame (dev info, self-test).</summary>
     public static bool ShadowsActive => shadow != null && levelShadows && DevTools.Shadows;
+
+    /// <summary>The near cascade's share (0: off). Background runs keep the old single map unless a scenario sets PostInTests.</summary>
+    public static float Cascade => DevTools.ShadowCascade && (!Input.Headless || GameSettings.PostInTests) ? Math.Clamp(GameSettings.ShadowCascade, 0f, 1f) : 0f;
+
+    /// <summary>True while a shadow map is being drawn (casters that light themselves skip the lighting).</summary>
+    public static bool InShadowPass { get; private set; }
+
+    /// <summary>The wide sun shadow map and the near one (null when off), for passes that read them (light shafts).</summary>
+    public static ShadowMap? NearShadow => near is { Rendered: true } && Cascade > 0f ? near : null;
     public static int ActiveLights => activeLights;
     public static int LightCount => sources.Count;
+
+    // Gunshots' muzzle lights (ShotEffects): fading out over a few frames, lit ahead of the placed lights.
+    readonly record struct Flash(Vector3 Position, Vector3 Color, float Intensity, float Range, double Born, float Life);
+    static readonly List<Flash> flashes = new();
+    public static void AddFlash(Vector3 at, Vector3 color, float intensity, float range, float life)
+    {
+        if (flashes.Count >= MaxLights) flashes.RemoveAt(0);
+        flashes.Add(new Flash(at, color, intensity, range, Clock.Now, MathF.Max(life, 0.001f)));
+    }
+    static float FlashFade(Flash f) { double age = Clock.Now - f.Born; return age < 0 || age > f.Life ? 0f : 1f - (float)(age / f.Life); }
+    /// <summary>Muzzle lights still glowing (scenarios: game.effects.MuzzleLights).</summary>
+    public static int FlashesLit { get { flashes.RemoveAll(f => FlashFade(f) <= 0f); return flashes.Count; } }
     public static ShadowMap? Shadow => shadow;
 
     /// <summary>Every lit shader registers once; each frame they all get the same lights and shadow map.</summary>
@@ -130,8 +174,12 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
             ShadowSoft = GetShaderLocation(s, "shadowSoft"), Bounce = GetShaderLocation(s, "bounceColor"),
             Specular = GetShaderLocation(s, "specular"), LightCount = GetShaderLocation(s, "lightCount"),
             LightPos = GetShaderLocation(s, "lightPos"), LightCol = GetShaderLocation(s, "lightCol"),
+            NearMap = GetShaderLocation(s, "nearMap"), NearVP = GetShaderLocation(s, "nearVP"), NearOn = GetShaderLocation(s, "nearOn"),
+            NearTexel = GetShaderLocation(s, "nearTexel"), NearSoft = GetShaderLocation(s, "nearSoft"),
         };
         SetShaderValue(s, l.ShadowMap, ShadowUnit, ShaderUniformDataType.Int);
+        SetShaderValue(s, l.NearMap, NearUnit, ShaderUniformDataType.Int);
+        SetShaderValue(s, l.NearOn, 0f, ShaderUniformDataType.Float);
         SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
         SetShaderValue(s, l.LightCount, 0, ShaderUniformDataType.Int);
         shaders[s.Id] = (s, l);
@@ -151,19 +199,22 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
         CollectLights(level);
         shadow ??= new ShadowMap(GameSettings.ShadowMapSize);
         shadow.Invalidate();   // a new level: the cached static shadows belong to the old one
+        near?.Invalidate();
     }
 
     /// <summary>The placed lights: decor shaped "torch", "lantern" or "light".</summary>
     public static void CollectLights(LevelData level)
     {
         sources.Clear();
+        groupsOn.Clear();
+        flashes.Clear();
         foreach (var d in level.Decor)
             if (IsLight(d.Shape))
             {
                 Color c = MathUtil.ParseHexColor(d.Color, new Color((byte)255, (byte)180, (byte)110, (byte)255));
                 Vector3 at = LevelLoader.ToVector3(d.Position) + LightOffset(d.Shape);
                 sources.Add(new Source(at, new Vector3(c.R / 255f, c.G / 255f, c.B / 255f), d.Intensity ?? 1.5f, MathF.Max(d.Radius, 0.5f),
-                                       d.Flicker ?? (d.Shape == "torch" ? 0.3f : 0f), NatureRenderer.SeedFrom(at)));
+                                       d.Flicker ?? (d.Shape == "torch" ? 0.3f : 0f), NatureRenderer.SeedFrom(at), d.ToggledBy));
             }
     }
 
@@ -193,39 +244,54 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
     public static void RenderShadows(Vector3 focus, Vector3 sunDir, Action<Camera3D> drawCasters)
     {
         if (!ShadowsActive || shadow == null) return;
+        BeforeShadowPass();
+        shadow.Render(focus, sunDir, drawCasters);
+        if (NearOn()) near!.Render(focus, sunDir, drawCasters);
+        InShadowPass = false;
+        ResumeOuterTarget();
+    }
+
+    // The shadow maps can't be read while they're being drawn: a plain white texture stands in.
+    static void BeforeShadowPass()
+    {
         if (white.Id == 0)
         {
             Image img = GenImageColor(1, 1, Color.White);
             white = LoadTextureFromImage(img);
             UnloadImage(img);
         }
-        // The shadow map can't be read while it's being drawn: a plain white texture stands in.
         Rlgl.ActiveTextureSlot(ShadowUnit);
         Rlgl.EnableTexture(white.Id);
+        Rlgl.ActiveTextureSlot(NearUnit);
+        Rlgl.EnableTexture(white.Id);
         Rlgl.ActiveTextureSlot(0);
-        foreach (var (s, l) in shaders.Values) SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
-        shadow.Render(focus, sunDir, drawCasters);
-        ResumeOuterTarget();
+        foreach (var (s, l) in shaders.Values)
+        {
+            SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
+            SetShaderValue(s, l.NearOn, 0f, ShaderUniformDataType.Float);
+        }
+        InShadowPass = true;
+    }
+
+    // The near cascade is made on first use (a run that never turns it on never pays for it).
+    static bool NearOn()
+    {
+        if (Cascade <= 0f) return false;
+        near ??= new ShadowMap(GameSettings.NearShadowSize, () => GameSettings.NearShadowRange, () => GameSettings.NearShadowRange * 0.08f);
+        return near.Ok;
     }
 
     /// <summary>
     /// The game's shadow map, with the static casters cached (see ShadowMap.RenderCached). staticVersion must change
     /// whenever a static caster comes or goes; drawStatic(cam, slice, slices) draws that share of them.
     /// </summary>
-    public static void RenderShadowsCached(Vector3 focus, Vector3 sunDir, int staticVersion, Action<Camera3D, int, int> drawStatic, Action<Camera3D> drawDynamic)
+    public static void RenderShadowsCached(Vector3 focus, Vector3 sunDir, int staticVersion, Action<Camera3D, int, int> drawStatic, Action<Camera3D> drawDynamic, Action<Camera3D>? drawNear = null)
     {
         if (!ShadowsActive || shadow == null) return;
-        if (white.Id == 0)
-        {
-            Image img = GenImageColor(1, 1, Color.White);
-            white = LoadTextureFromImage(img);
-            UnloadImage(img);
-        }
-        Rlgl.ActiveTextureSlot(ShadowUnit);
-        Rlgl.EnableTexture(white.Id);
-        Rlgl.ActiveTextureSlot(0);
-        foreach (var (s, l) in shaders.Values) SetShaderValue(s, l.ShadowOn, 0f, ShaderUniformDataType.Float);
+        BeforeShadowPass();
         shadow.RenderCached(focus, sunDir, staticVersion, drawStatic, drawDynamic);
+        if (NearOn()) using (Profiler.Measure("shadow: near cascade")) near!.RenderCached(focus, sunDir, staticVersion, drawStatic, drawNear ?? drawDynamic);
+        InShadowPass = false;
         ResumeOuterTarget();
     }
 
@@ -254,7 +320,16 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
         // Nearest lights first (they're the ones you'd notice missing).
         activeLights = 0;
         double time = Clock.Now;
-        foreach (var src in sources.OrderBy(s => Vector3.DistanceSquared(s.Position, cameraPos) - s.Range * s.Range).Take(MaxLights))
+        flashes.RemoveAll(f => FlashFade(f) <= 0f);
+        foreach (var f in flashes)
+        {
+            if (!DevTools.PointLights || activeLights >= MaxLights / 4) break;   // placed lamps keep most slots: a volley mustn't blink them off
+            if (Vector3.DistanceSquared(f.Position, cameraPos) > (f.Range + 20f) * (f.Range + 20f)) continue;
+            posBuf[activeLights] = new Vector4(f.Position, f.Range);
+            colBuf[activeLights] = new Vector4(f.Color * f.Intensity * FlashFade(f), 0f);
+            activeLights++;
+        }
+        foreach (var src in sources.Where(s => s.Group == null || groupsOn.Contains(s.Group)).OrderBy(s => Vector3.DistanceSquared(s.Position, cameraPos) - s.Range * s.Range).Take(MaxLights - activeLights))
         {
             if (!DevTools.PointLights) break;
             float k = src.Intensity * FlickerAt(src.Flicker, src.Seed, time);
@@ -263,10 +338,12 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
             activeLights++;
         }
         bool shadows = ShadowsActive && shadow != null && shadow.Rendered;
+        float nearOn = shadows && near is { Rendered: true } ? Cascade : 0f;
         if (shadows)
         {
             Rlgl.ActiveTextureSlot(ShadowUnit);
             Rlgl.EnableTexture(shadow!.DepthTextureId);
+            if (nearOn > 0f) { Rlgl.ActiveTextureSlot(NearUnit); Rlgl.EnableTexture(near!.DepthTextureId); }
             Rlgl.ActiveTextureSlot(0);
         }
         foreach (var (s, l) in shaders.Values)
@@ -277,6 +354,13 @@ vec3 lightUp(vec3 albedo, vec3 p, vec3 n, float translucent, float gloss)
                 SetShaderValueMatrix(s, l.LightVP, shadow!.LightViewProjection);
                 SetShaderValue(s, l.ShadowTexel, 1f / shadow.Size, ShaderUniformDataType.Float);
                 SetShaderValue(s, l.ShadowSoft, GameSettings.ShadowSoftness, ShaderUniformDataType.Float);
+            }
+            SetShaderValue(s, l.NearOn, nearOn, ShaderUniformDataType.Float);
+            if (nearOn > 0f)
+            {
+                SetShaderValueMatrix(s, l.NearVP, near!.LightViewProjection);
+                SetShaderValue(s, l.NearTexel, 1f / near.Size, ShaderUniformDataType.Float);
+                SetShaderValue(s, l.NearSoft, GameSettings.NearShadowSoft, ShaderUniformDataType.Float);
             }
             SetShaderValue(s, l.Bounce, bounce, ShaderUniformDataType.Vec3);
             SetShaderValue(s, l.Specular, DevTools.Specular ? specularStrength : 0f, ShaderUniformDataType.Float);
@@ -319,11 +403,24 @@ public sealed class ShadowMap
     Vector3 buildCenter, cachedSun;
     int cachedVersion = int.MinValue;
     Shader copyShader;
+    bool copyLoaded;
     int copyTexLoc = -1, copyResLoc = -1;
 
-    public ShadowMap(int size)
+    /// <summary>The live window, after a code update: the depth copy shader builds again from its GLSL on next use.</summary>
+    internal void ReloadShaders()
+    {
+        if (copyLoaded) UnloadShader(copyShader);
+        copyLoaded = false;
+    }
+
+    readonly Func<float> range, refresh;
+
+    /// <summary>range: meters across (default GameSettings.ShadowRange); refresh: how far the player goes before the cache is redrawn.</summary>
+    public ShadowMap(int size, Func<float>? range = null, Func<float>? refresh = null)
     {
         Size = size;
+        this.range = range ?? (() => GameSettings.ShadowRange);
+        this.refresh = refresh ?? (() => GameSettings.ShadowRefreshDistance);
         (fbo, depthTex) = MakeTarget(size);
         Ok = fbo != 0;
         if (Ok)
@@ -376,7 +473,7 @@ public sealed class ShadowMap
     Camera3D SunCamera(Vector3 focus, Vector3 sunDir)
     {
         Vector3 L = Vector3.Normalize(sunDir);
-        float range = GameSettings.ShadowRange;
+        float range = this.range();
         Vector3 up = MathF.Abs(L.Y) > 0.95f ? Vector3.UnitZ : Vector3.UnitY;
         Vector3 right = Vector3.Normalize(Vector3.Cross(up, L));
         Vector3 camUp = Vector3.Cross(L, right);
@@ -442,7 +539,7 @@ public sealed class ShadowMap
         {
             var cur = layers[inUse]!;
             var flat = new Vector2(focus.X - cur.Center.X, focus.Z - cur.Center.Z);
-            if (building < 0 && flat.Length() > GameSettings.ShadowRefreshDistance)
+            if (building < 0 && flat.Length() > refresh())
             {
                 building = 1 - inUse; slice = 0; buildCenter = focus;   // start the next one, centred on where we are now
             }
@@ -489,7 +586,7 @@ public sealed class ShadowMap
         EndTextureMode();
     }
 
-    const string CopyFs = @"#version 330
+    static string CopyFs => @"#version 330
 uniform sampler2D depthIn;
 uniform vec2 res;
 out vec4 finalColor;
@@ -498,9 +595,10 @@ void main() { gl_FragDepth = texture(depthIn, gl_FragCoord.xy / res).r; finalCol
     /// <summary>Write the cached depth into the bound target (a full-screen pass that writes depth only).</summary>
     void CopyDepth(uint tex)
     {
-        if (copyTexLoc == -1)
+        if (!copyLoaded)
         {
-            copyShader = LoadShaderFromMemory(null, CopyFs);
+            copyLoaded = true;
+            copyShader = ShaderCheck.Load("ShadowMap depth copy", null, CopyFs);
             copyTexLoc = GetShaderLocation(copyShader, "depthIn");
             copyResLoc = GetShaderLocation(copyShader, "res");
         }

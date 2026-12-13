@@ -1,0 +1,54 @@
+# Enemy types (Game/EnemyTypes.cs): a fight mixes a Heavy (400 health, slow, seldom but hard shots, dark with a gold
+# band) and a Rusher (70 health, quick, short range, so an alert one closes in), beside the 95-health Mercenary.
+# Each is spawned as a target dummy from the F3 Debug tab and shot three times with the pistol: the Heavy shrugs it
+# off, the Rusher drops.
+level test_level.json
+at 0 0.05 8
+face 0 1
+camera 0 0.15 5
+waituntil player.State == Grounded 2
+debug Debug: Heavy dummy
+wait 0.2
+expect count.Enemy == 4                              # the range's three guards and the dummy
+expect game.TestEnemyHealthMax == 400
+camera 0 0.15 5
+wait 0.3
+shot heavy
+camera free
+hold aim
+wait 0.5
+look at 0 1.2 12
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+release all
+wait 0.3
+expect game.TestEnemyHealthMax < 400                 # hit...
+expect game.TestEnemyHealthMax > 200                 # ...but still standing after three rounds
+expect event.killed == 0
+debug Debug: Remove the target dummies
+wait 0.2
+expect count.Enemy == 3
+camera 0 0.15 5
+debug Debug: Rusher dummy
+wait 0.2
+expect game.TestEnemyHealthMin == 70
+wait 0.3
+shot rusher
+camera free
+hold aim
+wait 0.5
+look at 0 1.2 12
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+release all
+wait 0.5
+expect event.killed == 1                             # three rounds drop a Rusher
+expect game.TestEnemyHealthMin == 95                 # only the range's Mercenaries left standing

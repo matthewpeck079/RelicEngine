@@ -13,9 +13,9 @@ Scenario jump_grab.txt
     90    1.500s  line 13  press jump                         player at 63.50 0.00 49.42, Grounded
    102    1.700s  line 14  PASS waituntil player.State == Hanging: 11 frames player at 63.50 0.32 47.35, Hanging
    102    1.700s  line 15  stop grab_try, grab_try            player at 63.50 0.32 47.35, Hanging
-       strip grab_try.png: 3 rows x 8, worst one-frame flash 0.1
+       strip grab_try.png: 3 rows x 8, worst one-frame flash 0.2
        trace grab_try.csv: 49 frames. Grounded 0.62s -> Airborne 0.18s -> Hanging 0.02s
-       peak 0.99 m above the start, airborne 0.18s, moved 4.64 m across, top speed 8.46 m/s, ended +0.32 m up
+       peak 0.99 m above the start, airborne 0.18s, moved 4.64 m across, top speed 8.70 m/s, ended +0.32 m up
    102    1.700s  line 16  PASS player.State == Hanging       player at 63.50 0.32 47.35, Hanging
    102    1.700s  line 17  PASS player.Position.Z ~ 47.37     player at 63.50 0.32 47.35, Hanging
    102    1.700s  line 18  shot grab_end                      player at 63.50 0.32 47.35, Hanging

@@ -22,6 +22,6 @@ Scenario player_motion.txt
    291    4.850s  line 24  release all                        player at 11.44 0.00 -14.00, Grounded
    291    4.850s  line 25  wait 0.5                           player at 11.44 0.00 -14.00, Grounded
    321    5.350s  line 26  stop run_side                      player at 9.26 0.00 -14.00, Grounded
-       strip run_side.png: 6 rows x 8, worst one-frame flash -1.3
+       strip run_side.png: 6 rows x 8, worst one-frame flash -1.2
 
 Done.

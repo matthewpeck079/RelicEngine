@@ -1,0 +1,35 @@
+# Heard, not seen (Enemy.Listen): a shot far off (beyond half of GuardHearRange) makes a guard walk over to look
+# (Searching, "heard" bark) instead of turning hostile at once; seeing you when it gets there makes it alert.
+# The combat range's guards stand at x -103, z -8/0/8, facing east. You fire behind them, 21 m and 28 m from the two
+# nearest (the third is 35 m off and never hears).
+level test_level.json
+set GuardPerception true
+at -117 0.05 -24
+face 0 1
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+wait 1
+expect game.TestEnemiesAlert == 0
+camera free
+press weapon2
+hold aim
+wait 0.4
+look at -117 25 -45
+hold fire
+wait 0.2
+release all
+wait 0.3
+expect game.TestEnemiesSearching >= 1      # it heard and is coming to look
+expect game.TestEnemiesAlert == 0          # but nobody is shooting yet
+expect game.TestEnemiesWindingUp == 0
+shot investigating
+# It walks over to where the shot came from (sight cut to 6 m for a moment, so we can watch the walk)...
+set GuardSightRange 6
+waituntil game.TestGuardFromHome > 3 8
+expect game.TestEnemiesAlert == 0
+shot walking_over
+# ...and seeing you standing there makes it a fight.
+set GuardSightRange 40
+waituntil game.TestEnemiesAlert >= 1 6
+shot found_you
+events heard_events

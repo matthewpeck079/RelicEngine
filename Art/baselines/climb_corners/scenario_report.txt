@@ -73,9 +73,9 @@ Scenario climb_corners.txt
    727   12.117s  line 78  wait 0.3                           player at 3.00 0.82 0.65, Hanging
    745   12.417s  line 79  press drop                         player at 3.00 0.82 0.65, Hanging
    746   12.433s  line 80  wait 1.0                           player at 3.00 0.82 0.66, Airborne
-   806   13.433s  line 81  PASS player.State == Grounded      player at 3.00 0.00 0.83, Grounded
-   806   13.433s  line 82  PASS player.Position.Y ~ 0         player at 3.00 0.00 0.83, Grounded
-   806   13.433s  line 83  PASS player.Position.Z > 0.7       player at 3.00 0.00 0.83, Grounded
+   806   13.433s  line 81  PASS player.State == Grounded      player at 3.00 0.00 0.82, Grounded
+   806   13.433s  line 82  PASS player.Position.Y ~ 0         player at 3.00 0.00 0.82, Grounded
+   806   13.433s  line 83  PASS player.Position.Z > 0.7       player at 3.00 0.00 0.82, Grounded
 
 Expectations: 20 passed, 0 failed.
 Done.

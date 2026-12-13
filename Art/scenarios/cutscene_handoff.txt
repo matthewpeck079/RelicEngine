@@ -1,0 +1,23 @@
+# A cutscene's end glides into play instead of cutting back: the picture's eye eases from the last shot's frame to the
+# game's own view over CutsceneBlendTime (0.8 s), then is the game's view exactly. Story test level's mid-chapter
+# cutscene (Pro_Station, no fade out).
+level story_test.json
+wait 0.5
+at -6 0.05 -5
+wait 0.3
+expect game.TestStory.Cutscene == Pro_Station
+waituntil game.TestStory.Cutscene == none 8
+get game.HandoffGap
+expect game.HandoffGap > 0.5
+shot handoff_start
+wait 0.2
+get game.HandoffGap
+shot handoff_mid
+wait 0.2
+get game.HandoffGap
+wait 0.6
+expect game.HandoffGap < 0.01
+shot handoff_done
+# with the blend off it cuts straight back (the old behaviour)
+set CutsceneBlendTime 0
+expect game.HandoffGap < 0.01

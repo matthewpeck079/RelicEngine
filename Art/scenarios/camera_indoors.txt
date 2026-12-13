@@ -1,0 +1,67 @@
+# The camera inside the street's far-end block (Core/ThirdPersonCamera.cs): indoors (a ceiling close over his head) the
+# view comes in to IndoorDistance of its length and stays in the room; a wall that pulls it in lets it ease back
+# out only as far as a twice-as-wide ring of rays is clear. Before
+# this, standing with his back to the stairwell's doorway, the view's rays grazed the door's edge: pulled in, eased
+# out, pulled in again, a flicker every few frames even standing still.
+level prologue.json
+wait 1
+expect player.State == Grounded
+get camera.indoorNow
+expect camera.indoorNow > 0.95                   # a ceiling over him: the shorter, indoor view
+# Walked all the way (teleports only between legs; they'd count as camera jumps): from the living room through the
+# hall and the flat's open front door into the building corridor, along it to the stairwell's door, then from the
+# landing down the first flight. Each turn is a cut, which doesn't count. (The block: Art/build_city.py big_flat.)
+at -9.75 21.77 68.45
+wait 0.5
+face -1 0
+camera 0
+camera free
+wait 0.5
+record to_the_door every 4
+hold forward
+waituntil player.Position.X < -18.5 8
+release all
+wait 0.5
+stop
+at -18.46 21.77 68.45
+face 0 1
+camera 0
+camera free
+wait 0.5
+hold forward
+waituntil player.Position.Z > 70.8 5
+release all
+wait 0.3
+at -20.15 21.77 70.95
+face -1 0
+camera 0
+camera free
+wait 0.5
+record stairs every 4
+hold forward
+waituntil player.Position.X < -23.9 6
+release all
+wait 1
+stop
+expect player.Position.Y ~ 19.65 0.1
+expect game.viewBlockedFrames == 0               # never a wall between his head and the view
+expect camera.distanceStepMax < 0.26             # never a jump of more than 0.25 m a frame (cuts don't count)
+expect camera.positionStepMax < 0.26
+# In the corridor, 0.9 m out from the stairwell's door, his back to it, standing still: nothing pulls the view in again.
+at -18.63 21.77 70.95
+face 1 0
+camera 0
+camera free
+wait 1
+record idle_doorway every 6
+wait 3
+stop
+get camera.sinceCloser
+expect camera.sinceCloser > 2.5                  # no wall pulled it closer in the last 2.5 s: no flicker
+# Back outside on the street: the full-length view again.
+at 1.5 0.95 40
+camera 0
+camera free
+wait 2
+get camera.indoorNow
+expect camera.indoorNow < 0.05

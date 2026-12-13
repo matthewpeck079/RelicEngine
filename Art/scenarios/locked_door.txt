@@ -1,0 +1,40 @@
+# A locked door and its key (Game/Interactables.cs: "needs" waits for a story flag a press "sets"). Pressing the
+# gate before the key says it's locked and rattles, and it stays shut; the key sets gate_key; then it opens and
+# you walk through.
+level locked_door.json
+at 0 0.05 4.1
+face 0 1
+camera 0
+waituntil player.State == Grounded 2
+wait 0.3
+expect use.PromptKey == open_the_gate
+press interact
+wait 0.8
+expect use.SwungDoors == 0
+expect sound.rattle == 1
+expect use.PromptKey == open_the_gate          # still locked: the words don't swap
+expect use.Uses == 0                           # a locked press isn't a use
+shot locked
+# The key on the crate.
+at 3 0.05 1.1
+face 0 1
+camera 0
+wait 0.4
+expect use.PromptKey == pick_up_the_key
+press interact
+wait 0.3
+expect use.FlagNames == gate_key
+# Now the gate opens; walk through.
+at 0 0.05 4.1
+face 0 1
+camera 0
+wait 0.4
+press interact
+wait 0.8
+expect use.SwungDoors == 1
+expect sound.rattle == 1
+shot open
+hold forward
+wait 1.5
+release all
+expect player.Position.Z > 5.5                 # through the gate

@@ -1,0 +1,40 @@
+# A found gun isn't lost to a death (PlayerShooting.Snapshot/Restore, StoryState.KitFor, GameScene): touching a
+# checkpoint keeps the guns, rounds and grenades held then, and a restart there gives them back. The GunPickup whose
+# gun is already carried is gone, so there's no second pickup. Rounds spent after the checkpoint come back too.
+level gun_pickup.json
+camera 0
+waituntil player.State == Grounded 2
+# 1. Find the rifle, then touch the checkpoint with it in hand.
+at 6 0.05 0
+wait 0.4
+expect game.shooting.CurrentWeapon.Name == Rifle
+press grenade
+wait 0.3
+expect game.shooting.GrenadesLeft == 3
+at 6 0.05 5
+wait 0.3
+# 2. Spend some rounds after the checkpoint (lost on the restart: it gives back what was held at the checkpoint).
+hold fire
+wait 0.4
+release fire
+expect game.shooting.Magazine < 31
+# 3. Die and restart at the checkpoint: the rifle is still in hand with the checkpoint's rounds, no pickup left.
+at 0 0.05 -10
+waituntil player.IsDead == true 2
+waituntil player.IsDead == false 6
+wait 0.2
+expect player.Position.Z ~ 5 0.5
+expect count.GunPickup == 0
+expect game.shooting.CurrentWeapon.Name == Rifle
+expect game.shooting.Magazine == 31
+expect game.shooting.Reserve == 90
+expect game.shooting.GrenadesLeft == 3
+shot rifle_kept
+# 4. Both guns still switch.
+press weapon1
+wait 0.4
+expect game.shooting.CurrentWeapon.Name == Pistol
+press weapon2
+wait 0.4
+expect game.shooting.CurrentWeapon.Name == Rifle
+events gun_kept

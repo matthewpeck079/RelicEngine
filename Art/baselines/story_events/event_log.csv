@@ -81,7 +81,7 @@ frame,time,source,kind,detail
 1662,27.700,story,log,"Crumbling: slab fell"
 1662,27.700,Player#1,state,"Grounded -> Airborne at 67.50 2.73 -4.00"
 1672,27.867,story,log,"Crumbling: slab-stone-1 fell"
-1681,28.017,Player#1,state,"Airborne -> Grounded at 67.50 0.60 -4.00"
+1679,27.983,Player#1,state,"Airborne -> Grounded at 67.50 0.60 -4.00"
 1684,28.067,story,log,"Crumbling: slab-stone-3 fell"
 1699,28.317,story,log,"Crumbling: slab-stone-2 fell"
 1883,31.383,Event,beat,"TempleSlabSlide: gone"

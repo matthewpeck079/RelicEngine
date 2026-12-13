@@ -1,0 +1,25 @@
+# The Prologue street's Rusher (EnemyTypes.Rusher, Rushes): he flushes you. Played as a player, he used to stand in
+# the road 24 m off trading shots like the Mercenaries (he was in range, so he never repositioned). Now an alert
+# Rusher keeps closing in, a few metres at a time with his "Flanking!" bark, until he's about 10 m from you;
+# the Mercenaries, who have a shot, wait their full EnemyRepositionTime before a flank step. (Also found playing it: the street's guards were placed a few cm
+# into the pavement, and the Rusher's first step pushed him 64 m south through the street; guards now stand on the floor.)
+level prologue.json
+wait 1
+at 1.5 0.95 72
+face 0 -1
+camera 0
+wait 0.5
+hold forward
+waituntil event.woke == 3 4
+release all
+wait 0.3
+expect event.reposition == 0
+shot ambush
+# Stand in the open: within two seconds he's coming (the Mercenaries wait their full EnemyRepositionTime).
+waituntil event.reposition >= 1 2.5
+shot rusher_coming
+wait 6
+expect game.TestGuardFromHome > 8          # he ran well in from his spot (a Mercenary's flank is one 4 m step)
+expect game.TestGuardFromHome < 30         # and no guard got shoved through the street
+shot rusher_close
+events rusher_events

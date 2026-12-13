@@ -1,0 +1,21 @@
+Scenario heli_hunt_restart.txt
+
+    31    0.517s  line 3   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 4   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 5   at -11.39 9.2 75.6                 player at -11.39 9.20 75.60, Airborne
+    92    1.533s  line 6   debug Crumbling and collapses: The north flat as the rocket left it (as after a restart) player at -11.39 9.20 75.60, Airborne
+    95    1.583s  line 7   waitfor Grounded: 3 frames         player at -11.39 9.15 75.60, Grounded
+    95    1.583s  line 8   PASS game.TestCrumbling.Heli == none player at -11.39 9.15 75.60, Grounded
+   183    3.050s  line 9   PASS waituntil game.TestCrumbling.Heli == hunting: 88 frames player at -11.39 9.15 75.60, Grounded
+   183    3.050s  line 10  wait 1                             player at -11.39 9.15 75.60, Grounded
+   243    4.050s  line 11  wait 3                             player at -11.39 9.15 75.60, Grounded
+   423    7.050s  line 12  PASS game.TestCrumbling.HeliLoudness > 0.3 player at -11.39 9.15 75.60, Grounded
+   423    7.050s  line 13  at -16.5 1.0 83.7                  player at -16.50 1.00 83.70, Airborne
+   424    7.067s  line 14  wait 0.2                           player at -16.50 1.00 83.70, Grounded
+   436    7.267s  line 15  PASS game.TestCrumbling.Heli == lost player at -16.50 1.00 83.70, Grounded
+  1054   17.567s  line 16  PASS waituntil game.TestCrumbling.Heli == gone: 618 frames player at -16.50 1.00 83.70, Grounded
+  1054   17.567s  line 17  PASS player.IsDead == false        player at -16.50 1.00 83.70, Grounded
+  1054   17.567s  line 18  events heli_hunt_restart: 471 (457 log, 4 state, 2 triggered, 2 objective, 2 bark, 1 hunting, 1 lost, 1 leaving, 1 gone) player at -16.50 1.00 83.70, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

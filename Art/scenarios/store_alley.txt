@@ -1,0 +1,92 @@
+# After the rocket, the way out (matthew: "once the rpg hits and you fall, your goal is to slip into the alleyway, so make
+# the bottom floor of the tower look like a convenience store"; "the alley is to hide from the helicopter"). Set the rocket
+# off as north_flat_rocket.txt does, fall three storeys, then walk it all as a player would, no jumps between: out of the
+# flat below, through the blast's breach onto the stairs, down two storeys of stairs (the last flight clear now:
+# build_city.py store()), into the corner shop, past the counter into the back, out of the stock room's back door into
+# the alley under its iron roof (port_prologue_edits.py alley()), and out along it to the street. The objective moves on
+# where he lands (Pro_Landed) and under the roof (Pro_Alley). The helicopter comes back to hunt him (its searchlight
+# sweeping the shop's front) and loses him under the alley's roof, then leaves.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil player.Position.Y < 10 8
+waitfor grounded 3
+wait 2
+expect player.Position.Y ~ 9.15 0.2
+expect game.TestStory.ObjectiveStep == 1
+shot landed
+camera free
+# out of the flat by its empty front doorway, along the corridor to the breach, onto the landing
+walkto -16.35 75.6 8
+walkto -18.45 73.2 6
+walkto -20.15 73.2 4
+expect walk.Reached == true
+shot breach_landing
+# down: the left flight to the back, the right one forward, twice
+walkto -20.35 71.1 4
+walkto -23.95 71.1 6
+walkto -24.25 72.0 3
+walkto -23.95 72.9 3
+walkto -20.15 72.9 6
+expect player.Position.Y ~ 5.0 0.3
+walkto -20.35 71.1 4
+walkto -23.95 71.1 6
+walkto -24.25 72.0 3
+walkto -23.95 72.9 3
+walkto -20.15 72.9 6
+expect walk.Reached == true
+expect player.Position.Y ~ 1.05 0.15
+shot stairs_bottom
+# into the shop, across it past the end of the aisles to the door by the counter
+walkto -18.35 72.9 4
+shot store_in
+expect game.TestCrumbling.Heli == hunting
+expect game.TestCrumbling.HeliSeesHim == false
+walkto -14.0 75.5 6
+shot store_counter
+# the searchlight sweeping in through the shutters (Crumbling.Helicopter.cs: the hunt)
+face 1 -0.3
+camera 0 0.15 3.5
+wait 0.8
+shot heli_searchlight
+wait 1.2
+shot heli_searchlight_2
+camera free
+walkto -12.95 77.95 5
+walkto -12.95 78.9 3
+expect walk.Reached == true
+# the back: along the stock room behind the lobby, to the back door, out into the alley
+walkto -17.0 79.3 6
+walkto -22.95 79.3 6
+walkto -23.05 81.3 3
+walkto -23.05 83.0 3
+expect walk.Reached == true
+expect player.Position.Z > 82.2
+shot alley_door
+walkto -16.5 83.7 8
+expect game.TestStory.ObjectiveStep == 2
+shot alley_roof
+expect game.TestCrumbling.Heli == lost
+waituntil game.TestCrumbling.Heli == leaving 5
+walkto -5.0 83.7 10
+expect walk.Reached == true
+walkto -1.0 78.0 8
+camera 0 0.05 4
+face -0.3 1
+wait 0.6
+shot alley_from_street
+face -1 -0.4
+wait 0.6
+shot shop_front
+waituntil game.TestCrumbling.Heli == gone 10
+expect game.TestCrumbling.HeliLoudness == 0
+expect player.IsDead == false
+events store_alley

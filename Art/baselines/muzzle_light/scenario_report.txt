@@ -1,0 +1,26 @@
+Scenario muzzle_light.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   at -4 0.95 3.0                     player at -4.00 0.95 3.00, Airborne
+    32    0.533s  line 6   face 1 0                           player at -4.00 1.08 3.00, Grounded
+    32    0.533s  line 7   camera 0                           player at -4.00 1.08 3.00, Grounded
+    52    0.867s  line 8   wait 0.5                           player at -4.00 1.08 3.00, Grounded
+    82    1.367s  line 9   PASS player.State == Grounded      player at -4.00 1.08 3.00, Grounded
+    82    1.367s  line 10  PASS game.effects.MuzzleLights == 0 player at -4.00 1.08 3.00, Grounded
+    82    1.367s  line 11  hold aim                           player at -4.00 1.08 3.00, Grounded
+    83    1.383s  line 12  wait 0.5                           player at -4.00 1.08 3.00, Grounded
+   113    1.883s  line 13  press fire                         player at -4.00 1.08 3.00, Grounded
+   114    1.900s  line 14  PASS game.effects.MuzzleLights > 0 player at -4.00 1.08 3.00, Grounded
+   114    1.900s  line 15  shot flash                         player at -4.00 1.08 3.00, Grounded
+   114    1.900s  line 16  wait 0.3                           player at -4.00 1.08 3.00, Grounded
+   132    2.200s  line 17  PASS game.effects.MuzzleLights == 0 player at -4.00 1.08 3.00, Grounded
+   132    2.200s  line 18  shot after                         player at -4.00 1.08 3.00, Grounded
+   132    2.200s  line 19  set MuzzleLight 1 -> 0             player at -4.00 1.08 3.00, Grounded
+   132    2.200s  line 20  wait 0.5                           player at -4.00 1.08 3.00, Grounded
+   162    2.700s  line 21  press fire                         player at -4.00 1.08 3.00, Grounded
+   163    2.717s  line 22  PASS game.shooting.Magazine == 15  player at -4.00 1.08 3.00, Grounded
+   163    2.717s  line 23  PASS game.effects.MuzzleLights == 0 player at -4.00 1.08 3.00, Grounded
+   163    2.717s  line 24  release all                        player at -4.00 1.08 3.00, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

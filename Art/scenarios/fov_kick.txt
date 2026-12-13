@@ -1,0 +1,45 @@
+# Camera beats on kills and hits (Juice.Kick / FovKick, ThirdPersonCamera.FovKick; GameSettings.FovKickKill / FovKickHurt
+# / FovKickRecovery; the tip docs' "juice the moments that matter"). A takedown punches the view in a few degrees, a hit
+# on you jolts it out; both ease back in a fraction of a second, and show aimed in too (added after the aim's FOV).
+level test_level.json
+set StaggerFallSpeed 99                    # no knockdown: the head stays where the aim is
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+expect juice.FovKick == 0
+# 1. A pistol round in the back of a guard's head (as in hit_confirm), then the rifle finishes him.
+press weapon1
+hold aim
+wait 0.5
+look at -103 1.7 -8
+wait 0.2
+press fire
+wait 0.05
+expect game.shooting.LastHit == Head
+expect juice.FovKick == 0                  # a hit that doesn't kill: no punch
+wait 0.6
+press weapon2
+wait 0.5
+look at -103 1.2 -8
+hold fire
+waituntil game.shooting.LastHit == Kill 4
+release fire
+expect juice.FovKick < -2.9               # punched in (FovKickKill -3), held through the kill's hit-stop
+wait 0.05                                  # (the view takes it up the next frame)
+expect camera.Camera.FovY < 37.5           # under the rifle's aimed 40
+shot kill_punch
+wait 0.6
+expect juice.FovKick > -0.05               # eased back
+expect camera.Camera.FovY ~ 40 0.5
+release all
+# 2. Hurt: his back to the three guards on the range (as in hit_direction): a hit jolts the view out.
+at -71 0.05 0
+face 1 0
+camera 0 0.3 5
+wait 0.1
+waituntil player.Health < 100 20
+expect juice.FovKick > 0.9                 # FovKickHurt 2.5 at 25 damage, never under 0.4 of it
+wait 1
+expect juice.FovKick < 0.05
+release all

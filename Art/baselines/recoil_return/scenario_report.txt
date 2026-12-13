@@ -1,0 +1,36 @@
+Scenario recoil_return.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   at -71 0.05 -4                     player at -71.00 0.05 -4.00, Airborne
+    32    0.533s  line 7   face -1 0                          player at -71.00 0.05 -4.00, Airborne
+    32    0.533s  line 8   camera free                        player at -71.00 0.05 -4.00, Airborne
+    35    0.583s  line 9   PASS waituntil player.State == Grounded: 3 frames player at -71.00 0.00 -4.00, Grounded
+    35    0.583s  line 10  press weapon2                      player at -71.00 0.00 -4.00, Grounded
+    36    0.600s  line 11  hold aim                           player at -71.00 0.00 -4.00, Grounded
+    37    0.617s  line 12  wait 0.4                           player at -71.00 0.00 -4.00, Grounded
+    84    1.400s  line 13  look at -90 0 10: 23 frames, crosshair 0.2° off player at -71.00 0.00 -4.00, Grounded
+    84    1.400s  line 14  wait 0.3                           player at -71.00 0.00 -4.00, Grounded
+   102    1.700s  line 15  PASS camera.RecoilPending ~ 0      player at -71.00 0.00 -4.00, Grounded
+   102    1.700s  line 16  PASS camera.Pitch ~ 0.0663         player at -71.00 0.00 -4.00, Grounded
+   102    1.700s  line 17  shot before                        player at -71.00 0.00 -4.00, Grounded
+   102    1.700s  line 18  hold fire                          player at -71.00 0.00 -4.00, Grounded
+   103    1.717s  line 19  wait 1.0                           player at -71.00 0.00 -4.00, Grounded
+   163    2.717s  line 20  release fire                       player at -71.00 0.00 -4.00, Grounded
+   163    2.717s  line 21  PASS camera.RecoilPending > 0.03   player at -71.00 0.00 -4.00, Grounded
+   163    2.717s  line 22  PASS camera.Pitch ~ 0.0013         player at -71.00 0.00 -4.00, Grounded
+   163    2.717s  line 23  shot kicked                        player at -71.00 0.00 -4.00, Grounded
+   163    2.717s  line 24  wait 0.15                          player at -71.00 0.00 -4.00, Grounded
+   172    2.867s  line 25  PASS camera.RecoilPending > 0.03   player at -71.00 0.00 -4.00, Grounded
+   172    2.867s  line 26  wait 1.5                           player at -71.00 0.00 -4.00, Grounded
+   262    4.367s  line 27  PASS camera.RecoilPending ~ 0      player at -71.00 0.00 -4.00, Grounded
+   262    4.367s  line 28  PASS camera.Pitch ~ 0.0403         player at -71.00 0.00 -4.00, Grounded
+   262    4.367s  line 29  shot settled                       player at -71.00 0.00 -4.00, Grounded
+   262    4.367s  line 31  hold fire                          player at -71.00 0.00 -4.00, Grounded
+   263    4.383s  line 32  wait 0.6                           player at -71.00 0.00 -4.00, Grounded
+   299    4.983s  line 33  release fire                       player at -71.00 0.00 -4.00, Grounded
+   299    4.983s  line 34  PASS camera.RecoilPending > 0.02   player at -71.00 0.00 -4.00, Grounded
+   304    5.067s  line 36  PASS camera.RecoilPending ~ 0      player at -71.00 0.00 -4.00, Grounded
+   304    5.067s  line 37  release all                        player at -71.00 0.00 -4.00, Grounded
+
+Expectations: 10 passed, 0 failed.
+Done.

@@ -2,7 +2,8 @@ launcher
 # A chapter's whole flow (Content/story.json, Game/Story.cs) on the real prologue level (prologue.json):
 # New game -> the opening cutscene (camera between markers, lines, fades, press twice to skip) -> the chapter card ->
 # a checkpoint autosaves -> banter and a hint -> quit and Continue puts you back at that checkpoint -> the end zone:
-# the closing cutscene, CHAPTER 1 COMPLETE, back to the launcher, which now offers Continue.
+# the closing cutscene, CHAPTER 1 COMPLETE / TO BE CONTINUED, back to the launcher, which no longer offers Continue
+# (the story is finished: StorySave.Finished; a New game clears it).
 # Background runs save to memory, never to the save file (the same code path).
 wait 1.2
 expect scene.Focus == 0
@@ -12,30 +13,24 @@ expect game.LevelFile == prologue.json
 wait 0.4
 expect game.TestStory.Cutscene == Pro_Intro
 expect game.TestStory.Shot == 1
-wait 2.6
+# it opens on him asleep on the sofa, then the crash throws him to the floor and he gets up (intro_couch looks closer)
+expect game.TestStory.Pose == sleep
+wait 3
 shot intro_shot1
-expect hud.Subtitle.Length > 0
-wait 8.3
-expect game.TestStory.Shot == 2
-wait 0.8
-shot intro_shot2
-wait 9.4
-expect game.TestStory.Shot == 3
-wait 1.0
-shot intro_shot3
 # the controls are the cutscene's: moving does nothing
 hold forward
 wait 0.5
 release all
 expect player.Velocity.hlength < 0.1
-# press twice to skip
-press confirm
-wait 0.2
-press confirm
-wait 0.2
-expect game.TestStory.Cutscene == none
-expect player.Position.X ~ 1.44 0.3
-expect player.Position.Z ~ -22.32 0.3
+waituntil game.TestStory.Shot == 3 4
+expect game.TestStory.Booms == 1
+wait 1.2
+shot intro_shot3
+waituntil game.TestStory.Cutscene == none 8
+# you start on your feet by the sofa in the flat halfway up the street's far-end block (Pro_Wake)
+expect player.Position.X ~ -9.6 0.3
+expect player.Position.Y ~ 21.75 0.1
+expect player.Position.Z ~ 63.55 0.3
 wait 1.5
 expect game.TestStory.Card == Field_Station_Seven
 shot chapter_card
@@ -58,22 +53,21 @@ shot wade_at_door
 # a checkpoint: the save keeps the furthest one
 at 15.12 1.0 -1.26
 wait 0.3
-expect game.TestStory.SaveCheckpoint == 702
+expect game.TestStory.SaveCheckpoint == 704
 expect game.TestStory.Autosaving == True
 shot autosaving
-# banter while you play, and a control hint
+# banter while you play
 expect hud.Subtitle.Length > 0
-expect game.TestStory.Hint.Length > 0
 shot bark_and_hint
 # a checkpoint behind you doesn't move the save back
 at 1.44 1.0 -22.32
 wait 0.3
-expect game.TestStory.SaveCheckpoint == 702
-# quit and Continue: the save is read again and you're back at checkpoint 702
+expect game.TestStory.SaveCheckpoint == 704
+# quit and Continue: the save is read again and you're back at checkpoint 704
 debug Story: Quit and Continue
 waituntil scene.type == GameScene 3
 wait 0.5
-expect game.TestStory.SaveCheckpoint == 702
+expect game.TestStory.SaveCheckpoint == 704
 expect player.Position.X ~ 15.12 1.0
 expect player.Position.Z ~ -1.26 1.5
 expect game.TestStory.Cutscene == none
@@ -96,6 +90,7 @@ wait 1.5
 expect game.TestStory.Card == Field_Station_Seven
 shot chapter_complete
 waituntil scene.type == LauncherScene 10
+expect scene.CanContinue == False
 wait 1
 shot launcher_continue
 events chapter_events

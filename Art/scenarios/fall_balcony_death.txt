@@ -1,0 +1,42 @@
+# Falling off the start flat's balcony (chapter 1) kills him when he hits the street, not in the air (a kill zone with
+# when "falling", Game/StoryTriggers.cs): his body goes limp as a ragdoll, one thud and no other sound, blood spreads.
+level prologue.json
+# A hop in the street under the balcony is inside the zone too, and never kills: only a long drop does.
+at -1 1.2 69.5
+wait 0.5
+press jump
+wait 1.5
+expect player.Doomed == false
+expect player.IsDead == false
+# Off the balcony.
+at -6.0 21.8 69.54
+face 1 0
+camera 0 0.25 4.5
+camera free
+wait 0.5
+expect player.State == Grounded
+expect sound.land == 4
+hold forward
+press jump
+waituntil player.Doomed == true 3
+expect player.IsDead == false
+expect player.Position.Y > 2
+release all
+waituntil player.IsDead == true 4
+expect player.Position.Y < 2
+expect player.Body != null
+wait 0.1
+expect sound.fallthud == 1
+expect sound.land == 4
+expect sound.death == 0
+expect sound.hurt == 0
+shot impact
+wait 1.4
+shot limp
+waituntil player.BloodAt != null 3
+wait 4
+shot blood
+expect player.Body.Center.Y < 1.5
+expect player.DeathLinger == 5
+expect player.IsDead == true
+events fall

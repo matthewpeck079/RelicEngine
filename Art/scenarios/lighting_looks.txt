@@ -14,5 +14,5 @@ expect level.Look == Place
 shot place                               # the Roblox place as it loads: blue-grey haze, 16:36
 lighting Desert
 expect level.Lighting.Contrast ~ 1.22 0.01
-expect level.Lighting.SunStrength ~ 0.89 0.01
-shot desert                              # the Prologue: low gold sun through dust, colour drained a little
+expect level.Lighting.SunStrength ~ 0.95 0.01
+shot desert                              # the Prologue: morning sun low in the east through dust, colour drained a little

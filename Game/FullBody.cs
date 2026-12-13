@@ -28,6 +28,8 @@ public sealed unsafe class FullBody
     // walk-to-run switch) only run clips fit, and Mesh2Motion's crouched gun_walk/gun_run there looked high-kneed and
     // squatting; the plain walk played 2.3 times too fast there was a goofy shuffle. (reports/Game animation production craft.md)
     static readonly (string Name, float Made)[] GunGait = { ("rifle_aim", 0f), ("walk", 1.05f), ("jog", 5.75f), ("sprint", 7.05f) };
+    // Ctrl's crouch: Quaternius' crouch idle and walk (made at 0.73 m/s, Art/mocap/CATALOG.md); a gun's stance lies over them.
+    static readonly (string Name, float Made)[] CrouchGait = { ("crouch_idle", 0f), ("crouch_walk", 0.73f) };
     // Side-steps (Mesh2Motion's, CC0: Art/build_roblox_body.py names each by the way its body goes), for the slide along
     // cover; their speeds as made, measured from how fast their planted toes slide in the build.
     // A side-step is no steady walk: its body lurches and pauses within each step (the planted toe slides 1.4 m/s, then
@@ -97,11 +99,22 @@ public sealed unsafe class FullBody
     public static readonly (string Name, float Made)[] CrewGait = { ("rifle_idle", 0f), ("rifle_walk", 1.07f), ("rifle_run", 2.97f) };
     const float JumpPushOff = 5f / 24f;               // jump_start's feet leave the ground at its frame 5 (24 fps)
     const float LandWeight = 0.3f, LandTime = 0.5f;   // all of the landing clip is a deep squat: a little of it, briefly
+    const float LandRunWeight = 0.12f, LandRunTime = 0.25f;   // ...landing on the run, less again: he runs on out of it
+    const float LeapPace = 3.5f;                      // m/s in the air: a jump faster than this is the running leap (run_jump)
+    const float LeapTail = 2.5f / 24f;                // run_jump's poses after its touchdown
+    const float ReachTime = 0.2f;                     // a jump on the spot or a drop: the legs reach for the ground this long before it
+    const float StrideTime = 0.1f;                    // the leap eases into the run's foot coming down this long before it does
+    const float FarFall = 0.8f;                       // still this long to fall: the falling loop, not a leap held stretched
 
     // ---------------------------------------------------------------- the shared model
     sealed class Model3
     {
         public Model Model;
+        public float[] PartKind = Array.Empty<float>();   // per raylib material, ModelShading.SetPerson's kind: 1 skin, 2 cloth, 3 leather, 4 hair, 5 eye
+        public Vector2[] EyeSpan = Array.Empty<Vector2>();   // per mesh, an eye's bottom and top height in the bind pose (its uvs' v)
+        public int SkinMat = -1;
+        public uint[] Normal = Array.Empty<uint>();   // per material, its own normal map's texture id (0: none): the face's skin
+        public bool[] Tinted = Array.Empty<bool>();   // per material, takes the draw's tint (a crew member's outfit): the shirt; on a body with no skin, all
         public ModelAnimation* Anims;
         public ModelAnimation Blended;     // one frame, pointing at Pose: what raylib skins the mesh to
         public Transform* Pose;
@@ -124,6 +137,7 @@ public sealed unsafe class FullBody
         public int[] Toes = Array.Empty<int>();
         public float[] Mid = Array.Empty<float>();   // each clip's left mid-stance, as a share of the clip (see MidStance)
         public float[] Made = Array.Empty<float>();  // each clip's planted-toe speed as the game plays it (see MadeSpeed)
+        public float[][] Pace = Array.Empty<float[]>();  // each clip's planted-toe speed frame by frame, as a share of Made (see PaceOf)
         public float[] Down = Array.Empty<float>();  // each clip's left foot coming down, as a share of the clip (see FootDown)
         public readonly Dictionary<string, float> Starts = new();   // StartPhase, per standing clip, walk and side
         public int[] Mirror = null!;   // each bone's twin on the other side (itself on the middle line)
@@ -144,6 +158,118 @@ public sealed unsafe class FullBody
         "DEF-thigh.R", "DEF-shin.R", "DEF-foot.R", "DEF-thigh.L", "DEF-shin.L", "DEF-foot.L",
     };
 
+    /// <summary>A material's part of a person, by its name in the .glb (the bodies' materials are plain colours).</summary>
+    static float PartKindOf(string name)
+    {
+        string n = name.ToLowerInvariant();
+        if (n.Contains("skin")) return 1f;
+        if (n.Contains("eye") && !n.Contains("brow")) return 5f;   // the eyes (Explorer_EyeL/R): lids drawn over them (ModelShading.SetEyeLid)
+        if (n.Contains("hair") || n.Contains("brow") || n.Contains("beard")) return 4f;
+        if (n.Contains("boot") || n.Contains("shoe") || n.Contains("belt") || n.Contains("glove")) return 3f;
+        if (n.Contains("jean") || n.Contains("denim")) return 2.25f;   // denim: the twill in place of the cotton weave (ModelShading.applyCloth)
+        if (n.Contains("shirt") || n.Contains("jacket") || n.Contains("pant") || n.Contains("trouser")
+            || n.Contains("hat") || n.Contains("main")) return 2f;   // (crew_full is one material, M_Main: overalls)
+        return 0f;
+    }
+
+    /// <summary>
+    /// The bodies have no texture, so no use for uvs: lay some over them for the cloth weave (ModelShading.applyCloth),
+    /// from the bind pose, in meters, each face projected along its normal's main axis. Untextured meshes only.
+    /// </summary>
+    static void ClothUvs(Model3 d)
+    {
+        Model model = d.Model;
+        d.EyeSpan = new Vector2[model.MeshCount];
+        uint white = Rlgl.GetTextureIdDefault();
+        for (int i = 0; i < model.MeshCount; i++)
+        {
+            Mesh* m = &model.Meshes[i];
+            if (m->Vertices == null || m->Normals == null || m->VaoId == 0) continue;
+            if (model.Materials[model.MeshMaterial[i]].Maps[(int)MaterialMapIndex.Albedo].Texture.Id != white) continue;
+            int vc = m->VertexCount;
+            bool had = m->TexCoords != null;
+            if (!had) m->TexCoords = (float*)MemAlloc((uint)(vc * 2 * sizeof(float)));
+            for (int v = 0; v < vc; v++)
+            {
+                float x = m->Vertices[v * 3], y = m->Vertices[v * 3 + 1], z = m->Vertices[v * 3 + 2];
+                float ax = MathF.Abs(m->Normals[v * 3]), ay = MathF.Abs(m->Normals[v * 3 + 1]), az = MathF.Abs(m->Normals[v * 3 + 2]);
+                bool eye = d.PartKind[model.MeshMaterial[i]] == 5f;   // an eye: v is its height, whichever way it faces (the lid)
+                (float u, float w) = eye ? (x, y) : ax >= ay && ax >= az ? (z, y) : ay >= az ? (x, z) : (x, y);
+                if (eye) d.EyeSpan[i] = v == 0 ? new Vector2(y, y) : new Vector2(MathF.Min(d.EyeSpan[i].X, y), MathF.Max(d.EyeSpan[i].Y, y));
+                m->TexCoords[v * 2] = u; m->TexCoords[v * 2 + 1] = w;
+            }
+            int size = vc * 2 * sizeof(float);
+            if (had && m->VboId[1] != 0) Rlgl.UpdateVertexBuffer(m->VboId[1], m->TexCoords, size, 0);
+            else
+            {
+                Rlgl.EnableVertexArray(m->VaoId);
+                m->VboId[1] = Rlgl.LoadVertexBuffer(m->TexCoords, size, false);
+                Rlgl.SetVertexAttribute(1, 2, 0x1406, false, 0, 0);   // location 1: raylib's vertexTexCoord; GL_FLOAT
+                Rlgl.EnableVertexAttribute(1);
+                Rlgl.DisableVertexArray();
+            }
+        }
+    }
+
+    /// <summary>DrawModelEx, one mesh at a time, telling the shader which part of the person each is (skin, cloth...).</summary>
+    void DrawParts(Vector3 at, float yaw, Color tint)
+    {
+        Model model = d.Model;
+        bool face = ModelShading.FaceOn;
+        float lid = lidNow = EyesShut ? 1f : Blink(RelicEngine.Core.Clock.Now);
+        Matrix4x4 place = Raymath.MatrixMultiply(Raymath.MatrixRotate(Vector3.UnitY, yaw), Raymath.MatrixTranslate(at.X, at.Y, at.Z));
+        Matrix4x4 transform = Raymath.MatrixMultiply(model.Transform, place);
+        // Everything, hair, brows and lashes cut out at half their alpha; then again the hair parts' fainter pixels only,
+        // blended over what's there without writing depth (their soft edges are fewer hairs, not a cut-out line; blended
+        // with depth written, a faint card edge drawn first showed the sky through the hair behind it as a line).
+        int firstHairy = FirstHairy(model);
+        for (int pass = 0; pass < (firstHairy >= 0 && !LightEngine.InShadowPass ? 2 : 1); pass++)
+        for (int i = 0; i < model.MeshCount; i++)
+        {
+            int mat = model.MeshMaterial[i];
+            bool hairy = mat < d.PartKind.Length && d.PartKind[mat] == 4f;
+            if (pass == 1 && !hairy) continue;
+            if (pass == 1 && i == firstHairy)
+            {
+                Rlgl.DrawRenderBatchActive();
+                Rlgl.SetBlendFactorsSeparate(0x0302, 0x0303, 0, 1, 0x8006, 0x8006);   // (src alpha, 1 - src alpha; dst alpha kept)
+                BeginBlendMode(BlendMode.CustomSeparate);
+                Rlgl.DisableDepthMask();
+                ModelShading.SetHairSoft(true);
+            }
+            ref Color albedo = ref model.Materials[mat].Maps[(int)MaterialMapIndex.Albedo].Color;
+            Color was = albedo;
+            albedo = mat < d.Tinted.Length && !d.Tinted[mat] ? new Color(was.R, was.G, was.B, (byte)(was.A * tint.A / 255))   // (its own colour: skin, hair, trousers)
+                : new Color((byte)(was.R * tint.R / 255), (byte)(was.G * tint.G / 255), (byte)(was.B * tint.B / 255), (byte)(was.A * tint.A / 255));
+            float kind = mat < d.PartKind.Length ? d.PartKind[mat] : 0f;
+            if (kind == 5f)
+            {   // an eye: with the face look, its lid (else a plain part, as before: ShutEyes recolours it asleep)
+                if (!face) kind = 0f;
+                else ModelShading.SetEyeLid(d.EyeSpan[i].X, d.EyeSpan[i].Y, lid, 1f, d.SkinMat >= 0 ? model.Materials[d.SkinMat].Maps[(int)MaterialMapIndex.Albedo].Color : albedo);
+            }
+            ModelShading.SetPerson(kind);
+            ModelShading.SetNormalMap(mat < d.Normal.Length ? d.Normal[mat] : 0);
+            DrawMesh(model.Meshes[i], model.Materials[mat], transform);
+            albedo = was;
+        }
+        ModelShading.SetNormalMap(0);
+        if (firstHairy >= 0 && !LightEngine.InShadowPass)
+        {
+            EndBlendMode();
+            Rlgl.EnableDepthMask();
+            ModelShading.SetHairSoft(false);
+        }
+        ModelShading.SetPerson(0f);
+        if (face) ModelShading.SetEyeLid(0f, 0f, 0f, 0f, default);
+    }
+
+    int FirstHairy(Model model)
+    {
+        for (int i = 0; i < model.MeshCount; i++)
+            if (model.MeshMaterial[i] < d.PartKind.Length && d.PartKind[model.MeshMaterial[i]] == 4f) return i;
+        return -1;
+    }
+
     static Model3? Load(string name)
     {
         if (loaded.TryGetValue(name, out var m)) return m;
@@ -157,6 +283,11 @@ public sealed unsafe class FullBody
         if (d.Model.MeshCount == 0 || d.Model.BoneCount == 0 || d.Anims == null || count == 0) return null;
         for (int i = 0; i < count; i++) d.Clips[new string(d.Anims[i].Name)] = i;
         Unstep(path, d.Anims, count);
+        var matNames = ModelLibrary.MaterialNames(path, d.Model.MaterialCount);
+        d.PartKind = matNames.Select(PartKindOf).ToArray();
+        d.SkinMat = Array.IndexOf(d.PartKind, 1f);
+        d.Tinted = matNames.Select(m => d.SkinMat < 0 || m.Contains("Shirt", StringComparison.OrdinalIgnoreCase) || m.Contains("Main")).ToArray();
+        ClothUvs(d);
 
         int n = d.Bones = d.Model.BoneCount;
         d.Parent = new int[n]; d.Driver = new int[n]; d.BindPos = new Vector3[n]; d.BindRot = new Quaternion[n];
@@ -180,12 +311,13 @@ public sealed unsafe class FullBody
         SkinnedBody.BindFrames(rigBind, d.RigBindRot, d.RigBindDir, d.RigBindSide);
         d.Hips = index["DEF-hips"];
         d.Toes = new[] { "DEF-toe.L", "DEF-toe.R" }.Where(index.ContainsKey).Select(t => index[t]).ToArray();
-        d.Mid = new float[count]; d.Made = new float[count]; d.Down = new float[count];
+        d.Mid = new float[count]; d.Made = new float[count]; d.Down = new float[count]; d.Pace = new float[count][];
         if (d.Toes.Length == 2)
             for (int a = 0; a < count; a++)
             {
                 d.Mid[a] = MidStance(d.Anims[a], d.Toes[0], d.Hips); d.Made[a] = MadeSpeed(d.Anims[a], d.Toes);
                 d.Down[a] = FootDown(d.Anims[a], d.Toes[0]);
+                d.Pace[a] = PaceOf(d.Anims[a], d.Toes, d.Made[a]);
             }
         d.HandR = index.GetValueOrDefault("DEF-hand.R", -1);
         d.HandL = index.GetValueOrDefault("DEF-hand.L", -1);
@@ -243,6 +375,16 @@ public sealed unsafe class FullBody
         *(Transform***)((byte*)&one + Marshal.OffsetOf<ModelAnimation>(nameof(ModelAnimation.FramePoses))) = frames;
         d.Blended = one;
         SkinnedBody.PrepareMaterials(d.Model);
+        d.Normal = new uint[d.Model.MaterialCount];
+        for (int i = 0; i < d.Model.MaterialCount; i++)
+        {   // (kept out of the material, as ModelLibrary does, so raylib doesn't bind it over the surfaces' units)
+            ref Texture2D nt = ref d.Model.Materials[i].Maps[(int)MaterialMapIndex.Normal].Texture;
+            if (nt.Id <= 1) continue;
+            if (nt.Mipmaps <= 1) GenTextureMipmaps(ref nt);
+            SetTextureFilter(nt, TextureFilter.Trilinear);
+            d.Normal[i] = nt.Id;
+            nt = default;
+        }
         return loaded[name] = d;
     }
 
@@ -348,6 +490,50 @@ public sealed unsafe class FullBody
         if (speeds.Count < 4) return 0f;
         speeds.Sort();
         return speeds[speeds.Count / 2];
+    }
+
+    /// <summary>
+    /// How fast a stepping clip's planted toe slides back at each frame, as a share of its made speed (1 where no foot is
+    /// down, kept to 0.6-1.6). A stride's planted foot doesn't slide back at one speed: the
+    /// sprint's goes 5.7 to 9 m/s within each contact, so a body going at one speed skated the planted foot back and
+    /// forth (0.9 m/s steady at the sprint). The gait's cycle goes on by this (Gait): a little quicker where the foot
+    /// slides slow, slower where it slides fast, so the planted foot stays put. The clip plays as made, only its
+    /// timing follows the ground.
+    /// </summary>
+    static float[] PaceOf(ModelAnimation an, int[] toes, float made)
+    {
+        int n = an.FrameCount;
+        var pace = new float[Math.Max(n, 1)];
+        Array.Fill(pace, 1f);
+        if (made <= 0f || n < 4) return pace;
+        float low = float.MaxValue;
+        for (int f = 0; f < n; f++) foreach (int t in toes) low = MathF.Min(low, an.FramePoses[f][t].Translation.Y);
+        var raw = new float[n];
+        for (int f = 0; f + 1 < n; f++)
+        {
+            float best = 0f; bool down = false;
+            foreach (int t in toes)
+            {
+                Vector3 a = an.FramePoses[f][t].Translation, b = an.FramePoses[f + 1][t].Translation;
+                if (a.Y > low + 0.04f || b.Y > low + 0.04f) continue;
+                float s = new Vector2(b.X - a.X, b.Z - a.Z).Length() / FrameTime;
+                if (s > 0f) { best = down ? MathF.Min(best, s) : s; down = true; }   // (both down: the one that's stiller)
+            }
+            raw[f] = down ? Math.Clamp(best / made, 0.6f, 1.6f) : 1f;
+        }
+        raw[n - 1] = raw[0];   // (the last frame is the first again)
+        for (int f = 0; f < n; f++) pace[f] = raw[f % (n - 1)];   // (eased over 3 frames it kept half the slide: 0.8 m/s at the sprint, 0.45 as is)
+        return pace;
+    }
+
+    /// <summary>A clip's pace (PaceOf) at time t in it (s), between its frames.</summary>
+    float PaceAt(int a, float t)
+    {
+        var p = a < d.Pace.Length ? d.Pace[a] : null;
+        if (p == null || p.Length < 2) return 1f;
+        float x = Math.Clamp(t / FrameTime, 0f, p.Length - 1.001f);
+        int i = (int)x;
+        return p[i] + (p[i + 1] - p[i]) * (x - i);
     }
 
     /// <summary>Each clip's seconds between keys, read from the GLB's own animation samplers.</summary>
@@ -493,6 +679,49 @@ public sealed unsafe class FullBody
 
     /// <summary>A climbing clip as made at time t (looped, or held at its ends), its root at feet facing yaw. A change of
     /// clip (or from the ground, the air, a code pose) cross-fades.</summary>
+    /// <summary>Asleep (a cutscene's "sleep" pose): his eyes drawn shut, the eye pieces (Explorer_EyeL/R, the darkest
+    /// materials, near black) in the skin's colour a shade darker, so they read as closed lids. The face has no lid bones.</summary>
+    public bool EyesShut;
+    float lidNow;   // scenarios: player.full.lidNow, how shut his eyes were last drawn (0 open, 1 shut)
+    static int bodiesMade;
+    readonly float blinkSeed = bodiesMade++ * 7.31f;   // each body blinks on its own beat
+
+    /// <summary>How shut his eyes are at game time now from blinking: a 0.15 s blink once every BlinkGap seconds, at a
+    /// fresh moment in each (a hash of the time, so it repeats exactly in replays and baselines).</summary>
+    float Blink(double now)
+    {
+        float gap = MathF.Max(GameSettings.BlinkGap, 0.5f);
+        float t = (float)((now + blinkSeed) % 100000.0) / gap;
+        float cycle = MathF.Floor(t);
+        float h = MathF.Abs(MathF.Sin(cycle * 12.9898f + blinkSeed) * 43758.547f) % 1f;
+        float s = ((t - cycle) * gap - h * (gap - 0.3f)) / 0.15f;   // 0 to 1 through the blink
+        return s is > 0f and < 1f ? MathF.Sin(s * MathF.PI) : 0f;
+    }
+    int[]? eyeMats;
+    int skinMat = -1;
+
+    unsafe Color[] ShutEyes()
+    {
+        var m = d.Model;
+        if (eyeMats == null)
+        {
+            var cols = Enumerable.Range(0, m.MaterialCount).Select(i => m.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Color).ToArray();
+            eyeMats = Enumerable.Range(1, m.MaterialCount - 1).Where(i => cols[i].R < 45 && cols[i].G < 40 && cols[i].B < 35).ToArray();
+            skinMat = Enumerable.Range(1, m.MaterialCount - 1).Where(i => cols[i].R > cols[i].G && cols[i].G > cols[i].B).OrderByDescending(i => cols[i].R).FirstOrDefault(-1);   // the brightest warm one
+        }
+        var was = eyeMats.Select(i => m.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Color).ToArray();
+        if (skinMat < 0) return was;
+        Color skin = m.Materials[skinMat].Maps[(int)MaterialMapIndex.Albedo].Color;
+        var lid = new Color((byte)(skin.R * 0.66f), (byte)(skin.G * 0.6f), (byte)(skin.B * 0.58f), skin.A);
+        foreach (int i in eyeMats) m.Materials[i].Maps[(int)MaterialMapIndex.Albedo].Color = lid;
+        return was;
+    }
+
+    unsafe void OpenEyes(Color[] was)
+    {
+        for (int k = 0; k < eyeMats!.Length; k++) d.Model.Materials[eyeMats[k]].Maps[(int)MaterialMapIndex.Albedo].Color = was[k];
+    }
+
     public void DrawAt(Vector3 feet, float yaw, string clipName, float t, bool loop, float dt, Color tint, float rim)
     {
         Begin("clip:" + clipName, feet, yaw);
@@ -504,6 +733,9 @@ public sealed unsafe class FullBody
         Render(feet, yaw, tint, rim);
         MeasureHandSlide(clipName);
     }
+
+    /// <summary>Between his two hands' grips (their middle knuckles) in the world, as last drawn: what he carries.</summary>
+    public Vector3 HandsMid => lastFeet + Vector3.Transform((lastT[GripL] + lastT[GripR]) * 0.5f, Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw));
 
     // Scenarios: player.full.handSlide, how fast the stiller hand moves in the world (m/s) in a climbing clip: the one
     // holding on, which a clip moved at its own pace keeps near 0. handSlideAvg: its mean over every frame of the clip
@@ -546,6 +778,10 @@ public sealed unsafe class FullBody
     // What it's doing (also read by scenarios: player.full.clip, player.full.hipsY).
     float phase, idleT, loopT, airT, landT = -1f;
     bool wasGrounded = true, jumped;
+    float footReach;   // scenarios: how far the lower foot's toe hangs below the hips (m): tucked in the air, reaching before it lands
+    bool leap, leapMirror;   // this jump is the running leap (run_jump); off the left foot (the clip goes off the right)
+    float strideW;           // the run's share of the pose, coming down out of the leap
+    float leapP, farW, airTime, fallSpeed;   // how far through the leap (0..1), the falling loop's share, seconds in the air, how fast he last fell
     string clip = "";
     float gaitSpeed;   // the speed the gait was last drawn at
     float hipsY, headPitch, headSide;
@@ -554,6 +790,31 @@ public sealed unsafe class FullBody
     internal string MaxAt => maxAt;
     /// <summary>Where the hips were last drawn, in the world (scenarios: is the body where the character is?).</summary>
     internal Vector3 HipsWorld => lastFeet + Vector3.Transform(lastT[d.Hips], Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw));
+
+    /// <summary>The body as last drawn, in the world, as limb capsules (each deforming bone to its parent, no fingers or gun
+    /// bones, plus the head up to its crown): what the scenarios' framing checks see (GameScene.BodySeen, FrameCovered).
+    /// Returns how many it wrote.</summary>
+    internal int Limbs(Span<(Vector3 A, Vector3 B, float R)> into)
+    {
+        major ??= d.Names.Select(n => n.StartsWith("DEF-") && !n.Contains("f_") && !n.Contains("thumb") && !n.Contains("palm")).ToArray();
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw);
+        Vector3 W(int b) => lastFeet + Vector3.Transform(lastT[b], turn);
+        int n = 0;
+        for (int b = 0; b < d.Bones && n < into.Length - 1; b++)
+        {
+            int p = d.Parent[b];
+            if (!major[b] || p < 0 || !major[p]) continue;
+            string name = d.Names[p];
+            float r = name.Contains("spine") || name.Contains("hips") ? 0.14f : name.Contains("thigh") ? 0.08f : 0.055f;
+            into[n++] = (W(p), W(b), r);
+        }
+        if (d.Head >= 0 && n < into.Length)   // the head: from its bone up its length (Y along the bone) to the crown
+            into[n++] = (W(d.Head), W(d.Head) + Vector3.Transform(Vector3.Transform(new Vector3(0f, 0.2f, 0f), lastR[d.Head]), turn), 0.11f);
+        return n;
+    }
+    bool[]? major;
+    /// <summary>The crown of his head as last drawn, in the world (null: no head bone): the camera keeps it in frame.</summary>
+    internal Vector3? HeadTop => d.Head < 0 ? null : lastFeet + Vector3.Transform(lastT[d.Head] + Vector3.Transform(new Vector3(0f, 0.2f, 0f), lastR[d.Head]), Quaternion.CreateFromAxisAngle(Vector3.UnitY, lastYaw));
 
     FullBody(Model3 d)
     {
@@ -681,6 +942,25 @@ public sealed unsafe class FullBody
         }
         return cost;
     }
+    /// <summary>The running leap starts on whichever foot his stride has behind: how far the toes last drawn are from
+    /// its first pose (off the right foot), or from that mirrored.</summary>
+    bool LeapOffLeft()
+    {
+        if (d.Toes.Length != 2 || !d.Clips.TryGetValue("run_jump", out int a)) return false;
+        Transform* s = d.Anims[a].FramePoses[0];
+        float ahead = s[d.Toes[0]].Translation.Z - s[d.Toes[1]].Translation.Z;   // the left foot's lead in the clip
+        return (lastT[d.Toes[0]].Z - lastT[d.Toes[1]].Z) * ahead < 0f;
+    }
+
+    /// <summary>Out of the running leap onto its front foot: the stride goes on from that foot coming down. Returns the
+    /// run's clip for a pace.</summary>
+    string RunOutOfLeap(float speed)
+    {
+        string run = speed > (PlayerGait[2].Made + PlayerGait[3].Made) * 0.5f ? "sprint" : "jog";
+        if (d.Clips.TryGetValue(run, out int a)) phase = ((d.Down[a] - d.Mid[a] + (leapMirror ? 0.5f : 0f)) % 1f + 1f) % 1f;
+        return run;
+    }
+
     bool standMirror;
     float standW = 1f;   // the standing clip's weight last frame
 
@@ -696,7 +976,8 @@ public sealed unsafe class FullBody
         // the planted foot stays put whatever the blend; the weights only choose which clips show.
         float stride = 0f;
         for (int i = 1; i < gait.Length; i++)
-            if (d.Clips.TryGetValue(gait[i].Name, out int a)) stride += w[i] * (d.Made[a] > 0f ? d.Made[a] : gait[i].Made) * Length(a);
+            if (d.Clips.TryGetValue(gait[i].Name, out int a))
+                stride += w[i] * (d.Made[a] > 0f ? d.Made[a] * (GameSettings.GaitPaceByFoot ? PaceAt(a, ((phase + d.Mid[a]) % 1f) * Length(a)) : 1f) : gait[i].Made) * Length(a);
         // Coming to a stand: the standing clip as made, or mirrored, whichever has its feet nearer where the stride's
         // feet are (it stands with one foot forward: into the other way round, the planted foot slid up to 0.6 m).
         if (w[0] > 0f && standW <= 0f && gait[0].Name == "idle") standMirror = StandCost(gait[0].Name, true) < StandCost(gait[0].Name, false);
@@ -998,7 +1279,7 @@ public sealed unsafe class FullBody
         foreach (int t in d.Toes)
         {
             Vector3 at = lastFeet + Vector3.Transform(lastT[t], turn);
-            if (lastT[t].Y > 0.04f) { toeWas.Remove(t); continue; }
+            if (lastT[t].Y > 0.04f || !wasGrounded) { toeWas.Remove(t); continue; }   // (in the air a toe reaching down isn't on the ground)
             if (toeWas.TryGetValue(t, out Vector3 was))
             {
                 float moved = new Vector2(at.X - was.X, at.Z - was.Z).Length();
@@ -1057,7 +1338,9 @@ public sealed unsafe class FullBody
         Rlgl.DisableBackfaceCulling();
         ModelShading.SetSurface(Surface.None);
         ModelShading.SetRim(rim);
-        DrawModelEx(d.Model, feet, Vector3.UnitY, yaw * (180f / MathF.PI), Vector3.One, tint);
+        Color[]? eyes = EyesShut && !ModelShading.FaceOn ? ShutEyes() : null;
+        DrawParts(feet, yaw, tint);
+        if (eyes != null) OpenEyes(eyes);
         DrawRawGhost(feet, yaw);
         ModelShading.SetRim(0f);
         Rlgl.EnableBackfaceCulling();
@@ -1066,32 +1349,74 @@ public sealed unsafe class FullBody
     }
 
     /// <summary>The player, on the ground and in the air. With a hold clip ("pistol_aim", "rifle_aim") and aim (a world
-    /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.</summary>
+    /// direction): the gun out, the upper body in that clip over whatever the legs do, bent to point the gun along aim.
+    /// airLeft: in the air, the seconds until his feet touch down (Player.AirLeft).</summary>
     public void Draw(Vector3 feet, float yaw, Vector3 velocity, bool grounded, float dt, Vector3? aim = null, string hold = "pistol_aim",
-                     float sinceShot = 10f, (string Clip, float T, float W)[]? steps = null, string? upper = null)
+                     float sinceShot = 10f, (string Clip, float T, float W)[]? steps = null, string? upper = null, float reload = -1f,
+                     bool crouched = false, float airLeft = 0f)
     {
+        // A low step down (a stair, a kerb) isn't a fall: the legs just walk on.
+        if (!grounded && wasGrounded && velocity.Y <= 1f && airLeft < 0.15f) grounded = true;
+        // Reloading (reload: how far through, 0..1) with the gun out: the reload clip's upper body, timed to the reload,
+        // in place of the stance; the pistol stays in the right fist (Quaternius has no rifle reload: the rifle keeps its stance).
+        bool reloading = reload >= 0f && aim != null && hold == "pistol_aim" && d.Clips.ContainsKey("pistol_reload");
         if (grounded != wasGrounded)
         {
             // A jump starts from its push-off (the game's jump has no wind-up), stepping off an edge goes straight
             // to the air loop, and touching down adds a touch of the landing.
             jumped = !grounded && velocity.Y > 1f;
             airT = jumped ? JumpPushOff : 0f;
-            landT = grounded ? 0f : -1f;
+            landT = grounded && airTime > 0.1f ? 0f : -1f;
+            if (!grounded)
+            {
+                var ahead = new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
+                leap = jumped && upper == null && !crouched && d.Clips.ContainsKey("run_jump") && Vector3.Dot(velocity, ahead) > LeapPace;
+                leapMirror = leap && LeapOffLeft();
+                leapP = 0f; farW = 0f; strideW = 0f; airTime = 0f; fallSpeed = 0f;
+            }
+            else if (leap && new Vector2(velocity.X, velocity.Z).Length() > 2f) RunOutOfLeap(new Vector2(velocity.X, velocity.Z).Length());
             wasGrounded = grounded;
         }
         // (a step is its own mode: starting, stopping and changing one cross-fades)
         steps = steps?.Where(s => s.W > 0f && d.Clips.ContainsKey(StepClip(s.Clip).Name)).ToArray();
         if (steps is { Length: 0 }) steps = null;
-        Begin((grounded ? (steps != null ? "step:" + steps.MaxBy(s => s.W).Clip : "ground") : "air") + (aim != null ? "+" + hold : ""), feet, yaw);
+        crouched &= d.Clips.ContainsKey("crouch_walk");
+        Begin((grounded ? (steps != null ? "step:" + steps.MaxBy(s => s.W).Clip : crouched ? "crouch" : "ground") : "air") + (reloading ? "+reload" : aim != null ? "+" + hold : ""), feet, yaw);
         // Off a climb (a leap from a hang, standing up from a pull-up): the air starts at the jump's push-off, a pull-up's
         // end is no landing.
-        if (leftClimb) { wasGrounded = grounded; jumped = !grounded && velocity.Y > 1f; airT = jumped ? JumpPushOff : 0f; landT = -1f; }
+        // (Onto the run the pose is already the stride's: a whole fade from it held the planted foot still under him, and it slid.)
+        if (grounded && leap && strideW > 0.5f && fadeT == 0f && new Vector2(velocity.X, velocity.Z).Length() > LeapPace) fadeT = Fade * 0.7f;
+        if (grounded) strideW = 0f;
+        if (leftClimb) { leap = false; wasGrounded = grounded; jumped = !grounded && velocity.Y > 1f; airT = jumped ? JumpPushOff : 0f; landT = -1f; }
         if (!grounded)
         {
-            airT += dt;
+            airT += dt; airTime += dt;
+            fallSpeed = MathF.Max(0f, -velocity.Y);
+            // The running leap: played by how far through the air he is, so a short hop, a full jump and a drop all land on
+            // its front foot as the ground arrives.
+            leapP = MathF.Min(1f, leapP + (1f - leapP) * dt / MathF.Max(airLeft, MathF.Max(dt, 1e-3f)));
+            // Legs tucked or hanging, then (coming down) reaching for the ground: the landing's first pose.
+            float reach = !leap && velocity.Y < 0f ? RelicEngine.Core.MathUtil.SmoothStep(Math.Clamp(1f - airLeft / ReachTime, 0f, 1f)) : 0f;
+            farW = RelicEngine.Core.MathUtil.MoveTowardsF(farW, leap && airLeft > FarFall ? 1f : 0f, dt / 0.25f);
             float startLen = d.Clips.TryGetValue("jump_start", out int s) ? Length(s) : 0f;
-            if (jumped && airT < startLen) { Add("jump_start", airT, false, 1f); clip = "jump_start"; }
-            else { Add("jump", jumped ? airT - startLen : airT, true, 1f); clip = "jump"; }
+            if (leap)
+            {
+                float pace = new Vector2(velocity.X, velocity.Z).Length();
+                strideW = velocity.Y < 0f && pace > LeapPace
+                    ? (1f - farW) * RelicEngine.Core.MathUtil.SmoothStep(Math.Clamp(1f - airLeft / StrideTime, 0f, 1f)) : 0f;
+                if (strideW > 0f)
+                {
+                    string run = RunOutOfLeap(pace);
+                    if (d.Clips.TryGetValue(run, out int r)) Add(run, (phase + d.Mid[r]) * Length(r), true, strideW);
+                    else strideW = 0f;
+                }
+                Add("run_jump", leapP * (Length(d.Clips["run_jump"]) - LeapTail), false, 1f - farW - strideW, leapMirror);
+                Add("jump", airT, true, farW);
+                clip = farW < 0.5f ? "run_jump" : "jump";
+            }
+            else if (jumped && airT < startLen) { Add("jump_start", airT, false, 1f - reach); clip = "jump_start"; }
+            else { Add("jump", jumped ? airT - startLen : airT, true, 1f - reach); clip = "jump"; }
+            if (reach > 0f) Add("land", 0f, false, reach);
         }
         else
         {
@@ -1112,18 +1437,36 @@ public sealed unsafe class FullBody
                 if (sum < 1f) Add(gun ? GunGait[0].Name : PlayerGait[0].Name, idleT, true, 1f - sum);
                 clip = steps.MaxBy(s => s.W).Clip;
             }
-            else Gait(gun ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
-            if (landT >= 0f && landT < LandTime)
+            else Gait(crouched ? CrouchGait : gun ? GunGait : PlayerGait, new Vector2(velocity.X, velocity.Z).Length(), dt);
+            bool running = new Vector2(velocity.X, velocity.Z).Length() > LeapPace;
+            float landFor = running ? LandRunTime : LandTime;
+            if (landT >= 0f && landT < landFor)
             {
                 landT += dt;
-                float share = LandWeight * (1f - landT / LandTime);
+                // (as much of it as he fell: a jump on the flat, about 10 m/s, all of it; a hop down, hardly any)
+                float share = (running ? LandRunWeight : LandWeight) * Math.Clamp((fallSpeed - 3f) / 6f, 0f, 1f) * MathF.Max(0f, 1f - landT / landFor);
                 Add("land", landT, false, sumW * share / (1f - share));
             }
         }
         Blend(dt);
         SnapshotRaw();   // ShowRawClip: the clips as made
         layer = "";
-        if (aim is { } a && d.Clips.ContainsKey(hold))
+        if (d.Toes.Length == 2) footReach = lastT[d.Hips].Y - MathF.Min(lastT[d.Toes[0]].Y, lastT[d.Toes[1]].Y);
+        if (reloading)
+        {
+            // As made, set on the legs' lower spine (no aim bend: he looks at the gun); the fade (Begin) eases in and out.
+            heldModel = null; heldBone = d.GunP;
+            Vector3 baseT = lastT[d.Spine1];
+            Array.Clear(d.SumT); Array.Clear(d.SumR); sumW = 0f;
+            Add("pistol_reload", reload * Length(d.Clips["pistol_reload"]), false, 1f);
+            Vector3 shift = baseT - d.SumT[d.Spine1] / sumW;
+            for (int b = 0; b < d.Bones; b++)
+                if (d.Upper[b]) { lastT[b] = d.SumT[b] / sumW + shift; lastR[b] = Quaternion.Normalize(d.SumR[b]); }
+            SnapshotRaw();
+            FadeFrom(Math.Clamp(fadeT / Fade, 0f, 1f), d.Upper);
+            layer = "pistol_reload";
+        }
+        else if (aim is { } a && d.Clips.ContainsKey(hold))
         {
             // The stance clip's upper body, as recorded against the character's facing, set on the legs' lower spine.
             var (baseT, baseR) = (lastT[d.Spine1], lastR[d.Spine1]);

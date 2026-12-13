@@ -31,7 +31,7 @@ void main()
 }
 ";
 
-    const string FragmentShader = @"#version 330
+    static string FragmentShader => @"#version 330
 in vec3 fragPos;
 in vec2 fragTexCoord;
 in vec4 fragColor;
@@ -55,6 +55,7 @@ void main()
     vec3 n = dot(c, c) > 1e-12 ? normalize(c) : vec3(0.0, 1.0, 0.0);
     vec3 toCam = cameraPos - fragPos;
     if (dot(n, toCam) < 0.0) n = -n;
+    if (base.a <= 0.0) { finalColor = vec4(0.0); return; }   // (a puff of smoke's empty corners: blended, they add nothing)
     vec3 detail;
     applySurface(fragPos, n, detail);        // ground / rock / stone texture and its bumps, if it has one
     base.rgb *= detail;
@@ -80,7 +81,7 @@ void main()
 
     public WorldLighting(LightingData data, Color fogColor)
     {
-        shader = LoadShaderFromMemory(VertexShader, FragmentShader);
+        shader = ShaderCheck.Load("WorldLighting", VertexShader, FragmentShader);
         cameraLoc = GetShaderLocation(shader, "cameraPos");
         timeLoc = GetShaderLocation(shader, "worldTime");
         surfaces = new SurfaceUniforms(shader);

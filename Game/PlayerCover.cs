@@ -6,8 +6,8 @@ namespace RelicEngine.Game;
 /// <summary>
 /// Cover, ported from the Roblox game's CoverController: walk up to something waist- to chest-high and press C. The
 /// body plants against it and the camera swings round behind you to look over it. A / D slide along it (stopping at
-/// its ends); aiming pops you out of the cover framing into the normal aim view; C again, jump, or holding away from
-/// it for a moment leaves. The player stays Grounded the whole time (cover is a hold on top of standing).
+/// its ends); aiming pops you out of the cover framing into the normal aim view; C again or holding away from it for a
+/// moment leaves; jump goes over it (thin) or up onto it (deep), PlayerVault's moves, when it's low enough. The player stays Grounded the whole time (cover is a hold on top of standing).
 /// Roblox planted the back against the face and looked away from it; here you face the cover, so it stands between
 /// you and what you're shooting at, and the camera never sits inside it.
 /// </summary>
@@ -19,6 +19,7 @@ public sealed partial class Player
     bool coverRequested;
     float coverStepT;                 // how far into the side-step clip the slide is (s)
     bool coverStepLeft, coverStepping;
+    float coverShoulderSet;           // the shoulder side cover last put the view on (0 = the player swapped it: leave it be)
     /// <summary>Side-stepping along cover this step: which way (his left?) and how far into the clip (FullBody.Draw).</summary>
     (string Clip, float T, float W)[]? CoverSideStep => InCover && coverStepping ? new[] { (coverStepLeft ? "strafe_left" : "strafe_right", coverStepT, 1f) } : null;
 
@@ -28,6 +29,8 @@ public sealed partial class Player
     public bool CoverAim => InCover && IsAiming;
     /// <summary>Outward normal of the face you're behind (Roblox CoverNormal); zero out of cover.</summary>
     public Vector3 CoverNormal => InCover ? coverNormal : Vector3.Zero;
+    /// <summary>What you're behind (null out of cover): a guard's round that lands on it is felt (Enemy.SuppressRound).</summary>
+    public Collider? CoverCollider => cover;
     /// <summary>Something to take cover behind right now (for the prompt; refreshed each frame on the ground).</summary>
     public bool CoverAvailable { get; private set; }
 
@@ -43,17 +46,18 @@ public sealed partial class Player
         {
             float a = MathF.Atan2(heading.X, heading.Z) + off * MathF.PI / 180f;
             var dir = new Vector3(MathF.Sin(a), 0f, MathF.Cos(a));
-            if (!world.Raycast(origin, dir, GameSettings.CoverReach, out float dist, out Collider? c, static c => c.Solid && c.Visible && c.Owner == null) || c == null)
+            if (!world.Raycast(origin, dir, GameSettings.CoverReach, out float dist, out Collider? c, static c => c.Solid && (c.Visible || IsFlaggedCover(c)) && c.Owner == null) || c == null)
                 continue;
+            bool flagged = IsFlaggedCover(c);   // flagged "cover" in the level: always cover, a wall or a waist-high crate
             float top = c.Bounds.Max.Y - Position.Y;
-            if (top < GameSettings.CoverMinTop || top > GameSettings.CoverMaxTop) continue;
+            if (top < GameSettings.CoverMinTop || (!flagged && top > GameSettings.CoverMaxTop)) continue;
             Vector3 n = c.Bounds.SideFaceNormal(origin);
             if (n == Vector3.Zero) continue;
             Vector3 hitPoint = origin + dir * dist;
             // Nothing stacked on top (a crate under another isn't cover you can see or shoot over).
             Vector3 above = hitPoint - n * 0.05f;
             above.Y = c.Bounds.Max.Y + 0.02f;
-            if (world.Raycast(above, Vector3.UnitY, 1.57f, out _, out _, static c => c.Solid)) continue;
+            if (!flagged && world.Raycast(above, Vector3.UnitY, 1.57f, out _, out _, static c => c.Solid)) continue;
             // The face needs room for a body (no cover on a post).
             var t = new Vector3(n.Z, 0f, -n.X);
             Vector3 size = c.Bounds.Size;
@@ -68,6 +72,11 @@ public sealed partial class Player
         }
         return best;
     }
+
+    static bool IsFlaggedCover(Collider c) => c.Data is ThingData { Cover: true };
+
+    /// <summary>The view's shoulder toward the cover's nearer end (+1 right): looking over it, the view's right is coverTangent.</summary>
+    float OpenSide() => coverS >= 0f ? 1f : -1f;
 
     Vector3 CoverHeading() => Wish.LengthSquared() > 0.15f * 0.15f ? Vector3.Normalize(Wish) : Facing;
 
@@ -102,6 +111,7 @@ public sealed partial class Player
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(-n.X, -n.Z);                // facing the cover
         camera.Yaw = MathF.Atan2(n.X, n.Z);                 // the view behind you, looking over it
+        coverShoulderSet = camera.ShoulderSide = OpenSide();
         EventLog.Add(Name, "cover", FormattableString.Invariant($"in at {Position.X:0.00} {Position.Z:0.00}"));
         return true;
     }
@@ -118,7 +128,16 @@ public sealed partial class Player
     {
         if (cover == null) return;
         if (!world.Colliders.Contains(cover)) { LeaveCover("cover gone"); return; }
-        if (coverRequested || jumpRequested) { LeaveCover("pressed"); jumpBufferTimer = 0f; return; }
+        if (coverRequested || jumpRequested)
+        {
+            LeaveCover("pressed");
+            jumpBufferTimer = 0f;
+            // Jump: over the cover (or up onto it) in one move, Uncharted's push forward or flank, the vault's own path.
+            if (jumpRequested && !coverRequested && !IsAiming
+                && Scan(-coverNormal, 0f, GameSettings.ClamberHeight, GameSettings.VaultReach + coverOffset, out var over))
+                BeginVault(over, -coverNormal, pushing: false);
+            return;
+        }
 
         // Holding away from it for a moment steps out (and you walk off that way).
         Vector3 wish = WishDirection();
@@ -145,6 +164,9 @@ public sealed partial class Player
         Vector3 next = CoverSpot(s);
         bool moved = MathF.Abs(s - coverS) > 1e-5f && world.IsBoxFree(next, R, H);
         if (moved) { coverS = s; Position = next; }
+        // The view sits over the shoulder on the open side (the nearer end), Uncharted's way, so the cover never fills the
+        // screen; the player's own swap (X) holds until he leaves this cover.
+        if (coverShoulderSet != 0f) coverShoulderSet = camera.ShoulderSide != coverShoulderSet ? 0f : (camera.ShoulderSide = OpenSide());
         coverStepping = stepping && moved;   // at an end he stands (no stepping on the spot)
         Velocity = (Position - PreviousPosition) / MathF.Max(dt, 1e-4f);   // the body's walk reads the slide
         Wish = coverTangent * slide;
@@ -159,7 +181,7 @@ public sealed partial class Player
     public override void DrawUi()
     {
         if (IsDead) return;
-        if (InCover) Hud.DrawPrompt("Press C to leave cover");   // (the key cap comes from "Press C ...")
-        else if (CoverAvailable) Hud.DrawPrompt("Press C to take cover");
+        if (InCover) Hud.DrawPrompt($"Press {Input.KeyName(GameActions.Cover)} to leave cover");   // (the key cap comes from "Press C ...")
+        else if (CoverAvailable) Hud.DrawPrompt($"Press {Input.KeyName(GameActions.Cover)} to take cover");
     }
 }

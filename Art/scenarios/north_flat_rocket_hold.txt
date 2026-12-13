@@ -1,0 +1,22 @@
+# The north flat's rocket with forward held all the way (Game/Crumbling.Events.cs RunNorthFlatRocket): a player who
+# keeps walking as it fires stops dead (the controls are held while it flies), so it still passes him (a near miss,
+# under 2 m) and never through him; one impact, then the fall as usual.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == blast 6
+expect game.TestCrumbling.RocketMiss < 2
+expect game.TestCrumbling.RocketMiss > 0.6
+expect event.rocket_impact == 1
+waituntil player.Position.Y < 10 5
+release all
+waituntil game.TestCrumbling.Knock == falling 6
+waituntil game.TestCrumbling.Knock == none 8
+expect player.IsDead == false
+expect event.rocket_impact == 1

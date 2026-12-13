@@ -45,10 +45,12 @@ public static class NatureRenderer
     /// One cube with a color per face. (It used to be three cubes 2 mm apart, whose faces fought for the depth
     /// buffer far off: the big ground boxes flickered in stripes.)
     /// </summary>
-    public static void ShadedBox(Aabb box, Color color)
+    public static void ShadedBox(Aabb box, Color color, bool lit = false)
     {
         Vector3 a = box.Min, b = box.Max;
-        Color x = MathUtil.Shade(color, 0.88f), z = MathUtil.Shade(color, 0.75f);
+        // lit: no made-up darkening of the sides, the light alone shades it (a stretch of plastered wall, "wall" style:
+        // it sat as a dark patch in the wall beside the kit's own, which the light alone shades)
+        Color x = lit ? color : MathUtil.Shade(color, 0.88f), z = lit ? color : MathUtil.Shade(color, 0.75f);
         Rlgl.CheckRenderBatchLimit(36);
         Rlgl.Begin(DrawMode.Triangles);
         // Each face's corners go round anticlockwise seen from outside, as DrawCube's do (back faces are culled).
@@ -228,7 +230,7 @@ public static class NatureRenderer
     static Vector3 Fall(Vector3 lip, Vector3 outward, float height, float v)
         => lip + outward * (0.9f * (1f - MathF.Pow(1f - MathF.Min(v * 4f, 1f), 2f))) - new Vector3(0f, height * v, 0f);
 
-    const string WaterfallFs = @"#version 330
+    static string WaterfallFs => @"#version 330
 in vec2 fragTexCoord;
 in vec4 fragColor;
 uniform float time;
@@ -258,10 +260,17 @@ void main()
     static Shader WaterfallShader()
     {
         if (waterfallShader is Shader s) return s;
-        s = LoadShaderFromMemory(null, WaterfallFs);
+        s = ShaderCheck.Load("NatureRenderer waterfall", null, WaterfallFs);
         waterfallTimeLoc = GetShaderLocation(s, "time");
         waterfallShader = s;
         return s;
+    }
+
+    /// <summary>The live window, after a code update: the waterfall shader builds again from its GLSL on next use.</summary>
+    internal static void ReloadShaders()
+    {
+        if (waterfallShader is Shader s) UnloadShader(s);
+        waterfallShader = null;
     }
 
     // ---------------------------------------------------------------- rocks

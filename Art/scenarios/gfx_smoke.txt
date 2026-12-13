@@ -1,0 +1,64 @@
+# Hanging smoke and dust (Game/Haze.cs, Crumbling DrawPuffs and Linger; F3 "Hanging smoke and dust", GameSettings.SmokeLook):
+# the RPG blast's dust and smoke as soft billowy puffs that leave a haze hanging in the room for a while, where before
+# they were see-through spheres that were gone in two seconds; and dust specks in the air of Rook's flat. The same
+# run twice: SmokeLook 0 (the old way), then 1.
+set PostInTests true
+set SmokeLook 0
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == blast 3
+wait 0.6
+shot old_blast
+waituntil player.Position.Y < 10 4
+wait 0.6
+camera 0 0.9 4
+wait 2
+shot old_smoke_3s
+wait 6
+shot old_smoke_9s
+set SmokeLook 1
+level prologue.json fresh
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil game.TestCrumbling.NorthRocket == blast 3
+wait 0.6
+shot new_blast
+waituntil player.Position.Y < 10 4
+wait 0.6
+camera 0 0.9 4
+wait 2
+shot new_smoke_3s
+wait 6
+shot new_smoke_9s
+# motes in Rook's flat (a fresh level: nothing has gone off)
+level prologue.json fresh
+wait 1
+at -9.75 21.77 67.6
+face 0 -1
+camera 0 0.15 3
+wait 2
+shot flat_motes
+set SmokeLook 0
+wait 0.1
+shot flat_no_motes
+set SmokeLook 1
+profile on
+wait 1
+profile off smoke_profile

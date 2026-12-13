@@ -1,0 +1,98 @@
+{
+  "length": 0.3,
+  "channels": 1,
+  "seed": 21,
+  "variants": 4,
+  "vary": {
+    "pitch": 2,
+    "length": 0.1
+  },
+  "layers": [
+    {
+      "osc": "sine",
+      "length": 0.12,
+      "freq": [
+        [
+          0,
+          420
+        ],
+        [
+          0.12,
+          330
+        ]
+      ],
+      "amp": 0.8,
+      "env": {
+        "a": 0.0005,
+        "d": 0.1,
+        "s": 0,
+        "r": 0.02
+      }
+    },
+    {
+      "osc": "triangle",
+      "length": 0.08,
+      "freq": [
+        [
+          0,
+          780
+        ],
+        [
+          0.08,
+          640
+        ]
+      ],
+      "amp": 0.35,
+      "env": {
+        "a": 0.0005,
+        "d": 0.06,
+        "s": 0,
+        "r": 0.01
+      }
+    },
+    {
+      "osc": "noise",
+      "length": 0.06,
+      "amp": 0.6,
+      "env": {
+        "a": 0.0005,
+        "d": 0.05,
+        "s": 0,
+        "r": 0.01
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 1400,
+        "q": 1.2
+      }
+    },
+    {
+      "osc": "noise",
+      "start": 0.01,
+      "length": 0.2,
+      "amp": 0.15,
+      "env": {
+        "a": 0.002,
+        "d": 0.15,
+        "s": 0,
+        "r": 0.03
+      },
+      "filter": {
+        "type": "bandpass",
+        "freq": 2500,
+        "q": 0.8
+      }
+    }
+  ],
+  "fx": [
+    {
+      "type": "normalize",
+      "peak": 0.85
+    },
+    {
+      "type": "fade",
+      "in": 0,
+      "out": 0.03
+    }
+  ]
+}

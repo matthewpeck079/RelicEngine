@@ -1,0 +1,70 @@
+Scenario flat_boom_damage.txt
+
+    31    0.517s  line 8   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 9   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 10  PASS game.TestCrumbling.FlatDamage == 0 player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 11  PASS game.TestCrumbling.FlatBoom == none player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 12  at -10.6 21.77 65.9                player at -10.60 21.77 65.90, Airborne
+    92    1.533s  line 13  face 1 -0.3                        player at -10.60 22.37 65.90, Grounded
+    92    1.533s  line 14  camera 0                           player at -10.60 22.37 65.90, Grounded
+   112    1.867s  line 15  wait 0.5                           player at -10.60 22.37 65.90, Grounded
+   142    2.367s  line 16  shot room_before                   player at -10.60 22.37 65.90, Grounded
+   142    2.367s  line 18  at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+   143    2.383s  line 19  face 1 0                           player at -17.95 21.77 75.60, Airborne
+   143    2.383s  line 20  camera 0                           player at -17.95 21.77 75.60, Airborne
+   163    2.717s  line 21  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   193    3.217s  line 22  press interact                     player at -17.95 21.75 75.60, Grounded
+   194    3.233s  line 23  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   242    4.033s  line 24  hold forward                       player at -17.95 21.75 75.60, Grounded
+   554    9.233s  line 25  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   554    9.233s  line 26  release all                        player at -11.39 21.75 75.60, Grounded
+   554    9.233s  line 27  PASS game.TestCrumbling.FlatBoom == none player at -11.39 21.75 75.60, Grounded
+   642   10.700s  line 28  PASS waituntil game.TestCrumbling.NorthRocket == blast: 88 frames player at -11.39 21.75 75.60, Grounded
+   642   10.700s  line 29  wait 0.1                           player at -11.39 21.75 75.60, Grounded
+   648   10.800s  line 30  PASS game.TestCrumbling.FlatBoom == done player at -11.39 21.75 75.60, Grounded
+   648   10.800s  line 31  PASS event.boom == 0               player at -11.39 21.75 75.60, Grounded
+   648   10.800s  line 32  PASS event.rocket_impact == 1      player at -11.39 21.75 75.60, Grounded
+   809   13.483s  line 33  PASS waituntil game.TestCrumbling.Knock == falling: 161 frames player at -11.39 9.15 75.60, Grounded
+   809   13.483s  line 34  PASS player.Position.Y < 12        player at -11.39 9.15 75.60, Grounded
+  1045   17.417s  line 35  PASS waituntil game.TestCrumbling.Knock == none: 236 frames player at -11.78 9.15 75.69, Airborne
+  1045   17.417s  line 36  PASS player.IsDead == false        player at -11.78 9.15 75.69, Airborne
+  1045   17.417s  line 37  wait 0.5                           player at -11.78 9.15 75.69, Airborne
+  1075   17.917s  line 38  shot landed_and_up                 player at -11.78 9.15 75.69, Grounded
+  1075   17.917s  line 39  wait 6                             player at -11.78 9.15 75.69, Grounded
+  1435   23.917s  line 40  PASS game.TestCrumbling.FlatDamage > 200 player at -11.78 9.15 75.69, Grounded
+  1435   23.917s  line 42  at -10.4 21.77 69.4                player at -10.40 21.77 69.40, Airborne
+  1436   23.933s  line 43  face -0.6 0.8                      player at -10.40 21.77 69.40, Airborne
+  1436   23.933s  line 44  camera 0 0.1 2.5                   player at -10.40 21.77 69.40, Airborne
+  1456   24.267s  line 45  wait 0.6                           player at -10.40 21.75 69.40, Grounded
+  1492   24.867s  line 46  shot room_after                    player at -10.40 21.75 69.40, Grounded
+  1492   24.867s  line 48  hold forward                       player at -10.40 21.75 69.40, Grounded
+  1493   24.883s  line 49  wait 2.5                           player at -10.40 21.75 69.40, Grounded
+  1643   27.383s  line 50  release all                        player at -13.84 22.10 70.95, Grounded
+  1643   27.383s  line 51  wait 0.3                           player at -13.84 22.10 70.95, Grounded
+  1661   27.683s  line 52  shot walking_through               player at -13.91 22.10 70.95, Grounded
+  1661   27.683s  line 53  PASS player.Position.X < -6.7      player at -13.91 22.10 70.95, Grounded
+  1661   27.683s  line 54  PASS player.Position.Y > 21.5      player at -13.91 22.10 70.95, Grounded
+  1661   27.683s  line 55  PASS player.Position.Z < 71.95     player at -13.91 22.10 70.95, Grounded
+  1661   27.683s  line 57  debug Debug: Die (test the death screen) player at -13.91 22.10 70.95, Grounded
+  1661   27.683s  line 58  PASS waituntil player.IsDead == true: 0 frames player at -13.91 22.10 70.95, Grounded
+  1661   27.683s  line 59  wait 4                             player at -13.91 22.10 70.95, Grounded
+  1901   31.683s  line 60  press confirm                      player at -9.75 21.75 68.80, Grounded
+  1902   31.700s  line 61  PASS waituntil player.IsDead == false: 0 frames player at -9.75 21.75 68.80, Grounded
+  1902   31.700s  line 62  wait 1.5                           player at -9.75 21.75 68.80, Grounded
+  1992   33.200s  line 63  PASS game.TestCrumbling.FlatBoom == done player at -9.75 21.75 68.80, Grounded
+  1992   33.200s  line 64  PASS game.TestCrumbling.FlatDamage > 200 player at -9.75 21.75 68.80, Grounded
+  1992   33.200s  line 65  at -10.4 21.77 69.4                player at -10.40 21.77 69.40, Airborne
+  1993   33.217s  line 66  face -0.6 0.8                      player at -10.40 21.77 69.40, Airborne
+  1993   33.217s  line 67  camera 0 0.1 2.5                   player at -10.40 21.77 69.40, Airborne
+  2013   33.550s  line 68  wait 0.6                           player at -10.40 21.75 69.40, Grounded
+  2049   34.150s  line 69  shot after_restart                 player at -10.40 21.75 69.40, Grounded
+  2049   34.150s  line 71  at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+  2050   34.167s  line 72  face -1 -0.75                      player at 14.00 2.00 86.00, Airborne
+  2071   34.517s  line 73  waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+  2071   34.517s  line 74  camera 0 -0.45 7                   player at 14.00 0.00 86.00, Grounded
+  2091   34.850s  line 75  wait 0.6                           player at 14.00 0.00 86.00, Grounded
+  2127   35.450s  line 76  shot street_front                  player at 14.00 0.00 86.00, Grounded
+  2127   35.450s  line 77  PASS game.TestCrumbling.FlatDamage > 200 player at 14.00 0.00 86.00, Grounded
+
+Expectations: 21 passed, 0 failed.
+Done.

@@ -26,7 +26,7 @@ shot sprinting
 release run
 press jump
 wait 0.1
-expect player.full.clip == jump_start
+expect player.full.clip == run_jump
 shot jump
 waituntil player.State == Grounded 3
 wait 0.15

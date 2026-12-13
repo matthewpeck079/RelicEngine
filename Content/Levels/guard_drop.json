@@ -1,0 +1,16 @@
+// Relic Engine level file: one guard with "drops": "ammo", for Art/scenarios/guard_drop.txt.
+// The Rusher (group "yard") wakes when the player walks into the zone; where it falls it leaves an ammo box.
+{
+  "name": "Guard drop",
+  "skyColor": "#9CC9E8",
+  "skyTopColor": "#6FA3D0",
+  "playerSpawn": [0, 0, 0],
+  "playerSpawnYawDegrees": 0,
+  "boxes": [
+    {"position": [0, -0.5, -15], "size": [40, 1, 90], "color": "#6E8B4E", "tag": "ground"},
+    {"position": [0, 1, 6], "size": [20, 2, 1], "color": "#D04040", "tag": "yard-gate", "solid": false, "hidden": true, "encounter": "yard"}
+  ],
+  "guards": [
+    {"position": [0, 0, 14], "type": "Rusher", "group": "yard", "drops": "ammo"}
+  ]
+}

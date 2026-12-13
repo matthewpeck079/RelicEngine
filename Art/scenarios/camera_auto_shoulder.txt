@@ -1,0 +1,34 @@
+# Aimed with a wall tight on the shoulder side, the view swaps to the open shoulder by itself (Core/ThirdPersonCamera.cs
+# AutoShoulderSwap; Inbound Shovel "Oops, we broke the camera": never make the player fight the camera in a tight street).
+# A swap by hand (X) is never overruled for HandSwapHold 3 s.
+level test_level.json
+set EnemyShotWindup 1000
+# Along the climbing course's long wall (z -70 face), looking down it toward -x: the wall is on his right.
+at -1.5 0.05 -69.55
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+expect camera.ShoulderSide == 1
+press weapon2
+hold aim
+wait 0.6
+look at -40 1.5 -69.55
+wait 0.6
+expect camera.ShoulderSide == -1                 # the wall crowded the right shoulder: it went over the left
+expect camera.AutoSwaps == 1
+shot left_shoulder
+# Swapped back by hand: it stays where the player put it.
+press swapshoulder
+wait 1.5
+expect camera.ShoulderSide == 1
+expect camera.AutoSwaps == 1
+release aim
+wait 0.5
+# In the open, aiming never swaps.
+at -1.5 0.05 -50
+face -1 0
+wait 4
+hold aim
+wait 1.5
+expect camera.AutoSwaps == 1
+release all

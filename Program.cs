@@ -4,8 +4,9 @@ using RelicEngine.Editor;
 using RelicEngine.Game;
 using static Raylib_cs.Raylib;
 
-// One program, two tools: RelicEngine.exe is the game, RelicEditor.exe (the same file, renamed by
-// build-exe.bat) is the level editor. "--editor" also opens the editor. The game opens on its launcher
+// One program, three tools: RelicEngine.exe is the game, RelicEditor.exe (the same file, renamed by
+// build-exe.bat) is the level editor, RelicLive.exe (renamed too) is the live window: the game under dotnet watch,
+// reloading code, levels and models while you play (Game/LiveReload.cs; "--live" from the project). "--editor" also opens the editor. The game opens on its launcher
 // (Game/LauncherScene.cs): Play, Level editor, Quit. "--launcher" opens it too (with --set, say).
 //
 // Tools (all run without a window and quit, except --replay --show):
@@ -49,6 +50,9 @@ if (Array.IndexOf(args, "--diff") is int di && di >= 0)
 if (Arg("--sounds") is string soundDir) return GameAudio.Dump(soundDir);   // every sound as a .wav, checked
 if (args.Contains("--clips")) return AnimationClips.Report(Arg("--clips") is string cf && !cf.StartsWith("--") ? cf : null);
 if (args.Contains("--debugdraw")) DebugDraw.On = true;   // rays, boxes and states drawn over the picture (Core/DebugDraw.cs)
+// The player's saved options (Game/Prefs.cs): a real game run only (never a tool, test, bot or replay); before --set so it wins.
+if (!args.Any(a => a is "--shots" or "--scenario" or "--replay" or "--fuzz" or "--profile" or "--map" or "--models" or "--poses" or "--selftest" or "--play-session" or "--gym"))
+    { Prefs.UseFile = true; Prefs.Load(); }
 // "--set Name=Value" (any number of them): try a GameSettings number without rebuilding (Game/Tunables.cs).
 for (int i = 0; i < args.Length - 1; i++)
     if (args[i] == "--set" && Tunables.SetPair(args[i + 1]) is string badSet) { Console.Error.WriteLine("--set: " + badSet); return 2; }
@@ -109,12 +113,18 @@ if (replay != null)
 // Scripted tools drive the game themselves: no recording. Normal play, editor play and the fuzz bot record.
 Recorder.Enabled = selftest == null && scenario == null && map == null && models == null && poses == null && (shots == null || fuzz != null || session != null || gym != null);
 
+// The live window (Game/LiveReload.cs): RelicLive.exe starts the game from the project under dotnet watch (code edits
+// hot-reload into it) and quits; the game it starts ("--live") watches Content and reloads round the player.
+bool liveExe = exeName.Contains("Live", StringComparison.OrdinalIgnoreCase);
+if (liveExe && args.Length == 0 && LiveReload.LaunchUnderWatch()) return 0;
+if (args.Contains("--live") || liveExe) LiveReload.Start();
+
 bool editor = selftest != null || map != null
               || play == null && poses == null && models == null && recording == null
                  && (args.Contains("--editor") || exeName.Contains("Editor", StringComparison.OrdinalIgnoreCase));
 // A plain start of the game (no tool, level or editor) opens the launcher (Game/LauncherScene.cs); so does a
 // scenario whose first line is "launcher". Recording starts in GameScene, so replays never include it.
-bool launcher = args.Length == 0 && !editor || args.Contains("--launcher") && shots == null && play == null
+bool launcher = args.Length == 0 && !editor && !liveExe || args.Contains("--launcher") && shots == null && play == null
                 || scenario != null && ScenarioRunner.StartsInLauncher(scenario);
 
 // The fuzz bot plays in a small window: drawing is most of a frame's cost, and nobody looks at it.
@@ -167,7 +177,10 @@ try
         if (models != null) return new ModelViewerScene(Arg("--only"));
         if (recording != null) return GameScene.FromRecording(recording);
         if (launcher) return new LauncherScene();
-        return editor ? new EditorScene() : new GameScene(play ?? GameConfig.Current.StartLevel);
+        if (editor) return new EditorScene();
+        // A plain game start (the live window) always opens chapter 1, as NEW GAME does; a named level still opens that level.
+        if (play == null && shots == null && Story.Chapter(1) != null) return StoryDirector.StartChapter(1, intro: true);
+        return new GameScene(play ?? GameConfig.Current.StartLevel);
     });
 }
 catch (Exception e) when (Recorder.State == Recorder.Mode.Recording)

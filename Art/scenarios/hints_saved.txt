@@ -1,0 +1,42 @@
+launcher
+# Control hints are taught once, even across quitting (StorySave.Hints, Game/Story.cs): the Prologue's street strip
+# shows the Aim hint and writes it into the save; after Quit and Continue (the save read again, the session's hint
+# memory replaced by it) walking the same strip doesn't teach Aim again.
+wait 1.2
+press confirm
+waituntil scene.type == GameScene 3
+wait 0.4
+press confirm
+wait 0.2
+press confirm
+wait 0.5
+expect game.TestStory.Cutscene == none
+# the title card first; then the flat's Move hint (it waited for the card), taught by walking
+waituntil game.TestStory.Card.Length == 0 6
+waituntil game.TestStory.HintId == Move 1
+at 1.5 0.95 72
+face 0 -1
+camera 0
+wait 0.5
+hold forward
+waituntil event.woke == 3 4
+release all
+wait 0.3
+expect event.hint == 2
+expect game.TestStory.HintId == Aim
+shot aim_hint
+# quit and Continue: the save brings back that Aim was taught
+debug Story: Quit and Continue
+waituntil scene.type == GameScene 3
+wait 1
+at 1.5 0.95 72
+face 0 -1
+camera 0
+wait 0.5
+hold forward
+waituntil event.woke == 6 4
+release all
+wait 0.3
+expect event.hint == 2
+expect game.TestStory.HintId.Length == 0
+shot no_hint_again

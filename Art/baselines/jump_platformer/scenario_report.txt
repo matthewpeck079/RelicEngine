@@ -1,0 +1,50 @@
+Scenario jump_platformer.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+    32    0.533s  line 5   face 1 0                           player at -25.00 0.05 20.00, Airborne
+    32    0.533s  line 6   camera 0                           player at -25.00 0.05 20.00, Airborne
+    52    0.867s  line 7   PASS waituntil player.State == Grounded: 0 frames player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 10  trace held                         player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 11  record held every 3: cropped round the player (345x431 px) player at -25.00 0.00 20.00, Grounded
+    52    0.867s  line 12  hold jump                          player at -25.00 0.00 20.00, Grounded
+    53    0.883s  line 13  press jump                         player at -25.00 0.00 20.00, Grounded
+    70    1.167s  line 14  PASS waituntil player.Velocity.Y < 0: 16 frames player at -25.00 1.11 20.00, Airborne
+    70    1.167s  line 15  get player.Position.Y = 1.1131     player at -25.00 1.11 20.00, Airborne
+    70    1.167s  line 16  PASS player.Position.Y > 1.0       player at -25.00 1.11 20.00, Airborne
+    84    1.400s  line 17  PASS waituntil player.State == Grounded: 14 frames player at -25.00 0.00 20.00, Grounded
+    84    1.400s  line 18  stop held, held                    player at -25.00 0.00 20.00, Grounded
+       strip held.png: 2 rows x 8, worst one-frame flash -1.8
+       trace held.csv: 32 frames. Grounded 0.02s -> Airborne 0.50s -> Grounded 0.02s
+       peak 1.11 m above the start, airborne 0.50s, moved 0.00 m across, top speed 0.00 m/s, ended 0 m up
+    84    1.400s  line 19  release all                        player at -25.00 0.00 20.00, Grounded
+    84    1.400s  line 20  wait 0.5                           player at -25.00 0.00 20.00, Grounded
+   114    1.900s  line 23  trace tap                          player at -25.00 0.00 20.00, Grounded
+   114    1.900s  line 24  record tap every 3: cropped round the player (345x431 px) player at -25.00 0.00 20.00, Grounded
+   114    1.900s  line 25  hold jump                          player at -25.00 0.00 20.00, Grounded
+   115    1.917s  line 26  press jump                         player at -25.00 0.00 20.00, Grounded
+   116    1.933s  line 27  wait 0.03                          player at -25.00 0.13 20.00, Airborne
+   118    1.967s  line 28  release all                        player at -25.00 0.37 20.00, Airborne
+   123    2.050s  line 29  PASS waituntil player.Velocity.Y < 0: 5 frames player at -25.00 0.54 20.00, Airborne
+   123    2.050s  line 30  get player.Position.Y = 0.5431     player at -25.00 0.54 20.00, Airborne
+   123    2.050s  line 31  PASS player.Position.Y < 0.75      player at -25.00 0.54 20.00, Airborne
+   133    2.217s  line 32  PASS waituntil player.State == Grounded: 10 frames player at -25.00 0.00 20.00, Grounded
+   133    2.217s  line 33  stop tap, tap                      player at -25.00 0.00 20.00, Grounded
+       strip tap.png: 1 rows x 8, worst one-frame flash -3.2
+       trace tap.csv: 19 frames. Grounded 0.02s -> Airborne 0.28s -> Grounded 0.02s
+       peak 0.54 m above the start, airborne 0.28s, moved 0.00 m across, top speed 0.00 m/s, ended 0 m up
+   133    2.217s  line 34  wait 0.5                           player at -25.00 0.00 20.00, Grounded
+   163    2.717s  line 37  at -25 0.05 20                     player at -25.00 0.05 20.00, Airborne
+   164    2.733s  line 38  face 1 0                           player at -25.00 0.05 20.00, Airborne
+   164    2.733s  line 39  camera 0                           player at -25.00 0.05 20.00, Airborne
+   184    3.067s  line 40  hold forward run                   player at -25.00 0.00 20.00, Grounded
+   185    3.083s  line 41  wait 1                             player at -25.00 0.00 20.00, Grounded
+   245    4.083s  line 42  hold jump                          player at -19.12 0.00 20.00, Grounded
+   246    4.100s  line 43  press jump                         player at -18.99 0.00 20.00, Grounded
+   247    4.117s  line 44  waitfor Airborne: 0 frames         player at -18.78 0.13 20.00, Airborne
+   277    4.617s  line 45  PASS waituntil player.State == Grounded: 30 frames player at -12.44 0.00 20.00, Grounded
+   277    4.617s  line 46  get player.LastJumpDistance = 6.4927 player at -12.44 0.00 20.00, Grounded
+   277    4.617s  line 47  release all                        player at -12.44 0.00 20.00, Grounded
+
+Expectations: 8 passed, 0 failed.
+Done.

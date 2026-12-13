@@ -13,6 +13,8 @@ namespace RelicEngine.Editor;
 ///   scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself
 ///   count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...)
 ///   sound.reload    how many times GameAudio asked for that sound this scene (file or not; headless runs count too)
+///   event.reloaded  how many EventLog events of that kind there are (fired, reload, reloaded, switched, dryfire...)
+///   flag.met_wade   true when that story flag is set (StoryState.Flags)
 /// Vectors also have .length and .hlength (across the ground). Lists and arrays have .Count / .Length.
 /// </summary>
 public static class Probe
@@ -31,20 +33,35 @@ public static class Probe
         }
         if (root == "sound")
         {   // sound.reload: how many times GameAudio asked for that sound this scene (headless runs listen too)
+            // sound.pan.shot_ak: where its last play from a place sat, -1 left .. +1 right of the camera
+            if (parts.Length == 3 && parts[1] == "pan" && GameAudio.Names.Contains(parts[2])) return GameAudio.Pan(parts[2]);
             if (parts.Length != 2 || !GameAudio.Names.Contains(parts[1])) throw new ArgumentException($"sound.<name>, one of: {string.Join(", ", GameAudio.Names)}");
             return GameAudio.Asked(parts[1]);
+        }
+        if (root == "event")
+        {   // event.reloaded: how many events of that one-word kind the EventLog holds (the last 20000)
+            if (parts.Length != 2) throw new ArgumentException("event.<kind>, like event.reloaded");
+            return EventLog.Last(int.MaxValue).Count(e => e.Kind.Equals(parts[1], StringComparison.OrdinalIgnoreCase));
+        }
+        if (root == "flag")
+        {   // flag.met_wade: is that story flag set (StoryState.Flags: level things' "sets"/"needs")
+            if (parts.Length != 2) throw new ArgumentException("flag.<name>, like flag.met_wade");
+            return StoryState.Flags.Contains(parts[1]);
         }
         object? value; Type type;
         switch (root)
         {
             case "player": value = game?.TestPlayer ?? throw new InvalidOperationException("no player here"); type = value.GetType(); break;
             case "game": value = game ?? throw new InvalidOperationException("no game here"); type = value.GetType(); break;
+            case "use": value = game?.TestUse ?? throw new InvalidOperationException("nothing to use here"); type = value.GetType(); break;
             case "camera": value = game?.TestCamera ?? throw new InvalidOperationException("no camera here"); type = value.GetType(); break;
             case "level": value = game?.TestLevel ?? throw new InvalidOperationException("no level here"); type = value.GetType(); break;
             case "settings": value = null; type = typeof(GameSettings); break;
             case "clock": value = null; type = typeof(Clock); break;
             case "hud": value = null; type = typeof(Hud); break;
+            case "juice": value = null; type = typeof(Juice); break;   // juice.HitStops, juice.Shakes
             case "strip": value = null; type = typeof(ScenarioRunner.Strip); break;   // strip.Flicker: the last strip's worst flash
+            case "walk": value = null; type = typeof(ScenarioRunner.Walk); break;     // walk.StuckFrames: the last walkto's numbers
             case "scene": value = EngineApp.Instance?.CurrentScene ?? throw new InvalidOperationException("no scene"); type = value.GetType(); break;
             default: throw new ArgumentException($"\"{parts[0]}\" isn't something to look in: player, game, camera, level, settings, clock, hud, strip, scene, count or sound");
         }

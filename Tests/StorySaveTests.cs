@@ -20,6 +20,7 @@ public class StorySaveTests
             StoryState.Save.Checkpoint = 702;
             StoryState.Save.Unlocked = 2;
             StoryState.Save.Done["1"] = true;
+            StoryState.Save.Finished = true;
             Assert.True(StoryState.Write());
             Assert.True(File.Exists(StoryState.SavePath));
             Assert.False(File.Exists(StoryState.SavePath + ".tmp"));
@@ -28,6 +29,7 @@ public class StorySaveTests
             Assert.Equal(702, StoryState.Save.Checkpoint);
             Assert.Equal(2, StoryState.Save.Unlocked);
             Assert.True(StoryState.Save.Done.ContainsKey("1"));
+            Assert.True(StoryState.Save.Finished);   // the launcher hides Continue after the story's end
 
             File.WriteAllText(StoryState.SavePath, "{ not a save");
             StoryState.Reload();

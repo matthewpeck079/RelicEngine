@@ -1,0 +1,21 @@
+Scenario film_rocket_inside.txt
+
+    31    0.517s  line 2   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 3   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 4   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 5   face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 6   camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 7   wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 8   press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 9   wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 10  record inside every 3 full frames: whole frames, each saved full size in inside/ player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 11  hold forward                       player at -17.95 21.75 75.60, Grounded
+   503    8.383s  line 12  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 13  release all                        player at -11.39 21.75 75.60, Grounded
+   696   11.600s  line 14  PASS waituntil player.Position.Y < 10: 193 frames player at -11.39 9.96 75.60, Airborne
+   696   11.600s  line 15  wait 1.2                           player at -11.39 9.96 75.60, Airborne
+   768   12.800s  line 16  stop inside                        player at -11.39 9.15 75.60, Grounded
+       strip inside.png: 18 rows x 4 (only the first 72 frames), worst one-frame flash -1.0; 192 full-size frames in inside/ (every 3)
+
+Expectations: 2 passed, 0 failed.
+Done.

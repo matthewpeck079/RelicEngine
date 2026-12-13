@@ -1,0 +1,41 @@
+# The pause menu's Options page (Game/Prefs.cs): Esc, down to Options, Enter; Left/Right change the chosen row,
+# Up/Down choose; Esc goes back to the menu (still paused), Esc again resumes, and the values stay.
+# (Only a real game run writes Saves/prefs.json: this one saves to memory.)
+level story_test.json
+wait 0.5
+expect settings.MouseSensitivity < 0.0026
+press ReleaseMouse
+expect game.Paused == true
+press MoveBack
+press MoveBack
+press MoveBack
+press Confirm
+expect game.showOptions == true
+shot options_page
+# row 0, look sensitivity: one step up
+press MoveRight
+expect settings.MouseSensitivity > 0.0026
+# row 2, field of view: two steps down
+press MoveBack
+press MoveBack
+press MoveLeft
+press MoveLeft
+expect settings.CameraFov == 55
+# row 6, subtitles: Enter flips the switch
+press MoveBack
+press MoveBack
+press MoveBack
+press MoveBack
+press Confirm
+expect settings.Subtitles == false
+shot options_changed
+# Esc: back to the menu, still paused; Esc again: playing, with the new values (the camera takes the sensitivity)
+press ReleaseMouse
+expect game.showOptions == false
+expect game.Paused == true
+press ReleaseMouse
+wait 0.2
+expect game.Paused == false
+expect settings.MouseSensitivity > 0.0026
+expect camera.MouseSensitivity > 0.0026
+expect settings.Subtitles == false

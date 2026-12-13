@@ -1,0 +1,46 @@
+Scenario music_follows_fight.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set MusicCalmAfter 8 -> 3          player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set EnemyCorpseTime 4 -> 0.5       player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   at -36 0.05 70                     player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 9   face 0 1                           player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 10  camera 0 0.25 4                    player at -36.00 0.05 70.00, Airborne
+    52    0.867s  line 11  PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 70.00, Grounded
+    52    0.867s  line 12  wait 0.5                           player at -36.00 0.00 70.00, Grounded
+    82    1.367s  line 13  PASS game.audio.MusicState == Calm player at -36.00 0.00 70.00, Grounded
+    82    1.367s  line 14  PASS game.audio.Heat == 0          player at -36.00 0.00 70.00, Grounded
+    82    1.367s  line 15  hold aim                           player at -36.00 0.00 70.00, Grounded
+    83    1.383s  line 16  wait 0.4                           player at -36.00 0.00 70.00, Grounded
+   107    1.783s  line 17  press fire                         player at -36.00 0.00 70.00, Grounded
+   108    1.800s  line 18  wait 0.3                           player at -36.00 0.00 70.00, Grounded
+   126    2.100s  line 19  release all                        player at -36.00 0.00 70.00, Grounded
+   126    2.100s  line 20  PASS sound.shot >= 1               player at -36.00 0.00 70.00, Grounded
+   126    2.100s  line 21  PASS game.audio.MusicState == Calm player at -36.00 0.00 70.00, Grounded
+   126    2.100s  line 23  at -108 0.05 -8                    player at -108.00 0.05 -8.00, Airborne
+   127    2.117s  line 24  face 1 0                           player at -108.00 0.05 -8.00, Airborne
+   127    2.117s  line 25  camera free                        player at -108.00 0.05 -8.00, Airborne
+   130    2.167s  line 26  PASS waituntil player.State == Grounded: 3 frames player at -108.00 0.00 -8.00, Grounded
+   139    2.317s  line 27  look at -103 0 -8: 9 frames, crosshair 0.1° off player at -108.00 0.00 -8.00, Grounded
+   139    2.317s  line 28  hold aim                           player at -108.00 0.00 -8.00, Grounded
+   140    2.333s  line 29  wait 0.4                           player at -108.00 0.00 -8.00, Grounded
+   164    2.733s  line 30  press fire                         player at -108.00 0.00 -8.00, Grounded
+   165    2.750s  line 31  wait 0.2                           player at -108.00 0.00 -8.00, Grounded
+   177    2.950s  line 32  release all                        player at -108.00 0.00 -8.00, Grounded
+   177    2.950s  line 33  PASS game.audio.MusicState == Combat player at -108.00 0.00 -8.00, Grounded
+   177    2.950s  line 34  press grenade                      player at -108.00 0.00 -8.00, Grounded
+   178    2.967s  line 35  wait 0.7                           player at -108.00 0.00 -8.00, Grounded
+   220    3.667s  line 36  press grenade                      player at -108.00 0.00 -8.00, Grounded
+   221    3.683s  line 37  wait 0.7                           player at -108.00 0.00 -8.00, Grounded
+   263    4.383s  line 38  press grenade                      player at -108.00 0.00 -8.00, Grounded
+   394    6.567s  line 39  PASS waituntil game.TestEnemies == 2: 130 frames player at -108.00 0.00 -8.00, Grounded
+   394    6.567s  line 40  wait 1.6                           player at -108.00 0.00 -8.00, Grounded
+   490    8.167s  line 41  PASS game.audio.Heat == 1          player at -108.00 0.00 -8.00, Grounded
+   490    8.167s  line 42  PASS sound.music_clear == 0        player at -108.00 0.00 -8.00, Grounded
+   490    8.167s  line 44  at -36 0.05 70                     player at -36.00 0.05 70.00, Airborne
+   656   10.933s  line 45  PASS waituntil game.audio.MusicState == Calm: 165 frames player at -36.00 0.00 70.00, Grounded
+   656   10.933s  line 46  PASS sound.music_clear == 1        player at -36.00 0.00 70.00, Grounded
+   745   12.417s  line 47  PASS waituntil game.audio.Heat == 0: 89 frames player at -36.00 0.00 70.00, Grounded
+
+Expectations: 13 passed, 0 failed.
+Done.

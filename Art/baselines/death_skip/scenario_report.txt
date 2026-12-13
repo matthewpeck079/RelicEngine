@@ -1,0 +1,25 @@
+Scenario death_skip.txt
+
+    31    0.517s  line 3   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   at -11 0.05 0                      player at -11.00 0.05 0.00, Airborne
+    62    1.033s  line 7   PASS waituntil player.IsDead == true: 0 frames player at -11.00 0.05 0.00, Airborne
+    62    1.033s  line 8   wait 0.3                           player at -11.00 0.05 0.00, Airborne
+    80    1.333s  line 9   press confirm                      player at -11.00 0.00 0.00, Grounded
+    81    1.350s  line 10  wait 0.2                           player at -11.00 0.00 0.00, Grounded
+    93    1.550s  line 11  PASS player.IsDead == true         player at -11.00 0.00 0.00, Grounded
+    93    1.550s  line 13  wait 0.8                           player at -11.00 0.00 0.00, Grounded
+   141    2.350s  line 14  shot retry_prompt                  player at -11.00 0.00 0.00, Grounded
+   141    2.350s  line 15  press confirm                      player at -11.00 0.00 0.00, Grounded
+   142    2.367s  line 16  wait 0.2                           player at -11.00 0.00 0.00, Grounded
+   154    2.567s  line 17  PASS player.IsDead == false        player at 0.00 0.00 0.00, Grounded
+   154    2.567s  line 19  at -11 0.05 0                      player at -11.00 0.05 0.00, Airborne
+   155    2.583s  line 20  PASS waituntil player.IsDead == true: 0 frames player at -11.00 0.05 0.00, Airborne
+   155    2.583s  line 21  wait 2.0                           player at -11.00 0.05 0.00, Airborne
+   275    4.583s  line 22  PASS player.IsDead == true         player at -11.00 0.00 0.00, Grounded
+   275    4.583s  line 23  wait 0.8                           player at -11.00 0.00 0.00, Grounded
+   323    5.383s  line 24  PASS player.IsDead == false        player at 0.00 0.00 0.00, Grounded
+   323    5.383s  line 25  events death_skip: 51 (28 added, 6 state, 6 log, 4 triggered, 2 died, 2 respawned, 2 kit restored, 1 death skipped) player at 0.00 0.00 0.00, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

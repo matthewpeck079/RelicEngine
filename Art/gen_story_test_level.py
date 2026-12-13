@@ -86,6 +86,7 @@ zone(9, 11, 6.3, 8.5, 16.5, 19, "Bark_ProView", bark="pro_view")
 zone(5, 7, 6.3, 8.5, 16.5, 19, "Bark_ProInside", bark="pro_inside")
 zone(7.2, 8.6, 6.3, 8.5, 16.2, 17, "Pro_End", endChapter=True)
 zone(-12, -10, 0, 3, -2, 2, "Pit", kill=True)   # stands in for a chasm (KillZone)
+zone(-7, -5, 0, 3, -6, -4, "Cut_ProStation", cutscene="Pro_Station")   # a mid-chapter cutscene (story.json), off the walked path
 
 # ============================================================ the scripted events (TempleRuinsBuilder B.events, scaled)
 section("Event: TempleRockfall (stand on the blocks choking the door; the wall, the column, then the door seals)")

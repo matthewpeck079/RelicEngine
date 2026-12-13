@@ -1,0 +1,47 @@
+# Guard barks and searching (GameSettings.GuardPerception): a guard says what it knows ("There he is!",
+# "Where'd he go?"), and once it loses you it walks to where it last saw you, looks round, then walks back to its post.
+# The combat range's guards face east from x -103; you show yourself north-east of the z 8 one, then vanish far away.
+level test_level.json
+set GuardPerception true
+set GuardForgetTime 1
+set EnemySearchTime 1.5
+at -95 0.05 18
+face -1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+waituntil game.TestEnemiesAlert >= 1 4
+expect game.TestBarks >= 1                 # "There he is!" (one shout for the three, not three)
+expect game.TestBarks <= 1
+shot spotted
+# Gone: out of sight (their sight cut to 15 m so we can watch from across the arena). They search, walking to the spot.
+set GuardSightRange 6
+at -90 0.05 2
+face -0.75 0.66
+camera 0 0.12 3
+waituntil game.TestEnemiesSearching >= 1 4
+expect game.TestEnemiesAlert == 0
+waituntil game.TestGuardFromHome > 3 8
+shot walking
+waituntil game.TestGuardFromHome > 10 12
+expect game.TestEnemiesSearching >= 1
+# Looked round, gave up: back to unaware, and they walk home and face east again.
+waituntil game.TestEnemiesSearching == 0 15
+shot walking_home
+waituntil game.TestGuardFromHome < 0.6 20
+shot back_at_post
+expect game.TestEnemiesAlert == 0
+expect player.Health == 100
+expect game.TestBarks >= 2                 # and a "Nothing here." when they gave up
+events search_events
+# Shot: the guard shouts that it's hit (it doesn't also shout "There he is!").
+camera free
+press weapon2
+hold aim
+wait 0.4
+look at -103 1.5 8
+hold fire
+wait 0.15
+release all
+wait 0.3
+expect game.TestBarks >= 3
+events shot_events

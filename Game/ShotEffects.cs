@@ -18,12 +18,13 @@ public interface IDamageable
 public sealed record GunFx(
     float Star, float Plume, bool Vent, int Smoke,
     float CaseLength, float CaseWidth, Color CaseColor, float CaseSpeedMin, float CaseSpeedMax, float CaseForward,
-    float TracerLength, float TracerWidth, float TracerSpeed)
+    float TracerLength, float TracerWidth, float TracerSpeed,
+    float LightIntensity = 3f, float LightRange = 6f)   // the flash's brief point light (times GameSettings.MuzzleLight)
 {
     const float S = 0.357f;   // meters in a Roblox stud
     public static readonly GunFx Pistol = new(0.45f * S, 0.5f * S, false, 2,
         0.055f * S, 0.03f * S, new Color((byte)205, (byte)162, (byte)78, (byte)255), 6f * S, 9f * S, -0.15f,
-        1.6f * S, 0.03f * S, 750f * S);
+        1.6f * S, 0.03f * S, 750f * S, LightIntensity: 2.2f, LightRange: 5f);
     public static readonly GunFx Rifle = new(0.8f * S, 1.0f * S, true, 3,
         0.15f * S, 0.05f * S, new Color((byte)112, (byte)104, (byte)78, (byte)255), 10f * S, 14f * S, 0.35f,
         3.2f * S, 0.04f * S, 900f * S);
@@ -63,6 +64,8 @@ public sealed class ShotEffects : Entity
 
     /// <summary>For scenarios: grenades that have gone off.</summary>
     public int Explosions { get; private set; }
+    /// <summary>For scenarios: muzzle lights still glowing (game.effects.MuzzleLights).</summary>
+    public int MuzzleLights => LightEngine.FlashesLit;
 
     static float Rand(float a, float b) => a + Clock.Cosmetic.NextSingle() * (b - a);
 
@@ -144,28 +147,32 @@ public sealed class ShotEffects : Entity
     /// <summary>Every shot fired (from, to, hit something): the foliage listens so bushes rustle when shots go through.</summary>
     public Action<Vector3, Vector3, bool>? OnShot;
 
-    /// <summary>An enemy's shot (no brass, nothing known about what it hit beyond "something").</summary>
-    public void Shot(Vector3 muzzle, Vector3 end, Color tracerColor, bool hitSomething, Vector3 surfaceFacing, bool hitTarget)
+    /// <summary>An enemy's shot (no brass). With `struck` (what it landed on, e.g. the player's cover) the impact and its
+    /// sound are by that material; without, a stone puff and no sound, as before.</summary>
+    public void Shot(Vector3 muzzle, Vector3 end, Color tracerColor, bool hitSomething, Vector3 surfaceFacing, bool hitTarget, Collider? struck = null)
     {
         OnShot?.Invoke(muzzle, end, hitSomething);
         Vector3 bore = end - muzzle;
         if (bore.LengthSquared() > 1e-6f) bore = Vector3.Normalize(bore); else bore = -surfaceFacing;
         AddFlash(GunFx.Rifle, muzzle, bore);
         AddTracer(GunFx.Rifle, muzzle, end, tracerColor);
-        if (hitSomething) Impact(end, surfaceFacing, hitTarget ? Material.Character : Material.Stone, null);
+        if (!hitSomething) return;
+        Material m = hitTarget ? Material.Character : struck != null ? MaterialOf(struck) : Material.Stone;
+        Impact(end, struck != null ? FaceNormal(struck.Bounds, end) : surfaceFacing, m, struck);
+        if (struck != null && m != Material.Character) OnSound?.Invoke("impact_" + m.ToString().ToLowerInvariant(), end);
     }
 
     /// <summary>
     /// The player's shot: flash and smoke at the muzzle, a tracer to the hit, a case out of the ejection port (flicked to
     /// `right`), and an impact by what `hit` is made of, with a bullet hole that stays.
     /// </summary>
-    public void Fire(GunFx fx, Vector3 muzzle, Vector3 bore, Vector3 end, Color tracerColor, Collider? hit, Vector3 port, Vector3 right)
+    public void Fire(GunFx fx, Vector3 muzzle, Vector3 bore, Vector3 end, Color tracerColor, Collider? hit, Vector3 port, Vector3 right, bool headshot = false)
     {
         OnShot?.Invoke(muzzle, end, hit != null);
         AddFlash(fx, muzzle, bore);
         AddTracer(fx, muzzle + bore * 0.4f * S, end, tracerColor);
         AddCasing(fx, port, bore, right);
-        if (hit != null) Impact(end, FaceNormal(hit.Bounds, end), MaterialOf(hit), hit);
+        if (hit != null) Impact(end, FaceNormal(hit.Bounds, end), MaterialOf(hit), hit, headshot ? 6 : 0);
         if (hit != null && MaterialOf(hit) is var m && m != Material.Character) OnSound?.Invoke("impact_" + m.ToString().ToLowerInvariant(), end);
     }
 
@@ -179,6 +186,8 @@ public sealed class ShotEffects : Entity
         Vector3 right = Vector3.Cross(bore, up);
         float life = Rand(0.035f, 0.05f);
         flashes.Add(new Flash { Position = at, Bore = bore, Up = up, Right = right, Fx = fx, Life = life, MaxLife = life, Turn = Rand(0f, MathF.Tau) });
+        if (GameSettings.MuzzleLight > 0f)   // the flash lights the room for a moment: walls, guards, his face
+            LightEngine.AddFlash(at + bore * 0.1f, new Vector3(1f, 0.72f, 0.4f), fx.LightIntensity * GameSettings.MuzzleLight, fx.LightRange, GameSettings.MuzzleLightTime);
 
         // A quick puff at the crown, plus slower wisps that grow with sustained fire (the barrel heating).
         double now = Clock.Now;
@@ -217,6 +226,18 @@ public sealed class ShotEffects : Entity
     {
         if (puffs.Count > 400) puffs.RemoveAt(0);
         puffs.Add(new Puff { Position = at, Velocity = velocity, Life = life, Size0 = size0, Size1 = size1, Color = color, Alpha = alpha, Drag = drag, Lift = lift, Glow = glow, Floor = floor });
+    }
+
+    /// <summary>Something hit the building (Story's "boom"): plaster dust and flakes shaken down off the ceiling over a patch of floor.</summary>
+    public void CeilingDust(Vector3 centre, float halfX, float halfZ, float ceilingY, float floorY, int n)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            var at = new Vector3(centre.X + Rand(-halfX, halfX), ceilingY - 0.05f, centre.Z + Rand(-halfZ, halfZ));
+            AddPuff(at, new Vector3(Rand(-0.15f, 0.15f), Rand(-1.2f, -0.3f), Rand(-0.15f, 0.15f)), Rand(1.8f, 3f), Rand(0.04f, 0.1f), Rand(0.3f, 0.65f),
+                    Rgb(200, 190, 172), 110, drag: 1.2f, lift: -0.5f, floor: floorY);
+            if (i % 4 == 0) AddBits(at, -Vector3.UnitY, 1, 0.05f, 0.035f, Rgb(214, 206, 192), 2.5f, 0.6f);   // flakes of plaster
+        }
     }
 
     void AddBits(Vector3 at, Vector3 normal, int n, float length, float width, Color color, float life, float speed)
@@ -264,7 +285,7 @@ public sealed class ShotEffects : Entity
     }
 
     /// <summary>What a round does where it lands, each surface its own way; characters get a dark puff.</summary>
-    void Impact(Vector3 pos, Vector3 normal, Material material, Collider? hit)
+    void Impact(Vector3 pos, Vector3 normal, Material material, Collider? hit, int extraBlood = 0)
     {
         Vector3 at = pos + normal * 0.05f * S;
         Color baseColor = hit?.Color ?? Rgb(150, 140, 126);
@@ -280,6 +301,7 @@ public sealed class ShotEffects : Entity
                 Dust(Rgb(150, 140, 130), 2, 0.8f, 3f);
                 for (int i = 0; i < 3; i++)
                     AddPuff(at, Cone(normal, 30f) * Rand(1.5f, 3f) * S, Rand(0.2f, 0.35f), 0.15f * S, 0.6f * S, Rgb(96, 22, 20), 166, drag: 5f);
+                if (GameSettings.BloodSpray) Blood(at, normal, Clock.Cosmetic.Next(5, 8) + extraBlood);
                 return;
             case Material.Soft:
                 // A spurt of soil thrown up out of the hole, then a low cloud; no hole in loose ground.
@@ -308,6 +330,21 @@ public sealed class ShotEffects : Entity
                 AddHole(pos, normal, hit, Rand(0.1f, 0.15f) * S, col);
                 return;
         }
+    }
+
+    /// <summary>For scenarios: red droplets thrown off people shot so far (GameSettings.BloodSpray).</summary>
+    public int BloodDrops { get; private set; }
+
+    /// <summary>A shot person: small dark-red droplets thrown out of the hit along its face, falling and gone in a blink.</summary>
+    void Blood(Vector3 at, Vector3 normal, int n)
+    {
+        BloodDrops += n;
+        for (int i = 0; i < n; i++)
+            sparks.Add(new Spark
+            {
+                Position = at, Velocity = Cone(normal, 35f) * Rand(4f, 9f) * S + new Vector3(0f, Rand(0.5f, 1.5f), 0f),
+                Life = Rand(0.2f, 0.4f), Size = Rand(0.04f, 0.07f) * S, Color = Rgb(Clock.Cosmetic.Next(110, 150), 12, 14),
+            });
     }
 
     void AddHole(Vector3 pos, Vector3 normal, Collider? hit, float size, Color surface)

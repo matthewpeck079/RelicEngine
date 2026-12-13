@@ -1,0 +1,43 @@
+Scenario reload_clip.txt
+
+    31    0.517s  line 5   level gun_pickup.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 6   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 7   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 8   press fire                         player at 0.00 0.00 0.00, Grounded
+    52    0.867s  line 9   wait 0.3                           player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 10  press fire                         player at 0.00 0.00 0.00, Grounded
+    71    1.183s  line 11  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+    89    1.483s  line 12  release all                        player at 0.00 0.00 0.00, Grounded
+    89    1.483s  line 13  wait 0.5                           player at 0.00 0.00 0.00, Grounded
+   119    1.983s  line 15  press reload                       player at 0.00 0.00 0.00, Grounded
+   120    2.000s  line 16  wait 0.6                           player at 0.00 0.00 0.00, Grounded
+   156    2.600s  line 17  PASS game.shooting.IsReloading == true player at 0.00 0.00 0.00, Grounded
+   156    2.600s  line 18  PASS player.GunOut == true         player at 0.00 0.00 0.00, Grounded
+   156    2.600s  line 19  PASS player.full.layer == pistol_reload player at 0.00 0.00 0.00, Grounded
+   156    2.600s  line 20  shot mid_reload                    player at 0.00 0.00 0.00, Grounded
+   156    2.600s  line 21  camera 60 0.1 1.6                  player at 0.00 0.00 0.00, Grounded
+   176    2.933s  line 22  wait 0.05                          player at 0.00 0.00 0.00, Grounded
+   179    2.983s  line 23  shot mid_reload_hands              player at 0.00 0.00 0.00, Grounded
+   179    2.983s  line 24  wait 0.35                          player at 0.00 0.00 0.00, Grounded
+   200    3.333s  line 25  shot late_reload_hands             player at 0.00 0.00 0.00, Grounded
+   200    3.333s  line 26  camera 0                           player at 0.00 0.00 0.00, Grounded
+   220    3.667s  line 27  PASS waituntil event.reloaded == 1: 0 frames player at 0.00 0.00 0.00, Grounded
+   220    3.667s  line 28  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+   238    3.967s  line 29  PASS player.full.layer != pistol_reload player at 0.00 0.00 0.00, Grounded
+   238    3.967s  line 31  press fire                         player at 0.00 0.00 0.00, Grounded
+   239    3.983s  line 32  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+   257    4.283s  line 33  hold aim                           player at 0.00 0.00 0.00, Grounded
+   258    4.300s  line 34  wait 0.4                           player at 0.00 0.00 0.00, Grounded
+   282    4.700s  line 35  PASS player.full.layer == pistol_aim player at 0.00 0.00 0.00, Grounded
+   282    4.700s  line 36  press reload                       player at 0.00 0.00 0.00, Grounded
+   283    4.717s  line 37  wait 0.4                           player at 0.00 0.00 0.00, Grounded
+   307    5.117s  line 38  PASS player.full.layer == pistol_reload player at 0.00 0.00 0.00, Grounded
+   307    5.117s  line 39  shot aimed_reload                  player at 0.00 0.00 0.00, Grounded
+   307    5.117s  line 41  press fire                         player at 0.00 0.00 0.00, Grounded
+   308    5.133s  line 42  wait 0.05                          player at 0.00 0.00 0.00, Grounded
+   311    5.183s  line 43  PASS event.reloadcut == 1          player at 0.00 0.00 0.00, Grounded
+   311    5.183s  line 44  PASS player.full.layer == pistol_aim player at 0.00 0.00 0.00, Grounded
+   311    5.183s  line 45  release all                        player at 0.00 0.00 0.00, Grounded
+
+Expectations: 10 passed, 0 failed.
+Done.

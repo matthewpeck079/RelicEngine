@@ -1,0 +1,82 @@
+Scenario wreck_heavy.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 8   face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 9   camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 10  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 11  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 12  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 13  hold forward                       player at -17.95 21.75 75.60, Grounded
+   503    8.383s  line 14  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 15  release all                        player at -11.39 21.75 75.60, Grounded
+   877   14.617s  line 16  PASS waituntil game.TestCrumbling.NorthRocket == settled: 374 frames player at -11.39 9.15 75.60, Grounded
+   994   16.567s  line 17  PASS waituntil game.TestCrumbling.Knock == none: 117 frames player at -11.78 9.15 75.69, Airborne
+   994   16.567s  line 18  PASS player.IsDead == false        player at -11.78 9.15 75.69, Airborne
+   994   16.567s  line 19  PASS player.Position.Y ~ 9.15      player at -11.78 9.15 75.69, Airborne
+   994   16.567s  line 20  wait 1                             player at -11.78 9.15 75.69, Airborne
+  1054   17.567s  line 21  camera 0 0.9 4                     player at -11.78 9.15 75.69, Grounded
+  1074   17.900s  line 22  wait 0.4                           player at -11.78 9.15 75.69, Grounded
+  1098   18.300s  line 23  shot below_looking_up              player at -11.78 9.15 75.69, Grounded
+  1098   18.300s  line 25  at -9.35 21.77 73.0                player at -9.35 21.77 73.00, Airborne
+  1099   18.317s  line 26  face 1 0.3                         player at -9.35 21.77 73.00, Airborne
+  1099   18.317s  line 27  camera 0                           player at -9.35 21.77 73.00, Airborne
+  1119   18.650s  line 28  wait 0.6                           player at -9.35 21.75 73.00, Grounded
+  1155   19.250s  line 29  shot north_hole                    player at -9.35 21.75 73.00, Grounded
+  1155   19.250s  line 30  face 1 -0.6                        player at -9.35 21.75 73.00, Grounded
+  1155   19.250s  line 31  camera 0                           player at -9.35 21.75 73.00, Grounded
+  1175   19.583s  line 32  wait 0.4                           player at -9.35 21.75 73.00, Grounded
+  1199   19.983s  line 33  shot north_room                    player at -9.35 21.75 73.00, Grounded
+  1199   19.983s  line 34  at -11.35 21.77 73.6               player at -11.35 21.77 73.60, Airborne
+  1200   20.000s  line 35  face -1 -0.5                       player at -11.35 21.77 73.60, Airborne
+  1200   20.000s  line 36  camera 0                           player at -11.35 21.77 73.60, Airborne
+  1220   20.333s  line 37  wait 0.4                           player at -11.35 21.75 73.60, Grounded
+  1244   20.733s  line 38  shot north_party_wall              player at -11.35 21.75 73.60, Grounded
+  1244   20.733s  line 40  at -10.4 21.77 69.4                player at -10.40 21.77 69.40, Airborne
+  1245   20.750s  line 41  face -0.6 0.8                      player at -10.40 21.77 69.40, Airborne
+  1245   20.750s  line 42  camera 0 0.1 2.5                   player at -10.40 21.77 69.40, Airborne
+  1265   21.083s  line 43  wait 0.6                           player at -10.40 21.75 69.40, Grounded
+  1301   21.683s  line 44  shot rooks_flat                    player at -10.40 21.75 69.40, Grounded
+  1301   21.683s  line 46  at 0 3 80                          player at 0.00 3.00 80.00, Airborne
+  1302   21.700s  line 47  face -1 -0.3                       player at 0.00 3.00 80.00, Airborne
+  1314   21.900s  line 48  waitfor Grounded: 12 frames        player at 0.00 2.38 80.00, Grounded
+  1314   21.900s  line 49  camera 0 -0.8 4                    player at 0.00 2.38 80.00, Grounded
+  1334   22.233s  line 50  wait 0.6                           player at 0.00 2.38 80.00, Grounded
+  1370   22.833s  line 51  shot street_below                  player at 0.00 2.38 80.00, Grounded
+  1370   22.833s  line 52  at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+  1371   22.850s  line 53  face -1 -0.75                      player at 14.00 2.00 86.00, Airborne
+  1392   23.200s  line 54  waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+  1392   23.200s  line 55  camera 0 -0.45 7                   player at 14.00 0.00 86.00, Grounded
+  1412   23.533s  line 56  wait 0.6                           player at 14.00 0.00 86.00, Grounded
+  1448   24.133s  line 57  shot street_front                  player at 14.00 0.00 86.00, Grounded
+  1448   24.133s  line 58  at 6 2 62                          player at 6.00 2.00 62.00, Airborne
+  1449   24.150s  line 59  face -1 0.6                        player at 6.00 2.00 62.00, Airborne
+  1463   24.383s  line 60  waitfor Grounded: 14 frames        player at 6.00 1.12 62.00, Grounded
+  1463   24.383s  line 61  camera 0 -0.5 6                    player at 6.00 1.12 62.00, Grounded
+  1483   24.717s  line 62  wait 0.6                           player at 6.00 1.12 62.00, Grounded
+  1519   25.317s  line 63  shot street_south                  player at 6.00 1.12 62.00, Grounded
+  1519   25.317s  line 65  debug Debug: Die (test the death screen) player at 6.00 1.12 62.00, Grounded
+  1519   25.317s  line 66  PASS waituntil player.IsDead == true: 0 frames player at 6.00 1.12 62.00, Grounded
+  1519   25.317s  line 67  wait 4                             player at 6.00 1.12 62.00, Grounded
+  1759   29.317s  line 68  press confirm                      player at -9.75 21.75 68.80, Grounded
+  1760   29.333s  line 69  PASS waituntil player.IsDead == false: 0 frames player at -9.75 21.75 68.80, Grounded
+  1760   29.333s  line 70  wait 1.5                           player at -9.75 21.75 68.80, Grounded
+  1850   30.833s  line 71  PASS game.TestCrumbling.NorthRocket == settled player at -9.75 21.75 68.80, Grounded
+  1850   30.833s  line 72  PASS game.TestCrumbling.FlatBoom == done player at -9.75 21.75 68.80, Grounded
+  1850   30.833s  line 73  at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+  1851   30.850s  line 74  face -1 -0.75                      player at 14.00 2.00 86.00, Airborne
+  1872   31.200s  line 75  waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+  1872   31.200s  line 76  camera 0 -0.45 7                   player at 14.00 0.00 86.00, Grounded
+  1892   31.533s  line 77  wait 0.6                           player at 14.00 0.00 86.00, Grounded
+  1928   32.133s  line 78  shot restart_street_front          player at 14.00 0.00 86.00, Grounded
+  1928   32.133s  line 79  at -9.35 21.77 73.0                player at -9.35 21.77 73.00, Airborne
+  1929   32.150s  line 80  face 1 0.3                         player at -9.35 21.77 73.00, Airborne
+  1929   32.150s  line 81  camera 0                           player at -9.35 21.77 73.00, Airborne
+  1949   32.483s  line 82  wait 0.6                           player at -9.35 21.75 73.00, Grounded
+  1985   33.083s  line 83  shot restart_north_hole            player at -9.35 21.75 73.00, Grounded
+  1985   33.083s  line 84  PASS player.Position.Y ~ 21.75     player at -9.35 21.75 73.00, Grounded
+  1985   33.083s  line 85  PASS game.TestCrumbling.SmoulderPuffs > 20 player at -9.35 21.75 73.00, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

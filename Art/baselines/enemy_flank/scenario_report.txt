@@ -1,0 +1,31 @@
+Scenario enemy_flank.txt
+
+    31    0.517s  line 5   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 6   set GuardPerception False -> True  player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   set GuardForgetTime 8 -> 30        player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 8   at -80 0.05 0                      player at -80.00 0.05 0.00, Airborne
+    32    0.533s  line 9   face -1 0                          player at -80.00 0.05 0.00, Airborne
+    32    0.533s  line 10  camera 0 0.3 5                     player at -80.00 0.05 0.00, Airborne
+    52    0.867s  line 11  PASS waituntil player.State == Grounded: 0 frames player at -80.00 0.00 0.00, Grounded
+    70    1.167s  line 12  PASS waituntil game.TestEnemiesAlert >= 3: 18 frames player at -80.00 0.00 0.00, Grounded
+    70    1.167s  line 13  PASS game.TestEnemiesRepositioning == 0 player at -80.00 0.00 0.00, Grounded
+    70    1.167s  line 14  PASS game.TestGuardFromHome < 0.5  player at -80.00 0.00 0.00, Grounded
+    70    1.167s  line 16  at -64 0.05 0                      player at -64.00 0.05 0.00, Airborne
+    71    1.183s  line 17  wait 3                             player at -64.00 0.05 0.00, Airborne
+   251    4.183s  line 18  PASS game.TestEnemiesRepositioning == 0 player at -64.00 0.00 0.00, Grounded
+   311    5.183s  line 19  PASS waituntil game.TestEnemiesRepositioning >= 1: 60 frames player at -64.00 0.00 0.00, Grounded
+   311    5.183s  line 20  PASS game.TestEnemiesRepositioning <= 2 player at -64.00 0.00 0.00, Grounded
+   311    5.183s  line 21  PASS event.reposition >= 1         player at -64.00 0.00 0.00, Grounded
+   311    5.183s  line 22  PASS event.bark >= 2               player at -64.00 0.00 0.00, Grounded
+   386    6.433s  line 23  PASS waituntil game.TestGuardFromHome > 2: 75 frames player at -64.00 0.00 0.00, Grounded
+   386    6.433s  line 24  shot flanking                      player at -64.00 0.00 0.00, Grounded
+   386    6.433s  line 25  PASS game.TestEnemiesAlert == 3    player at -64.00 0.00 0.00, Grounded
+   386    6.433s  line 26  events flank_events: 25 (9 alertness, 4 state, 3 alerted, 3 aim, 2 log, 2 bark, 2 reposition) player at -64.00 0.00 0.00, Grounded
+   386    6.433s  line 28  set GuardSightRange 40 -> 3        player at -64.00 0.00 0.00, Grounded
+   386    6.433s  line 29  at -88 0.05 10                     player at -88.00 0.05 10.00, Airborne
+   387    6.450s  line 30  face -1 -0.5                       player at -88.00 0.05 10.00, Airborne
+   387    6.450s  line 31  camera 0 0.25 5                    player at -88.00 0.05 10.00, Airborne
+   407    6.783s  line 32  shot guards_moving                 player at -88.00 0.00 10.00, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

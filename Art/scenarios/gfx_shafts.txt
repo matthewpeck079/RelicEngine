@@ -1,0 +1,32 @@
+# Light through dust (PostInTests): the view ray is walked through the sun's shadow map, so the dusty air glows where
+# the sun reaches it (most looking toward the sun) and stays dark where buildings and rocks shade it. Each view twice:
+# LightShafts 0, then 1. F3 Debug "Light through dust (beams)" switches it off.
+level prologue.json
+set PostInTests true
+wait 1
+at 14 2 86
+face 1 0
+waitfor Grounded 2
+camera 0 0.0 5   # looking east, into the morning sun
+wait 2
+set LightShafts 0
+wait 0.1
+shot desert_off
+set LightShafts 1
+wait 0.1
+profile on
+wait 1
+profile off shafts_profile
+shot desert_on
+at 6 1 30
+face -1 0.3
+waitfor Grounded 3
+camera 0 -0.35 4
+wait 2
+set LightShafts 0
+wait 0.1
+shot street_off
+set LightShafts 1
+wait 0.1
+shot street_on
+expect settings.LightShafts ~ 1 0.001

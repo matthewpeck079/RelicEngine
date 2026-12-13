@@ -1,0 +1,59 @@
+# Jump in cover goes over it (PlayerCover.UpdateCover -> PlayerVault.Scan / BeginVault): Uncharted's push forward
+# from behind a low wall. Thin cover is vaulted (down the far side); deeper cover is clambered up onto. C still just
+# leaves.
+
+# 1. Over: the test level's waist-high crate (1 m high, x -73..-71.6, z 6..10) made "thin" for this test (it's 1.4 m
+# deep, and the test level has no waist-high cover under VaultMaxDepth 0.86: the thin wall is 0.7 m, too low for cover).
+level test_level.json
+set VaultMaxDepth 1.5
+at -70.5 0.05 8
+face -1 0
+camera 0 0.1 5
+waituntil player.State == Grounded 2
+wait 0.2
+press cover
+wait 0.4
+expect player.InCover == True
+record over_side every 2
+press jump
+expect player.InCover == False
+expect player.State == Vaulting
+expect player.VaultWasClamber == False
+waituntil player.State == Grounded 2
+stop
+expect player.Position.X < -73.2          # landed past the far face
+expect player.Position.Y ~ 0 0.05
+shot over_crate
+set VaultMaxDepth 0.86
+
+# 2. Onto: the fallen log (1 m high, 1.2 m deep, z 120.0-121.2) is too deep to vault, so he clambers up onto it.
+at 0 0.05 119.0
+face 0 1
+camera 90 0.1 5
+waituntil player.State == Grounded 2
+wait 0.2
+press cover
+wait 0.4
+expect player.InCover == True
+press jump
+expect player.State == ClimbingUp         # a clamber from a stand: the end of the pull-up
+expect player.VaultWasClamber == True
+waituntil player.State == Grounded 3
+wait 0.2
+expect player.Position.Y ~ 1.0 0.05       # standing on the log
+shot onto_log
+
+# 3. C in cover only leaves (no vault).
+at 0 0.05 119.0
+face 0 1
+waituntil player.State == Grounded 2
+wait 0.2
+press cover
+wait 0.4
+expect player.InCover == True
+press cover
+wait 0.3
+expect player.InCover == False
+expect player.State == Grounded
+expect player.Position.Z < 120
+events cover_vault_events

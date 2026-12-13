@@ -1,0 +1,46 @@
+# Guard perception (GameSettings.GuardPerception): guards start unaware and must see or hear you.
+# The combat range's three guards face east (toward the level's start). Behind them nobody notices you;
+# step in front and they spot you (amber light filling, then red) and call each other; a shot alerts them too.
+level test_level.json
+set GuardPerception true
+at -103 0.05 -20
+face 0 1
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+wait 3
+expect game.TestEnemiesAlert == 0
+expect game.TestEnemiesWindingUp == 0
+expect player.Health == 100
+shot unaware_behind
+# Into view, 23 m in front of them: spotted within GuardSpotTime-ish, and the first one alerts the rest.
+face -1 0
+camera 0 0.3 5
+at -80 0.05 0
+wait 0.3
+expect game.TestEnemiesAlert == 0          # suspicion takes a moment to fill
+shot suspicious
+waituntil game.TestEnemiesAlert >= 1 2
+expect game.TestEnemiesAlert == 3
+shot spotted
+waituntil game.TestEnemiesWindingUp >= 1 4
+events seen_events
+# Fresh guards, back behind them: one shot in the air and they all know.
+level story_test.json
+level test_level.json
+at -103 0.05 -20
+face 0 1
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+wait 1
+expect game.TestEnemiesAlert == 0
+camera free
+press weapon2
+hold aim
+wait 0.4
+look at -103 30 -40
+hold fire
+wait 0.2
+release all
+wait 0.2
+expect game.TestEnemiesAlert == 3
+events heard_events

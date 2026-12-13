@@ -1,0 +1,38 @@
+Scenario gun_kept.txt
+
+    31    0.517s  line 4   level gun_pickup.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   camera 0                           player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 6   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 0.00, Grounded
+    51    0.850s  line 8   at 6 0.05 0                        player at 6.00 0.05 0.00, Airborne
+    52    0.867s  line 9   wait 0.4                           player at 6.00 0.05 0.00, Airborne
+    76    1.267s  line 10  PASS game.shooting.CurrentWeapon.Name == Rifle player at 6.00 0.00 0.00, Grounded
+    76    1.267s  line 11  press grenade                      player at 6.00 0.00 0.00, Grounded
+    77    1.283s  line 12  wait 0.3                           player at 6.00 0.00 0.00, Grounded
+    95    1.583s  line 13  PASS game.shooting.GrenadesLeft == 3 player at 6.00 0.00 0.00, Grounded
+    95    1.583s  line 14  at 6 0.05 5                        player at 6.00 0.05 5.00, Airborne
+    96    1.600s  line 15  wait 0.3                           player at 6.00 0.05 5.00, Airborne
+   114    1.900s  line 17  hold fire                          player at 6.00 0.00 5.00, Grounded
+   115    1.917s  line 18  wait 0.4                           player at 6.00 0.00 5.00, Grounded
+   139    2.317s  line 19  release fire                       player at 6.00 0.00 5.00, Grounded
+   139    2.317s  line 20  PASS game.shooting.Magazine < 31   player at 6.00 0.00 5.00, Grounded
+   139    2.317s  line 22  at 0 0.05 -10                      player at 0.00 0.05 -10.00, Airborne
+   140    2.333s  line 23  PASS waituntil player.IsDead == true: 0 frames player at 0.00 0.05 -10.00, Airborne
+   292    4.867s  line 24  PASS waituntil player.IsDead == false: 152 frames player at 6.00 0.05 5.00, Airborne
+   292    4.867s  line 25  wait 0.2                           player at 6.00 0.05 5.00, Airborne
+   304    5.067s  line 26  PASS player.Position.Z ~ 5         player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 27  PASS count.GunPickup == 0          player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 28  PASS game.shooting.CurrentWeapon.Name == Rifle player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 29  PASS game.shooting.Magazine == 31  player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 30  PASS game.shooting.Reserve == 90   player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 31  PASS game.shooting.GrenadesLeft == 3 player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 32  shot rifle_kept                    player at 6.00 0.00 5.00, Grounded
+   304    5.067s  line 34  press weapon1                      player at 6.00 0.00 5.00, Grounded
+   305    5.083s  line 35  wait 0.4                           player at 6.00 0.00 5.00, Grounded
+   329    5.483s  line 36  PASS game.shooting.CurrentWeapon.Name == Pistol player at 6.00 0.00 5.00, Grounded
+   329    5.483s  line 37  press weapon2                      player at 6.00 0.00 5.00, Grounded
+   330    5.500s  line 38  wait 0.4                           player at 6.00 0.00 5.00, Grounded
+   354    5.900s  line 39  PASS game.shooting.CurrentWeapon.Name == Rifle player at 6.00 0.00 5.00, Grounded
+   354    5.900s  line 40  events gun_kept: 48 (16 added, 7 state, 5 log, 4 fired, 3 switched, 3 removed, 3 triggered, 1 picked up, 1 threw a grenade, 1 checkpoint, 1 died, 1 exploded, 1 respawned, 1 kit restored) player at 6.00 0.00 5.00, Grounded
+
+Expectations: 14 passed, 0 failed.
+Done.

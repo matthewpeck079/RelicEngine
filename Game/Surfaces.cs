@@ -195,7 +195,7 @@ public static class Surfaces
     ///   base.rgb *= detail;
     /// Bump maps use the "whiteout" triplanar blend (Ben Golus, "Normal Mapping for a Triplanar Shader").
     /// </summary>
-    public const string Glsl = @"
+    public static string Glsl => @"
 uniform sampler2D surfTex1;
 uniform sampler2D surfTex2;
 uniform sampler2D surfTex3;

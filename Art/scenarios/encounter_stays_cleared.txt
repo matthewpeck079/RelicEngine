@@ -1,0 +1,39 @@
+# A fight already won stays won (GameScene build skips guards whose group has its <group>_clear flag; tip
+# "Checkpoints, restarts and runbacks"). The Prologue's street fight: checkpoint, wake the guards, win, then die
+# and restart at the street checkpoint: no guard comes back, the flag and the calm-after objective are kept.
+level prologue.json
+wait 1
+expect count.Enemy == 3
+at 1.5 0.95 72
+face 0 -1
+camera 0
+wait 0.5
+expect event.checkpoint == 1
+hold forward
+waituntil event.woke == 3 4
+release all
+wait 0.3
+debug Debug: Defeat every enemy
+wait 1
+expect event.encounter_clear == 1
+expect flag.street_clear == true
+expect game.TestStory.ObjectiveStep == 2
+# Die after the fight: back where the fight was won (Story.cs moves the restart point there), and the street is empty.
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 1.2
+press confirm
+waituntil player.IsDead == false 4
+wait 0.5
+expect player.Position.Z ~ 65.6 1
+expect count.Enemy == 0
+expect flag.street_clear == true
+expect game.TestStory.ObjectiveStep == 2
+# Walking through the strip again wakes nobody.
+camera 0
+hold forward
+wait 2
+release all
+expect event.woke == 3
+expect event.encounter_clear == 1
+shot empty_street

@@ -1,0 +1,37 @@
+Scenario blood_spray.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   set StaggerFallSpeed 2.4 -> 99     player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -108 0.05 -8                    player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 6   face 1 0                           player at -108.00 0.05 -8.00, Airborne
+    32    0.533s  line 7   camera free                        player at -108.00 0.05 -8.00, Airborne
+    35    0.583s  line 8   PASS waituntil player.State == Grounded: 3 frames player at -108.00 0.00 -8.00, Grounded
+    35    0.583s  line 9   press weapon1                      player at -108.00 0.00 -8.00, Grounded
+    36    0.600s  line 10  hold aim                           player at -108.00 0.00 -8.00, Grounded
+    37    0.617s  line 11  wait 0.5                           player at -108.00 0.00 -8.00, Grounded
+    84    1.400s  line 12  look at -103 1.2 -8: 17 frames, crosshair 0.2° off player at -108.00 0.00 -8.00, Grounded
+    84    1.400s  line 13  wait 0.2                           player at -108.00 0.00 -8.00, Grounded
+    96    1.600s  line 15  set BloodSpray True -> False       player at -108.00 0.00 -8.00, Grounded
+    96    1.600s  line 16  press fire                         player at -108.00 0.00 -8.00, Grounded
+    97    1.617s  line 17  wait 0.05                          player at -108.00 0.00 -8.00, Grounded
+   100    1.667s  line 18  PASS game.shooting.LastHit == Body player at -108.00 0.00 -8.00, Grounded
+   100    1.667s  line 19  PASS game.effects.BloodDrops == 0  player at -108.00 0.00 -8.00, Grounded
+   100    1.667s  line 20  set BloodSpray False -> True       player at -108.00 0.00 -8.00, Grounded
+   100    1.667s  line 21  wait 0.5                           player at -108.00 0.00 -8.00, Grounded
+   130    2.167s  line 23  press fire                         player at -108.00 0.00 -8.00, Grounded
+   131    2.183s  line 24  wait 0.05                          player at -108.00 0.00 -8.00, Grounded
+   134    2.233s  line 25  PASS game.shooting.LastHit == Body player at -108.00 0.00 -8.00, Grounded
+   134    2.233s  line 26  PASS game.effects.BloodDrops >= 5  player at -108.00 0.00 -8.00, Grounded
+   134    2.233s  line 27  PASS game.effects.BloodDrops <= 7  player at -108.00 0.00 -8.00, Grounded
+   134    2.233s  line 28  shot body_hit                      player at -108.00 0.00 -8.00, Grounded
+   134    2.233s  line 29  wait 0.5                           player at -108.00 0.00 -8.00, Grounded
+   174    2.900s  line 31  look at -103 1.7 -8: 10 frames, crosshair 0.2° off player at -108.00 0.00 -8.00, Grounded
+   174    2.900s  line 32  wait 0.2                           player at -108.00 0.00 -8.00, Grounded
+   186    3.100s  line 33  press fire                         player at -108.00 0.00 -8.00, Grounded
+   187    3.117s  line 34  wait 0.05                          player at -108.00 0.00 -8.00, Grounded
+   190    3.167s  line 35  PASS game.shooting.LastHit == Kill player at -108.00 0.00 -8.00, Grounded
+   190    3.167s  line 36  PASS game.effects.BloodDrops >= 16 player at -108.00 0.00 -8.00, Grounded
+   190    3.167s  line 37  release all                        player at -108.00 0.00 -8.00, Grounded
+
+Expectations: 8 passed, 0 failed.
+Done.

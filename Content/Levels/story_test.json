@@ -36,6 +36,12 @@
     {"position": [6.0, 7.4, 17.75], "size": [2, 2.2, 2.5], "color": "#E0C040", "tag": "Bark_ProInside", "hidden": true, "solid": false, "bark": "pro_inside"},
     {"position": [7.9, 7.4, 16.6], "size": [1.4, 2.2, 0.8], "color": "#E0C040", "tag": "Pro_End", "hidden": true, "solid": false, "endChapter": true},
     {"position": [-11.0, 1.5, 0.0], "size": [2, 3, 4], "color": "#E0C040", "tag": "Pit", "hidden": true, "solid": false, "kill": true},
+    {"position": [-6.0, 1.5, -5.0], "size": [2, 3, 2], "color": "#E0C040", "tag": "Cut_ProStation", "hidden": true, "solid": false, "cutscene": "Pro_Station"},
+
+    // Story flags (Art/scenarios/story_flags.txt): the line by the door and the door itself wait for the talk
+    {"position": [-2.0, 1.5, -20.0], "size": [2, 3, 2], "color": "#E0C040", "tag": "Flag_Talk", "hidden": true, "solid": false, "sets": "met_wade", "say": "Wade: Right. Let's get that door open."},
+    {"position": [4.0, 1.5, -20.0], "size": [2, 3, 2], "color": "#E0C040", "tag": "Flag_Gate", "hidden": true, "solid": false, "needs": "met_wade", "say": "Wade: After you."},
+    {"position": [8.0, 1.1, -20.0], "size": [0.1, 2.2, 2], "color": "#4A3A2A", "tag": "Flag_Door", "use": "open the door", "swing": 90, "hinge": "min", "needs": "met_wade", "lockedSay": "Not before we've talked."},
 
     // Event: TempleRockfall (stand on the blocks choking the door; the wall, the column, then the door seals)
     {"position": [24.2, 5.0, -9.0], "size": [1.2, 10, 6], "color": "#A89F91", "tag": "rockfall-wall-n"},

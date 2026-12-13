@@ -1,0 +1,50 @@
+# The helicopter's hunt (Game/Crumbling.Helicopter.cs): after the rocket and the fall it comes back over the street,
+# searchlight on. In the open the beam sits on him; under the alley's iron roof it loses him and leaves for good.
+# Pressure only: nothing hurts him. The walk through the shop is store_alley.txt; this one jumps straight to the
+# street and the alley.
+level prologue.json
+wait 1
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+waituntil player.Position.Y < 10 8
+waitfor grounded 3
+expect game.TestCrumbling.Heli == leaving
+waituntil game.TestCrumbling.Heli == hunting 15
+expect sound.heli_rotor == 1
+# out on the pavement in front of the shop: it finds him
+at -3.0 1.05 74.0
+camera 180 0.35 6
+wait 4
+expect game.TestCrumbling.HeliSeesHim == true
+expect game.TestCrumbling.HeliLoudness > 0.5
+shot heli_beam_on_him
+# down the street: it hangs over the block, the beam reaching down to him
+at 0 1.05 24
+face 0 1
+camera 0 -0.35 4
+wait 3
+expect game.TestCrumbling.HeliSeesHim == true
+shot heli_over_street
+# under the alley's roof: it loses him
+at -16.5 1.0 83.7
+face 1 0
+camera 0 0.05 3
+wait 0.2
+expect game.TestCrumbling.Heli == lost
+expect game.TestCrumbling.HeliSeesHim == false
+wait 1.5
+shot heli_lost_roof
+waituntil game.TestCrumbling.Heli == leaving 5
+waituntil game.TestCrumbling.Heli == gone 10
+expect game.TestCrumbling.HeliLoudness == 0
+wait 3
+expect game.TestCrumbling.Heli == gone
+expect player.IsDead == false
+events heli_hunt

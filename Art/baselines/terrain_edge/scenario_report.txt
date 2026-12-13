@@ -1,0 +1,31 @@
+Scenario terrain_edge.txt
+
+    31    0.517s  line 6   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 9   at -3.6 6 76.5                     player at -3.60 6.00 76.50, Airborne
+   124    2.067s  line 10  waitfor Grounded: 32 frames        player at -3.60 1.10 76.50, Grounded
+   124    2.067s  line 11  get player.Position = (-3.6 1.099 76.5) player at -3.60 1.10 76.50, Grounded
+   124    2.067s  line 12  PASS player.Position.Y < 1.5       player at -3.60 1.10 76.50, Grounded
+   124    2.067s  line 13  face 0 -1                          player at -3.60 1.10 76.50, Grounded
+   124    2.067s  line 14  camera 60 0.4 7                    player at -3.60 1.10 76.50, Grounded
+   144    2.400s  line 15  wait 0.6                           player at -3.60 1.10 76.50, Grounded
+   180    3.000s  line 16  shot street_end                    player at -3.60 1.10 76.50, Grounded
+   180    3.000s  line 18  at -3.6 6 77.76                    player at -3.60 6.00 77.76, Airborne
+   213    3.550s  line 19  waitfor Grounded: 32 frames        player at -3.60 1.10 77.76, Grounded
+   213    3.550s  line 20  get player.Position = (-3.6 1.099 77.76) player at -3.60 1.10 77.76, Grounded
+   213    3.550s  line 21  PASS player.Position.Y < 1.7       player at -3.60 1.10 77.76, Grounded
+   213    3.550s  line 22  shot old_spot                      player at -3.60 1.10 77.76, Grounded
+   213    3.550s  line 24  at -3.6 8 81.5                     player at -3.60 8.00 81.50, Airborne
+   251    4.183s  line 25  waitfor Grounded: 37 frames        player at -3.60 1.10 81.50, Grounded
+   251    4.183s  line 26  get player.Position = (-3.6 1.099 81.5) player at -3.60 1.10 81.50, Grounded
+   251    4.183s  line 27  face 0 -1                          player at -3.60 1.10 81.50, Grounded
+   251    4.183s  line 28  camera 0 0.3 4                     player at -3.60 1.10 81.50, Grounded
+   271    4.517s  line 29  hold forward                       player at -3.60 1.10 81.50, Grounded
+   272    4.533s  line 30  wait 1.6                           player at -3.60 1.10 81.50, Grounded
+   368    6.133s  line 31  release all                        player at -3.60 1.12 72.85, Grounded
+   368    6.133s  line 32  waitfor Grounded: 0 frames         player at -3.60 1.12 72.85, Grounded
+   368    6.133s  line 33  PASS player.Position.Y < 1.3       player at -3.60 1.12 72.85, Grounded
+   368    6.133s  line 34  shot walked_down                   player at -3.60 1.12 72.85, Grounded
+
+Expectations: 3 passed, 0 failed.
+Done.

@@ -1,0 +1,84 @@
+Scenario store_alley.txt
+
+    31    0.517s  line 9   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 10  wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 11  at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 12  face 1 0                           player at -17.95 21.77 75.60, Airborne
+    92    1.533s  line 13  camera 0                           player at -17.95 21.77 75.60, Airborne
+   112    1.867s  line 14  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+   142    2.367s  line 15  press interact                     player at -17.95 21.75 75.60, Grounded
+   143    2.383s  line 16  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+   191    3.183s  line 17  hold forward                       player at -17.95 21.75 75.60, Grounded
+   503    8.383s  line 18  PASS waituntil game.TestCrumbling.NorthRocket == rocket: 311 frames player at -11.39 21.75 75.60, Grounded
+   503    8.383s  line 19  release all                        player at -11.39 21.75 75.60, Grounded
+   696   11.600s  line 20  PASS waituntil player.Position.Y < 10: 193 frames player at -11.39 9.96 75.60, Airborne
+   698   11.633s  line 21  waitfor Grounded: 2 frames         player at -11.39 9.15 75.60, Grounded
+   698   11.633s  line 22  wait 2                             player at -11.39 9.15 75.60, Grounded
+   818   13.633s  line 23  PASS player.Position.Y ~ 9.15      player at -11.39 9.15 75.60, Grounded
+   818   13.633s  line 24  PASS game.TestStory.ObjectiveStep == 1 player at -11.39 9.15 75.60, Grounded
+   818   13.633s  line 25  shot landed                        player at -11.39 9.15 75.60, Grounded
+   818   13.633s  line 26  camera free                        player at -11.39 9.15 75.60, Grounded
+  1078   17.967s  line 28  walkto -16.35 75.6: reached in 4.33 s, mean 1.14 m/s, slowest 0.00, 0 wall frames, 161 stuck player at -16.02 9.15 75.60, Grounded
+  1189   19.817s  line 29  walkto -18.45 73.2: reached in 1.85 s, mean 1.85 m/s, slowest 1.14, 1 wall frames, 0 stuck player at -18.36 9.15 73.53, Grounded
+  1234   20.567s  line 30  walkto -20.15 73.2: reached in 0.75 s, mean 2.42 m/s, slowest 0.79, 0 wall frames, 0 stuck player at -19.82 9.15 73.20, Grounded
+  1234   20.567s  line 31  PASS walk.Reached == true          player at -19.82 9.15 73.20, Grounded
+  1234   20.567s  line 32  shot breach_landing                player at -19.82 9.15 73.20, Grounded
+  1285   21.417s  line 34  walkto -20.35 71.1: reached in 0.85 s, mean 2.54 m/s, slowest 1.97, 0 wall frames, 0 stuck player at -20.30 9.15 71.42, Grounded
+  1374   22.900s  line 35  walkto -23.95 71.1: reached in 1.48 s, mean 2.47 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -23.63 7.11 71.12, Airborne
+  1394   23.233s  line 36  walkto -24.25 72: reached in 0.33 s, mean 3.25 m/s, slowest 2.22, 0 wall frames, 0 stuck player at -24.07 7.05 71.70, Grounded
+  1417   23.617s  line 37  walkto -23.95 72.9: reached in 0.38 s, mean 3.15 m/s, slowest 2.28, 0 wall frames, 0 stuck player at -23.99 7.05 72.57, Grounded
+  1511   25.183s  line 38  walkto -20.15 72.9: reached in 1.57 s, mean 2.46 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -20.48 5.01 72.88, Airborne
+  1511   25.183s  line 39  PASS player.Position.Y ~ 5.0       player at -20.48 5.01 72.88, Airborne
+  1557   25.950s  line 40  walkto -20.35 71.1: reached in 0.77 s, mean 2.33 m/s, slowest 0.34, 1 wall frames, 2 stuck player at -20.29 4.95 71.45, Grounded
+  1646   27.433s  line 41  walkto -23.95 71.1: reached in 1.48 s, mean 2.48 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -23.62 3.05 71.12, Airborne
+  1666   27.767s  line 42  walkto -24.25 72: reached in 0.33 s, mean 3.25 m/s, slowest 2.22, 0 wall frames, 0 stuck player at -24.07 3.00 71.70, Grounded
+  1689   28.150s  line 43  walkto -23.95 72.9: reached in 0.38 s, mean 3.15 m/s, slowest 2.28, 0 wall frames, 0 stuck player at -23.99 3.00 72.57, Grounded
+  1776   29.600s  line 44  walkto -20.15 72.9: reached in 1.45 s, mean 2.66 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -20.49 1.16 72.88, Airborne
+  1776   29.600s  line 45  PASS walk.Reached == true          player at -20.49 1.16 72.88, Airborne
+  1776   29.600s  line 46  PASS player.Position.Y ~ 1.05      player at -20.49 1.16 72.88, Airborne
+  1776   29.600s  line 47  shot stairs_bottom                 player at -20.49 1.16 72.88, Airborne
+  1815   30.250s  line 49  walkto -18.35 72.9: reached in 0.65 s, mean 3.29 m/s, slowest 2.50, 0 wall frames, 0 stuck player at -18.68 1.05 72.90, Grounded
+  1815   30.250s  line 50  shot store_in                      player at -18.68 1.05 72.90, Grounded
+  1815   30.250s  line 51  PASS game.TestCrumbling.Heli == hunting player at -18.68 1.05 72.90, Grounded
+  1815   30.250s  line 52  PASS game.TestCrumbling.HeliSeesHim == false player at -18.68 1.05 72.90, Grounded
+  1944   32.400s  line 53  walkto -14 75.5: reached in 2.15 s, mean 2.49 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -14.29 1.05 75.33, Grounded
+  1944   32.400s  line 54  shot store_counter                 player at -14.29 1.05 75.33, Grounded
+  1944   32.400s  line 56  face 1 -0.3                        player at -14.29 1.05 75.33, Grounded
+  1944   32.400s  line 57  camera 0 0.15 3.5                  player at -14.29 1.05 75.33, Grounded
+  1964   32.733s  line 58  wait 0.8                           player at -14.13 1.05 75.43, Grounded
+  2012   33.533s  line 59  shot heli_searchlight              player at -14.13 1.05 75.43, Grounded
+  2012   33.533s  line 60  wait 1.2                           player at -14.13 1.05 75.43, Grounded
+  2084   34.733s  line 61  shot heli_searchlight_2            player at -14.13 1.05 75.43, Grounded
+  2084   34.733s  line 62  camera free                        player at -14.13 1.05 75.43, Grounded
+  2152   35.867s  line 63  walkto -12.95 77.95: reached in 1.13 s, mean 2.46 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -13.09 1.05 77.64, Grounded
+  2176   36.267s  line 64  walkto -12.95 78.9: reached in 0.40 s, mean 3.16 m/s, slowest 2.29, 0 wall frames, 0 stuck player at -12.99 1.05 78.56, Grounded
+  2176   36.267s  line 65  PASS walk.Reached == true          player at -12.99 1.05 78.56, Grounded
+  2276   37.933s  line 67  walkto -17 79.3: reached in 1.67 s, mean 2.45 m/s, slowest 2.12, 0 wall frames, 0 stuck player at -16.65 1.05 79.25, Grounded
+  2432   40.533s  line 68  walkto -22.95 79.3: reached in 2.60 s, mean 2.42 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -22.63 1.05 79.30, Grounded
+  2479   41.317s  line 69  walkto -23.05 81.3: reached in 0.78 s, mean 2.61 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -23.01 1.05 80.98, Grounded
+  2518   41.967s  line 70  walkto -23.05 83: reached in 0.65 s, mean 3.11 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -23.04 1.02 82.71, Grounded
+  2518   41.967s  line 71  PASS walk.Reached == true          player at -23.04 1.02 82.71, Grounded
+  2518   41.967s  line 72  PASS player.Position.Z > 82.2      player at -23.04 1.02 82.71, Grounded
+  2518   41.967s  line 73  shot alley_door                    player at -23.04 1.02 82.71, Grounded
+  2590   43.167s  line 74  walkto -16.5 83.7: reached in 1.20 s, mean 5.52 m/s, slowest 3.99, 0 wall frames, 0 stuck player at -16.80 1.00 83.67, Grounded
+  2590   43.167s  line 75  PASS game.TestStory.ObjectiveStep == 2 player at -16.80 1.00 83.67, Grounded
+  2590   43.167s  line 76  shot alley_roof                    player at -16.80 1.00 83.67, Grounded
+  2590   43.167s  line 77  PASS game.TestCrumbling.Heli == lost player at -16.80 1.00 83.67, Grounded
+  2714   45.233s  line 78  PASS waituntil game.TestCrumbling.Heli == leaving: 124 frames player at -15.52 1.00 83.79, Grounded
+  2827   47.117s  line 79  walkto -5 83.7: reached in 1.88 s, mean 5.58 m/s, slowest 5.74, 0 wall frames, 0 stuck player at -5.25 1.05 83.70, Grounded
+  2827   47.117s  line 80  PASS walk.Reached == true          player at -5.25 1.05 83.70, Grounded
+  2916   48.600s  line 81  walkto -1 78: reached in 1.48 s, mean 4.80 m/s, slowest 0.39, 12 wall frames, 3 stuck player at -0.88 1.45 78.33, Grounded
+  2916   48.600s  line 82  camera 0 0.05 4                    player at -0.88 1.45 78.33, Grounded
+  2936   48.933s  line 83  face -0.3 1                        player at -0.96 1.75 78.10, Grounded
+  2936   48.933s  line 84  wait 0.6                           player at -0.96 1.75 78.10, Grounded
+  2972   49.533s  line 85  shot alley_from_street             player at -0.96 1.75 78.10, Grounded
+  2972   49.533s  line 86  face -1 -0.4                       player at -0.96 1.75 78.10, Grounded
+  2972   49.533s  line 87  wait 0.6                           player at -0.96 1.75 78.10, Grounded
+  3008   50.133s  line 88  shot shop_front                    player at -0.96 1.75 78.10, Grounded
+  3134   52.233s  line 89  PASS waituntil game.TestCrumbling.Heli == gone: 126 frames player at -0.96 1.75 78.10, Grounded
+  3134   52.233s  line 90  PASS game.TestCrumbling.HeliLoudness == 0 player at -0.96 1.75 78.10, Grounded
+  3134   52.233s  line 91  PASS player.IsDead == false        player at -0.96 1.75 78.10, Grounded
+  3134   52.233s  line 92  events store_alley: 639 (512 log, 92 state, 5 beat, 3 triggered, 3 objective, 3 bark, 2 flag, 2 leaving, 2 gone, 1 door opened, 1 hint done, 1 started, 1 arriving, 1 aiming, 1 fired, 1 rocket_impact, 1 collapse, 1 knocked down, 1 thrown, 1 gets up, 1 up, 1 hunting, 1 lost, 1 finished) player at -0.96 1.75 78.10, Grounded
+
+Expectations: 20 passed, 0 failed.
+Done.

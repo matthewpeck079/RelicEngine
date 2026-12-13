@@ -1,0 +1,26 @@
+# Movement spread (PlayerShooting.CurrentSpreadDegrees, GameSettings.MoveSpreadDegrees). Run-and-gun is looser than a
+# planted shot: the spread (and the crosshair gap it sizes) grows with his speed, up to MoveSpreadDegrees more at a jog,
+# and shrinks back when he stops. Aimed in, walking still costs a little; standing still aimed is tightest.
+level test_level.json
+at -90 0.05 10
+face 1 0
+camera 0
+waituntil player.State == Grounded 2
+press weapon1
+wait 0.4
+expect game.shooting.CurrentSpreadDegrees ~ 2.4 0.05   # pistol hip spread, standing
+shot standing
+hold forward
+wait 1
+expect game.shooting.CurrentSpreadDegrees > 4          # jogging: the pistol's 2.4 plus about 2
+shot jogging
+release forward
+wait 1
+expect game.shooting.CurrentSpreadDegrees ~ 2.4 0.05   # stopped: tight again
+hold aim
+wait 0.8
+expect game.shooting.CurrentSpreadDegrees < 0.4        # aimed, planted
+hold forward
+wait 1
+expect game.shooting.CurrentSpreadDegrees > 0.45       # aimed but walking: a little looser
+release all

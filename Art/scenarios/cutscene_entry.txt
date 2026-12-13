@@ -1,0 +1,19 @@
+# A cutscene's start glides in instead of popping: the picture's eye eases from the game's view to the first shot over
+# CutsceneEntryTime (0.4 s), then is the shot exactly. Story test level's mid-chapter cutscene (Pro_Station).
+level story_test.json
+wait 0.5
+at -6 0.05 -5
+waituntil game.TestStory.Cutscene == Pro_Station 2
+wait 0.05
+get game.EntryGap
+expect game.EntryGap > 0.3
+shot entry_start
+wait 0.15
+get game.EntryGap
+expect game.EntryGap > 0.02
+shot entry_mid
+wait 0.3
+expect game.EntryGap < 0.01
+shot entry_done
+waituntil game.TestStory.Cutscene == none 8
+expect game.EntryGap < 0.01

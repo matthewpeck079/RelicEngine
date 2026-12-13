@@ -1,0 +1,37 @@
+# Recoil return (ThirdPersonCamera.AddRecoil / RecoilReturn; GameSettings.RecoilReturn*). A rifle burst kicks the view
+# up; once no shot has come for RecoilReturnDelay s the view eases back down RecoilReturnShare (0.6) of that kick, so a
+# long burst no longer walks the view up the wall. Pulling the mouse down yourself counts toward it: pull down past the
+# kick and nothing more comes back.
+level test_level.json
+at -71 0.05 -4
+face -1 0
+camera free
+waituntil player.State == Grounded 2
+press weapon2
+hold aim
+wait 0.4
+look at -90 0 10
+wait 0.3
+expect camera.RecoilPending ~ 0 0.0001
+expect camera.Pitch ~ 0.0663 0.002         # before the burst
+shot before
+hold fire
+wait 1.0
+release fire
+expect camera.RecoilPending > 0.03          # the burst's kick, all still to come back
+expect camera.Pitch ~ 0.0013 0.002         # kicked up 0.065 rad
+shot kicked
+wait 0.15
+expect camera.RecoilPending > 0.03          # inside the delay: nothing yet
+wait 1.5
+expect camera.RecoilPending ~ 0 0.0001     # its share came back...
+expect camera.Pitch ~ 0.0403 0.002         # 0.6 of the kick back: 0.0013 + 0.6 * 0.065
+shot settled
+# A second burst, pulled down by hand past its kick: nothing more comes back.
+hold fire
+wait 0.6
+release fire
+expect camera.RecoilPending > 0.02
+mouse 0 20 5
+expect camera.RecoilPending ~ 0 0.0001
+release all

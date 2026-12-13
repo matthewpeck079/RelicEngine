@@ -1,0 +1,15 @@
+Scenario checkpoint_toast.txt
+
+    31    0.517s  line 4   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 5   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 6   PASS game.TestStory.SaveLabel == none player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 7   at 5.5 0.05 11.5                   player at 5.50 0.05 11.50, Airborne
+    62    1.033s  line 8   wait 0.3                           player at 5.50 0.05 11.50, Airborne
+    80    1.333s  line 9   PASS game.TestStory.SaveLabel == CHECKPOINT player at 5.50 0.00 11.50, Grounded
+    80    1.333s  line 10  PASS event.checkpoint >= 1         player at 5.50 0.00 11.50, Grounded
+    80    1.333s  line 11  shot checkpoint_corner             player at 5.50 0.00 11.50, Grounded
+    80    1.333s  line 12  wait 3                             player at 5.50 0.00 11.50, Grounded
+   260    4.333s  line 13  PASS game.TestStory.SaveLabel == none player at 5.50 0.00 11.50, Grounded
+
+Expectations: 4 passed, 0 failed.
+Done.

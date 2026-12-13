@@ -1,0 +1,47 @@
+# The score follows the fight (Game/GameAudio.cs, level "music": music_<name>_calm/_combat.wav crossfaded by Heat).
+# Calm while exploring, even if you fire with nobody near; Combat as soon as anyone fires or aims in a fight; Calm
+# again MusicCalmAfter after the last shot, with the music_clear sting when someone died in it. Worked out headless
+# too, so the state is checked here even though test_level has no music files.
+level test_level.json
+set MusicCalmAfter 3
+set EnemyCorpseTime 0.5
+at -36 0.05 70                                 # about 100 m from the guards
+face 0 1
+camera 0 0.25 4
+waituntil player.State == Grounded 2
+wait 0.5
+expect game.audio.MusicState == Calm
+expect game.audio.Heat == 0
+hold aim
+wait 0.4
+press fire                                     # a shot with no enemy within MusicFightRange: still calm
+wait 0.3
+release all
+expect sound.shot >= 1
+expect game.audio.MusicState == Calm
+# At the guards (grenade.txt's spot): a shot starts the fight, two grenades bring the first guard down.
+at -108 0.05 -8
+face 1 0
+camera free
+waituntil player.State == Grounded 2
+look at -103 0 -8
+hold aim
+wait 0.4
+press fire
+wait 0.2
+release all
+expect game.audio.MusicState == Combat
+press grenade
+wait 0.7
+press grenade
+wait 0.7
+press grenade
+waituntil game.TestEnemies == 2 6              # the guard died
+wait 1.6
+expect game.audio.Heat == 1                    # crossfaded fully to the combat music (MusicFade 1.5 s)
+expect sound.music_clear == 0
+# Leave the fight behind: calm comes back after MusicCalmAfter, with the sting.
+at -36 0.05 70
+waituntil game.audio.MusicState == Calm 8
+expect sound.music_clear == 1
+waituntil game.audio.Heat == 0 3

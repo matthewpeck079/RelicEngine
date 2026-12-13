@@ -1,0 +1,29 @@
+Scenario furniture_no_vault.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -9.75 21.77 68.5                player at -9.75 21.77 68.50, Airborne
+    92    1.533s  line 8   face 0 -1                          player at -9.75 21.77 68.50, Airborne
+    92    1.533s  line 9   camera 0                           player at -9.75 21.77 68.50, Airborne
+   112    1.867s  line 10  camera free                        player at -9.75 21.75 68.50, Grounded
+   112    1.867s  line 11  wait 0.5                           player at -9.75 21.75 68.50, Grounded
+   142    2.367s  line 12  record bump every 4: cropped round the player (426x532 px) player at -9.75 21.75 68.50, Grounded
+   142    2.367s  line 13  hold forward                       player at -9.75 21.75 68.50, Grounded
+   143    2.383s  line 14  wait 2                             player at -9.75 21.75 68.50, Grounded
+   263    4.383s  line 15  release all                        player at -9.75 21.75 65.84, Grounded
+   263    4.383s  line 16  wait 0.3                           player at -9.75 21.75 65.84, Grounded
+   281    4.683s  line 17  stop bump                          player at -9.75 21.75 65.84, Grounded
+       strip bump.png: 5 rows x 8, worst one-frame flash -0.1
+   281    4.683s  line 18  PASS player.Vaults == 0            player at -9.75 21.75 65.84, Grounded
+   281    4.683s  line 19  PASS player.State == Grounded      player at -9.75 21.75 65.84, Grounded
+   281    4.683s  line 20  PASS player.Position.Y ~ 21.75     player at -9.75 21.75 65.84, Grounded
+   281    4.683s  line 21  PASS player.Position.Z > 65.5      player at -9.75 21.75 65.84, Grounded
+   281    4.683s  line 23  hold forward                       player at -9.75 21.75 65.84, Grounded
+   282    4.700s  line 24  press jump                         player at -9.75 21.75 65.84, Grounded
+   283    4.717s  line 25  wait 1.5                           player at -9.75 21.77 65.78, ClimbingUp
+   373    6.217s  line 26  release all                        player at -9.75 21.75 63.51, Grounded
+   373    6.217s  line 27  wait 0.5                           player at -9.75 21.75 63.51, Grounded
+   403    6.717s  line 28  PASS player.Vaults == 1            player at -9.75 21.75 63.51, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

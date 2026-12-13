@@ -1,0 +1,27 @@
+# Reflections (PostInTests): polished floor tile, bare metal and glass mirror what is round them, marched through
+# last frame's picture (PostProcess keeps it; ModelShading reads it). Each view twice: Reflections 0, then 1.
+# F3 Debug "Reflections (glass, tile, metal)" switches it off.
+level prologue.json
+set PostInTests true
+wait 1
+at -9.75 21.77 67.6
+face 0 1
+waitfor Grounded 2
+camera 150 0.35 3
+set Reflections 0
+wait 0.5
+shot room_off
+set Reflections 1
+wait 0.5
+shot room_on
+camera 20 0.15 3
+set Reflections 0
+wait 0.5
+shot dining_off
+set Reflections 1
+wait 0.5
+profile on
+wait 1
+profile off reflect_profile
+shot dining_on
+expect settings.Reflections ~ 1 0.001

@@ -5,8 +5,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 
 ## Command-line tools (Program.cs)
 ```
- One program, two tools: RelicEngine.exe is the game, RelicEditor.exe (the same file, renamed by
- build-exe.bat) is the level editor. "--editor" also opens the editor. The game opens on its launcher
+ One program, three tools: RelicEngine.exe is the game, RelicEditor.exe (the same file, renamed by
+ build-exe.bat) is the level editor, RelicLive.exe (renamed too) is the live window: the game under dotnet watch,
+ reloading code, levels and models while you play (Game/LiveReload.cs; "--live" from the project). "--editor" also opens the editor. The game opens on its launcher
  (Game/LauncherScene.cs): Play, Level editor, Quit. "--launcher" opens it too (with --set, say).
 
  Tools (all run without a window and quit, except --replay --show):
@@ -52,14 +53,14 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Clock**: The one clock everything reads: how long this frame is (Delta), how long the game has run (Now), and the game's dice (Random).
 - methods: StartReplay, Reseed, Tick
 - settings: FixedTimestep
-- used by: Core/DebugDraw.cs, Core/EngineApp.cs, Core/EventLog.cs, Core/Input.cs, Core/Profiler.cs, Core/Recorder.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.View.cs, Editor/EditorUi.cs, ... (41)
+- used by: Core/DebugDraw.cs, Core/EngineApp.cs, Core/EventLog.cs, Core/Input.cs, Core/Profiler.cs, Core/Recorder.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.View.cs, Editor/EditorUi.cs, ... (46)
 
 ### Core/DebugDraw.cs (75 lines)
 - class **DebugDraw**: Lines, boxes, points and labels any system can draw to show what it's thinking: a ray it cast, a box it checked, the target it picked.
 - enum **Shape**
 - record **struct**
 - methods: Line, Ray, Box, Point, Text, DrawOver
-- used by: Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Core/Scene.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, ... (34)
+- used by: Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Core/Scene.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, ... (41)
 
 ### Core/EngineApp.cs (182 lines)
 - record **EngineConfig**
@@ -71,33 +72,36 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **EventLog**: Everything that happens, in order, with the frame it happened on: entities arriving and leaving, the player's and enemies' state changes, damage, deaths, respawns, and every story log line.
 - record **struct**
 - methods: Event, Add, Since, Last, Line, Csv, Counts, Clear
-- used by: Core/DebugDraw.cs, Core/Physics.cs, Core/Profiler.cs, Core/Recorder.cs, Core/RigidBodies.cs, Core/Scene.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, ... (41)
+- used by: Core/DebugDraw.cs, Core/Physics.cs, Core/Profiler.cs, Core/Recorder.cs, Core/RigidBodies.cs, Core/Scene.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, ... (54)
 
-### Core/Input.cs (153 lines)
+### Core/GpuTimer.cs (79 lines)
+- methods: Mark, EndFrame
+
+### Core/Input.cs (158 lines)
 - class **Input**: Action-based input.
 - class **Frame**: One frame of input, as the game saw it.
-- methods: FakePress, EndFakeFrame, Clear, BeginFrame, Bind, BindMouse, IsDown, IsPressed, KeyDown, KeyPressed, MouseButtonPressed, Axis, Vector, LockCursor
-- used by: Core/Clock.cs, Core/EngineApp.cs, Core/EventLog.cs, Core/MathUtil.cs, Core/Profiler.cs, Core/Recorder.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorUi.cs, ... (52)
+- methods: FakePress, EndFakeFrame, Clear, BeginFrame, Bind, BindMouse, KeyName, IsDown, IsPressed, KeyDown, KeyPressed, MouseButtonPressed, Axis, Vector, LockCursor
+- used by: Core/Clock.cs, Core/EngineApp.cs, Core/EventLog.cs, Core/MathUtil.cs, Core/Profiler.cs, Core/Recorder.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorUi.cs, ... (64)
 
 ### Core/MathUtil.cs (81 lines)
 - class **MathUtil**
 - methods: Lerp, SmoothStep, Damp, ClampSafe, MoveTowards, MoveTowardsF, LerpAngle, Component, Shade, LerpColor, ParseHexColor
-- used by: Core/Physics.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, Editor/EditorUi.cs, Game/Ambience.cs, Game/CharacterRig.cs, ... (35)
+- used by: Core/Physics.cs, Core/ThirdPersonCamera.cs, Editor/EditorScene.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, Editor/EditorUi.cs, Game/Ambience.cs, Game/CharacterRig.cs, ... (41)
 
-### Core/Physics.cs (403 lines)
+### Core/Physics.cs (464 lines)
 - record **struct**: Axis-aligned bounding box.
 - class **Collider**: A static solid box in the world.
 - struct **MoveResult**
 - class **PhysicsWorld**: Simple, predictable box physics.
-- methods: Aabb, FromCenter, FromFeet, Intersects, Contains, Raycast, SideFaceNormal, Add, Remove, Clear, MarkAllStatic, ColliderAt, IsBoxFree, MoveBody
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Profiler.cs, Core/RigidBodies.cs, Core/ThirdPersonCamera.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorThumbnails.cs, Editor/FlowBot.cs, Editor/GymSession.cs, ... (50)
+- methods: Aabb, FromCenter, FromFeet, Intersects, Contains, Raycast, SideFaceNormal, Add, Remove, Clear, MarkAllStatic, LevelTouching, ColliderAt, IsBoxFree, MoveBody
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Profiler.cs, Core/RigidBodies.cs, Core/ThirdPersonCamera.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorThumbnails.cs, Editor/FlowBot.cs, Editor/GymSession.cs, ... (56)
 
-### Core/Profiler.cs (119 lines)
+### Core/Profiler.cs (122 lines)
 - class **Profiler**: How long each part of a frame takes: the engine's phases, every kind of entity, and each part of drawing a level.
 - class **Stat**
 - struct **Scope**
 - methods: Dispose, Measure, EndFrame, Reset, Report
-- used by: Core/EngineApp.cs, Core/Scene.cs, Editor/FuzzRunner.cs, Game/AnimationClips.cs, Game/FullBody.cs, Game/GameScene.cs, Game/ModelLibrary.cs, Game/SkinnedBody.cs, Game/Surfaces.cs, Program.cs
+- used by: Core/EngineApp.cs, Core/GpuTimer.cs, Core/Scene.cs, Editor/FuzzRunner.cs, Editor/ScenarioRunner.cs, Game/AnimationClips.cs, Game/Crumbling.cs, Game/FullBody.cs, Game/GameScene.cs, Game/LightEngine.cs, Game/ModelLibrary.cs, Game/SkinnedBody.cs, ... (14)
 
 ### Core/Recorder.cs (274 lines)
 - class **Recorder**: Records a play session so it can be played back exactly: the random seed it started with, and every frame's length and input (Input.Frame).
@@ -106,7 +110,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: TakeOver, Checkpoint, Start, Stop, Write, Save, Play, ReadDelta, ReadInput
 - used by: Core/Clock.cs, Core/EngineApp.cs, Core/Input.cs, Core/Scene.cs, Editor/EditorScene.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, ... (17)
 
-### Core/RigidBodies.cs (828 lines)
+### Core/RigidBodies.cs (787 lines)
 - enum **BodyShape**: What a rigid body is shaped like.
 - class **RigidBody**: A solid thing that falls, tumbles, slides and stacks (crates, drums, boulders).
 - enum **JointKind**: How a joint lets its two bodies turn.
@@ -115,18 +119,18 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **RigidWorld**: Real-time rigid-body physics: boxes and spheres under gravity, colliding with the level's static boxes, with each other and with kinematic obstacles (the player), resolved with sequential impulses (Coulomb friction, a little bounce), corrected in position without adding energy, and put to sleep once they settle (a resting stack costs nothing and never jitters).
 - struct **Contact**
 - methods: MakeFixed, SetMass, SetInertiaFloor, InvInertiaTimes, VelocityAt, ApplyImpulse, Wake, Times, Inverse, Add, Remove, AddJoint, RemoveJoint, Step
-- used by: Game/PhysicsProps.cs, Game/PlayerShooting.cs, Game/Ragdoll.cs, Tests/JointTests.cs, Tests/PushTests.cs, Tests/RigidBodyTests.cs
+- used by: Game/Enemy.cs, Game/PhysicsProps.cs, Game/PlayerShooting.cs, Game/Ragdoll.cs, Tests/JointTests.cs, Tests/PushTests.cs, Tests/RigidBodyTests.cs
 
-### Core/Scene.cs (154 lines)
+### Core/Scene.cs (161 lines)
 - class **Entity**: Base class for anything that lives in a scene.
 - class **Scene**: A level or screen: a list of entities plus a camera.
 - methods: Update, FixedUpdate, Draw3D, DrawUi, Destroy, Load, Unload, StateHash, Draw
-- used by: Core/EngineApp.cs, Core/Recorder.cs, Editor/EditorScene.cs, Editor/ModelViewer.cs, Editor/ShotRunner.cs, Game/AmmoPickup.cs, Game/Crumbling.cs, Game/DebugMenu.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyBoat.cs, Game/EnemyWaveDirector.cs, ... (33)
+- used by: Core/EngineApp.cs, Core/Recorder.cs, Editor/EditorScene.cs, Editor/ModelViewer.cs, Editor/ShotRunner.cs, Game/AmmoPickup.cs, Game/CameraZones.cs, Game/Crumbling.cs, Game/DebugMenu.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyBoat.cs, ... (37)
 
-### Core/ThirdPersonCamera.cs (486 lines)
+### Core/ThirdPersonCamera.cs (632 lines)
 - class **ThirdPersonCamera**: Orbit camera that follows a focus point and pulls in when a wall is in the way.
 - methods: AddRecoil, HandleInput, SteerToward, FlatBasis, AutoTurn, SoftFollow, ClimbLift, LookAhead, Follow, Offset
-- used by: Editor/PlaySession.cs, Editor/SelfTest.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, Tests/TestWorld.cs
+- used by: Editor/PlaySession.cs, Editor/SelfTest.cs, Game/CameraZones.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, Tests/TestWorld.cs
 
 ## Editor
 
@@ -145,9 +149,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - enum **Anchor**: How a decor shape's position relates to its box: center, bottom (base) or top.
 - methods: Sel, Handle, WaterY, Point, KindOf, All, Exists, EventOf, EventName, EventColor, Groups, CrumbleSentence, EventSentence, Name, Pretty, KindColor, Bounds, Flat, UsesSize, UsesPoints, UsesRadius, ToBox, DecorBounds, Thing, Rotate, Move, Handles, Duplicate, DeleteAll, CanDelete, ... (32)
 - settings: CrumbleAfterDelay, CrumbleHoldDelay
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, ... (42)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Polish.cs, ... (54)
 
-### Editor/EditorPalette.cs (385 lines)
+### Editor/EditorPalette.cs (389 lines)
 - record **PaletteEntry**: One tile in the Add palette.
 - class **Palette**: Everything you can add to a level.
 - methods: PaletteEntry, For
@@ -245,7 +249,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Goal**
 - methods: Rebuild, Distance, Next, NextHow, Ban, Report, Step
 - settings: PlayerRadius, StepHeight
-- used by: Editor/FuzzRunner.cs, Game/Ambience.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/DecorRenderer.cs, Game/LauncherScene.cs, Program.cs
+- used by: Editor/FuzzRunner.cs, Game/Ambience.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Floating.cs, Game/DecorRenderer.cs, Game/Enemy.cs, Game/Haze.cs, Game/LauncherScene.cs, Program.cs
 
 ### Editor/FuzzRunner.cs (173 lines)
 - class **FuzzRunner**: "--fuzz  [--seconds 120] [--seed 1] [--out folder]": a bot plays the level with random inputs (running, turning, jumping, dropping, aiming and shooting, in random bursts) in the background, at full speed, while rules that must always hold are checked every frame: no crash                     no error escapes a frame numbers stay numbers         the player's position and speed are never NaN or infinite no flying off                speed stays under 80 m/s not inside walls             standing or in the air, the body isn't inside something solid (6+ frames running) falling ends                 not airborne for 12 s straight, and never far below the respawn height The first broken rule stops the run, and the run is saved as fail.relicrec: "--replay" plays it back exactly (it's the same bot, the same seed, the same frames).
@@ -259,7 +263,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PlayerMaxHealth, PostProcessing
 - used by: Game/GameScene.cs, Program.cs
 
-### Editor/Inspector.cs (532 lines)
+### Editor/Inspector.cs (534 lines)
 - class **Inspector**: Builds the property panel straight from the level format, so every field of every object can be edited (and a field added to the format later shows up here by itself).
 - methods: Draw
 - used by: Editor/CodeMap.cs, Editor/EditorScene.cs
@@ -288,10 +292,10 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: Attach
 - used by: Editor/ScenarioRunner.cs, Program.cs
 
-### Editor/Probe.cs (103 lines)
-- class **Probe**: Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil": player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too) game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...) sound.reload    how many times GameAudio asked for that sound this scene (file or not; headless runs count too) Vectors also have .length and .hlength (across the ground).
+### Editor/Probe.cs (120 lines)
+- class **Probe**: Reads any value in the running game by a dotted name, for scenario "get", "expect" and "waituntil": player.State  player.Position.Y  player.Velocity.length  player.Health  player.facingYaw (private ones too) game.LevelFile  game.TestEnemies   camera.Yaw   level.Name   settings.JumpVelocity   clock.Now   hud.Subtitle.Length scene.type      the scene's class name (LauncherScene, GameScene); scene.Focus and the like read the scene itself count.Enemy     how many entities of that type are in the scene (any class name: Treasure, EnemyBoat...) sound.reload    how many times GameAudio asked for that sound this scene (file or not; headless runs count too) event.reloaded  how many EventLog events of that kind there are (fired, reload, reloaded, switched, dryfire...) flag.met_wade   true when that story flag is set (StoryState.Flags) Vectors also have .length and .hlength (across the ground).
 - methods: Read, Compare, Show
-- used by: Editor/ScenarioRunner.cs, Game/Player.cs
+- used by: Editor/ScenarioRunner.cs, Game/Interactables.cs, Game/Player.cs
 
 ### Editor/ReplayRunner.cs (115 lines)
 - class **ReplayRunner**: "--replay  [--out folder] [--show]": plays a recording back exactly as it was played (Core/Recorder.cs).
@@ -299,15 +303,16 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: PostProcessing
 - used by: Program.cs
 
-### Editor/ScenarioRunner.cs (705 lines)
+### Editor/ScenarioRunner.cs (806 lines)
 - class **ScenarioRunner**: "--scenario script.txt [--out folder]": plays a little script in a hidden window and saves what it was asked to look at.
 - class **Trace**: The player's state every frame, as a table, plus a short summary of what it shows.
-- class **Strip**: A motion strip: frames taken at a steady rate, laid out in rows, each with its time.
-- methods: FirstLevel, StartsInLauncher, Parse, Attach, Start, Heading, Grab, SaveFrame, Capture, Save, WorstFlash, Describe
+- class **Walk**: A motion strip: frames taken at a steady rate, laid out in rows, each with its time.
+- class **Strip**
+- methods: FirstLevel, StartsInLauncher, Parse, Attach, Start, Heading, Grab, SaveFrame, Capture, Save, WorstFlash, Reset, Describe
 - settings: PlayerHeight, PostProcessing
-- used by: Editor/ModelViewer.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Game/LedgeLips.cs, Program.cs, Tests/FlickerTests.cs
+- used by: Editor/EditorPalette.cs, Editor/EditorScene.Reach.cs, Editor/FlowBot.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/CharacterRigClips.cs, ... (24)
 
-### Editor/SelfTest.cs (1152 lines)
+### Editor/SelfTest.cs (1153 lines)
 - class **SelfTest**: "RelicEditor.exe --selftest folder": in a hidden window, builds a level from nothing in the editor (with the same Add pictures and property switches a person uses), presses Play, then walks the player through every story piece and writes what worked to selftest_report.txt (plus pictures).
 - methods: Attach
 - settings: AmmoPickupAmount, CameraWallTurnDelay, HangHandHeight, KillPlaneY, LipDepth, LoadingScreenTime, PlayerMaxHealth, PlayerRadius, RunSpeed
@@ -331,9 +336,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Firefly**
 - methods: For, SendFlock, Unload, Update, InsideAny, Draw, DrawTransparent
 - settings: AmbienceBirdSpeed, AmbienceButterflies, AmbienceFireflies, AmbienceFireflyHeight, AmbienceFireflySize, AmbienceFirstFlock, AmbienceFlockGapMax, AmbienceFlockGapMin, AmbienceGulls, AmbienceLeaves, AmbienceMotes, AmbienceRadius, AmbienceWispAlpha, AmbienceWisps
-- used by: Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Game/DevTools.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Level.cs, Tests/LookTests.cs
+- used by: Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Game/DevTools.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Haze.cs, Game/Level.cs, Tests/LookTests.cs
 
-### Game/AmmoPickup.cs (51 lines)
+### Game/AmmoPickup.cs (60 lines)
 - class **AmmoPickup**: A small ammo box lying around.
 - methods: Update, Draw3D
 - settings: AmmoPickupAmount, AmmoPickupRadius
@@ -345,7 +350,18 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - record **Bind**: The explorer's bind pose: what each clip's bone turns are measured from.
 - methods: Lift, Sample, In, Bind, Bake, Build, Report
 - settings: ClipDemo, Clips, ClipSet
-- used by: Core/Input.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Game/CharacterRigClips.cs, Game/GameActions.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/SkinnedBody.cs, Game/Surfaces.cs, Program.cs, Tests/ClipTests.cs
+- used by: Core/Input.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Game/Bumps.cs, Game/CharacterRigClips.cs, Game/GameActions.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/ModelLibrary.cs, Game/SkinnedBody.cs, Game/Surfaces.cs, Program.cs, ... (13)
+
+### Game/Bumps.cs (69 lines)
+- class **Bumps**: Real bumps on painted surfaces: nine CC0 normal maps (Poly Haven, Content/Textures/bump, credited in CREDITS.md) packed 3 x 3 into one picture, which ModelShading lays over the city kit triplanar by material.
+- methods: Bind, Unload
+- used by: Game/DevTools.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/ModelLibrary.cs, Game/Surfaces.cs
+
+### Game/CameraZones.cs (85 lines)
+- class **CameraZones**: Camera zones (Uncharted's per-area framing): a level box with "camera": [distance, height, pitch] frames the view on purpose while the player stands in it, close and low in a corridor, further back in a fight room.
+- methods: Update
+- settings: CameraRestPitch, CameraShotTime, PlayerHeight, PlayerRadius, TriggerPadding
+- used by: Core/ThirdPersonCamera.cs, Game/GameScene.cs, Game/Level.cs
 
 ### Game/CharacterRig.cs (731 lines)
 - record **CharacterLook**: What a character wears.
@@ -357,28 +373,45 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **CharacterRig**: The body: a jointed character posed procedurally (no animation files).
 - methods: CharacterLook, Crew, BoneFrame, Lerp, SetPose, Animate, Frame, Draw
 - settings: HandTwist
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/ModelViewer.cs, Game/AnimationClips.cs, Game/CharacterRigClips.cs, ... (32)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/ModelViewer.cs, Game/AnimationClips.cs, Game/CharacterRigClips.cs, ... (36)
 
 ### Game/CharacterRigClips.cs (377 lines)
 - class **CharacterRig**: Clip playback (Game/AnimationClips.cs): after the rig has posed itself by code, the clips for what it's doing are blended over that pose.
 - settings: ClipAsMade, ClipBlendTime, ClipBounce, ClipIdleArms, ClipJumpAmount, ClipMoveArms
 - used by: Editor/EditorScene.View.cs, Editor/ModelViewer.cs, Game/AnimationClips.cs, Game/CharacterRig.cs, Game/Enemy.cs, Game/FullBody.cs, Game/ModelLibrary.cs, Game/Player.cs, Game/PoseSheetScene.cs, Game/Ragdoll.cs, Game/SkinnedBody.cs, Tests/ClipTests.cs, ... (13)
 
-### Game/Crumbling.cs (458 lines)
+### Game/Crumbling.cs (711 lines)
 - class **Crumbling**: Scripted climbing moments, Uncharted-style: things that crumble and collapse while you climb.
 - enum **Phase**
 - class **Piece**
 - class **Bit**
-- methods: HasFallen, IsShaking, FallenInGroup, Collapse, FixedUpdate, Draw3D, Reset
-- settings: CollapseStagger, CollapseWarning, CrumbleAfterDelay, CrumbleGravity, CrumbleHoldDelay, CrumbleShake, KillPlaneY, MaxDebris, PlayerRadius
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/FlowBot.cs, Editor/SelfTest.cs, Game/Ambience.cs, Game/Crumbling.Events.cs, Game/DecorRenderer.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/LauncherScene.cs, Game/Level.cs, ... (13)
+- methods: HasFallen, IsShaking, FallenInGroup, Collapse, FixedUpdate, Draw3D, DrawShadow, Reset
+- settings: CollapseStagger, CollapseWarning, CrumbleAfterDelay, CrumbleGravity, CrumbleHoldDelay, CrumbleShake, HazeRise, KillPlaneY, MaxDebris, PlayerRadius, SmokeLinger, SmokeLook
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/FlowBot.cs, Editor/SelfTest.cs, Game/Ambience.cs, Game/Crumbling.Events.cs, Game/Crumbling.Floating.cs, Game/Crumbling.Helicopter.cs, Game/Crumbling.Rubble.cs, Game/Decals.cs, Game/DecorRenderer.cs, ... (24)
 
-### Game/Crumbling.Events.cs (379 lines)
+### Game/Crumbling.Events.cs (864 lines)
 - class **Crumbling**: Scripted events: set pieces that play out as a timeline once a zone with "event": "&lt;name&gt;" is entered (with "when": "hanging" / "standing", only while the player is).
 - class **EventRun**
-- methods: StartEvent, BeatOf
-- settings: PlayerHeight, PlayerRadius
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Level.cs, Game/StoryTriggers.cs
+- methods: StartEvent, BeatOf, Already
+- settings: PlayerHeight, PlayerRadius, RocketSlowMoEase, RocketSlowMoScale, RocketSlowMoTime, RocketSpeed
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Floating.cs, Game/Crumbling.Helicopter.cs, Game/Crumbling.Rubble.cs, Game/Decals.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/GameSettings.cs, ... (20)
+
+### Game/Crumbling.Floating.cs (93 lines)
+- class **Crumbling**: The check that nothing is left hanging in the air where the rocket and the collapse took the walls away (the user: "Fix the floating stuff that's supposed to be on walls"): every picture, lamp, decal, piece of furniture or rubble still drawn near the wreck must have something drawn behind, under or over it - a wall, floor, ceiling or the thing it stands on.
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Helicopter.cs, Game/Crumbling.Rubble.cs, Game/Decals.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/GameSettings.cs, ... (20)
+
+### Game/Crumbling.Helicopter.cs (351 lines)
+- class **Crumbling**: The north flat's rocket comes from a helicopter (RunNorthFlatRocket): as Rook steps into the room it rises into the window over the street, a gunman in its open side door shoulders an RPG and fires; the rocket leaves the launcher's muzzle (backblast, smoke) on the near-miss path, and the helicopter banks away and is gone.
+- enum **HeliPhase**
+- settings: CharacterRim
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Floating.cs, Game/Crumbling.Rubble.cs, Game/Decals.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/GameSettings.cs, ... (20)
+
+### Game/Crumbling.Rubble.cs (134 lines)
+- class **Crumbling**: The heaps a blast leaves (an event's "X.After" boxes with a rubble_heap model) made part of the room they lie in (the user: "make the actual rubble look more like it's a part of its environment"): what it broke off   each heap takes the colour of the wall that blew out ("X.Inner"), mixed a little with bare concrete, darkened with soot the nearer the blast it lies sunk in             drawn a little lower and wider than its box, so it sits in a heap on the floor, not on it a dust skirt        a soft dark stain on the floor round it (Decals, multiplied into the lit floor) grit                small flakes and chips scattered round it, worked out once from where it is Drawing only: the boxes, their colliders and play are as they were.
+- record **struct**
+- methods: Sunk
+- settings: RubbleSink
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, ... (37)
 
 ### Game/DebugMenu.cs (403 lines)
 - class **DebugMenu**: Developer menu (F3): a panel down the left side with tabs, so the game stays visible.
@@ -390,39 +423,49 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - record **Choice**: One of several values; Left/Right or clicking the arrows steps through them.
 - record **Tab**
 - methods: Header, Info, Button, Toggle, Choice, Tab, Close, Update, DrawPanel
-- used by: Core/DebugDraw.cs, Core/Recorder.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/ReplayRunner.cs, Game/GameScene.cs, Game/LauncherScene.cs, ... (19)
+- used by: Core/DebugDraw.cs, Core/Recorder.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Game/GameScene.cs, ... (21)
 
-### Game/DecorRenderer.cs (628 lines)
+### Game/Decals.cs (219 lines)
+- class **Decals**: What a blast leaves on walls, floors and ceilings (F3 Lighting "Decals: soot, chips, cracks", GameSettings.DecalLook): the thin coloured boxes build_city.py lays on the surfaces for soot, pockmarks and cracks (Crumbling's "After" pieces) drawn as soft decals instead: a blotchy stain, a chipped hole, a jagged crack, each multiplied into the lit surface under it, so the light and the wall's own texture show through.
+- enum **Kind**
+- record **struct**
+- methods: Of, Preload, QueueSkirt, Queue, Flush
+- settings: DecalLook, PostInTests, PostProcessing
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, ... (51)
+
+### Game/DecorRenderer.cs (645 lines)
 - class **DecorRenderer**: Draws a level's "decor": scenery with no collision.
 - record **struct**
 - record **struct**: A leaf on a vine: where along it (0-1), which way it points, how big, what green.
 - class **Vine**: A vine's leaves and the strands hanging off it.
 - methods: Draw, DrawTransparent
 - settings: BushSway, FernSway, FogEnd, FogStart, GrassSway, LianaSway
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorThumbnails.cs, Game/CharacterRig.cs, Game/Crumbling.cs, ... (23)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorThumbnails.cs, Game/CharacterRig.cs, Game/Crumbling.cs, ... (30)
 
-### Game/DevTools.cs (78 lines)
+### Game/DevTools.cs (98 lines)
 - class **DevTools**: Developer settings changed from the F3 menu.
 - interface **IStoryDebug**: A story system the F3 menu can show and drive: a line saying where it's at, and buttons that jump its beats (for testing a scene without playing up to it).
 - class **StoryLog**: Timestamped list of story events and subtitles, shown in the F3 menu's Log tab.
 - record **struct**
 - methods: readonly, Entry, Add, Clear
 - settings: ShowDebugOnStart
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ReplayRunner.cs, ... (38)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ReplayRunner.cs, ... (43)
 
 ### Game/Dust.cs (126 lines)
 - class **Dust**: Little puffs of dust that make movement feel physical: kicked up by footsteps when sprinting, a ring when landing (bigger the harder the landing), and a puff of grit where the hands catch a ledge.
 - class **Puff**
 - methods: FixedUpdate, Draw3D
 - settings: PlayerRadius
-- used by: Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/NatureRenderer.cs, Game/RpgAmbush.cs, Game/ShotEffects.cs
+- used by: Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Helicopter.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Haze.cs, Game/LauncherScene.cs, Game/NatureRenderer.cs, Game/PostProcess.cs, Game/RpgAmbush.cs, Game/ShotEffects.cs, Game/Sky.cs
 
-### Game/Enemy.cs (739 lines)
+### Game/Enemy.cs (1372 lines)
 - enum **EnemyState**
+- enum **GuardAlert**: What a placed guard knows about you (only with GameSettings.GuardPerception; otherwise it always knows).
 - class **Enemy**: An enemy crew member.
-- methods: SetBoatPosition, StartBoarding, Remove, TakeDamage, Update, FixedUpdate, Draw3D
-- settings: CharacterRim, EnemyClimbTime, EnemyCorpseTime, EnemyHeight, EnemyJumpTime, EnemyRadius, EnemyShotWindup, EnemySwimDepth, FullSkeleton, Gravity, GroundStickVelocity, KillBurstSparks, KnockbackSpeed, MaxFallSpeed, PlayerHurtboxShrink, RagdollDeathFade, RagdollDeathTone, RagdollFlinchBlend, RagdollFlinchTime, RagdollHitImpulse, Ragdolls, RagdollShotImpulse, StaggerDownFade, StaggerDownTime, StaggerDownTone, ... (30)
-- used by: Core/EventLog.cs, Core/Scene.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.SelfTest.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, ... (20)
+- enum **CoverPhase**
+- methods: SetBoatPosition, StartBoarding, Remove, TakeDamage, Update, Wake, Alert, FixedUpdate, Draw3D
+- settings: CharacterRim, EnemyAlertShareRadius, EnemyClimbTime, EnemyCorpseTime, EnemyCoverHideMax, EnemyCoverHideMin, EnemyCoverPeekTime, EnemyCoverSearch, EnemyDodgeDistance, EnemyHeight, EnemyJumpTime, EnemyMaxShooters, EnemyPeekReaction, EnemyRadius, EnemyRepositionStep, EnemyRepositionTime, EnemySearchTime, EnemyShotWindup, EnemySuppressBurst, EnemySwimDepth, FullSkeleton, Gravity, GroundStickVelocity, GuardBarkCooldown, GuardForgetTime, ... (51)
+- used by: Core/EventLog.cs, Core/Scene.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.SelfTest.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, ... (28)
 
 ### Game/EnemyBoat.cs (235 lines)
 - class **EnemyBoat**: A small enemy speedboat.
@@ -431,7 +474,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: EnemyBoatLeaveTime, EnemyBoatSpeed
 - used by: Editor/PlaySession.cs, Editor/Probe.cs, Game/Enemy.cs, Game/EnemyWaveDirector.cs, Game/RpgAmbush.cs
 
-### Game/EnemyTypes.cs (47 lines)
+### Game/EnemyTypes.cs (81 lines)
 - record **EnemyDefinition**: Everything that makes one kind of enemy different from another.
 - class **EnemyTypes**: The enemy table.
 - methods: EnemyDefinition, Find
@@ -443,7 +486,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: EnemyBannerTime
 - used by: Editor/SelfTest.cs, Game/GameScene.cs
 
-### Game/Foliage.cs (577 lines)
+### Game/Foliage.cs (675 lines)
 - record **FoliageType**: A kind of foliage.
 - class **FoliageTypes**
 - class **FoliageLayer**: Reading and changing a level's foliage.
@@ -452,24 +495,26 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **Plant**
 - class **Batch**
 - record **struct**: Something pushing through the foliage this frame: feet position, horizontal velocity, body radius.
-- methods: FoliageType, Find, Count, Add, RemoveWithin, Crowded, ConvertDecor, SetPusher, SetKind, SetPart, Pusher, Impulse, Shot, Simulate, BendNear, BendOfNearest, Draw
+- methods: FoliageType, Find, Count, Add, RemoveWithin, Crowded, ConvertDecor, Reload, SetPusher, SetKind, SetPart, Pusher, Impulse, Shot, Simulate, BendNear, BendOfNearest, Draw
 - settings: FoliageCellSize, FoliageDampingRatio, FoliageDrag, FoliageFadeFraction, FoliageGustForce, FoliageGustGapMax, FoliageGustGapMin, FoliageGustReach, FoliageGustSpeed, FoliageMaxBend, FoliagePushForce, FoliagePushRadius, FoliageShotKick, FoliageStiffness, LeafFlutter
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, Editor/SelfTest.cs, Game/CharacterRig.cs, Game/DecorRenderer.cs, ... (23)
+- used by: Core/Clock.cs, Core/DebugDraw.cs, Core/EventLog.cs, Core/Input.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Reach.cs, ... (31)
 
-### Game/FullBody.cs (1502 lines)
+### Game/FullBody.cs (1862 lines)
 - class **Model3**
-- methods: readonly, SideStepSpeed, StepPace, StepMade, StepLength, StepTime, Unstep, For, Mark, MarkGrip, Has, ClipLength, HipsAt, ClimbSoFar, ClimbTimeAt, ClimbSway, DrawAt, Draw, DrawClip, DrawPosed, Fists
-- settings: AimMoveSpeed, CharacterRim, ForearmTwistShare, FullSkeleton, ShowRawClip, ShowSkeleton
+- methods: readonly, SideStepSpeed, StepPace, StepMade, StepLength, StepTime, Unstep, For, Mark, MarkGrip, Has, ClipLength, HipsAt, ClimbSoFar, ClimbTimeAt, ClimbSway, DrawAt, Limbs, Draw, DrawClip, DrawPosed, Fists
+- settings: AimMoveSpeed, BlinkGap, CharacterRim, ForearmTwistShare, FullSkeleton, GaitPaceByFoot, ShowRawClip, ShowSkeleton
 
-### Game/GameActions.cs (70 lines)
+### Game/GameActions.cs (79 lines)
 - class **GameActions**: Every input action name, in one place.
 - methods: RegisterDefaultBindings
-- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, Game/PlayerShooting.cs, ... (21)
+- used by: Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Game/DebugMenu.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/Interactables.cs, Game/LauncherScene.cs, Game/LookPoints.cs, Game/Player.cs, ... (23)
 
-### Game/GameAudio.cs (609 lines)
+### Game/GameAudio.cs (902 lines)
 - class **GameAudio**: All the game's sound: files in Content/Sounds (name_0.wav...), else a few made in code.
-- methods: Asked, Update, Unload, VariantCount, Dump, OverrideFiles, Samples
-- used by: Editor/Probe.cs, Game/GameScene.cs, Game/Grenades.cs, Game/ShotEffects.cs, Program.cs, Tests/SoundFileTests.cs
+- enum **MusicMood**
+- methods: ApplyVolume, Asked, Pan, Update, SetPaused, Unload, VariantCount, Dump, OverrideFiles, Samples
+- settings: LowHealthBelow, MasterVolume, MusicCalmAfter, MusicDuckDepth, MusicDuckRelease, MusicFade, MusicFightRange, MusicVolume, PlayerMaxHealth, SfxVolume
+- used by: Editor/Probe.cs, Game/Crumbling.Events.cs, Game/Crumbling.Helicopter.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Hud.cs, Game/Interactables.cs, Game/Level.cs, Game/PlayerShooting.cs, Game/Prefs.cs, Game/ShotEffects.cs, Game/Story.cs, ... (14)
 
 ### Game/GameConfig.cs (63 lines)
 - class **GameConfigData**: The game as a whole: its title, which level it starts on, and the levels in order.
@@ -478,20 +523,25 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: Levels, StartLevel, WindowTitle
 - used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/LauncherScene.cs, Program.cs
 
-### Game/GameScene.cs (1168 lines)
+### Game/GameScene.cs (1503 lines)
 - class **GameScene**: Loads a level file, spawns the player and treasure, draws world + HUD.
-- methods: FromRecording, Load, TestCameraFace, ShotTurn, ShotAt, SetLook, SetAmbience, Update, Draw, FrameCovered, StateHash, Unload
-- settings: AimCameraDistance, AimFov, AimLookSensitivity, AimShoulderOffset, CameraAutoTurnDelay, CameraBodyFadeGone, CameraBodyFadeMost, CameraBodyFadeWhole, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCloseLean, CameraCloseRise, CameraCollisionEaseOut, CameraCollisionInSpeed, CameraCollisionPadding, CameraDistance, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFollowTurn, CameraFov, CameraLookAhead, CameraLookAheadMax, ... (65)
-- used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
+- methods: FromRecording, Load, TestCameraFace, ShotTurn, ShotAt, SetLook, SetAmbience, Update, Draw, LimbsCovered, FrameCovered, StateHash, Unload
+- settings: AimCameraDistance, AimFov, AimFriction, AimLookSensitivity, AimShoulderOffset, CameraAutoTurnDelay, CameraBodyFadeGone, CameraBodyFadeMost, CameraBodyFadeWhole, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraCloseLean, CameraCloseRise, CameraCollisionEaseOut, CameraCollisionInSpeed, CameraCollisionPadding, CameraDistance, CameraDoorAhead, CameraFocusHeight, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowShoulder, CameraFollowTurn, CameraFov, ... (88)
+- used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/Crumbling.Events.cs, ... (35)
 
-### Game/GameScene.Polish.cs (312 lines)
-- class **GameScene**: The game's presentation (Uncharted-style: the picture first, as little HUD as possible): a fade in from black and a chapter title card when a level starts, a film look over the picture (vignette, warm grade, faint grain), cinema bars during conversations, a pause menu on Esc, and a HUD that only shows what matters right now: the crosshair while aiming, ammo while the gun is in use, treasure when one is found, a key-hint row the first time you play.
-- settings: AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
-- used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/DebugMenu.cs, ... (23)
+### Game/GameScene.LensFade.cs (52 lines)
+- class **GameScene**: A guard or Wade standing between the view and the player (a cover fight, walking behind Wade) dissolves where he blocks him, with the shader's own near-view dither (ModelShading.SetBodyFade): the view never moves for a body, only for walls.
+- settings: CameraBodyFadeMost, PlayerHeight
+- used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/Crumbling.Events.cs, ... (35)
 
-### Game/GameSettings.cs (481 lines)
+### Game/GameScene.Polish.cs (508 lines)
+- class **GameScene**: The game's presentation (Uncharted-style: the picture first, as little HUD as possible): a fade in from black and a chapter title card when a level starts, a film look over the picture (vignette, warm grade, faint grain), cinema bars during conversations, a pause menu on Esc, and a HUD that only shows what matters right now: the crosshair while aiming, ammo while the gun is in use (with "+30" in gold when a pickup adds rounds or grenades), treasure when one is found, a key-hint row the first time you play.
+- settings: AmmoGainTime, AmmoHudLinger, CameraFov, CameraSprintFov, ColorWarmth, ControlsHintTime, FilmGrain, FilmLook, HitDirectionTime, HitMarkerTime, KillMarkerTime, LowHealthBelow, PlayerMaxHealth, TitleCardTime, TreasureFoundMessageTime, VignetteStrength
+- used by: Core/Recorder.cs, Editor/EditorScene.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/PlaySession.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Editor/SelfTest.cs, Editor/ShotRunner.cs, Game/Crumbling.Events.cs, ... (35)
+
+### Game/GameSettings.cs (638 lines)
 - class **GameSettings**: Every tunable number in one place.
-- used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (74)
+- used by: Core/Clock.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, Editor/Probe.cs, ... (88)
 
 ### Game/Grenades.cs (94 lines)
 - class **Grenade**: A thrown grenade (the Roblox game's Mk-NDI, Grenades.lua): a lob along the camera, bouncing off the level, a fixed 2.3 s fuse, then a blast that hurts everything shootable within 6 m (falling off with distance squared; the thrower takes half).
@@ -504,24 +554,52 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - methods: RifleHands, PistolHands, Trigger, DrawRifle, DrawPistol
 - used by: Game/Enemy.cs, Game/FullBody.cs, Game/Player.cs, Game/PlayerShooting.cs
 
-### Game/Hud.cs (182 lines)
-- class **Hud**: Shared on-screen story text: one subtitle line at a time (dialogue, warnings) and the "Press E to ..." interaction prompt.
-- methods: Say, SayLines, SayWhenFree, SayIfFree, Lines, LineTime, Split, Clear, Update, DrawSubtitle, DrawPrompt
-- settings: SubtitleTime
+### Game/GunPickup.cs (54 lines)
+- class **GunPickup**: A gun lying in the level, found rather than owned from the start: placing one makes the level start without the last gun of the loadout (the pistol is always carried).
+- methods: Update, Draw3D
+- settings: AmmoPickupRadius
+- used by: Game/PlayerShooting.cs, Game/PointKinds.cs
 
-### Game/HudStyle.cs (229 lines)
+### Game/Haze.cs (147 lines)
+- class **Haze**: Smoke and dust that hang in the air (F3 Lighting "Hanging smoke and dust", GameSettings.SmokeLook): the soft, billowy puff sprite events' dust and smoke are drawn with (Crumbling: instead of the old see-through spheres), and dust specks drifting in the air round the camera indoors (AirMotes).
+- class **AirMotes**: Dust specks hanging in the still air indoors, round the camera: tiny, slow, catching the light as they turn.
+- struct **Mote**
+- methods: Draw, Unload, Update
+- settings: AirMotes, PostInTests, PostProcessing, SmokeLook
+- used by: Game/Ambience.cs, Game/Crumbling.cs, Game/DevTools.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PostProcess.cs, Game/Tunables.cs
+
+### Game/Hud.cs (222 lines)
+- class **Hud**: Shared on-screen story text: one subtitle line at a time (dialogue, warnings) and the "Press E to ..." interaction prompt.
+- methods: Say, OpenNote, CloseNote, DrawNote, SayLines, SayWhenFree, SayIfFree, Lines, LineTime, Split, Clear, Update, DrawSubtitle, DrawPrompt
+- settings: SubtitleBackdrop, Subtitles, SubtitleScale, SubtitleTime
+
+### Game/HudStyle.cs (232 lines)
 - class **HudStyle**: How the game's on-screen text and panels look: a clean sans for the HUD (Segoe UI), an old-book serif for titles (Palatino), soft shadows instead of hard black outlines, and warm off-white instead of pure white.
 - enum **Face**
 - methods: Px, Measure, Text, Centered, Wrap, Fade, Panel, KeyCap, FilmLook, Letterbox
-- used by: Game/EnemyWaveDirector.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/Hud.cs, Game/LauncherScene.cs, Game/LoadingScene.cs, Game/NatureRenderer.cs, Game/Story.cs
+- settings: VignetteStart, VignetteWidth
+- used by: Game/DevTools.cs, Game/EnemyWaveDirector.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/Hud.cs, Game/LauncherScene.cs, Game/LiveReload.cs, Game/LoadingScene.cs, Game/ModelLibrary.cs, Game/NatureRenderer.cs, Game/Story.cs
 
-### Game/Juice.cs (86 lines)
+### Game/Interactables.Carry.cs (229 lines)
+- class **Interactables**: "carry" things: hold E and he walks over to the decor lying where "carryFrom" puts it, picks it up off the floor in both hands (UAL2's Farm_Harvest, as pick_up), carries it (Walk_Carry_Loop, as walk_carry) to the second stand and lowers it into the place the level has it: the end of the pick-up played back down, then up again as made.
+- class **CarryJob**
+- used by: Game/DecorRenderer.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Interactables.cs, Game/Level.cs, Game/LightEngine.cs, Game/Player.cs
+
+### Game/Interactables.cs (241 lines)
+- class **Interactables**: Things in a level you press E at (level things with "use": the prompt's words): - "useSay": a line shown the first time (the photo, the books); - "swing" + "hinge": a door.
+- class **Door**
+- class **Use**
+- methods: IsOn, Update, Draw3D, DrawUi
+- settings: PlayerHeight, PlayerRadius
+- used by: Game/DecorRenderer.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Interactables.Carry.cs, Game/Level.cs, Game/LightEngine.cs, Game/Player.cs
+
+### Game/Juice.cs (182 lines)
 - class **Juice**: Game feel in one place: every hit and every big moment goes through here, so the feedback is the same everywhere and easy to tune.
-- methods: Reset, Update, HitStop, Shake, ShakeOffset, EnemyHit, PlayerHurt, HardLanding, Pickup, Boom, Explosion
-- settings: HitStopHit, HitStopKill, PickupHitStop, ScreenShake, ShakeMaxOffset, ShakeRecovery
-- used by: Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Grenades.cs, Game/Player.cs, Game/RpgAmbush.cs
+- methods: SlowMo, Reset, Update, Kick, HitStop, Shake, ShakeOffset, EnemyHit, PlayerHurt, HardLanding, Pickup, Boom, Explosion, NearMiss, DrawSuppression
+- settings: FovKickHurt, FovKickKill, FovKickRecovery, HitStopGap, HitStopHit, HitStopKill, PickupHitStop, ScreenShake, ShakeMaxOffset, ShakeRecovery, SlowMoScale, SlowMoTime, SuppressRadius, SuppressShake, SuppressTime, SuppressVignette
+- used by: Core/ThirdPersonCamera.cs, Editor/Probe.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Helicopter.cs, Game/Enemy.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/GameSettings.cs, Game/Grenades.cs, Game/Player.cs, ... (16)
 
-### Game/LauncherScene.cs (273 lines)
+### Game/LauncherScene.cs (276 lines)
 - class **LauncherScene**: The launcher: what a plain start of the game opens on (Program.cs).
 - enum **Item**
 - methods: Load, Unload, Update, Draw
@@ -533,7 +611,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: LipClearBelow, LipDepth, LipHeight, LipMinLength, LipSpacing
 - used by: Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/MapTool.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Level.cs, Game/LevelDrawing.cs
 
-### Game/Level.cs (695 lines)
+### Game/Level.cs (727 lines)
 - class **LevelData**: Levels are JSON files: add content by editing data, not code.
 - class **MarkerData**: A named spot and the way it looks: a cutscene camera, where the hero or an NPC stands.
 - class **ThingData**: What every placed thing (boxes and scenery) can have: collision, climbing, which way it faces, and things that happen when the player touches it (a subtitle, a checkpoint, going to another level).
@@ -543,31 +621,37 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **EnemyWaveData**: Enemy boats for an ocean level.
 - class **BoatLaneData**
 - methods: MaterialColor, ToGrid, FromGrid, CellAt, ToBoxes, Dressing, Square, UsesSize, UsesPoints, UsesRadius, Bounds, ModelTurn, CopyAtmosphereFrom, PathFor, Load, Snapshot, FromSnapshot, FromJson, RecordingJson, Clone, ToJson, ProjectLevelFolder, Save, Backup, WriteTo, ToVector3, BuildPhysics, Behaviors
-- settings: EnemyBoardingTime, EnemyBoatInterval, EnemyCrewPerBoat, FirstEnemyBoatDelay, LevelFolder, PropDensity, RescueDelay
-- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (48)
+- settings: EnemyBoardingTime, EnemyBoatInterval, EnemyCrewPerBoat, FirstEnemyBoatDelay, GuardPerception, LevelFolder, PropDensity, RescueDelay
+- used by: Core/Physics.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, ... (55)
 
-### Game/LevelDrawing.cs (170 lines)
+### Game/LevelDrawing.cs (181 lines)
 - class **LevelDrawing**: Draws a level's boxes the way they look in the game (models, rocks, trees, ruins, plain boxes).
 - methods: DrawColliders, DrawCollider
 - settings: LadderRung, RockSink, RockWiden
-- used by: Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Game/Crumbling.cs, Game/GameScene.cs, Game/PhysicsProps.cs, Game/PlayerTraversal.cs
+- used by: Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Game/Crumbling.cs, Game/Crumbling.Rubble.cs, Game/GameScene.cs, Game/Interactables.cs, Game/PhysicsProps.cs, Game/PlayerTraversal.cs
 
-### Game/LightEngine.cs (515 lines)
+### Game/LightEngine.cs (614 lines)
 - class **LightEngine**
 - class **Locs**
+- record **struct**
 - record **struct**
 - class **ShadowMap**: The sun's shadow map: depth seen from the sun over a square round the player.
 - class **Layer**
 - class **GlTexture**
-- methods: Register, Unregister, Configure, CollectLights, IsLight, LightOffset, FlickerAt, RenderShadows, RenderShadowsCached, ResumeOuterTarget, Neutral, BeginFrame, BindTexture, TexParameteri, Invalidate, Render, RenderCached
-- settings: ShadowMapSize, ShadowRange, ShadowRefreshDistance, ShadowRefreshFrames, ShadowSoftness
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/ModelViewer.cs, ... (30)
+- methods: SetGroupOn, AddFlash, Register, Unregister, Configure, CollectLights, IsLight, LightOffset, FlickerAt, RenderShadows, RenderShadowsCached, ResumeOuterTarget, Neutral, BeginFrame, ReloadShaders, BindTexture, TexParameteri, Invalidate, Render, RenderCached
+- settings: NearShadowRange, NearShadowSize, NearShadowSoft, PostInTests, ShadowCascade, ShadowMapSize, ShadowRange, ShadowRefreshDistance, ShadowRefreshFrames, ShadowSoftness
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/GpuTimer.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, ... (40)
 
-### Game/LightingLooks.cs (58 lines)
+### Game/LightingLooks.cs (60 lines)
 - class **LightingLooks**: Per-area lighting, the system the Roblox game used per chapter (Story.Lighting, applied by StoryClient): named looks a level picks with "look": "Desert".
 - record **Look**
 - methods: Look, Apply
-- used by: Core/ThirdPersonCamera.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Templates.cs, Editor/Inspector.cs, Editor/ScenarioRunner.cs, Game/Crumbling.Events.cs, Game/Enemy.cs, Game/GameActions.cs, Game/GameAudio.cs, ... (19)
+- used by: Core/ThirdPersonCamera.cs, Editor/EditorItems.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Templates.cs, Editor/Inspector.cs, Editor/ScenarioRunner.cs, Game/Crumbling.Events.cs, Game/Enemy.cs, Game/GameActions.cs, Game/GameAudio.cs, ... (20)
+
+### Game/LiveReload.cs (173 lines)
+- class **LiveReload**: The live window: play while Claude works, and see each change land in the game you're playing.
+- methods: LaunchUnderWatch, Start, ClearCache, UpdateApplication, Poll, ReloadShaders, Note, DrawNote
+- used by: Editor/ScenarioRunner.cs, Game/GameScene.cs, Game/ShaderCheck.cs, Program.cs
 
 ### Game/LoadingScene.cs (66 lines)
 - class **LoadingScene**: Stand-in for a cutscene: a black screen with a line of text and a spinning loading ring in the bottom-left corner.
@@ -579,52 +663,54 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **LookPoints**: The look button (Uncharted's "look" prompt): near something worth seeing, "Hold F to look" comes up and holding it swings the camera to it.
 - methods: AddBeat, Update, DrawUi
 - settings: PlayerHeight, PlayerRadius, TriggerPadding
-- used by: Game/GameScene.cs
+- used by: Game/GameScene.cs, Game/Interactables.cs
 
-### Game/ModelLibrary.cs (543 lines)
+### Game/ModelLibrary.cs (1289 lines)
 - class **ModelSets**: Which Blender models stand in for which kind of thing.
 - class **ModelLibrary**: Loads .glb models from Content/Models once and keeps them for the whole run (levels share them).
 - record **Entry**: LeafMaterial per raylib material: 0 solid, 1 leaves (lit from either side, glow when the sun is behind them), 2 foliage cards (leaves whose normals were set by hand to round the clump off: kept as they are).
 - class **ModelShading**: The shader every Blender model is drawn with: smooth sunlight and shade from the model's own normals, leaves lit from either side, and the same distance fog as the rest of the level.
-- methods: RockFor, PathFor, Has, Preload, UsedBy, TryGet, Size, Available, DrawFitted, DrawToHeight, DrawToRadius, DrawAtScale, SetSurface, Configure, ApplyLighting, SetCamera, SetWind, SetViewFades, SetBodyFade, SetGlass, SetRim
-- settings: FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, LeafFlutter, SunDirection
-- used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/Inspector.cs, Editor/ModelViewer.cs, Editor/SelfTest.cs, Game/AnimationClips.cs, Game/DecorRenderer.cs, ... (21)
+- methods: RockFor, PathFor, Forget, MaterialNames, Has, Preload, UsedBy, TryGet, Size, Available, DrawFitted, RayHitsFitted, DrawToHeight, DrawToRadius, DrawAtScale, DrawMatrix, PartCount, PartSize, DrawPart, DrawPartInstanced, Use, Release, Reload, SetSurface, Configure, ApplyLighting, SetCamera, SetWind, SetViewFades, SetBodyFade, ... (37)
+- settings: BumpStrength, FaceLook, FloorGrime, FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, Glints, GroundLook, LeafFlutter, LeafLight, ModelBumpStrength, PersonLook, PostInTests, PostProcessing, Puddles, SunDirection, SurfaceWear, WindowRooms
+- used by: Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/Inspector.cs, Editor/ModelViewer.cs, Editor/SelfTest.cs, Game/AnimationClips.cs, Game/Bumps.cs, ... (31)
 
-### Game/NatureRenderer.cs (765 lines)
+### Game/NatureRenderer.cs (774 lines)
 - class **NatureRenderer**: Jungle drawing helpers: mossy boulders, trees with leafy canopies and hanging vines, bushes, ferns, grass and sunbeams.
-- methods: SeedFrom, Ellipsoid, ShadedBox, DrawRuin, DrawWaterfall, DrawRock, DrawTree, DrawBush, DrawFern, DrawGrass, DrawLightShaft, DrawGlowDisc, DrawSoftPatch, DrawLeaf, DrawGroundCover, DrawPebbles, DrawGlyphs, DrawFlow
-- used by: Game/DecorRenderer.cs, Game/Foliage.cs, Game/LedgeLips.cs, Game/LevelDrawing.cs, Game/LightEngine.cs
+- methods: SeedFrom, Ellipsoid, ShadedBox, DrawRuin, DrawWaterfall, ReloadShaders, DrawRock, DrawTree, DrawBush, DrawFern, DrawGrass, DrawLightShaft, DrawGlowDisc, DrawSoftPatch, DrawLeaf, DrawGroundCover, DrawPebbles, DrawGlyphs, DrawFlow
+- used by: Game/Crumbling.Floating.cs, Game/Crumbling.Rubble.cs, Game/Decals.cs, Game/DecorRenderer.cs, Game/Foliage.cs, Game/Interactables.Carry.cs, Game/LedgeLips.cs, Game/LevelDrawing.cs, Game/LightEngine.cs, Game/LiveReload.cs, Game/Posters.cs
 
 ### Game/PhysicsProps.cs (192 lines)
 - class **PhysicsProps**: The level's real physics: its props ("dynamic" boxes: crates, drums, tanks, boulders) and the characters' ragdolls (Game/Ragdoll.cs), all in one rigid-body world (Core/RigidBodies.cs) stepped here at the fixed rate, so a falling body tumbles over a crate and a crate lands on a body.
 - methods: AddRagdoll, RemoveRagdoll, FixedUpdate, Shot, Draw3D, Draw, Hash
 - settings: Gravity, KillPlaneY, PlayerHeight, PlayerRadius, PropBounce, PropDensity, PropFriction, PushForce, PushSpeed, ShotImpulse
-- used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
+- used by: Game/Enemy.cs, Game/GameScene.cs, Game/GameSettings.cs, Game/Player.cs, Game/PlayerShooting.cs, Tests/PushTests.cs
 
-### Game/Player.cs (1084 lines)
+### Game/Player.cs (1390 lines)
 - enum **PlayerState**
 - class **Player**: Third-person character: run, jump, auto-grab ledges, shimmy, climb up, hop to the ledge above, and drop.
-- methods: TakeDamage, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, Draw3D, GunPose, DrawnGun
-- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, CharacterRim, ClimbUpClipStart, ClimbUpInset, CoyoteTime, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallGravityMultiplier, FullSkeleton, GrabSnapTime, Gravity, GroundAcceleration, GroundDeceleration, GroundStickVelocity, HangHandHeight, ... (74)
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (48)
+- methods: TakeDamage, DropBelow, Doom, NoGrab, FaceDirection, MuzzlePosition, RenderPosition, TeleportTo, Heal, Respawn, Update, FixedUpdate, FallBack, ClipLength, ClipHips, Draw3D, GunPose, DrawnGun
+- settings: AccelerationFalloff, AimMoveSpeed, AimTurnSharpness, AirAcceleration, AirControl, AirDrag, ApexBand, ApexFloat, BloodDelay, BloodGrowTime, BloodRadius, CharacterRim, ClimbUpClipStart, ClimbUpInset, CornerNudge, CoyoteTime, CrouchSpeed, DamageFlashTime, EdgeBrake, FallBackCanKill, FallBackDamage, FallBackFreeze, FallDeathHitStop, FallDeathImpact, FallDeathLinger, ... (94)
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (52)
 
-### Game/PlayerClimbBody.cs (276 lines)
+### Game/PlayerClimbBody.cs (277 lines)
 - class **Player**: The climbing states drawn with the climbing mocap, as made (FullBody.DrawAt; the clips' numbers are the body's _climb.json): hanging (ledge_hang), shimmying (ledge_shimmy_right / _left, moved by the clip's own pace and phased by the ground the hands have covered, so a planted hand stays put), the pull-up (ledge_climb_up, the body moved by the clip's hips), ladders (ladder_climb, phased by height so the feet land on the rungs) and pipes (pipe_climb).
 - settings: CharacterRim, ClimbUpClipEnd, ClimbUpClipStart, ClimbUpTime, Gravity, HangHandHeight, PoleGap, RopeSwingClipFrom, WallClimbRate, WallClimbStretch
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (48)
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (52)
 
-### Game/PlayerCover.cs (166 lines)
+### Game/PlayerCover.cs (188 lines)
 - class **Player**: Cover, ported from the Roblox game's CoverController: walk up to something waist- to chest-high and press C.
 - methods: DrawUi
-- settings: AimTurnSharpness, CoverExitHold, CoverMaxTop, CoverMinTop, CoverReach, CoverSlideSpeed, CoverStandOff, TurnSharpness
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (48)
+- settings: AimTurnSharpness, ClamberHeight, CoverExitHold, CoverMaxTop, CoverMinTop, CoverReach, CoverSlideSpeed, CoverStandOff, TurnSharpness, VaultReach
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Fingerprint.cs, Editor/FlowBot.cs, Editor/FuzzRunner.cs, Editor/GymSession.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/PlaySession.cs, ... (52)
 
-### Game/PlayerShooting.cs (290 lines)
+### Game/PlayerShooting.cs (444 lines)
 - class **PlayerShooting**: Aiming, firing, reloading and weapon switching for the player.
 - class **WeaponSlot**
-- methods: Update, AddAmmo, Draw3D
-- settings: AimBlendSharpness, AimRecoilMultiplier, GunVisibleAfterShot, HitMarkerTime, PlayerHeight, ShotForgiveness, WeaponSwitchDelay
-- used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs
+- record **Kit**: The guns, rounds and grenades at a checkpoint: a restart there gives them back (StoryState.KitFor), so a found rifle isn't lost to a death.
+- enum **HitKind**: What a shot that landed did (PlayerShooting.LastHit).
+- methods: Update, HoldBackGun, Owns, Kit, Snapshot, Restore, GiveGun, Refill, AddAmmo, Draw3D
+- settings: AimBlendSharpness, AimBlockedMargin, AimRecoilMultiplier, AimSwayFullSpeed, AimSwaySettleTime, AimSwayStill, GunVisibleAfterShot, HitMarkerTime, KillMarkerTime, MoveSpreadDegrees, PlayerHeight, ShotForgiveness, WalkSpeed, WeaponSwitchDelay
+- used by: Editor/SelfTest.cs, Game/AmmoPickup.cs, Game/Enemy.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/Grenades.cs, Game/GunPickup.cs, Game/Player.cs, Game/PointKinds.cs, Game/ShotEffects.cs, Game/Story.cs
 
 ### Game/PlayerTraversal.cs (1054 lines)
 - class **ClimbFeature**: A thing to climb or swing on that isn't a ledge: drainpipes and ladders (climb up and down, jump off), swing bars and hanging ropes (swing, jump off at the right moment).
@@ -633,22 +719,22 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - record **struct**
 - methods: From, ShakeOff
 - settings: AutoLeapTime, ChainDelay, ClimbHoldTime, CornerLeapReach, CornerLeapView, CornerProbe, CornerTime, EjectAnticipation, EjectCarryTime, EjectOut, EjectReach, EjectUp, FastClimb, FastShimmy, GrabSnapTime, Gravity, HangHandHeight, JumpUpMin, JumpUpReach, LadderAnkleOverRung, LadderClimbSpeed, LeapAimCone, LeapAimWeight, LeapAnticipation, LeapDownMin, ... (78)
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, ... (64)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Foliage.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, ... (72)
 
-### Game/PlayerVault.cs (280 lines)
+### Game/PlayerVault.cs (340 lines)
 - class **Player**: Vaulting and clambering on foot (the Roblox game's Vault.lua): something low ahead is gone over in one move instead of stopping dead at it.
 - record **struct**
 - struct **Key**
-- settings: AutoClamberHeight, AutoMinPush, AutoPushTime, AutoReachRun, AutoReachWalk, AutoRunSpeed, ClamberHeight, ClamberMinDepth, ClamberStandIn, ClamberTimeHigh, ClamberTimeLow, CoyoteTime, GroundStickVelocity, StepHeight, VaultClear, VaultFaceDot, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDepth, VaultMaxDrop, VaultMaxSpeed, VaultMinSpeed, VaultReach, VaultReachPerSpeed
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, ... (61)
+- settings: ClamberHeight, ClamberMinDepth, ClamberRunSpeed, ClamberStandIn, ClamberTimeHigh, ClamberTimeLow, CoyoteTime, GroundStickVelocity, StepHeight, VaultClear, VaultFaceDot, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDepth, VaultMaxDrop, VaultMaxSpeed, VaultMinSpeed, VaultReach, VaultReachPerSpeed
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, ... (69)
 
-### Game/PointKinds.cs (63 lines)
+### Game/PointKinds.cs (67 lines)
 - record **PointSpawn**: What a point thing gets when the game spawns it.
 - record **PointKind**: One kind of thing placed at a single point in a level (treasure, hidden treasure, ammo): everything the editor, the map tools, the flow bot and the game need to know about it, in one row.
 - class **PointKinds**: The point-thing table.
 - methods: PointSpawn, PointKind, List, Find
 - settings: AmmoPickupAmount
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/MapTool.cs, Game/GameScene.cs, Tests/PointKindsTests.cs
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.View.cs, Editor/FlowBot.cs, Editor/MapTool.cs, Game/Enemy.cs, Game/GameScene.cs, Tests/PointKindsTests.cs
 
 ### Game/PoseSheetScene.cs (135 lines)
 - class **PoseSheetScene**: "--poses folder": every pose the character body can do, side by side, lit like the game.
@@ -656,18 +742,32 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: EnemyHeight, MuzzleForward, MuzzleHeight, MuzzleRight, PlayerHeight, RunSpeed, ShimmySpeed, WalkSpeed
 - used by: Editor/ShotRunner.cs, Program.cs
 
-### Game/PostProcess.cs (501 lines)
+### Game/Posters.cs (314 lines)
+- class **Posters**: Old posters and spray-painted tags on walls (decor shapes "poster" and "graffiti"; shown with the decals, F3 Lighting "Decals: soot, chips, cracks", GameSettings.DecalLook).
+- class **Canvas**
+- methods: IsGraffiti, DrawPoster, DrawGraffiti, Unload, Put, Rect, Disc, Line, Pixels
+- settings: DecalLook
+- used by: Game/DecorRenderer.cs
+
+### Game/PostProcess.cs (875 lines)
 - class **PostProcess**: The frame after the world is drawn (part of the lighting engine).
 - class **Pass**
-- methods: Loc, Set, Tex, Tex4, Unload, Begin, Resume, End
-- settings: AgxGain, AgxPower, AgxSaturation, AoRadius, BloomMix, ToneMapper
-- used by: Editor/EditorScene.View.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/GameSettings.cs, Game/Level.cs, Game/LightEngine.cs
+- record **struct**: Last frame's world and the camera it was seen from (null when reflections are off).
+- methods: Loc, Set, Tex, TexAt, Tex4, Unload, Begin, KeptFrame, Resume, End
+- settings: AgxGain, AgxPower, AgxSaturation, AoRadius, BloomMix, DofStrength, GradeCurve, GradeStrength, GradeTemperature, GradeVibrance, HazeDensity, HazeHeight, HazeShaftDust, HeatShimmer, LensDirt, LightShafts, PostInTests, PostProcessing, Reflections, RoomShade, RoomShadeRadius, ShaftBlastDust, ShaftDust, ShaftReach, Sharpen, ... (28)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.View.cs, Game/CharacterRig.cs, Game/Crumbling.cs, Game/Crumbling.Rubble.cs, ... (29)
+
+### Game/Prefs.cs (104 lines)
+- class **Prefs**: The player's own options (the pause menu's Options page), kept apart from the story save in Saves/prefs.json (tip: "Keybindings? A separate settings file").
+- methods: readonly, Step, Show, Text, Save, Load, Apply
+- settings: AimLookSensitivity, CameraFov, FilmGrain, HurtFlash, InvertLookY, MasterVolume, MouseSensitivity, MusicVolume, ScreenShake, SfxVolume, SubtitleBackdrop, Subtitles, SubtitleScale, SuppressVignette, VignetteStrength
+- used by: Game/GameScene.Polish.cs, Game/GameSettings.cs, Program.cs, Tests/PrefsTests.cs
 
 ### Game/Ragdoll.cs (334 lines)
 - class **Ragdoll**: A character's body as real physics: eleven rigid parts (pelvis, torso, head, upper and lower arms and legs) joined at the hips, knees, shoulders, elbows, neck and waist, built from the rig's pose at that moment so it carries on from exactly where the animation was.
 - enum **Part**
 - methods: Drive, Relax, Pin, Unpin, Brace, SavePrevious, Remove, Hit, Pose, Hash
-- used by: Editor/EditorItems.cs, Editor/EditorScene.Panels.cs, Game/AnimationClips.cs, Game/Enemy.cs, Game/GameSettings.cs, Game/GunModels.cs, Game/PhysicsProps.cs
+- used by: Editor/EditorItems.cs, Editor/EditorScene.Panels.cs, Game/AnimationClips.cs, Game/Enemy.cs, Game/GameSettings.cs, Game/GunModels.cs, Game/PhysicsProps.cs, Game/Player.cs
 
 ### Game/RescuePlane.cs (248 lines)
 - class **RescuePlane**: The pilot's seaplane.
@@ -683,9 +783,20 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - struct **Puff**
 - methods: StartNow, Update, Draw3D
 - settings: PlayerHeight, RocketSpeed
-- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Inspector.cs, Editor/SelfTest.cs, Game/Dust.cs, Game/GameScene.cs, Game/Level.cs, Game/ShotEffects.cs, Tests/LevelTests.cs
+- used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.SelfTest.cs, Editor/EditorScene.View.cs, Editor/Inspector.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Helicopter.cs, Game/Dust.cs, Game/GameScene.cs, ... (16)
 
-### Game/ShotEffects.cs (523 lines)
+### Game/RubblePool.cs (174 lines)
+- class **RubblePool**: Broken pieces that look broken: a pool of generated variants (Art/build_rubble.py: jagged concrete chunks, plaster flakes, chipped bricks, wood splinters, bent rebar, dust heaps), each drawn tinted by the colour of what it broke off, with the city's bump maps and wear (their vertex alpha carries the material).
+- enum **Kind**
+- methods: RestHeight, Parse, Draw, DrawFitted, Reload, Flush
+- used by: Core/EventLog.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.Shots.cs, Editor/EditorScene.Templates.cs, ... (38)
+
+### Game/ShaderCheck.cs (67 lines)
+- class **ShaderCheck**: Every shader is loaded through here, so a GLSL mistake is loud.
+- methods: Load
+- used by: Editor/ScenarioRunner.cs, Game/Foliage.cs, Game/LightEngine.cs, Game/LiveReload.cs, Game/ModelLibrary.cs, Game/NatureRenderer.cs, Game/PostProcess.cs, Game/RubblePool.cs, Game/Sky.cs, Game/Water.cs, Game/WorldLighting.cs
+
+### Game/ShotEffects.cs (560 lines)
 - interface **IDamageable**: Anything that can be shot.
 - record **GunFx**: How one gun's shot looks (the Roblox game's Weapons/FX.lua profiles, studs turned into meters): the muzzle flash's end-on star and side-on flame, the AK's brake venting up and right, the smoke puff, the tracer streak and the brass.
 - class **ShotEffects**: Everything a gunshot and a grenade leave in the air and on the walls, purely visual (Clock.Cosmetic dice only): muzzle flashes, smoke that builds up as the barrel heats, tracer streaks flying to the hit, brass that bounces on the ground, impacts by what was hit (Surfaces + the box's style: characters, soft ground, metal, wood, stone), bullet holes that stay 25 s, and explosions.
@@ -694,37 +805,38 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - struct **Flash**
 - struct **Puff**
 - struct **Bit**
-- methods: GunFx, FaceNormal, Bounce, Burst, Shot, Fire, MaterialOf, Explosion, Update, Draw3D
-- settings: Gravity
-- used by: Game/CharacterRig.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyWaveDirector.cs, Game/Foliage.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/PlayerShooting.cs, Game/RpgAmbush.cs, Game/Water.cs, Game/Weapons.cs
+- methods: GunFx, FaceNormal, Bounce, Burst, Shot, Fire, CeilingDust, MaterialOf, Explosion, Update, Draw3D
+- settings: BloodSpray, Gravity, MuzzleLight, MuzzleLightTime
+- used by: Game/CharacterRig.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Helicopter.cs, Game/Dust.cs, Game/Enemy.cs, Game/EnemyWaveDirector.cs, Game/Foliage.cs, Game/GameAudio.cs, Game/GameScene.cs, Game/Grenades.cs, Game/Haze.cs, ... (19)
 
 ### Game/SkinnedBody.cs (169 lines)
 - methods: Get, PrepareMaterials, BindFrames, Draw, FrameToFrame
 - settings: CharacterRim
 
-### Game/Sky.cs (98 lines)
+### Game/Sky.cs (182 lines)
 - class **Sky**: The sky behind everything: colour by how high you look (not by screen position, so looking up and down is right), a sun disc and glow where the level's sun is, and drifting clouds on a high layer, lit from the sun's side.
 - methods: Draw, Unload
+- settings: PostInTests, PostProcessing, SkyDetail, Skyline
 
-### Game/Story.cs (623 lines)
+### Game/Story.cs (991 lines)
 - class **StoryData**
 - class **CastData**
 - class **ChapterData**
+- class **ObjectiveData**
 - class **ShotData**
 - class **LineData**
 - class **HintData**
 - class **Story**
-- class **StorySave**: The save (the Roblox game's DataStore entry, same fields): chapter, furthest checkpoint, unlocked, done, found.
-- methods: Chapter, ForLevel, Say, StoryBegin, ToString, Parse, CheckpointFor, SetCheckpoint, ClearCheckpoint, Write, Reload, StartChapter, Continue, FinishChapter, OnZone, Play, FixedUpdate, Update, DrawUi
+- methods: Chapter, ForLevel, Say, StoryBegin, ToString, Parse, CheckpointFor, CheckpointYawFor, SetCheckpoint, ClearCheckpoint, KitFor, SetKit, ObjectiveFor, SetObjective, HasFlag, Cleared, SetFlag, Write, Reload, StartChapter, Continue, FinishChapter, OnZone, Play, FixedUpdate, Update, DrawUi
 - settings: PlayerHeight, PlayerRadius
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, ... (33)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Reach.cs, Editor/EditorScene.SelfTest.cs, ... (47)
 
-### Game/StoryTriggers.cs (118 lines)
+### Game/StoryTriggers.cs (141 lines)
 - class **StoryTriggers**: Makes things in the level do what their properties say when the player touches them (or walks into them, for things that aren't solid): show a subtitle, save a checkpoint, go to another level, kill (a chasm), start a scripted event (Crumbling.StartEvent).
 - class **Zone**
 - methods: Update, MarkDone
-- settings: PlayerHeight, PlayerRadius, TriggerPadding
-- used by: Editor/EditorScene.SelfTest.cs, Editor/MapTool.cs, Editor/SelfTest.cs, Game/GameScene.cs, Game/Level.cs, Game/Story.cs
+- settings: FallDeathHeight, FallDeathSpeed, PlayerHeight, PlayerRadius, TriggerPadding
+- used by: Editor/EditorScene.SelfTest.cs, Editor/MapTool.cs, Editor/SelfTest.cs, Game/CameraZones.cs, Game/Enemy.cs, Game/GameScene.cs, Game/Level.cs, Game/Player.cs, Game/Story.cs
 
 ### Game/Surfaces.cs (365 lines)
 - enum **Surface**: What something is made of.
@@ -734,13 +846,13 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **SurfaceUniforms**: One shader's "which surface am I drawing" uniforms, only re-sent when they change.
 - methods: Parse, Scale, Mean, BeginLoad, Preload, Bind, SetupShader, SetAtmosphere, Set
 - settings: SurfaceBumpStrength, SurfaceDetailStrength
-- used by: Core/DebugDraw.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, ... (34)
+- used by: Core/DebugDraw.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.Templates.cs, Editor/EditorScene.View.cs, Editor/EditorThumbnails.cs, Editor/EditorUi.cs, Editor/FlowBot.cs, Editor/Inspector.cs, Editor/MapTool.cs, Editor/ModelViewer.cs, ... (38)
 
 ### Game/TerrainRenderer.cs (212 lines)
 - class **TerrainRenderer**: Shows a drawn map (TileMapData) as natural ground instead of boxes: a fine mesh where flat parts get gentle bumps and color variation, raised areas end in rough rock cliffs (wobbly outlines, rock texture on anything steep), and the outside edge slopes away like a shore.
 - class **Group**
 - methods: Draw, Noise
-- used by: Core/RigidBodies.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/Inspector.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/GameScene.cs, Game/Level.cs, ... (14)
+- used by: Core/RigidBodies.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Panels.cs, Editor/Inspector.cs, Editor/SelfTest.cs, Game/Crumbling.cs, Game/Crumbling.Events.cs, Game/Crumbling.Floating.cs, Game/Crumbling.Rubble.cs, ... (21)
 
 ### Game/Treasure.cs (44 lines)
 - class **Treasure**: A floating collectible.
@@ -748,48 +860,48 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - settings: TreasurePickupRadius
 - used by: Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.Panels.cs, Editor/EditorScene.View.cs, Editor/PlaySession.cs, Editor/Probe.cs, Game/GameScene.cs, Game/Juice.cs, Game/PointKinds.cs
 
-### Game/TreasureGlint.cs (109 lines)
+### Game/TreasureGlint.cs (111 lines)
 - class **TreasureGlint**: A hidden collectible: a tiny golden glow on the ground, like the sparkle that gives away loot in Uncharted.
 - methods: Update, Draw3D, DrawUi
 - settings: GlintInteractRadius, GlintRayCount, GlintRayLength, GlintRayWidth, GlintSpinSpeed
 - used by: Editor/CodeMap.cs, Editor/PlaySession.cs, Game/PointKinds.cs
 
-### Game/Tunables.cs (77 lines)
+### Game/Tunables.cs (81 lines)
 - class **Tunables**: Every number and switch in GameSettings, changeable while the game runs, by name: "set JumpVelocity 8.2" in a scenario, or "--set JumpVelocity=8.2" on the command line (any run: play, scenario, fuzz, self-test).
 - methods: Has, Get, Set, SetPair, Changed, Reset, Format
 - settings: cs
-- used by: Core/ThirdPersonCamera.cs, Editor/MapTool.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Game/GameScene.cs, Program.cs, Tests/TunablesTests.cs
+- used by: Core/ThirdPersonCamera.cs, Editor/MapTool.cs, Editor/Probe.cs, Editor/ReplayRunner.cs, Editor/ScenarioRunner.cs, Game/GameScene.cs, Game/Prefs.cs, Program.cs, Tests/PrefsTests.cs, Tests/TunablesTests.cs
 
-### Game/WadeNpc.cs (120 lines)
+### Game/WadeNpc.cs (127 lines)
 - class **WadeNpc**: Wade, Rook's older partner, in the prologue (the Roblox game's PrologueWade).
-- methods: For, FixedUpdate, Draw3D
+- methods: For, FixedUpdate, Draw3D, DrawShadow
 - settings: CharacterRim
-- used by: Game/GameAudio.cs, Game/Story.cs
+- used by: Game/GameAudio.cs, Game/GameScene.cs, Game/GameScene.LensFade.cs, Game/Story.cs
 
 ### Game/Water.cs (225 lines)
 - class **Water**: Animated ocean.
 - record **struct**: One sine wave of the ocean surface.
 - methods: SetLevel, SetLook, HeightAt, Update, Draw3D, Unload
 - settings: FogEnd, FogStart, SunDirection, WaterFarSize, WaterNearResolution, WaterNearSize, WaveHeightScale
-- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Reach.cs, ... (28)
+- used by: Core/DebugDraw.cs, Core/EventLog.cs, Core/Physics.cs, Core/Profiler.cs, Core/RigidBodies.cs, Editor/CodeMap.cs, Editor/EditorItems.cs, Editor/EditorPalette.cs, Editor/EditorScene.cs, Editor/EditorScene.Dialogs.cs, Editor/EditorScene.Map.cs, Editor/EditorScene.Reach.cs, ... (32)
 
-### Game/Weapons.cs (69 lines)
+### Game/Weapons.cs (84 lines)
 - record **WeaponDefinition**: Everything that makes one gun different from another.
 - class **Weapons**: The weapon table.
 - methods: WeaponDefinition
 - settings: lua
-- used by: Game/GameAudio.cs, Game/GameScene.Polish.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Game/ShotEffects.cs
+- used by: Game/GameAudio.cs, Game/GameScene.cs, Game/GameScene.Polish.cs, Game/GameSettings.cs, Game/PlayerShooting.cs, Game/ShotEffects.cs
 
-### Game/WorldLighting.cs (163 lines)
+### Game/WorldLighting.cs (184 lines)
 - class **WorldLighting**: Sunlight, shade and distance fog for a level's solid geometry (everything drawn between Begin and End).
-- class **Culling**: Skip drawing things that are behind the camera or lost in the fog.
+- class **Culling**: Skip drawing things that are behind the camera, off the sides of the picture or lost in the fog.
 - methods: Begin, SetSurface, End, Unload, InView
 - settings: SunDirection
-- used by: Editor/EditorScene.cs, Editor/EditorThumbnails.cs, Editor/ModelViewer.cs, Game/Ambience.cs, Game/Crumbling.cs, Game/DecorRenderer.cs, Game/Foliage.cs, Game/GameScene.cs, Game/LevelDrawing.cs, Game/LightEngine.cs, Game/PhysicsProps.cs, Game/PoseSheetScene.cs, ... (14)
+- used by: Editor/EditorScene.cs, Editor/EditorThumbnails.cs, Editor/ModelViewer.cs, Game/Ambience.cs, Game/Crumbling.cs, Game/Crumbling.Rubble.cs, Game/DecorRenderer.cs, Game/Foliage.cs, Game/GameScene.cs, Game/Interactables.Carry.cs, Game/Interactables.cs, Game/LevelDrawing.cs, ... (19)
 
 ## (root)
 
-### Program.cs (181 lines)
+### Program.cs (194 lines)
 - settings: FixedTimestep, Msaa, TargetFps, VSync, WindowHeight, WindowWidth
 
 ## Tests
@@ -829,9 +941,9 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **MapToolTests**
 - methods: The_map_counts_standing_on_the_rim_of_a_box, A_rim_with_no_room_for_the_body_is_not_a_place_to_stand, A_ladder_takes_the_map_to_the_top_of_what_it_climbs, A_hold_flush_with_a_top_makes_that_top_grabbable, A_chain_of_holds_takes_the_map_to_the_top
 
-### Tests/PhysicsGridTests.cs (76 lines)
+### Tests/PhysicsGridTests.cs (132 lines)
 - class **PhysicsGridTests**: PhysicsWorld's grid (static colliders filed in 4 m columns) answers exactly like checking every collider.
-- methods: Rays_boxes_and_moves_match_the_plain_loop, Taking_a_collider_out_takes_it_out_of_the_grid
+- methods: Rays_boxes_and_moves_match_the_plain_loop, Taking_a_collider_out_takes_it_out_of_the_grid, Of_two_equally_near_the_one_added_first_is_hit, The_grid_stays_right_as_colliders_come_and_go
 
 ### Tests/PhysicsTests.cs (65 lines)
 - class **PhysicsTests**
@@ -846,6 +958,11 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 ### Tests/PointKindsTests.cs (34 lines)
 - class **PointKindsTests**: Every row of the pickup table (Game/PointKinds.cs) is wired in: a list on the level, an editor Kind, and the editor can add, find, move, copy and delete one.
 - methods: Kinds, Every_pickup_kind_works_in_the_editor
+
+### Tests/PrefsTests.cs (33 lines)
+- class **PrefsTests**
+- methods: Saved_options_come_back_clamped_and_unknown_names_are_skipped
+- settings: CameraFov, InvertLookY, MouseSensitivity, Subtitles, SubtitleScale
 
 ### Tests/PushTests.cs (74 lines)
 - class **PushTests**: The player walking into a physics prop (Game/PhysicsProps.cs) shoves it along, at any jog speed.
@@ -880,7 +997,7 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - class **SoundFileTests**
 - methods: Sound_files_replace_a_sound_in_variant_order_and_dont_catch_similar_names, Every_gun_has_one_firing_sound, Every_sound_file_is_credited, Wav_samples_read_back_and_stereo_averages_to_mono, Recut_sounds_are_level_matched_and_under_the_gunfire, Every_sound_file_loads_and_is_real_audio
 
-### Tests/StorySaveTests.cs (48 lines)
+### Tests/StorySaveTests.cs (50 lines)
 - class **StorySaveTests**: The story's save file on disk (background runs use memory, so only this proves the file works).
 - methods: The_save_file_is_written_read_back_and_a_broken_one_is_never_overwritten
 
@@ -900,28 +1017,30 @@ For how a kind of thing is wired in everywhere: `dotnet run -- --wiring <Name>`.
 - **Levels**: KillPlaneY, OverboardDepth
 - **Ocean & atmosphere**: WaveHeightScale, WaterNearSize, WaterNearResolution, WaterFarSize, FogStart, FogEnd, SurfaceDetailStrength, SurfaceBumpStrength
 - **Rocks**: RockSink, RockWiden, GrassSway, FernSway, BushSway, LeafFlutter, LianaSway
-- **Lighting engine (LightEngine.cs, PostProcess.cs)**: ShadowMapSize, ShadowRange, ShadowSoftness, ShadowCache, ShadowRefreshDistance, ShadowRefreshFrames, AoRadius, BloomMix, ToneMapper, AgxGain, AgxPower, AgxSaturation, PostProcessing, CharacterRim
+- **Lighting engine (LightEngine.cs, PostProcess.cs)**: ShadowMapSize, ShadowRange, ShadowSoftness, ShadowCache, ShadowRefreshDistance, ShadowRefreshFrames, ShadowCascade, NearShadowRange, NearShadowSize, LightShafts, ShaftDust, ShaftBlastDust, ShaftReach, DustHaze, WindowRooms, Glints, Puddles, StreetDust, Skyline, LensDirt, HeatShimmer, FloorGrime, HazeDensity, HazeHeight, HazeRise, HazeShaftDust, Reflections, NearShadowSoft, AoRadius, BloomMix, ToneMapper, AgxGain, AgxPower, AgxSaturation, PostProcessing, CinematicPost, PostInTests, GradeStrength, GradeTemperature, GradeVibrance, GradeCurve, Sharpen, DofStrength, CinematicWarmth, CinematicVignette, BumpStrength, ModelBumpStrength, SurfaceWear, CharacterRim, SkyDetail, LeafLight, RoomShade, RoomShadeRadius, GroundLook, PersonLook, FaceLook, BlinkGap, SmokeLook, SmokeLinger, AirMotes, DecalLook
 - **Foliage (painted bushes, ferns, grass: see Foliage.cs)**: FoliageCellSize, FoliagePushRadius, FoliageFadeFraction, FoliageNearFadeGone, FoliageNearFadeWhole, FoliageSeeThroughRadius, FoliageStiffness, FoliageDampingRatio, FoliageMaxBend, FoliagePushForce, FoliageDrag, FoliageShotKick, FoliageGustForce, FoliageGustSpeed, FoliageGustReach, FoliageGustGapMin, FoliageGustGapMax
 - **Ambience (levels with "ambience": "jungle" or "sea")**: AmbienceRadius, AmbienceLeaves, AmbienceButterflies, AmbienceWisps, AmbienceWispAlpha, AmbienceMotes, AmbienceFireflies, AmbienceFireflyHeight, AmbienceFireflySize, AmbienceFirstFlock, AmbienceFlockGapMin, AmbienceFlockGapMax, AmbienceBirdSpeed, AmbienceGulls
 - **Player body**: PlayerRadius, PlayerHeight
-- **Movement**: WalkSpeed, SlowWalkSpeed, TapDistance, TapTime, RunSpeed, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, TurnRate, PivotAngle, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, StepHeight
-- **Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter)**: AutoClamberHeight, ClamberHeight, VaultMaxDepth, ClamberMinDepth, VaultFaceDot, VaultReach, VaultReachPerSpeed, AutoReachWalk, AutoReachRun, AutoRunSpeed, AutoPushTime, AutoMinPush, VaultMinSpeed, VaultMaxSpeed, VaultClear, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDrop, ClamberTimeLow, ClamberTimeHigh, ClamberStandIn, LandingSoftSpeed, LandingHardSpeed, LandingMinTime, LandingMaxTime, LandingSpeedFactor, TurnSharpness, LeanAmount, JumpVelocity, JumpGravity, JumpCarry, Gravity, MaxFallSpeed, GroundStickVelocity, CoyoteTime, ApexFloat, ApexBand, LedgeAssist, LedgeAssistRange, RollSpeed, JumpBufferTime
-- **Climbing (ledges)**: LedgeGrabMinHeight, LedgeGrabMaxHeight, LedgeGrabReach, LedgeGrabMaxUpwardSpeed, HangHandHeight, PoleHandHeight, SwingHandHeight, LedgeEdgeMargin, ShimmySpeed, ShimmyAcceleration, ShimmyStepTolerance, StickThreshold, GrabSnapTime, ClimbUpTime, ClimbUpClipStart, ClimbUpClipEnd, ClimbHoldTime, ClimbUpInset, LedgeRegrabCooldown, RegrabDelay, LedgeDropPush, LedgeHopRegrabDelay, LedgeLostRegrabDelay, SameLedgeBlock, ShakeOffPush, ShakeOffRegrab, CornerProbe, CornerTime
+- **Movement**: WalkSpeed, SlowWalkSpeed, CrouchSpeed, TapDistance, TapTime, RunSpeed, GaitPaceByFoot, GroundAcceleration, AccelerationFalloff, GroundDeceleration, EdgeBrake, AirAcceleration, TurnSpeedSlow, TurnSpeedFast, TurnRate, PivotAngle, PivotExitSpeed, PivotDeceleration, AirControl, AirDrag, RunJumpBoost, FallGravityMultiplier, JumpCutGravity, StepHeight, WallSlide, CornerNudge, IndoorWalkSpeed, IndoorRunSpeed, IndoorCeiling, IndoorProbe, IndoorEase
+- **Vaulting (Game/PlayerVault.cs; the Roblox game's ClimbConfig, 2.8 studs per meter)**: ClamberHeight, VaultMaxDepth, ClamberMinDepth, VaultFaceDot, VaultReach, VaultReachPerSpeed, ClamberRunSpeed, VaultMinSpeed, VaultMaxSpeed, VaultClear, VaultGravity, VaultLandOut, VaultLandOutPerSpeed, VaultMaxDrop, ClamberTimeLow, ClamberTimeHigh, ClamberStandIn, LandingSoftSpeed, LandingHardSpeed, LandingMinTime, LandingMaxTime, LandingSpeedFactor, TurnSharpness, LeanAmount, JumpVelocity, JumpGravity, JumpCarry, Gravity, MaxFallSpeed, GroundStickVelocity, CoyoteTime, ApexFloat, ApexBand, LedgeAssist, LedgeAssistRange, RollSpeed, JumpBufferTime
+- **Climbing (ledges)**: LedgeGrabMinHeight, LedgeGrabMaxHeight, LedgeGrabReach, LedgeGrabMaxUpwardSpeed, HangHandHeight, PoleHandHeight, SwingHandHeight, LedgeEdgeMargin, ShimmySpeed, ShimmyAcceleration, ShimmyStepTolerance, StickThreshold, GrabSnapTime, ClimbUpTime, ClimbUpClipStart, ClimbUpClipEnd, ClimbHoldTime, ClimbUpInset, LowerToHangReach, LedgeRegrabCooldown, RegrabDelay, LedgeDropPush, LedgeHopRegrabDelay, LedgeLostRegrabDelay, SameLedgeBlock, ShakeOffPush, ShakeOffRegrab, CornerProbe, CornerTime
 - **Climbing: steps and leaps between holds (Game/PlayerTraversal.cs; ClimbConfig)**: StepMin, StepMax, StepTime, StepDownTime, StepSideMin, StepSideMax, StepSideRise, StepSideTime, WallClimbRate, WallClimbStretch, AutoLeapTime, JumpUpMin, JumpUpReach, LeapDownMin, LeapDownReach, SideJumpMin, SideJumpReach, SideJumpRise, SideJumpDrop, SideJumpShimmyFirst, CornerLeapReach, CornerLeapView, LeapMinDistance, LeapAimCone, LeapAimWeight, LeapGravity, LeapPush, LeapHopPerMeter, LeapHopMin, LeapHopMax, LeapUpOvershoot, LeapAnticipation, LeapLoad, ChainDelay, FastShimmy, FastClimb, EjectReach, EjectOut, EjectUp, EjectAnticipation, EjectCarryTime
 - **Traversal: pipes, ladders, swing bars and ropes**: LeapLockTime, PoleSideJump, PoleSideJumpUp, PoleGap, LadderClimbSpeed, PipeClimbSpeed, PoleSlideSpeed, LadderRung, LadderAnkleOverRung, PoleHopVelocity, SwingGrabReach, RopeSwingClipFrom, SwingBodyLength, SwingPump, SwingDamping, SwingMaxAngle, SwingLaunchForward, SwingLaunchUp, SwingRegrabCooldown
-- **Crumbling and collapses (scripted climbing moments)**: CrumbleAfterDelay, CrumbleHoldDelay, CollapseWarning, CollapseStagger, CrumbleGravity, CrumbleShake, MaxDebris
+- **Crumbling and collapses (scripted climbing moments)**: CrumbleAfterDelay, CrumbleHoldDelay, CollapseWarning, CollapseStagger, CrumbleGravity, CrumbleShake, MaxDebris, RubbleSink
 - **Ledge lips (the stone edge sticking out of a climbable wall that you hang from)**: LipDepth, LipHeight, LipSpacing, LipClearBelow, LipMinLength, LipPreference
-- **Camera**: CameraFov, CameraDistance, CameraMinDistance, CameraMaxDistance, CameraFocusHeight, CameraFollowShoulder, ShoulderSwapFrequency, CoverReach, CoverStandOff, CoverMinTop, CoverMaxTop, CoverSlideSpeed, CoverExitHold, CoverCameraDistance, CoverCameraHeight, CoverCameraPitch, CoverCameraShoulder, CoverFov, ClimbFov, ClimbCameraExtraDistance, CameraFollowSharpness, CameraFollowSharpnessUp, CameraFollowTurn, CameraAutoTurnDelay, CameraRestPitch, CameraPitchSettle, CameraCollisionEaseOut, CameraCollisionInSpeed, CameraWallTurnDelay, CameraWallTurnRate, CameraWallTurnAhead, CameraCloseLean, CameraCloseRise, CameraBodyFadeWhole, CameraBodyFadeGone, CameraBodyFadeMost, CameraSprintPullBack, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraSprintFov
-- **Presentation (the film look and the HUD)**: VignetteStrength, ColorWarmth, FilmGrain, TitleCardTime, AmmoHudLinger, ControlsHintTime, CameraMinPitch, CameraMaxPitch, MouseSensitivity, MouseAcceleration, MouseAccelerationSpeed, CameraZoomStep, CameraCollisionPadding
-- **Aiming & shooting (per-weapon numbers live in Weapons.cs)**: AimMoveSpeed, AimTurnSharpness, AimBlendSharpness, AimCameraDistance, AimShoulderOffset, AimFov, AimLookSensitivity, AimRecoilMultiplier, MuzzleHeight, MuzzleForward, MuzzleRight, WeaponSwitchDelay, GunVisibleAfterShot, HitMarkerTime
-- **Player health**: PlayerMaxHealth, PlayerRegenDelay, PlayerRegenRate, DamageFlashTime, DeathRestartTime
+- **Camera**: CameraFov, CameraDistance, CameraMinDistance, CameraMaxDistance, CameraFocusHeight, CameraFollowShoulder, ShoulderSwapFrequency, CoverReach, CoverStandOff, CoverMinTop, CoverMaxTop, CoverSlideSpeed, CoverExitHold, CoverCameraDistance, CoverCameraHeight, CoverCameraPitch, CoverCameraShoulder, CoverFov, ClimbFov, ClimbCameraExtraDistance, CameraFollowSharpness, CameraFollowSharpnessUp, CutsceneBlendTime, CutsceneEntryTime, CutsceneBlendMaxDistance, CameraFollowTurn, CameraAutoTurnDelay, CameraRestPitch, CameraPitchSettle, CameraShotTime, CameraCollisionEaseOut, CameraCollisionInSpeed, CameraWallTurnDelay, CameraWallTurnRate, CameraWallTurnAhead, CameraDoorAhead, CameraCloseLean, CameraLeanMoving, CameraCloseRise, CameraBodyFadeWhole, CameraBodyFadeGone, CameraBodyFadeMost, CameraSprintPullBack, CameraLookAhead, CameraLookAheadMax, CameraLookAheadSharpness, CameraClimbLift, CameraClimbLiftSharpness, CameraClimbTurn, CameraSprintFov
+- **Presentation (the film look and the HUD)**: VignetteStrength, VignetteStart, VignetteWidth, ColorWarmth, FilmGrain, HurtFlash, TitleCardTime, AmmoHudLinger, HitDirectionTime, AmmoGainTime, MusicCalmAfter, MusicFade, MusicFightRange, MusicDuckDepth, MusicDuckRelease, ControlsHintTime, CameraMinPitch, CameraMaxPitch, MouseSensitivity, MouseAcceleration, MouseAccelerationSpeed, CameraZoomStep, CameraCollisionPadding
+- **Aiming & shooting (per-weapon numbers live in Weapons.cs)**: AimMoveSpeed, AimTurnSharpness, AimBlendSharpness, AimCameraDistance, AimShoulderOffset, AimFov, AimLookSensitivity, AimFriction, AimRecoilMultiplier, RecoilReturnDelay, RecoilReturnShare, RecoilReturnRate, MuzzleHeight, MuzzleForward, MuzzleRight, WeaponSwitchDelay, GunVisibleAfterShot, HitMarkerTime, KillMarkerTime, AimBlockedMargin, AimSwayStill, AimSwaySettleTime, AimSwayFullSpeed, MoveSpreadDegrees, MuzzleLight, MuzzleLightTime, BloodSpray
+- **Player health**: PlayerMaxHealth, PlayerRegenDelay, PlayerRegenRate, DamageFlashTime, LowHealthBelow, DeathRestartTime, DeathSkipAfter
 - **Enemy boats (per-level timings live in the level file's "enemyWaves")**: FirstEnemyBoatDelay, EnemyBoatInterval, EnemyBoardingTime, EnemyCrewPerBoat, EnemyBoatSpeed, EnemyBoatLeaveTime, EnemyBannerTime
 - **Enemy movement (per-type stats live in EnemyTypes.cs)**: EnemyRadius, EnemyHeight, EnemySwimDepth, EnemyJumpTime, EnemyClimbTime, EnemyCorpseTime
-- **Ragdolls: characters' bodies as jointed physics (Game/Ragdoll.cs, Core/RigidBodies.cs joints)**: Ragdolls, RagdollShotImpulse, RagdollHitImpulse, RagdollFlinchTime, RagdollFlinchBlend, RagdollDeathTone, RagdollDeathFade, StaggerPerHit, StaggerRecovery, StaggerLean, StaggerFallSpeed, StaggerDownTone, StaggerDownFade, StaggerDownTime, StaggerGetUpTime
+- **Ragdolls: characters' bodies as jointed physics (Game/Ragdoll.cs, Core/RigidBodies.cs joints)**: Ragdolls, RagdollShotImpulse, RagdollHitImpulse, RagdollFlinchTime, RagdollFlinchBlend, RagdollDeathTone, RagdollDeathFade
+- **A fall too far (a kill zone with when: "falling", the flat's balcony): he dies hitting the ground**: FallDeathSpeed, FallDeathHeight, FallDeathImpact, FallDeathTopple, FallDeathHitStop, FallDeathShake, FallDeathCameraRate, FallDeathCameraPitch, FallDeathCameraDistance, FallDeathLinger, DeathCameraRate, DeathCameraPitch, DeathCameraDistance, BloodDelay, BloodGrowTime, BloodRadius, StaggerPerHit, StaggerRecovery, StaggerLean, StaggerFallSpeed, StaggerDownTone, StaggerDownFade, StaggerDownTime, StaggerGetUpTime
 - **Animation clips (Content/Animations/*.glb on the explorer's skeleton: Game/AnimationClips.cs)**: Clips, ClipDemo, ClipBlendTime, ClipIdleArms, ClipMoveArms, HandTwist, ClipBounce, ClipSet, ForearmTwistShare, ShowSkeleton, ShowRawClip, FullSkeleton, ClipAsMade, ClipJumpAmount
-- **Story: the pilot's plane (its route lives in the level file's "rescuePlane")**: RescueDelay, PlaneCruiseSpeed, PlaneMinSpeed, PlaneWaterSnapHeight, PropellerSpeed, SubtitleTime, RocketSpeed, LoadingScreenTime
+- **Story: the pilot's plane (its route lives in the level file's "rescuePlane")**: RescueDelay, PlaneCruiseSpeed, PlaneMinSpeed, PlaneWaterSnapHeight, PropellerSpeed, SubtitleTime
+- **Player options (the pause menu's Options page; saved in Saves/prefs.json by Game/Prefs.cs)**: MasterVolume, MusicVolume, SfxVolume, Subtitles, SubtitleScale, SubtitleBackdrop, InvertLookY, RocketSpeed, LoadingScreenTime
 - **Pickups**: TreasurePickupRadius, GlintRayCount, GlintRayLength, GlintRayWidth, GlintSpinSpeed, GlintInteractRadius, AmmoPickupRadius, AmmoPickupAmount, TriggerPadding, TreasureFoundMessageTime
-- **Juice (how hits and big moments feel; see Juice.cs)**: ScreenShake, ShakeMaxOffset, ShakeRecovery, HitStopHit, HitStopKill, KnockbackSpeed, KillBurstSparks, PickupSparks, PickupZoom, PickupHitStop
+- **Juice (how hits and big moments feel; see Juice.cs)**: ScreenShake, ShakeMaxOffset, ShakeRecovery, HitStopHit, HitStopKill, SlowMoTime, SlowMoScale, RocketSlowMoTime, RocketSlowMoScale, RocketSlowMoEase, HitStopGap, FovKickKill, FovKickHurt, FovKickRecovery, SuppressRadius, SuppressVignette, SuppressShake, SuppressTime, KnockbackSpeed, KillBurstSparks, PickupSparks, PickupZoom, PickupHitStop
 - **Forgiveness (games cheat in the player's favour)**: ShotForgiveness, PlayerHurtboxShrink
-- **Physics props (dynamic boxes: Game/PhysicsProps.cs, Core/RigidBodies.cs)**: PropDensity, PropFriction, PropBounce, PushSpeed, PushForce, ShotImpulse, FallBackDamage, FallBackCanKill, FallBackFreeze, SafeGroundTime, EnemyShotWindup
+- **Physics props (dynamic boxes: Game/PhysicsProps.cs, Core/RigidBodies.cs)**: PropDensity, PropFriction, PropBounce, PushSpeed, PushForce, ShotImpulse, FallBackDamage, FallBackCanKill, FallBackFreeze, SafeGroundTime, EnemyShotWindup, EnemyMaxShooters, EnemyPeekReaction, EnemySuppressBurst, EnemyDodgeDistance, GuardPerception, GuardSightRange, GuardSightAngle, GuardSpotTime, GuardHearRange, EnemyAlertShareRadius, EnemyRepositionTime, EnemyRepositionStep, GuardForgetTime, EnemySearchTime, GuardMoveSpeed, GuardBarkCooldown, EnemyCoverSearch, EnemyCoverHideMin, EnemyCoverHideMax, EnemyCoverPeekTime
 - **Debug**: ShowDebugOnStart

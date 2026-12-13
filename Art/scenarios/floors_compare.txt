@@ -1,0 +1,57 @@
+# The start block's floors side by side (Art/build_city.py big_flat): the same five views on Rook's storey (floor y
+# 21.77) and on the first storey he falls to (y 9.17): the north flat's living room, its hall by the kitchen, its
+# bedroom, the corridor, and where Rook's flat is upstairs. Pictures only (floors_*: top_N / bottom_N), and nothing
+# set off upstairs (the views keep out of NorthFlatRocketZone).
+level prologue.json
+wait 1
+at -8.0 21.77 80.6
+face 0 -1
+camera 0 0.12 3.5
+wait 0.4
+shot top_1_living
+at -14.3 21.77 74.2
+face 1 0.6
+camera 0 0.12 3.5
+wait 0.4
+shot top_2_hall
+at -15.6 21.77 79.4
+face 0 1
+camera 0 0.12 3
+wait 0.4
+shot top_3_bedroom
+at -18.4 21.77 64.2
+face 0 1
+camera 0 0.12 3
+wait 0.4
+shot top_4_corridor
+at -9.6 21.77 66.0
+face 0 -1
+camera 0 0.12 3.5
+wait 0.4
+shot top_5_rooks_flat
+expect game.TestCrumbling.NorthRocket == none
+at -8.0 9.17 80.6
+face 0 -1
+camera 0 0.12 3.5
+wait 0.4
+shot bottom_1_living
+at -14.3 9.17 74.2
+face 1 0.6
+camera 0 0.12 3.5
+wait 0.4
+shot bottom_2_hall
+at -15.6 9.17 79.4
+face 0 1
+camera 0 0.12 3
+wait 0.4
+shot bottom_3_bedroom
+at -18.4 9.17 64.2
+face 0 1
+camera 0 0.12 3
+wait 0.4
+shot bottom_4_corridor
+at -9.6 9.17 66.0
+face 0 -1
+camera 0 0.12 3.5
+wait 0.4
+shot bottom_5_rooks_flat

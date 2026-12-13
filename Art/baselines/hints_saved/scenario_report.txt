@@ -1,0 +1,42 @@
+Scenario hints_saved.txt
+
+    31    0.517s  line 1   launcher                           no player
+    31    0.517s  line 5   wait 1.2                           no player
+   103    1.717s  line 6   press confirm                      no player
+   126    2.100s  line 7   PASS waituntil scene.type == GameScene: 22 frames player at -9.60 21.75 63.55, Grounded
+   126    2.100s  line 8   wait 0.4                           player at -9.60 21.75 63.55, Grounded
+   150    2.500s  line 9   press confirm                      player at -9.60 21.75 63.55, Grounded
+   151    2.517s  line 10  wait 0.2                           player at -9.60 21.75 63.55, Grounded
+   163    2.717s  line 11  press confirm                      player at -9.60 21.75 63.55, Grounded
+   164    2.733s  line 12  wait 0.5                           player at -9.60 21.75 63.55, Grounded
+   194    3.233s  line 13  PASS game.TestStory.Cutscene == none player at -9.60 21.75 63.55, Grounded
+   536    8.933s  line 15  PASS waituntil game.TestStory.Card.Length == 0: 342 frames player at -9.60 21.75 63.55, Grounded
+   536    8.933s  line 16  PASS waituntil game.TestStory.HintId == Move: 0 frames player at -9.60 21.75 63.55, Grounded
+   536    8.933s  line 17  at 1.5 0.95 72                     player at 1.50 0.95 72.00, Airborne
+   537    8.950s  line 18  face 0 -1                          player at 1.50 0.95 72.00, Airborne
+   537    8.950s  line 19  camera 0                           player at 1.50 0.95 72.00, Airborne
+   557    9.283s  line 20  wait 0.5                           player at 1.50 0.90 72.00, Grounded
+   587    9.783s  line 21  hold forward                       player at 1.50 0.90 72.00, Grounded
+   650   10.833s  line 22  PASS waituntil event.woke == 3: 62 frames player at 1.50 0.90 66.84, Grounded
+   650   10.833s  line 23  release all                        player at 1.50 0.90 66.84, Grounded
+   650   10.833s  line 24  wait 0.3                           player at 1.50 0.90 66.84, Grounded
+   668   11.133s  line 25  PASS event.hint == 2               player at 1.50 0.90 65.66, Grounded
+   668   11.133s  line 26  PASS game.TestStory.HintId == Aim  player at 1.50 0.90 65.66, Grounded
+   668   11.133s  line 27  shot aim_hint                      player at 1.50 0.90 65.66, Grounded
+   668   11.133s  line 29  debug Story: Quit and Continue (reload the save) player at 1.50 0.90 65.66, Grounded
+   668   11.133s  line 30  PASS waituntil scene.type == GameScene: 0 frames player at 1.50 0.90 65.66, Grounded
+   668   11.133s  line 31  wait 1                             player at 1.50 0.90 65.66, Grounded
+   728   12.133s  line 32  at 1.5 0.95 72                     player at 1.50 0.95 72.00, Airborne
+   729   12.150s  line 33  face 0 -1                          player at 1.50 0.95 72.00, Airborne
+   729   12.150s  line 34  camera 0                           player at 1.50 0.95 72.00, Airborne
+   749   12.483s  line 35  wait 0.5                           player at 1.50 0.90 72.00, Grounded
+   779   12.983s  line 36  hold forward                       player at 1.50 0.90 72.00, Grounded
+   841   14.017s  line 37  PASS waituntil event.woke == 6: 61 frames player at 1.50 0.90 66.90, Grounded
+   841   14.017s  line 38  release all                        player at 1.50 0.90 66.90, Grounded
+   841   14.017s  line 39  wait 0.3                           player at 1.50 0.90 66.90, Grounded
+   859   14.317s  line 40  PASS event.hint == 2               player at 1.50 0.90 65.70, Grounded
+   859   14.317s  line 41  PASS game.TestStory.HintId.Length == 0 player at 1.50 0.90 65.70, Grounded
+   859   14.317s  line 42  shot no_hint_again                 player at 1.50 0.90 65.70, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

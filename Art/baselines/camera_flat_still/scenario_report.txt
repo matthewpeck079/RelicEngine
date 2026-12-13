@@ -1,0 +1,36 @@
+Scenario camera_flat_still.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 7   at -9.75 21.77 68.45               player at -9.75 21.77 68.45, Airborne
+    92    1.533s  line 8   wait 0.5                           player at -9.75 21.77 68.45, Airborne
+   122    2.033s  line 9   face -1 0                          player at -9.75 21.75 68.45, Grounded
+   122    2.033s  line 10  camera 0                           player at -9.75 21.75 68.45, Grounded
+   142    2.367s  line 11  camera free                        player at -9.75 21.75 68.45, Grounded
+   142    2.367s  line 12  wait 0.5                           player at -9.75 21.75 68.45, Grounded
+   172    2.867s  line 13  PASS player.Indoors > 0.9          player at -9.75 21.75 68.45, Grounded
+   172    2.867s  line 14  PASS camera.Yaw ~ 1.5708           player at -9.75 21.75 68.45, Grounded
+   172    2.867s  line 15  record flat_still every 6: cropped round the player (426x532 px) player at -9.75 21.75 68.45, Grounded
+   172    2.867s  line 16  hold forward                       player at -9.75 21.75 68.45, Grounded
+   313    5.217s  line 17  PASS waituntil player.Position.X < -15: 140 frames player at -15.01 21.75 68.45, Grounded
+   313    5.217s  line 18  release all                        player at -15.01 21.75 68.45, Grounded
+   313    5.217s  line 19  hold left                          player at -15.01 21.75 68.45, Grounded
+   314    5.233s  line 20  wait 1.5                           player at -15.05 21.75 68.46, Grounded
+   404    6.733s  line 21  release all                        player at -14.84 21.75 70.99, Grounded
+   404    6.733s  line 22  hold right                         player at -14.84 21.75 70.99, Grounded
+   405    6.750s  line 23  wait 1.5                           player at -14.84 21.75 70.99, Grounded
+   495    8.250s  line 24  release all                        player at -14.76 21.75 67.99, Grounded
+   495    8.250s  line 25  hold back                          player at -14.76 21.75 67.99, Grounded
+   575    9.583s  line 26  PASS waituntil player.Position.X > -12: 79 frames player at -11.98 21.75 67.99, Grounded
+   575    9.583s  line 27  release all                        player at -11.98 21.75 67.99, Grounded
+   575    9.583s  line 28  hold right                         player at -11.98 21.75 67.99, Grounded
+   576    9.600s  line 29  wait 1.2                           player at -11.94 21.75 67.99, Grounded
+   648   10.800s  line 30  release all                        player at -11.83 21.75 65.32, Grounded
+   648   10.800s  line 31  wait 3                             player at -11.83 21.75 65.32, Grounded
+   828   13.800s  line 32  stop flat_still                    player at -11.83 21.75 65.13, Grounded
+       strip flat_still.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash -2.2
+   828   13.800s  line 33  PASS camera.SinceMouse > 8         player at -11.83 21.75 65.13, Grounded
+   828   13.800s  line 34  PASS camera.Yaw ~ 1.5708           player at -11.83 21.75 65.13, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

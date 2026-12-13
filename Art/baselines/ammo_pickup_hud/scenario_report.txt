@@ -1,0 +1,36 @@
+Scenario ammo_pickup_hud.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -36 0.05 70                     player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 6   face 0 1                           player at -36.00 0.05 70.00, Airborne
+    32    0.533s  line 7   camera 0 0.25 4                    player at -36.00 0.05 70.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -36.00 0.00 70.00, Grounded
+    52    0.867s  line 9   press weapon2                      player at -36.00 0.00 70.00, Grounded
+    53    0.883s  line 10  hold aim                           player at -36.00 0.00 70.00, Grounded
+    54    0.900s  line 11  hold fire                          player at -36.00 0.00 70.00, Grounded
+   255    4.250s  line 12  PASS waituntil game.shooting.Magazine <= 3: 200 frames player at -36.00 0.00 70.00, Grounded
+   255    4.250s  line 13  release fire                       player at -36.00 0.00 70.00, Grounded
+   255    4.250s  line 14  press reload                       player at -36.00 0.00 70.00, Grounded
+   256    4.267s  line 15  wait 3                             player at -36.00 0.00 70.00, Grounded
+   436    7.267s  line 16  release all                        player at -36.00 0.00 70.00, Grounded
+   436    7.267s  line 17  get game.shooting.Reserve = 62     player at -36.00 0.00 70.00, Grounded
+   436    7.267s  line 18  PASS game.reserveGainTimer <= 0    player at -36.00 0.00 70.00, Grounded
+   436    7.267s  line 19  wait 3.5                           player at -36.00 0.00 70.00, Grounded
+   646   10.767s  line 20  PASS game.ammoAlpha < 0.05         player at -36.00 0.00 70.00, Grounded
+   646   10.767s  line 21  at -70 0.05 -2.0                   player at -70.00 0.05 -2.00, Airborne
+   647   10.783s  line 22  face 0 1                           player at -70.00 0.05 -2.00, Airborne
+   647   10.783s  line 23  camera 0 0.25 4                    player at -70.00 0.05 -2.00, Airborne
+   667   11.117s  line 24  PASS waituntil player.State == Grounded: 0 frames player at -70.00 0.00 -2.00, Grounded
+   667   11.117s  line 25  hold forward                       player at -70.00 0.00 -2.00, Grounded
+   691   11.517s  line 26  PASS waituntil game.reserveGainTimer > 0: 23 frames player at -70.00 0.00 -0.74, Grounded
+   691   11.517s  line 27  release all                        player at -70.00 0.00 -0.74, Grounded
+   691   11.517s  line 28  get game.shooting.Reserve = 92     player at -70.00 0.00 -0.74, Grounded
+   691   11.517s  line 29  PASS game.reserveGain > 0          player at -70.00 0.00 -0.74, Grounded
+   691   11.517s  line 30  wait 0.4                           player at -70.00 0.00 -0.74, Grounded
+   715   11.917s  line 31  PASS game.ammoAlpha > 0.9          player at -70.00 0.00 0.46, Grounded
+   715   11.917s  line 32  shot ammo_gain                     player at -70.00 0.00 0.46, Grounded
+   715   11.917s  line 33  wait 2                             player at -70.00 0.00 0.46, Grounded
+   835   13.917s  line 34  PASS game.reserveGainTimer <= 0    player at -70.00 0.00 0.46, Grounded
+
+Expectations: 9 passed, 0 failed.
+Done.

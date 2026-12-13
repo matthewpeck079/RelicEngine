@@ -100,14 +100,14 @@ public static class HudStyle
         => Text(text, (GetScreenWidth() - Measure(text, size, bold, serif, italic, tracking)) / 2, cy, size, color, bold, serif, italic, tracking);
 
     /// <summary>Splits text into lines that fit a width (in screen pixels).</summary>
-    public static List<string> Wrap(string text, float width, float size, bool bold = false)
+    public static List<string> Wrap(string text, float width, float size, bool bold = false, bool serif = false)
     {
         var lines = new List<string>();
         string line = "";
         foreach (string word in text.Split(' '))
         {
             string attempt = line.Length == 0 ? word : line + " " + word;
-            if (Measure(attempt, size, bold) > width && line.Length > 0) { lines.Add(line); line = word; }
+            if (Measure(attempt, size, bold, serif) > width && line.Length > 0) { lines.Add(line); line = word; }
             else line = attempt;
         }
         if (line.Length > 0) lines.Add(line);
@@ -149,6 +149,7 @@ public static class HudStyle
     // ---------------------------------------------------------------- the frame over the whole picture
 
     static Texture2D? vignette, grain;
+    static (float, float) vignetteShape;
 
     /// <summary>
     /// The film look over the 3D picture: darker, warmer corners (a lens vignette), a light warm grade,
@@ -157,6 +158,8 @@ public static class HudStyle
     public static void FilmLook(float vignetteStrength, float warmth, float grainStrength)
     {
         int w = GetScreenWidth(), h = GetScreenHeight();
+        if (vignetteShape != (GameSettings.VignetteStart, GameSettings.VignetteWidth) && vignette is Texture2D old) { UnloadTexture(old); vignette = null; }
+        vignetteShape = (GameSettings.VignetteStart, GameSettings.VignetteWidth);
         vignette ??= MakeVignette();
         grain ??= MakeGrain();
         if (warmth > 0f)
@@ -197,7 +200,7 @@ public static class HudStyle
             {
                 float dx = (x + 0.5f) / W * 2f - 1f, dy = (y + 0.5f) / H * 2f - 1f;
                 float d = MathF.Sqrt(dx * dx * 0.8f + dy * dy * 1.05f);
-                float a = Math.Clamp((d - 0.55f) / 0.75f, 0f, 1f);
+                float a = Math.Clamp((d - GameSettings.VignetteStart) / MathF.Max(GameSettings.VignetteWidth, 1e-3f), 0f, 1f);
                 a = a * a * (3f - 2f * a);
                 ImageDrawPixel(ref img, x, y, new Color((byte)14, (byte)9, (byte)4, (byte)(a * 200)));
             }

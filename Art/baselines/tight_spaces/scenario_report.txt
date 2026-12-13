@@ -1,0 +1,95 @@
+Scenario tight_spaces.txt
+
+    31    0.517s  line 6   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 7   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 8   at -9.75 21.77 68.8                player at -9.75 21.77 68.80, Airborne
+    92    1.533s  line 9   face -1 0                          player at -9.75 21.77 68.80, Airborne
+    92    1.533s  line 10  camera 0 0.25 3                    player at -9.75 21.77 68.80, Airborne
+   112    1.867s  line 11  camera free                        player at -9.75 21.75 68.80, Grounded
+   112    1.867s  line 12  PASS waituntil player.State == Grounded: 0 frames player at -9.75 21.75 68.80, Grounded
+   112    1.867s  line 13  record tight every 12: cropped round the player (390x487 px) player at -9.75 21.75 68.80, Grounded
+   228    3.800s  line 15  walkto -13.65 66.3: reached in 1.93 s, mean 2.40 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -13.38 21.75 66.47, Grounded
+   228    3.800s  line 16  PASS walk.Reached == true          player at -13.38 21.75 66.47, Grounded
+   228    3.800s  line 17  PASS walk.StuckFrames < 12         player at -13.38 21.75 66.47, Grounded
+   228    3.800s  line 18  press interact                     player at -13.38 21.75 66.47, Grounded
+   229    3.817s  line 19  wait 1.2                           player at -13.41 21.75 66.45, Grounded
+   350    5.833s  line 20  walkto -13.65 64.3: reached in 0.82 s, mean 2.54 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -13.63 21.75 64.65, Grounded
+   350    5.833s  line 21  PASS walk.Reached == true          player at -13.63 21.75 64.65, Grounded
+   350    5.833s  line 22  PASS walk.StuckFrames < 12         player at -13.63 21.75 64.65, Grounded
+   365    6.083s  line 23  walkto -14.1 64: reached in 0.25 s, mean 3.19 m/s, slowest 1.67, 0 wall frames, 0 stuck player at -13.82 21.75 64.17, Grounded
+   365    6.083s  line 24  PASS walk.Reached == true          player at -13.82 21.75 64.17, Grounded
+   365    6.083s  line 25  PASS walk.StuckFrames < 12         player at -13.82 21.75 64.17, Grounded
+   443    7.383s  line 27  walkto -13.65 66.2: reached in 1.30 s, mean 1.57 m/s, slowest 0.01, 5 wall frames, 7 stuck player at -13.65 21.75 65.88, Grounded
+   443    7.383s  line 28  PASS walk.Reached == true          player at -13.65 21.75 65.88, Grounded
+   443    7.383s  line 29  PASS walk.StuckFrames < 12         player at -13.65 21.75 65.88, Grounded
+   498    8.300s  line 30  walkto -13.75 68.3: reached in 0.92 s, mean 2.64 m/s, slowest 2.29, 0 wall frames, 0 stuck player at -13.72 21.75 67.99, Grounded
+   498    8.300s  line 31  PASS walk.Reached == true          player at -13.72 21.75 67.99, Grounded
+   498    8.300s  line 32  PASS walk.StuckFrames < 12         player at -13.72 21.75 67.99, Grounded
+   557    9.283s  line 33  walkto -16.2 68.35: reached in 0.98 s, mean 2.55 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -15.88 21.75 68.32, Grounded
+   557    9.283s  line 34  PASS walk.Reached == true          player at -15.88 21.75 68.32, Grounded
+   557    9.283s  line 35  PASS walk.StuckFrames < 12         player at -15.88 21.75 68.32, Grounded
+   615   10.250s  line 36  walkto -18.45 68.4: reached in 0.97 s, mean 2.66 m/s, slowest 2.30, 0 wall frames, 0 stuck player at -18.11 21.75 68.39, Grounded
+   615   10.250s  line 37  PASS walk.Reached == true          player at -18.11 21.75 68.39, Grounded
+   615   10.250s  line 38  PASS walk.StuckFrames < 12         player at -18.11 21.75 68.39, Grounded
+   667   11.117s  line 39  walkto -18.45 70.6: reached in 0.87 s, mean 2.58 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -18.42 21.75 70.27, Grounded
+   667   11.117s  line 40  PASS walk.Reached == true          player at -18.42 21.75 70.27, Grounded
+   667   11.117s  line 41  PASS walk.StuckFrames < 12         player at -18.42 21.75 70.27, Grounded
+   778   12.967s  line 43  walkto -16.2 68.4: reached in 1.85 s, mean 1.57 m/s, slowest 1.03, 0 wall frames, 0 stuck player at -16.54 21.75 68.43, Grounded
+   778   12.967s  line 44  PASS walk.Reached == true          player at -16.54 21.75 68.43, Grounded
+   778   12.967s  line 45  PASS walk.StuckFrames < 12         player at -16.54 21.75 68.43, Grounded
+   912   15.200s  line 46  walkto -12.1 66.3: reached in 2.23 s, mean 2.20 m/s, slowest 1.76, 0 wall frames, 0 stuck player at -12.36 21.75 66.53, Grounded
+   912   15.200s  line 47  PASS walk.Reached == true          player at -12.36 21.75 66.53, Grounded
+   912   15.200s  line 48  PASS walk.StuckFrames < 12         player at -12.36 21.75 66.53, Grounded
+   988   16.467s  line 49  walkto -11.9 63.6: reached in 1.27 s, mean 2.34 m/s, slowest 0.69, 1 wall frames, 0 stuck player at -11.91 21.75 63.92, Grounded
+   988   16.467s  line 50  PASS walk.Reached == true          player at -11.91 21.75 63.92, Grounded
+   988   16.467s  line 51  PASS walk.StuckFrames < 12         player at -11.91 21.75 63.92, Grounded
+  1079   17.983s  line 52  walkto -8.2 63.65: reached in 1.52 s, mean 2.45 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -8.53 21.75 63.66, Grounded
+  1079   17.983s  line 53  PASS walk.Reached == true          player at -8.53 21.75 63.66, Grounded
+  1079   17.983s  line 54  PASS walk.StuckFrames < 12         player at -8.53 21.75 63.66, Grounded
+  1150   19.167s  line 56  walkto -7.6 66: reached in 1.18 s, mean 2.13 m/s, slowest 1.04, 1 wall frames, 0 stuck player at -7.60 21.75 65.67, Grounded
+  1150   19.167s  line 57  PASS walk.Reached == true          player at -7.60 21.75 65.67, Grounded
+  1150   19.167s  line 58  PASS walk.StuckFrames < 12         player at -7.60 21.75 65.67, Grounded
+  1242   20.700s  line 59  walkto -7.4 69.5: reached in 1.53 s, mean 2.50 m/s, slowest 2.29, 0 wall frames, 0 stuck player at -7.43 21.75 69.18, Grounded
+  1242   20.700s  line 60  PASS walk.Reached == true          player at -7.43 21.75 69.18, Grounded
+  1242   20.700s  line 61  PASS walk.StuckFrames < 12         player at -7.43 21.75 69.18, Grounded
+  1274   21.233s  line 62  walkto -6 69: reached in 0.53 s, mean 2.70 m/s, slowest 2.09, 0 wall frames, 0 stuck player at -6.33 21.75 69.09, Grounded
+  1274   21.233s  line 63  PASS walk.Reached == true          player at -6.33 21.75 69.09, Grounded
+  1274   21.233s  line 64  PASS walk.StuckFrames < 12         player at -6.33 21.75 69.09, Grounded
+  1314   21.900s  line 65  walkto -6 70.8: reached in 0.67 s, mean 2.61 m/s, slowest 2.09, 0 wall frames, 0 stuck player at -6.02 21.75 70.45, Grounded
+  1314   21.900s  line 66  PASS walk.Reached == true          player at -6.02 21.75 70.45, Grounded
+  1314   21.900s  line 67  PASS walk.StuckFrames < 12         player at -6.02 21.75 70.45, Grounded
+  1392   23.200s  line 69  walkto -7.6 68.8: reached in 1.30 s, mean 1.76 m/s, slowest 0.00, 5 wall frames, 13 stuck player at -7.38 21.75 69.04, Grounded
+  1551   25.850s  line 70  walkto -13.5 68.8: reached in 2.65 s, mean 2.31 m/s, slowest 0.47, 1 wall frames, 1 stuck player at -13.18 21.75 68.79, Grounded
+  1551   25.850s  line 71  PASS walk.Reached == true          player at -13.18 21.75 68.79, Grounded
+  1577   26.283s  line 72  walkto -13.5 70: reached in 0.43 s, mean 2.88 m/s, slowest 2.15, 0 wall frames, 0 stuck player at -13.45 21.75 69.68, Grounded
+  1577   26.283s  line 73  PASS walk.Reached == true          player at -13.45 21.75 69.68, Grounded
+  1667   27.783s  line 74  walkto -13.5 73: NOT reached in 1.50 s, mean 2.21 m/s, slowest 0.00, 1 wall frames, 40 stuck player at -13.48 21.75 71.59, Grounded
+  1667   27.783s  line 75  PASS player.Velocity.hlength < 0.05 player at -13.48 21.75 71.59, Grounded
+  1667   27.783s  line 76  PASS player.Position.Z ~ 71.59     player at -13.48 21.75 71.59, Grounded
+  1667   27.783s  line 77  release all                        player at -13.48 21.75 71.59, Grounded
+  1667   27.783s  line 78  stop tight                         player at -13.48 21.75 71.59, Grounded
+       strip tight.png: 9 rows x 8 (only the first 72 frames), worst one-frame flash 3.9
+  1667   27.783s  line 79  PASS game.viewBlockedFrames == 0   player at -13.48 21.75 71.59, Grounded
+  1667   27.783s  line 80  PASS camera.distanceStepMax < 0.26 player at -13.48 21.75 71.59, Grounded
+  1667   27.783s  line 82  at -13.4 21.77 67.0                player at -13.40 21.77 67.00, Airborne
+  1668   27.800s  line 83  face 0 -1                          player at -13.40 21.77 67.00, Airborne
+  1668   27.800s  line 84  camera 0 0.105 3.21                player at -13.40 21.77 67.00, Airborne
+  1688   28.133s  line 85  camera free                        player at -13.40 21.75 67.00, Grounded
+  1688   28.133s  line 86  PASS waituntil player.State == Grounded: 0 frames player at -13.40 21.75 67.00, Grounded
+  1688   28.133s  line 87  record bedroom_idle every 6 full: whole frames player at -13.40 21.75 67.00, Grounded
+  1688   28.133s  line 88  hold forward                       player at -13.40 21.75 67.00, Grounded
+  1689   28.150s  line 89  wait 2.2                           player at -13.40 21.75 67.00, Grounded
+  1821   30.350s  line 90  release forward                    player at -13.55 21.75 63.95, Grounded
+  1821   30.350s  line 91  wait 0.6                           player at -13.55 21.75 63.95, Grounded
+  1857   30.950s  line 92  hold back                          player at -13.55 21.75 63.95, Grounded
+  1858   30.967s  line 93  wait 2.2                           player at -13.55 21.75 63.95, Grounded
+  1990   33.167s  line 94  release all                        player at -13.63 21.75 68.57, Grounded
+  1990   33.167s  line 95  wait 0.8                           player at -13.63 21.75 68.57, Grounded
+  2038   33.967s  line 96  stop bedroom_idle                  player at -13.63 21.75 68.75, Grounded
+       strip bedroom_idle.png: 15 rows x 4, worst one-frame flash -0.1
+  2038   33.967s  line 97  PASS player.Position.Z > 65.9      player at -13.63 21.75 68.75, Grounded
+  2038   33.967s  line 98  PASS game.viewBlockedFrames == 0   player at -13.63 21.75 68.75, Grounded
+  2038   33.967s  line 99  PASS camera.distanceStepMax < 0.26 player at -13.63 21.75 68.75, Grounded
+
+Expectations: 43 passed, 0 failed.
+Done.

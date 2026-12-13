@@ -1,0 +1,31 @@
+# The character look with every look on (PostInTests): soft skin, the cloth weave and sheen, the rim light brightest
+# when he's backlit. Him close up from the front with the sun behind him, then the sun on his face, from the side,
+# and in the flat's shade. F3 Debug "People: soft skin, cloth, rim light" switches it off (PersonLook 0).
+level prologue.json
+set PostInTests true
+wait 1
+at 14 2 86
+face 1 0
+waitfor Grounded 2
+camera 180 0.05 1.6
+wait 1
+shot backlit_face
+camera 180 0.1 3
+wait 0.5
+shot backlit
+face -1 0
+camera 180 0.05 1.6
+wait 1
+shot sunlit_face
+camera 90 0.1 2.5
+wait 0.5
+profile on
+wait 1
+profile off people_profile
+shot side
+at -9.75 21.77 67.6
+face 0 1
+camera 180 0.1 1.8
+wait 0.6
+shot room_face
+expect settings.PersonLook ~ 1 0.001

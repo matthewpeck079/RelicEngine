@@ -5,7 +5,7 @@ using RelicEngine.Game;
 namespace RelicEngine.Editor;
 
 /// <summary>Every kind of thing a level holds.</summary>
-public enum Kind { Box, Decor, Glint, Treasure, Spawn, Lane, Rpg, Plane, Guard, Ammo }
+public enum Kind { Box, Decor, Glint, Treasure, Spawn, Lane, Rpg, Plane, Guard, Ammo, Gun }
 
 /// <summary>A reference to one thing in the level: its kind and its index in that list.</summary>
 public readonly record struct Sel(Kind Kind, int Index);

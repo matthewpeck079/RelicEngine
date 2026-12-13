@@ -8,23 +8,23 @@ Scenario ragdoll_flinch.txt
     35    0.583s  line 10  press weapon1                      player at -108.00 0.00 -8.00, Grounded
     36    0.600s  line 11  hold aim                           player at -108.00 0.00 -8.00, Grounded
     37    0.617s  line 12  wait 0.4                           player at -108.00 0.00 -8.00, Grounded
-    76    1.267s  line 13  look at -103 1.45 -7.85: 15 frames, crosshair 0.1° off player at -108.00 0.00 -8.00, Grounded
-    76    1.267s  line 14  press fire                         player at -108.00 0.00 -8.00, Grounded
-    77    1.283s  line 15  PASS waituntil game.props.Ragdolls.Count == 1: 0 frames player at -108.00 0.00 -8.00, Grounded
-    77    1.283s  line 16  PASS count.Enemy == 3              player at -108.00 0.00 -8.00, Grounded
-    77    1.283s  line 17  release all                        player at -108.00 0.00 -8.00, Grounded
-    77    1.283s  line 18  at -102 0.05 -2.5                  player at -102.00 0.05 -2.50, Airborne
-    78    1.300s  line 19  face 0 -1                          player at -102.00 0.05 -2.50, Airborne
-    78    1.300s  line 20  camera 0 0.35 3.5                  player at -102.00 0.05 -2.50, Airborne
-    98    1.633s  line 21  wait 0.05                          player at -102.00 0.00 -2.50, Grounded
-   101    1.683s  line 22  shot flinch                        player at -102.00 0.00 -2.50, Grounded
-   101    1.683s  line 23  wait 0.15                          player at -102.00 0.00 -2.50, Grounded
-   110    1.833s  line 24  shot flinch_2                      player at -102.00 0.00 -2.50, Grounded
-   110    1.833s  line 25  wait 1                             player at -102.00 0.00 -2.50, Grounded
-   170    2.833s  line 26  PASS game.props.Ragdolls.Count == 0 player at -102.00 0.00 -2.50, Grounded
-   170    2.833s  line 27  PASS count.Enemy == 3              player at -102.00 0.00 -2.50, Grounded
-   170    2.833s  line 28  shot recovered                     player at -102.00 0.00 -2.50, Grounded
-   170    2.833s  line 29  events flinch_events: 7 (4 state, 1 fired, 1 ragdoll, 1 hurt) player at -102.00 0.00 -2.50, Grounded
+    78    1.300s  line 13  look at -103 1.45 -7.85: 17 frames, crosshair 0.2° off player at -108.00 0.00 -8.00, Grounded
+    78    1.300s  line 14  press fire                         player at -108.00 0.00 -8.00, Grounded
+    79    1.317s  line 15  PASS waituntil game.props.Ragdolls.Count == 1: 0 frames player at -108.00 0.00 -8.00, Grounded
+    79    1.317s  line 16  PASS count.Enemy == 3              player at -108.00 0.00 -8.00, Grounded
+    79    1.317s  line 17  release all                        player at -108.00 0.00 -8.00, Grounded
+    79    1.317s  line 18  at -102 0.05 -2.5                  player at -102.00 0.05 -2.50, Airborne
+    80    1.333s  line 19  face 0 -1                          player at -102.00 0.05 -2.50, Airborne
+    80    1.333s  line 20  camera 0 0.35 3.5                  player at -102.00 0.05 -2.50, Airborne
+   100    1.667s  line 21  wait 0.05                          player at -102.00 0.00 -2.50, Grounded
+   103    1.717s  line 22  shot flinch                        player at -102.00 0.00 -2.50, Grounded
+   103    1.717s  line 23  wait 0.15                          player at -102.00 0.00 -2.50, Grounded
+   112    1.867s  line 24  shot flinch_2                      player at -102.00 0.00 -2.50, Grounded
+   112    1.867s  line 25  wait 1                             player at -102.00 0.00 -2.50, Grounded
+   172    2.867s  line 26  PASS game.props.Ragdolls.Count == 0 player at -102.00 0.00 -2.50, Grounded
+   172    2.867s  line 27  PASS count.Enemy == 3              player at -102.00 0.00 -2.50, Grounded
+   172    2.867s  line 28  shot recovered                     player at -102.00 0.00 -2.50, Grounded
+   172    2.867s  line 29  events flinch_events: 7 (4 state, 1 fired, 1 ragdoll, 1 hurt) player at -102.00 0.00 -2.50, Grounded
 
 Expectations: 5 passed, 0 failed.
 Done.

@@ -1,0 +1,21 @@
+Scenario under_fire.txt
+
+    31    0.517s  line 3   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 4   set EnemyMaxShooters 2 -> 1        player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -64 0.05 0                      player at -64.00 0.05 0.00, Airborne
+    32    0.533s  line 6   face -1 0                          player at -64.00 0.05 0.00, Airborne
+    32    0.533s  line 7   camera 0 0.3 5                     player at -64.00 0.05 0.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -64.00 0.00 0.00, Grounded
+    52    0.867s  line 9   wait 2                             player at -64.00 0.00 0.00, Grounded
+   172    2.867s  line 10  PASS juice.SuppressLeft == 0       player at -64.00 0.00 0.00, Grounded
+   172    2.867s  line 11  PASS juice.NearMisses == 0         player at -64.00 0.00 0.00, Grounded
+   172    2.867s  line 13  at -80 0.05 0                      player at -80.00 0.05 0.00, Airborne
+   223    3.717s  line 14  PASS waituntil juice.NearMisses >= 1: 50 frames player at -80.00 0.00 0.00, Grounded
+   223    3.717s  line 15  PASS juice.SuppressLeft > 0        player at -80.00 0.00 0.00, Grounded
+   223    3.717s  line 16  shot near_miss                     player at -80.00 0.00 0.00, Grounded
+   223    3.717s  line 18  at -64 0.05 0                      player at -64.00 0.05 0.00, Airborne
+   224    3.733s  line 19  wait 1.5                           player at -64.00 0.05 0.00, Airborne
+   314    5.233s  line 20  PASS juice.SuppressLeft == 0       player at -64.00 0.00 0.00, Grounded
+
+Expectations: 6 passed, 0 failed.
+Done.

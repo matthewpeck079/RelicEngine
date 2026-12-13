@@ -1,0 +1,95 @@
+Scenario jump_leap.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at 30 0.05 30                      player at 30.00 0.05 30.00, Airborne
+    32    0.533s  line 6   face -1 0                          player at 30.00 0.05 30.00, Airborne
+    32    0.533s  line 7   camera 90 0.1 5                    player at 30.00 0.05 30.00, Airborne
+    52    0.867s  line 8   wait 0.5                           player at 30.00 0.00 30.00, Grounded
+    82    1.367s  line 11  record on_the_spot every 2: cropped round the player (226x283 px) player at 30.00 0.00 30.00, Grounded
+    82    1.367s  line 12  hold jump                          player at 30.00 0.00 30.00, Grounded
+    83    1.383s  line 13  press jump                         player at 30.00 0.00 30.00, Grounded
+   100    1.667s  line 14  PASS waituntil player.Velocity.Y < 0: 16 frames player at 30.00 1.11 30.00, Airborne
+   100    1.667s  line 15  PASS player.full.clip == jump_start player at 30.00 1.11 30.00, Airborne
+   100    1.667s  line 16  get player.full.footReach = 0.5384 player at 30.00 1.11 30.00, Airborne
+   100    1.667s  line 17  PASS player.full.footReach < 0.72  player at 30.00 1.11 30.00, Airborne
+   112    1.867s  line 18  PASS waituntil player.Position.Y < 0.2: 12 frames player at 30.00 0.20 30.00, Airborne
+   112    1.867s  line 19  get player.full.footReach = 0.9057 player at 30.00 0.20 30.00, Airborne
+   112    1.867s  line 20  PASS player.full.footReach > 0.78  player at 30.00 0.20 30.00, Airborne
+   114    1.900s  line 21  PASS waituntil player.State == Grounded: 2 frames player at 30.00 0.00 30.00, Grounded
+   114    1.900s  line 22  wait 0.4                           player at 30.00 0.00 30.00, Grounded
+   138    2.300s  line 23  stop on_the_spot                   player at 30.00 0.00 30.00, Grounded
+       strip on_the_spot.png: 4 rows x 8, worst one-frame flash -1.3
+   138    2.300s  line 24  release all                        player at 30.00 0.00 30.00, Grounded
+   138    2.300s  line 25  PASS player.full.hipsY > 0.8       player at 30.00 0.00 30.00, Grounded
+   138    2.300s  line 28  at 30 0.05 30                      player at 30.00 0.05 30.00, Airborne
+   139    2.317s  line 29  face -1 0                          player at 30.00 0.05 30.00, Airborne
+   139    2.317s  line 30  camera 90 0.1 5                    player at 30.00 0.05 30.00, Airborne
+   159    2.650s  line 31  hold right run                     player at 30.00 0.00 30.00, Grounded
+   160    2.667s  line 32  wait 1.2                           player at 30.00 0.00 30.00, Grounded
+   232    3.867s  line 33  record sprint every 2: cropped round the player (187x234 px) player at 22.56 0.00 30.00, Grounded
+   232    3.867s  line 34  hold jump                          player at 22.56 0.00 30.00, Grounded
+   233    3.883s  line 35  press jump                         player at 22.43 0.00 30.00, Grounded
+   234    3.900s  line 36  wait 0.1                           player at 22.22 0.13 30.00, Airborne
+   240    4.000s  line 37  PASS player.full.clip == run_jump  player at 20.94 0.75 30.00, Airborne
+   243    4.050s  line 38  PASS waituntil player.Position.Y > 0.9: 3 frames player at 20.30 0.95 30.00, Airborne
+   262    4.367s  line 39  PASS waituntil player.Position.Y < 0.25: 19 frames player at 16.26 0.20 30.00, Airborne
+   262    4.367s  line 40  get player.full.leapP = 0.9942     player at 16.26 0.20 30.00, Airborne
+   262    4.367s  line 41  PASS player.full.leapP > 0.8       player at 16.26 0.20 30.00, Airborne
+   262    4.367s  line 42  PASS player.full.footReach > 0.7   player at 16.26 0.20 30.00, Airborne
+   264    4.400s  line 43  PASS waituntil player.State == Grounded: 2 frames player at 15.88 0.00 30.00, Grounded
+   264    4.400s  line 44  wait 0.067                         player at 15.88 0.00 30.00, Grounded
+   268    4.467s  line 45  get player.full.toeSlide = 0.7864  player at 15.36 0.00 30.00, Grounded
+   268    4.467s  line 46  PASS player.full.toeSlide > 0      player at 15.36 0.00 30.00, Grounded
+   268    4.467s  line 47  PASS player.full.toeSlide < 1.5    player at 15.36 0.00 30.00, Grounded
+   268    4.467s  line 48  wait 0.03                          player at 15.36 0.00 30.00, Grounded
+   270    4.500s  line 49  PASS player.full.hipsY > 0.7       player at 15.10 0.00 30.00, Grounded
+   270    4.500s  line 50  wait 0.3                           player at 15.10 0.00 30.00, Grounded
+   288    4.800s  line 51  PASS player.full.clip == sprint    player at 12.76 0.00 30.00, Grounded
+   288    4.800s  line 52  get player.LastJumpDistance = 6.4927 player at 12.76 0.00 30.00, Grounded
+   288    4.800s  line 53  PASS player.LastJumpDistance > 6   player at 12.76 0.00 30.00, Grounded
+   288    4.800s  line 54  stop sprint                        player at 12.76 0.00 30.00, Grounded
+       strip sprint.png: 4 rows x 8, worst one-frame flash -3.6
+   288    4.800s  line 55  release all                        player at 12.76 0.00 30.00, Grounded
+   288    4.800s  line 56  wait 1                             player at 12.76 0.00 30.00, Grounded
+   348    5.800s  line 59  at 30 0.05 30                      player at 30.00 0.05 30.00, Airborne
+   349    5.817s  line 60  face -1 0                          player at 30.00 0.05 30.00, Airborne
+   349    5.817s  line 61  camera 0 0.15 4.5                  player at 30.00 0.05 30.00, Airborne
+   369    6.150s  line 62  hold forward                       player at 30.00 0.00 30.00, Grounded
+   370    6.167s  line 63  wait 1                             player at 30.00 0.00 30.00, Grounded
+   430    7.167s  line 64  record behind_to_a_stop every 2: cropped round the player (250x313 px) player at 25.00 0.00 30.00, Grounded
+   430    7.167s  line 65  hold jump                          player at 25.00 0.00 30.00, Grounded
+   431    7.183s  line 66  press jump                         player at 24.90 0.00 30.00, Grounded
+   432    7.200s  line 67  wait 0.2                           player at 24.76 0.13 30.00, Airborne
+   444    7.400s  line 68  PASS player.full.clip == run_jump  player at 23.17 1.07 30.00, Airborne
+   444    7.400s  line 69  release all                        player at 23.17 1.07 30.00, Airborne
+   460    7.667s  line 70  PASS waituntil player.State == Grounded: 16 frames player at 21.08 0.00 30.00, Grounded
+   460    7.667s  line 71  wait 0.7                           player at 21.08 0.00 30.00, Grounded
+   502    8.367s  line 72  stop behind_to_a_stop              player at 19.79 0.00 30.00, Grounded
+       strip behind_to_a_stop.png: 5 rows x 8, worst one-frame flash -0.8
+   502    8.367s  line 73  PASS player.full.clip == idle      player at 19.79 0.00 30.00, Grounded
+   502    8.367s  line 74  wait 0.3                           player at 19.79 0.00 30.00, Grounded
+   520    8.667s  line 77  at 30 0.05 30                      player at 30.00 0.05 30.00, Airborne
+   521    8.683s  line 78  face -1 0                          player at 30.00 0.05 30.00, Airborne
+   521    8.683s  line 79  camera 90 0.1 5                    player at 30.00 0.05 30.00, Airborne
+   541    9.017s  line 80  hold right                         player at 30.00 0.00 30.00, Grounded
+   542    9.033s  line 81  wait 1                             player at 30.00 0.00 30.00, Grounded
+   602   10.033s  line 82  record short_hop every 2: cropped round the player (226x282 px) player at 25.00 0.00 30.00, Grounded
+   602   10.033s  line 83  hold jump                          player at 25.00 0.00 30.00, Grounded
+   603   10.050s  line 84  press jump                         player at 24.90 0.00 30.00, Grounded
+   604   10.067s  line 85  wait 0.03                          player at 24.76 0.13 30.00, Airborne
+   606   10.100s  line 86  release jump                       player at 24.50 0.37 30.00, Airborne
+   613   10.217s  line 87  PASS waituntil player.Velocity.Y < -1: 7 frames player at 23.57 0.52 30.00, Airborne
+   620   10.333s  line 88  PASS waituntil player.Position.Y < 0.12: 7 frames player at 22.64 0.04 30.00, Airborne
+   620   10.333s  line 89  get player.full.leapP = 1          player at 22.64 0.04 30.00, Airborne
+   620   10.333s  line 90  PASS player.full.leapP > 0.7       player at 22.64 0.04 30.00, Airborne
+   621   10.350s  line 91  PASS waituntil player.State == Grounded: 1 frames player at 22.53 0.00 30.00, Grounded
+   621   10.350s  line 92  wait 0.4                           player at 22.53 0.00 30.00, Grounded
+   645   10.750s  line 93  stop short_hop                     player at 20.10 0.00 30.00, Grounded
+       strip short_hop.png: 3 rows x 8, worst one-frame flash -2.6
+   645   10.750s  line 94  release all                        player at 20.10 0.00 30.00, Grounded
+   645   10.750s  line 95  wait 0.5                           player at 20.10 0.00 30.00, Grounded
+   675   11.250s  line 96  get player.full.maxOver = 20.9022  player at 18.76 0.00 30.00, Grounded
+   675   11.250s  line 97  PASS player.full.maxOver < 25      player at 18.76 0.00 30.00, Grounded
+
+Expectations: 26 passed, 0 failed.
+Done.

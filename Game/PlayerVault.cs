@@ -9,10 +9,11 @@ namespace RelicEngine.Game;
 ///   VAULT    thin (VaultMaxDepth or less) with room behind: a hand on the top, over, and down the far side still
 ///            running at the speed you came in (or over and into a fall, if there's nothing to land on in reach).
 ///   CLAMBER  deeper, with room to stand on it: up onto the top.
-/// Up to AutoClamberHeight it starts just by running into it (looked for ahead, before you reach it; at a walk you
-/// push toward it for AutoPushTime first); up to ClamberHeight a jump pressed at it does it instead of the jump.
-/// Any solid level box counts. The body follows a keyed path (the speeds and timings are Vault.lua's); there is no
-/// vault / clamber mocap clip yet, so it draws as the air pose. The numbers are in GameSettings ("Vaulting").
+/// Only on purpose: Space pressed while moving at one up to ClamberHeight does it instead of the jump; running into
+/// one without Space stops you at it (it used to go over on its own). Any solid level box counts. The body follows a
+/// keyed path (the speeds and timings are Vault.lua's): the run-up runs on the ground clips, then the move plays the
+/// clamber_up mocap (a run-up hop: hands on the top, knees tucked over, landing running) along the path
+/// (PlayerClimbBody.cs DrawClimb). The numbers are in GameSettings ("Vaulting").
 /// </summary>
 public sealed partial class Player
 {
@@ -29,7 +30,9 @@ public sealed partial class Player
     Vector3 vaultStart, vaultDir, vaultPlant, vaultExit;
     bool vaultFall;                 // over and into a fall: comes out of it in the air
     Key[] vaultX = [], vaultY = []; // along vaultDir from vaultStart, and the feet's height, against time
-    float vaultRecent, vaultPush;   // how fast you've been going just now (fades); how long you've pushed into one at a walk
+    float vaultRecent;              // how fast you've been going just now (fades)
+    float vaultRunUp, vaultOverAt, vaultOverEnd;   // the path's times: the run-up ends (feet still down), the hands are on the top, past it
+    float vaultTop, vaultEndY;                     // the top gone over, and the feet's height at the end
 
     /// <summary>How many vaults and clambers have been made (for scenarios and the self-test).</summary>
     public int Vaults { get; private set; }
@@ -40,32 +43,19 @@ public sealed partial class Player
     record struct Plan(bool Over, float Fd, float Top, float Depth, float LandX, float? LandY, float StandX);
 
     /// <summary>
-    /// Every on-foot movement step, before the jump: a jump pressed at something low ahead, or running / walking into
-    /// something lower still, goes over or onto it instead. True when it started (this step is over).
+    /// Every on-foot movement step, before the jump: a jump pressed at something low ahead goes over or onto it
+    /// instead. Nothing else starts one. True when it started (this step is over).
     /// </summary>
     bool TryVault(Vector3 wishDir, float wishAmount, float dt)
     {
         float speed = new Vector2(Velocity.X, Velocity.Z).Length();
         vaultRecent = MathF.Max(speed, vaultRecent - VaultSpeedMemory * dt);
-        if (State != PlayerState.Grounded || IsAiming || IsDead || landingTimer > 0f) { vaultPush = 0f; return false; }
+        if (State != PlayerState.Grounded || IsAiming || IsDead || landingTimer > 0f || jumpBufferTimer <= 0f) return false;
 
-        if (jumpBufferTimer > 0f)
-        {
-            Vector3 dir = wishAmount > 0.2f ? wishDir : Facing;
-            vaultPush = 0f;
-            if (!Scan(dir, speed, GameSettings.ClamberHeight, GameSettings.VaultReach + speed * GameSettings.VaultReachPerSpeed, out var jp)) return false;
-            jumpBufferTimer = 0f;   // the press became this move, not a jump
-            BeginVault(jp, dir, wishAmount > 0.3f);
-            return true;
-        }
-
-        if (wishAmount < GameSettings.AutoMinPush) { vaultPush = 0f; return false; }
-        bool running = speed > GameSettings.AutoRunSpeed;
-        float reach = running ? GameSettings.AutoReachRun + speed * GameSettings.VaultReachPerSpeed * 0.5f : GameSettings.AutoReachWalk;
-        if (!Scan(wishDir, speed, GameSettings.AutoClamberHeight, reach, out var plan)) { vaultPush = 0f; return false; }
-        vaultPush += dt;
-        if (!running && vaultPush < GameSettings.AutoPushTime) return false;
-        BeginVault(plan, wishDir, wishAmount > 0.3f);
+        Vector3 dir = wishAmount > 0.2f ? wishDir : Facing;
+        if (!Scan(dir, speed, GameSettings.ClamberHeight, GameSettings.VaultReach + speed * GameSettings.VaultReachPerSpeed, out var jp)) return false;
+        jumpBufferTimer = 0f;   // the press became this move, not a jump
+        BeginVault(jp, dir, wishAmount > 0.3f);
         return true;
     }
 
@@ -148,7 +138,7 @@ public sealed partial class Player
         float vAlong = Math.Clamp(Vector3.Dot(Velocity, dir), 0f, GameSettings.VaultMaxSpeed);
         float vh = Math.Clamp(MathF.Max(vAlong, vaultRecent), GameSettings.VaultMinSpeed, GameSettings.VaultMaxSpeed);
         vaultFall = false;
-        if (!p.Over && vAlong < GameSettings.AutoRunSpeed && ClipBody is FullBody fb && fb.Has("ledge_climb_up"))
+        if (!p.Over && vAlong < GameSettings.ClamberRunSpeed && ClipBody is FullBody fb && fb.Has("ledge_climb_up"))
         {
             // No run-up: clamber_up starts and ends mid-run, so a stand clambers with the end of the pull-up instead.
             Vaults++;
@@ -160,7 +150,12 @@ public sealed partial class Player
         {
             float x1 = MathF.Max(fd - R, 0f), x2 = fd + p.Depth + R, xL = p.LandX;
             float yc = MathF.Max(T + GameSettings.VaultClear - F, y0 + 0.09f);
-            float t1 = MathF.Max(x1 / vh, MathF.Sqrt(2f * (yc - y0) / G));
+            // Run on along the ground until one hop's length from it, then the hop (pressed from further out, the body
+            // rose all the way from there: floating a stride up off the ground).
+            float rise = MathF.Sqrt(2f * (yc - y0) / G);
+            float xa = MathF.Max(x1 - vh * rise, 0f), tA = xa > 0.05f ? xa / MathF.Max((vAlong + vh) * 0.5f, 0.5f) : 0f;
+            if (tA == 0f) xa = 0f;
+            float t1 = tA + MathF.Max((x1 - xa) / vh, rise);
             float t2 = MathF.Max((x2 - x1) / vh, 0.06f);
             float t3, yE, vyE;
             if (p.LandY is float landY)
@@ -177,10 +172,14 @@ public sealed partial class Player
                 vyE = -G * t3;
                 vaultFall = true;
             }
-            float D = t1 + t2 + t3, s1 = x1 / t1, s2 = (x2 - x1) / t2, s3 = (xL - x2) / t3;
-            vaultX = Tame(new(0f, 0f, vAlong), new(t1, x1, (s1 + s2) * 0.5f), new(t1 + t2, x2, (s2 + s3) * 0.5f), new(D, xL, s3));
-            vaultY = Tame(new(0f, y0, 2f * (yc - y0) / t1), new(t1, yc, 0f), new(t1 + t2, yc, 0f), new(D, yE, vyE));
+            float D = t1 + t2 + t3, s1 = (x1 - xa) / (t1 - tA), s2 = (x2 - x1) / t2, s3 = (xL - x2) / t3;
+            Key[] hopX = [new(tA, xa, tA > 0f ? vh : vAlong), new(t1, x1, (s1 + s2) * 0.5f), new(t1 + t2, x2, (s2 + s3) * 0.5f), new(D, xL, s3)];
+            Key[] hopY = [new(tA, y0, 2f * (yc - y0) / (t1 - tA)), new(t1, yc, 0f), new(t1 + t2, yc, 0f), new(D, yE, vyE)];
+            vaultX = Tame(tA > 0f ? [new(0f, 0f, vAlong), .. hopX] : hopX);
+            vaultY = Tame(tA > 0f ? [new(0f, y0, 0f), .. hopY] : hopY);
             vaultDuration = D;
+            (vaultRunUp, vaultOverAt, vaultOverEnd) = (tA, t1, t1 + t2);
+            vaultEndY = yE;
             vaultExit = dir * (pushing ? MathF.Min(vh, vaultRecent + 0.71f) : vh * 0.4f) + (vaultFall ? Vector3.UnitY * vyE : Vector3.Zero);
         }
         else
@@ -198,7 +197,8 @@ public sealed partial class Player
                 // chest high: hands on the top, a hop that pulls the chest up to it, the hips over, knee up, stand
                 float tA = tApp + 0.3f * Tc, tB = tA + 0.3f * Tc, t2 = tB + 0.2f * Tc, t3 = t2 + 0.24f * Tc;
                 vaultX = Tame(new(0f, 0f, vAlong), new(tA, x1, 0.18f), new(tB, x1 + 0.054f, 0.54f), new(t2, x2, 1.07f), new(t3, x3, 0.18f));
-                vaultY = Tame(new(0f, y0, 0f), new(tA, yA, (yB - y0) / tB), new(tB, yB, (y2 - yA) / (t2 - tA)), new(t2, y2, (y3 - yB) / (t3 - tB)), new(t3, y3, 0f));
+                Key[] up = [new(tA, yA, (yB - y0) / tB), new(tB, yB, (y2 - yA) / (t2 - tA)), new(t2, y2, (y3 - yB) / (t3 - tB)), new(t3, y3, 0f)];
+                vaultY = Tame(tApp > 0.05f ? [new(0f, y0, 0f), new(tApp, y0, 0f), .. up] : [new(0f, y0, 0f), .. up]);   // (feet down for the run-up)
                 vaultDuration = t3;
             }
             else
@@ -206,18 +206,21 @@ public sealed partial class Player
                 // waist high or lower: a hand on it and step straight up
                 float tB = tApp + 0.32f * Tc, t2 = tB + 0.3f * Tc, t3 = t2 + 0.38f * Tc;
                 vaultX = Tame(new(0f, 0f, vAlong), new(tB, x1 + 0.054f, 0.71f), new(t2, x2, 1.07f), new(t3, x3, 0.18f));
-                vaultY = Tame(new(0f, y0, 1.5f * (yB - y0) / tB), new(tB, yB, (y2 - y0) / t2), new(t2, y2, (y3 - yB) / (t3 - tB)), new(t3, y3, 0f));
+                Key[] up = [new(tB, yB, (y2 - y0) / t2), new(t2, y2, (y3 - yB) / (t3 - tB)), new(t3, y3, 0f)];
+                vaultY = Tame(tApp > 0.05f ? [new(0f, y0, 0f), new(tApp, y0, 1.5f * (yB - y0) / (tB - tApp)), .. up] : [new(0f, y0, 1.5f * (yB - y0) / tB), .. up]);
                 vaultDuration = t3;
             }
             vaultExit = dir * (pushing ? MathF.Min(vh, 2.14f) : 0f);   // (6 studs/s)
+            (vaultRunUp, vaultOverAt, vaultOverEnd) = (tApp > 0.05f ? tApp : 0f, 0f, 0f);
+            vaultEndY = y3;
         }
 
         Vector3 fpFlat = new Vector3(Position.X, 0f, Position.Z) + dir * fd;
         vaultPlant = new Vector3(fpFlat.X, T, fpFlat.Z) + dir * (p.Over ? MathF.Min(0.16f, p.Depth * 0.4f) : 0.2f);
         vaultStart = Position;
+        vaultTop = T;
         vaultDir = dir;
         vaultTimer = 0f;
-        vaultPush = 0f;
         VaultWasClamber = !p.Over;
         Velocity = Vector3.Zero;
         facingYaw = MathF.Atan2(dir.X, dir.Z);
@@ -239,6 +242,63 @@ public sealed partial class Player
         Velocity.Y = GameSettings.GroundStickVelocity;
         State = PlayerState.Grounded;
         coyoteTimer = GameSettings.CoyoteTime;
+    }
+
+    /// <summary>Still running up to it (the feet on the ground; drawn on the ground clips).</summary>
+    public bool VaultRunningUp => State == PlayerState.Vaulting && vaultTimer < vaultRunUp;
+
+    // clamber_up (a run up onto a 0.99 m block, Art/build_roblox_body.py): its left hand comes down on the top at
+    // frame 4 and its hips are past that hand by frame 9 (24 fps). The right foot steps onto the top in between.
+    const float ClamberPlant = 4f / 24f, ClamberPast = 9f / 24f;
+
+    static float Span(float t, float a, float b) => Math.Clamp((t - a) / MathF.Max(b - a, 1e-3f), 0f, 1f);
+
+    /// <summary>
+    /// clamber_up as this move plays it: its time, and its root (where to draw it). It plays as made over the top: its
+    /// own rise, its block's top on the top gone over (so the planted hand and the stepping foot are on it, not in the
+    /// air or in the wall), eased up off the ground at the hop. Across, the hips stay on the path.
+    ///   CLAMBER  played through from the run-up's end.
+    ///   VAULT    the hop up to the hand coming down; then while the hand is on the top the clip goes as far as the
+    ///            body does (the path is 3x the clip's pace, so a clock would slide the hand along the top); then the
+    ///            rest (the knee through, the stride off) on the way down, its root eased down to the far side's ground,
+    ///            so he lands mid-stride.
+    /// </summary>
+    (float T, Vector3 Root) VaultClipPose(FullBody full, Vector3 feet)
+    {
+        const string clip = "clamber_up";
+        float len = full.ClipLength(clip), top = full.Mark(clip, "block_top");
+        if (float.IsNaN(top)) top = 0.99f;
+        float t;
+        if (VaultWasClamber) t = Span(vaultTimer, vaultRunUp, vaultDuration) * len;
+        else if (vaultTimer < vaultOverAt) t = MathUtil.Lerp(1f / 24f, ClamberPlant, Span(vaultTimer, vaultRunUp, vaultOverAt));
+        else
+        {
+            // on the hand: the clip's hips as far on from the plant as the body is (clamped at ClamberPast)
+            float h0 = full.HipsAt(clip, ClamberPlant).Z, h1 = full.HipsAt(clip, ClamberPast).Z;
+            float x1 = Sample(vaultX, vaultOverAt).P, gone = Sample(vaultX, vaultTimer).P - x1;
+            if (gone < h1 - h0) t = HipsTime(full, clip, h0 + gone);
+            else
+            {
+                // when the body got there (the path only goes on), then the rest by the clock
+                float lo = vaultOverAt, hi = vaultDuration;
+                for (int i = 0; i < 20; i++) { float m = (lo + hi) * 0.5f; if (Sample(vaultX, m).P - x1 < h1 - h0) lo = m; else hi = m; }
+                t = MathUtil.Lerp(ClamberPast, len, Span(vaultTimer, hi, vaultDuration));
+            }
+        }
+        float y = MathUtil.Lerp(vaultStart.Y, vaultTop - top, MathUtil.SmoothStep(Math.Clamp(t / ClamberPlant, 0f, 1f)));
+        if (!VaultWasClamber)
+            y = MathUtil.Lerp(y, vaultEndY - top, MathUtil.SmoothStep(Span(t, ClamberPast, len)));
+        Vector3 move = full.HipsAt(clip, t) - full.HipsAt(clip, 0f);
+        Vector3 across = Vector3.Transform(new Vector3(move.X, 0f, move.Z), Quaternion.CreateFromAxisAngle(Vector3.UnitY, facingYaw));
+        return (t, new Vector3(feet.X - across.X, y, feet.Z - across.Z));
+    }
+
+    /// <summary>The clip's time (from ClamberPlant to ClamberPast) when its hips are fwd forward (they only go on there).</summary>
+    static float HipsTime(FullBody full, string clip, float fwd)
+    {
+        float lo = ClamberPlant, hi = ClamberPast;
+        for (int i = 0; i < 16; i++) { float m = (lo + hi) * 0.5f; if (full.HipsAt(clip, m).Z < fwd) lo = m; else hi = m; }
+        return (lo + hi) * 0.5f;
     }
 
     // ---- a keyed path (Vault.lua's sample / tame): piecewise cubic Hermite through (time, value, slope per second)

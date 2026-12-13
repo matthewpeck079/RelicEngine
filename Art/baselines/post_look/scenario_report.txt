@@ -1,0 +1,38 @@
+Scenario post_look.txt
+
+    31    0.517s  line 1   launcher                           no player
+    31    0.517s  line 5   set PostInTests False -> True      no player
+    31    0.517s  line 6   wait 1.2                           no player
+   103    1.717s  line 7   press confirm                      no player
+   126    2.100s  line 8   PASS waituntil scene.type == GameScene: 22 frames player at -9.60 21.75 63.55, Grounded
+   126    2.100s  line 9   PASS game.TestStory.Cutscene == Pro_Intro player at -9.60 21.75 63.55, Grounded
+   126    2.100s  line 10  wait 4.4                           player at -9.60 21.75 63.55, Grounded
+   390    6.500s  line 11  shot intro_close                   player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 12  PASS waituntil game.TestStory.Cutscene == none: 564 frames player at -9.60 21.75 63.55, Grounded
+   954   15.900s  line 13  wait 1.5                           player at -9.60 21.75 63.55, Grounded
+  1044   17.400s  line 14  at -9.75 21.77 67.6                player at -9.75 21.77 67.60, Airborne
+  1045   17.417s  line 15  face 0 -1                          player at -9.75 21.77 67.60, Airborne
+  1045   17.417s  line 16  camera 0 0.15 3                    player at -9.75 21.77 67.60, Airborne
+  1065   17.750s  line 17  wait 1.5                           player at -9.75 21.75 67.60, Grounded
+  1155   19.250s  line 18  shot flat                          player at -9.75 21.75 67.60, Grounded
+  1155   19.250s  line 19  at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+  1156   19.267s  line 20  face -1 -0.75                      player at 14.00 2.00 86.00, Airborne
+  1177   19.617s  line 21  waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+  1177   19.617s  line 22  camera 0 -0.2 5                    player at 14.00 0.00 86.00, Grounded
+  1197   19.950s  line 23  wait 1.5                           player at 14.00 0.00 86.00, Grounded
+  1287   21.450s  line 24  shot street                        player at 14.00 0.00 86.00, Grounded
+  1287   21.450s  line 25  at -17.95 21.77 75.6               player at -17.95 21.77 75.60, Airborne
+  1288   21.467s  line 26  face 1 0                           player at -17.95 21.77 75.60, Airborne
+  1288   21.467s  line 27  camera 0                           player at -17.95 21.77 75.60, Airborne
+  1308   21.800s  line 28  wait 0.5                           player at -17.95 21.75 75.60, Grounded
+  1338   22.300s  line 29  press interact                     player at -17.95 21.75 75.60, Grounded
+  1339   22.317s  line 30  wait 0.8                           player at -17.95 21.75 75.60, Grounded
+  1387   23.117s  line 31  hold forward                       player at -17.95 21.75 75.60, Grounded
+  1556   25.933s  line 32  PASS waituntil game.TestCrumbling.NorthRocket != none: 168 frames player at -11.60 21.75 75.60, Grounded
+  1556   25.933s  line 33  release all                        player at -11.60 21.75 75.60, Grounded
+  1696   28.267s  line 34  PASS waituntil game.TestCrumbling.NorthRocket == blast: 140 frames player at -11.41 21.75 75.60, Grounded
+  1696   28.267s  line 35  wait 0.05                          player at -11.41 21.75 75.60, Grounded
+  1699   28.317s  line 36  shot rpg_blast                     player at -11.41 21.75 75.60, Grounded
+
+Expectations: 5 passed, 0 failed.
+Done.

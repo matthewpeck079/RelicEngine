@@ -1,0 +1,45 @@
+# The pause menu asks "are you sure?" before Restart from checkpoint and Quit (No is picked first; Esc backs out),
+# and the music and sounds hold still while it is open (game.audio.Paused).
+level story_test.json
+wait 0.5
+press ReleaseMouse
+expect game.Paused == true
+expect game.audio.Paused == true
+# Restart from checkpoint: one Enter only asks
+press MoveBack
+press Confirm
+expect game.Confirming == true
+expect game.Paused == true
+shot confirm_restart
+# Enter on the default No: back to the menu, nothing restarted
+press Confirm
+expect game.Confirming == false
+expect game.Paused == true
+expect game.sceneTime > 0.5
+# Quit (the last row): asks too; Esc backs out to the menu, still paused
+press MoveForward
+press MoveForward
+press Confirm
+expect game.Confirming == true
+shot confirm_quit
+press ReleaseMouse
+expect game.Confirming == false
+expect game.Paused == true
+# Restart again, Right to Yes, Enter: the level starts over from the checkpoint
+press MoveBack
+press MoveBack
+press Confirm
+expect game.Confirming == true
+press MoveRight
+press Confirm
+wait 0.3
+expect game.sceneTime < 0.5
+expect game.Paused == false
+expect game.audio.Paused == false
+# Esc twice: paused and back, the sound with it
+press ReleaseMouse
+expect game.audio.Paused == true
+press ReleaseMouse
+wait 0.2
+expect game.Paused == false
+expect game.audio.Paused == false

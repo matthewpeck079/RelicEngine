@@ -1,0 +1,45 @@
+# Fair fire (Inbound Shovel: "enemies that threaten fairly"): guards don't glint at a player they can't hit,
+# they hold aim and wind up soon after he shows; only EnemyMaxShooters glint at once; and a shot goes where
+# you were when its glint started, so a sidestep during the glint dodges it.
+level test_level.json
+set EnemyMaxShooters 1
+# Hidden behind the combat range's baffle wall: no glints at all, no damage.
+at -64 0.05 0
+face -1 0
+camera 0 0.3 5
+waituntil player.State == Grounded 2
+wait 3
+expect game.TestEnemiesWindingUp == 0
+wait 3
+expect game.TestEnemiesWindingUp == 0
+expect player.Health == 100
+# Step out into view: the first glint comes within EnemyPeekReaction (0.6 s) plus a frame or two.
+at -80 0.05 0
+waituntil game.TestEnemiesWindingUp >= 1 1
+expect game.TestEnemiesWindingUp <= 1
+# Sidestep during the glint: that shot misses (the next one can't land inside 0.5 s).
+at -80 0.05 2
+wait 0.5
+expect player.Health == 100
+shot dodged
+# Only one glints at a time, however long they shoot.
+wait 0.7
+expect game.TestEnemiesWindingUp <= 1
+wait 0.7
+expect game.TestEnemiesWindingUp <= 1
+wait 0.7
+expect game.TestEnemiesWindingUp <= 1
+wait 0.7
+expect game.TestEnemiesWindingUp <= 1
+events fair_fire_events
+# Dodging only cuts the odds: a player who never stops strafing still gets hit.
+set EnemyMaxShooters 2
+at -64 0.05 0               # back behind the baffle to heal
+wait 6
+expect player.Health == 100
+face -1 0
+camera 0 0.3 5
+at -82 0.05 0
+hold right
+waituntil player.Health < 100 10
+release all

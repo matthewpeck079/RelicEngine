@@ -1,0 +1,26 @@
+# The street and the yard with every look on (PostInTests): the scanned trees and boulders (Art/build_street_nature.py)
+# and the surface wear; three seconds of frames timed looking down the tree-lined street (street_profile.txt).
+level prologue.json
+set PostInTests true
+wait 1
+at 14 2 86
+face -1 -0.75
+waitfor Grounded 2
+camera 0 -0.2 5
+wait 1.5
+shot street
+at 3 1.2 30
+face 0 1
+waitfor Grounded 2
+camera 0 0.1 4
+wait 1.5
+shot street_trees
+profile on
+wait 3
+profile off street_profile
+at -8 1.2 -12
+face 1 0
+waitfor Grounded 3
+camera 0 0.1 5
+wait 1.5
+shot yard

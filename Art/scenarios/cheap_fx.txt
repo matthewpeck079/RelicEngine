@@ -1,0 +1,56 @@
+# Cheap faked effects (matthew: "Anything else that can be faked cheaply that isn't in the game? Fix it"), all in the
+# composite pass or the sky, nothing spawned: heat shimmer on the far, low ground (PostProcess shimmerUv), dirt on the
+# lens lit by the glow (dirtMask) and the far city's silhouettes on the horizon (Sky addSkyline). Each spot off, then on.
+level prologue.json
+set PostInTests true
+wait 1
+at 16 2 100
+waitfor grounded 5
+expect player.State == Grounded
+face -0.73 -0.68
+camera 0 0.02 4
+wait 0.6
+set HeatShimmer 0
+set LensDirt 0
+set Skyline 0
+wait 0.05
+shot street_off
+set HeatShimmer 0.25
+set LensDirt 0.6
+set Skyline 1
+wait 0.05
+shot street_on
+wait 0.5
+shot street_on_later
+camera 90 -0.3 4
+wait 0.4
+set HeatShimmer 0
+set LensDirt 0
+set Skyline 0
+wait 0.05
+shot side_a_off
+set HeatShimmer 0.25
+set LensDirt 0.6
+set Skyline 1
+wait 0.05
+shot side_a_on
+camera 180 -0.3 4
+wait 0.4
+set LensDirt 0
+set Skyline 0
+wait 0.05
+shot side_b_off
+set LensDirt 0.6
+set Skyline 1
+wait 0.05
+shot side_b_on
+camera 270 -0.3 4
+wait 0.4
+set LensDirt 0
+set Skyline 0
+wait 0.05
+shot side_c_off
+set LensDirt 0.6
+set Skyline 1
+wait 0.05
+shot side_c_on

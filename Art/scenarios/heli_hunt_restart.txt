@@ -1,0 +1,18 @@
+# A restart or Continue after the rocket (Crumbling.Already, as GameScene does from the saved flag): if he's still in
+# the tower the helicopter comes back for him and hunts as before; under the alley's roof it loses him.
+level prologue.json
+wait 1
+at -11.39 9.2 75.6
+debug Crumbling: The north flat as the rocket left it
+waitfor grounded 3
+expect game.TestCrumbling.Heli == none
+waituntil game.TestCrumbling.Heli == hunting 4
+wait 1
+wait 3
+expect game.TestCrumbling.HeliLoudness > 0.3
+at -16.5 1.0 83.7
+wait 0.2
+expect game.TestCrumbling.Heli == lost
+waituntil game.TestCrumbling.Heli == gone 15
+expect player.IsDead == false
+events heli_hunt_restart

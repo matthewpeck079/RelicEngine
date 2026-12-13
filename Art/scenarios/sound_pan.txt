@@ -1,0 +1,19 @@
+# World sounds come from where they happen (Game/GameAudio.cs Play at:): a guard's gunshot, steps, impacts and whizzes
+# are panned by where the place sits across the camera, so you can hear which side he's shooting from. The player's
+# own sounds stay centred. sound.pan.<name> is the last play's pan, -1 hard left .. +1 hard right (headless too).
+level test_level.json
+# The guards stand at x -103 (grenade.txt's spot). Look along +z: they're on the left.
+at -108 0.05 -8
+face 0 1
+camera 0
+waituntil player.State == Grounded 2
+waituntil sound.enemyshot >= 1 12
+wait 0.2
+expect sound.pan.shot_ak < -0.5
+shot left
+# Turn round, look along -z: now they're on the right.
+face 0 -1
+camera 0
+waituntil sound.pan.shot_ak > 0.5 12     # his next shot
+shot right
+expect sound.pan.shot == 0          # the player never fired: nothing of his was panned

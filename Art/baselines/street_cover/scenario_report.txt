@@ -1,0 +1,45 @@
+Scenario street_cover.txt
+
+    31    0.517s  line 5   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 6   at 4.1 0.95 61.6                   player at 4.10 0.95 61.60, Airborne
+    32    0.533s  line 7   face 0 -1                          player at 4.10 1.08 61.60, Grounded
+    32    0.533s  line 8   camera 0 0.2 4                     player at 4.10 1.08 61.60, Grounded
+    52    0.867s  line 9   PASS waituntil player.State == Grounded: 0 frames player at 4.10 1.08 61.60, Grounded
+    52    0.867s  line 10  camera free                        player at 4.10 1.08 61.60, Grounded
+    52    0.867s  line 11  wait 0.2                           player at 4.10 1.08 61.60, Grounded
+    64    1.067s  line 12  PASS player.CoverAvailable == True player at 4.10 1.08 61.60, Grounded
+    64    1.067s  line 13  shot street_crates                 player at 4.10 1.08 61.60, Grounded
+    64    1.067s  line 14  press cover                        player at 4.10 1.08 61.60, Grounded
+    65    1.083s  line 15  wait 0.6                           player at 4.10 1.08 61.05, Grounded
+   101    1.683s  line 16  PASS player.InCover == True        player at 4.10 1.08 61.05, Grounded
+   101    1.683s  line 17  PASS player.Position.Z ~ 61.05     player at 4.10 1.08 61.05, Grounded
+   101    1.683s  line 18  PASS player.Facing.Z ~ -1          player at 4.10 1.08 61.05, Grounded
+   101    1.683s  line 19  shot in_street_cover               player at 4.10 1.08 61.05, Grounded
+   101    1.683s  line 21  press cover                        player at 4.10 1.08 61.05, Grounded
+   102    1.700s  line 22  wait 0.3                           player at 4.10 1.08 61.05, Grounded
+   120    2.000s  line 23  at -1.05 0.95 56.1                 player at -1.05 0.95 56.10, Airborne
+   121    2.017s  line 24  face 0 -1                          player at -1.05 0.95 56.10, Airborne
+   121    2.017s  line 25  wait 0.3                           player at -1.05 0.95 56.10, Airborne
+   139    2.317s  line 26  PASS player.CoverAvailable == True player at -1.05 0.94 56.10, Grounded
+   139    2.317s  line 27  press cover                        player at -1.05 0.94 56.10, Grounded
+   140    2.333s  line 28  wait 0.6                           player at -1.05 0.94 55.55, Grounded
+   176    2.933s  line 29  PASS player.InCover == True        player at -1.05 0.94 55.55, Grounded
+   176    2.933s  line 31  press cover                        player at -1.05 0.94 55.55, Grounded
+   177    2.950s  line 32  wait 0.3                           player at -1.05 0.94 55.55, Grounded
+   195    3.250s  line 33  at -4.6 1.15 51.7                  player at -4.60 1.15 51.70, Airborne
+   196    3.267s  line 34  face 0 -1                          player at -4.60 1.15 51.70, Airborne
+   196    3.267s  line 35  wait 0.3                           player at -4.60 1.15 51.70, Airborne
+   214    3.567s  line 36  PASS player.CoverAvailable == True player at -4.60 1.12 51.70, Grounded
+   214    3.567s  line 38  press cover                        player at -4.60 1.12 51.70, Grounded
+   215    3.583s  line 39  wait 0.3                           player at -4.60 1.12 51.55, Grounded
+   233    3.883s  line 40  at 1.55 0.95 63                    player at 1.55 0.95 63.00, Airborne
+   234    3.900s  line 41  face 0 -1                          player at 1.55 0.95 63.00, Airborne
+   234    3.900s  line 42  camera 0                           player at 1.55 0.95 63.00, Airborne
+   254    4.233s  line 43  hold forward                       player at 1.55 0.90 63.00, Grounded
+   255    4.250s  line 44  wait 3.5                           player at 1.55 0.90 63.00, Grounded
+   465    7.750s  line 45  release all                        player at 1.55 0.90 42.82, Grounded
+   465    7.750s  line 46  PASS player.Position.Z < 45        player at 1.55 0.90 42.82, Grounded
+   465    7.750s  line 47  PASS player.Position.X ~ 1.55      player at 1.55 0.90 42.82, Grounded
+
+Expectations: 10 passed, 0 failed.
+Done.

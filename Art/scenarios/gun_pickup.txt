@@ -1,0 +1,36 @@
+# Guns to find (Game/GunPickup.cs, PointKinds "Gun", PlayerShooting.HoldBackGun/GiveGun): a level that places a gun
+# pickup starts without the rifle, so finding it is a story beat. Weapon2 and NextWeapon skip a gun not yet found,
+# an ammo box feeds only the guns carried, and walking over the gun puts it in hand with the ammo it came with.
+level gun_pickup.json
+camera 0
+waituntil player.State == Grounded 2
+expect game.shooting.CurrentWeapon.Name == Pistol
+expect count.GunPickup == 1
+# 1. No rifle yet: neither key switches.
+press weapon2
+wait 0.3
+press nextweapon
+wait 0.3
+expect game.shooting.CurrentWeapon.Name == Pistol
+expect event.switched == 0
+# 2. An ammo box before the rifle: only the pistol takes from it.
+at -6 0.05 0
+wait 0.3
+expect game.shooting.Reserve == 80
+# 3. Walk onto the gun: it's in hand with its own starting ammo (a full magazine, one chambered, 90 spare).
+at 6 0.05 0
+wait 0.4
+expect count.GunPickup == 0
+expect game.shooting.CurrentWeapon.Name == Rifle
+expect game.shooting.Magazine == 31
+expect game.shooting.Reserve == 90
+expect event.switched == 1
+shot rifle_in_hand
+# 4. Both keys work now.
+press weapon1
+wait 0.4
+expect game.shooting.CurrentWeapon.Name == Pistol
+press nextweapon
+wait 0.4
+expect game.shooting.CurrentWeapon.Name == Rifle
+expect event.switched == 3

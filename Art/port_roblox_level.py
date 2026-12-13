@@ -28,7 +28,7 @@ CLEAR = 0.3                   # Roblox Transparency from which a part is drawn s
 
 # Per level: origin (studs) and which terrain region it stands on, plus where the player starts.
 LEVELS_CFG = {
-    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', start_marker='Pro_Start', crop_groups=('Tower', 'Yard', 'Zones'), look='Desert'),
+    'Prologue': dict(origin=(-6000.0, 0.0, 6000.0), terrain='P', spawn='Pro_CP1', start_marker='Pro_Start', crop_groups=('City', 'Yard', 'Zones'), look='Desert', ambience='street'),
 }
 
 PART_CLASSES = {'Part', 'WedgePart', 'CornerWedgePart', 'TrussPart', 'MeshPart', 'UnionOperation', 'Seat', 'SpawnLocation'}
@@ -350,7 +350,17 @@ def read_terrain(region):
     return meta, rows
 
 
-def terrain(meta, rows, origin, box):
+def fine_rects(name, origin):
+    """Where steep terrain gets the finer collision (studs: x0, x1, z0, z1): round our flattened pads, whose edges dunes
+    drop to in a column or two (Prologue only; elsewhere none)."""
+    if name != 'Prologue': return []
+    import port_prologue_edits as e
+    m = 4.0
+    return [((p['x0'] - p['ease'] - m) / S + origin[0], (p['x1'] + p['ease'] + m) / S + origin[0],
+             (p['z0'] - p['ease'] - m) / S + origin[2], (p['z1'] + p['ease'] + m) / S + origin[2]) for p in (e.PAD, e.STREET_PAD, e.BLOCK_PAD)]
+
+
+def terrain(meta, rows, origin, box, fine=None):
     """Heightmap mesh + merged collision boxes over the crop box (studs: x0, x1, z0, z1)."""
     x0, x1, z0, z1 = box
     i0 = max(0, int((x0 - meta['x0']) / 4)); i1 = min(meta['w'] - 1, int((x1 - meta['x0']) / 4))
@@ -389,6 +399,27 @@ def terrain(meta, rows, origin, box):
     tol = 0.25 / S
     floor = (min(H.values()) - origin[1]) * S - 3.0
     boxes, done = [], set()
+    # Steep columns (a neighbour over 1 m off: dune faces, the dunes easing down to the street's pad) as 3 x 3 smaller
+    # boxes, each topped at the drawn surface over its middle. A whole column topped at its own height stood up to 1.4 m
+    # over the drawn slope at its edge: you could stand on air beside the street's end (x -3.6, z 77.8).
+    def surf(fi, fj):
+        i, j = math.floor(fi), math.floor(fj); u, v = fi - i, fj - j
+        own = H[(round(fi), round(fj))]
+        return sum(H.get(k, own) * w for k, w in (((i, j), (1 - u) * (1 - v)), ((i + 1, j), u * (1 - v)),
+                                                   ((i, j + 1), (1 - u) * v), ((i + 1, j + 1), u * v)))
+    steep_tol = 1.0 / S
+    for (i, j), h in H.items():
+        if not (i0 <= i <= i1 and j0 <= j <= j1): continue
+        sx, sz = meta['x0'] + 4 * i, meta['z0'] + 4 * j
+        if fine is not None and not any(r[0] <= sx <= r[1] and r[2] <= sz <= r[3] for r in fine): continue   # (only round the pads: 106k boxes over every dune)
+        if max(abs(H.get((i + di, j + dj), h) - h) for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1))) <= steep_tol: continue
+        done.add((i, j))
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                fi, fj = i + a / 3, j + b / 3
+                top = (surf(fi, fj) - origin[1]) * S
+                cx = (meta['x0'] + 4 * fi - origin[0]) * S; cz = (meta['z0'] + 4 * fj - origin[2]) * S
+                boxes.append(([cx, (top + floor) / 2, cz], [4 * S / 3, top - floor, 4 * S / 3]))
     for j in range(j0, j1 + 1):
         for i in range(i0, i1 + 1):
             if (i, j) not in H or (i, j) in done: continue
@@ -544,7 +575,7 @@ def kit_sizes():
 
 
 # PropBuilder kits we have our own models for (Art/build_port_rocks.py, built at the kit's proportions).
-KIT_MODELS = {'BoulderA': 'rbx_boulder_a', 'RockCluster': 'rbx_rock_cluster'}
+KIT_MODELS = {'BoulderA': 'street_boulder_b', 'RockCluster': 'street_boulder_a'}   # Poly Haven's scanned boulders (Art/build_street_nature.py)
 KIT_COLLIDE = (0.8, 0.85)     # a rock's collision box: this share of its footprint and height (its edges are rounded off)
 
 
@@ -719,13 +750,16 @@ def convert(name):
     crop_parts = [p for p in parts if p['path'].split('/')[1] in cfg['crop_groups']]
     xs = [p['pos'][0] for p in crop_parts]; zs = [p['pos'][2] for p in crop_parts]
     margin = 40
-    tmb, tboxes, heights, overhangs = terrain(meta, rows, origin, (min(xs) - margin, max(xs) + margin, min(zs) - margin, max(zs) + margin))
+    tmb, tboxes, heights, overhangs = terrain(meta, rows, origin, (min(xs) - margin, max(xs) + margin, min(zs) - margin, max(zs) + margin),
+                                                fine_rects(name, origin))
     tmodel = f'rbx_{lname}_terrain'
     mn, mx = write_glb(os.path.join(MODELS, tmodel + '.glb'), tmb, tmodel)
     decor.append(dict(shape='model', model=tmodel, position=r3([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]),
                       size=r3([mx[i] - mn[i] for i in range(3)]), turn=0, tag=tmodel))
     for c, s in tboxes:
         boxes.append(dict(position=r3(c), size=r3(s), hidden=True, tag='terrain'))
+    if name == 'Prologue':   # our city kit's models (Art/build_city.py), drawn whole; their collision came in with the edits
+        decor += port_prologue_edits.PLACED
 
     # --- props PropBuilder makes at PropSpots (our own models where we have one, else stand-ins: the kit meshes aren't here)
     kits = kit_sizes()
@@ -768,11 +802,21 @@ def convert(name):
     yaw = look_yaw(sp['rot'])
     start = next((m for m in markers if m['name'] == cfg.get('start_marker')), None)
     if start: yaw = math.degrees(math.atan2(start['look'][0], start['look'][2]))   # the story's own start facing
+    if name == 'Prologue' and port_prologue_edits.START:   # our own start: in the flat up the street's far-end block
+        spawn, yaw = port_prologue_edits.START['pos'], port_prologue_edits.START['yaw']
+        # ...and the story's: chapter 1 starts at Pro_Flat (Content/story.json). Markers sit at the hip.
+        markers.append(dict(name='Pro_Flat', position=r3([spawn[0], spawn[1] + 0.9, spawn[2]]),
+                            look=[round(math.sin(math.radians(yaw)), 4), 0.0, round(math.cos(math.radians(yaw)), 4)]))
+        markers += [dict(m) for m in port_prologue_edits.MARKERS]
+        boxes.append(dict(port_prologue_edits.BALCONY_FALL))
+        boxes += [dict(b) for b in port_prologue_edits.BOXES]
     level = dict(
         name=name, look=cfg.get('look', 'Place'), playerSpawn=spawn, playerSpawnYawDegrees=round(yaw, 1), markers=markers,
         skyColor='#C4D0E0', skyTopColor='#7FA6D6',
         lighting=dict(sunDirection=[-0.55, 0.45, 0.7], fogStart=120, fogEnd=900),
     )
+    if cfg.get('ambience'): level['ambience'] = cfg['ambience']   # GameAudio's bed (street: made in code)
+    if name == 'Prologue' and port_prologue_edits.START: port_prologue_edits.street_fight(level, boxes)
     write_level(os.path.join(LEVELS, lname + '.json'), level, boxes, decor, name)
     os.makedirs(os.path.join(LEVELS, 'roblox'), exist_ok=True)
     with open(os.path.join(LEVELS, 'roblox', lname + '_markers.json'), 'w', encoding='utf-8') as f:

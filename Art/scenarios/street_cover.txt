@@ -1,0 +1,47 @@
+# Cover in the Prologue's street fight (Art/port_prologue_edits.py STREET_COVER): four crates staggered down the road
+# between the ambush strip (z 65.5) and the guards (z 33-41), one on the west pavement, chest-high but one waist-high;
+# the middle lane and the east lane (the Rusher's run at you) stay open.
+# Walk up to the nearest one from the strip's side and press C: he takes cover behind it, facing the guards.
+level prologue.json
+at 4.1 0.95 61.6
+face 0 -1
+camera 0 0.2 4
+waituntil player.State == Grounded 2
+camera free
+wait 0.2
+expect player.CoverAvailable == True
+shot street_crates
+press cover
+wait 0.6
+expect player.InCover == True
+expect player.Position.Z ~ 61.05 0.1           # planted just off the crate's north face (z 60.6)
+expect player.Facing.Z ~ -1 0.05
+shot in_street_cover
+# The waist-high one further down takes cover too.
+press cover
+wait 0.3
+at -1.05 0.95 56.1
+face 0 -1
+wait 0.3
+expect player.CoverAvailable == True
+press cover
+wait 0.6
+expect player.InCover == True
+# And the one on the west pavement.
+press cover
+wait 0.3
+at -4.6 1.15 51.7
+face 0 -1
+wait 0.3
+expect player.CoverAvailable == True
+# The middle lane stays open: walking down it from the strip reaches the guards' end of the street.
+press cover
+wait 0.3
+at 1.55 0.95 63
+face 0 -1
+camera 0
+hold forward
+wait 3.5
+release all
+expect player.Position.Z < 45
+expect player.Position.X ~ 1.55 0.3

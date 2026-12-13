@@ -1,0 +1,87 @@
+Scenario vault_on_purpose.txt
+
+    31    0.517s  line 6   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 7   debugdraw off                      player at 0.00 0.00 8.00, Grounded
+    32    0.533s  line 10  at 32 0.05 113                     player at 32.00 0.05 113.00, Airborne
+    33    0.550s  line 11  face 0 1                           player at 32.00 0.05 113.00, Airborne
+    33    0.550s  line 12  camera 0 0.3 6                     player at 32.00 0.05 113.00, Airborne
+    53    0.883s  line 13  PASS waituntil player.State == Grounded: 0 frames player at 32.00 0.00 113.00, Grounded
+    53    0.883s  line 14  hold forward run                   player at 32.00 0.00 113.00, Grounded
+    54    0.900s  line 15  wait 1.6                           player at 32.00 0.00 113.00, Grounded
+   150    2.500s  line 16  PASS player.Vaults == 0            player at 32.00 0.00 119.65, Grounded
+   150    2.500s  line 17  PASS player.State == Grounded      player at 32.00 0.00 119.65, Grounded
+   150    2.500s  line 18  PASS player.Position.Z < 120       player at 32.00 0.00 119.65, Grounded
+   150    2.500s  line 19  PASS player.Position.Z > 119.4     player at 32.00 0.00 119.65, Grounded
+   150    2.500s  line 20  release all                        player at 32.00 0.00 119.65, Grounded
+   150    2.500s  line 21  wait 0.3                           player at 32.00 0.00 119.65, Grounded
+   168    2.800s  line 24  at 16 0.05 119.645                 player at 16.00 0.05 119.65, Airborne
+   169    2.817s  line 25  face 0 1                           player at 16.00 0.05 119.65, Airborne
+   169    2.817s  line 26  camera 0 0.3 6                     player at 16.00 0.05 119.65, Airborne
+   189    3.150s  line 27  PASS waituntil player.State == Grounded: 0 frames player at 16.00 0.00 119.65, Grounded
+   189    3.150s  line 28  hold forward                       player at 16.00 0.00 119.65, Grounded
+   190    3.167s  line 29  wait 1.0                           player at 16.00 0.00 119.65, Grounded
+   250    4.167s  line 30  PASS player.Vaults == 0            player at 16.00 0.00 119.65, Grounded
+   250    4.167s  line 31  PASS player.State == Grounded      player at 16.00 0.00 119.65, Grounded
+   250    4.167s  line 32  PASS player.Position.Y ~ 0         player at 16.00 0.00 119.65, Grounded
+   250    4.167s  line 33  release all                        player at 16.00 0.00 119.65, Grounded
+   250    4.167s  line 34  wait 0.3                           player at 16.00 0.00 119.65, Grounded
+   268    4.467s  line 37  at 32 0.05 113                     player at 32.00 0.05 113.00, Airborne
+   269    4.483s  line 38  face 0 1                           player at 32.00 0.05 113.00, Airborne
+   269    4.483s  line 39  camera 90 0.05 4                   player at 32.00 0.05 113.00, Airborne
+   289    4.817s  line 40  PASS waituntil player.State == Grounded: 0 frames player at 32.00 0.00 113.00, Grounded
+   289    4.817s  line 41  record vault_side every 2 full frames: whole frames, each saved full size in vault_side/ player at 32.00 0.00 113.00, Grounded
+   289    4.817s  line 42  trace vault_side                   player at 32.00 0.00 113.00, Grounded
+   289    4.817s  line 43  hold right run                     player at 32.00 0.00 113.00, Grounded
+   342    5.700s  line 44  PASS waituntil player.Position.Z > 117.8: 52 frames player at 32.00 0.00 117.84, Grounded
+   342    5.700s  line 45  press jump                         player at 32.00 0.00 117.84, Grounded
+   343    5.717s  line 46  PASS waituntil player.State == Vaulting: 0 frames player at 32.00 0.00 117.90, Vaulting
+   343    5.717s  line 47  PASS player.Vaults == 1            player at 32.00 0.00 117.90, Vaulting
+   343    5.717s  line 48  PASS player.VaultWasClamber == False player at 32.00 0.00 117.90, Vaulting
+   343    5.717s  line 49  PASS player.VaultRunningUp == True player at 32.00 0.00 117.90, Vaulting
+   343    5.717s  line 50  PASS player.Position.Y ~ 0         player at 32.00 0.00 117.90, Vaulting
+   349    5.817s  line 51  PASS waituntil player.VaultRunningUp == False: 6 frames player at 32.00 0.00 118.68, Vaulting
+   372    6.200s  line 52  PASS waituntil player.State == Grounded: 23 frames player at 32.00 0.00 121.32, Grounded
+   372    6.200s  line 53  PASS player.Position.Z > 120.6     player at 32.00 0.00 121.32, Grounded
+   372    6.200s  line 54  PASS player.Position.Y ~ 0         player at 32.00 0.00 121.32, Grounded
+   372    6.200s  line 55  PASS player.Velocity.hlength > 7   player at 32.00 0.00 121.32, Grounded
+   372    6.200s  line 56  wait 0.5                           player at 32.00 0.00 121.32, Grounded
+   402    6.700s  line 57  release all                        player at 32.00 0.00 125.22, Grounded
+   402    6.700s  line 58  wait 0.3                           player at 32.00 0.00 125.22, Grounded
+   420    7.000s  line 59  stop vault_side, vault_side        player at 32.00 0.00 126.94, Grounded
+       strip vault_side.png: 17 rows x 4, worst one-frame flash -0.3; 65 full-size frames in vault_side/ (every 2)
+       trace vault_side.csv: 131 frames. Grounded 0.88s -> Vaulting 0.48s -> Grounded 0.82s
+       peak 0.44 m above the start, airborne 0.00s, moved 13.93 m across, top speed 8.22 m/s, ended 0 m up
+   420    7.000s  line 62  at 32 0.05 113                     player at 32.00 0.05 113.00, Airborne
+   421    7.017s  line 63  face 0 1                           player at 32.00 0.05 113.00, Airborne
+   421    7.017s  line 64  camera 0 0.25 5                    player at 32.00 0.05 113.00, Airborne
+   441    7.350s  line 65  PASS waituntil player.State == Grounded: 0 frames player at 32.00 0.00 113.00, Grounded
+   441    7.350s  line 66  record vault_behind every 2 full frames: whole frames, each saved full size in vault_behind/ player at 32.00 0.00 113.00, Grounded
+   441    7.350s  line 67  hold forward run                   player at 32.00 0.00 113.00, Grounded
+   494    8.233s  line 68  PASS waituntil player.Position.Z > 117.8: 52 frames player at 32.00 0.00 117.84, Grounded
+   494    8.233s  line 69  press jump                         player at 32.00 0.00 117.84, Grounded
+   495    8.250s  line 70  PASS waituntil player.State == Vaulting: 0 frames player at 32.00 0.00 117.90, Vaulting
+   524    8.733s  line 71  PASS waituntil player.State == Grounded: 29 frames player at 32.00 0.00 121.32, Grounded
+   524    8.733s  line 72  PASS player.Vaults == 2            player at 32.00 0.00 121.32, Grounded
+   524    8.733s  line 73  wait 0.5                           player at 32.00 0.00 121.32, Grounded
+   554    9.233s  line 74  release all                        player at 32.00 0.00 125.22, Grounded
+   554    9.233s  line 75  stop vault_behind                  player at 32.00 0.00 125.22, Grounded
+       strip vault_behind.png: 14 rows x 4, worst one-frame flash -0.2; 56 full-size frames in vault_behind/ (every 2)
+   554    9.233s  line 78  at 32 0.05 114                     player at 32.00 0.05 114.00, Airborne
+   555    9.250s  line 79  face 0 1                           player at 32.00 0.05 114.00, Airborne
+   555    9.250s  line 80  camera 90 0.05 4                   player at 32.00 0.05 114.00, Airborne
+   575    9.583s  line 81  PASS waituntil player.State == Grounded: 0 frames player at 32.00 0.00 114.00, Grounded
+   575    9.583s  line 82  record vault_jog_side every 2 full: whole frames player at 32.00 0.00 114.00, Grounded
+   575    9.583s  line 83  hold right                         player at 32.00 0.00 114.00, Grounded
+   627   10.450s  line 84  PASS waituntil player.Position.Z > 118.0: 51 frames player at 32.00 0.00 118.09, Grounded
+   627   10.450s  line 85  press jump                         player at 32.00 0.00 118.09, Grounded
+   628   10.467s  line 86  PASS waituntil player.State == Vaulting: 0 frames player at 32.00 0.00 118.14, Vaulting
+   661   11.017s  line 87  PASS waituntil player.State == Grounded: 33 frames player at 32.00 0.00 121.30, Grounded
+   661   11.017s  line 88  PASS player.Vaults == 3            player at 32.00 0.00 121.30, Grounded
+   661   11.017s  line 89  PASS player.Position.Z > 120.6     player at 32.00 0.00 121.30, Grounded
+   661   11.017s  line 90  wait 0.5                           player at 32.00 0.00 121.30, Grounded
+   691   11.517s  line 91  release all                        player at 32.00 0.00 124.34, Grounded
+   691   11.517s  line 92  stop vault_jog_side                player at 32.00 0.00 124.34, Grounded
+       strip vault_jog_side.png: 15 rows x 4, worst one-frame flash -0.4
+
+Expectations: 32 passed, 0 failed.
+Done.

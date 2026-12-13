@@ -1,0 +1,28 @@
+Scenario gfx_street.txt
+
+    31    0.517s  line 3   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 4   set PostInTests False -> True      player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   at 14 2 86                         player at 14.00 2.00 86.00, Airborne
+    92    1.533s  line 7   face -1 -0.75                      player at 14.00 2.00 86.00, Airborne
+   113    1.883s  line 8   waitfor Grounded: 21 frames        player at 14.00 0.00 86.00, Grounded
+   113    1.883s  line 9   camera 0 -0.2 5                    player at 14.00 0.00 86.00, Grounded
+   133    2.217s  line 10  wait 1.5                           player at 14.00 0.00 86.00, Grounded
+   223    3.717s  line 11  shot street                        player at 14.00 0.00 86.00, Grounded
+   223    3.717s  line 12  at 3 1.2 30                        player at 3.00 1.20 30.00, Airborne
+   224    3.733s  line 13  face 0 1                           player at 3.00 1.20 30.00, Airborne
+   229    3.817s  line 14  waitfor Grounded: 5 frames         player at 3.00 1.08 30.00, Grounded
+   229    3.817s  line 15  camera 0 0.1 4                     player at 3.00 1.08 30.00, Grounded
+   249    4.150s  line 16  wait 1.5                           player at 3.00 1.08 30.00, Grounded
+   339    5.650s  line 17  shot street_trees                  player at 3.00 1.08 30.00, Grounded
+   339    5.650s  line 18  profile on                         player at 3.00 1.08 30.00, Grounded
+   339    5.650s  line 19  wait 3                             player at 3.00 1.08 30.00, Grounded
+   519    8.650s  line 20  profile off street_profile         player at 3.00 1.08 30.00, Grounded
+   519    8.650s  line 21  at -8 1.2 -12                      player at -8.00 1.20 -12.00, Airborne
+   520    8.667s  line 22  face 1 0                           player at -8.00 1.20 -12.00, Airborne
+   525    8.750s  line 23  waitfor Grounded: 5 frames         player at -8.00 1.08 -12.00, Grounded
+   525    8.750s  line 24  camera 0 0.1 5                     player at -8.00 1.08 -12.00, Grounded
+   545    9.083s  line 25  wait 1.5                           player at -8.00 1.08 -12.00, Grounded
+   635   10.583s  line 26  shot yard                          player at -8.00 1.08 -12.00, Grounded
+
+Done.

@@ -1,0 +1,43 @@
+Scenario pause_confirm.txt
+
+    31    0.517s  line 3   level story_test.json (already open) player at 0.00 0.00 0.00, Grounded
+    31    0.517s  line 4   wait 0.5                           player at 0.00 0.00 0.00, Grounded
+    61    1.017s  line 5   press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    62    1.033s  line 6   PASS game.Paused == true           player at 0.00 0.00 0.00, Grounded
+    62    1.033s  line 7   PASS game.audio.Paused == true     player at 0.00 0.00 0.00, Grounded
+    62    1.033s  line 9   press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    63    1.050s  line 10  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    64    1.067s  line 11  PASS game.Confirming == true       player at 0.00 0.00 0.00, Grounded
+    64    1.067s  line 12  PASS game.Paused == true           player at 0.00 0.00 0.00, Grounded
+    64    1.067s  line 13  shot confirm_restart               player at 0.00 0.00 0.00, Grounded
+    64    1.067s  line 15  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    65    1.083s  line 16  PASS game.Confirming == false      player at 0.00 0.00 0.00, Grounded
+    65    1.083s  line 17  PASS game.Paused == true           player at 0.00 0.00 0.00, Grounded
+    65    1.083s  line 18  PASS game.sceneTime > 0.5          player at 0.00 0.00 0.00, Grounded
+    65    1.083s  line 20  press MoveForward                  player at 0.00 0.00 0.00, Grounded
+    66    1.100s  line 21  press MoveForward                  player at 0.00 0.00 0.00, Grounded
+    67    1.117s  line 22  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    68    1.133s  line 23  PASS game.Confirming == true       player at 0.00 0.00 0.00, Grounded
+    68    1.133s  line 24  shot confirm_quit                  player at 0.00 0.00 0.00, Grounded
+    68    1.133s  line 25  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    69    1.150s  line 26  PASS game.Confirming == false      player at 0.00 0.00 0.00, Grounded
+    69    1.150s  line 27  PASS game.Paused == true           player at 0.00 0.00 0.00, Grounded
+    69    1.150s  line 29  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    70    1.167s  line 30  press MoveBack                     player at 0.00 0.00 0.00, Grounded
+    71    1.183s  line 31  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    72    1.200s  line 32  PASS game.Confirming == true       player at 0.00 0.00 0.00, Grounded
+    72    1.200s  line 33  press MoveRight                    player at 0.00 0.00 0.00, Grounded
+    73    1.217s  line 34  press Confirm                      player at 0.00 0.00 0.00, Grounded
+    74    1.233s  line 35  wait 0.3                           player at 0.00 0.00 0.00, Grounded
+    92    1.533s  line 36  PASS game.sceneTime < 0.5          player at 0.00 0.00 0.00, Grounded
+    92    1.533s  line 37  PASS game.Paused == false          player at 0.00 0.00 0.00, Grounded
+    92    1.533s  line 38  PASS game.audio.Paused == false    player at 0.00 0.00 0.00, Grounded
+    92    1.533s  line 40  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    93    1.550s  line 41  PASS game.audio.Paused == true     player at 0.00 0.00 0.00, Grounded
+    93    1.550s  line 42  press ReleaseMouse                 player at 0.00 0.00 0.00, Grounded
+    94    1.567s  line 43  wait 0.2                           player at 0.00 0.00 0.00, Grounded
+   106    1.767s  line 44  PASS game.Paused == false          player at 0.00 0.00 0.00, Grounded
+   106    1.767s  line 45  PASS game.audio.Paused == false    player at 0.00 0.00 0.00, Grounded
+
+Expectations: 17 passed, 0 failed.
+Done.

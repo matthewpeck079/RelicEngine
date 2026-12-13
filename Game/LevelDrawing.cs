@@ -24,6 +24,7 @@ public static class LevelDrawing
             // margin so the view's sides never cut one that's partly on screen.
             if (Culling.InView(camera, c.Bounds.Center, radius, drawDistance, c.Style == "rock" ? 1.8f : 1.25f)) DrawCollider(c, lighting);
         }
+        RubblePool.Flush();
     }
 
     /// <summary>
@@ -38,7 +39,11 @@ public static class LevelDrawing
 
         // A Blender model named in the level (pillar, carved block, crate...) fills the box.
         int turn = c.ModelTurn ?? ((seed & 1) == 1 ? 2 : 0);
-        if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, turn, surface: surface))
+        if (c.Model.Length > 0 && RubblePool.Parse(c.Model) is RubblePool.Kind rk)   // a heap or rebar: a variant from the pool, the box's colour
+        {
+            if (RubblePool.DrawFitted(rk, seed, rk == RubblePool.Kind.Heap ? Crumbling.Sunk(c.Bounds) : c.Bounds, c.ModelTurn ?? (seed >> 3) & 3, c.Color)) return;
+        }
+        else if (c.Model.Length > 0 && ModelLibrary.DrawFitted(c.Model, c.Bounds, turn, surface: surface))
             return;
 
         switch (c.Style)
@@ -83,6 +88,10 @@ public static class LevelDrawing
             case LedgeLips.Style:
                 lighting?.SetSurface(surface);
                 LedgeLips.Draw(c, seed);
+                break;
+            case "wall":
+                lighting?.SetSurface(surface);
+                NatureRenderer.ShadedBox(c.Bounds, c.Color, lit: true);
                 break;
             case "ruin":
                 lighting?.SetSurface(surface);

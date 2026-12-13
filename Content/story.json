@@ -6,7 +6,8 @@
   //
   // Shot fields: from, to (marker names: the camera moves from -> to over time seconds, looking along each marker's
   // look), time, ease ("inout" default, "out", "linear"), fov (default 50), hero (marker: the hero stands there facing
-  // its look), fadeIn / fadeOut (seconds), lines [{ at, who, text, hold, id }].
+  // its look; with pose, a clip of his body held at its first frame there instead, e.g. "lie_to_idle": lying on his
+// back, the marker the spot under his hips, its look the clip's facing: toward his feet), fadeIn / fadeOut (seconds), lines [{ at, who, text, hold, id }].
   // Every line has a stable id (voice script, translation): MCP lines_export writes Art/story/lines.csv from it.
   "cast": {
     "Rook": { "name": "ROOK", "color": "#F2C478" },
@@ -21,39 +22,81 @@
       "number": 1,
       "title": "Field Station Seven",
       "level": "prologue.json",
-      "start": "Pro_Start",
+      // After the intro (asleep on the sofa, the crash throws him onto the floor, he gets up) you start on your feet by the
+      // sofa, in a flat halfway up a block at the far end of the street (Pro_Wake). Stepping into the flat next door, the
+      // second shot: the RPG (NorthFlatRocketZone).
+      "start": "Pro_Wake",
       "end": "Pro_End",
       "firstCheckpoint": 701,
       "intro": "Pro_Intro",
-      "outro": "Pro_Outro"
+      "outro": "Pro_Outro",
+      // the "what now" line, top left: the opening one, then each zone (by tag) moves it on, never back
+      "objective": "Something hit the building. Get down to the street and find Wade.",
+      // "encounter": instead of a zone, that guard group all down moves it on; "sets" a flag, "bark" the calm after
+      "objectives": [
+        { "zone": "NorthFlatRocketZone", "text": "They're shooting at the building. Get down to the street and find Wade." },
+        // after the fall (zone Pro_Landed where you land, build_city.py store()): the helicopter is still out there, so the
+        // way out is down through the shop on the ground floor and out of its back door into the roofed alley
+        { "zone": "Pro_Landed", "text": "The helicopter's still out there. Get down through the shop and out the back, into the alley." },
+        { "zone": "Pro_Alley", "text": "Out of its sight. Follow the alley out to the street and find Wade." },
+        { "zone": "Pro_Ambush", "text": "Take out the armed men in the street." },
+        { "encounter": "street", "sets": "street_clear", "bark": "pro_street_clear", "text": "Get to the station gate. Wade's waiting." },
+        { "zone": "Bark_ProYard", "text": "Find a way into the station." },
+        { "zone": "Bark_ProDoor", "text": "The door's chained. Find the service ladder on the east side." },
+        { "zone": "Pro_CP2", "text": "Climb to the sixth-floor balcony and find Kessler's archive." }
+      ]
     }
   ],
   "cutscenes": {
     "Pro_Intro": [
       {
+        // it opens on Rook, asleep on the sofa in the flat ("sleep": authored on the mocap lie, breathing, eyes shut): a slow push-in out of black
+        "from": "Cam_ProSleep", "to": "Cam_ProSleepb", "time": 5, "fov": 42, "ease": "out", "hero": "Pro_Couch", "pose": "sleep", "poseLoop": true, "fadeIn": 1.6
+      },
+      {
+        // the crash: something hits the building. The bang, the shake, the flash, the lights flicker, plaster and dust
+        // down round him (the level's event WakeCrash), and it throws him off the sofa onto the floor (Pro_CouchFloor)
+        "from": "Cam_ProCrash", "to": "Cam_ProCrash", "time": 1.6, "fov": 50, "hero": "Pro_Couch", "pose": "sleep", "poseLoop": true,
+        "boom": 0.5, "poseTo": "Pro_CouchFloor", "event": "WakeCrash"
+      },
+      {
+        // on the floor, dazed (looking down on him over the coffee table)
+        "from": "Cam_ProFloor", "to": "Cam_ProFloor", "time": 2.6, "fov": 50, "hero": "Pro_CouchFloor", "pose": "lie_to_idle",
+        "lines": [ { "at": 0.9, "who": "Rook", "text": "Ugh... what the hell was that?", "hold": 2.2, "id": "Pro_Intro.3.1" } ]
+      },
+      {
+        // he gets up (lie_to_idle played as made), seen across the room; play starts on his feet by the sofa (Pro_Wake). His
+        // room stays as it is: the RPG next door wrecks it, the second shot (NorthFlatRocketZone)
+        "from": "Cam_ProCouch", "to": "Cam_ProCouch", "time": 4.6, "fov": 50, "hero": "Pro_CouchFloor", "pose": "lie_to_idle", "posePlay": 0.2, "fadeOut": 0.9,
+        "lines": [ { "at": 2.6, "who": "Rook", "text": "Something hit the building.", "hold": 1.9, "id": "Pro_Intro.4.1" } ]
+      }
+    ],
+    // (not played: the old opening's drive in, kept for its writing; nothing points at it)
+    "Pro_Drive_unused": [
+      {
         // the steppe, the track, the station alone in all that grass; the truck has just pulled up
-        "from": "Cam_Pro1", "to": "Cam_Pro1b", "time": 11, "fov": 50, "hero": "Pro_Start", "fadeIn": 1.6,
+        "from": "Cam_Pro1", "to": "Cam_Pro1b", "time": 11, "fov": 50, "hero": "Pro_Start", "fadeIn": 0.8,
         "lines": [
-          { "at": 2.0, "who": "Wade", "text": "There she is. Field Station Seven. Last place anybody saw the Kessler survey.", "hold": 3.8, "id": "Pro_Intro.1.1" },
-          { "at": 6.2, "who": "Rook", "text": "Kessler?", "hold": 1.4, "id": "Pro_Intro.1.2" },
-          { "at": 7.8, "who": "Wade", "text": "Soviet archaeologist. Twenty years out here chasing the same dead king we are. Then one winter the station just... went quiet.", "hold": 3.2, "id": "Pro_Intro.1.3" }
+          { "at": 2.0, "who": "Wade", "text": "There she is. Field Station Seven. Last place anybody saw the Kessler survey.", "hold": 3.8, "id": "Pro_Drive.1.1" },
+          { "at": 6.2, "who": "Rook", "text": "Kessler?", "hold": 1.4, "id": "Pro_Drive.1.2" },
+          { "at": 7.8, "who": "Wade", "text": "Soviet archaeologist. Twenty years out here chasing the same dead king we are. Then one winter the station just... went quiet.", "hold": 3.2, "id": "Pro_Drive.1.3" }
         ]
       },
       {
         "from": "Cam_Pro2", "to": "Cam_Pro2b", "time": 10, "fov": 42, "hero": "Pro_Start",
         "lines": [
-          { "at": 0.4, "who": "Rook", "text": "And you think he found the map.", "hold": 2.4, "id": "Pro_Intro.2.1" },
-          { "at": 3.0, "who": "Wade", "text": "I think he found something worth locking up. That's close enough for me.", "hold": 3.0, "id": "Pro_Intro.2.2" },
-          { "at": 6.2, "who": "Rook", "text": "You said that about Tangier.", "hold": 1.8, "id": "Pro_Intro.2.3" },
-          { "at": 8.2, "who": "Wade", "text": "Tangier was a learning experience.", "hold": 1.8, "id": "Pro_Intro.2.4" }
+          { "at": 0.4, "who": "Rook", "text": "And you think he found the map.", "hold": 2.4, "id": "Pro_Drive.2.1" },
+          { "at": 3.0, "who": "Wade", "text": "I think he found something worth locking up. That's close enough for me.", "hold": 3.0, "id": "Pro_Drive.2.2" },
+          { "at": 6.2, "who": "Rook", "text": "You said that about Tangier.", "hold": 1.8, "id": "Pro_Drive.2.3" },
+          { "at": 8.2, "who": "Wade", "text": "Tangier was a learning experience.", "hold": 1.8, "id": "Pro_Drive.2.4" }
         ]
       },
       {
         "from": "Cam_Pro3", "to": "Cam_Pro3b", "time": 9, "fov": 48, "hero": "Pro_Start", "fadeOut": 0.8,
         "lines": [
-          { "at": 0.4, "who": "Wade", "text": "My knees are done climbing things, kid. The front door's all yours... or whatever way in you can find.", "hold": 3.6, "id": "Pro_Intro.3.1" },
-          { "at": 4.2, "who": "Rook", "text": "Some partner.", "hold": 1.6, "id": "Pro_Intro.3.2" },
-          { "at": 6.0, "who": "Wade", "text": "Senior partner. There's a difference.", "hold": 2.4, "id": "Pro_Intro.3.3" }
+          { "at": 0.4, "who": "Wade", "text": "My knees are done climbing things, kid. The front door's all yours... or whatever way in you can find.", "hold": 3.6, "id": "Pro_Drive.3.1" },
+          { "at": 4.2, "who": "Rook", "text": "Some partner.", "hold": 1.6, "id": "Pro_Drive.3.2" },
+          { "at": 6.0, "who": "Wade", "text": "Senior partner. There's a difference.", "hold": 2.4, "id": "Pro_Drive.3.3" }
         ]
       }
     ],
@@ -73,11 +116,47 @@
           { "at": 3.6, "who": "Wade", "text": "That's his mark. The king's. Roll it up careful, kid - we've got a long drive ahead of us.", "hold": 3.6, "id": "Pro_Outro.2.2" }
         ]
       }
+    ],
+    // mid-chapter: a zone with "cutscene": "<id>" plays it once (the hero stays put unless a shot names a "hero")
+    "Pro_Station": [
+      {
+        "from": "Cam_Pro1", "to": "Cam_Pro1b", "time": 6.5, "fov": 50, "fadeIn": 0.5,
+        "lines": [
+          { "at": 0.6, "who": "Rook", "text": "Six floors of concrete, and not one light on.", "hold": 3.1, "id": "Pro_Station.1.1" },
+          { "at": 3.9, "who": "Wade", "text": "Then nobody's home. Go on.", "hold": 2.0, "id": "Pro_Station.1.2" }
+        ]
+      }
     ]
   },
   // banter while you play: walking into a zone with "bark": "<id>" plays its lines once, as subtitles, without
   // taking control away. Each line stays up hold seconds, then the next one comes.
   "barks": {
+    // the street fight (zone Pro_Ambush wakes guard group "street"; the objective with "encounter" plays the second)
+    // the rocket through the flat's window as he crosses the room (zone Pro_FlatBoom): flat on his back, then up
+    // (a line's "at": a pause before it. Said once he's up after the RPG next door: NorthFlatRocketZone fires it, the rocket's
+    // flight, the fall three storeys, knocked flat as he lands and up again (Crumbling.Events.cs) take about 10 s, with the helicopter rising into the window first)
+    "pro_boom": [
+      { "at": 9.8, "who": "Rook", "text": "Again?! They're shooting at us!", "hold": 2.2, "id": "pro_boom.1" },
+      { "at": 0.5, "who": "Rook", "text": "A helicopter... they fired from a helicopter. Wade...", "hold": 2.6, "id": "pro_boom.2" }
+    ],
+    // where he lands after the fall (zone Pro_Landed), once pro_boom has been said
+    "pro_landed": [
+      { "at": 6.0, "who": "Rook", "text": "That chopper's still out there. I need to get out of sight.", "hold": 2.8, "id": "pro_landed.1" },
+      { "at": 0.4, "who": "Rook", "text": "The shop downstairs... its back door opens on the alley.", "hold": 2.8, "id": "pro_landed.2" }
+    ],
+    // under the alley's iron roof (zone Pro_Alley, port_prologue_edits.py alley())
+    "pro_alley": [
+      { "who": "Rook", "text": "Okay. It can't see me under here.", "hold": 2.2, "id": "pro_alley.1" }
+    ],
+    "pro_ambush": [
+      { "who": "Rook", "text": "Wade, there was a helicopter with an RPG, and armed men in the street. You said nobody comes out here.", "hold": 5.5, "id": "pro_ambush.1" },
+      { "who": "Wade", "text": "Nobody does! Keep your head down, kid.", "hold": 2.6, "id": "pro_ambush.2" }
+    ],
+    "pro_street_clear": [
+      { "who": "Rook", "text": "Street's clear.", "hold": 1.8, "id": "pro_street_clear.1" },
+      { "who": "Wade", "text": "Those weren't locals. Somebody else is after Kessler's map.", "hold": 3.9, "id": "pro_street_clear.2" },
+      { "who": "Rook", "text": "Then we'd better find it first.", "hold": 2.2, "id": "pro_street_clear.3" }
+    ],
     "pro_yard": [
       { "who": "Wade", "text": "Watch your step. Nobody's been out here since the nineties.", "hold": 3.0, "id": "pro_yard.1" },
       { "who": "Rook", "text": "Then nobody's going to mind if I break a window.", "hold": 2.6, "id": "pro_yard.2" }
@@ -106,17 +185,22 @@
       { "who": "Wade", "text": "Sounds like my apartment!", "hold": 2.0, "id": "pro_inside.2" }
     ]
   },
-  // control hints: shown once, the first time you walk into a zone with "hint": "<id>"
+  // control hints: shown once, the first time you walk into a zone with "hint": "<id>". "until": it stays up until you
+  // do it (an action, or a player state like Hanging; "|" between several), 30 s at most; without it, 6.8 s.
+  // "stuckAfter": seconds in its zone without doing it, then it shows once more ("stuckText", or the same text).
+  // "then": the hint taught next, once this one is done. A hint that comes while another (or a cutscene) is up waits.
   "hints": {
-    "Move": { "keys": "W A S D", "text": "Move. Follow the trail east into the ruins." },
-    "Vault": { "keys": "SHIFT", "text": "Run at low walls to vault straight over them." },
-    "Clamber": { "keys": "SPACE", "text": "Jump at a chest-high block to climb onto it." },
-    "Climb": { "keys": "SPACE", "text": "Pale, chipped edges can be grabbed. Jump at one to hang from it." },
-    "ClimbUp": { "keys": "W + SPACE", "text": "Lean toward the next edge and jump to reach it. C lets go." },
+    "Move": { "keys": "W A S D", "text": "Move. Get out of the flat and down to the street.", "until": "MoveForward|MoveBack|MoveLeft|MoveRight" },
+    "Vault": { "keys": "SPACE", "text": "Press SPACE running at a low wall to vault it.", "until": "Vaulting", "stuckAfter": 12, "stuckText": "Run straight at the low wall and press SPACE just before it." },
+    "Clamber": { "keys": "SPACE", "text": "Jump at a chest-high block to climb onto it.", "until": "Vaulting|Hanging|ClimbingUp", "stuckAfter": 10, "stuckText": "Face the block, walk at it and press SPACE." },
+    "Climb": { "keys": "SPACE", "text": "Pale, chipped edges can be grabbed. Jump at one to hang from it.", "until": "Hanging|ClimbingUp", "stuckAfter": 12, "stuckText": "Look for the pale edges. Jump toward one to grab it." },
+    "ClimbUp": { "keys": "W + SPACE", "text": "Lean toward the next edge and jump to reach it. C lets go.", "until": "ClimbingUp" },
     "Gap": { "keys": "SPACE", "text": "Jump the gap at a run. Fall short and you'll grab the far edge." },
     "Slide": { "keys": "A / D", "text": "Steer down the slide. Jump to leap off it." },
-    "Aim": { "keys": "RIGHT MOUSE", "text": "Aim. Shots land where the reticle's dot is." },
-    "Fire": { "keys": "LEFT MOUSE", "text": "Fire. Reload with R when the magazine runs dry." },
-    "Reload": { "keys": "R", "text": "Reload. If the magazine is empty the slide locks back first." }
+    "Aim": { "keys": "RIGHT MOUSE", "text": "Aim. Shots land where the reticle's dot is.", "until": "Aim", "then": "Fire" },
+    "Fire": { "keys": "LEFT MOUSE", "text": "Fire. Reload with R when the magazine runs dry.", "until": "Fire" },
+    // Reload and Cover are taught by what happens (StoryDirector.CheckEventHints), not by a zone
+    "Reload": { "keys": "R", "text": "Reload. If the magazine is empty the slide locks back first.", "until": "Reload" },
+    "Cover": { "keys": "C", "text": "You're taking fire. Get into cover beside you.", "until": "InCover" }
   }
 }

@@ -1,0 +1,44 @@
+# Sounds for the street and the things you use (Game/GameAudio.cs): the prologue plays the code-made street bed
+# (level ambience "street"), a note makes a paper rustle as it's picked up, and a use door creaks open and thuds shut.
+level prologue.json
+wait 1
+expect sound.bed_street == 1                   # the street bed asked for once, at load
+expect sound.bed_desert == 0
+at -9.45 21.77 66.2
+face 0 -1
+camera 0
+wait 0.5
+expect use.PromptKey == read_the_note
+press interact
+wait 0.3
+expect hud.NoteOpen == true
+expect sound.paper == 1
+press interact
+wait 0.3
+expect hud.NoteOpen == false
+# A door: the locked_door gate, key first, then open and shut again.
+level locked_door.json
+at 3 0.05 1.1
+face 0 1
+camera 0
+waituntil player.State == Grounded 2
+wait 0.4
+press interact
+wait 0.3
+expect use.FlagNames == gate_key
+expect sound.bed_street == 0                   # no ambience here: no bed
+at 0 0.05 4.1
+face 0 1
+camera 0
+wait 0.4
+press interact
+wait 0.8
+expect use.SwungDoors == 1
+expect sound.door_open == 1
+expect sound.door_shut == 0
+shot door_open
+press interact
+wait 0.8
+expect sound.door_shut == 1
+expect sound.door_open == 1
+shot door_shut

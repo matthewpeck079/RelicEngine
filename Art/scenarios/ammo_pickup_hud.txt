@@ -1,0 +1,34 @@
+# Picking up ammo shows what it gave (GameScene.Polish.cs): the ammo HUD comes back and "+N" in gold rises beside
+# the reserve for AmmoGainTime. Before, only a changed magazine brought the HUD back, so a pickup (reserve only)
+# showed nothing. Spend some rounds and reload so the reserve has room, then walk onto test_level's ammo box.
+level test_level.json
+at -36 0.05 70
+face 0 1
+camera 0 0.25 4
+waituntil player.State == Grounded 2
+press weapon2
+hold aim
+hold fire
+waituntil game.shooting.Magazine <= 3 6
+release fire
+press reload
+wait 3
+release all
+get game.shooting.Reserve
+expect game.reserveGainTimer <= 0
+wait 3.5                                       # the ammo HUD fades away
+expect game.ammoAlpha < 0.05
+at -70 0.05 -2.0                               # beside the box at -70 0 0: walk onto it
+face 0 1
+camera 0 0.25 4
+waituntil player.State == Grounded 2
+hold forward
+waituntil game.reserveGainTimer > 0 3
+release all
+get game.shooting.Reserve
+expect game.reserveGain > 0
+wait 0.4
+expect game.ammoAlpha > 0.9                    # the HUD is back
+shot ammo_gain                                 # "+N" in gold beside the reserve
+wait 2
+expect game.reserveGainTimer <= 0

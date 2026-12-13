@@ -1,0 +1,58 @@
+# Wave and fight-end beats (Enemy.Alert "wave" bark, GameAudio): when a reinforcement wave wakes, its guard shouts
+# that more are coming (bark "wave", voice slot bark_wave) and a sting plays (encounter_wave); the last kill plays the
+# "it's over" sting (music_clear) at once, and only once (not again when the combat music calms later).
+level encounter_wave.json
+set GuardPerception true                 # as in the prologue: guards that perceive also shout
+camera 0
+waituntil player.State == Grounded 2
+wait 1
+at 0 0.05 6
+wait 0.2
+expect event.woke == 2
+expect sound.encounter_wave == 0
+expect sound.bark_wave == 0
+# Drop the first Rusher: the wave comes in, shouting.
+camera free
+hold aim
+wait 0.5
+look at -2 1.2 14
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.encounter_wave == 1
+expect sound.encounter_wave == 1
+expect sound.bark_wave == 1
+shot wave_shout
+look at 2 1.2 14
+wait 0.2
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect sound.music_clear == 0
+look at 0 1.2 24
+wait 0.2
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+press fire
+wait 0.35
+expect event.encounter_clear == 1
+expect sound.music_clear == 1
+release all
+# The combat music calms later: no second sting.
+wait 12
+expect sound.music_clear == 1
+events encounter_beats_events

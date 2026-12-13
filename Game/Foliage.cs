@@ -143,7 +143,7 @@ public static class FoliageLayer
 /// </summary>
 public static class FoliageShading
 {
-    const string VertexShader = @"#version 330
+    static string VertexShader => @"#version 330
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 in vec3 vertexNormal;
@@ -219,10 +219,10 @@ void main()
 
     static unsafe Shader Load()
     {
-        Shader s = LoadShaderFromMemory(VertexShader, ModelShading.FragmentShader);
+        Shader s = ShaderCheck.Load("FoliageShading", VertexShader, ModelShading.FragmentShader);
         // raylib sends each instance's matrix to the attribute at the "model matrix" slot.
         int loc = GetShaderLocationAttrib(s, "instanceTransform");
-        if (s.Locs != null) s.Locs[(int)ShaderLocationIndex.MatrixModel] = loc;
+        if (s.Locs != null && loc >= 0) s.Locs[(int)ShaderLocationIndex.MatrixModel] = loc;   // (never on raylib's own shader: see ShaderCheck)
         InstancingOk = loc >= 0 && s.Id > 0;
         LightEngine.Register(s);
         swayLoc = GetShaderLocation(s, "sway");
@@ -232,6 +232,15 @@ void main()
         pusherLoc = GetShaderLocation(s, "pusher");
         pushStrengthLoc = GetShaderLocation(s, "pushStrength");
         return s;
+    }
+
+    /// <summary>The live window, after a code update: build again from the (maybe edited) GLSL on next use.</summary>
+    internal static void Reload()
+    {
+        if (shader is not Shader s) return;
+        LightEngine.Unregister(s);
+        UnloadShader(s);
+        shader = null;
     }
 
     public static void SetPusher(Vector3? at, float radius)

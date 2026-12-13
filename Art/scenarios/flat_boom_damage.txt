@@ -1,0 +1,77 @@
+# The RPG next door wrecks your flat too (Game/Crumbling.Events.cs RunNorthFlatRocket -> WreckRooksFlat; the damage
+# is Art/build_city.py flat_blast's): your flat as built first, then step into the north flat's living room as the
+# story has you, the rocket flies past him into the party wall, the floor goes and he falls three storeys, knocked flat
+# as he lands and up again. Back in your flat: the party wall by the kitchen blown in across the room, the fridge and
+# the dining things thrown, soot and rubble and a broken ceiling round the breach; from the street the front round the
+# one hole scorched and pocked. The FlatBoom flag keeps it: after a death and restart the wreck is still there. One
+# rocket, one impact (no second boom).
+level prologue.json
+wait 1
+expect game.TestCrumbling.FlatDamage == 0
+expect game.TestCrumbling.FlatBoom == none
+at -10.6 21.77 65.9
+face 1 -0.3
+camera 0
+wait 0.5
+shot room_before
+# the north flat: open its door and step into the living room
+at -17.95 21.77 75.6
+face 1 0
+camera 0
+wait 0.5
+press interact
+wait 0.8
+hold forward
+waituntil game.TestCrumbling.NorthRocket == rocket 7
+release all
+expect game.TestCrumbling.FlatBoom == none
+waituntil game.TestCrumbling.NorthRocket == blast 3
+wait 0.1
+expect game.TestCrumbling.FlatBoom == done
+expect event.boom == 0
+expect event.rocket_impact == 1
+waituntil game.TestCrumbling.Knock == falling 6
+expect player.Position.Y < 12
+waituntil game.TestCrumbling.Knock == none 6
+expect player.IsDead == false
+wait 0.5
+shot landed_and_up
+wait 6
+expect game.TestCrumbling.FlatDamage > 200
+# back up in your flat: the wreck, looking at the breach
+at -10.4 21.77 69.4
+face -0.6 0.8
+camera 0 0.1 2.5
+wait 0.6
+shot room_after
+# walking through it, over the rubble at the breach: the party wall still holds him in (no new way next door)
+hold forward
+wait 2.5
+release all
+wait 0.3
+shot walking_through
+expect player.Position.X < -6.7
+expect player.Position.Y > 21.5
+expect player.Position.Z < 71.95
+# die and come back: the wreck is still there
+debug Debug: Die (test the death screen)
+waituntil player.IsDead == true 2
+wait 4
+press confirm
+waituntil player.IsDead == false 8
+wait 1.5
+expect game.TestCrumbling.FlatBoom == done
+expect game.TestCrumbling.FlatDamage > 200
+at -10.4 21.77 69.4
+face -0.6 0.8
+camera 0 0.1 2.5
+wait 0.6
+shot after_restart
+# from up the street: the one hole, the front round it scorched and pocked
+at 14 2 86
+face -1 -0.75
+waitfor grounded 5
+camera 0 -0.45 7
+wait 0.6
+shot street_front
+expect game.TestCrumbling.FlatDamage > 200

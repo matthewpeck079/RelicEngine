@@ -1,0 +1,35 @@
+Scenario note_read.txt
+
+    31    0.517s  line 4   level prologue.json (already open) player at -9.75 21.75 68.80, Grounded
+    31    0.517s  line 5   wait 1                             player at -9.75 21.75 68.80, Grounded
+    91    1.517s  line 6   at -9.45 21.77 66.2                player at -9.45 21.77 66.20, Airborne
+    92    1.533s  line 7   face 0 -1                          player at -9.45 21.77 66.20, Airborne
+    92    1.533s  line 8   camera 0                           player at -9.45 21.77 66.20, Airborne
+   112    1.867s  line 9   wait 0.5                           player at -9.45 21.75 66.20, Grounded
+   142    2.367s  line 10  PASS use.PromptKey == read_the_note player at -9.45 21.75 66.20, Grounded
+   142    2.367s  line 11  shot note_on_table                 player at -9.45 21.75 66.20, Grounded
+   142    2.367s  line 12  press interact                     player at -9.45 21.75 66.20, Grounded
+   143    2.383s  line 13  wait 0.3                           player at -9.45 21.75 66.20, Grounded
+   161    2.683s  line 14  PASS hud.NoteOpen == true          player at -9.45 21.75 66.20, Grounded
+   161    2.683s  line 15  PASS event.read >= 1               player at -9.45 21.75 66.20, Grounded
+   161    2.683s  line 16  shot note_open                     player at -9.45 21.75 66.20, Grounded
+   161    2.683s  line 18  hold back                          player at -9.45 21.75 66.20, Grounded
+   162    2.700s  line 19  wait 0.5                           player at -9.45 21.75 66.20, Grounded
+   192    3.200s  line 20  release all                        player at -9.45 21.75 66.20, Grounded
+   192    3.200s  line 21  PASS player.Position.Z < 66.25     player at -9.45 21.75 66.20, Grounded
+   192    3.200s  line 22  PASS hud.NoteOpen == true          player at -9.45 21.75 66.20, Grounded
+   192    3.200s  line 23  press interact                     player at -9.45 21.75 66.20, Grounded
+   193    3.217s  line 24  wait 0.3                           player at -9.45 21.75 66.20, Grounded
+   211    3.517s  line 25  PASS hud.NoteOpen == false         player at -9.45 21.75 66.20, Grounded
+   211    3.517s  line 26  PASS game.Paused == false          player at -9.45 21.75 66.20, Grounded
+   211    3.517s  line 28  press interact                     player at -9.45 21.75 66.20, Grounded
+   212    3.533s  line 29  wait 0.3                           player at -9.45 21.75 66.20, Grounded
+   230    3.833s  line 30  PASS hud.NoteOpen == true          player at -9.45 21.75 66.20, Grounded
+   230    3.833s  line 31  press releasemouse                 player at -9.45 21.75 66.20, Grounded
+   231    3.850s  line 32  wait 0.3                           player at -9.45 21.75 66.20, Grounded
+   249    4.150s  line 33  PASS hud.NoteOpen == false         player at -9.45 21.75 66.20, Grounded
+   249    4.150s  line 34  PASS game.Paused == false          player at -9.45 21.75 66.20, Grounded
+   249    4.150s  line 35  PASS use.Uses == 2                 player at -9.45 21.75 66.20, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

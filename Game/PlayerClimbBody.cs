@@ -48,6 +48,7 @@ public sealed partial class Player
         climbClipTo = to;
         climbDuration = GameSettings.ClimbUpTime * (to - from) / MathF.Max(to - start, 1e-3f);
         climbTimer = 0f;
+        climbDown = false;
         State = PlayerState.ClimbingUp;
     }
 
@@ -136,7 +137,7 @@ public sealed partial class Player
             }
             case PlayerState.ClimbingUp when full.Has(ClimbUpClip):
             {
-                float u = Math.Clamp(climbTimer / climbDuration, 0f, 1f), tc = MathUtil.Lerp(climbClipFrom, climbClipTo, u);
+                float u = ClimbPhase, tc = MathUtil.Lerp(climbClipFrom, climbClipTo, u);
                 Vector3 fwd = -ledgeNormal;
                 bool fromLedge = climbClipFrom <= GameSettings.ClimbUpClipStart + 1e-3f;
                 // From a hang: the hands on the lip. From a ladder's or pipe's top: the hips where the climber's are.
@@ -193,14 +194,14 @@ public sealed partial class Player
                 ClimbClip = clip;
                 return true;
             }
-            case PlayerState.Vaulting when VaultWasClamber && full.Has("clamber_up"):
+            case PlayerState.Vaulting when full.Has("clamber_up"):
             {
-                // The clamber's path is the game's (it fits any height and run-up); the clip's limbs go along it: its
-                // hips kept on the body's, its time through the move.
+                // A clamber or a vault: the path across is the game's (it fits any height and run-up); clamber_up plays
+                // as made over the top (VaultClipPose). A vault over a thin wall is the same mocap hop: a hand on the
+                // top, a foot on it, knee through (it used to be the code pose: upright, legs hanging through the wall).
                 const string clip = "clamber_up";
-                float t = Math.Clamp(vaultTimer / MathF.Max(vaultDuration, 1e-3f), 0f, 1f) * full.ClipLength(clip);
-                Vector3 move = full.HipsAt(clip, t) - full.HipsAt(clip, 0f);
-                full.DrawAt(feet - Vector3.Transform(move, Quaternion.CreateFromAxisAngle(Vector3.UnitY, facingYaw)), facingYaw, clip, t, false, dt, tint, rim);
+                var (t, root) = VaultClipPose(full, feet);
+                full.DrawAt(root, facingYaw, clip, t, false, dt, tint, rim);
                 ClimbClip = clip;
                 return true;
             }

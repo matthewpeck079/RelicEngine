@@ -1,0 +1,13 @@
+# Touching a checkpoint says so (StoryDirector.ShowSave): "AUTOSAVING" when a chapter run writes the save, else
+# "CHECKPOINT" (the restart point moved, nothing written); a failed write shows "SAVE FAILED" in red instead.
+# story_test.json's Pro_CP2 is at the annex wall; a test-play isn't a chapter run, so it's "CHECKPOINT".
+level story_test.json
+wait 0.5
+expect game.TestStory.SaveLabel == none
+at 5.5 0.05 11.5
+wait 0.3
+expect game.TestStory.SaveLabel == CHECKPOINT
+expect event.checkpoint >= 1
+shot checkpoint_corner
+wait 3
+expect game.TestStory.SaveLabel == none

@@ -1,0 +1,37 @@
+Scenario ammo_pickup.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at -60 0.05 0                      player at -60.00 0.05 0.00, Airborne
+    32    0.533s  line 6   face 1 0                           player at -60.00 0.05 0.00, Airborne
+    32    0.533s  line 7   camera 0                           player at -60.00 0.05 0.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at -60.00 0.00 0.00, Grounded
+    52    0.867s  line 9   press weapon1                      player at -60.00 0.00 0.00, Grounded
+    53    0.883s  line 10  wait 0.3                           player at -60.00 0.00 0.00, Grounded
+    71    1.183s  line 11  PASS game.shooting.Reserve == 64   player at -60.00 0.00 0.00, Grounded
+    71    1.183s  line 12  PASS count.AmmoPickup == 3         player at -60.00 0.00 0.00, Grounded
+    71    1.183s  line 14  at -70 0.05 0                      player at -70.00 0.05 0.00, Airborne
+    72    1.200s  line 15  wait 0.3                           player at -70.00 0.05 0.00, Airborne
+    90    1.500s  line 16  PASS count.AmmoPickup == 2         player at -70.00 0.00 0.00, Grounded
+    90    1.500s  line 17  PASS game.shooting.Reserve == 80   player at -70.00 0.00 0.00, Grounded
+    90    1.500s  line 18  PASS sound.ammo == 1               player at -70.00 0.00 0.00, Grounded
+    90    1.500s  line 19  PASS sound.pickup == 0             player at -70.00 0.00 0.00, Grounded
+    90    1.500s  line 20  press weapon2                      player at -70.00 0.00 0.00, Grounded
+    91    1.517s  line 21  wait 0.4                           player at -70.00 0.00 0.00, Grounded
+   115    1.917s  line 22  PASS game.shooting.Reserve == 120  player at -70.00 0.00 0.00, Grounded
+   115    1.917s  line 24  set AmmoPickupAmount 1 -> 20       player at -70.00 0.00 0.00, Grounded
+   115    1.917s  line 25  at -70 0.05 -14                    player at -70.00 0.05 -14.00, Airborne
+   116    1.933s  line 26  wait 0.3                           player at -70.00 0.05 -14.00, Airborne
+   134    2.233s  line 27  PASS count.AmmoPickup == 1         player at -70.00 0.00 -14.00, Grounded
+   134    2.233s  line 28  PASS game.shooting.Reserve == 180  player at -70.00 0.00 -14.00, Grounded
+   134    2.233s  line 29  press weapon1                      player at -70.00 0.00 -14.00, Grounded
+   135    2.250s  line 30  wait 0.4                           player at -70.00 0.00 -14.00, Grounded
+   159    2.650s  line 31  PASS game.shooting.Reserve == 96   player at -70.00 0.00 -14.00, Grounded
+   159    2.650s  line 33  at -70 0.05 14                     player at -70.00 0.05 14.00, Airborne
+   160    2.667s  line 34  wait 0.5                           player at -70.00 0.05 14.00, Airborne
+   190    3.167s  line 35  PASS count.AmmoPickup == 1         player at -70.00 0.00 14.00, Grounded
+   190    3.167s  line 36  PASS game.shooting.Reserve == 96   player at -70.00 0.00 14.00, Grounded
+   190    3.167s  line 37  PASS sound.ammo == 2               player at -70.00 0.00 14.00, Grounded
+   190    3.167s  line 38  shot box_stays                     player at -70.00 0.00 14.00, Grounded
+
+Expectations: 14 passed, 0 failed.
+Done.

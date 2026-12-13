@@ -7,13 +7,13 @@ Scenario river_falls_not_lethal.txt
     52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 66.00, Grounded
     52    0.867s  line 9   hold forward                       player at 0.00 0.00 66.00, Grounded
     53    0.883s  line 10  wait 30                            player at -0.00 0.00 66.00, Grounded
-  1853   30.883s  line 11  release all                        player at -0.00 0.00 69.40, Grounded
-  1853   30.883s  line 12  get player.Health = 1              player at -0.00 0.00 69.40, Grounded
-  1853   30.883s  line 13  get player.Position = (-0 0.001 69.403) player at -0.00 0.00 69.40, Grounded
-  1853   30.883s  line 14  PASS player.Position.Z < 70        player at -0.00 0.00 69.40, Grounded
-  1853   30.883s  line 15  PASS player.Position.Z > 30        player at -0.00 0.00 69.40, Grounded
-  1853   30.883s  line 16  PASS player.Health > 0             player at -0.00 0.00 69.40, Grounded
-  1853   30.883s  line 17  events river_falls: 149 (64 state, 37 log, 32 triggered, 16 hurt) player at -0.00 0.00 69.40, Grounded
+  1853   30.883s  line 11  release all                        player at -0.00 0.00 69.53, Grounded
+  1853   30.883s  line 12  get player.Health = 3.6667         player at -0.00 0.00 69.53, Grounded
+  1853   30.883s  line 13  get player.Position = (-0 0.001 69.525) player at -0.00 0.00 69.53, Grounded
+  1853   30.883s  line 14  PASS player.Position.Z < 70        player at -0.00 0.00 69.53, Grounded
+  1853   30.883s  line 15  PASS player.Position.Z > 30        player at -0.00 0.00 69.53, Grounded
+  1853   30.883s  line 16  PASS player.Health > 0             player at -0.00 0.00 69.53, Grounded
+  1853   30.883s  line 17  events river_falls: 153 (66 state, 38 log, 33 triggered, 16 hurt) player at -0.00 0.00 69.53, Grounded
 
 Expectations: 4 passed, 0 failed.
 Done.

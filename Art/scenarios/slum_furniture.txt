@@ -1,0 +1,37 @@
+# A slum flat's furniture (matthew: the Persian rug, chandelier, classical sofa set and china cabinet were too posh):
+# Art/build_cheap_furniture.py's sagging foam sofa, a mismatched armchair and plastic chairs, a cheap low table, a bare
+# bulb under a plastic shade, a chipped laminate cupboard, a metal bed, a faded synthetic rug. Rook's sofa keeps its
+# exact size and place: he still wakes on it, the pillows still go back onto its seat, and the furniture still blocks.
+level prologue.json
+set PostInTests true
+wait 1
+at -9.75 21.77 67.6
+face 0 -1
+camera 0 0.15 3
+wait 0.4
+shot living
+at -10.2 21.77 66.6
+face 0 1
+camera 0 0.15 3
+wait 0.4
+shot dining
+at -15.3 21.77 65.1
+face -0.3 -1
+camera 0 0.25 1.8
+wait 0.4
+shot bedroom
+# the pillows still go back exactly onto the new sofa's seat
+at -10.3 21.77 63.55
+face -1 0
+camera 0
+wait 0.6
+expect use.PromptKey == put_the_pillows_back
+hold interact
+wait 0.8
+release all
+waituntil use.CarryBeat == put 10
+waituntil use.CarryBeat == none 6
+expect use.CarryError == 0
+expect use.CarriesDone == 1
+wait 0.5
+shot pillows_on_sofa

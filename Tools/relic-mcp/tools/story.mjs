@@ -61,7 +61,7 @@ function readStory(ctx) {
 }
 const own = (o, k) => o != null && k != null && Object.hasOwn(o, k);
 // the scripted events the game knows (keep in step with the game's own list)
-const EVENTS = ["TempleRockfall", "TempleBeamFall", "TempleLedgeFall", "TempleLedgeSlip", "TempleSlabSlide", "TempleWalkway", "Lever1", "Lever2"];
+const EVENTS = ["TempleRockfall", "TempleBeamFall", "TempleLedgeFall", "TempleLedgeSlip", "TempleSlabSlide", "TempleWalkway", "Lever1", "Lever2", "NorthFlatRocket", "FlatBoom"];
 
 /** Every line in story.json: each cutscene shot's lines and each bark, the speaker being the cast's name. */
 function storyLines(story) {
@@ -205,7 +205,14 @@ export default [
           const cps = zonesOf(ch.level).filter((t) => t.checkpoint), orders = cps.map((t) => t.order).filter((o) => o != null);
           for (const t of cps) if (t.order == null) P(`${ch.level}: checkpoint ${t.tag ? `"${t.tag}" ` : ""}at ${where(t)} has no order`);
           for (const o of new Set(orders)) if (orders.filter((x) => x === o).length > 1) P(`${ch.level}: more than one checkpoint has order ${o}`);
-          if (ch.firstCheckpoint != null && !orders.includes(ch.firstCheckpoint)) (cps.length ? P : C)(`${label}: firstCheckpoint ${ch.firstCheckpoint} isn't any checkpoint's order in ${ch.level} (${cps.length ? orders.join(", ") : "it has no checkpoints"})`);
+          if (ch.firstCheckpoint != null && !orders.includes(ch.firstCheckpoint) && !(orders.length && ch.firstCheckpoint < Math.min(...orders)))   // below every zone's order = the chapter's start marker (Story.cs: continue there, no zone) (cps.length ? P : C)(`${label}: firstCheckpoint ${ch.firstCheckpoint} isn't any checkpoint's order in ${ch.level} (${cps.length ? orders.join(", ") : "it has no checkpoints"})`);
+          for (const o of ch.objectives ?? []) {
+            const what = `${label}: objective "${String(o.text ?? "").slice(0, 40)}"`;
+            if (o.bark != null) { used.bark.add(o.bark); if (!own(story.barks, o.bark)) P(`${what}: bark "${o.bark}" isn't in story.json`); }
+            // "encounter": that guard group all down moves it on (Story.cs CheckEncounters), so the level needs one of them
+            if (o.encounter != null) { if (!(lv.guards ?? []).some((g) => g.group === o.encounter)) P(`${what} waits for guard group "${o.encounter}", but no guard in ${ch.level} has that group`); }
+            else if (!zonesOf(ch.level).some((t) => t.tag != null && t.tag === o.zone)) P(`${what} waits for zone "${o.zone}", but no story zone in ${ch.level} has that tag`);
+          }
         });
         for (const [c, shots] of Object.entries(cuts)) {
           if (!shots?.length) P(`story.json cutscene ${c} has no shots`);
@@ -220,8 +227,20 @@ export default [
         }
         for (const f of files) for (const t of zonesOf(f)) {
           const at = `${f} ${t.tag ? `"${t.tag}"` : "a zone"} at ${where(t)}`;
-          for (const k of ["bark", "hint"]) if (t[k] != null) { used[k].add(t[k]); if (!own(story[k + "s"], t[k])) P(`${at}: ${k} "${t[k]}" isn't in story.json`); }
+          for (const k of ["bark", "hint", "cutscene"]) if (t[k] != null) { used[k].add(t[k]); if (!own(story[k + "s"], t[k])) P(`${at}: ${k} "${t[k]}" isn't in story.json`); }
+          if (own(cuts, t.cutscene)) {   // a zone's cutscene plays in this level: its cameras and hero markers must be here
+            const names = new Set((data[f].markers ?? []).map((m) => m.name));
+            (cuts[t.cutscene] ?? []).forEach((s, k) => { for (const m of ["from", "to", "hero"]) if (s[m] != null && !names.has(s[m])) P(`${at}: cutscene ${t.cutscene} shot ${k + 1}'s ${m} marker "${s[m]}" isn't in ${f}'s markers`); });
+          }
           if (t.event != null && !EVENTS.includes(t.event)) C(`${at}: event "${t.event}" isn't one the game knows (${EVENTS.join(", ")})`);
+        }
+        // a hint's "until": GameActions names, PlayerState names or InCover (Game/Story.cs HintDoneNow)
+        const UNTIL = ["MoveForward", "MoveBack", "MoveLeft", "MoveRight", "Run", "Jump", "Drop", "Aim", "Fire", "Reload", "Weapon1", "Weapon2", "NextWeapon", "Grenade", "Interact", "Look", "Cover", "WalkToggle", "Crouch", "SwapShoulder", "ShoulderLeft", "ShoulderRight",
+          "Grounded", "Airborne", "Hanging", "ClimbingUp", "OnPole", "Swinging", "Vaulting", "InCover"];
+        for (const [id, h] of Object.entries(story.hints ?? {})) {
+          for (const u of (h.until ?? "").split("|").map((s) => s.trim()).filter(Boolean)) if (!UNTIL.includes(u)) P(`story.json hint "${id}": until "${u}" isn't an action or player state (${UNTIL.join(", ")})`);
+          if (h.stuckAfter != null && !(h.stuckAfter > 0)) P(`story.json hint "${id}": stuckAfter ${h.stuckAfter} (must be above 0)`);
+          if (h.then != null) { if (!story.hints[h.then] || h.then === id) P(`story.json hint "${id}": then "${h.then}" isn't another hint`); else used.hint.add(h.then); }
         }
         for (const [k, all] of [["cutscene", cuts], ["bark", story.barks], ["hint", story.hints]]) for (const id of Object.keys(all ?? {})) if (!used[k].has(id)) C(`story.json ${k} "${id}" is never used by a chapter or a level zone`);
         out.push("", `story.json: ${chapters.length} chapters (${chapters.map((c) => c.level).join(", ")}), ${Object.keys(cuts).length} cutscenes, ${Object.keys(story.barks ?? {}).length} barks, ${Object.keys(story.hints ?? {}).length} hints, cast ${Object.keys(story.cast ?? {}).join(", ")}`);

@@ -1,0 +1,30 @@
+Scenario auto_switch.txt
+
+    31    0.517s  line 4   level test_level.json (already open) player at 0.00 0.00 8.00, Grounded
+    31    0.517s  line 5   at 0 0.05 -30                      player at 0.00 0.05 -30.00, Airborne
+    32    0.533s  line 6   face 0 -1                          player at 0.00 0.05 -30.00, Airborne
+    32    0.533s  line 7   camera 0                           player at 0.00 0.05 -30.00, Airborne
+    52    0.867s  line 8   PASS waituntil player.State == Grounded: 0 frames player at 0.00 0.00 -30.00, Grounded
+    52    0.867s  line 9   press weapon2                      player at 0.00 0.00 -30.00, Grounded
+    53    0.883s  line 10  wait 0.4                           player at 0.00 0.00 -30.00, Grounded
+    77    1.283s  line 11  PASS game.shooting.CurrentWeapon.Name == Rifle player at 0.00 0.00 -30.00, Grounded
+    77    1.283s  line 12  camera free                        player at 0.00 0.00 -30.00, Grounded
+    77    1.283s  line 13  hold aim                           player at 0.00 0.00 -30.00, Grounded
+    78    1.300s  line 14  wait 0.3                           player at 0.00 0.00 -30.00, Grounded
+    96    1.600s  line 15  hold fire                          player at 0.00 0.00 -30.00, Grounded
+  1198   19.967s  line 16  PASS waituntil game.shooting.Reserve == 0: 1101 frames player at 0.00 0.00 -30.00, Grounded
+  1402   23.367s  line 17  PASS waituntil game.shooting.Magazine == 0: 204 frames player at 0.00 0.00 -30.00, Grounded
+  1402   23.367s  line 18  release all                        player at 0.00 0.00 -30.00, Grounded
+  1402   23.367s  line 19  wait 0.3                           player at 0.00 0.00 -30.00, Grounded
+  1420   23.667s  line 20  PASS event.autoswitch == 0         player at 0.00 0.00 -30.00, Grounded
+  1420   23.667s  line 21  PASS game.shooting.CurrentWeapon.Name == Rifle player at 0.00 0.00 -30.00, Grounded
+  1420   23.667s  line 22  press fire                         player at 0.00 0.00 -30.00, Grounded
+  1421   23.683s  line 23  wait 0.4                           player at 0.00 0.00 -30.00, Grounded
+  1445   24.083s  line 24  PASS event.dryfire == 1            player at 0.00 0.00 -30.00, Grounded
+  1445   24.083s  line 25  PASS sound.dryfire == 1            player at 0.00 0.00 -30.00, Grounded
+  1445   24.083s  line 26  PASS event.autoswitch == 1         player at 0.00 0.00 -30.00, Grounded
+  1445   24.083s  line 27  PASS game.shooting.CurrentWeapon.Name == Pistol player at 0.00 0.00 -30.00, Grounded
+  1445   24.083s  line 28  PASS game.shooting.Magazine == 17  player at 0.00 0.00 -30.00, Grounded
+
+Expectations: 11 passed, 0 failed.
+Done.

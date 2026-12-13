@@ -1,0 +1,48 @@
+# The Prologue's apartment block (Art/build_tower.py, placed by Art/port_prologue_edits.py TOWER): a war-damaged Tehran
+# block of the 70s-80s, its travertine front and balconies facing the yard, the shell hit in its top corner. The
+# parking floor is open under it: you walk in between the columns and stop at the lobby at the back.
+level prologue.json
+at spawn
+wait 0.5
+expect player.State == Grounded
+face 0 1
+camera 0 0.15 4
+wait 0.3
+shot from_spawn
+# In under the front, past the columns, to the lobby's front wall (from just past the parking barrier: running into it
+# no longer vaults it by itself; under the floor it's indoors, a walk).
+at 3.0 0.95 -14
+face 0 1
+camera 0 0.2 5
+wait 0.3
+shot front
+at 3.0 0.95 -12.4
+face 0 1
+camera 0
+hold forward
+wait 7
+release all
+wait 0.3
+expect player.State == Grounded
+expect player.Position.Z ~ 1.05 0.1
+shot parking
+# From the west, under the block between the column rows, to the lobby's west wall.
+at -11 0.95 3.0
+face 1 0
+camera 0
+hold forward
+wait 8
+release all
+wait 0.3
+expect player.Position.X ~ 2.15 0.1
+# The shell hit and the rubble under it, and the brick side and roof from the north-east.
+at 16 0.95 -14
+face -1 0.8
+camera 0 0.25 6
+wait 0.3
+shot corner_se
+at 16 0.95 14
+face -1 -1
+camera 0 0.25 6
+wait 0.3
+shot corner_ne

@@ -15,12 +15,12 @@ Scenario movement_checks.txt
    174    2.900s  line 18  PASS player.Velocity.hlength ~ 7.8 player at 9.21 0.00 -14.00, Grounded
    174    2.900s  line 20  press jump                         player at 9.21 0.00 -14.00, Grounded
    175    2.917s  line 21  wait 0.1                           player at 9.00 0.13 -14.00, Airborne
-   181    3.017s  line 22  PASS player.State == Airborne      player at 7.76 0.75 -14.00, Airborne
-   206    3.433s  line 23  PASS waituntil player.State == Grounded: 25 frames player at 2.64 0.00 -14.00, Grounded
-   206    3.433s  line 25  release all                        player at 2.64 0.00 -14.00, Grounded
-   206    3.433s  line 26  wait 0.8                           player at 2.64 0.00 -14.00, Grounded
-   254    4.233s  line 27  PASS player.Velocity.hlength < 0.1 player at 0.42 0.00 -14.00, Grounded
-   254    4.233s  line 28  PASS player.State == Grounded      player at 0.42 0.00 -14.00, Grounded
+   181    3.017s  line 22  PASS player.State == Airborne      player at 7.72 0.75 -14.00, Airborne
+   205    3.417s  line 23  PASS waituntil player.State == Grounded: 24 frames player at 2.65 0.00 -14.00, Grounded
+   205    3.417s  line 25  release all                        player at 2.65 0.00 -14.00, Grounded
+   205    3.417s  line 26  wait 0.8                           player at 2.65 0.00 -14.00, Grounded
+   253    4.217s  line 27  PASS player.Velocity.hlength < 0.1 player at 0.43 0.00 -14.00, Grounded
+   253    4.217s  line 28  PASS player.State == Grounded      player at 0.43 0.00 -14.00, Grounded
 
 Expectations: 9 passed, 0 failed.
 Done.

@@ -1,0 +1,13 @@
+frame,time,source,kind,detail
+61,1.017,Player#1,state,"Grounded -> Airborne at -6.00 0.05 -5.00"
+62,1.033,zone,triggered,"Cut_ProStation, cutscene Pro_Station"
+62,1.033,story,log,"Cutscene Pro_Station (1 shots)"
+62,1.033,Story,cutscene,"Pro_Station"
+65,1.083,Player#1,state,"Airborne -> Grounded at -6.00 0.00 -5.00"
+98,1.633,story,log,"Subtitle: 'ROOK: Six floors of concrete, and not one light on.'"
+98,1.633,Story,line,"Pro_Station.1.1"
+295,4.917,story,log,"Subtitle: 'WADE: Then nobody's home. Go on.'"
+295,4.917,Story,line,"Pro_Station.1.2"
+452,7.533,Story,cutscene ended,"Pro_Station"
+533,8.883,Player#1,state,"Grounded -> Airborne at -6.00 0.05 -5.00"
+537,8.950,Player#1,state,"Airborne -> Grounded at -6.00 0.00 -5.00"

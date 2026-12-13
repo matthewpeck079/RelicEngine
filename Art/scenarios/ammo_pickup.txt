@@ -1,0 +1,38 @@
+# Ammo boxes (Game/AmmoPickup.cs, PlayerShooting.AddAmmo): each gun gets one magazine of its own (AmmoPickupAmount),
+# never more than it can carry (Weapons MaxReserve: pistol 96, AK 180). With every gun full the box stays for later.
+# The pickup is logged ("Ammo" "picked up") and has its own sound, not the treasure chime (Inbound Shovel: one sound per meaning).
+level test_level.json
+at -60 0.05 0
+face 1 0
+camera 0
+waituntil player.State == Grounded 2
+press weapon1
+wait 0.3
+expect game.shooting.Reserve == 64
+expect count.AmmoPickup == 3
+# 1. A box: the pistol gets 16, the AK 30.
+at -70 0.05 0
+wait 0.3
+expect count.AmmoPickup == 2
+expect game.shooting.Reserve == 80
+expect sound.ammo == 1
+expect sound.pickup == 0
+press weapon2
+wait 0.4
+expect game.shooting.Reserve == 120
+# 2. A big box fills both guns to what they can carry.
+set AmmoPickupAmount 20
+at -70 0.05 -14
+wait 0.3
+expect count.AmmoPickup == 1
+expect game.shooting.Reserve == 180
+press weapon1
+wait 0.4
+expect game.shooting.Reserve == 96
+# 3. Full: the last box stays where it is.
+at -70 0.05 14
+wait 0.5
+expect count.AmmoPickup == 1
+expect game.shooting.Reserve == 96
+expect sound.ammo == 2
+shot box_stays
