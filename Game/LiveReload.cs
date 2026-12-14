@@ -57,6 +57,7 @@ public static class LiveReload
     /// <summary>Turn live mode on: watch the project's Content folder.</summary>
     public static void Start()
     {
+        if (On) return;
         On = true;
         target = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "Content"));
         if (LevelLoader.ProjectLevelFolder() is { } levels && Directory.GetParent(levels) is { } content)
@@ -98,17 +99,19 @@ public static class LiveReload
     /// first; `models` are the models to drop from memory before the reload (ModelLibrary.Forget).</summary>
     public static bool Poll(out List<string> models)
     {
-        models = new List<string>();
+        models = null!; // Only populated when a reload is returned.
         if (!On) return false;
         if (codeChanged)
         {
             codeChanged = false;
+            models = new List<string>();
             Note("code updated");
             ReloadShaders();                             // a GLSL failure's note replaces "code updated"
             return true;
         }
         // A rebuild writes its files over a few seconds: wait until it's been quiet for 1.5 s, then reload once.
         if (pending.IsEmpty || Environment.TickCount64 - lastEvent < 1500) return false;
+        models = new List<string>();
         var names = new List<string>();
         foreach (string path in pending.Keys.ToList())
         {
