@@ -787,6 +787,36 @@ def building(kit, name, width, depth, floors, ground='shops', front=STONE, sides
         dish = revolve([(0.04, 0.0), (0.3, 0.03), (0.5, 0.09), (0.6, 0.14), (0.6, 0.17), (0.0, 0.05)], 24)
         pc.add(place(dish, (dx_, dy_ + 0.1, ROOF + 1.6), (math.radians(-55), 0, math.radians(rng.uniform(-30, 30)))), SHUTTER)
 
+    # Architectural finish: shallow stone reveals and projecting window sills.
+    # Visual only; preserve the existing collision and random damage sequence.
+    for x, z0, w, h in windows:
+        trim = STONE if front is STONE else lin('b5aa98')
+        for side in (-1, 1):
+            xx = x + side * (w / 2 + 0.045)
+            pc.add(box(xx - 0.045, xx + 0.045, Y1, Y1 + 0.055, z0, z0 + h), trim)
+        pc.add(box(x - w / 2 - 0.09, x + w / 2 + 0.09, Y1, Y1 + 0.12,
+                   z0 - 0.075, z0), trim)
+        pc.add(box(x - w / 2 - 0.09, x + w / 2 + 0.09, Y1, Y1 + 0.065,
+                   z0 + h, z0 + h + 0.075), trim)
+    # Slab-edge bands and balcony fascia give the elevations more depth.
+    for k in range(up):
+        z = fz(k)
+        for side in (-1, 1):
+            xx = side * X1
+            pc.add(box(xx - 0.025, xx + 0.025, Y0 + 0.08, Y1 - 0.08,
+                       z + 0.08, z + 0.19), CONCRETE)
+        for b in balc:
+            x = centres[b]
+            pc.add(box(x - 1.85, x + 1.85, depth / 2 - 0.045, depth / 2 + 0.008,
+                       z + 0.12, z + 0.19), lin('9c9384'))
+    # Rear rainwater pipes and mounting brackets.
+    for x in (X0 + 0.35, X1 - 0.35):
+        pc.add(bar((x, Y0 - 0.065, G), (x, Y0 - 0.065, ROOF), 0.045, 8), METAL)
+        for k in range(up):
+            z = fz(k) + 0.65
+            pc.add(box(x - 0.07, x + 0.07, Y0 - 0.12, Y0,
+                       z - 0.025, z + 0.025), METAL)
+
     # Damage.
     if damage:
         if damage == 'corner':
