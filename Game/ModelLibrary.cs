@@ -64,11 +64,13 @@ public static class ModelLibrary
     public static void Forget(IEnumerable<string> names)
     {
         foreach (string name in names)
-            if (partSizes.Remove(name) | cache.Remove(name, out var e) && e != null)
-            {
-                ModelShading.Release(e.Model); UnloadModel(e.Model);
-                foreach (var t in e.Normals) if (t.Id > 1) UnloadTexture(t);
-            }
+        {
+            partSizes.Remove(name);
+            if (!cache.Remove(name, out var e) || e == null) continue;
+            ModelShading.Release(e.Model); UnloadModel(e.Model);
+            var released = new HashSet<uint>();
+            foreach (var t in e.Normals) if (t.Id > 1 && released.Add(t.Id)) UnloadTexture(t);
+        }
     }
 
     static Entry? Get(string name)
