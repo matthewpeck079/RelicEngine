@@ -553,6 +553,8 @@ uniform float wear;       // 0-1: age on plain painted surfaces (mottling, strea
 uniform float bump;       // how deep the materials' normal maps read (0 = off: background runs, unless PostInTests)
 uniform float modelBump;  // the same for a model's own normal map (scans, furniture), times bump being on
 uniform sampler2D bumpAtlas;   // Bumps.cs: brick, plaster, concrete / wood, tile, fabric / metal, asphalt, carpet
+uniform float detailOn;   // how much the materials' photo-scan colour detail shows (0 = off: background runs, unless PostInTests)
+uniform sampler2D detailAtlas; // Bumps.cs: the same nine materials' detail maps (grey 128 = no change)
 uniform sampler2D normalTex;   // this part's own normal map, when normalOn
 uniform float normalOn;
 uniform float leafLight;  // tree leaves: sky and sun light scattered through the crown (0 = off)
@@ -573,8 +575,8 @@ uniform sampler2D keptFrame;   // last frame's world: linear colour, distance al
 uniform vec3 keptPos, keptRight, keptUp, keptFwd;
 uniform vec2 keptTan;     // tan(half fov) * aspect, tan(half fov)
 " + Surfaces.Glsl + LightEngine.Glsl + @"
-// Meters one picture of each material covers (index = material id, 0 unused).
-const float bumpScale[10] = float[10](1.0, 1.6, 1.8, 2.0, 0.9, 1.2, 0.45, 1.4, 3.0, 1.0);
+// Meters one picture of each material covers (index = material id, 0 unused): bumpScale, detailScale (Bumps.Scale, DetailScale).
+" + Bumps.Glsl + @"
 
 // gx, gy: the uv's screen gradients, worked out before any branch (so a skipped axis costs no texture read).
 vec3 atlasNormal(int id, vec2 uv, vec2 gx, vec2 gy, float k)
@@ -608,6 +610,54 @@ void applyBump(int id, vec3 p, inout vec3 n)
     if (w.z > 0.02) { vec3 t = atlasNormal(id, vec2(-q.x * sgn.z, q.y), vec2(-qx.x * sgn.z, qx.y), vec2(-qy.x * sgn.z, qy.y), k); t.x *= -sgn.z;
                       t = vec3(t.xy + n.xy, abs(t.z) * n.z); sum += t * w.z; }
     n = normalize(sum + n * 1e-4);
+}
+
+// The material's photo-scan colour detail at uv (in pictures), from its cell of the detail atlas (as atlasNormal).
+vec3 atlasDetail(int id, vec2 uv, vec2 gx, vec2 gy)
+{
+    vec2 cell = vec2(float((id - 1) % 3), float((id - 1) / 3));
+    const float inset = 0.004;
+    vec2 a = (cell + inset + fract(uv) * (1.0 - 2.0 * inset)) / 3.0;
+    vec2 g = vec2((1.0 - 2.0 * inset) / 3.0);
+    return textureGrad(detailAtlas, a, gx * g, gy * g).rgb;
+}
+
+// Plaster and asphalt cover whole walls and streets, where one picture every few metres shows as a repeat: in big soft
+// patches the same map is swapped in turned and at another size. (Asphalt's colour has no cracks, so its bump's still
+// line up; brick, concrete, wood, tread plate and carpet keep their detail exactly on their bump.)
+vec3 detailAt(int id, vec2 uv, vec2 gx, vec2 gy)
+{
+    vec3 c = atlasDetail(id, uv, gx, gy);
+    if (id == 2 || id == 8)
+    {
+        float m = smoothstep(0.38, 0.62, vnoise(uv * 0.41 + 17.3));
+        if (m > 0.0)
+        {
+            mat2 r = mat2(0.8, 0.6, -0.6, 0.8) * 1.37;
+            c = mix(c, atlasDetail(id, r * uv + vec2(0.31, 0.57), r * gx, r * gy), m);
+        }
+    }
+    return c;
+}
+
+// The city kit's materials' colour detail: real scans (brick and its joints, plaster, wood grain...) projected along each
+// axis like applyBump (the same uv, so where the detail is the bump's own scan they line up), multiplied into the colour
+// as detail * 2 (128 = no change). It fades out between 35 and 70 m, where it would only shimmer.
+void applyDetail(int id, vec3 p, vec3 n, inout vec3 col)
+{
+    float k = detailOn * (1.0 - smoothstep(35.0, 70.0, distance(p, cameraPos)));
+    vec3 q = p / detailScale[id];
+    vec3 qx = dFdx(q), qy = dFdy(q);
+    if (k <= 0.0) return;
+    vec3 w = pow(abs(n), vec3(4.0));
+    w /= max(w.x + w.y + w.z, 1e-5);
+    vec3 sgn = vec3(n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
+    vec3 d = vec3(0.0);
+    float ws = 0.0;
+    if (w.x > 0.02) { d += detailAt(id, vec2(q.z * sgn.x, q.y), vec2(qx.z * sgn.x, qx.y), vec2(qy.z * sgn.x, qy.y)) * w.x; ws += w.x; }
+    if (w.y > 0.02) { d += detailAt(id, vec2(q.x * sgn.y, q.z), vec2(qx.x * sgn.y, qx.z), vec2(qy.x * sgn.y, qy.z)) * w.y; ws += w.y; }
+    if (w.z > 0.02) { d += detailAt(id, vec2(-q.x * sgn.z, q.y), vec2(-qx.x * sgn.z, qx.y), vec2(-qy.x * sgn.z, qy.y)) * w.z; ws += w.z; }
+    col *= mix(vec3(1.0), d / max(ws, 1e-5) * 2.0, k);
 }
 
 // A model's own normal map, in a tangent frame worked out from the screen derivatives (no tangents needed in the file).
@@ -907,6 +957,7 @@ void main()
     vec3 detail;
     applySurface(fragPos, n, detail);               // rock / stone / bark texture and bumps (never on leaves)
     base.rgb *= detail;
+    if (detailOn > 0.0 && surface == 0 && leaf < 1.5 && matId > 0 && matId < 10 && glassPass < 0.5) applyDetail(matId, fragPos, n, base.rgb);
     if (bump > 0.0 && surface == 0 && leaf < 1.5 && matId < 10)
     {
         if (matId > 0) applyBump(matId, fragPos, n);
@@ -1120,6 +1171,7 @@ void main()
         }
         float wear = looks ? GameSettings.SurfaceWear : 0f;
         float bump = looks ? GameSettings.BumpStrength : 0f;
+        float detail = looks && DevTools.Detail ? Math.Clamp(GameSettings.DetailStrength, 0f, 2f) : 0f;
         float personLook = looks && DevTools.People ? Math.Clamp(GameSettings.PersonLook, 0f, 1f) : 0f;
         SetShaderValue(Shader, GetShaderLocation(Shader, "personLook"), personLook, ShaderUniformDataType.Float);
         float groundLook = looks && DevTools.Ground ? Math.Clamp(GameSettings.GroundLook, 0f, 1f) : 0f;
@@ -1136,8 +1188,12 @@ void main()
             SetShaderValue(s, GetShaderLocation(s, "modelBump"), GameSettings.ModelBumpStrength, ShaderUniformDataType.Float);
             SetShaderValue(s, GetShaderLocation(s, "bumpAtlas"), Bumps.AtlasUnit, ShaderUniformDataType.Int);
             SetShaderValue(s, GetShaderLocation(s, "normalTex"), Bumps.ModelNormalUnit, ShaderUniformDataType.Int);
+            SetShaderValue(s, GetShaderLocation(s, "detailOn"), detail, ShaderUniformDataType.Float);
+            SetShaderValue(s, GetShaderLocation(s, "detailAtlas"), Bumps.DetailUnit, ShaderUniformDataType.Int);
         }
         if (bump > 0f || personLook > 0f) Bumps.Bind();   // (the cloth weave reads the same atlas)
+        if (detail > 0f) Bumps.BindDetail();
+        DetailShown = detail > 0f && Bumps.DetailAtlas.Id != 0 ? detail : 0f;
         // Reflections: march through last frame's picture (PostProcess.Kept), seen from where it was taken.
         float reflect = PostProcess.Kept is { } k ? PostProcess.Reflect : 0f;
         SetShaderValue(Shader, GetShaderLocation(Shader, "reflectOn"), reflect, ShaderUniformDataType.Float);
@@ -1155,6 +1211,9 @@ void main()
             Rlgl.ActiveTextureSlot(0);
         }
     }
+
+    /// <summary>The scan colour detail's strength as last set for the city kit (0: off; scenarios: game.DetailShown).</summary>
+    public static float DetailShown { get; private set; }
 
     const int KeptUnit = 13;   // last frame's picture, for reflections (12 is the near shadow map)
 

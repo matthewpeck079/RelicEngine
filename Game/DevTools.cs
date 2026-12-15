@@ -15,6 +15,7 @@ public static class DevTools
     public static bool HideHud;
     public static bool Textures = true;
     public static bool Bumps = true;
+    public static bool Detail = true;      // the city kit's photo-scan colour detail: brick, plaster, wood grain... (ModelShading.applyDetail)
     public static bool Wind = true;        // plants sway, leaves quiver
     public static bool Ambience = true;    // falling leaves, butterflies, birds, mist
     public static bool Foliage = true;     // the painted foliage layer

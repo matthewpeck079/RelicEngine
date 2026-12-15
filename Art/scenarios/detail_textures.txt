@@ -1,0 +1,61 @@
+# The city kit's photo-scan colour detail (Game/Bumps.cs, ModelShading.applyDetail; maps from Art/hq/tex_detail_from_scans.py)
+# with every look on (PostInTests): a plastered wall and the tiled floor in Rook's flat, the bare concrete corridor, the
+# corner shop's floor, a street facade, a brick front across the street and the asphalt. The last shot is the facade with it off (DetailStrength 0, F3
+# Rendering "Scan colour detail"): the plain kit colours, as background runs without PostInTests always draw it.
+level prologue.json
+set PostInTests true
+wait 1
+expect game.DetailMaps == 9
+expect settings.DetailStrength ~ 1 0.001
+at -11.6 21.77 66.8
+face 1 0.1
+camera 120 0.05 1.3
+wait 0.6
+expect player.State == Grounded
+expect game.DetailShown ~ 1 0.001
+shot flat_wall
+at -9.0 21.8 69.0
+face 0 -1
+camera 0 0.42 2.6
+wait 0.6
+expect player.State == Grounded
+shot living_floor
+at -18.2 21.8 67.0
+face 0 1
+camera 0 0.35 3
+wait 0.6
+expect player.State == Grounded
+shot corridor
+at -18.35 1.07 72.9
+face 1 0.25
+camera 0 0.12 3.5
+wait 1
+expect player.State == Grounded
+shot shop
+at -3 1.2 32
+face -1 0.4
+waitfor Grounded 2
+camera 35 0.0 2.5
+wait 1
+shot facade
+at -4 1.2 45
+face -1 0
+waitfor Grounded 2
+camera 0 0.3 3
+wait 1
+shot brick
+at 1.5 1.2 66
+face 0 1
+waitfor Grounded 2
+camera 0 0.25 5
+wait 1
+shot street
+at -3 1.2 32
+face -1 0.4
+waitfor Grounded 2
+camera 35 0.0 2.5
+wait 1
+set DetailStrength 0
+wait 0.05
+expect game.DetailShown == 0
+shot facade_off

@@ -472,7 +472,7 @@ class Piece:
             hw, hd = (w / 2, d / 2) if fy else (d / 2, w / 2)
             return [x - hw, x + hw, y - hd, y + hd, z, z + h]
         # (only the north flat's side of the party wall: nothing of yours is cut; a bowl on a table is held by the table)
-        maybe = [e for e in self.furniture if e[1] > 0.06 and in_near(fbox(e))]
+        maybe = [e for e in self.furniture if e[1] > 0.06 and in_near(fbox(e)) and not e[0].startswith('furn_war_')]   # (war marks: placed after, war_zone)
         firm = [e for e in maybe if held(main, fbox(e), reach=0.12)]
         grew = True
         while grew:
@@ -602,10 +602,20 @@ def building(kit, name, width, depth, floors, ground='shops', front=STONE, sides
     shell = box(X0, X1, Y0, Y1, z_base, ROOF)
     cuts = [box(X0 + WALL, X1 - WALL, Y0 + WALL, Y1 - WALL, z_base + (0.3 if ground == 'parking' else 0.0), ROOF - 0.25)]
     windows = []
+    # The real start block's first storey, north half: the flat you fall into is yours again, the right way round (big_flat
+    # moves it across the party wall, not mirrored), so its window and balcony door sit where yours do, moved across.
+    ndx = north_dx(X0, WALL) if real and open_floor is not None and open_bay is not None else None
     for k in range(up):
         f = fz(k) + 0.3
+        if ndx is not None and k == 1:
+            x, w = centres[0] + ndx, min(1.6, bay_w - 1.0)                                                  # its window
+            cuts.append(box(x - w / 2, x + w / 2, Y1 - 0.5, Y1 + 0.5, f + 0.9 * sk, f + 2.4 * sk)); windows.append((x, f + 0.9 * sk, w, 1.5 * sk))
+            x = centres[open_bay] + ndx                                                                       # its balcony door
+            cuts.append(box(x - 1.3, x + 1.3, Y1 - 0.5, Y1 + 0.5, f, f + 2.4 * sk))
         for i, x in enumerate(centres):
-            if i in balc:
+            if ndx is not None and k == 1 and x > 0:
+                pass                                   # (the front's north half on this storey: above)
+            elif i in balc:
                 cuts.append(box(x - 1.3, x + 1.3, Y1 - 0.5, Y1 + 0.5, f, f + 2.4 * sk))                 # balcony doors
             else:
                 w = min(1.6, bay_w - 1.0)
@@ -691,28 +701,32 @@ def building(kit, name, width, depth, floors, ground='shops', front=STONE, sides
         if not real and not damage and not (open_floor is not None and abs(z0 - (fz(open_floor) + 0.3 + 0.9 * sk)) < 0.05):
             pc.add(box(x - w / 2, x + w / 2, Y1 - WALL - 0.03, Y1 - WALL - 0.01, z0, z0 + h), ROOMCARD)
 
+    slabs = [(centres[b], k) for b in balc for k in range(up)]
+    if ndx is not None:   # (the first storey's north balcony moves with its flat's balcony door)
+        slabs = [(x, k) for x, k in slabs if not (k == 1 and x > 0)] + [(centres[open_bay] + ndx, 1)]
+    for x, k in slabs:
+        f = fz(k) + 0.3
+        pc.add(box(x - 1.8, x + 1.8, Y1, depth / 2 - 0.1, f - 0.2, f), CONCRETE)
+        pc.add(box(x - 1.85, x + 1.85, depth / 2 - 0.1, depth / 2, f - 0.22, f + 0.02), front if front is STONE else STONE)
+        top = f + 1.0
+        rail = [(x - 1.75, Y1 + 0.05), (x - 1.75, depth / 2 - 0.15), (x + 1.75, depth / 2 - 0.15), (x + 1.75, Y1 + 0.05)]
+        for (ax, ay), (bx, by) in zip(rail, rail[1:]):
+            pc.add(bar((ax, ay, top), (bx, by, top), 0.03), METAL)
+            pc.add(bar((ax, ay, f + 0.12), (bx, by, f + 0.12), 0.02), METAL)
+            nb = max(1, int(math.hypot(bx - ax, by - ay) / 0.14))
+            for i in range(nb + 1):
+                t = i / nb
+                pc.add(bar((ax + (bx - ax) * t, ay + (by - ay) * t, f), (ax + (bx - ax) * t, ay + (by - ay) * t, top), 0.012, 4), METAL)
     for b in balc:
         x = centres[b]
-        for k in range(up):
-            f = fz(k) + 0.3
-            pc.add(box(x - 1.8, x + 1.8, Y1, depth / 2 - 0.1, f - 0.2, f), CONCRETE)
-            pc.add(box(x - 1.85, x + 1.85, depth / 2 - 0.1, depth / 2, f - 0.22, f + 0.02), front if front is STONE else STONE)
-            top = f + 1.0
-            rail = [(x - 1.75, Y1 + 0.05), (x - 1.75, depth / 2 - 0.15), (x + 1.75, depth / 2 - 0.15), (x + 1.75, Y1 + 0.05)]
-            for (ax, ay), (bx, by) in zip(rail, rail[1:]):
-                pc.add(bar((ax, ay, top), (bx, by, top), 0.03), METAL)
-                pc.add(bar((ax, ay, f + 0.12), (bx, by, f + 0.12), 0.02), METAL)
-                nb = max(1, int(math.hypot(bx - ax, by - ay) / 0.14))
-                for i in range(nb + 1):
-                    t = i / nb
-                    pc.add(bar((ax + (bx - ax) * t, ay + (by - ay) * t, f), (ax + (bx - ax) * t, ay + (by - ay) * t, top), 0.012, 4), METAL)
-        # (the start block's open floor has two flats, the north one yours mirrored: its balcony is open too)
+        # (the start block's open floor has two flats, the north one yours mirrored: its balcony is open too; on the first
+        # storey the north flat is yours moved across, its balcony off the bay: below)
         if open_floor is None or (b != open_bay and not (real and abs(x + centres[open_bay]) < 1e-6)):
             pc.solid(x - 1.85, x + 1.85, Y1, depth / 2, G, ROOF + 1.3)
         else:   # a balcony off a flat you can walk in: stand on it, the railing holds you in, the balcony over it is the roof
             # (the open floor's; on the real block also the first storey's two flats and storey 2's open south flat, whose
             # balcony doors big_flat opens: one solid column under the open floor was an invisible wall in their doorways)
-            walk = sorted({open_floor} | ({1, 2} if b == open_bay else {1})) if real else [open_floor]
+            walk = sorted({open_floor} | ({1, 2} if b == open_bay else ({1} if ndx is None else set()))) if real else [open_floor]
             z = G
             for k in walk:
                 f = fz(k) + 0.3
@@ -722,6 +736,13 @@ def building(kit, name, width, depth, floors, ground='shops', front=STONE, sides
                 pc.solid(x - 1.85, x + 1.85, depth / 2 - 0.2, depth / 2, f, f + 1.05)
                 z = fz(k + 1) + 0.1
             if walk[-1] < up - 1: pc.solid(x - 1.85, x + 1.85, Y1, depth / 2, z, ROOF + 1.3)
+    if ndx is not None:   # the first storey's north balcony, off the bay (its flat moved across): stand on it, railed in
+        x, f = centres[open_bay] + ndx, fz(1) + 0.3
+        pc.solid(x - 1.85, x + 1.85, Y1, depth / 2, G, f)
+        pc.solid(x - 1.85, x - 1.7, Y1, depth / 2, f, f + 1.05)
+        pc.solid(x + 1.7, x + 1.85, Y1, depth / 2, f, f + 1.05)
+        pc.solid(x - 1.85, x + 1.85, depth / 2 - 0.2, depth / 2, f, f + 1.05)
+        pc.solid(x - 1.85, x + 1.85, Y1, depth / 2, fz(2) + 0.1, ROOF + 1.3)
 
     # The ground floor.
     if ground == 'parking':
@@ -744,6 +765,7 @@ def building(kit, name, width, depth, floors, ground='shops', front=STONE, sides
         if real:
             big_flat(pc, open_floor, fz, X0, X1, Y0, Y1, WALL, ROOF, up, door_x, partition)
             store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw)
+            war_zone(pc, fz, X0, X1, Y0, Y1, WALL, G, partition)
         else: flat(pc, open_floor, fz, X0, X1, Y0, Y1, WALL, ROOF, up, door_x)
     for si, (x, w) in enumerate(shops):
         # A roller shutter (ridged), up, half up or down; the shop's dark recess behind; a blank signboard above.
@@ -1025,6 +1047,12 @@ CORRIDOR = 2.2                    # the building corridor's depth, in front of t
 # The north flat's living-room floor a rocket brings down (x0, x1, y0, y1), and the storeys' floors under it: you fall
 # three storeys into the room below (big_flat). Clear of every mirrored piece of furniture (asserted there).
 NORTH_HOLE = (3.0, 5.55, 3.0, 7.6)
+def north_dx(X0, WALL):
+    """How far big_flat moves your flat across the party wall for the first storey's north flat (the one the rocket drops
+    you in): your flat's outer wall (x X0 + WALL) to the party wall's north face (x 0.06). Moved, not mirrored."""
+    return 0.06 - (X0 + WALL)
+
+
 PARTY_BREACH = (1.2, 4.0)         # the party wall's stretch (y0, y1) the rocket blows in (north_blast, flat_blast)
 STOREY_BREACH = (0.75, 1.65)      # where the blast knocked through from that room to the stairwell's first-storey landing
 TERRAZZO, LIFT, WORKTOP, FRIDGE = lin('b4aea2'), lin('8c9096'), lin('ddd4c2'), lin('e6e6e2')
@@ -1446,14 +1474,17 @@ def big_flat(pc, k, fz, X0, X1, Y0, Y1, WALL, ROOF, up, door_x, partition):
     pc.things.append(dict(box=[3.55, 3.65, cf - 0.045, cf - 0.03, f + 1.9, f + 2.0], color='#B08A48', solid=False, tag='NorthDoor'))
     north_collapse(pc, fz, f, c, f1, ix1, iy1, ym, DH, sizes, door_x)
 
-    # The first storey's north flat, the one you fall into: the same flat again, mirrored, two storeys down (after
-    # north_collapse, which carves its room out of the solid building). Its things are tagged "Below...". Over the
-    # rocket's shaft its ceiling is open; its front door was blown in: an empty doorway onto its corridor.
+    # The first storey's north flat, the one you fall into: your flat again, the right way round (matthew: not the
+    # mirrored copy, "the weird flipped 2nd floor"), moved across the party wall (ndx: your outer wall to the party
+    # wall's north face) and two storeys down (after north_collapse, which carves its room out of the solid building).
+    # Its sofa is on the party wall, its kitchen on the outer wall, its window and balcony door moved across with it
+    # (building() opens the front there on this storey). Its things are tagged "Below...". Over the rocket's shaft its
+    # ceiling is open; its front door was blown in: an empty doorway onto its corridor.
     c1, dz = fz(2), f1 - f
-    down = Matrix.Translation((0, 0, dz)) @ flip
+    ndx = north_dx(X0, WALL)
+    down = Matrix.Translation((ndx, 0, dz))
     for o, colour in pc.parts[marks[0]:own[0]]:
         me = o.data.copy(); me.transform(down @ o.matrix_world)
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
         xs = [v.co.x for v in me.vertices]; ys = [v.co.y for v in me.vertices]; zs = [v.co.z for v in me.vertices]
         if max(zs) > c1 - 0.3 and min(xs) < hx1 and max(xs) > hx0 and min(ys) < hy1 and max(ys) > hy0:
             if hx0 <= min(xs) and max(xs) <= hx1 and hy0 <= min(ys) and max(ys) <= hy1: continue
@@ -1461,25 +1492,25 @@ def big_flat(pc, k, fz, X0, X1, Y0, Y1, WALL, ROOF, up, door_x, partition):
             continue
         pc.add(link(me), colour)
     for x0, x1, y0, y1, z0, z1 in own[1]:
-        pc.solid(-x1, -x0, y0, y1, z0 + dz, z1 + dz)
+        pc.solid(x0 + ndx, x1 + ndx, y0, y1, z0 + dz, z1 + dz)
     for t in pc.things[marks[2]:own[2]]:
         if t.get('tag') in ('FrontDoor', 'Note_Flat'): continue
         t = dict(t)
-        if 'box' in t: x0, x1, y0, y1, z0, z1 = t['box']; t['box'] = [-x1, -x0, y0, y1, z0 + dz, z1 + dz]
-        if 'light' in t: t['light'] = [-t['light'][0], t['light'][1], t['light'][2] + dz]
-        if 'swing' in t: t['swing'] = -t['swing']
+        if 'box' in t: x0, x1, y0, y1, z0, z1 = t['box']; t['box'] = [x0 + ndx, x1 + ndx, y0, y1, z0 + dz, z1 + dz]
+        if 'light' in t: t['light'] = [t['light'][0] + ndx, t['light'][1], t['light'][2] + dz]
         if 'tag' in t: t['tag'] = 'Below' + t['tag']
         for g in ('toggles', 'toggledBy'):
             if g in t: t[g] += '_below'
         pc.things.append(t)
-    pc.furniture += [[n, -x, y, z + dz, -fx, fy, s] for n, x, y, z, fx, fy, s in own[3]]
-    for x0, x1 in ((0.06, nx0), (nx1, ix1)):            # its corridor's front wall, the doorway empty
+    pc.furniture += [[n, x + ndx, y, z + dz, fx, fy, s] for n, x, y, z, fx, fy, s in own[3]]
+    bdoor = (door[0] + ndx, door[1] + ndx)             # its front door where yours is, moved across
+    for x0, x1 in ((0.06, bdoor[0]), (bdoor[1], ix1)):  # its corridor's front wall, the doorway empty
         pc.add(box(x0, x1, cf - 0.06, cf + 0.06, f1, c1), PLASTER); pc.solid(x0, x1, cf - 0.06, cf + 0.06, f1, c1)
-    pc.add(box(nx0, nx1, cf - 0.06, cf + 0.06, f1 + DH, c1), PLASTER)
-    for x0, x1 in ((nx0 - 0.06, nx0), (nx1, nx1 + 0.06)):
+    pc.add(box(*bdoor, cf - 0.06, cf + 0.06, f1 + DH, c1), PLASTER)
+    for x0, x1 in ((bdoor[0] - 0.06, bdoor[0]), (bdoor[1], bdoor[1] + 0.06)):
         pc.add(box(x0, x1, cf - 0.1, cf + 0.1, f1, f1 + DH), WOOD_DARK)
     pc.add(box(0.06, ix1, ym + 0.06, cf - 0.06, f1, f1 + 0.004), CORRIDOR_FLOOR)
-    grit(pc, True, ym + 0.06, 0.06, ix1, 1, f1 + 0.004); grit(pc, True, cf - 0.06, 0.06, ix1, -1, f1 + 0.004, (ndoor,))
+    grit(pc, True, ym + 0.06, 0.06, ix1, 1, f1 + 0.004); grit(pc, True, cf - 0.06, 0.06, ix1, -1, f1 + 0.004, (bdoor,))
 
     # The rest of the first storey, laid out as yours: the corridor the block's whole width (the stairs' doorway, the lift,
     # the two flats' doors) and the south flat, your flat again (not mirrored: the same rooms under yours), lived in and
@@ -1534,7 +1565,7 @@ def big_flat(pc, k, fz, X0, X1, Y0, Y1, WALL, ROOF, up, door_x, partition):
     tower_floors(pc, fz, ix0, ix1, iy0, iy1, ym, cf, fy0, DH, stair_door, lift, door, ndoor, door_x, sizes)
     # The balcony doors of the flats below yours you can walk in (the shell cuts them on every storey): open onto their
     # balconies (building() keeps those clear), not walled by the solid storeys under yours.
-    for bx, j in ((door_x, 1), (-door_x, 1), (door_x, 2)):
+    for bx, j in ((door_x, 1), (door_x + ndx, 1), (door_x, 2)):   # (the first storey's north one: its flat moved across)
         pc.carve(bx - 1.3, bx + 1.3, iy1, Y1 + 0.06, fz(j) + 0.3, fz(j) + 0.3 + 2.4 * sk)
     pc.inside = (-3.2, 5.6, f)
 
@@ -2445,11 +2476,7 @@ def store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw):
     LB = 3.0                                               # the lobby's back wall (y): behind it the stock room runs on
     bdoor = (-8.4, -7.0)                                   # the back door in the north wall (y), onto the alley
     DH = 2.3
-    LINO_A, LINO_B = lin('d3cbb6'), lin('7f8a7c')
-    SHELF, STRIP, COUNTER, COUNTER_TOP = lin('dcdcd4'), lin('b8402e'), lin('8a4a2e'), lin('e4dccb')
-    FRIDGE_IN, CARD, CEIL = lin('dfe9ea'), lin('a8875a'), lin('ece6da')
-    GOODS = [lin(h) for h in ('c43c2c', 'e0a83a', '3a6ea8', 'e8e2d0', '4f8a3c', 'd06a2a', '7a3c8a', '2a8a8a', 'f0d040',
-                              'b0b0a8', 'd8b07a', '9c2a38', 'f4f0e6', '5a7ab8')]
+    CARD, CEIL = lin('a8875a'), lin('ece6da')
 
     # Collision: the solid ground floor emptied where the rooms are; a floor under everything.
     pc.carve(ix0, LX, ym + 0.06, iy1, 0.0, G)
@@ -2498,18 +2525,8 @@ def store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw):
     for y0, y1 in ((kdoor[0] - 0.06, kdoor[0]), (kdoor[1], kdoor[1] + 0.06)):
         pc.add(box(LX - 0.04, LX + 0.16, y0, y1, 0.0, DH), WOOD_DARK)
     solid_box(LX + 0.12, ix1, LB, LB + 0.12, 0.0, G, PLASTER)
-    # tiles up to the waist on the store's walls
-    for x0, x1, y0, y1 in ((ix0, ix0 + 0.01, ym + 0.06, iy1), (LX - 0.01, LX, ym + 0.06, iy1),
-                           (ix0, -SW - 0.15, ym + 0.06, ym + 0.07), (SW + 0.15, LX, ym + 0.06, ym + 0.07)):
-        pc.add(box(x0, x1, y0, y1, 0.0, 1.2), lin('c9d2bf'))
-        pc.add(box(x0 - 0.003, x1 + 0.003, y0 - 0.003, y1 + 0.003, 1.2, 1.24), lin('6e8a72'))
 
-    # Floor and ceiling: lino tiles, a pale ceiling with strip lights (two of them out).
-    pc.add(box(ix0, LX, ym + 0.06, iy1, 0.0, 0.004), LINO_A)
-    T = 0.6
-    for i in range(int((LX - ix0) / T)):
-        for j in range(int((iy1 - ym - 0.06) / T)):
-            if (i + j) % 2: pc.add(box(ix0 + i * T, ix0 + (i + 1) * T, ym + 0.06 + j * T, ym + 0.06 + (j + 1) * T, 0.004, 0.006), LINO_B)
+    # The ceiling: pale, strip lights (two of them out). The floor is a model (furn_shop_floor, below).
     pc.add(box(ix0, LX, ym + 0.06, iy1, G - 0.012, G - 0.002), CEIL)
     for x in (-7.5, -4.5, -1.5, 1.5, 4.0):
         for y in (-1.5, 2.0, 5.5):
@@ -2520,113 +2537,59 @@ def store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw):
     for x, y, col, k in ((-4.5, -0.5, '#E8F0FF', 1.1), (-4.5, 5.0, '#E8F0FF', 1.1), (1.5, 2.0, '#E8F0FF', 0.9)):
         pc.things.append(dict(light=[x, y, G - 0.4], color=col, intensity=k, radius=8.0))
 
-    def goods(a0, a1, b0, b1, z, along_x, full=0.85, hmax=0.3):
-        """A shelf's goods: packets, tins and bottles side by side along the shelf, a few gaps (bought or knocked off)."""
-        a = a0
-        while a < a1 - 0.06:
-            w = R.uniform(0.07, 0.24)
-            if R.random() < full:
-                h = R.uniform(0.1, hmax)
-                d = (b1 - b0) * R.uniform(0.7, 0.95)
-                lo, hi = (b0, b0 + d) if R.random() < 0.5 else (b1 - d, b1)
-                e = min(a + w, a1)
-                pc.add(box(a, e, lo, hi, z, z + h) if along_x else box(lo, hi, a, e, z, z + h), R.choice(GOODS))
-            a += w + 0.01
+    # What stands in the shop: Art/build_shop.py's models (matthew: "The shop looks ai bro fix it"): shelving with printed
+    # goods, the side wall's and back wall's shelves, the fridges with their glass gone, the counter and its till, scale and
+    # abacus, the cigarettes behind it under the no-credit sign, fruit, sacks, a freezer and bread by the shuttered front,
+    # what the blast knocked down, a terrazzo floor and tiles to the waist. Each model is placed by its footprint's middle
+    # and the way its front faces (port_prologue_edits.py); the collision stays as boxes, as before.
+    def shop(name, x, y, z, fx, fy):
+        pc.furniture.append(['furn_shop_' + name, round(x, 4), round(y, 4), round(z, 4), fx, fy, False])
+    yf = (ym + 0.06 + iy1) / 2                             # the shop floor's middle (y)
+    shop('floor', (ix0 + LX) / 2, yf, 0.0, 0, -1)
+    shop('tiles_side', ix0 + 0.0075, yf, 0.0, 1, 0)
+    shop('tiles_lx_a', LX - 0.0075, (ym + 0.06 + kdoor[0] - 0.06) / 2, 0.0, -1, 0)
+    shop('tiles_lx_b', LX - 0.0075, (kdoor[1] + 0.06 + iy1) / 2, 0.0, -1, 0)
+    shop('tiles_back_a', (ix0 - SW - 0.15) / 2, ym + 0.0675, 0.0, 0, 1)
+    shop('tiles_back_b', (SW + 0.15 + LX) / 2, ym + 0.0675, 0.0, 0, 1)
 
-    # Three aisles of shelving (front to back), goods both sides; one shelf knocked crooked.
+    # Three aisles of shelving (front to back), goods both sides; one shelf knocked crooked; what fell, between them.
     gy0, gy1 = -1.8, 3.4
-    for gx in (-6.6, -3.9, -1.2):
-        x0, x1 = gx - 0.45, gx + 0.45
-        pc.add(box(x0, x1, gy0, gy1, 0.0, 0.1), SHELF)
-        pc.add(box(gx - 0.02, gx + 0.02, gy0, gy1, 0.1, 1.55), SHELF)
-        for ye in (gy0, gy1 - 0.04): pc.add(box(x0, x1, ye, ye + 0.04, 0.0, 1.55), SHELF)
-        for z in (0.1, 0.48, 0.86, 1.24):
-            for s0, s1 in ((x0, gx - 0.02), (gx + 0.02, x1)):
-                pc.add(box(s0, s1, gy0 + 0.04, gy1 - 0.04, z, z + 0.025), SHELF)
-                edge = s0 if s0 == x0 else s1 - 0.01
-                pc.add(box(edge, edge + 0.01, gy0 + 0.04, gy1 - 0.04, z - 0.04, z + 0.025), STRIP)
-                goods(gy0 + 0.06, gy1 - 0.06, s0 + 0.02, s1 - 0.02, z + 0.025, False, full=0.8, hmax=0.28)
-        pc.solid(x0, x1, gy0, gy1, 0.0, 1.55)
-    for _ in range(26):                                    # knocked off by the blast: on the floor between them
-        x, y = R.uniform(-8.6, 0.0), R.uniform(gy0 - 0.4, gy1 + 0.4)
-        if any(abs(x - gx) < 0.5 for gx in (-6.6, -3.9, -1.2)): continue
-        s = R.uniform(0.07, 0.16)
-        R.choice((0, 90)); pc.add(place(box(-s, s, -s * 0.6, s * 0.6, 0.0, s * 0.9), (x, y, 0.006), (0, 0, R.uniform(0, 6.28))), R.choice(GOODS))   # (lying: nothing below 0)
+    for gx, name in ((-6.6, 'gondola_a'), (-3.9, 'gondola_b'), (-1.2, 'gondola_c')):
+        shop(name, gx, (gy0 + gy1) / 2, 0.0, 1, 0)
+        pc.solid(gx - 0.45, gx + 0.45, gy0, gy1, 0.0, 1.55)
+    shop('floor_mess', -4.094, 0.746, 0.008, 0, -1)        # (built where it lies: its middle, Art/build_shop.py's log)
 
     # Shelves up the side wall and along the back wall, floor to head height.
-    def wall_shelf(x0, x1, y0, y1, along_x, levels=(0.1, 0.5, 0.9, 1.3, 1.7), top=2.1):
-        pc.add(box(x0, x1, y0, y1, 0.0, 0.1), SHELF)
-        for z in levels:
-            pc.add(box(x0, x1, y0, y1, z, z + 0.025), SHELF)
-            if along_x: goods(x0 + 0.03, x1 - 0.03, y0 + 0.02, y1 - 0.02, z + 0.025, True)
-            else: goods(y0 + 0.03, y1 - 0.03, x0 + 0.02, x1 - 0.02, z + 0.025, False)
-        pc.add(box(x0, x1, y0, y1, top, top + 0.03), SHELF)
-        pc.solid(x0, x1, y0, y1, 0.0, top)
-    wall_shelf(ix0, ix0 + 0.45, ym + 0.1, 4.0, False)
-    wall_shelf(ix0 + 0.5, -SW - 0.4, ym + 0.07, ym + 0.52, True)
+    shop('wall_side', ix0 + 0.228, (ym + 0.1 + 4.0) / 2, 0.0, 1, 0)
+    pc.solid(ix0, ix0 + 0.45, ym + 0.1, 4.0, 0.0, 2.1)
+    shop('wall_back', (ix0 + 0.5 - SW - 0.4) / 2, ym + 0.07 + 0.24, 0.0, 0, 1)
+    pc.solid(ix0 + 0.5, -SW - 0.4, ym + 0.07, ym + 0.52, 0.0, 2.1)
+    shop('sign_coupon', 3.6, ym + 0.064, 1.45, 0, 1)        # the ration-coupon notice by the back door
 
-    # Drinks fridges along the side wall at the front: lit inside, bottles in rows, the glass doors' frames.
-    for k in range(3):
-        y0 = 4.3 + k * 1.05
-        fx0, fx1 = ix0, ix0 + 0.75
-        for bx in ((fx0, fx0 + 0.05, y0, y0 + 1.0, 0.0, 2.05), (fx0, fx1, y0, y0 + 0.04, 0.0, 2.05), (fx0, fx1, y0 + 0.96, y0 + 1.0, 0.0, 2.05),
-                   (fx0, fx1, y0, y0 + 1.0, 1.95, 2.05), (fx0, fx1, y0, y0 + 1.0, 0.0, 0.15)):
-            pc.add(box(*bx), FRIDGE)
-        pc.add(box(fx0 + 0.05, fx0 + 0.06, y0 + 0.04, y0 + 0.96, 0.15, 1.95), FRIDGE_IN)   # its lit back
-        for z in (0.2, 0.62, 1.04, 1.46):
-            pc.add(box(fx0 + 0.06, fx1, y0 + 0.04, y0 + 0.96, z - 0.01, z), METAL)
-            y = y0 + 0.08
-            while y < y0 + 0.9:
-                if R.random() < 0.85:
-                    r, h, col = R.choice(((0.035, 0.26, lin('9c2a38')), (0.033, 0.22, lin('3a8a4a')), (0.04, 0.3, lin('e8e2d0')), (0.03, 0.2, lin('d06a2a'))))
-                    pc.add(place(revolve([(r, 0.0), (r, h * 0.62), (r * 0.4, h * 0.85), (r * 0.4, h), (0.0, h)], 8), (fx1 - 0.08, y + r, z)), col)
-                y += 0.085
-        for y in (y0, y0 + 0.5, y0 + 0.95):                # the door frames
-            pc.add(box(fx1, fx1 + 0.04, y, y + 0.05, 0.0, 2.05), METAL)
-        pc.add(box(fx1, fx1 + 0.04, y0, y0 + 1.0, 1.95, 2.05), METAL)
-        pc.add(box(fx1, fx1 + 0.04, y0, y0 + 1.0, 0.0, 0.15), METAL)
+    # Drinks fridges along the side wall at the front, dark (no power), their glass doors gone.
+    shop('fridges', ix0 + 0.421, 4.3 + 1.5 * 1.05, 0.0, 1, 0)
     pc.solid(ix0, ix0 + 0.8, 4.3, 4.3 + 3 * 1.05, 0.0, 2.05)
+    shop('sign_advert', ix0 + 0.004, 8.0, 1.55, 1, 0)
 
     # The counter by the lobby wall, the till on it, cigarettes on the wall behind, a stool and tea glasses.
     cx0, cx1, cy0, cy1 = 2.4, 3.0, 3.4, 7.8
-    pc.add(box(cx0, cx1, cy0, cy1, 0.0, 0.95), COUNTER)
-    pc.add(box(cx0 - 0.05, cx1 + 0.05, cy0 - 0.05, cy1 + 0.05, 0.95, 1.0), COUNTER_TOP)
-    pc.add(box(cx1, LX, cy0, cy0 + 0.6, 0.0, 0.95), COUNTER)             # (its return, the till side shut in)
-    pc.add(box(cx1, LX, cy0 - 0.05, cy0 + 0.65, 0.95, 1.0), COUNTER_TOP)
+    shop('counter', 4.128, 5.6, 0.0, 0, -1)                 # (built where it stands: its middle, Art/build_shop.py's log)
     pc.solid(cx0 - 0.05, LX, cy0 - 0.05, cy1 + 0.05, 0.0, 1.0)
-    pc.add(box(2.55, 2.95, 5.2, 5.6, 1.0, 1.1), METAL)                   # the till
-    pc.add(place(box(-0.18, 0.18, -0.02, 0.02, 0.0, 0.2), (2.75, 5.45, 1.1), (math.radians(-25), 0, math.radians(90))), lin('2a2c2a'))
-    pc.add(box(2.5, 2.9, 4.0, 4.6, 1.0, 1.3), lin('d8d4c8'))             # a jar of sweets, a stand of crisps
-    for z in (1.25, 1.6, 1.95, 2.3):                                     # the cigarettes on the lobby wall
-        pc.add(box(LX - 0.25, LX, 4.0, 7.4, z - 0.02, z), SHELF)
-        y = 4.05
-        while y < 7.3:
-            pc.add(box(LX - 0.2, LX - 0.03, y, y + 0.055, z, z + 0.085), R.choice(GOODS)); y += 0.065
+    shop('cigarettes', LX - 0.128, 5.7, 1.22, -1, 0)
+    shop('sign_credit', LX - 0.004, 5.7, 2.42, -1, 0)       # "no credit given, not even to you"
+    shop('sign_prices', LX - 0.004, 3.72, 1.32, -1, 0)
+    shop('sign_calendar', LX - 0.004, 8.0, 1.45, -1, 0)
     pc.furniture.append(['furn_plastic_chair', 4.6, 5.8, 0.0, -1, 0, False])
     pc.furniture.append(['furn_tea_set', 2.7, 6.9, 1.0, -1, 0, False])
 
     # By the shuttered front: crates of fruit on a stepped stand, sacks of rice, a bread rack, a chest freezer.
-    for row, (y0, z) in enumerate(((7.6, 0.0), (7.05, 0.0))):
-        h = 0.55 if row == 0 else 0.3
-        pc.add(box(-8.9, -5.9, y0, y0 + 0.55, z, z + h), WOOD)
-        for c in range(5):
-            x = -8.85 + c * 0.6
-            pc.add(box(x, x + 0.55, y0 + 0.02, y0 + 0.53, h, h + 0.16), lin('9a7a4c'))
-            col = R.choice((lin('e08a2a'), lin('8a1a24'), lin('c8a85a'), lin('6a3a2a'), lin('9ab83a')))
-            for _ in range(7):
-                pc.add(place(revolve([(0.045, 0.0), (0.05, 0.04), (0.0, 0.09)], 6), (x + R.uniform(0.07, 0.48), y0 + R.uniform(0.07, 0.46), h + 0.12)), col)
+    shop('fruit', -7.4, 7.6, 0.0, 0, -1)
     pc.solid(-8.9, -5.9, 7.05, 8.15, 0.0, 0.85)
-    for x, y, zr in ((-5.2, 7.9, 0.0), (-4.6, 7.95, 0.0), (-4.9, 7.85, 0.42)):
-        pc.add(hull([(x + dx * 0.28, y + dy * 0.2, zr + dz) for dx in (-1, 1) for dy in (-1, 1) for dz in (0.0, 0.4)] +
-                    [(x, y, zr + 0.48)]), lin('d8cfb2'))
+    shop('sacks', -4.9, 7.9, 0.0, 0, -1)
     pc.solid(-5.5, -4.3, 7.6, 8.2, 0.0, 0.85)
-    pc.add(box(-3.4, -1.6, 7.4, 8.25, 0.0, 0.85), FRIDGE)                # the chest freezer
-    pc.add(box(-3.35, -1.65, 7.45, 8.2, 0.85, 0.88), lin('bcd4d8'))
+    shop('freezer', -2.5, 7.825, 0.0, 0, -1)
     pc.solid(-3.4, -1.6, 7.4, 8.25, 0.0, 0.9)
-    pc.add(box(0.6, 1.8, 7.9, 8.4, 0.0, 1.5), WOOD_DARK)                 # the bread rack
-    for z in (0.4, 0.8, 1.2):
-        for x in (0.75, 1.15, 1.55):
-            pc.add(box(x - 0.15, x + 0.15, 7.92, 8.3, z, z + 0.08), lin('d8a868'))
+    shop('bread', 1.2, 8.15, 0.0, 0, -1)
     pc.solid(0.6, 1.8, 7.9, 8.4, 0.0, 1.5)
 
     # The stock room: bare, cardboard boxes stacked up, a steel rack, crates of bottles; the back door open.
@@ -2634,9 +2597,7 @@ def store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw):
         pc.add(box(x0, ix1, y0, y1, 0.0, 0.004), lin('8f897e'))
         pc.add(box(x0, ix1, y0, y1, G - 0.012, G - 0.002), CEIL)
     for x0, y0, n in ((2.2, -9.5, 3), (3.0, -9.5, 2), (3.8, -9.5, 3), (4.6, -9.5, 1), (2.2, -8.6, 2), (2.2, -7.7, 1), (6.6, -9.5, 2)):
-        for k in range(n):
-            s = R.uniform(-0.04, 0.04)
-            pc.add(box(x0 + s, x0 + 0.75 + s, y0, y0 + 0.75, k * 0.5, k * 0.5 + 0.48), CARD)
+        shop('boxes_%d' % n, x0 + 0.375, y0 + 0.375, 0.0, 0, -1)
         pc.solid(x0, x0 + 0.78, y0, y0 + 0.78, 0.0, n * 0.5)
     rx0, rx1, ry0, ry1 = ix1 - 0.65, ix1, -3.6, 2.6        # a steel rack along the north wall, behind the lobby
     pc.add(box(rx0, rx1, ry0, ry1, 0.0, 0.05), METAL)
@@ -2652,8 +2613,7 @@ def store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw):
             pc.add(box(rx0 + 0.05, rx1 - 0.05, y, min(y + w, ry1 - 0.1), z, z + R.uniform(0.25, 0.6)), R.choice((CARD, CARD, lin('c43c2c'), lin('e8e2d0'))))
             y += w + 0.04
     pc.solid(rx0, rx1, ry0, ry1, 0.0, 2.15)
-    for x0, z in ((7.6, 0.0), (8.15, 0.0), (7.85, 0.31)):                 # crates of bottles
-        pc.add(box(x0, x0 + 0.5, -9.4, -9.05, z, z + 0.3), lin('3a6a4a'))
+    shop('crates', 8.125, -9.225, 0.0, 0, -1)                            # crates of empties
     pc.solid(7.6, 8.65, -9.4, -9.05, 0.0, 0.3)
     pc.things.append(dict(light=[6.0, -7.0, G - 0.4], color='#FFD9A0', intensity=0.9, radius=6.0))
     pc.things.append(dict(light=[7.5, 0.0, G - 0.4], color='#FFD9A0', intensity=0.7, radius=5.0))
@@ -2671,6 +2631,137 @@ def store(pc, fz, X0, X1, Y0, Y1, WALL, G, partition, shops, sw):
     f1 = fz(1) + 0.3
     hx0, hx1, hy0, hy1 = NORTH_HOLE
     pc.things.append(dict(box=[hx0, hx1, hy0, hy1, f1, f1 + 2.0], solid=False, hidden=True, tag='Pro_Landed', bark='pro_landed'))
+
+
+# The war's marks along the prologue's way down (the coordinator: "make the whole route the player walks in the prologue
+# look like a war zone"): Art/hq's high-detail war models (furn_war_*, sizes in FURNITURE) placed as furniture, fixed (no
+# dice: a rerun places the same), sparse enough to read. The first storey's north flat (the one the rocket's shaft drops you
+# in) worst: dust and chunks under the shaft, the ceiling spalled and its cables hanging by it, window glass blown in, the
+# armchair burnt where it stood; its door blown out into the corridor, soot round the blast's breach to the stairs, the
+# corridor's far end down (a fallen slab under the broken ceiling); on the way down cracked stairwell walls, a burst of fire
+# by the first storey's landing and its spent cases, a crack and a spill of plaster in the corridors seen off the landings;
+# in the shop glass from the fridges, a spalled ceiling with dust and grit under it, a batten hanging off its chain over
+# an aisle, cables down, a burst of fire on the back wall (it faces the street through the shutters), spent cases by the
+# back's doorway, a burn in the stock room; in the alley sandbags and spent cases by its mouth, a burnt-out fire, rubble at
+# its shut end. Wall marks stand 1.5 mm off the wall (their back face), ceiling pieces 1.5 mm under the ceiling's paint,
+# floor marks on the floor; the solid pieces (rubble, slab, sandbags, the armchair) stand off every way walked.
+WAR_SOLID = {'furn_war_rubble_large', 'furn_war_rubble_small', 'furn_war_slab_fallen', 'furn_war_sandbags', 'furn_war_burnt_armchair'}
+
+
+def war_zone(pc, fz, X0, X1, Y0, Y1, WALL, G, partition):
+    sizes = json.load(open(FURNITURE))
+    ix0, ix1, iy0, iy1 = X0 + WALL, X1 - WALL, Y0 + WALL, Y1 - WALL
+    ym = Y0 + (Y1 - Y0) * partition                   # the stairwell's front / the corridors' back wall
+    cf = ym + 0.06 + CORRIDOR                         # the corridors' front wall
+    cb, cfr = ym + 0.06, cf - 0.06                    # the corridors' faces: back (faces +y), front (faces -y)
+    E, W_, N, S_ = (1, 0), (-1, 0), (0, 1), (0, -1)
+    OFF = 0.0015                                      # a mark's back stands this far off what holds it
+    placed = []
+
+    def put(name, x, y, z, face):
+        e = ['furn_war_' + name, round(x, 4), round(y, 4), round(z, 4), face[0], face[1], int('furn_war_' + name in WAR_SOLID)]
+        pc.furniture.append(e); placed.append(e)
+
+    def on_wall(name, axis, at, side, u, zb):
+        """A wall mark on the wall face at y = at (axis 'y': the wall runs along x, u is x) or x = at (axis 'x', u is y);
+        side: which way the face looks (the room's side), zb: its bottom."""
+        d = sizes['furn_war_' + name][2]
+        off = side * (d / 2 + OFF)
+        if axis == 'y': put(name, u, at + off, zb, (0, side))
+        else: put(name, at + off, u, zb, (side, 0))
+
+    def on_ceiling(name, x, y, ceil, face):
+        put(name, x, y, ceil - OFF - sizes['furn_war_' + name][1], face)
+
+    f1, c1 = fz(1) + 0.3, fz(2)                       # the first storey: its floor, its ceiling (the slab over it)
+    paint = 0.012                                     # the flats' and the shop's ceiling paint hangs this far under the slab
+
+    # The first storey's north flat (big_flat: yours moved across the party wall). The armchair burnt where it stood
+    # (moved a little off the coffee table: the burnt frame is wider), the floor scorched under it.
+    for e in list(pc.furniture):
+        if e[0] == 'furn_armchair' and abs(e[1] - 2.41) < 0.05 and abs(e[2] - 4.27) < 0.05 and abs(e[3] - f1) < 0.05:
+            pc.furniture.remove(e)
+    put('scorch_floor', 2.3, 4.05, f1, E)
+    put('burnt_armchair', 2.22, 3.98, f1, N)
+    put('debris_floor', 4.7, 5.5, f1, S_)             # under the shaft, banked toward the front
+    put('debris_floor', 7.3, 2.2, f1, E)              # blown out toward the kitchen, thinning
+    put('glass_floor', 2.22, iy1 - 0.76, f1, S_)      # its window's glass, in on the floor
+    on_ceiling('ceiling_damage', 6.45, 5.0, c1 - paint, N)   # the ceiling spalled off by the shaft
+    on_ceiling('cables_hanging', 3.6, 2.45, c1 - paint, N)   # and its wiring torn out, hanging
+
+    # Its corridor: the door blown out across it, soot round the breach to the stairs (STOREY_BREACH), the spalled
+    # ceiling over it; the far end down: a slab of ceiling on the floor under the hole it left, cables hanging.
+    put('door_blown', 8.05, (cb + cfr) / 2, f1, E)
+    on_wall('scorch_wall', 'y', cb, 1, STOREY_BREACH[1] + 1.25, f1)
+    on_ceiling('ceiling_damage', 3.2, (cb + cfr) / 2, c1, E)
+    put('slab_fallen', -7.8, (cb + cfr) / 2, f1, N)
+    on_ceiling('ceiling_damage', -7.5, (cb + cfr) / 2 + 0.05, c1, W_)
+    on_ceiling('cables_hanging', -5.9, cb + 0.55, c1, S_)
+
+    # The stairwell on the way down: a burst of fire on its wall by the first storey's landing and the spent cases on the
+    # landing; cracks in its back wall over the half landings, where you turn.
+    yl1 = ym - 0.06; yl0 = yl1 - LANDING
+    put('casings', 0.75, (yl0 + yl1) / 2 - 0.05, f1, W_)
+    on_wall('bullet_wall', 'x', -SW, 1, yl0 - 1.05, f1 + 0.75)
+    on_wall('crack_wall', 'y', iy0, 1, 0.4, fz(1) + 0.3 + 2.1)          # over the half landing (storeys 2 to 1)
+    on_wall('crack_wall', 'y', iy0, 1, -0.5, fz(3) + 0.3 + 2.1)         # over the half landing (storeys 4 to 3)
+
+    # The corridors seen off the landings: storey 2's front wall cracked across from its doorway, plaster down off storey
+    # 3's; your storey's (4) a crack (the street's fighting shook the block before the rocket).
+    on_wall('crack_wall', 'y', cfr, -1, -0.6, fz(2) + 0.3)
+    put('rubble_small', 0.7, cfr - 0.5, fz(3) + 0.3, S_)
+    on_wall('crack_wall', 'y', cfr, -1, 0.6, fz(4) + 0.3)
+
+    # The shop (store()): glass from the fridges' doors, the ceiling spalled by the stairs' doorway with dust and grit under
+    # it, a batten down over the middle aisle, cables down by the counter, a burst of fire on the back wall (the street
+    # through the shutters), spent cases by the doorway to the back, a burn in the stock room.
+    put('glass_floor', ix0 + 0.8 + 0.76, 5.875, 0.0, E)
+    on_ceiling('ceiling_damage', 0.0, -1.2, G - paint, S_)
+    put('debris_floor', 0.8, -1.5, 0.0, N)
+    on_ceiling('fallen_light', -5.25, 0.3, G - paint, E)
+    on_ceiling('cables_hanging', 3.1, 0.6, G - paint, E)
+    on_wall('bullet_wall', 'y', cb, 1, 4.88, 1.3)
+    put('casings', 4.95, 1.05, 0.0, S_)
+    on_wall('scorch_wall', 'x', SW + 0.15, 1, -5.65, 0.0)
+    put('scorch_floor', SW + 0.15 + 0.73, -5.65, 0.0, W_)
+
+    # The alley (port_prologue_edits.py alley(): its ground 0.13 under the shop's floor, from the block's north wall at
+    # x X1 to 3.6 m across; walked down its middle): sandbags along the block's wall near its mouth, the spent cases by
+    # them, a burnt-out fire against the wall, rubble at its shut west end.
+    ga = -0.13
+    put('sandbags', X1 + 0.05 + 0.6, 6.5, ga, E)
+    put('casings', X1 + 0.05 + 0.36, 8.25, ga, E)
+    put('scorch_floor', X1 + 0.05 + 0.72, -4.4, ga, W_)
+    on_wall('scorch_wall', 'x', X1, 1, -4.4, ga)
+    put('rubble_large', X1 + 1.75, -12.25 + 0.05 + 0.93, ga, N)
+    put('rubble_small', X1 + 0.62, -9.6, ga, E)
+
+    # Checks: each wall mark has a wall behind it, each ceiling piece a ceiling over it, each floor piece a floor under it
+    # (the collision boxes), and nothing reaches into a wall.
+    def solid_at(p):
+        return any(b[0] <= p[0] <= b[1] and b[2] <= p[1] <= b[3] and b[4] <= p[2] <= b[5] for b in pc.boxes)
+    bad = 0
+    for n, x, y, z, fx, fy, s in placed:
+        w, h, d = sizes[n]
+        hw, hd = (w / 2, d / 2) if fy else (d / 2, w / 2)
+        if d < 0.08 and h > 1.0 and 'cables' not in n and 'light' not in n:     # a wall mark: the wall 2 cm behind it
+            pts = [(x - fx * (d / 2 + 0.02) + (0 if fx else u * hw * 0.9), y - fy * (d / 2 + 0.02) + (u * hd * 0.9 if fx else 0), z + v * h)
+                   for u in (-1, 0, 1) for v in (0.1, 0.9)]
+        elif h < 0.25 and z > 1.0 and ('ceiling' in n):                         # a ceiling piece: the slab 2 cm over it
+            pts = [(x + u * hw * 0.9, y + v * hd * 0.9, z + h + paint + 0.02) for u in (-1, 1) for v in (-1, 1)]
+        elif 'cables' in n or 'light' in n:
+            pts = [(x, y, z + h + paint + 0.02)]
+        else:                                                                   # on the floor: floor under, no wall in it
+            pts = [(x + u * hw * 0.95, y + v * hd * 0.95, z - 0.03) for u in (-1, 0, 1) for v in (-1, 0, 1)]
+            inside = [(x + u * hw * 0.97, y + v * hd * 0.97, z + 0.1) for u in (-1, 0, 1) for v in (-1, 0, 1)]
+            hit = [p for p in inside if solid_at(p)]
+            if hit and not s: log('war: CHECK', n, 'reaches into something solid at', [tuple(round(c, 2) for c in p) for p in hit][:3])
+        miss = [p for p in pts if not solid_at(p)]
+        if miss:
+            bad += 1
+            log('war: CHECK', n, (x, y, z), 'nothing holding it at', [tuple(round(c, 2) for c in p) for p in miss][:3])
+        print(f'[city] war {n} {x:.3f} {y:.3f} {z:.3f} {fx} {fy} {s}', flush=True)
+    log('war:', len(placed), 'pieces placed,', bad, 'with something missing behind them (see CHECK lines)')
 
 
 def in_box(o, lumps):

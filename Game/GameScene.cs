@@ -34,6 +34,10 @@ public sealed partial class GameScene : Scene
 
     /// <summary>Crumbling ledges and collapse groups (for the self-test).</summary>
     public Crumbling? TestCrumbling => crumbling;
+
+    /// <summary>The city kit's scan colour detail (Bumps.cs): its strength as drawn (0 = off) and how many maps loaded.</summary>
+    public float DetailShown => ModelShading.DetailShown;
+    public int DetailMaps => Bumps.DetailMaps;
     readonly ThirdPersonCamera camera;
 
     LevelData level = new();
@@ -1243,6 +1247,7 @@ public sealed partial class GameScene : Scene
         yield return new DebugMenu.Header("Rendering");
         yield return new DebugMenu.Toggle("Photo textures", DevTools.Textures, v => DevTools.Textures = v);
         yield return new DebugMenu.Toggle("Texture bumps", DevTools.Bumps, v => DevTools.Bumps = v);
+        yield return new DebugMenu.Toggle("Scan colour detail (brick, plaster, wood)", DevTools.Detail, v => DevTools.Detail = v);
         yield return new DebugMenu.Toggle("Wind in the plants", DevTools.Wind, v => DevTools.Wind = v);
         yield return new DebugMenu.Toggle("Ambience (leaves, birds, mist)", DevTools.Ambience, v => DevTools.Ambience = v);
         yield return new DebugMenu.Toggle("Foliage", DevTools.Foliage, v => DevTools.Foliage = v);

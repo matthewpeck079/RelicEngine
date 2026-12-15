@@ -20,7 +20,7 @@ public static class Tunables
 
     /// <summary>Only change how things look: not carried in recordings (a replay picks its own look).</summary>
     static readonly HashSet<string> LooksOnly = new(StringComparer.OrdinalIgnoreCase) { "PostProcessing", "ScreenShake", "HurtFlash", "SuppressVignette", "VignetteStrength", "VignetteStart", "VignetteWidth", "FilmGrain",
-        "CinematicPost", "PostInTests", "GradeStrength", "GradeTemperature", "GradeVibrance", "GradeCurve", "Sharpen", "DofStrength", "CinematicWarmth", "CinematicVignette", "SurfaceWear", "BumpStrength", "ModelBumpStrength",
+        "CinematicPost", "PostInTests", "GradeStrength", "GradeTemperature", "GradeVibrance", "GradeCurve", "Sharpen", "DofStrength", "CinematicWarmth", "CinematicVignette", "SurfaceWear", "BumpStrength", "DetailStrength", "ModelBumpStrength",
         "SkyDetail", "LeafLight", "RoomShade", "RoomShadeRadius", "PersonLook", "GroundLook",
         "ShadowCascade", "NearShadowRange", "NearShadowSoft", "Reflections",
         "LightShafts", "ShaftDust", "ShaftBlastDust", "ShaftReach", "DustHaze", "FloorGrime", "LensDirt", "HeatShimmer", "Skyline", "WindowRooms", "Glints", "Puddles", "StreetDust", "HazeDensity", "HazeHeight", "HazeRise", "HazeShaftDust", "FaceLook", "BlinkGap", "SmokeLook", "SmokeLinger", "AirMotes", "DecalLook" };

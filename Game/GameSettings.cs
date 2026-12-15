@@ -91,6 +91,7 @@ public static class GameSettings
     public static float CinematicWarmth = 0.15f;       // the film look's warm tint under the cinematic look (instead of ColorWarmth)
     public static float CinematicVignette = 0.3f;      // its vignette (instead of VignetteStrength: 0.85 blacked the corners; 0.5 with the old ring read as a black circle)
     public static float BumpStrength = 1f;             // depth of the materials' normal maps on the city kit (Bumps.cs: brick, plaster, wood...); 0 = flat
+    public static float DetailStrength = 1f;           // how strongly the materials' photo-scan colour detail shows on the city kit (Bumps.cs: brick and its joints, plaster, wood grain...); 0 = the plain kit colours
     public static float ModelBumpStrength = 1f;        // depth of a model's own normal map (scans, furniture), while BumpStrength is on
     public static float SurfaceWear = 1f;             // age on plain painted surfaces (ModelShading.applyWear): mottling, streaks, dust, a fine grain; 0 = the old flat colours
     public static float CharacterRim = 0.12f;          // soft edge light on people so they read against the scenery (0.35 washed the figure out to a pale ghost)

@@ -24,8 +24,11 @@ expect player.Position.Y ~ 9.15 0.2
 expect game.TestStory.ObjectiveStep == 1
 shot landed
 camera free
-# out of the flat by its empty front doorway, along the corridor to the breach, onto the landing
-walkto -16.35 75.6 8
+# out of the flat by its empty front doorway (the flat is yours moved across, not mirrored: its hall and doorway are
+# at z 78), straight out into the corridor, along it to the breach, onto the landing
+walkto -12.6 78.0 6
+walkto -16.35 78.0 6
+walkto -18.4 78.0 4
 walkto -18.45 73.2 6
 walkto -20.15 73.2 4
 expect walk.Reached == true

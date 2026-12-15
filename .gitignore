@@ -18,3 +18,7 @@ Art/downloads/
 # Downloaded motion capture (raw sources the build scripts read; Art/mocap/SOURCES.md says where each came from)
 Art/mocap/*
 !Art/mocap/SOURCES.md
+
+# Textures the Art/hq and shop build scripts make from CC0 scans (rebuilt by the scripts; the models embed them)
+Art/hq_textures/
+Art/shop_textures/

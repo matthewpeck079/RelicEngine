@@ -1,0 +1,15 @@
+Detail maps in Content/Textures/detail/ (made by Art/hq/tex_detail_from_scans.py). All sources are CC0 photo scans
+(Poly Haven: polyhaven.com, ambientCG: ambientcg.com), fetched from their GitHub mirrors with /home/claude/cc0/cc0.py.
+The engine (Game/Bumps.cs, ModelShading.applyDetail) lays each over the city kit triplanar at the size below and
+multiplies the kit colour by detail * 2 (each map averages 128). "= bump" marks a map made from the same scan as the
+material's normal map in Content/Textures/bump, framed the same and laid at the same size, so colour and relief line up.
+
+brick.jpg     1.5 m  brick_wall_02 (Poly Haven, CC0) = bump; 20 courses of 75 mm (65 mm brick, 10 mm joint), ~212 mm bricks
+plaster.jpg   3 m    painted_plaster_wall (Poly Haven, CC0) base; grey_plaster (Poly Haven, CC0) grime, masked by its own dark patches; only features under ~15 cm
+concrete.jpg  2 m    concrete_floor_02 (Poly Haven, CC0) = bump; only features under ~10 cm
+wood.jpg      0.9 m  oak_veneer_01 (Poly Haven, CC0) = bump; square, not stretched
+tile.jpg      2 m    terrazzo_tiles (Poly Haven, CC0) with the grout grid removed; concrete_floor_worn_001 (Poly Haven, CC0) scuffs, masked by its own dark marks
+fabric.jpg    1 m    Fabric039 (ambientCG, CC0) - 2 x 2 copies
+metal.jpg     1.4 m  metal_plate (Poly Haven, CC0) = bump; its big rust blotches divided out
+asphalt.jpg   3 m    asphalt_02 (Poly Haven, CC0) = bump; big patches and the tar-filled cracks taken out of the colour
+carpet.jpg    1 m    dirty_carpet (Poly Haven, CC0) = bump; plain worn low pile, its rows of yellow flecks taken out, grey

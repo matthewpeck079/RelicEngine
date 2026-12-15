@@ -25,6 +25,14 @@ budget by Art/build_street_nature.py; details in Art/downloads/polyhaven/CREDITS
   by Charlotte Baglioni; "Concrete Floor 02", "Metal Plate" and "Asphalt 02" by Rob Tuytel; "Oak Veneer 01" by Jenelle
   van Heerden; "Velour Velvet" by colormass and Rico Cilliers; "Dirty Carpet" by Rohit Seervi.
 
+From Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), CC0 (public domain; credit not
+required, given anyway), fetched from their CC0 copies on GitHub (zuujis-cc0) by Art/hq/cc0.py: the photo scans and
+scanned models the prologue block's war damage (Content/Models/furn_war_*.glb, Art/hq/build_*.py), its corner shop
+(Art/build_shop.py, Art/make_shop_textures.py) and the detail textures (Content/Textures/detail,
+Art/hq/tex_detail_from_scans.py, Art/hq/detail_sources.txt) are made from. Each script names the scans it uses; among
+them Poly Haven's "Arm Chair 01" and "Cement Bag" models, and its hessian, sand, mud, concrete, plaster, brick, rust,
+burnt ground and bark scans.
+
 Everything else below comes from Fab (https://www.fab.com) under the Fab Standard License:
 
 - Quixel Megascans: Wooden Crate, Rusty Metal Barrel, Gas Cylinder, Mossy Forest Boulder, Mossy Boulder (x2),
